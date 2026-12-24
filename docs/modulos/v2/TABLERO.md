@@ -14,14 +14,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 20:45; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Proyectos de electrónica (6), ronda 2 | contenido/electronica | verif. a006f51c5a32b3f65 · autor a31be1da7f66e775a | cerrar; un Opus valida la seguridad de los 6 |
+| Proyectos de electrónica (6): APROBADOS por contraste; validación Opus de seguridad | contenido/electronica | a015470594875595f | aplicar sus arreglos |
 | Informática 1-3, verificando | contenido/informatica | verif. a3a2a9be00531edf5 · autor ada31d8528fdd7ff8 | corregir |
-| Informática 4-6, escribiendo | contenido/informatica | a12617e47e078ae88 | verificador nuevo; después temas 7-9 |
+| Informática 4-6, escritos, SIN verificar | contenido/informatica | autor a12617e47e078ae88 | que los verifique a3a2a9be00531edf5 al terminar 1-3 |
+| Informática 7-9, escribiendo | contenido/informatica | a185a6ebd99bdce0e | verificador; después validación Opus del área |
 | Proyectos de energía (4), escribiendo | contenido/energia | ac43a8ddaed3aafbd | verificador nuevo |
 | Retoques visuales, teclado de los simuladores de D y 2 pruebas inestables | app/d | a5ce1a1c81edbfb9f | mergear a main antes del chequeo completo del tramo 1 |
 
 ## Salida del tramo 1 (lo más urgente), desde contenido/electronica
-Ya tiene main (A a F) y los 24 refuerzos, y compila en estricto. Falta: 1) cerrar los 6 proyectos y su validación de seguridad con Opus; 2) (capturas miradas, 66) mergear los retoques de app/d; 3) mergear a main; 4) `cobertura.yaml`: mostrar electronica y lo que exige el contrato; 5) mirar las dos pruebas inestables; 6) chequeo completo, partido en tandas que no compitan (un proceso pesado por vez); 7) push, seguir el deploy y probar en vivo con Playwright (también sin conexión; peso: 14 MB contra 11 de v1).
+Ya tiene main (A a F) y los 24 refuerzos, y compila en estricto. Falta: 1) validación de seguridad de los 6 proyectos (Opus); 2) (capturas miradas, 66) mergear los retoques de app/d; 3) mergear a main; 4) (hecho en la rama) `cobertura.yaml`; 5) mirar las dos pruebas inestables; 6) chequeo completo, partido en tandas que no compitan (un proceso pesado por vez); 7) push, seguir el deploy y probar en vivo con Playwright (también sin conexión; peso: 14 MB contra 11 de v1).
 Energía va en la salida siguiente: necesita electronica en main (prerrequisitos I4).
 
 ## Aprobados
