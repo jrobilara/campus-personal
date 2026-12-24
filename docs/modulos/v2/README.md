@@ -8,7 +8,7 @@ Segundo módulo: 7 áreas nuevas (electrónica, electricidad y energía, inform�
 
 ## Tareas
 ### Tramo 1: la app y electrónica
-- [ ] F1 Contrato v2, catálogo de simuladores nuevos y briefs
+- [x] F1 Contrato v2, catálogo de simuladores nuevos y briefs
 - [ ] F2 App: progreso v2, trivia, simulacro, ejercicios, materias, proyectos, simuladores
 - [ ] F3 Electrónica (13 temas) y los 24 de v1 más hondos
 - [ ] F4 Verificar, corregir y publicar

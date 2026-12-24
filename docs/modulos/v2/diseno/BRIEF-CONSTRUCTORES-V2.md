@@ -145,3 +145,9 @@ Detalles de los ejercicios nuevos:
 4. Contenido por tramo, según C §6.2.
 
 **Medir en cada tramo e informar al dueño:** tiempo del CI, tamaño de `dist/`, tamaño del precache y el archivo más grande (tope 5 MB). Con 103 temas, `movil.spec.ts` recorre todos los temas; si el CI pasa de 30 minutos, se parte Playwright con `--shard`, sin sacar temas de la prueba.
+
+## Reglas del director para trabajar a la vez (2026-12-24)
+- Cada paquete en su worktree `.claude/worktrees/app-<paquete>` (rama `app/<paquete>`), con `npm ci` propio.
+- Todo comando pesado (`astro build`, `astro check`, `playwright`, `vitest` completo) va con candado de la PC: `flock /tmp/campus-pesado.lock <comando>`. Durante el desarrollo, solo los tests de lo tuyo; el chequeo completo, una vez al final.
+- Firma: el `Co-Authored-By` del modelo que escribe (Sonnet: `Claude Sonnet 5.6 <noreply@anthropic.com>`). Sin push ni merge: los hace el director.
+- Valen los "Ajustes del director" al final de `CONTRATO-V2.md`.
