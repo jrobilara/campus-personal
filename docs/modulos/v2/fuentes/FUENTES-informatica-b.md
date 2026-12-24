@@ -26,3 +26,25 @@
 
 ### Pedidos al director
 - El prerrequisito electronica/logica-secuencial vive en otra rama: el build estricto de esta lo marcará (I4) hasta mergear electrónica.
+
+## memoria-y-cache
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Latencias aproximadas, estación de 2020 | Intuición | dive-mem | C11/devices.html, tablas 1 y 2 | Leída |
+| 2 | Localidad; C guarda por filas | Intuición, t-localidad-espacial, q-temporal, q-orden-matriz | dive-mem | C11/locality.html | Leída |
+| 3 | Índice, etiqueta, desplazamiento, asociatividad, clases de fallo, write-back | Formal, Profundizar, t-conflicto, e-fallos-cache | dive-mem | C11/caching.html §11.4.1-11.4.3 | Leída |
+| 4 | Tiempo medio de acceso | Formal, e-amat | mit-cache | §14.2 | Leída |
+| 5 | Páginas, marcos, tabla, VPN y desplazamiento | Formal, e-desplazamiento, q-marco | ostep-paginas | cap. 18 | PDF |
+| 6 | TLB y localidad; reintento tras fallo de TLB | Formal, t-tlb, e-traduccion | ostep-tlb | cap. 19, algoritmo de control | PDF |
+| 7 | Menor y mayor | Formal, t-menor-mayor, q-mayor | man-getrusage | ru_minflt, ru_majflt | Leída |
+| 8 | Fallo de página y swap | Formal | ostep-swap | §21.1, §21.3 | PDF |
+| 9 | FIFO, LRU, óptimo, Belady, propiedad de pila, thrashing | Formal, práctica | ostep-reemplazo | §22.2-22.5, recuadro Belady, §22.11 | PDF |
+| 10 | MemAvailable | Formal, t-available | man-meminfo | MemAvailable | Leída |
+| 11 | si y so de vmstat | Formal | man-vmstat | campos de swap | Leída |
+
+### Mediciones y números propios
+- Matriz 8192 x 8192 int, gcc -O1, taskset -c 2: filas 0,04/0,04/0,05 s; columnas 1,75/1,72/1,80 s. La parte de TLB es inferencia (declarada en el texto).
+- Fallos de página: mmap de 100 MiB con MADV_NOHUGEPAGE; 25600 menores, 0 mayores. No se provocó un fallo mayor.
+- `free -h`: salida de esta máquina.
+- Simulador: números calculados importando memoria/calculo.ts.
+- AMAT: 1 ns, 5 %, 100 ns son ilustrativos.

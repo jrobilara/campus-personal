@@ -1,0 +1,205 @@
+---
+titulo: "Memoria: caché, jerarquía y memoria virtual"
+area: informatica
+orden: 5
+resumen: "Por qué recorrer una matriz por columnas puede tardar decenas de veces más: jerarquía de memoria, líneas de caché, TLB, páginas, fallos menores y mayores, reemplazo y swap."
+materias:
+  - { carrera: ing-informatica, codigo: "3638", nombre: "Arquitectura de Computadoras" }
+  - { carrera: ing-informatica, codigo: "3649", nombre: "Sistemas Operativos" }
+prerrequisitos: [informatica/cpu-y-assembler]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: mit-cache
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 14: Caches and the Memory Hierarchy (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 14, §14.2"
+    academica: true
+  - id: dive-mem
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, cap. 11: Storage and the Memory Hierarchy"
+    edicion: "versión web 1.2, datos de una estación de trabajo de 2020"
+    ubicacion: "§11.2 a §11.4"
+    url: https://diveintosystems.org/book/C11-MemHierarchy/devices.html
+  - id: ostep-paginas
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 18: Paging: Introduction"
+    edicion: "versión 1.10"
+    ubicacion: "cap. 18"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf
+  - id: ostep-tlb
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 19: Paging: Faster Translations (TLBs)"
+    edicion: "versión 1.10"
+    ubicacion: "cap. 19"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf
+  - id: ostep-swap
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 21: Beyond Physical Memory: Mechanisms"
+    edicion: "versión 1.10"
+    ubicacion: "§21.1 a §21.3"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf
+  - id: ostep-reemplazo
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 22: Beyond Physical Memory: Policies"
+    edicion: "versión 1.10"
+    ubicacion: "§22.1 a §22.11"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf
+  - id: man-meminfo
+    tipo: doc-oficial
+    autor: Linux man-pages
+    titulo: "proc_meminfo(5)"
+    url: https://man7.org/linux/man-pages/man5/proc_meminfo.5.html
+    ubicacion: MemAvailable
+  - id: man-getrusage
+    tipo: doc-oficial
+    autor: Linux man-pages
+    titulo: "getrusage(2)"
+    url: https://man7.org/linux/man-pages/man2/getrusage.2.html
+    ubicacion: "ru_minflt, ru_majflt"
+  - id: man-vmstat
+    tipo: doc-oficial
+    autor: Linux man-pages (procps-ng)
+    titulo: "vmstat(8)"
+    url: https://man7.org/linux/man-pages/man8/vmstat.8.html
+    ubicacion: "campos si y so"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Los mismos números, sumados en otro orden">
+
+Un proceso arma una matriz de 8192 × 8192 enteros (256 MiB) y la suma dos veces: primero fila por fila y después columna por columna. Ya la había recorrido entera al llenarla.
+
+```c
+for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) s += m[i][j];  // filas
+for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) s += m[i][j];  // columnas
+```
+
+Con GCC 13.3.0 `-O1` en un AMD Ryzen 5 3450U (x86-64), fijado a un núcleo, tres corridas dieron 0,04 a 0,05 s por filas y 1,72 a 1,80 s por columnas. El total fue igual: 67.108.864.
+
+La cantidad de sumas es la misma. ¿De dónde sale un factor de unas 40 veces?
+
+</CasoReal>
+
+<Intuicion>
+
+La memoria que es rápida es chica y cara; la grande es lenta. La máquina arma una **jerarquía** y trata de que lo que usás esté arriba<Cita f="dive-mem" loc="§11.2" />. Órdenes de magnitud para una estación de trabajo típica de 2020, según Dive into Systems<Cita f="dive-mem" loc="§11.2, tablas 1 y 2" />:
+
+| Nivel | Latencia aproximada |
+|---|---|
+| Registro | menos de 1 ns |
+| Caché de la CPU | 5 ns |
+| RAM | 100 ns |
+| Disco de estado sólido | 0,1 a 1 ms |
+| Disco rígido | 5 a 10 ms |
+
+Cambian según el equipo. Lo que importa es que hay saltos de decenas y de miles.
+
+Funciona porque los programas tienen **localidad**: **temporal** (lo que usaste, lo volvés a usar pronto) y **espacial** (después de un dato usás los vecinos)<Cita f="dive-mem" loc="§11.3" />. Por eso la caché no trae un número suelto sino un bloque entero, la **línea**.
+
+<Analogia titulo="La mesa del que estudia">
+
+No vas a la biblioteca por cada renglón. Traés el libro entero (localidad espacial) y lo dejás en la mesa mientras lo usás (temporal). La mesa es chica: para poner uno nuevo, alguno vuelve al estante.
+
+</Analogia>
+
+En C una matriz se guarda fila por fila<Cita f="dive-mem" loc="§11.3.1" />. Recorriendo por filas, después de traer una línea usás todos sus números. Recorriendo por columnas, saltás de línea en cada paso y muchas veces la echás antes de volver.
+
+<SimMemoria
+  modo="cache"
+  consigna="Arranca por filas: mirá la tasa de aciertos. Pasá a columnas. Después subí las líneas a 32 (con 16 B): ¿mejora? Probá 16 líneas de 64 B."
+  titulo="Una matriz y una caché chica"
+  lado={16}
+  lineas={8}
+  bytesPorLinea={16}
+  vias={1}
+/>
+
+Con los valores de arranque, por filas fallan 64 de 256 accesos y por columnas fallan los 256. Con 32 líneas de 16 bytes, por columnas siguen fallando todos: los bloques de una columna caen en unas pocas líneas y se pisan. Con 16 líneas de 64 bytes la matriz entera (1 KiB) entra y quedan 16 fallos. **Más caché no siempre ayuda**: depende de cómo está organizada y de cómo la recorrés.
+
+</Intuicion>
+
+<Formal>
+
+### Cómo busca la caché
+
+La dirección se parte en tres: **desplazamiento** (qué byte dentro de la línea), **índice** (qué línea o conjunto) y **etiqueta** (*tag*), que se compara para saber si lo guardado es lo que se pide. En el **mapeo directo** cada bloque tiene un único lugar; en la caché **asociativa por conjuntos** puede ir en cualquiera de las vías de su conjunto, y en la **totalmente asociativa**, en cualquier lado<Cita f="dive-mem" loc="§11.4" />.
+
+Los fallos se suelen clasificar en **obligatorios** (primera vez), **por capacidad** (lo que usás no entra) y **por conflicto** (dos bloques compiten por el mismo lugar)<Cita f="dive-mem" loc="§11.4.2" />.
+
+<Formula nombre="Tiempo medio de acceso" tex="T_{medio} = T_{acierto} + tasa_{fallos} \times penalidad">
+
+$T_{acierto}$ es lo que cuesta mirar la caché, que se paga siempre, y la penalidad es lo extra cuando no está<Cita f="mit-cache" loc="§14.2, AMAT" />.
+
+</Formula>
+
+### Memoria virtual
+
+Cada proceso ve su propio espacio de direcciones, partido en **páginas**; la RAM se parte en **marcos** del mismo tamaño. La **tabla de páginas** dice en qué marco está cada página. La dirección virtual se divide en número de página y desplazamiento; solo el número se traduce<Cita f="ostep-paginas" />.
+
+Leer la tabla en cada acceso sería carísimo, porque está en memoria. La **TLB** es una caché de traducciones dentro del procesador. Recorrer datos contiguos la aprovecha; saltar de página en página, no<Cita f="ostep-tlb" />. En el caso de arriba, cada paso por columna salta 32.768 bytes, o sea 8 páginas de 4 KiB. Es razonable pensar que además de líneas de caché se pierden traducciones, pero no lo medimos por separado.
+
+### Fallos de página
+
+Si se accede a una página que no está presente, salta un **fallo de página** y lo atiende el sistema operativo<Cita f="ostep-swap" loc="§21.3" />. Linux cuenta dos clases: **menor**, se resuelve sin E/S, y **mayor**, que necesita E/S, por ejemplo leer del disco<Cita f="man-getrusage" />. No es lo mismo que un fallo de caché, que lo resuelve el hardware solo.
+
+Este programa pide 100 MiB con `mmap` (con `madvise(..., MADV_NOHUGEPAGE)`, para que use páginas comunes), toca un byte por página dos veces y lee los contadores con `getrusage`. Salida en x86-64 (GCC 13.3.0, Linux 7.0):
+
+```c
+for (size_t i = 0; i < n; i += pag) p[i] = 1;   // n = 100 MiB, pag = 4096
+```
+
+```text
+pagina de 4096 bytes, 25600 paginas
+vuelta 1: 25600 fallos menores, 0 mayores
+vuelta 2: 0 fallos menores, 0 mayores
+```
+
+Pedir memoria no la entrega: cada página aparece recién cuando la tocás.
+
+### Cuando no entra: swap y reemplazo
+
+Si falta RAM, el sistema puede mandar páginas al **espacio de intercambio** (*swap*) en disco<Cita f="ostep-swap" loc="§21.1" />. Qué página sacar es la **política de reemplazo**: FIFO saca la que entró primero; **LRU**, la que hace más que no se usa; la óptima, la que se usará más tarde, que solo sirve para comparar porque exige adivinar<Cita f="ostep-reemplazo" loc="§22.2 a §22.5" />.
+
+<SimMemoria
+  modo="paginas"
+  consigna="Con FIFO, anotá los fallos con 3 marcos y con 4. ¿Qué pasó al agregar memoria? Repetilo con LRU."
+  titulo="La anomalía de Belady"
+  algoritmo="fifo"
+  marcos={3}
+  secuencia={[1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]}
+/>
+
+Con FIFO pasa de 9 a 10 fallos: es la **anomalía de Belady**. LRU baja de 10 a 8. LRU no la sufre porque lo que tendría con N marcos está contenido en lo que tendría con N + 1<Cita f="ostep-reemplazo" loc="Belady's Anomaly" />.
+
+Cuando las páginas que se usan activamente no entran, la máquina se pasa el tiempo trayendo y sacando: ***thrashing***<Cita f="ostep-reemplazo" loc="§22.11" />.
+
+### «No me queda RAM libre»
+
+```bash
+free -h
+```
+
+```text
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            13Gi       6,9Gi       1,5Gi       1,0Gi       6,6Gi       6,7Gi
+Inter:         511Mi       489Mi        22Mi
+```
+
+Poco «libre» no es un problema por sí solo: Linux usa RAM como caché de archivos. Mirá **disponible** (`MemAvailable`), una estimación de cuánto se puede usar para arrancar programas sin ir a swap<Cita f="man-meminfo" />. Tampoco significa que toda esa caché sobre: sirve para no volver a leer el disco. Y swap ocupado, solo, no prueba que ahora haya presión; fijate si hay intercambio activo (columnas `si` y `so` de `vmstat 1`)<Cita f="man-vmstat" />.
+
+<Profundizar titulo="Escrituras: ¿al toque o después?">
+
+Con **write-through**, cada escritura va a la caché y a la memoria. Con **write-back**, queda en la caché con una marca de «modificada» y baja recién cuando la línea se desaloja. La segunda ahorra viajes cuando escribís muchas veces lo mismo, y por eso es la habitual<Cita f="dive-mem" loc="§11.4" />.
+
+</Profundizar>
+
+</Formal>

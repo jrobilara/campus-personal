@@ -1,0 +1,153 @@
+tarjetas:
+  - id: t-localidad-espacial
+    frente: ¿Qué localidad aprovecha la caché al traer una línea entera y no un solo número?
+    dorso: La espacial, o sea usar pronto los datos vecinos al que pediste.
+    fuente: dive-mem
+  - id: t-conflicto
+    frente: Tu caché tiene lugar libre y aun así dos datos se desalojan todo el tiempo. ¿Qué clase de fallo es?
+    dorso: Fallo por conflicto; compiten por la misma línea o el mismo conjunto.
+    fuente: dive-mem
+  - id: t-tlb
+    frente: ¿Qué guarda la TLB?
+    dorso: Traducciones recientes de número de página a número de marco.
+    fuente: ostep-tlb
+  - id: t-menor-mayor
+    frente: ¿Qué distingue un fallo de página mayor de uno menor?
+    dorso: El mayor necesita entrada/salida; el menor se resuelve sin ella.
+    fuente: man-getrusage
+  - id: t-belady
+    frente: ¿En qué consiste la anomalía de Belady?
+    dorso: Con ciertas secuencias, FIFO tiene más fallos al agregarle marcos.
+    fuente: ostep-reemplazo
+  - id: t-available
+    frente: "`free` muestra poco libre y bastante disponible. ¿Estás sin memoria?"
+    dorso: No necesariamente; disponible estima lo que se puede usar sin ir a swap, incluida caché recuperable.
+    fuente: man-meminfo
+  - id: t-thrashing
+    frente: Un servidor usa el disco sin parar y casi no avanza porque las páginas activas no entran en RAM. ¿Cómo se llama?
+    dorso: Thrashing.
+    fuente: ostep-reemplazo
+
+ejercicios:
+  - id: e-amat
+    tipo: numerico
+    enunciado: Una caché tiene tiempo de acierto de 1 ns, tasa de fallos del 5 % y penalidad de 100 ns. ¿Cuál es el tiempo medio de acceso, en ns?
+    respuesta: 6
+    tolerancia: { absoluta: 0.05 }
+    unidad: ns
+    explicacion: |
+      $1 + 0{,}05 \times 100 = 6$ ns.
+    erroresComunes:
+      - valor: 5
+        explicacion: Falta el tiempo de acierto, que se paga siempre.
+      - valor: 101
+        explicacion: Sumaste la penalidad entera, como si fallaran todos los accesos.
+    fuente: mit-cache
+  - id: e-desplazamiento
+    tipo: numerico
+    enunciado: Con páginas de 4096 bytes, ¿cuál es el desplazamiento (en decimal) de la dirección virtual 0x12345?
+    respuesta: 837
+    tolerancia: { absoluta: 0 }
+    unidad: bytes
+    explicacion: |
+      4096 es $2^{12}$, así que los 12 bits bajos (tres dígitos hexadecimales) son el desplazamiento: 0x345 = 837. El número de página es 0x12 = 18.
+    erroresComunes:
+      - valor: 18
+        explicacion: Ese es el número de página, los bits de arriba.
+    fuente: ostep-paginas
+  - id: e-traduccion
+    tipo: ordenar
+    enunciado: Un procesador con TLB manejada por hardware pide una dirección cuya traducción no está en la TLB pero cuya página sí está en RAM. Ordená los pasos.
+    pasos:
+      - Separar la dirección virtual en número de página y desplazamiento.
+      - Buscar ese número de página en la TLB y no encontrarlo.
+      - Leer en la tabla de páginas en qué marco está.
+      - Guardar esa traducción en la TLB y reintentar la instrucción.
+      - Con la TLB acertando, unir marco y desplazamiento y acceder al dato.
+    explicacion: La tabla se consulta recién cuando la TLB falla, y después de cargar la traducción el reintento ya acierta.
+    fuente: ostep-tlb
+  - id: e-fallos-cache
+    tipo: emparejar
+    enunciado: Uní cada clase de fallo de caché con su causa.
+    pares:
+      - { izquierda: Obligatorio, derecha: Es la primera vez que se toca ese bloque }
+      - { izquierda: Por capacidad, derecha: Los datos en uso no entran en la caché }
+      - { izquierda: Por conflicto, derecha: Bloques que compiten por el mismo lugar }
+    distractores: [El proceso escribió en una zona protegida]
+    explicacion: Escribir donde no se puede es un error de protección, no un fallo de caché.
+    fuente: dive-mem
+  - id: e-mas-cache
+    tipo: verdadero-falso
+    enunciado: Duplicar la cantidad de líneas de una caché baja los fallos en cualquier recorrido.
+    respuesta: false
+    justificacion: En el simulador, el recorrido por columnas falla igual con 8 y con 32 líneas de 16 bytes, por cómo se reparten los bloques.
+    fuente: dive-mem
+
+problemas:
+  - id: p-medir-matriz
+    enunciado: Reproducí el caso de la matriz en tu máquina con `gcc -O1`, probando N = 512, 2048 y 8192 (ojo con la RAM). Graficá el tiempo por elemento y relacionalo con las cachés que muestra `lscpu`.
+    fuente: dive-mem
+    ubicacion: "§11.3.1"
+    dificultad: intermedio
+  - id: p-fallos-proceso
+    enunciado: "Con `/usr/bin/time -v`, o `ps -o min_flt,maj_flt`, mirá los fallos de página menores y mayores de un programa tuyo en la primera y la segunda corrida."
+    fuente: man-getrusage
+    ubicacion: "ru_minflt y ru_majflt"
+    dificultad: basico
+  - id: p-reemplazo
+    enunciado: Escribí FIFO y LRU en Python y probá la secuencia de Belady con 1 a 7 marcos. Verificá tus totales contra el simulador.
+    fuente: ostep-reemplazo
+    ubicacion: "§22.3 y §22.5"
+    dificultad: intermedio
+
+trivia:
+  - id: q-orden-matriz
+    pregunta: En C, ¿qué recorrido de una matriz grande toca los elementos en el orden en que están guardados?
+    opciones:
+      - { texto: "Por filas: el índice de columna en el lazo de adentro", correcta: true }
+      - { texto: "Por columnas: el índice de fila en el lazo de adentro" }
+      - { texto: "Por la diagonal y después el resto" }
+      - { texto: "En orden aleatorio" }
+    explicacion: C guarda las matrices fila por fila, así que el recorrido por filas usa cada línea de caché completa.
+    dificultad: basico
+    fuente: dive-mem
+  - id: q-temporal
+    pregunta: Un lazo lee la misma variable `total` un millón de veces. ¿Qué localidad muestra?
+    opciones:
+      - { texto: "Temporal", correcta: true }
+      - { texto: "Espacial" }
+      - { texto: "Secuencial de disco" }
+      - { texto: "De red" }
+    explicacion: Volver a usar el mismo dato pronto es localidad temporal. La espacial es usar datos vecinos.
+    dificultad: basico
+    fuente: dive-mem
+  - id: q-marco
+    pregunta: ¿Qué se traduce al convertir una dirección virtual en física con paginación?
+    opciones:
+      - { texto: "El número de página; el desplazamiento queda igual", correcta: true }
+      - { texto: "El desplazamiento; el número de página queda igual" }
+      - { texto: "Cada byte por separado, con su propia entrada de tabla" }
+      - { texto: "Solo la etiqueta de la caché" }
+    explicacion: La tabla mapea páginas a marcos y el byte dentro de la página conserva su posición.
+    dificultad: intermedio
+    fuente: ostep-paginas
+  - id: q-lru
+    pregunta: Con LRU, ¿qué página sale cuando hace falta un marco?
+    opciones:
+      - { texto: "La que hace más tiempo que no se usa", correcta: true }
+      - { texto: "La que entró primero" }
+      - { texto: "La que se usará más tarde" }
+      - { texto: "La que se usó menos veces" }
+    explicacion: La que entró primero es FIFO, la que se usará más tarde es la óptima y contar usos es LFU.
+    dificultad: intermedio
+    fuente: ostep-reemplazo
+  - id: q-mayor
+    pregunta: ¿Cuál de estas situaciones cuenta como fallo de página mayor?
+    opciones:
+      - { texto: "Traer del swap en disco una página ausente", correcta: true }
+      - { texto: "Buscar en RAM un dato que no estaba en la caché L1" }
+      - { texto: "No encontrar en la TLB una página que está presente" }
+      - { texto: "Leer un registro de la CPU" }
+    explicacion: Mayor es el que necesita entrada/salida. Los fallos de caché o de TLB con la página presente no lo son.
+    dificultad: avanzado
+    fuente: man-getrusage
