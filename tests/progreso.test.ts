@@ -1,6 +1,6 @@
 // Progreso: FSRS con reloj fijo (criterio 4), serialización, import/export (criterio 5) y métricas del panel.
 import { describe, expect, it } from 'vitest';
-import { progresoVacio, type ProgresoV1 } from '../src/progreso/esquema';
+import { progresoVacio, type Progreso } from '../src/progreso/esquema';
 import { calificar, calificarSync, crearPlanificador, deserializarCard, estaParaHoy, textoIntervalo } from '../src/progreso/fsrs';
 import { almacenEnMemoria, analizarImport, CLAVE_ANTES, CLAVE_PROGRESO, confirmarImport, contarHuerfanos, deshacerImportacion, exportarProgreso, importarProgreso, leerProgresoDe, limpiarHuerfanos, reiniciarProgreso } from '../src/progreso/importar';
 import { calcularPanel, calcularRacha, nivelDeIntensidad } from '../src/progreso/metricas';
@@ -21,17 +21,19 @@ const catalogo: Catalogo = {
     { id: 'soporte/prioridad-y-sla', area: 'soporte', titulo: 'Prioridad', orden: 1 },
   ],
   tarjetas: [
-    { id: T1, tema: 'analisis-datos/limpieza-y-eda', area: 'analisis-datos', frenteHtml: '<p>a</p>', dorsoHtml: '<p>b</p>' },
-    { id: T2, tema: 'analisis-datos/limpieza-y-eda', area: 'analisis-datos', frenteHtml: '<p>c</p>', dorsoHtml: '<p>d</p>' },
-    { id: T3, tema: 'soporte/prioridad-y-sla', area: 'soporte', frenteHtml: '<p>e</p>', dorsoHtml: '<p>f</p>' },
+    { id: T1, tema: 'analisis-datos/limpieza-y-eda', area: 'analisis-datos' },
+    { id: T2, tema: 'analisis-datos/limpieza-y-eda', area: 'analisis-datos' },
+    { id: T3, tema: 'soporte/prioridad-y-sla', area: 'soporte' },
   ],
   ejercicios: [{ id: 'analisis-datos/limpieza-y-eda#e-uno', tema: 'analisis-datos/limpieza-y-eda', area: 'analisis-datos' }],
   casos: [{ id: 'soporte/prioridad-y-sla#c-uno', tema: 'soporte/prioridad-y-sla', area: 'soporte' }],
+  preguntas: [],
+  proyectos: [],
 };
 
 const AHORA = new Date('2026-01-01T12:00:00-03:00');
 
-async function progresoDeEjemplo(): Promise<ProgresoV1> {
+async function progresoDeEjemplo(): Promise<Progreso> {
   let p = progresoVacio();
   p = await calificar(p, T1, 3, AHORA);
   p = await calificar(p, T2, 4, AHORA);
@@ -72,7 +74,7 @@ describe('FSRS con reloj fijo (criterio 4)', () => {
 
   it('un card que pasó por JSON se puede volver a calificar (trampa SRSSchemaError)', async () => {
     const p = await calificar(progresoVacio(), T1, 3, AHORA);
-    const viaJson = JSON.parse(JSON.stringify(p)) as ProgresoV1;
+    const viaJson = JSON.parse(JSON.stringify(p)) as Progreso;
     const plan = await crearPlanificador();
     const dosDias = new Date(AHORA.getTime() + 3 * 86_400_000);
     expect(() => plan.review({ card: viaJson.tarjetas[T1]!.card as never, grade: 3, now: dosDias })).toThrow(); // sin reconvertir falla
@@ -139,10 +141,10 @@ describe('import / export (criterio 5)', () => {
     expect(await calcularPanel(catalogo, despues, AHORA)).toEqual(antes);
   });
 
-  const casosInvalidos: [string, (p: ProgresoV1) => string, RegExp][] = [
+  const casosInvalidos: [string, (p: Progreso) => string, RegExp][] = [
     ['texto que no es JSON', () => 'esto no es json {', /no es un JSON válido/],
     ['JSON de otra app', (p) => JSON.stringify({ ...p, app: 'otra-app' }), /no es un progreso del campus/],
-    ['version 2', (p) => JSON.stringify({ ...p, version: 2 }), /versión más nueva.*v2/],
+    ['version 3', (p) => JSON.stringify({ ...p, version: 3 }), /versión más nueva.*v3/],
     ['dueAt inválido', (p) => JSON.stringify({ ...p, tarjetas: { [T1]: { card: { ...p.tarjetas[T1]!.card, dueAt: 'ayer' } } } }), /tarjetas\..*dueAt/],
     ['aciertos mayores que intentos', (p) => JSON.stringify({ ...p, ejercicios: { 'a/b#e-x': { intentos: 1, aciertos: 5, ultimoResultado: 'error', ultimoEn: AHORA.toISOString() } } }), /aciertos/],
     ['id de tarjeta con prefijo de ejercicio', (p) => JSON.stringify({ ...p, tarjetas: { 'a/b#e-x': p.tarjetas[T1] } }), /tarjetas/],
@@ -197,7 +199,7 @@ describe('import / export (criterio 5)', () => {
 
   it('un archivo de la misma versión con campos extra de ts-fsrs se acepta (looseObject)', async () => {
     const p = await progresoDeEjemplo();
-    const raro = structuredClone(p) as ProgresoV1;
+    const raro = structuredClone(p) as Progreso;
     (raro.tarjetas[T1]!.card as Record<string, unknown>).campoNuevo = 123;
     expect(analizarImport(JSON.stringify(raro)).ok).toBe(true);
   });

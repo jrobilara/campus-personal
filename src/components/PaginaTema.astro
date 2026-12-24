@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import Ejercicio from '../islas/Ejercicio';
 import CasoGuardia from '../islas/CasoGuardia';
 import { componentesMdx } from './mdx';
-import { textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
+import { sinFormato, textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
 import { url } from '../lib/url';
 import type { Area } from '../contenido/esquemas';
 import type { TemaCargado } from '../contenido/campus';
@@ -98,9 +98,16 @@ const indice = [
                 ) : e.tipo === 'opcion-multiple' ? (
                   <Ejercicio client:visible id={global(e.id)} tipo="opcion-multiple" enunciadoHtml={textoCorto(e.enunciado)}
                     opciones={e.opciones.map((o) => ({ textoHtml: textoCortoEnLinea(o.texto), correcta: o.correcta, explicacionHtml: textoCorto(o.explicacion) }))} />
-                ) : (
+                ) : e.tipo === 'verdadero-falso' ? (
                   <Ejercicio client:visible id={global(e.id)} tipo="verdadero-falso" enunciadoHtml={textoCorto(e.enunciado)}
                     respuesta={e.respuesta} justificacionHtml={textoCorto(e.justificacion)} />
+                ) : e.tipo === 'ordenar' ? (
+                  <Ejercicio client:visible id={global(e.id)} tipo="ordenar" enunciadoHtml={textoCorto(e.enunciado)}
+                    pasos={e.pasos.map((x) => ({ html: textoCortoEnLinea(x), texto: sinFormato(x) }))} explicacionHtml={textoCorto(e.explicacion)} />
+                ) : (
+                  <Ejercicio client:visible id={global(e.id)} tipo="emparejar" enunciadoHtml={textoCorto(e.enunciado)}
+                    pares={e.pares.map((x) => ({ izquierdaHtml: textoCortoEnLinea(x.izquierda), derecha: x.derecha }))}
+                    distractores={e.distractores} explicacionHtml={textoCorto(e.explicacion)} />
                 ),
               )}
             </div>

@@ -121,13 +121,19 @@ describe('esquemas: mutaciones que tienen que fallar, con su ruta', () => {
     t.fuentes[1].id = 'ross';
     expect(rutasDeError(esquemaTema.safeParse(t))).toContain('fuentes.1.id');
   });
-  it('resumen corto, sin materias, minutos fuera de rango', () => {
+  it('resumen corto, minutos fuera de rango', () => {
     const t = crudoTema();
     t.resumen = 'corto';
-    t.materias = [];
     t.minutos = 200;
     const rutas = rutasDeError(esquemaTema.safeParse(t));
-    expect(rutas).toEqual(expect.arrayContaining(['resumen', 'materias', 'minutos']));
+    expect(rutas).toEqual(expect.arrayContaining(['resumen', 'minutos']));
+  });
+  it('materias vacío es válido (CONTRATO-V2 §2.2); un código mal formado, no', () => {
+    const t = crudoTema();
+    t.materias = [];
+    expect(esquemaTema.safeParse(t).success).toBe(true);
+    t.materias = [{ carrera: 'ing-informatica', codigo: '36', nombre: 'x' }];
+    expect(rutasDeError(esquemaTema.safeParse(t))).toContain('materias.0.codigo');
   });
   it('slug con tilde o mayúsculas → area', () => {
     const t = crudoTema();

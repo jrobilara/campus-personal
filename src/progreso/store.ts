@@ -1,10 +1,11 @@
 // Progreso en el navegador: idb-keyval + suscripción para que las islas se actualicen (también entre pestañas).
 import { del, get, set, update } from 'idb-keyval';
 import { useSyncExternalStore } from 'react';
-import { esquemaProgresoV1, progresoVacio, type ProgresoV1 } from './esquema';
+import { progresoVacio, type Progreso } from './esquema';
+import * as acciones from './acciones';
 import { calificarSync, crearPlanificador, type Nota } from './fsrs';
-import { diaLocal } from './fechas';
-import { CLAVE_PROGRESO, CLAVE_PROGRESO_DANADO, type Almacen } from './importar';
+import { CLAVE_PROGRESO, CLAVE_PROGRESO_DANADO, CLAVE_PROGRESO_V1, leerCrudo, type Almacen } from './importar';
+import { ErrorVersionFutura, interpretarProgreso, type Lectura } from './migrar';
 
 export const almacenIdb: Almacen = {
   leer: (c) => get(c),
@@ -12,27 +13,36 @@ export const almacenIdb: Almacen = {
   borrar: (c) => del(c),
 };
 
-let cache: ProgresoV1 | null = null;
+/** Cómo está lo guardado: con `futuro` no se escribe; con `danado` se avisa en Ajustes. */
+export type EstadoGuardado = 'ok' | 'futuro' | 'danado';
+let cache: Progreso | null = null;
+let estado: EstadoGuardado = 'ok';
 let cargando: Promise<void> | null = null;
 const oyentes = new Set<() => void>();
 const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('campus-progreso') : null;
 
 const notificar = () => oyentes.forEach((f) => f());
-const interpretar = (crudo: unknown): ProgresoV1 => {
-  if (crudo === undefined) return progresoVacio();
-  const r = esquemaProgresoV1.safeParse(crudo);
-  if (!r.success) { console.warn('[progreso] el progreso guardado no es válido; empiezo vacío', r.error.issues[0]); return progresoVacio(); }
-  return r.data;
+const estadoDe = (r: Lectura): EstadoGuardado => (r.estado === 'futuro' ? 'futuro' : r.estado === 'invalido' || r.estado === 'ajeno' ? 'danado' : 'ok');
+const comoProgreso = (r: Lectura): Progreso => {
+  if (r.estado === 'ok') return r.progreso;
+  if (estadoDe(r) === 'danado') console.warn('[progreso] el progreso guardado no es válido; empiezo vacío', r.estado === 'invalido' ? r.problemas[0] : r.estado);
+  return progresoVacio();
+};
+/** Base de una escritura: un progreso de una versión futura corta la transacción. */
+const paraEscribir = (crudo: unknown): Progreso => {
+  const r = interpretarProgreso(crudo);
+  if (r.estado === 'futuro') throw new ErrorVersionFutura(r.version);
+  return comoProgreso(r);
 };
 
 /** Se incrementa cuando termina una escritura: una lectura que arrancó antes ya trae datos viejos y no puede pisar la caché. */
 let generacion = 0;
 
-export async function recargar(): Promise<ProgresoV1> {
+export async function recargar(): Promise<Progreso> {
   const g = generacion;
   try {
-    const leido = interpretar(await get(CLAVE_PROGRESO));
-    if (g === generacion) cache = leido;
+    const r = interpretarProgreso(await leerCrudo(almacenIdb));
+    if (g === generacion) { cache = comoProgreso(r); estado = estadoDe(r); }
   } catch (e) {
     // IndexedDB bloqueado o sin espacio: sin esto la promesa queda rechazada para siempre y las islas se quedan en "Cargando…".
     console.warn('[progreso] no pude leer el progreso guardado', e);
@@ -46,26 +56,34 @@ function asegurarCarga() {
 }
 if (canal) canal.onmessage = () => { void recargar(); };
 
-export async function leerProgreso(): Promise<ProgresoV1> {
+export async function leerProgreso(): Promise<Progreso> {
   return cache ?? (await recargar());
 }
 
 /** Escritura atómica (transacción de idb-keyval): dos pestañas no se pisan a mitad de una escritura. */
-export async function mutar(fn: (p: ProgresoV1) => ProgresoV1): Promise<ProgresoV1> {
+export async function mutar(fn: (p: Progreso) => Progreso): Promise<Progreso> {
   await resguardarSiEstaDanado();
+  // sin v2 todavía, la base es el v1: se lee antes de abrir la transacción. Si otra pestaña migra en el medio, gana `viejo`.
+  const base = (await get(CLAVE_PROGRESO)) === undefined ? await get(CLAVE_PROGRESO_V1) : undefined;
   let nuevo = progresoVacio();
-  await update<unknown>(CLAVE_PROGRESO, (viejo) => { nuevo = fn(interpretar(viejo)); return nuevo; });
+  try {
+    await update<unknown>(CLAVE_PROGRESO, (viejo) => { nuevo = fn(paraEscribir(viejo ?? base)); return nuevo; });
+  } catch (e) {
+    if (e instanceof ErrorVersionFutura) { estado = 'futuro'; notificar(); }
+    throw e;
+  }
   generacion++;
   cache = nuevo;
+  estado = 'ok';
   notificar();
   canal?.postMessage('cambio');
   return nuevo;
 }
 
-/** Si lo guardado no pasa el esquema, `interpretar` lo trata como vacío y la próxima escritura lo borraría: antes se guarda una copia aparte. */
+/** Si lo guardado no pasa el esquema, se trata como vacío y la próxima escritura lo borraría: antes se guarda una copia aparte. */
 async function resguardarSiEstaDanado() {
-  const guardado = await get(CLAVE_PROGRESO);
-  if (guardado === undefined || esquemaProgresoV1.safeParse(guardado).success) return;
+  const guardado = await leerCrudo(almacenIdb);
+  if (estadoDe(interpretarProgreso(guardado)) !== 'danado') return;
   if ((await get(CLAVE_PROGRESO_DANADO)) === undefined) await set(CLAVE_PROGRESO_DANADO, guardado);
 }
 
@@ -75,49 +93,30 @@ export async function avisarCambioExterno() {
   canal?.postMessage('cambio');
 }
 
+const suscribir = (cb: () => void) => { oyentes.add(cb); asegurarCarga(); return () => { oyentes.delete(cb); }; };
+
 /** `null` mientras carga (y en el servidor). */
-export function useProgreso(): ProgresoV1 | null {
-  return useSyncExternalStore(
-    (cb) => { oyentes.add(cb); asegurarCarga(); return () => oyentes.delete(cb); },
-    () => cache,
-    () => null,
-  );
+export function useProgreso(): Progreso | null {
+  return useSyncExternalStore(suscribir, () => cache, () => null);
+}
+export function useEstadoGuardado(): EstadoGuardado {
+  return useSyncExternalStore(suscribir, () => estado, () => 'ok');
 }
 
-// ---------- Acciones (cada una suma 1 a diasDeEstudio) ----------
-const sumarDia = (p: ProgresoV1, ahora: Date) => {
-  const d = diaLocal(ahora);
-  return { ...p.diasDeEstudio, [d]: (p.diasDeEstudio[d] ?? 0) + 1 };
+// ---------- Acciones (la lógica, pura, está en acciones.ts) ----------
+const hacer = (fn: (p: Progreso, ahora: Date) => Progreso) => {
+  const ahora = new Date();
+  return mutar((p) => fn(p, ahora));
 };
-
-export function registrarEjercicio(id: string, ok: boolean) {
-  const ahora = new Date();
-  return mutar((p) => {
-    const prev = p.ejercicios[id];
-    return {
-      ...p,
-      ejercicios: { ...p.ejercicios, [id]: { intentos: (prev?.intentos ?? 0) + 1, aciertos: (prev?.aciertos ?? 0) + (ok ? 1 : 0), ultimoResultado: ok ? 'acierto' : 'error', ultimoEn: ahora.toISOString() } },
-      diasDeEstudio: sumarDia(p, ahora),
-    };
-  });
-}
-
-const PUNTOS = { bien: 2, regular: 1, mal: 0 } as const;
-export function registrarCaso(id: string, resultado: 'bien' | 'regular' | 'mal') {
-  const ahora = new Date();
-  return mutar((p) => {
-    const prev = p.casos[id];
-    const mejor = prev && PUNTOS[prev.mejorResultado] >= PUNTOS[resultado] ? prev.mejorResultado : resultado;
-    return {
-      ...p,
-      casos: { ...p.casos, [id]: { intentos: (prev?.intentos ?? 0) + 1, mejorResultado: mejor, ultimoResultado: resultado, ultimoEn: ahora.toISOString() } },
-      diasDeEstudio: sumarDia(p, ahora),
-    };
-  });
-}
+export const registrarEjercicio = (id: string, ok: boolean) => hacer((p, t) => acciones.registrarEjercicio(p, id, ok, t));
+export const registrarCaso = (id: string, resultado: acciones.ResultadoCaso) => hacer((p, t) => acciones.registrarCaso(p, id, resultado, t));
+export const registrarPregunta = (id: string, ok: boolean) => hacer((p, t) => acciones.registrarPregunta(p, id, ok, t));
+export const registrarRonda = (r: acciones.Ronda) => hacer((p, t) => acciones.registrarRonda(p, r, t));
+export const registrarDesafio = (dia: string, r: { aciertos: number; total: number }) => hacer((p) => acciones.registrarDesafio(p, dia, r));
+export const registrarSimulacro = (s: acciones.Simulacro, respuestas: acciones.RespuestaSimulacro[]) => hacer((p, t) => acciones.registrarSimulacro(p, s, respuestas, t));
+export const marcarPaso = (proyecto: string, paso: string, hecho: boolean) => hacer((p, t) => acciones.marcarPaso(p, proyecto, paso, hecho, t));
 
 export async function calificarTarjeta(id: string, nota: Nota) {
   const plan = await crearPlanificador();
-  const ahora = new Date();
-  return mutar((p) => calificarSync(plan, p, id, nota, ahora));
+  return hacer((p, t) => calificarSync(plan, p, id, nota, t));
 }

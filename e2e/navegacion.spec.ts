@@ -6,7 +6,7 @@ test('la portada lista las áreas de areas.yaml, en orden, con su descripción',
   await page.goto('');
   await expect(page).toHaveTitle(/Campus personal/);
   const areas = areasDelContrato();
-  expect(areas).toHaveLength(6);
+  expect(areas.length).toBeGreaterThanOrEqual(6); // las de v1 no se esconden nunca
   const titulos = await page.locator('.indice .area-fila h3').allInnerTexts();
   expect(titulos).toEqual(areas.map((a) => a.nombre));
   for (const a of areas) await expect(page.getByText(a.descripcion, { exact: true })).toBeVisible();
@@ -35,7 +35,7 @@ test('el tema de ejemplo no se indexa, la portada no lo enlaza y su práctica es
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('[data-pagefind-body]')).toHaveCount(0);
   await expect(page.locator('#practica .ficha')).toHaveCount(6);
-  await expect(page.locator('#practica .ejercicio')).toHaveCount(3);
+  await expect(page.locator('#practica .ejercicio')).toHaveCount(5);
   await expect(page.locator('#practica [data-testid=caso-guardia]')).toHaveCount(1);
   await expect(page.locator('#practica .problema')).toHaveCount(2);
   await expect(page.locator('#fuentes .fuente')).toHaveCount(3);

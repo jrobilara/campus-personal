@@ -20,6 +20,6 @@ export default defineConfig({
         command: 'CAMPUS_INCLUIR_EJEMPLO=1 npm run build && npx astro preview --port 4321 --ignore-lock',
         url: 'http://localhost:4321/campus-personal/',
         reuseExistingServer: !process.env.CI,
-        timeout: 180_000,
+        timeout: 600_000,
       },
 });

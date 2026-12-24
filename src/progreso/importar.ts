@@ -1,9 +1,15 @@
 // Exportar, importar (reemplazo, no merge), deshacer, limpiar huérfanos y reiniciar (PROGRESO-JSON.md §4).
 // Todo contra la interfaz `Almacen`: en producción idb-keyval, en Vitest un Map en memoria.
-import { esquemaProgresoV1, progresoVacio, VERSION_ACTUAL, type ProgresoV1 } from './esquema';
+import { progresoVacio, type Progreso } from './esquema';
+import { ErrorVersionFutura, interpretarProgreso } from './migrar';
 import type { Catalogo } from './tipos';
 
-export const CLAVE_PROGRESO = 'campus:progreso';
+export const CLAVE_PROGRESO = 'campus:progreso-v2';
+/** Clave de la app v1: se lee, no se escribe. Así una pestaña vieja no puede pisar el progreso nuevo y queda de respaldo. */
+export const CLAVE_PROGRESO_V1 = 'campus:progreso';
+/** localStorage y sessionStorage de "Ponete a prueba": reiniciar también los borra. */
+export const CLAVE_DESAFIO = 'campus:desafio';
+export const CLAVE_SIMULACRO = 'campus:simulacro';
 /** Copia del progreso guardado cuando no pasó el esquema, hecha antes de pisarlo con una escritura nueva. */
 export const CLAVE_PROGRESO_DANADO = 'campus:progreso-danado';
 export const CLAVE_ANTES = 'campus:progreso-antes-de-importar';
@@ -25,31 +31,33 @@ export function almacenEnMemoria(inicial: Record<string, unknown> = {}): Almacen
   };
 }
 
-/** Lee el progreso guardado; si no hay o está dañado, devuelve uno vacío. */
-export async function leerProgresoDe(almacen: Almacen): Promise<ProgresoV1> {
-  const crudo = await almacen.leer(CLAVE_PROGRESO);
-  if (crudo === undefined) return progresoVacio();
-  const r = esquemaProgresoV1.safeParse(crudo);
-  return r.success ? r.data : progresoVacio();
+/** Lo guardado tal cual: v2 y, solo si no hay v2, v1. Con v2 presente (aunque esté dañado) v1 ni se mira. */
+export async function leerCrudo(almacen: Almacen): Promise<unknown> {
+  return (await almacen.leer(CLAVE_PROGRESO)) ?? (await almacen.leer(CLAVE_PROGRESO_V1));
 }
 
-export function exportarProgreso(p: ProgresoV1, ahora: Date): { nombre: string; texto: string } {
+/** Lee el progreso guardado; si no hay o está dañado, devuelve uno vacío. No escribe. */
+export async function leerProgresoDe(almacen: Almacen): Promise<Progreso> {
+  const r = interpretarProgreso(await leerCrudo(almacen));
+  return r.estado === 'ok' ? r.progreso : progresoVacio();
+}
+
+export function exportarProgreso(p: Progreso, ahora: Date): { nombre: string; texto: string } {
   const d = ahora;
   const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return { nombre: `campus-progreso-${dia}.json`, texto: JSON.stringify({ ...p, exportadoEn: ahora.toISOString() }, null, 2) };
 }
 
-type MigracionDe = (x: Record<string, unknown>) => Record<string, unknown>;
-/** Migraciones migrarDeV<n>, en orden. En v1 no hay ninguna. */
-export const MIGRACIONES: Record<number, MigracionDe> = {};
-
 export interface ResumenImport {
   tarjetas: number;
   dias: number;
+  preguntas: number;
+  simulacros: number;
+  proyectos: number;
   exportadoEn: string | null;
   huerfanos: number;
 }
-export type Analisis = { ok: true; progreso: ProgresoV1; resumen: ResumenImport } | { ok: false; error: string };
+export type Analisis = { ok: true; progreso: Progreso; resumen: ResumenImport } | { ok: false; error: string };
 
 /** Pasos 1 a 4 de §4.2: no escribe nada. */
 export function analizarImport(texto: string, catalogo?: Catalogo): Analisis {
@@ -59,38 +67,38 @@ export function analizarImport(texto: string, catalogo?: Catalogo): Analisis {
   } catch {
     return { ok: false, error: 'El archivo no es un JSON válido.' };
   }
-  if (typeof crudo !== 'object' || crudo === null || (crudo as { app?: unknown }).app !== 'campus-personal') {
-    return { ok: false, error: 'Este archivo no es un progreso del campus.' };
-  }
-  let obj = crudo as Record<string, unknown>;
-  const v = obj.version;
-  if (typeof v === 'number' && v > VERSION_ACTUAL) {
-    return { ok: false, error: `El archivo es de una versión más nueva de la app (v${v}). Actualizá la página e intentá de nuevo.` };
-  }
-  if (typeof v === 'number' && v < VERSION_ACTUAL) {
-    for (let n = v; n < VERSION_ACTUAL; n++) {
-      const m = MIGRACIONES[n];
-      if (!m) return { ok: false, error: `No sé migrar un archivo de la versión v${n}.` };
-      obj = m(obj);
-    }
-  }
-  const r = esquemaProgresoV1.safeParse(obj);
-  if (!r.success) {
-    const problemas = r.error.issues.slice(0, 5).map((i) => `${i.path.join('.') || '(archivo)'}: ${i.message}`);
-    return { ok: false, error: `El archivo tiene datos inválidos:\n${problemas.join('\n')}` };
-  }
-  return { ok: true, progreso: r.data, resumen: resumir(r.data, catalogo) };
+  const r = interpretarProgreso(crudo);
+  if (r.estado === 'ok') return { ok: true, progreso: r.progreso, resumen: resumir(r.progreso, catalogo) };
+  if (r.estado === 'futuro') return { ok: false, error: `El archivo es de una versión más nueva de la app (v${r.version}). Actualizá la página e intentá de nuevo.` };
+  if (r.estado === 'invalido') return { ok: false, error: `El archivo tiene datos inválidos:\n${r.problemas.join('\n')}` };
+  return { ok: false, error: 'Este archivo no es un progreso del campus.' };
 }
 
-export function resumir(p: ProgresoV1, catalogo?: Catalogo): ResumenImport {
-  return { tarjetas: Object.keys(p.tarjetas).length, dias: Object.keys(p.diasDeEstudio).length, exportadoEn: p.exportadoEn, huerfanos: catalogo ? contarHuerfanos(p, catalogo) : 0 };
+export function resumir(p: Progreso, catalogo?: Catalogo): ResumenImport {
+  return {
+    tarjetas: Object.keys(p.tarjetas).length,
+    dias: Object.keys(p.diasDeEstudio).length,
+    preguntas: Object.keys(p.trivia.preguntas).length,
+    simulacros: p.simulacros.length,
+    proyectos: Object.keys(p.proyectos).length,
+    exportadoEn: p.exportadoEn,
+    huerfanos: catalogo ? contarHuerfanos(p, catalogo) : 0,
+  };
+}
+
+/** Lo que se guarda para "Deshacer": el progreso interpretado; si está dañado, el dato crudo (no se pierde). */
+async function copiaDelActual(almacen: Almacen): Promise<unknown> {
+  const crudo = await leerCrudo(almacen);
+  const r = interpretarProgreso(crudo);
+  if (r.estado === 'futuro') throw new ErrorVersionFutura(r.version);
+  if (r.estado === 'ok') return r.progreso;
+  return r.estado === 'vacio' ? progresoVacio() : crudo;
 }
 
 /** Paso 6: guarda una copia del progreso actual y después escribe el importado (con exportadoEn: null). */
-export async function confirmarImport(progreso: ProgresoV1, almacen: Almacen): Promise<void> {
-  const actual = await almacen.leer(CLAVE_PROGRESO);
+export async function confirmarImport(progreso: Progreso, almacen: Almacen): Promise<void> {
   // sin progreso previo también se guarda una copia (vacía): así "Deshacer" siempre vuelve al estado de antes
-  await almacen.escribir(CLAVE_ANTES, actual ?? progresoVacio());
+  await almacen.escribir(CLAVE_ANTES, await copiaDelActual(almacen));
   await almacen.escribir(CLAVE_PROGRESO, { ...progreso, exportadoEn: null });
 }
 
@@ -107,14 +115,21 @@ export async function hayCopiaPrevia(almacen: Almacen): Promise<boolean> {
 export async function deshacerImportacion(almacen: Almacen): Promise<boolean> {
   const copia = await almacen.leer(CLAVE_ANTES);
   if (copia === undefined) return false;
-  await almacen.escribir(CLAVE_PROGRESO, copia);
+  const actual = interpretarProgreso(await leerCrudo(almacen));
+  if (actual.estado === 'futuro') throw new ErrorVersionFutura(actual.version);
+  // la copia puede ser un v1 guardado antes de actualizar: se interpreta y va a la clave v2
+  const r = interpretarProgreso(copia);
+  await almacen.escribir(CLAVE_PROGRESO, r.estado === 'ok' ? r.progreso : copia);
   await almacen.borrar(CLAVE_ANTES);
   return true;
 }
+/** Borra también v1: si quedara, el progreso viejo reaparecería al recargar. */
 export async function reiniciarProgreso(almacen: Almacen): Promise<void> {
-  await almacen.borrar(CLAVE_PROGRESO);
-  await almacen.borrar(CLAVE_ANTES);
-  await almacen.borrar(CLAVE_PROGRESO_DANADO);
+  for (const c of [CLAVE_PROGRESO, CLAVE_PROGRESO_V1, CLAVE_ANTES, CLAVE_PROGRESO_DANADO]) await almacen.borrar(c);
+  try {
+    globalThis.localStorage?.removeItem(CLAVE_DESAFIO);
+    globalThis.sessionStorage?.removeItem(CLAVE_SIMULACRO);
+  } catch { /* almacenamiento bloqueado: no hay nada que borrar */ }
 }
 
 function idsDelCatalogo(c: Catalogo) {
@@ -122,24 +137,37 @@ function idsDelCatalogo(c: Catalogo) {
     tarjetas: new Set(c.tarjetas.map((t) => t.id)),
     ejercicios: new Set(c.ejercicios.map((t) => t.id)),
     casos: new Set(c.casos.map((t) => t.id)),
+    preguntas: new Set(c.preguntas.map((t) => t.id)),
+    proyectos: new Map(c.proyectos.map((x) => [x.id, new Set(x.pasos)])),
   };
 }
-export function contarHuerfanos(p: ProgresoV1, c: Catalogo): number {
+export function contarHuerfanos(p: Progreso, c: Catalogo): number {
   const ids = idsDelCatalogo(c);
+  const fuera = (o: object, ok: Set<string>) => Object.keys(o).filter((k) => !ok.has(k)).length;
   return (
-    Object.keys(p.tarjetas).filter((k) => !ids.tarjetas.has(k)).length +
-    Object.keys(p.ejercicios).filter((k) => !ids.ejercicios.has(k)).length +
-    Object.keys(p.casos).filter((k) => !ids.casos.has(k)).length
+    fuera(p.tarjetas, ids.tarjetas) +
+    fuera(p.ejercicios, ids.ejercicios) +
+    fuera(p.casos, ids.casos) +
+    fuera(p.trivia.preguntas, ids.preguntas) +
+    Object.entries(p.proyectos).reduce((n, [slug, x]) => {
+      const pasos = ids.proyectos.get(slug);
+      return n + (pasos ? x.hechos.filter((h) => !pasos.has(h)).length : 1);
+    }, 0)
   );
 }
-export function limpiarHuerfanos(p: ProgresoV1, c: Catalogo): ProgresoV1 {
+/** El historial (simulacros, récords, desafíos) no se limpia. */
+export function limpiarHuerfanos(p: Progreso, c: Catalogo): Progreso {
   const ids = idsDelCatalogo(c);
-  const filtrar = <T,>(o: Record<string, T>, ok: Set<string>) => Object.fromEntries(Object.entries(o).filter(([k]) => ok.has(k)));
+  const filtrar = <T,>(o: Record<string, T>, ok: { has(k: string): boolean }) => Object.fromEntries(Object.entries(o).filter(([k]) => ok.has(k)));
   return {
     ...p,
     tarjetas: filtrar(p.tarjetas, ids.tarjetas),
     revlog: p.revlog.filter((r) => ids.tarjetas.has(r.tarjeta)),
     ejercicios: filtrar(p.ejercicios, ids.ejercicios),
     casos: filtrar(p.casos, ids.casos),
+    trivia: { ...p.trivia, preguntas: filtrar(p.trivia.preguntas, ids.preguntas) },
+    proyectos: Object.fromEntries(
+      Object.entries(filtrar(p.proyectos, ids.proyectos)).map(([slug, x]) => [slug, { ...x, hechos: x.hechos.filter((h) => ids.proyectos.get(slug)!.has(h)) }]),
+    ),
   };
 }

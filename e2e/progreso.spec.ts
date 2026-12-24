@@ -56,7 +56,7 @@ test('un archivo inválido avisa y el progreso actual queda intacto', async ({ p
   const invalidos: [string, string, RegExp][] = [
     ['no-json.json', 'esto no es json {', /no es un JSON válido/],
     ['otra-app.json', JSON.stringify({ app: 'otra-cosa', version: 1 }), /no es un progreso del campus/],
-    ['futuro.json', JSON.stringify({ app: 'campus-personal', version: 2 }), /versión más nueva/],
+    ['futuro.json', JSON.stringify({ app: 'campus-personal', version: 3 }), /versión más nueva/],
     ['fecha-mala.json', JSON.stringify({ app: 'campus-personal', version: 1, exportadoEn: null, fsrs: { libreria: 'x', modelo: 'y' }, revlog: [], ejercicios: {}, casos: {}, diasDeEstudio: {},
       tarjetas: { 'a/b#t-x': { card: { stability: 1, stabilityFast: 1, difficulty: 1, dueAt: 'ayer', lastReviewAt: null, state: 2, scheduleStatus: 'review', cardId: 'x', reps: 1, lapses: 0, scheduledDays: 1, learningStep: 0 } } } }), /dueAt/],
   ];

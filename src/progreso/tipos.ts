@@ -1,8 +1,11 @@
-// Forma del catálogo que publica /catalogo.json y que consumen las islas y las métricas.
+// Forma de los datos que consumen las islas y las métricas. Viajan partidos (CONTRATO-V2 §8):
+// /catalogo.json (todas las páginas, sin HTML) y /tarjetas.json (solo el repaso).
+export type Magnitud = 'chico' | 'mediano' | 'grande';
 export interface CatalogoArea { id: string; nombre: string; orden: number; color: string; colorOscuro: string; exigeCasoDeGuardia: boolean }
 export interface CatalogoTema { id: string; area: string; titulo: string; orden: number }
-export interface CatalogoTarjeta { id: string; tema: string; area: string; frenteHtml: string; dorsoHtml: string }
+export interface CatalogoTarjeta { id: string; tema: string; area: string }
 export interface CatalogoPieza { id: string; tema: string; area: string }
+export interface CatalogoProyecto { id: string; titulo: string; area: string; magnitud: Magnitud; temas: string[]; pasos: string[] }
 export interface Catalogo {
   areas: CatalogoArea[];
   temas: CatalogoTema[];
@@ -10,4 +13,14 @@ export interface Catalogo {
   tarjetas: CatalogoTarjeta[];
   ejercicios: CatalogoPieza[];
   casos: CatalogoPieza[];
+  preguntas: CatalogoPieza[];
+  proyectos: CatalogoProyecto[];
 }
+/** Lo que viaja en catalogo.json: ids locales por tema; `area` solo en el ejemplo (su carpeta no es su área). */
+export interface CatalogoRed {
+  areas: CatalogoArea[];
+  temas: { id: string; titulo: string; orden: number; area?: string; t: string[]; e: string[]; c: string[]; q: string[] }[];
+  proyectos: CatalogoProyecto[];
+}
+/** tarjetas.json: id global → [frente en HTML, dorso en HTML] */
+export type TarjetasRed = Record<string, [string, string]>;

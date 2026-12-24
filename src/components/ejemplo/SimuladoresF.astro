@@ -1,0 +1,30 @@
+---
+// Simuladores del paquete F, una instancia por modo: la usan sus e2e. Solo se arma en /ejemplo/simuladores-f/.
+import { componentesMdx as C } from '../mdx';
+---
+<div>
+    <C.SimAprendizaje titulo="Aprendizaje: sobreajuste" modo="sobreajuste" consigna="Subí el grado hasta 10. ¿Cuál de los dos errores te avisa que algo anda mal?" grado={3} />
+    <C.SimAprendizaje titulo="Aprendizaje: arbol" modo="arbol" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAprendizaje titulo="Aprendizaje: red" modo="red" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAprendizaje titulo="Aprendizaje: genetico" modo="genetico" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAprendizaje titulo="Aprendizaje: temperatura" modo="temperatura" consigna="Mové un control y mirá qué cambia." />
+    <C.SimCripto titulo="Cripto: hash" modo="hash" consigna="Cambiá una sola letra y contá cuántos bits cambian." textoA="hola" textoB="holb" />
+    <C.SimCripto titulo="Cripto: diffie-hellman" modo="diffie-hellman" consigna="Mové un control y mirá qué cambia." />
+    <C.SimCripto titulo="Cripto: rsa" modo="rsa" consigna="Mové un control y mirá qué cambia." />
+    <C.SimMovimiento titulo="Movimiento: proyectil" modo="proyectil" consigna="Mové un control y mirá qué cambia." />
+    <C.SimMovimiento titulo="Movimiento: plano" modo="plano" consigna="Mové un control y mirá qué cambia." />
+    <C.SimMovimiento titulo="Movimiento: oscilador" modo="oscilador" consigna="Buscá el amortiguamiento más chico que no rebota." masa={1} rigidez={25} amortiguamiento={1} />
+    <C.SimEscala consigna="Compará un acceso a caché con uno a disco. ¿Cuántos ceros hay en el medio?" unidad="s"
+      items={[
+        { nombre: "Acceso A", valor: 1e-9, f: "id-de-fuente" },
+        { nombre: "Acceso B", valor: 1e-7, f: "id-de-fuente" },
+        { nombre: "Acceso C", valor: 5e-3, f: "id-de-fuente", nota: "Valor típico, no un máximo" },
+      ]} />
+    <C.SimLineaTiempo consigna="Seguí las flechas: ¿qué hizo falta antes de cada paso?"
+      eventos={[
+        { id: "primero", anio: 1936, titulo: "…", detalle: "…", f: "id-de-fuente" },
+        { id: "segundo", anio: 1945, titulo: "…", detalle: "…", conecta: ["primero"], f: "id-de-fuente" },
+        { id: "tercero", anio: 1947, titulo: "…", detalle: "…", f: "id-de-fuente" },
+        { id: "cuarto", anio: 1958, titulo: "…", detalle: "…", conecta: ["tercero"], f: "id-de-fuente" },
+      ]} />
+</div>

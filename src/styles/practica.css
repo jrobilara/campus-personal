@@ -42,6 +42,25 @@
 .ejercicio-pie { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-top: 0.8rem; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 .error-campo { color: var(--mal); font-size: 0.9rem; margin: 0.4rem 0 0; flex-basis: 100%; }
 
+/* Ordenar pasos y emparejar */
+.orden { list-style: decimal; padding-left: 1.4rem; margin: 0 0 0.5rem; display: grid; gap: 0.5rem; }
+.orden li { padding: 0.5rem 0.7rem; border: 2px solid var(--linea); border-radius: 10px; background: var(--papel); margin: 0; }
+.orden-texto { min-width: 0; overflow-wrap: anywhere; }
+.orden-texto p { margin: 0; }
+.orden-botones { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.orden-botones .btn { min-height: 2.5rem; min-width: 4.5rem; }
+.orden-botones .btn:disabled { opacity: 0.45; cursor: default; }
+.orden-aviso { min-height: 1.4em; margin: 0 0 0.5rem; }
+.pares { display: grid; gap: 0.6rem; margin-bottom: 0.9rem; }
+.par { display: grid; gap: 0.4rem; padding: 0.6rem 0.8rem; border: 2px solid var(--linea); border-radius: 10px; background: var(--papel); min-width: 0; }
+.par label { font-weight: 600; overflow-wrap: anywhere; }
+.par select { font: 500 1rem var(--f-texto); width: 100%; max-width: 100%; min-width: 0; min-height: 2.5rem; padding: 0.3rem 0.5rem; border: 2px solid var(--linea-fuerte); border-radius: 8px; background: var(--superficie); color: inherit; }
+.par select:focus-visible { outline: 3px solid var(--color-area); outline-offset: 2px; }
+@media (min-width: 40rem) { .par { grid-template-columns: 1fr 1fr; align-items: center; } .par .marca { grid-column: 1 / -1; } }
+.orden li.correcta, .par.correcta { border-color: var(--ok); background: var(--ok-fondo); }
+.orden li.incorrecta, .par.incorrecta { border-color: var(--mal); background: var(--mal-fondo); }
+.marca { display: block; font: 650 0.85rem var(--f-titulo); margin-top: 0.2rem; }
+
 /* Casos de guardia */
 .caso { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; margin-bottom: 1.2rem; }
 .caso-cab { padding: 1rem 1.2rem; background: var(--tinta); color: var(--papel); }

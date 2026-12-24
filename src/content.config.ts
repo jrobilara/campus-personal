@@ -1,7 +1,8 @@
 // src/content.config.ts — copiado del CONTRATO-CONTENIDO.md §3.2.
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
-import { esquemaArea, esquemaPractica, esquemaTema } from './contenido/esquemas';
+import { parse } from 'yaml';
+import { esquemaArea, esquemaMateriaPlan, esquemaPractica, esquemaProyecto, esquemaTema } from './contenido/esquemas';
 
 const areas = defineCollection({
   loader: file('src/content/areas.yaml'),
@@ -21,4 +22,13 @@ const practicas = defineCollection({
   schema: esquemaPractica,
 });
 
-export const collections = { areas, temas, practicas };
+const materias = defineCollection({
+  loader: file('src/content/materias.yaml', { parser: (t) => (parse(t) as { codigo: string }[]).map((m) => ({ id: m.codigo, ...m })) }),
+  schema: esquemaMateriaPlan,
+});
+const proyectos = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/proyectos', generateId: ({ entry }) => entry.replace(/\.yaml$/, '') }),
+  schema: esquemaProyecto,
+});
+
+export const collections = { areas, temas, practicas, materias, proyectos };
