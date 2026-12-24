@@ -140,7 +140,7 @@ pasos:
   - id: s-graficar
     titulo: Dejalo 48 horas y graficá
     detalle: >-
-      Borrá antes las pruebas con mpremote rm :datos.csv. Con el cargador comercial, a la sombra y lejos del micro y de la estufa. Son unas 2900 líneas, cerca de 100 KB. Cada reinicio agrega al final del mismo archivo. Al terminar, conectá la PC (se corta el registro) y bajalo con mpremote cp :datos.csv . (con el punto final). Abrilo en una planilla y graficá las dos temperaturas contra la hora.
+      Borrá antes las pruebas con mpremote rm :datos.csv. Usá el cargador comercial, ventilado y sin tapar, con todo a la sombra y lejos del microondas y de la estufa. Si medís un rack, dejá la placa afuera, sobre algo aislante: sin tocar chapa, lejos de las zapatillas y nunca dentro de un equipo. Son unas 2900 líneas, cerca de 100 KB. Cada reinicio agrega al final del mismo archivo. Al terminar, conectá la PC (se corta el registro) y bajalo con mpremote cp :datos.csv . (con el punto final). Abrilo en una planilla y graficá las dos temperaturas contra la hora.
     fuente: picow
   - id: s-huecos
     titulo: Contá huecos y diferencia con un script
@@ -176,7 +176,7 @@ seguridad:
 seguir:
   - Alarma al celular cuando pase de un umbral, suscribiéndote al tópico desde la red de casa
   - "Sumar TLS (puerto 8883) al broker, que es parte del mínimo de seguridad de un equipo IoT"
-  - "Modo de bajo consumo a pilas: VSYS admite 1,8 a 5,5 V, así que 3 AA sí y 4 alcalinas nuevas (6,4 V) no"
+  - "Modo de bajo consumo a pilas: VSYS admite 1,8 a 5,5 V, así que 3 AA sí y 4 alcalinas nuevas (6,4 V) no. Nunca con las pilas y el USB a la vez: el USB las cargaría y pueden reventar"
 fuentes:
   - id: ds18b20
     tipo: doc-oficial

@@ -36,7 +36,7 @@ pasos:
   - id: s-probar-led
     titulo: Probá los tres LED directo con las pilas
     detalle: >-
-      En la protoboard: positivo de las pilas, resistencia de 100 Ω, LED (pata larga hacia el positivo), negativo. Armá las tres ramas en paralelo. Medí la tensión sobre cada LED y anotala: la vas a usar al final. Si uno no prende, está al revés o la fila de la protoboard no es la que creés. Si prende muy distinto de los otros, es la dispersión normal entre piezas.
+      No mires los LED de frente. Con las pilas sacadas, armá en la protoboard: positivo de las pilas, resistencia de 100 Ω, LED (pata larga hacia el positivo), negativo. Repetilo para las tres ramas, en paralelo. Poné las pilas, medí la tensión sobre cada LED y anotala: la vas a usar al final. Si uno no prende, está al revés o la fila de la protoboard no es la que creés. Si prende muy distinto de los otros, es la dispersión normal entre piezas.
   - id: s-oscilador
     titulo: Armá el oscilador con el 555 y la perilla
     detalle: >-
@@ -45,12 +45,12 @@ pasos:
   - id: s-frecuencia
     titulo: Comprobá que la frecuencia esté por encima de 200 Hz
     detalle: >-
-      La carga y la descarga pasan cada una por un diodo, así que las dos duran k × R × 10 nF y el período es k × (100 k + 2 k) × 10 nF. Con diodos de 0,6 V, k ronda 1 a 4,5 V: unos 1000 Hz, muy por encima de lo que el ojo ve parpadear (con pilas gastadas baja, pero sigue lejos de 200 Hz). La parte prendida va de 1 a 99 %. Si tu multímetro mide frecuencia, comprobalo en la pata 3. Si la salida queda fija, revisá la orientación de los dos diodos y que las patas 2 y 6 estén unidas.
+      Antes de poner las pilas, revisá que el cable rojo vaya al riel de las patas 8 y 4 y el negro al de la pata 1: al revés, el 555 se daña y calienta. Si algo calienta, apagá con la llave y no lo toques. La carga y la descarga pasan cada una por un diodo, así que las dos duran k × R × 10 nF y el período es k × (100 k + 2 k) × 10 nF. Con diodos de 0,6 V, k ronda 1 a 4,5 V: unos 1000 Hz, muy por encima de lo que el ojo ve parpadear (con pilas gastadas baja, pero sigue lejos de 200 Hz). La parte prendida va de 1 a 99 %. Si tu multímetro mide frecuencia, comprobalo en la pata 3. Si la salida queda fija, revisá la orientación de los dos diodos y que las patas 2 y 6 estén unidas.
     fuente: 1n4148
   - id: s-mosfet
     titulo: Sumá el MOSFET como llave del lado bajo
     detalle: >-
-      Sacá las pilas. Uní los tres cátodos de los LED y llevalos al drenador (D); la fuente (S) va a negativo. De la pata 3 del 555 a la compuerta (G) poné 1 kΩ (así la carga de la compuerta no le pide al 555 más de unos 5 mA), y de la compuerta a negativo 100 kΩ para que la llave quede abierta si el 555 no maneja nada. La hoja del TN0702N3 garantiza como mucho 2,5 Ω con 3 V en la compuerta y 5 Ω con 2 V; aguanta 20 V entre D y S, 530 mA y ±20 V en la compuerta. Con 45 mA pierde como mucho 0,11 V con 3 V (0,23 V con 2 V) y disipa unos 10 mW en el peor caso, contra 1 W. Con la cara plana hacia vos y las patas hacia abajo, de izquierda a derecha: fuente (S), compuerta (G), drenador (D). Vale para el TN0702N3; en otro MOSFET mirá su hoja.
+      Sacá las pilas. Soltá del riel negativo los tres cátodos de los LED, unilos y llevalos al drenador (D); la fuente (S) va a negativo. De la pata 3 del 555 a la compuerta (G) poné 1 kΩ (así la carga de la compuerta no le pide al 555 más de unos 5 mA), y de la compuerta a negativo 100 kΩ para que la llave quede abierta si el 555 no maneja nada. La hoja del TN0702N3 garantiza como mucho 2,5 Ω con 3 V en la compuerta y 5 Ω con 2 V; aguanta 20 V entre D y S, 530 mA y ±20 V en la compuerta. Con 45 mA pierde como mucho 0,11 V con 3 V (0,23 V con 2 V) y disipa unos 10 mW en el peor caso, contra 1 W. Con la cara plana hacia vos y las patas hacia abajo, de izquierda a derecha: fuente (S), compuerta (G), drenador (D). Vale para el TN0702N3; en otro MOSFET mirá su hoja.
     fuente: tn0702
   - id: s-medir
     titulo: Medí la corriente y comparala con la cuenta
@@ -77,7 +77,7 @@ pasos:
   - id: s-caja
     titulo: Montala en una caja
     detalle: >-
-      Los LED del VLHW5100 concentran la luz en un haz angosto (±10°): para leer, poné papel vegetal delante como difusor. Sujetá el portapilas y la perilla, dejá la llave accesible y evitá que patas peladas se toquen. Comprobá que todo siga andando con la caja cerrada antes de pegar nada.
+      Los LED del VLHW5100 concentran la luz en un haz angosto (±10°): para leer, poné papel vegetal delante como difusor. Con las pilas sacadas, sujetá el portapilas y la perilla, dejá la llave accesible y evitá que patas peladas se toquen. Comprobá que todo siga andando con la caja cerrada antes de pegar nada.
 listoCuando:
   - La perilla sube y baja el brillo de punta a punta sin parpadeo visible
   - La corriente medida al máximo difiere menos de 20 % de la calculada

@@ -73,7 +73,7 @@ pasos:
       password_file /ruta/completa/a/claves
       ```
 
-      Arrancalo con mosquitto -c mosquitto.conf (si el puerto está en uso, detené antes el servicio). La clave viaja sin cifrar: no la repitas. En otra terminal, agregá la hora al guardar:
+      Arrancalo con mosquitto -c mosquitto.conf (si el puerto está en uso, detené antes el servicio). La clave viaja sin cifrar: no la repitas, y si es una notebook detené Mosquitto antes de usarla en otra red. En otra terminal, agregá la hora al guardar:
 
       ```
       mosquitto_sub -u estacion -P tu-clave -t patio/clima |
@@ -83,9 +83,9 @@ pasos:
       Probá apagando el wifi: el programa tiene que reconectar solo.
     fuente: mqtt5
   - id: s-consumo
-    titulo: Medí consumo y caída en el cable
+    titulo: Medí la tensión que llega por el cable
     detalle: >-
-      Con un cable de 5 m ida y vuelta de 24 AWG (unos 0,8 Ω) y picos de 500 mA (la hoja del módulo pide una fuente de al menos 0,5 A) se pierden 0,4 V; con 28 AWG, cerca de 1 V, y el micro se reinicia. Antes de unir el cable cortado a la placa, enchufá el cargador y medí cuál de sus puntas es +5 V (sin que se toquen); desenchufá y recién ahí conectá. Medí los 5 V en el extremo lejano con el wifi trabajando: en promedio apuntá a 4,75 V o más; en los picos, que el multímetro no ve, va a bajar unas décimas más: por eso el capacitor de 470 µF y el cable grueso.
+      Con un cable de 5 m ida y vuelta de 24 AWG (unos 0,8 Ω) y picos de 500 mA (la hoja del módulo pide una fuente de al menos 0,5 A) se pierden 0,4 V; con 28 AWG, cerca de 1 V, y el micro se reinicia. Cortá y pelá el cable desenchufado; si es USB, aislá por separado los hilos de datos. Antes de unirlo a la placa, enchufá el cargador y medí cuál de sus puntas es +5 V (sin que se toquen). Desenchufá y recién ahí conectá: +5 V a la pata 5V, el otro a GND, y el USB de la PC desconectado. Las dos alimentaciones juntas pueden dañar la placa o la fuente. Con el multímetro en volts de continua (nunca en mA), medí los 5 V en el extremo lejano con el wifi trabajando: en promedio apuntá a 4,75 V o más; en los picos, que el multímetro no ve, va a bajar unas décimas más: por eso el capacitor de 470 µF y el cable grueso.
     fuente: wroom
   - id: s-esquema
     titulo: Dibujá el esquema y pasá ERC
@@ -95,24 +95,24 @@ pasos:
   - id: s-placa
     titulo: Diseñá la placa y pasá DRC
     detalle: >-
-      Imprimí el diseño en papel 1:1 y apoyá el DevKitC encima antes de fabricar: la separación entre tiras cambia entre modelos. Pistas de alimentación anchas, plano de masa, sin cobre bajo la antena del módulo, agujeros de montaje y puntos de prueba en 5V, 3V3, GND, SDA, SCL y lluvia. Corré el Design Rules Check y recién después exportá Gerber y perforaciones.
+      Imprimí el diseño en papel 1:1 y apoyá el DevKitC encima antes de fabricar: la separación entre tiras cambia entre modelos. Pistas de alimentación anchas, plano de masa, sin cobre bajo la antena del módulo, agujeros de montaje y puntos de prueba en 5V, 3V3, GND, SDA, SCL y lluvia. Dibujá en la serigrafía de qué lado va el USB del DevKitC y cuál es su pata 5V. Corré el Design Rules Check y recién después exportá Gerber y perforaciones.
     fuente: kicad
   - id: s-fabricar
     titulo: Mandá a fabricar y soldá por etapas
     detalle: >-
-      Soldá primero bornera, capacitor y puntos de prueba, y mirá que la franja del capacitor vaya a GND. Sin el ESP32 puesto, medí continuidad: no debe haber corto entre 5V y GND (el capacitor puede hacer pitar un instante, no seguido). Antes de meter el cable del cargador en la bornera, enchufá el cargador y medí en sus dos puntas, sin que se toquen, cuál es +5 V. Desenchufalo, atornillá respetando la polaridad y, con anteojos puestos, volvé a enchufar y medí 5 V en la placa. Desconectá, soldá el resto, enchufá el DevKitC y medí 3V3. Nunca alimentes por la bornera y por el USB del DevKitC a la vez: Espressif lo presenta como opciones excluyentes.
+      Siempre con la placa sin alimentar, anteojos puestos, lugar ventilado y el soldador en su soporte, soldá primero bornera, capacitor y puntos de prueba, y mirá que la franja del capacitor vaya a GND. Sin el ESP32 puesto, medí continuidad: no debe haber corto entre 5V y GND (el capacitor puede hacer pitar un instante, no seguido). Antes de meter el cable del cargador en la bornera, enchufá el cargador y medí en sus dos puntas, sin que se toquen, cuál es +5 V. Desenchufalo, atornillá respetando la polaridad y, con anteojos puestos, volvé a enchufar y medí 5 V en la placa. Desenchufá el cargador y soldá el resto. Antes de poner el DevKitC, repetí la continuidad: sin corto entre 5V y GND, entre 3V3 y GND ni entre 5V y 3V3. Fijate que su pata 5V caiga en el 5V de la placa: girado media vuelta, 5V y GND quedan cruzados y se quema. Ponelo, enchufá el cargador, medí 3V3 y recién después, desenchufado, conectá los sensores. Nunca alimentes por la bornera y por el USB del DevKitC a la vez: Espressif lo presenta como opciones excluyentes.
     fuente: devkitc
   - id: s-montar
     titulo: Montala a la sombra y ventilada
     detalle: >-
-      Sensor en un abrigo ventilado, a la sombra, entre 1,25 y 2 m del suelo, separado de la placa (que calienta) con un cable de I2C corto, de menos de 30 cm. Pluviómetro nivelado, a una distancia de paredes y árboles de al menos dos veces su altura por encima de la boca. La placa en caja estanca con los cables entrando por abajo; el cargador, adentro de casa. Al volver a atornillar el cable, repetí la medición de polaridad antes de conectarlo a la bornera.
+      Sensor en un abrigo ventilado, a la sombra, entre 1,25 y 2 m del suelo, separado de la placa (que calienta) con un cable de I2C corto, de menos de 30 cm. Pluviómetro nivelado, a una distancia de paredes y árboles de al menos dos veces su altura por encima de la boca. La placa en caja estanca con los cables entrando por abajo; el cargador, adentro de casa. Pasá el cable por una ventana o una abertura que ya exista: no agujerees paredes, que pueden tener cables de 220 V. Al volver a atornillarlo, repetí la medición de polaridad, desenchufá el cargador y recién ahí conectalo a la bornera. Trabajá parado en el piso y nunca con tormenta cerca.
     fuente: omm8
   - id: s-comparar
     titulo: Comparalo un mes con la estación oficial
     detalle: >-
-      Conseguí los datos de la estación del Servicio Meteorológico Nacional más cercana y graficá las dos series de temperatura y lluvia acumulada por día. Contá huecos sobre las 4320 líneas que da un mes a una cada 10 minutos. Explicá las diferencias: distancia, altura, sol sobre tu abrigo, lluvia que cayó en un barrio y no en otro. No la ajustes hasta saber por qué difiere.
+      Conseguí los datos de la estación del Servicio Meteorológico Nacional más cercana y graficá las dos series de temperatura y lluvia acumulada por día. Contá huecos sobre las 4320 líneas que da un mes a una cada 10 minutos. Anotá cuándo la desenchufaste por tormenta: esas horas no cuentan como huecos. Explicá las diferencias: distancia, altura, sol sobre tu abrigo, lluvia que cayó en un barrio y no en otro. No la ajustes hasta saber por qué difiere.
 listoCuando:
-  - Un mes de datos con menos de 5 % de huecos (menos de 216 de 4320 líneas)
+  - Un mes de datos con menos de 5 % de huecos (menos de 216 de 4320 líneas), sin contar las horas desenchufada por tormenta
   - Un gráfico de tus datos contra la estación oficial, con cada diferencia grande explicada
 seguridad:
   - "Afuera van solo 5 V: el cargador y toda conexión a 220 V quedan adentro, sin alargues ni enchufes a la intemperie"
@@ -120,7 +120,7 @@ seguridad:
   - "Soldar quema: soporte, lugar ventilado, anteojos, y manos lavadas antes de comer"
   - "Cortá las patas sobrantes con anteojos, apuntando hacia abajo"
   - "Desconectá antes de tocar cables y revisá la polaridad de la bornera y del capacitor electrolítico"
-  - "Con tormenta eléctrica, desenchufá el cargador: el cable de afuera puede traer una sobretensión"
+  - "Antes de que llegue una tormenta eléctrica, desenchufá el cargador: el cable de afuera puede traer una sobretensión. Con la tormenta encima, no toques ese cable"
 seguir:
   - Sumarla a una red abierta de estaciones ciudadanas
   - Agregar anemómetro y veleta, o alimentarla con panel solar y pilas NiMH con un circuito comercial

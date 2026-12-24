@@ -38,7 +38,7 @@ pasos:
   - id: s-rango
     titulo: Comprobá que nunca salga del rango del conversor
     detalle: >-
-      El operacional está alimentado con los mismos 3,3 V que la referencia del conversor, así que su salida no puede pasarse de 0 a 3,3 V: con un grito recorta, pero no daña nada. No lo alimentes con 5 V. Medí la salida en reposo: unos 1,65 V. Si está pegada a un extremo, revisá la red de Vref y la realimentación. El conversor de la Pico va en GP26.
+      El operacional está alimentado con los mismos 3,3 V que la referencia del conversor, así que su salida no puede pasarse de 0 a 3,3 V: con un grito recorta, pero no daña nada. No lo alimentes con 5 V. Medí la salida en reposo: unos 1,65 V. Si está pegada a un extremo, revisá la red de Vref y la realimentación. Antes de llevar nada a GP26, medí entre las patas 8 y 4 del operacional: tienen que dar 3,3 V. Si dan 5 V, está conectado a VBUS: desenchufá y pasalo a 3V3(OUT). El conversor de la Pico va en GP26; conectalo con el USB desconectado.
   - id: s-filtro
     titulo: Calculá y armá el pasabajos antialias
     detalle: >-
@@ -110,7 +110,7 @@ pasos:
   - id: s-alias
     titulo: Sacá el filtro y provocá un alias
     detalle: >-
-      Con GP26 directo en el primer operacional, tocá 7560 Hz: aparece un pico en 440 Hz, porque 8000 − 7560 = 440. Volvé a poner el filtro: el falso 440 queda en 0,14 de su amplitud (−17 dB), atenuado pero no borrado. Un filtro de segundo orden no alcanza para hacerlo desaparecer.
+      Con GP26 directo en el primer operacional, tocá 7560 Hz a volumen moderado, sin acercar el oído al parlante: aparece un pico en 440 Hz, porque 8000 − 7560 = 440. Volvé a poner el filtro: el falso 440 queda en 0,14 de su amplitud (−17 dB), atenuado pero no borrado. Un filtro de segundo orden no alcanza para hacerlo desaparecer.
     fuente: dsp3
 listoCuando:
   - El pico de un tono de 440 Hz aparece a menos de 4 Hz de 440

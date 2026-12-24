@@ -209,3 +209,9 @@ En la Pico W el USB alimenta VSYS por un diodo (hoja de Pico W, «Powering»): c
 **Cierre:** aplicados los 19 con esta redacción, los seis quedan aprobados sin otra vuelta. Si se cambia el texto de E1 a E5, P1, P2, L1, A1, S1, T1 o T2, que lo mire otro agente.
 
 Estado: APROBADOS CON ARREGLOS · 19 abiertos (1 grave, 11 medios, 7 menores)
+
+## Cierre (2026-12-24, director)
+
+Los 19 arreglos quedaron aplicados con el texto exacto (por script, cada uno encontrado una sola vez). El aviso de que nadie armó los circuitos se agregó en la ficha de los proyectos de hardware.
+
+Estado: APROBADOS · 0 abiertos

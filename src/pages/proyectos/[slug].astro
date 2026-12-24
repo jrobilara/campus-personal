@@ -47,6 +47,7 @@ const enLinea = textoCortoEnLinea;
       {d.seguridad.length > 0
         ? <ul>{d.seguridad.map((x) => <li set:html={enLinea(x)} />)}</ul>
         : <p>Este proyecto no trae indicaciones de seguridad propias.</p>}
+      {hardware && <p>El circuito se revisó con hojas de datos y cuentas, pero nadie lo armó todavía. Comprobá cada paso antes de seguir con el próximo.</p>}
     </section>
 
     <section aria-labelledby="mat-t" class="proy-bloque" id="materiales">
