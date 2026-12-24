@@ -1,0 +1,46 @@
+// Lo puro de /materias/: agrupar el plan y decir qué pasa con cada materia.
+export const CARRERAS = [
+  { id: 'ing-informatica', nombre: 'Ingeniería en Informática', aviso: null },
+  { id: 'ing-electronica', nombre: 'Ingeniería Electrónica', aviso: 'Solo por nombre: el plan no trae los contenidos de las materias. Los temas que ves se eligieron por el nombre de cada una.' },
+  { id: 'lic-gestion-tecnologia', nombre: 'Licenciatura en Gestión de Tecnología', aviso: 'Solo por nombre: la universidad no publica sus contenidos.' },
+] as const;
+
+interface Ubicada { carrera: string; anio: number | null; cuatrimestre: 1 | 2 | null }
+const CUATRIMESTRE = { 1: '1.er cuatrimestre', 2: '2.º cuatrimestre' } as const;
+
+export function agruparPlan<M extends Ubicada>(plan: M[]) {
+  return CARRERAS.map((c) => {
+    const periodos = new Map<string, { orden: number; titulo: string; materias: M[] }>();
+    for (const m of plan.filter((x) => x.carrera === c.id)) {
+      const orden = m.anio === null ? 1000 : m.anio * 10 + (m.cuatrimestre ?? 3);
+      const titulo = m.anio === null ? 'Sin año fijo' : `${m.anio}.º año, ${m.cuatrimestre ? CUATRIMESTRE[m.cuatrimestre] : 'anuales'}`;
+      const p = periodos.get(titulo) ?? { orden, titulo, materias: [] };
+      p.materias.push(m);
+      periodos.set(titulo, p);
+    }
+    return { ...c, periodos: [...periodos.values()].sort((a, b) => a.orden - b.orden) };
+  }).filter((c) => c.periodos.length > 0);
+}
+
+export const temasDeMateria = <T extends { data: { materias: { carrera: string; codigo: string }[] } }>(temas: T[], m: { carrera: string; codigo: string }): T[] =>
+  temas.filter((t) => t.data.materias.some((x) => x.carrera === m.carrera && x.codigo === m.codigo));
+
+const SIN_TEMAS = {
+  idioma: 'Es de idioma: el campus no la cubre.',
+  'computacion-transversal': 'Computación transversal: el campus no la cubre.',
+  practica: 'Es la práctica profesional: no lleva temas.',
+  taller: 'Es un taller: se cursa haciendo, no lleva temas propios.',
+  electiva: 'Es electiva: el campus no la exige.',
+  'proyecto-final': 'Es el trabajo final: no lleva temas.',
+  'programa-no-publicado': 'La universidad no publicó su programa.',
+  'programa-sin-relevar': 'Programa sin verificar. Falta leer su programa.',
+  'solo-por-nombre': 'Todavía no hay temas.',
+} as const;
+
+/** El renglón que acompaña a una materia; `null` si sus temas se explican solos. */
+export function explicarMateria(m: { exigeCobertura: boolean; motivo?: keyof typeof SIN_TEMAS }, temas: number): string | null {
+  if (temas === 0) return m.exigeCobertura || !m.motivo ? 'Todavía no hay temas.' : SIN_TEMAS[m.motivo];
+  if (m.motivo === 'programa-sin-relevar') return 'Programa sin verificar: la relación es solo por el nombre de la materia.';
+  if (m.motivo === 'solo-por-nombre') return 'Relación solo por nombre.';
+  return null;
+}

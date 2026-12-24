@@ -42,6 +42,25 @@ export async function leerProgresoDe(almacen: Almacen): Promise<Progreso> {
   return r.estado === 'ok' ? r.progreso : progresoVacio();
 }
 
+export class ErrorProgresoDanado extends Error {
+  constructor() {
+    super('El progreso guardado está dañado.');
+    this.name = 'ErrorProgresoDanado';
+  }
+}
+
+/**
+ * Lo que se exporta se vuelve a leer del disco: si no se puede leer o está dañado, tira un error.
+ * Nunca se descarga un archivo vacío como si fuera el progreso real.
+ */
+export async function leerParaExportar(almacen: Almacen): Promise<Progreso> {
+  const r = interpretarProgreso(await leerCrudo(almacen));
+  if (r.estado === 'ok') return r.progreso;
+  if (r.estado === 'vacio') return progresoVacio();
+  if (r.estado === 'futuro') throw new ErrorVersionFutura(r.version);
+  throw new ErrorProgresoDanado();
+}
+
 export function exportarProgreso(p: Progreso, ahora: Date): { nombre: string; texto: string } {
   const d = ahora;
   const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -125,7 +144,8 @@ export async function deshacerImportacion(almacen: Almacen): Promise<boolean> {
 }
 /** Borra también v1: si quedara, el progreso viejo reaparecería al recargar. */
 export async function reiniciarProgreso(almacen: Almacen): Promise<void> {
-  for (const c of [CLAVE_PROGRESO, CLAVE_PROGRESO_V1, CLAVE_ANTES, CLAVE_PROGRESO_DANADO]) await almacen.borrar(c);
+  // v1 primero: si algo falla a mitad, queda lo nuevo y no reaparece lo viejo
+  for (const c of [CLAVE_PROGRESO_V1, CLAVE_PROGRESO, CLAVE_ANTES, CLAVE_PROGRESO_DANADO]) await almacen.borrar(c);
   try {
     globalThis.localStorage?.removeItem(CLAVE_DESAFIO);
     globalThis.sessionStorage?.removeItem(CLAVE_SIMULACRO);

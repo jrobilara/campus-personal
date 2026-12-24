@@ -1,0 +1,103 @@
+---
+import '../../styles/proyectos.css';
+import Base from '../../layouts/Base.astro';
+import Fuentes from '../../components/Fuentes.astro';
+import PasosProyecto from '../../islas/PasosProyecto';
+import { cargarCampus } from '../../contenido/campus';
+import { sinFormato, textoCorto, textoCortoEnLinea } from '../../lib/texto-corto';
+import { ALIMENTACION, DIFICULTAD, DURACION, MAGNITUD, TIPO, materiasDelProyecto, rutaTema, textoCosto, textoHoras, textoMes } from '../../lib/proyectos';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const campus = await cargarCampus();
+  return campus.proyectos.map((proyecto) => ({ params: { slug: proyecto.id }, props: { proyecto } }));
+}
+const { proyecto } = Astro.props;
+const d = proyecto.data;
+const campus = await cargarCampus();
+const area = campus.areas.find((a) => a.id === d.area)!;
+const temas = d.temas.map((id) => campus.temas.find((t) => t.id === id)!); // ya vienen solo los visibles
+const materias = materiasDelProyecto(temas, d.materias, campus.materias);
+const hardware = d.tipo === 'hardware';
+const pasos = d.pasos.map((s) => ({
+  id: s.id, tituloHtml: textoCortoEnLinea(s.titulo), detalleHtml: textoCorto(s.detalle), ...(s.fuente ? { fuente: s.fuente } : {}),
+}));
+const enLinea = textoCortoEnLinea;
+---
+<Base titulo={`${sinFormato(d.titulo)} · Campus personal`} descripcion={sinFormato(d.resumen)} activo="proyectos" colorArea={area.color} colorAreaOscuro={area.colorOscuro} noindex={d.ejemplo} sinBuscador={d.ejemplo}>
+  <main id="contenido" class="angosto proyecto" {...(d.ejemplo ? { 'data-pagefind-ignore': '' } : { 'data-pagefind-body': '', 'data-pagefind-meta': `area:${area.nombre}`, 'data-pagefind-filter': `area:${area.nombre}` })}>
+    {!d.ejemplo && <span data-pagefind-filter="clase:Proyectos" data-pagefind-meta="clase:Proyecto"></span>}
+    <header class="tema-cab">
+      <p class="migas"><a href={url('proyectos/')}>Proyectos</a> · <a href={url(`${area.id}/`)}>{area.nombre}</a></p>
+      <h1 data-pagefind-meta="title" set:html={enLinea(d.titulo)} />
+      <p class="resumen" set:html={enLinea(d.resumen)} />
+    </header>
+
+    <dl class="proy-datos ficha-proyecto" data-testid="ficha">
+      <div><dt>Tamaño</dt><dd>{MAGNITUD[d.magnitud]} ({DURACION[d.magnitud]})</dd></div>
+      <div><dt>Horas</dt><dd>{textoHoras(d.horas)}</dd></div>
+      <div><dt>Costo orientativo</dt><dd>{textoCosto(d.costo)} <small>(precios de {textoMes(d.costo.fecha)}{d.costo.nota && <>; <Fragment set:html={enLinea(d.costo.nota)} /></>})</small></dd></div>
+      <div><dt>Dificultad</dt><dd>{DIFICULTAD[d.dificultad]}</dd></div>
+      <div><dt>Tipo</dt><dd>{TIPO[d.tipo]}</dd></div>
+      {d.alimentacion && <div><dt>Alimentación</dt><dd>{ALIMENTACION[d.alimentacion]}</dd></div>}
+    </dl>
+
+    <section aria-labelledby="seg-t" class:list={['proy-bloque', 'proy-seguridad', { hardware }]} id="seguridad">
+      <h2 id="seg-t">⚠ Seguridad{hardware && ': leé esto antes de conectar nada'}</h2>
+      {d.seguridad.length > 0
+        ? <ul>{d.seguridad.map((x) => <li set:html={enLinea(x)} />)}</ul>
+        : <p>Este proyecto no trae indicaciones de seguridad propias.</p>}
+    </section>
+
+    <section aria-labelledby="mat-t" class="proy-bloque" id="materiales">
+      <h2 id="mat-t">Materiales</h2>
+      <ul>
+        {d.materiales.map((m) => (
+          <li>
+            {m.cantidad && <>{m.cantidad} × </>}<span set:html={enLinea(m.nombre)} />
+            {m.opcional && <span class="meta"> (opcional)</span>}
+            {m.nota && <span class="meta">: <Fragment set:html={enLinea(m.nota)} /></span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {d.prerrequisitos.length > 0 && (
+      <section aria-labelledby="pre-t" class="proy-bloque">
+        <h2 id="pre-t">Antes de empezar conviene</h2>
+        <ul>{d.prerrequisitos.map((x) => <li set:html={enLinea(x)} />)}</ul>
+      </section>
+    )}
+
+    <section aria-labelledby="pasos-t" class="proy-bloque" id="pasos">
+      <h2 id="pasos-t">Pasos</h2>
+      <PasosProyecto client:load proyecto={proyecto.id} pasos={pasos} />
+    </section>
+
+    <section aria-labelledby="listo-t" class="proy-bloque">
+      <h2 id="listo-t">Está listo cuando…</h2>
+      <ul>{d.listoCuando.map((x) => <li set:html={enLinea(x)} />)}</ul>
+    </section>
+
+    <section aria-labelledby="seguir-t" class="proy-bloque">
+      <h2 id="seguir-t">Cómo seguir</h2>
+      <ul>{d.seguir.map((x) => <li set:html={enLinea(x)} />)}</ul>
+    </section>
+
+    <section aria-labelledby="temas-t" class="proy-bloque" id="temas">
+      <h2 id="temas-t">Temas que aplica</h2>
+      <ul>{temas.map((t) => <li><a href={url(rutaTema(t))}>{t.data.titulo}</a></li>)}</ul>
+      {materias.length > 0 && (
+        <>
+          <h3>Materias</h3>
+          <ul>{materias.map((m) => <li><a href={url(`materias/#m-${m.codigo}`)}>{m.nombre}</a> <span class="meta">({m.codigo})</span></li>)}</ul>
+        </>
+      )}
+    </section>
+
+    <section aria-labelledby="fuentes-t" class="proy-bloque" id="fuentes">
+      <h2 id="fuentes-t">Fuentes</h2>
+      <Fuentes fuentes={d.fuentes} fecha={d.fechaVerificacion} />
+    </section>
+  </main>
+</Base>

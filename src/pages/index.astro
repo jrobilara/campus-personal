@@ -23,6 +23,32 @@ const cuenta = (id: string) => campus.temas.filter((t) => t.area === id).length;
       <CurvaOlvido />
     </section>
 
+    <section aria-labelledby="mas-t">
+      <h2 id="mas-t" class="solo-lectores">Ponerse a prueba y aplicar</h2>
+      <ul class="entradas">
+        <li>
+          <a class="entrada" href={url('desafio/')}>
+            <h3>Desafío del día</h3>
+            <p>Unas preguntas para ver cuánto te acordás. También hay trivia y simulacro de examen.</p>
+          </a>
+        </li>
+        <li>
+          <a class="entrada" href={url('proyectos/')}>
+            <h3>Proyectos</h3>
+            <p>{campus.proyectos.length === 0
+              ? 'Para llevar lo estudiado a algo que funcione. Se están armando.'
+              : `${campus.proyectos.length} ${campus.proyectos.length === 1 ? 'proyecto' : 'proyectos'} con materiales, pasos y seguridad.`}</p>
+          </a>
+        </li>
+        <li>
+          <a class="entrada" href={url('materias/')}>
+            <h3>Materias</h3>
+            <p>Qué temas preparan cada materia de tu plan de la UNLaM.</p>
+          </a>
+        </li>
+      </ul>
+    </section>
+
     <section aria-labelledby="areas-t">
       <h2 id="areas-t" class="titulo-lista">Las áreas</h2>
       <ul class="indice">

@@ -1,0 +1,12 @@
+---
+// "Ponete a prueba": desafío del día, trivia y simulacro. El banco (trivia.json) lo pide la isla al entrar.
+import Base from '../../layouts/Base.astro';
+import Desafio from '../../islas/desafio/Desafio';
+import '../../styles/desafio.css';
+---
+<Base titulo="Ponete a prueba · Campus personal" activo="desafio" sinBuscador noindex>
+  <main id="contenido" data-pagefind-ignore>
+    <Desafio client:only="react"><p class="meta" slot="fallback">Cargando…</p></Desafio>
+    <noscript><p>Ponete a prueba necesita JavaScript.</p></noscript>
+  </main>
+</Base>
