@@ -341,8 +341,18 @@ export function verificarMundo(mundo: MundoContenido, opciones: OpcionesIntegrid
   return out;
 }
 
-/** Áreas y cantidad de materias de v1: piso de lo que tiene que seguir visible. */
+/** Las áreas de v1: piso de lo que tiene que seguir visible. */
 export const AREAS_V1 = ['analisis-datos', 'arquitecturas', 'servidores', 'matematica-fisica', 'probabilidad-estadistica', 'soporte'] as const;
+/** Las que `final: true` exige completas (SPEC v2). `senales-control` es del SPEC-2 y todavía no entra en el candado. */
+export const AREAS_FINAL = [...AREAS_V1, 'electronica', 'energia', 'informatica', 'redes-seguridad', 'ia', 'software-gestion', 'cultura-general'] as const;
+
+/** Un proyecto se ve con su área visible y ≥1 tema visible; los temas ocultos se omiten (sin enlaces rotos). */
+export function proyectosQueSeVen<T extends { data: Proyecto }>(proyectos: T[], areas: ReadonlySet<string>, temas: ReadonlySet<string>): T[] {
+  return proyectos
+    .filter((p) => areas.has(p.data.area))
+    .map((p) => ({ ...p, data: { ...p.data, temas: p.data.temas.filter((t) => temas.has(t)) } }))
+    .filter((p) => p.data.temas.length > 0);
+}
 const MAGNITUDES = ['chico', 'mediano', 'grande'] as const;
 const ARCHIVO_COBERTURA = 'src/content/cobertura.yaml';
 
@@ -359,7 +369,8 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
   const materiaPorCodigo = new Map(materias.map((x) => [x.codigo, x]));
   const reales = temas.filter((t) => !t.data.ejemplo);
   const temaVisible = (id: string) => { const t = temaPorId.get(id); return !!t && visibles.has(t.data.area); };
-  const proyectosVisibles = proyectos.filter((p) => !p.data.ejemplo && visibles.has(p.data.area));
+  // con sus listas de temas completas: I21 cuenta también los que la página omite
+  const proyectosVisibles = proyectos.filter((p) => !p.data.ejemplo && visibles.has(p.data.area) && p.data.temas.some(temaVisible));
 
   // I16 — materias que existen y coinciden
   temas.forEach((t) => {
@@ -373,6 +384,12 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
   proyectos.forEach((p) => {
     p.data.materias.forEach((c, i) => {
       if (!materiaPorCodigo.has(c)) err('I16', p.archivo, `materias.${i}`, `la materia ${c} no está en src/content/materias.yaml`);
+    });
+  });
+
+  materias.forEach((x) => {
+    x.correlativas.filter((c) => !materiaPorCodigo.has(c)).forEach((c) => {
+      err('I16', 'src/content/materias.yaml', `codigo=${x.codigo}`, `la correlativa ${c} no está en materias.yaml`);
     });
   });
 
@@ -455,12 +472,13 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
   cob.profundizadas.filter((a) => !(AREAS_V1 as readonly string[]).includes(a)).forEach((a) => mal('profundizadas', `"${a}" no es un área de v1`));
   if (cob.final) {
     (['visibles', 'trivia', 'proyectos'] as const).forEach((k) => {
-      const faltan = areas.filter((a) => !cob[k].includes(a.id));
-      if (faltan.length) mal(k, `con final: true van todas las áreas (falta: ${faltan.map((a) => a.id).join(', ')})`);
+      const faltan = AREAS_FINAL.filter((a) => areasIds.has(a) && !cob[k].includes(a));
+      if (faltan.length) mal(k, `con final: true van las 13 áreas (falta: ${faltan.join(', ')})`);
     });
     AREAS_V1.filter((a) => !cob.profundizadas.includes(a)).forEach((a) => mal('profundizadas', `con final: true falta "${a}"`));
     if (!cob.materias) mal('materias', 'con final: true tiene que estar en true');
-    materias.filter((x) => x.motivo === 'programa-sin-relevar').forEach((x) => mal(`materias.${x.codigo}`, `con final: true no puede quedar "${x.nombre}" sin relevar`));
+    // solo aviso: el sitio de la facultad no deja leer esos programas; se vinculan por nombre, sin afirmar qué piden
+    materias.filter((x) => x.motivo === 'programa-sin-relevar').forEach((x) => err('I25', ARCHIVO_COBERTURA, `materias.${x.codigo}`, `"${x.nombre}" sigue con el programa sin leer: se vincula solo por nombre`, 'aviso'));
   }
 
   // I26 — nada visible apunta a algo que no tiene página (la parte "no existe" de los temas la marca I4)
@@ -469,9 +487,10 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
       if (temaPorId.has(pr) && !temaVisible(pr)) err('I26', t.archivo, `prerrequisitos.${i}`, `el tema "${pr}" está oculto: el enlace daría 404`, estricto);
     });
   });
-  proyectosVisibles.forEach((p) => {
+  // un tema oculto se omite de la página del proyecto; uno que no existe es un error de tipeo
+  proyectos.filter((p) => !p.data.ejemplo && visibles.has(p.data.area)).forEach((p) => {
     p.data.temas.forEach((id, i) => {
-      if (!temaVisible(id)) err('I26', p.archivo, `temas.${i}`, `el tema "${id}" no existe o está oculto: el enlace daría 404`, estricto);
+      if (!temaPorId.has(id)) err('I26', p.archivo, `temas.${i}`, `el tema "${id}" no existe`, estricto);
     });
   });
 }

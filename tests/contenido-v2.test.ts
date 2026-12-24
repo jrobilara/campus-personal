@@ -4,10 +4,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import {
-  esAcademica, esquemaArea, esquemaCobertura, esquemaEjercicio, esquemaMateriaPlan, esquemaPractica, esquemaProyecto, esquemaTrivia,
+  esAcademica, esquemaArea, esquemaCobertura, esquemaEjercicio, esquemaMateriaPlan, esquemaPractica, esquemaProyecto, esquemaTema, esquemaTrivia,
   type Cobertura, type MateriaPlan, type Proyecto, type Trivia,
 } from '../src/contenido/esquemas';
-import { RUTAS_RESERVADAS, verificarMundo, type FotoV1, type MundoContenido, type Problema } from '../src/contenido/integridad';
+import { proyectosQueSeVen, RUTAS_RESERVADAS, verificarMundo, type FotoV1, type MundoContenido, type Problema } from '../src/contenido/integridad';
 import { conBorrador, leerCobertura } from '../src/contenido/cobertura';
 import { armarCatalogo, armarTarjetas, armarTrivia } from '../src/contenido/datos-islas';
 import { expandirCatalogo } from '../src/progreso/catalogo-cliente';
@@ -82,17 +82,31 @@ describe('esquemas nuevos', () => {
 });
 
 describe('contenido real', () => {
-  it('areas.yaml: 13 áreas válidas, sin ids reservados', () => {
+  it('areas.yaml: 14 áreas válidas, sin ids reservados', () => {
     const areas = (leerYaml('areas.yaml') as unknown[]).map((a) => esquemaArea.parse(a));
-    expect(areas).toHaveLength(13);
-    expect(areas.map((a) => a.orden)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    expect(areas).toHaveLength(14);
+    expect(areas.map((a) => a.orden)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
     expect(areas.filter((a) => (RUTAS_RESERVADAS as readonly string[]).includes(a.id))).toEqual([]);
   });
   it('materias.yaml valida y sin códigos repetidos', () => {
     const ms = (leerYaml('materias.yaml') as unknown[]).map((m) => esquemaMateriaPlan.parse(m));
     expect(new Set(ms.map((m) => m.codigo)).size).toBe(ms.length);
     expect(ms.filter((m) => m.exigeCobertura)).toHaveLength(30);
+    const electronica = ms.filter((m) => m.carrera === 'ing-electronica');
+    expect(electronica.map((m) => m.codigo)).toEqual(Array.from({ length: 37 }, (_, i) => `E${String(i + 1).padStart(2, '0')}`));
+    expect(electronica.every((m) => !m.exigeCobertura && m.motivo === 'solo-por-nombre' && m.anio !== null)).toBe(true);
+    expect(electronica.map((m) => m.anio).filter((a) => a === 6)).toHaveLength(2);
     expect(ms.filter((m) => m.motivo === 'programa-sin-relevar')).toHaveLength(21);
+  });
+  it('correlativas de Informática según el plan 2023, todas existentes', () => {
+    const ms = (leerYaml('materias.yaml') as unknown[]).map((m) => esquemaMateriaPlan.parse(m));
+    const de = (c: string) => ms.find((m) => m.codigo === c)!.correlativas;
+    expect(de('3621')).toEqual([]);
+    expect(de('3628')).toEqual(['3622']);
+    expect(de('3680')).toEqual(['3638', '3636', '3635', '3632', '3630', '3626', '3625', '3624', '3623', '3621']);
+    expect(de('3670')).toEqual(['3664', '3656']);
+    const codigos = new Set(ms.map((m) => m.codigo));
+    expect(ms.flatMap((m) => m.correlativas).filter((c) => !codigos.has(c))).toEqual([]);
   });
   it('cobertura.yaml valida', () => expect(() => leerCobertura()).not.toThrow());
 });
@@ -225,6 +239,45 @@ describe('I16-I27', () => {
   });
 });
 
+describe('ajustes del director y SPEC-2', () => {
+  it('alimentacion admite "manual"; 220 V sigue sin existir', () => {
+    const p = { ...proyectoBase(), tipo: 'hardware', seguridad: ['Cuidado.'] };
+    expect(esquemaProyecto.safeParse({ ...p, alimentacion: 'manual' }).success).toBe(true);
+    expect(esquemaProyecto.safeParse({ ...p, alimentacion: 'litio' }).success).toBe(false);
+  });
+  it('carrera ing-electronica y códigos E01 a E37', () => {
+    const t = temaEjemplo().tema.data;
+    const con = (codigo: string) => esquemaTema.safeParse({ ...t, materias: [{ carrera: 'ing-electronica', codigo, nombre: 'x' }] }).success;
+    expect([con('E01'), con('E37'), con('3621')]).toEqual([true, true, true]);
+    expect([con('E00'), con('E38'), con('E1'), con('362')]).toEqual([false, false, false, false]);
+    expect(esquemaProyecto.safeParse({ ...proyectoBase(), materias: ['E16'] }).success).toBe(true);
+  });
+  it('I16: una correlativa que no existe es error', () => {
+    const conCorrelativa = (c: string) => mundo({ materias: [...MATERIAS(), materia('3656', 'Estadística Aplicada', { correlativas: [c] })] }).m;
+    dura('I16', conCorrelativa('3651'), conCorrelativa('9999'));
+  });
+  it('I25 con final: una materia sin relevar es aviso, no error', () => {
+    const m = mundo({
+      cobertura: cobertura({ final: true }),
+      materias: [materia('3623', 'Programación Inicial', { exigeCobertura: false, motivo: 'programa-sin-relevar', programa: undefined })],
+    }).m;
+    expect(de(correr(m, true), 'I25').filter((p) => p.campo === 'materias.3623').map((p) => p.severidad)).toEqual(['aviso']);
+  });
+  it('un proyecto se ve con su área visible y ≥1 tema visible, y los temas ocultos se omiten', () => {
+    const areas = new Set(['analisis-datos']);
+    const temas = new Set([T]);
+    const vistos = proyectosQueSeVen([proyecto('a', { temas: [T, 'electronica/ohm-y-kirchhoff'] }), proyecto('b', { temas: ['electronica/ohm-y-kirchhoff'] }), proyecto('c', { area: 'soporte' })], areas, temas);
+    expect(vistos.map((p) => [p.id, p.data.temas])).toEqual([['a', [T]]]);
+  });
+  it('I26: un proyecto puede nombrar un tema oculto (se omite), pero no uno que no existe', () => {
+    const oculto = temaReal('soporte/otro', { orden: 9 });
+    const x = mundo({ cobertura: cobertura({ visibles: ['analisis-datos'] }), proyectos: [proyecto('x', { temas: [T, 'soporte/otro'] })] });
+    x.m.temas.push(oculto.tema);
+    x.m.practicas.push(oculto.practica);
+    expect(de(correr(x.m, true), 'I26')).toEqual([]);
+  });
+});
+
 describe('cobertura: momentos y borrador', () => {
   const V1 = cobertura().visibles;
   const ids = [...V1, 'electronica', 'energia', 'informatica', 'redes-seguridad', 'ia', 'software-gestion', 'cultura-general'];
@@ -249,7 +302,7 @@ describe('cobertura: momentos y borrador', () => {
     expect(x.trivia).toEqual(['electronica', 'soporte']);
     expect(x.profundizadas).toEqual(['soporte']);
     expect(c.visibles).toHaveLength(6);
-    expect(conBorrador(c, { CAMPUS_BORRADOR: 'todas' }, ids).visibles).toHaveLength(13);
+    expect(conBorrador(c, { CAMPUS_BORRADOR: 'todas' }, ids).visibles).toHaveLength(13); // las ids que le pasan
     expect(() => conBorrador(c, { CAMPUS_BORRADOR: 'nada' }, ids)).toThrow(/no existe/);
     expect(() => conBorrador(c, { CAMPUS_BORRADOR: 'todas', CI: 'true' }, ids)).toThrow(/CI/);
   });
@@ -322,7 +375,13 @@ describe('simuladores v2', () => {
   const usos: [string, Record<string, unknown>][] = Object.entries(modos).flatMap(([s, ms]) => ms.map((modo) => [s, { consigna: 'x', modo }] as [string, Record<string, unknown>]));
   usos.push(['SimEscala', { consigna: 'x', unidad: 's', items: [1, 2, 3].map((v) => ({ nombre: `n${v}`, valor: v, f: 'ross' })) }]);
   usos.push(['SimLineaTiempo', { consigna: 'x', eventos: [1, 2, 3, 4].map((v) => ({ id: `e${v}`, anio: 1900 + v, titulo: 't', detalle: 'd', f: 'ross' })) }]);
-  it('son 27 en el catálogo', () => expect(NOMBRES_SIMULADORES).toHaveLength(27));
+  it('son 29 en el catálogo', () => expect(NOMBRES_SIMULADORES).toHaveLength(29));
+  it('SimSenal y SimControl: por ahora consigna y modo de texto (sus props llegan en un anexo)', () => {
+    for (const s of ['SimSenal', 'SimControl'] as const) {
+      expect(ESQUEMAS_SIMULADORES[s].safeParse({ consigna: 'x', modo: 'algo' }).success).toBe(true);
+      expect(ESQUEMAS_SIMULADORES[s].safeParse({ consigna: 'x' }).success).toBe(false);
+    }
+  });
   it('los 48 usos validan solo con los valores por defecto', () => {
     expect(usos).toHaveLength(48);
     for (const [nombre, props] of usos) {

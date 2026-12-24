@@ -29,7 +29,7 @@ export const esquemaArea = z.object({
   orden: z.number().int().min(1),
   color: z.string().regex(/^#[0-9a-f]{6}$/, 'color en hex minúscula, ej. "#2563eb"'),
   colorOscuro: z.string().regex(/^#[0-9a-f]{6}$/, 'color en hex minúscula, ej. "#60a5fa"'),
-  icono: z.enum(['barras', 'capas', 'servidor', 'funcion', 'campana', 'auricular', 'chip', 'rayo', 'codigo', 'escudo', 'neurona', 'tablero', 'libro']),
+  icono: z.enum(['barras', 'capas', 'servidor', 'funcion', 'campana', 'auricular', 'chip', 'rayo', 'codigo', 'escudo', 'neurona', 'tablero', 'libro', 'onda']),
   descripcion: texto.max(200),
   exigeCasoDeGuardia: z.boolean(),
 });
@@ -114,9 +114,14 @@ export const esAcademica = (f: Fuente): boolean =>
   !f.verMas && (f.tipo === 'libro' || ((f.tipo === 'articulo' || f.tipo === 'curso-abierto') && f.academica));
 
 // ---------- Materias UNLaM de anclaje ----------
+const carrera = z.enum(['ing-informatica', 'lic-gestion-tecnologia', 'ing-electronica']);
+/** 4 dígitos, o E01 a E37 (Electrónica: el plan no trae códigos, se usa el número de orden). */
+const codigoMateria = z.string().regex(/^(\d{4}|E(0[1-9]|[12]\d|3[0-7]))$/, 'código de materia: 4 dígitos ("3651") o E01 a E37');
+/** En el plan además hay códigos de 3 dígitos (las transversales). */
+const codigoPlan = z.string().regex(/^(\d{3,4}|E(0[1-9]|[12]\d|3[0-7]))$/, 'código de materia: 3 o 4 dígitos, o E01 a E37');
 export const esquemaMateria = z.object({
-  carrera: z.enum(['ing-informatica', 'lic-gestion-tecnologia']),
-  codigo: z.string().regex(/^\d{4}$/, 'código de materia de 4 dígitos, ej. "3651"'),
+  carrera,
+  codigo: codigoMateria,
   nombre: texto,
 });
 
@@ -377,13 +382,14 @@ export type Practica = z.infer<typeof esquemaPractica>;
 // ---------- Materias del plan (src/content/materias.yaml) ----------
 export const esquemaMateriaPlan = z
   .object({
-    codigo: z.string().regex(/^\d{3,4}$/),
+    codigo: codigoPlan,
     nombre: texto,
-    carrera: z.enum(['ing-informatica', 'lic-gestion-tecnologia']),
-    anio: z.number().int().min(1).max(5).nullable(), // null: transversal, sin año fijo
+    carrera,
+    anio: z.number().int().min(1).max(6).nullable(), // null: transversal, sin año fijo (Electrónica llega al nivel VI)
     cuatrimestre: z.union([z.literal(1), z.literal(2)]).nullable(), // null: transversal o anual
     exigeCobertura: z.boolean(),
     programa: url.optional(),
+    correlativas: z.array(codigoPlan).default([]),
     motivo: z.enum(['idioma', 'computacion-transversal', 'practica', 'taller', 'electiva', 'proyecto-final', 'solo-por-nombre', 'programa-sin-relevar', 'programa-no-publicado']).optional(),
   })
   .superRefine((m, ctx) => {
@@ -411,7 +417,7 @@ export const esquemaProyecto = z
     resumen: texto.min(40).max(240), // para qué sirve
     area: slug,
     temas: z.array(z.string().regex(RE_TEMA_ID, 'tema con forma "<area>/<slug>"')).min(1).max(8),
-    materias: z.array(z.string().regex(/^\d{4}$/)).default([]), // solo las que NO salen ya de sus temas
+    materias: z.array(codigoMateria).default([]), // solo las que NO salen ya de sus temas
     tipo: z.enum(['software', 'hardware', 'datos', 'simulacion']),
     magnitud: z.enum(['chico', 'mediano', 'grande']),
     horas: z.object({ min: z.number().positive(), max: z.number().positive() }),
@@ -422,7 +428,7 @@ export const esquemaProyecto = z
       nota: texto.max(160).optional(),
     }),
     dificultad: nivel,
-    alimentacion: z.enum(['usb', 'pilas', 'fuente-hasta-12v', 'medidor-comercial']).optional(), // obligatoria si es hardware
+    alimentacion: z.enum(['usb', 'pilas', 'fuente-hasta-12v', 'medidor-comercial', 'manual']).optional(), // manual: energía a mano // obligatoria si es hardware
     materiales: z.array(z.object({ nombre: texto.max(120), cantidad: texto.max(30).optional(), opcional: z.boolean().default(false), nota: texto.max(160).optional() })).min(1).max(20),
     prerrequisitos: z.array(texto.max(160)).max(6).default([]), // en palabras: "saber usar la terminal"
     pasos: z.array(z.object({ id: idLocal('s'), titulo: texto.max(100), detalle: texto.max(1200), fuente: refFuente.optional() })).min(4, 'mínimo 4 pasos').max(15, 'máximo 15 pasos'),

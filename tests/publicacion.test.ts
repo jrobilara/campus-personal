@@ -46,7 +46,7 @@ describe('publicación', () => {
     expect(sin.map((t) => t.id)).toEqual([]);
   });
   it.runIf(cobertura.final)('con final: true, las 13 áreas en todas las listas y ≥99 temas visibles', () => {
-    for (const k of ['visibles', 'trivia', 'proyectos'] as const) expect(cobertura[k], k).toHaveLength(13);
+    for (const k of ['visibles', 'trivia', 'proyectos'] as const) expect(cobertura[k].length, k).toBeGreaterThanOrEqual(13);
     expect(visibles.length).toBeGreaterThanOrEqual(99);
   });
 });

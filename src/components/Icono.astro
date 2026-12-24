@@ -1,5 +1,5 @@
 ---
-// Íconos SVG propios: los 13 de las áreas (conjunto cerrado de areas.yaml) y los de la navegación.
+// Íconos SVG propios: los 14 de las áreas (conjunto cerrado de areas.yaml) y los de la navegación.
 interface Props { nombre: string; class?: string }
 const { nombre, class: clase } = Astro.props;
 const trazos: Record<string, string> = {
@@ -17,6 +17,7 @@ const trazos: Record<string, string> = {
   neurona: '<circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="m6.8 8 3.2 2.6M6.8 16l3.2-2.6M14 10.6 17.2 8M14 13.4l3.2 2.6"/>',
   tablero: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M5.5 8h1M5.5 11h1M11.5 8h1M17.5 8h1M17.5 11h1M17.5 14h1"/>',
   libro: '<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2ZM12 6v14"/>',
+  onda: '<path d="M2 12c1.7-6 3.3-6 5 0s3.3 6 5 0 3.3-6 5 0 3.3 6 5 0"/><path d="M2 20h20" opacity=".45"/>',
   // Navegación
   inicio: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>',
   repaso: '<rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M7.5 13l2.5 2.5 4-5"/>',

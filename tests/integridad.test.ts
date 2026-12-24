@@ -204,10 +204,10 @@ describe('I9 — simuladores del catálogo', () => {
     const p = reglas(correr(m), 'I9');
     expect(p.some((x) => x.mensaje.includes('SimInventado'))).toBe(true);
   });
-  it('los 27 nombres del catálogo (12 de v1 y 15 de v2)', () => {
+  it('los 29 nombres del catálogo (12 de v1 y 17 de v2)', () => {
     expect([...NOMBRES_SIMULADORES].sort()).toEqual(
       ['SimBayes', 'SimDatos', 'SimDistribucion', 'SimFlujo', 'SimFuncion', 'SimGrafo', 'SimInferencia', 'SimMaquinaEstados', 'SimMatrizPrioridad', 'SimSerieTemporal', 'SimTablaSQL', 'SimTransformacion2D',
-        'SimCircuito', 'SimTransitorio', 'SimAlterna', 'SimSemiconductor', 'SimLogica', 'SimMuestreo', 'SimRedElectrica', 'SimBits', 'SimAlgoritmo', 'SimMemoria', 'SimAprendizaje', 'SimCripto', 'SimMovimiento', 'SimEscala', 'SimLineaTiempo'].sort(),
+        'SimCircuito', 'SimTransitorio', 'SimAlterna', 'SimSemiconductor', 'SimLogica', 'SimMuestreo', 'SimRedElectrica', 'SimBits', 'SimAlgoritmo', 'SimMemoria', 'SimAprendizaje', 'SimCripto', 'SimMovimiento', 'SimEscala', 'SimLineaTiempo', 'SimSenal', 'SimControl'].sort(),
     );
   });
 });

@@ -1,4 +1,4 @@
-// src/simuladores/props.ts — esquemas Zod de las props de los 27 simuladores (SIMULADORES.md §2 y CONTRATO-V2 §9).
+// src/simuladores/props.ts — esquemas Zod de las props de los 29 simuladores (SIMULADORES.md §2 y CONTRATO-V2 §9).
 // No importa `astro:content`: lo usan los envoltorios .astro, la regla I9 y Vitest.
 import { z } from 'astro/zod';
 
@@ -339,6 +339,10 @@ export const propsSimLineaTiempo = z
     });
   });
 
+// SPEC-2. PENDIENTE: las props definitivas las define un anexo del contrato; por ahora, solo consigna y modo.
+export const propsSimSenal = z.strictObject({ ...base, modo: z.string().trim().min(1) });
+export const propsSimControl = z.strictObject({ ...base, modo: z.string().trim().min(1) });
+
 export const ESQUEMAS_SIMULADORES = {
   SimFuncion: propsSimFuncion,
   SimTransformacion2D: propsSimTransformacion2D,
@@ -367,6 +371,8 @@ export const ESQUEMAS_SIMULADORES = {
   SimMovimiento: propsSimMovimiento,
   SimEscala: propsSimEscala,
   SimLineaTiempo: propsSimLineaTiempo,
+  SimSenal: propsSimSenal,
+  SimControl: propsSimControl,
 } as const;
 
 export type NombreSimulador = keyof typeof ESQUEMAS_SIMULADORES;
@@ -415,3 +421,5 @@ export type PropsSimCripto = z.infer<typeof propsSimCripto>;
 export type PropsSimMovimiento = z.infer<typeof propsSimMovimiento>;
 export type PropsSimEscala = z.infer<typeof propsSimEscala>;
 export type PropsSimLineaTiempo = z.infer<typeof propsSimLineaTiempo>;
+export type PropsSimSenal = z.infer<typeof propsSimSenal>;
+export type PropsSimControl = z.infer<typeof propsSimControl>;

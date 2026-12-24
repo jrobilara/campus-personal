@@ -8,9 +8,7 @@
 - Producción: v1 TERMINADA y publicada (módulo `COMPLETO 2026-11-12`). 24 temas en 6 áreas, verificados. Chequeo completo verde: astro check 0 errores, 381 unit, 174 e2e. Probado en vivo: portada, temas, "varianza", offline y export/import.
 
 ## Próximo paso
-Próxima sesión: construir con el Arquitecto (Modo B, spec delta sellado) la skill del repo para crear/actualizar módulos con la metodología v1, basada en docs/referencia/GUIA-DEL-PROYECTO.md (sección 'Hacia una skill de módulos'). Probarla de punta a punta sumando temas o contenido nuevo a un área existente.
-
-Dónde empezar a leer, en este orden: 1) `docs/referencia/GUIA-DEL-PROYECTO.md` (todo el proyecto y el procedimiento P0-P8; sección 7 = insumo de la skill); 2) `docs/TODO.md` (ítems v2, incluida la skill); 3) `docs/modulos/v1/README.md` (ficha, manual del módulo cerrado).
+v2 EN OBRA (`docs/modulos/v2/SPEC.md` y `SPEC-2.md`). La base (paquete A) está construida: áreas nuevas ocultas, progreso v2, materias, cobertura, ejercicios nuevos y simuladores en "en construcción". Sigue: el resto de los paquetes, el anexo de props de `SimSenal` y `SimControl`, y escribir y verificar los temas por tramos según `docs/modulos/v2/diseno/CONTRATO-V2.md`; un área se ve recién al sumarla en `src/content/cobertura.yaml`. Sin push todavía.
 
 ## Bloqueos
 - ninguno

@@ -1,6 +1,6 @@
 // src/contenido/campus.ts — cargarCampus(): lee las colecciones y corre la integridad (CONTRATO §4 y CONTRATO-V2 §6).
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { formatearProblema, verificarMundo, type Problema } from './integridad';
+import { formatearProblema, proyectosQueSeVen, verificarMundo, type Problema } from './integridad';
 import { conBorrador, leerCobertura } from './cobertura';
 import temasV1 from './temas-v1.json';
 import { NOMBRES_SIMULADORES } from '../simuladores/props';
@@ -28,7 +28,7 @@ export interface Campus {
   /** temas de áreas visibles; sin ejemplo, salvo CAMPUS_INCLUIR_EJEMPLO=1 (regla I14) */
   temas: TemaCargado[];
   ejemplo: TemaCargado | undefined;
-  /** proyectos de áreas visibles; el de ejemplo, como los temas */
+  /** proyectos visibles, con `data.temas` reducido a los que se ven; el de ejemplo, como los temas */
   proyectos: ProyectoCargado[];
   materias: MateriaPlan[];
   cobertura: Cobertura;
@@ -105,13 +105,14 @@ async function construir(): Promise<Campus> {
     })
     .sort((a, b) => a.data.orden - b.data.orden);
 
+  const temas = todosLosTemas.filter((t) => visibles.has(t.area) && (incluirEjemplo || !t.data.ejemplo));
   return {
     areas: todasLasAreas.filter((a) => visibles.has(a.id)),
     todasLasAreas,
     todosLosTemas,
-    temas: todosLosTemas.filter((t) => visibles.has(t.area) && (incluirEjemplo || !t.data.ejemplo)),
+    temas,
     ejemplo: todosLosTemas.find((t) => t.data.ejemplo),
-    proyectos: proyectos.filter((p) => visibles.has(p.data.area) && (incluirEjemplo || !p.data.ejemplo)),
+    proyectos: proyectosQueSeVen(proyectos.filter((p) => incluirEjemplo || !p.data.ejemplo), visibles, new Set(temas.map((t) => t.id))),
     materias,
     cobertura,
     avisos,
