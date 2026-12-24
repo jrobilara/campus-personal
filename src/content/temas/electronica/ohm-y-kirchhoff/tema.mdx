@@ -1,0 +1,147 @@
+---
+titulo: "Magnitudes, Ohm y Kirchhoff"
+area: electronica
+orden: 1
+resumen: Tensión, corriente, resistencia y potencia, y las dos reglas de Kirchhoff. Con esto calculás la resistencia de un LED, entendés por qué un divisor se cae al cargarlo y sabés qué resistencia no se va a quemar.
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos: []
+nivel: basico
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: cap. 9 (§9.1, §9.4 y §9.5) y cap. 10 (§10.1 a §10.3)
+    url: https://openstax.org/books/university-physics-volume-2/pages/9-1-electrical-current
+  - id: fiore-dc
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "DC Electrical Circuit Analysis: A Practical Approach"
+    edicion: versión 1.0.14, 2025 (libro abierto)
+    ubicacion: caps. 3 y 4 (pp. 75-83, 111 y 115)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/DCElectricalCircuitAnalysis.pdf
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: versión 2.0.10, 2026 (libro abierto)
+    ubicacion: cap. 2, "Light Emitting Diode" (pp. 49-53)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El LED que duró un instante">
+
+Conectás un LED rojo directo a una fuente de 5 V. Brilla fuerte, un parpadeo, y no prende nunca más. La placa de al lado tiene el mismo LED, en la misma fuente, pero con una resistencia chiquita de 220 Ω en el medio, y lleva dos años andando (números ilustrativos).
+
+El LED no estaba fallado. La fuente tampoco. La diferencia es un componente que cuesta centavos.
+
+¿Qué hace esa resistencia, cuánto tiene que valer y por qué justo 220 y no 22 o 22 000? Con cuatro magnitudes y tres reglas lo podés contestar vos, con lápiz.
+
+</CasoReal>
+
+<Intuicion>
+
+En un circuito hay **carga** que se mueve. La **corriente** (*current*, $I$) es cuánta carga pasa por un punto por segundo. La **tensión** (*voltage*, $V$) es cuánta energía se le da o se le quita a cada unidad de carga entre dos puntos. La **resistencia** (*resistance*, $R$) es cuánto le cuesta a la corriente pasar. La **potencia** (*power*, $P$) es a qué ritmo se entrega o se gasta energía.
+
+<Analogia titulo="La cañería de la casa">
+
+La tensión es como la diferencia de presión entre dos puntos de una cañería, la corriente es el caudal y la resistencia es un tramo angosto. Más presión, más caudal. Más angosto, menos caudal. La analogía deja de valer en un punto: en el cable la carga ya está en todo el circuito y, si lo cortás, no se derrama nada: la corriente para.
+
+</Analogia>
+
+Lo primero que hay que sacarse de la cabeza es que la corriente "se gasta" por el camino. En un lazo de un solo camino, la corriente que sale de la fuente es la misma que vuelve. Lo que se gasta es **energía**: la resistencia la convierte en calor y el LED en luz.
+
+Abajo tenés el circuito del LED. Movelo.
+
+<SimCircuito modo="led" consigna="Bajá la resistencia hasta que el LED se pase de la corriente permitida. ¿Con cuántos ohms pasó? Después subila: ¿qué le pasa al brillo?" tension={5} caida={2} corrienteMa={20} resistencia={220} />
+
+Fijate que la resistencia no "protege" con magia: se queda con la tensión que sobra. El LED se queda con unos 2 V casi fijos y la resistencia con los otros 3 V.
+
+Con la resistencia sola, en cambio, la relación es lineal: el doble de tensión, el doble de corriente.
+
+<SimCircuito modo="ohm" consigna="Con 12 V y 4000 Ω, anotá la corriente. Duplicá la tensión y después duplicá la resistencia: ¿qué le pasa a la corriente y a la potencia en cada caso?" tension={12} resistencia={4000} />
+
+<Ojo>
+
+"La corriente va por el camino de menor resistencia" es verdad a medias. Si hay dos ramas en paralelo, pasa corriente por **las dos**: por la de menos resistencia pasa más, pero la otra no queda en cero<Cita f="openstax-up2" loc="§10.2" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Las magnitudes y sus unidades
+
+La corriente es la carga que atraviesa un área por unidad de tiempo, $I = \Delta Q / \Delta t$, y se mide en amperes: 1 A es 1 culombio por segundo<Cita f="openstax-up2" loc="§9.1" />. El sentido convencional de la corriente va del borne positivo al negativo, aunque en un cable de metal los que se mueven son electrones en sentido contrario<Cita f="openstax-up2" loc="§9.1" />. La tensión se mide en volts (energía por unidad de carga), la potencia en watts (julios por segundo) y la resistencia en ohms<Cita f="openstax-up2" loc="§9.4 y §9.5" />.
+
+### Ley de Ohm, y cuándo vale
+
+<Formula nombre="Ley de Ohm" tex="V = I\,R">
+
+donde $V$ es la tensión sobre el elemento (V), $I$ la corriente que lo atraviesa (A) y $R$ su resistencia (Ω).
+
+</Formula>
+
+No es una ley de la naturaleza: es una regla experimental que cumplen muchos materiales, los **óhmicos**, en los que la gráfica de corriente contra tensión es una recta que pasa por el origen<Cita f="openstax-up2" loc="§9.4" />. Un diodo no la cumple: casi no conduce hasta cierta tensión y después la corriente sube mucho con poco cambio de tensión<Cita f="openstax-up2" loc="§9.4" />. Un LED es un diodo, así que **no lo trates como una resistencia**. La resistencia de un material también cambia con la temperatura<Cita f="openstax-up2" loc="§9.4" />.
+
+### Potencia
+
+<Formula nombre="Potencia eléctrica" tex="P = V\,I = I^2 R = \frac{V^2}{R}">
+
+Las dos últimas formas salen de meter Ohm en la primera, así que valen solo para resistencias<Cita f="openstax-up2" loc="§9.5" />.
+
+</Formula>
+
+Como la tensión va al cuadrado, duplicar la tensión sobre una resistencia fija cuadruplica el calor que disipa<Cita f="openstax-up2" loc="§9.5" />. Cada resistencia tiene una **potencia nominal** (¼ W, ½ W, 1 W) que es la que aguanta. Ejemplo de libro: 9 V sobre 40 Ω dan 225 mA y 2,025 W, así que una de ¼ W se quema<Cita f="fiore-dc" loc="Example 3.3, p. 79" />.
+
+### Kirchhoff: dos cuentas que no podés romper
+
+**Ley de nodos** (corrientes): en un punto donde se juntan cables, lo que entra es igual a lo que sale. Es conservación de la carga<Cita f="openstax-up2" loc="§10.3" />.
+
+$$\sum I_{\text{entra}} = \sum I_{\text{sale}}$$
+
+**Ley de mallas** (tensiones): si recorrés un lazo cerrado y volvés al punto de partida, la suma de subidas y bajadas de tensión da cero. Es conservación de la energía<Cita f="openstax-up2" loc="§10.3" />.
+
+$$\sum V = 0$$
+
+### Serie, paralelo y divisor
+
+En **serie** pasa la misma corriente por todas y las resistencias se suman, $R_s = R_1 + R_2 + \dots$. En **paralelo** todas comparten la tensión y se suman las inversas, $1/R_p = 1/R_1 + 1/R_2 + \dots$, así que el total queda menor que la más chica<Cita f="openstax-up2" loc="§10.2" />.
+
+Dos resistencias en serie reparten la tensión en proporción a su valor: es el **divisor de tensión**<Cita f="fiore-dc" loc="§3.6, p. 82" />.
+
+$$V_{sal} = V\,\frac{R_2}{R_1 + R_2}$$
+
+La trampa: la cuenta vale **sin nada conectado** a la salida. Una carga $R_L$ queda en paralelo con $R_2$, el valor equivalente baja y la salida baja con él. Con 12 V, 1 kΩ arriba y 2 kΩ abajo, la salida es 8 V. Colgale una carga de 2 kΩ y cae a 6 V; con 10 kΩ, a 7,5 V. Con un consumidor de 100 Ω queda en alrededor de 1 V. Un divisor sirve para **señales** que casi no consumen, no para alimentar cosas.
+
+<SimCircuito modo="divisor" consigna="Sin carga anotá la salida. Después poné una carga de 2000 Ω y bajala de a poco: ¿a partir de qué valor la salida pierde más de la mitad?" tension={12} r1={1000} r2={2000} />
+
+<SimCircuito modo="serie-paralelo" consigna="Pasá las mismas tres resistencias de serie a paralelo. ¿Qué es igual en las tres en cada conexión, la corriente o la tensión?" tension={9} resistencias={[100, 200, 300]} />
+
+### La resistencia del LED
+
+Volvemos al caso. Por la ley de mallas, la tensión de la fuente se reparte entre la resistencia y el LED:
+
+$$R = \frac{V_{fuente} - V_{LED}}{I}$$
+
+La caída del LED depende del color: un rojo genérico ronda 1,8 V y los azules y ultravioletas llegan a 3 o 4 V<Cita f="fiore-semi" loc="p. 49-50" />. Una hoja de datos de ejemplo marca un máximo de 50 mA para los rojos y corrientes de trabajo de 10 a 30 mA<Cita f="fiore-semi" loc="p. 51" />. Un libro resuelve 5 V, 2,1 V de LED y 330 Ω y obtiene 8,8 mA<Cita f="fiore-semi" loc="Example 2.7, p. 53" />. En el caso, con 2 V de caída y 220 Ω:
+
+$$I = \frac{5 - 2}{220} \approx 13{,}6\text{ mA}$$
+
+y la resistencia disipa $3\text{ V} \times 13{,}6\text{ mA} \approx 41\text{ mW}$: una de ¼ W (250 mW) está sobrada. Sin resistencia, nada fija la corriente salvo las resistencias pequeñas e indeseadas de fuente, cables y diodo, y el LED se quema.
+
+<Profundizar titulo="La pila tampoco es perfecta">
+
+Una batería se modela como una fuente ideal de valor $\varepsilon$ (la fuerza electromotriz) en serie con una **resistencia interna** $r$. La tensión en sus bornes es $V = \varepsilon - I r$, así que cuanto más le pedís, más se cae<Cita f="openstax-up2" loc="§10.1" />. Una batería gastada tiene más resistencia interna<Cita f="openstax-up2" loc="§10.1" />. Por ejemplo, con $\varepsilon = 9$ V y $r = 2$ Ω (ilustrativo) y una carga de 100 Ω, circulan $9/102 \approx 88$ mA y en los bornes hay unos 8,8 V. Por eso una pila puede marcar bien sin carga y fallar cuando arranca el motor.
+
+</Profundizar>
+
+</Formal>
