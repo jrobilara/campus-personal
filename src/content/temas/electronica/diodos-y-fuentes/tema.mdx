@@ -13,7 +13,7 @@ fuentes:
     autor: James M. Fiore
     titulo: "Semiconductor Devices: Theory and Application"
     edicion: 2.ª ed., versión 2.0.10, 2026
-    ubicacion: "cap. 2 (§2.2 a §2.5), cap. 3 (§3.2) y cap. 15 (§15.4)"
+    ubicacion: "cap. 2 (§2.2 a §2.5), cap. 3 (§3.2), cap. 14 (§14.2) y cap. 15 (§15.4)"
     url: https://www.dissidents.com/resources/SemiconductorDevices.pdf
   - id: mit6002-nolineal
     tipo: curso-abierto
@@ -50,6 +50,24 @@ fuentes:
     titulo: Basics of Ideal Diodes (SLVAE57)
     url: https://www.ti.com/lit/pdf/slvae57
     ubicacion: "§2.1, protección con diodo Schottky"
+  - id: ds-1n5819
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: Hoja de datos 1N5817, 1N5818 y 1N5819 (Schottky)
+    url: https://www.vishay.com/docs/88525/1n5817.pdf
+    ubicacion: características eléctricas, tensión directa
+  - id: ds-1n4001
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: Hoja de datos 1N4001 a 1N4007
+    url: https://www.vishay.com/docs/88503/1n4001.pdf
+    ubicacion: características eléctricas, tensión directa
+  - id: chemicon
+    tipo: doc-oficial
+    autor: Nippon Chemi-Con
+    titulo: Precautions and Guidelines, Aluminum Electrolytic Capacitors
+    url: https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf
+    ubicacion: "puntos 2 (polaridad) y 3 (tensión)"
   - id: se-frecuencia
     tipo: doc-oficial
     autor: Secretaría de Energía de la Nación Argentina
@@ -100,7 +118,7 @@ Ahora, con alterna. Un diodo solo recorta los semiciclos negativos (rectificador
 
 <SimSemiconductor
   modo="rectificador"
-  consigna="Con puente, 1000 µF y 100 mA, mirá el rizado. Pasá a media onda, después bajá la capacidad a 0 y por último subí la corriente a 500 mA."
+  consigna="Con puente, 1000 µF y 100 mA, mirá el rizado. Pasá a media onda, después subí a 500 mA y al final bajá la capacidad a 0."
   tensionEficaz={12}
   tipo="puente"
   capacidadUf={1000}
@@ -136,7 +154,7 @@ Con 5 V y 330 Ω, el modelo de 0,7 V da $I = (5 - 0{,}7)/330 = 13{,}0$ mA. El si
 | Diodo | Caída directa orientativa | Para qué |
 |---|---|---|
 | Silicio común | 0,7 V | rectificar |
-| Schottky (metal-semiconductor) | 0,2 a 0,3 V | menos pérdida, conmutación rápida |
+| Schottky (metal-semiconductor) | empieza con 0,2 a 0,3 V; con 1 A cae más | menos pérdida, conmutación rápida |
 | LED | de 1,8 V (rojo) a 3-4 V (azul) | emitir luz |
 | Zener | se usa **al revés**, a su tensión nominal | fijar o limitar una tensión |
 
@@ -161,9 +179,11 @@ $\Delta V \approx 0{,}1 / (100 \cdot 0{,}001) = 1$ V. La salida va y viene entre
 
 Al revés también sirve: si querés como mucho 2 V de rizado con 500 mA, $C = I/(f_r \, \Delta V) = 0{,}5 / (100 \cdot 2) = 2500$ µF. Se elige el valor comercial de arriba, con tensión nominal holgada sobre el pico.
 
+Ese capacitor grande suele ser electrolítico y **tiene polaridad**: al revés o por encima de su tensión nominal se daña y puede abrir la válvula de alivio<Cita f="chemicon" />. Fijate la marca antes de conectar.
+
 ### El regulador lineal: estable, y pagás en calor
 
-Un regulador como el 7805 entrega 5 V quietos aunque la entrada se mueva. Necesita margen: su **caída mínima** (*dropout*) es de unos 2 V a 1 A<Cita f="ti-lm340" loc="§6.6" />, así que el **valle** del rizado, no el promedio, tiene que quedar por encima de 7 V.
+Un regulador como el 7805 entrega 5 V quietos aunque la entrada se mueva. Necesita margen: su **caída mínima** (*dropout*) es de unos 2 V a 1 A<Cita f="ti-lm340" loc="§6.6" />, y para mantener la regulación la hoja pide al menos 7,5 V de entrada<Cita f="ti-lm340" loc="§6.6" />: el **valle** del rizado, no el promedio, tiene que quedar por encima.
 
 El sobrante no desaparece. Se convierte en calor dentro del chip:
 
@@ -172,6 +192,8 @@ El sobrante no desaparece. Se convierte en calor dentro del chip:
 más la corriente propia del regulador, unos pocos mA.
 
 </Formula>
+
+En la protoboard agregale capacitores pegados a sus patas: la hoja mide con 0,22 µF a la entrada y 0,1 µF a la salida<Cita f="ti-lm340" loc="§6.6, nota 1" />, y exige el de entrada si el regulador queda lejos del capacitor de filtro<Cita f="ti-lm340" loc="§8.2.1" />.
 
 De 12 V a 5 V con 500 mA: $P = 7 \cdot 0{,}5 = 3{,}5$ W, para entregar 2,5 W útiles. La eficiencia es $V_{out}/V_{in} = 42 \%$.
 
@@ -183,7 +205,7 @@ Un regulador **conmutado** (*switching regulator*) prende y apaga una llave mile
 
 ### Protección contra polaridad invertida
 
-Lo más simple es un diodo en serie con la entrada: con la batería al derecho conduce; al revés, bloquea. Se usa Schottky porque cae menos<Cita f="ti-polaridad" />. Con 1 A, una caída de 0,3 V cuesta 0,3 W y una de 0,7 V cuesta 0,7 W.
+Lo más simple es un diodo en serie con la entrada: con la batería al derecho conduce; al revés, bloquea. Se usa Schottky porque cae menos<Cita f="ti-polaridad" />. A 1 A y 25 °C, un 1N5819 cae como máximo 0,6 V (0,6 W)<Cita f="ds-1n5819" /> y un 1N4001 común, 1,1 V (1,1 W)<Cita f="ds-1n4001" />.
 
 <Profundizar titulo="¿Cuánto cambia la tensión si la corriente se multiplica por diez?">
 

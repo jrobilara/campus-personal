@@ -59,3 +59,21 @@ Números propios: sensor de 3 mV, 99 kΩ/1 kΩ (99 kΩ no es valor comercial de 
 ## Pedidos al director
 - El worktree tiene todavía el esquema v1: exige ≥1 materia y no conoce `trivia`, `ordenar`, `emparejar`, `academica` ni `SimSemiconductor`. Los tres temas están escritos contra CONTRATO-V2 y no validan hasta que entre ese código. No se corrió ningún build.
 - El área `electronica` no está en `areas.yaml` de este worktree.
+
+## Correcciones de la ronda 1 (reemplazan las filas que contradigan)
+| Tema | Afirmación | Fuente | Ubicación |
+|---|---|---|---|
+| diodos | 7,5 V mínimos de entrada del 7805; capacitores 0,22 y 0,1 µF | ti-lm340 | §6.6 y nota 1; §8.2.1 |
+| diodos | VF máx a 1 A: 0,6 V (1N5819), 1,1 V (1N4001) | ds-1n5819, ds-1n4001 | características eléctricas |
+| diodos | Electrolítico polarizado; no exceder tensión | chemicon | puntos 2 y 3 |
+| diodos | La llave abierta o cerrada casi no disipa (t-conmutada-frio) | fiore-semi | §14.2, p. 367 |
+| transistores | 1N4001: 1 A, 30 A de pico, 50 V | ds-1n4001 | máximos absolutos |
+| transistores | Ejemplo 0,8 A en marcha, 2 A al arrancar | ti-drv8833 | §8.2.1. La cota V/R es ley de Ohm con el rotor quieto |
+| transistores | Llave de lado alto a la alimentación, de lado bajo a masa | ti-motor | §2 |
+| transistores | Consumo al conmutar y fugas en reposo | mit6004-energia | c8s1 |
+| operacionales | LM358 común: offset 7 mV máx, GBW 0,7 MHz, SR 0,3 V/µs, entrada hasta V+ − 1,5 (− 2) | ds-lm358 | §5.7 |
+| operacionales | Entrada no menor a −0,3 V | ds-lm358 | §5.1 |
+| operacionales | Instrumentación: alta impedancia de entrada | ti-oafe | §12.2 |
+| operacionales | INA125: G = 4 + 60 kΩ/RG, fuente simple, referencia 2,5 V | ds-ina125 | ecuación 1 y "single supply operation" |
+
+Cuenta propia: peor caso de modo común del diferencial con 1 % (≈ 4·0,01·100/101 · 2,5 V ≈ 0,1 V).

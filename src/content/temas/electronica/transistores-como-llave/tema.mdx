@@ -11,6 +11,33 @@ prerrequisitos: [electronica/diodos-y-fuentes]
 nivel: intermedio
 minutos: 30
 fuentes:
+  - id: ti-motor
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Understanding Motor Driver Current Ratings (SLVA505A)
+    url: https://www.ti.com/lit/pdf/slva505
+    edicion: rev. 2024
+    ubicacion: "§2, disipación en la llave de lado alto y de lado bajo"
+  - id: ti-drv8833
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos DRV8833, manejador de motores
+    url: https://www.ti.com/lit/ds/symlink/drv8833.pdf
+    ubicacion: "§8.2.1, parámetros de diseño de ejemplo"
+  - id: ds-1n4001
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: Hoja de datos 1N4001 a 1N4007
+    url: https://www.vishay.com/docs/88503/1n4001.pdf
+    ubicacion: máximos absolutos
+  - id: mit6004-energia
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: 6.004 Computation Structures, Design Tradeoffs
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/
+    edicion: Spring 2017
+    ubicacion: "disipación estática y dinámica en CMOS"
+    academica: true
   - id: fiore-semi
     tipo: libro
     autor: James M. Fiore
@@ -125,6 +152,8 @@ $V_{GS(th)}$ es la tensión a la que el MOSFET **empieza** a conducir una corrie
 
 ### El BJT en corte y saturación
 
+Antes de cablear, buscá el orden de patas en la hoja **de tu fabricante**. En el P2N2222A de onsemi la pata 1 es el colector, la 2 la base y la 3 el emisor<Cita f="ds-p2n2222a" />; no des por hecho que otro transistor de nombre parecido use el mismo.
+
 En corte no hay corriente de base, así que no hay corriente de colector. En saturación la corriente de colector la fija el circuito de afuera, y la ganancia $\beta$ deja de mandar<Cita f="fiore-semi" loc="§4.7" />.
 
 Como $\beta$ varía muchísimo entre piezas y con la temperatura, no se calcula con el valor típico. Se fuerza una relación chica, del orden de $I_C / I_B = 10$, para asegurar la saturación<Cita f="fiore-semi" loc="§4.7" />:
@@ -165,15 +194,19 @@ Para el motor, con la cota de 25 mΩ a 5 V: $P = 0{,}5^2 \cdot 0{,}025 = 6{,}25$
 1. **Lado bajo** (*low side*): la carga va al positivo y el MOSFET N entre la carga y masa. La fuente queda en 0 V y el pin alcanza para manejarlo. Masa del micro y de las pilas **unidas**.
 2. **Resistencia serie de compuerta** (por ejemplo 220 Ω): la compuerta es un capacitor, y sin resistencia cada cambio es un pico de corriente en el pin. Más resistencia, conmutación más lenta<Cita f="ti-compuerta" />.
 3. **Resistencia compuerta-fuente** (por ejemplo 100 kΩ): mantiene la llave abierta mientras el pin todavía no maneja nada, durante el arranque<Cita f="ti-compuerta" loc="§3.5" />.
-4. **Diodo de rueda libre** (*flyback*) en paralelo con el motor, cátodo hacia el positivo. La corriente de una bobina no puede cortarse de golpe; sin un camino, la tensión sube hasta romper la llave<Cita f="fiore-semi" loc="§4.7" />.
+4. **Diodo de rueda libre** (*flyback*) en paralelo con el motor, cátodo hacia el positivo. La corriente de una bobina no puede cortarse de golpe; sin un camino, la tensión sube hasta romper la llave<Cita f="fiore-semi" loc="§4.7" />. Tiene que bancar la corriente del motor y una tensión inversa mayor que la de las pilas. Para este caso, un 1N4001: 1 A promedio, picos cortos de 30 A y 50 V inversos<Cita f="ds-1n4001" />. Un diodo de señal chico, como el 1N4148, no está para esto.
 
-En el **lado alto** (*high side*) la llave va entre el positivo y la carga. Es útil si la carga tiene que quedar conectada a masa, pero un MOSFET N necesita la compuerta **por encima** de la alimentación; se usa un canal P o un circuito que genere esa tensión<Cita f="ti-loadswitch" loc="§3.1" />.
+### El pico de arranque
+
+Los 500 mA son el motor **andando**. Al arrancar, o trabado, puede pedir varias veces eso: un ejemplo de diseño de TI supone 0,8 A en marcha y 2 A al arrancar<Cita f="ti-drv8833" loc="§8.2.1" />. Para el tuyo, frená el eje y usá la cota $I \approx V / R_{bobinado}$, con la resistencia medida en el motor desconectado: 6 V sobre 3 Ω serían 2 A. Con ese número se revisa todo: la llave ($2^2 \cdot 0{,}025 = 0{,}1$ W, el IRLZ44N va sobrado), el diodo (su pico admisible) y las pilas, que tienen que entregarlo sin hundirse.
+
+En el **lado alto** (*high side*) la llave va entre el positivo y la carga; en el bajo, entre la carga y masa<Cita f="ti-motor" />. Es útil si la carga tiene que quedar conectada a masa, pero un MOSFET N necesita la compuerta **por encima** de la alimentación; se usa un canal P o un circuito que genere esa tensión<Cita f="ti-loadswitch" loc="§3.1" />.
 
 <Profundizar titulo="El transistor como ladrillo de los chips (CMOS)">
 
 En la lógica **CMOS**, cada compuerta combina MOSFET de canal N, que conectan la salida a masa, con canal P, que la conectan a la alimentación, de modo que cuando unos conducen los otros no. Un inversor son dos transistores<Cita f="mit6004-cmos" />.
 
-Como en reposo no hay camino directo de la alimentación a masa, idealmente no consume. El gasto aparece al cambiar de estado<Cita f="mit6004-cmos" />. Es la misma idea de este tema, repetida millones de veces.
+Como en reposo no hay camino directo de la alimentación a masa, idealmente no consume<Cita f="mit6004-cmos" />. El gasto principal aparece al cambiar de estado, cargando y descargando la capacidad de cada nodo; los transistores muy chicos reales suman además fugas en reposo<Cita f="mit6004-energia" />. Es la misma idea de este tema, repetida millones de veces.
 
 </Profundizar>
 

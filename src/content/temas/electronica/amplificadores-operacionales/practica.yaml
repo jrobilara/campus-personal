@@ -16,8 +16,8 @@ tarjetas:
     dorso: Para leer una señal sin sacarle corriente y entregarla con capacidad de manejar una carga.
     fuente: ti-oafe
   - id: t-offset-amplificado
-    frente: ¿Qué le hace una ganancia de 100 a un offset de entrada de 3 mV?
-    dorso: Lo convierte en unos 300 mV de error en la salida.
+    frente: ¿Qué le hace una ganancia de 100 a un offset de entrada de 7 mV?
+    dorso: Lo convierte en unos 700 mV de error en la salida.
     fuente: ds-lm358
   - id: t-gbw
     frente: Si subís la ganancia de un operacional, ¿qué le pasa al ancho de banda?
@@ -106,7 +106,7 @@ ejercicios:
 casos:
   - id: c-salida-pegada
     titulo: La salida está clavada en 3,5 V
-    rol: Armaste en la protoboard un no inversor de ganancia 100 con un LM358 alimentado con 5 V, para leer un sensor.
+    rol: Armaste en la protoboard un no inversor de ganancia 101 con un LM358 a 5 V, para leer un puente de presión.
     contexto: |
       Con el sensor en reposo la salida marca 3,5 V, y no cambia aunque apoyes cosas encima.
     inicio: medir
@@ -117,7 +117,7 @@ casos:
         opciones:
           - texto: Las tensiones de las dos entradas, con la alimentación verificada.
             va: entradas
-            consecuencia: La entrada + tiene 0,4 V y la − apenas 0,04 V. No son iguales.
+            consecuencia: La entrada + tiene 2,5 V y la − apenas 0,035 V. No son iguales.
           - texto: Cambio el chip directamente.
             va: final-regular
             consecuencia: El nuevo hace exactamente lo mismo.
@@ -128,16 +128,16 @@ casos:
         tipo: decision
         texto: Las entradas no coinciden y la salida está arriba. ¿Qué te dice eso?
         opciones:
-          - texto: El chip está saturado. La entrada + ya trae demasiada tensión para ganancia 100, así que reviso el conexionado del sensor y la referencia.
+          - texto: El chip está saturado. La entrada + trae los 2,5 V comunes del puente, así que tengo que amplificar solo la diferencia.
             va: final-bien
-            consecuencia: El sensor estaba cableado de modo que su tensión común (0,4 V) entraba entera. Con un diferencial queda en rango.
+            consecuencia: Con un amplificador de instrumentación entre los dos cables del puente, la salida vuelve a quedar en rango y se mueve con el peso.
           - texto: Las reglas ideales fallaron, el operacional no sirve.
             va: final-mal
             consecuencia: Perdés tiempo. Las reglas no valen cuando la salida está saturada.
       - id: final-bien
         tipo: desenlace
         resultado: bien
-        texto: 0,4 V por 100 son 40 V, imposibles con 5 V. Amplificar la diferencia y no la tensión de un solo cable lo arregla.
+        texto: 2,5 V por 101 son unos 250 V, imposibles con 5 V. Un puente pide amplificar la diferencia, no la tensión de un cable.
       - id: final-regular
         tipo: desenlace
         resultado: regular
@@ -145,15 +145,15 @@ casos:
       - id: final-mal
         tipo: desenlace
         resultado: mal
-        texto: El problema era la entrada, no la ganancia ni el chip.
+        texto: El problema era qué estabas amplificando. Ni el chip ni las reglas fallaron.
     leccion: Si las dos entradas no están iguales, el operacional no está en su zona lineal. Medilas antes de cambiar nada.
     fuente: ti-oafe
 
 problemas:
   - id: p-puente-sensor
-    enunciado: Diseñá en papel un amplificador diferencial para un puente que entrega de 0 a 10 mV y un conversor de 0 a 3 V, alimentado con 5 V. Indicá resistencias, referencia de salida y qué error deja el offset.
-    fuente: ti-oafe
-    ubicacion: cap. 3, §3.5, y cap. 4, §4.1
+    enunciado: Diseñá en papel la etapa para un puente que entrega de 0 a 10 mV y un conversor de 0 a 3 V, alimentado con 5 V, con un INA125. Indicá RG, referencia de salida y error por offset, y compará con un diferencial simple con resistencias de 1 %.
+    fuente: ds-ina125
+    ubicacion: ecuación de ganancia y operación con fuente simple
     dificultad: avanzado
   - id: p-offset-medido
     enunciado: Armá un no inversor de ganancia 101 (100 kΩ y 1 kΩ) con un LM358 a pilas, poné la entrada a masa y medí la salida. Estimá el offset del chip que te tocó y compará con la hoja de datos. Si marca 0 V, el offset tiene el otro signo, porque con fuente simple la salida no baja de masa.
@@ -161,7 +161,7 @@ problemas:
     ubicacion: tensión de offset de entrada
     dificultad: intermedio
   - id: p-umbrales
-    enunciado: Calculá R1 y R2 para que un comparador con ±12 V conmute en ±0,5 V, y dibujá el gráfico de salida contra entrada con el sentido de cada flanco.
+    enunciado: Calculá R1 y R2 para que un comparador con ±12 V conmute en ±0,5 V (R1 de la entrada + a masa, R2 de la salida a la entrada +), y dibujá el gráfico de salida contra entrada con el sentido de cada flanco.
     fuente: mit6002-positiva
     ubicacion: clase 21, histéresis
     dificultad: intermedio
@@ -222,13 +222,24 @@ trivia:
     dificultad: intermedio
     fuente: mit6002-positiva
   - id: q-lm358-arriba
-    pregunta: Un LM358B alimentado con 5 V, ¿hasta dónde puede subir su salida, aproximadamente?
+    pregunta: Un LM358 común alimentado con 5 V, ¿hasta dónde puede subir su salida, aproximadamente?
     opciones:
       - { texto: "Unos 3,5 V", correcta: true }
       - { texto: 5 V exactos }
       - { texto: "6,4 V" }
       - { texto: "2,5 V como máximo" }
-    explicacion: Se queda cerca de 1,4 V por debajo de la alimentación positiva. Los operacionales "rail to rail" reducen ese margen.
+    explicacion: Se queda cerca de 1,5 V por debajo de la alimentación positiva. Los operacionales "rail to rail" reducen ese margen.
     dificultad: avanzado
     fuente: ds-lm358
-    ubicacion: §5.5
+    ubicacion: §5.7
+  - id: q-puente-modo-comun
+    pregunta: ¿Por qué un no inversor de ganancia 100 no sirve para leer un puente alimentado con 5 V?
+    opciones:
+      - { texto: "Amplifica también los 2,5 V comunes y se satura", correcta: true }
+      - { texto: "Invierte el signo de la señal del puente" }
+      - { texto: "Su ganancia no puede pasar de 10" }
+      - { texto: "Solo funciona con señales alternas" }
+    explicacion: La señal útil es la resta entre los dos cables. Un amplificador de instrumentación toma esa resta y rechaza lo común.
+    dificultad: intermedio
+    fuente: ti-oafe
+    ubicacion: §3.5

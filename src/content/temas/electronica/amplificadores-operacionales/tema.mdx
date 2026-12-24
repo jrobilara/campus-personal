@@ -29,7 +29,13 @@ fuentes:
     autor: Texas Instruments
     titulo: Hoja de datos LM358, LM358B y familia
     url: https://www.ti.com/lit/ds/symlink/lm358.pdf
-    ubicacion: "portada y características eléctricas del LM358B (§5.5)"
+    ubicacion: "§5.1 (máximos), §5.5 (LM358B) y §5.7 (LM358)"
+  - id: ds-ina125
+    tipo: doc-oficial
+    autor: Texas Instruments (Burr-Brown)
+    titulo: Hoja de datos INA125, amplificador de instrumentación
+    url: https://www.ti.com/lit/ds/symlink/ina125.pdf
+    ubicacion: ecuación de ganancia, operación con fuente simple y rango de entrada
   - id: ds-lm393
     tipo: doc-oficial
     autor: Texas Instruments
@@ -41,9 +47,9 @@ fechaVerificacion: 2026-12-24
 
 <CasoReal titulo="La señal está ahí, pero el conversor no la ve">
 
-Un sensor de presión de puente entrega 3 mV cuando apoyás algo encima. Tu placa mide de 0 a 5 V con un conversor de 10 bits: cada escalón es de unos 4,9 mV. La señal entera cabe en menos de un escalón, así que el programa lee cero, cero, cero.
+Un sensor de presión de puente entrega 3 mV **de diferencia entre dos cables** cuando apoyás algo encima, y los dos están cerca de 2,5 V. Tu placa mide de 0 a 5 V con un conversor de 10 bits: cada escalón es de unos 4,9 mV. La señal entera cabe en menos de un escalón, así que el programa lee cero, cero, cero.
 
-No hace falta un conversor mejor. Hace falta agrandar la señal unas cien veces antes de medirla. Con dos resistencias y un chip de centavos se puede, pero el primer intento suele dar algo raro: 300 mV "de la nada", con el sensor en reposo.
+No hace falta un conversor mejor. Hace falta agrandar la señal unas cien veces antes de medirla. Se puede, con un chip y una resistencia bien elegidos, pero el primer intento (un amplificador de manual sobre uno de los cables) suele terminar con la salida clavada arriba, sin moverse.
 
 </CasoReal>
 
@@ -106,33 +112,52 @@ La señal entra por $R_i$ a la entrada $-$. Como $+$ está a masa, $-$ queda a 0
 - **Sumador**: varias resistencias a la masa virtual; la salida es la suma ponderada, invertida<Cita f="ti-oafe" loc="§3.4" />.
 - **Diferencial**: con resistencias apareadas, amplifica $(v_1 - v_2)$ y rechaza lo común a las dos<Cita f="ti-oafe" loc="§3.5" />. Es la base para un puente de sensor.
 
-Para el caso: no inversor con $R_f = 99$ kΩ y $R_g = 1$ kΩ da ganancia 100. Los 3 mV pasan a 300 mV, unos 61 escalones del conversor.
+### El caso del puente
 
-### Lo que el ideal no cuenta (con un LM358B)
+Un no inversor de ganancia 100 sobre uno de los cables amplifica **todo** lo que hay ahí, incluidos los 2,5 V comunes: pediría 250 V y se satura. Hay que amplificar solo la resta.
 
-**Rieles.** La salida no llega a la alimentación. Alimentado con 5 V, el LM358B llega cerca de 0 V abajo, pero arriba se queda alrededor de 1,4 V antes de los 5 V<Cita f="ds-lm358" loc="§5.5" />. Cuenta con 3,5 V, no con 5.
+- El **diferencial** de un operacional lo hace, pero toma corriente del puente (lo carga) y depende de que las resistencias estén apareadas<Cita f="ti-oafe" loc="§3.5" />. Con resistencias de 1 % y ganancia 100, el peor caso deja pasar unos 0,1 V de los 2,5 V comunes, contra 0,3 V de señal (cuenta propia sobre su ecuación general).
+- El **amplificador de instrumentación** es un chip que ya trae todo apareado y con entradas que casi no toman corriente<Cita f="ti-oafe" loc="§12.2" />. En el INA125 la ganancia se fija con una resistencia: $G = 4 + 60\,\text{k}\Omega / R_G$<Cita f="ds-ina125" />. Para 100, $R_G = 625$ Ω (con 620 Ω queda 100,8).
 
-**Offset.** Las entradas no son exactamente iguales: hay un error de hasta 3 mV a 25 °C en esta versión<Cita f="ds-lm358" />. Se amplifica como si fuera señal: $3 \cdot 100 = 300$ mV. Ese era el valor "de la nada". Se descuenta midiendo en reposo, o se elige un chip con menos offset.
+Los 3 mV pasan a 300 mV, unos 61 escalones del conversor. Alimentado con 5 V, el pin de referencia se pone por encima de masa (por ejemplo en los 2,5 V que entrega el mismo chip) porque la salida no llega a 0 V; el programa resta la lectura en reposo<Cita f="ds-ina125" />.
 
-**Producto ganancia-ancho de banda** (GBW). Ganancia y frecuencia máxima se pagan una a la otra<Cita f="ti-oafe" loc="§11.3.15" />. Con 1,2 MHz típicos<Cita f="ds-lm358" loc="§5.5" />:
+### Lo que el ideal no cuenta (LM358 contra LM358B)
+
+El que se consigue en el mostrador suele ser el LM358 **común**; el B es una versión mejorada y los números no son los mismos<Cita f="ds-lm358" loc="§5.5 y §5.7" />:
+
+| A 5 V y 25 °C | LM358 | LM358B |
+|---|---|---|
+| Offset máximo | 7 mV | 3 mV |
+| GBW típico | 0,7 MHz | 1,2 MHz |
+| Velocidad de subida típica | 0,3 V/µs | 0,5 V/µs |
+
+**Rieles de salida.** Abajo llega cerca de 0 V, arriba se queda alrededor de 1,4 a 1,5 V antes de la alimentación: con 5 V contá con unos 3,5 V.
+
+**Rango de entrada.** Las entradas tampoco trabajan en todo el rango: hasta $V_+ - 1{,}5$ V a 25 °C y $V_+ - 2$ V en temperatura, o sea 3 a 3,5 V con 5 V<Cita f="ds-lm358" loc="§5.7" />. Un seguidor para leer de 0 a 5 V no anda.
+
+**Offset.** Las entradas no son exactamente iguales, y el error se amplifica como si fuera señal. En un no inversor con 100 kΩ y 1 kΩ (ganancia 101), 7 mV se vuelven unos 700 mV "de la nada". Se descuenta midiendo en reposo, o se elige un chip con menos offset.
+
+**Producto ganancia-ancho de banda** (GBW). Ganancia y frecuencia máxima se pagan una a la otra<Cita f="ti-oafe" loc="§11.3.15" />. Con los 0,7 MHz del común<Cita f="ds-lm358" loc="§5.7" />:
 
 <Formula nombre="Ancho de banda con realimentación" tex="f_{max} \approx \frac{\mathrm{GBW}}{G}">
 
-$G$ es la ganancia de la configuración no inversora. Con $G = 100$, unos 12 kHz.
+$G$ es la ganancia de la configuración no inversora. Con $G = 100$, unos 7 kHz (12 kHz en el B).
 
 </Formula>
 
-**Velocidad de subida** (*slew rate*): la salida cambia como máximo a cierto ritmo<Cita f="ti-oafe" loc="§11.3.12" />, 0,5 V/µs típicos acá<Cita f="ds-lm358" loc="§5.5" />. Una senoide de 2 V de pico necesita $2\pi f \cdot 2$ V por segundo como máximo, así que se deforma por encima de unos 40 kHz.
+**Velocidad de subida** (*slew rate*): la salida cambia como máximo a cierto ritmo<Cita f="ti-oafe" loc="§11.3.12" />, 0,3 V/µs típicos en el común<Cita f="ds-lm358" loc="§5.7" />. Una senoide de 1,5 V de pico cambia como máximo $2\pi f \cdot 1{,}5$ V por segundo, así que se deforma por encima de unos 32 kHz.
 
 ### Fuente simple
 
 Con 0 y 5 V no hay tensiones negativas. Una señal que va y viene se monta sobre una referencia intermedia, por ejemplo 2,5 V hecha con un divisor, que pasa a ser la "masa" de la señal<Cita f="ti-oafe" loc="§4.1" />.
 
+**Cuidado:** ninguna entrada del LM358 puede bajar de −0,3 V respecto de masa (máximo absoluto)<Cita f="ds-lm358" loc="§5.1" />. Conectar una señal alterna directa puede dañarlo.
+
 ### Comparador e histéresis
 
 Sin realimentación, la salida dice cuál entrada es mayor. Si la señal es lenta y ruidosa, al cruzar el umbral la salida rebota muchas veces. Con realimentación **positiva** hay dos umbrales distintos, uno para subir y otro para bajar: eso es **histéresis**<Cita f="mit6002-positiva" />.
 
-En el circuito de la clase, con la señal en $-$ y un divisor desde la salida a $+$, los umbrales son $\pm V_S \, R_1/(R_1+R_2)$<Cita f="mit6002-positiva" />. Con ±12 V, $R_1 = 1$ kΩ y $R_2 = 11$ kΩ, son ±1 V.
+En el circuito de la clase, con la señal en $-$ y un divisor desde la salida a $+$, los umbrales son $\pm V_S \, R_1/(R_1+R_2)$, donde $R_1$ va de la entrada $+$ a masa y $R_2$ de la salida a la entrada $+$<Cita f="mit6002-positiva" />. Con ±12 V, $R_1 = 1$ kΩ y $R_2 = 11$ kΩ, son ±1 V.
 
 Para comparar en serio existen chips dedicados como el LM393. Su salida solo tira a masa (**colector abierto**), así que lleva una resistencia de *pull-up*<Cita f="ds-lm393" loc="§6" />.
 
