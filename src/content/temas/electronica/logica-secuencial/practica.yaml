@@ -1,0 +1,168 @@
+tarjetas:
+  - id: t-secuencial-vs-combinacional
+    frente: ¿Qué tiene un circuito secuencial que no tiene uno combinacional?
+    dorso: Memoria; su salida depende también de lo que pasó antes, no solo de las entradas actuales.
+    fuente: kuphaldt-contadores
+  - id: t-latch-vs-flipflop
+    frente: ¿Cuándo "mira" la entrada un latch y cuándo un flip-flop?
+    dorso: El latch mientras la habilitación está activa (nivel); el flip-flop solo en el flanco del reloj.
+    fuente: kuphaldt-latch
+  - id: t-sr-invalido
+    frente: ¿Qué pasa en un latch SR de compuertas NOR con S = R = 1?
+    dorso: Las dos salidas quedan en 0, un estado no válido.
+    fuente: kuphaldt-latch
+  - id: t-setup-hold
+    frente: ¿Cuál es la diferencia entre setup time y hold time?
+    dorso: Setup es cuánto tiene que estar quieto el dato antes del flanco; hold, cuánto después.
+    fuente: mit-secuencial
+  - id: t-moore-mealy
+    frente: ¿De qué depende la salida en una máquina de Mealy, a diferencia de una de Moore?
+    dorso: Del estado y también de las entradas actuales; en Moore, solo del estado.
+    fuente: mit-fsm
+  - id: t-bits-estado
+    frente: ¿Cuántos bits de estado necesita una máquina de 5 estados?
+    dorso: 3 bits, porque con 2 solo entran 4 estados.
+    fuente: mit-fsm
+  - id: t-sincronizador
+    frente: Vas a leer un botón con una máquina de estados con reloj. ¿Qué ponés en el medio?
+    dorso: Un sincronizador, o sea dos flip-flops en serie con el mismo reloj.
+    fuente: mit-fsm
+  - id: t-divisor
+    frente: ¿Qué frecuencia tiene cada bit de un contador binario respecto del bit anterior?
+    dorso: La mitad.
+    fuente: kuphaldt-contadores
+
+ejercicios:
+  - id: e-frecuencia-maxima
+    tipo: numerico
+    enunciado: Un flip-flop entrega el dato 4 ns después del flanco, la lógica entre dos flip-flops tarda como mucho 13 ns y el setup es de 3 ns. ¿Cuál es la frecuencia máxima de reloj, en MHz?
+    respuesta: 50
+    tolerancia: { absoluta: 0.5 }
+    unidad: MHz
+    explicacion: |
+      Período mínimo: $4 + 13 + 3 = 20$ ns. Frecuencia máxima: $1 / 20\,\text{ns} = 50$ MHz.
+    erroresComunes:
+      - valor: 76.9
+        explicacion: Usaste solo la lógica (13 ns). El flip-flop también tarda en sacar el dato y el que recibe necesita setup.
+      - valor: 58.8
+        explicacion: Te olvidaste del setup. Sumaste 4 + 13 y nada más.
+      - valor: 20
+        explicacion: Ese es el período en ns. La pregunta pide frecuencia.
+    fuente: mit-secuencial
+  - id: e-divisor-15
+    tipo: numerico
+    enunciado: Un reloj de 32 768 Hz entra a un contador que divide por dos en cada etapa. Con 12 etapas, ¿qué frecuencia sale de la última, en Hz?
+    respuesta: 8
+    tolerancia: { absoluta: 0.01 }
+    unidad: Hz
+    explicacion: |
+      $32768 / 2^{12} = 32768 / 4096 = 8$ Hz.
+    erroresComunes:
+      - valor: 2730.7
+        explicacion: Dividiste por 12. Cada etapa divide por 2, así que el divisor total es 2 elevado a 12.
+      - valor: 16
+        explicacion: Contaste 11 etapas. Con 12 etapas se divide por 4096.
+    fuente: kuphaldt-contadores
+  - id: e-orden-fsm
+    tipo: ordenar
+    enunciado: Ordená los pasos para diseñar una máquina de estados con flip-flops.
+    pasos:
+      - Describir en palabras qué tiene que hacer.
+      - Dibujar el diagrama de estados con sus transiciones.
+      - Asignar un código binario a cada estado.
+      - Completar la tabla de estado actual, entradas, estado siguiente y salidas.
+      - Sacar las ecuaciones de cada flip-flop y de las salidas.
+      - Armar el circuito y conectar el reloj.
+    explicacion: Los códigos se asignan cuando ya sabés cuántos estados hay, y las ecuaciones salen de la tabla, no del diagrama a ojo.
+    fuente: kuphaldt-contadores
+  - id: e-mealy-moore
+    tipo: verdadero-falso
+    enunciado: Una máquina de Mealy puede cambiar su salida sin que haya un flanco de reloj, si cambia una entrada.
+    respuesta: true
+    justificacion: Su salida se calcula con el estado y las entradas. La de Moore depende solo del estado, que cambia en los flancos.
+    fuente: uf-moore-mealy
+  - id: e-parejas-memoria
+    tipo: emparejar
+    enunciado: Uní cada elemento con lo que hace.
+    pares:
+      - { izquierda: Latch D, derecha: Sigue a la entrada mientras está habilitado }
+      - { izquierda: Flip-flop D, derecha: Copia la entrada solo en el flanco del reloj }
+      - { izquierda: Contador, derecha: Avanza un valor en cada pulso }
+      - { izquierda: Sincronizador, derecha: Baja el riesgo de leer una señal indecisa }
+    distractores: [Suma dos bits sin memoria]
+    explicacion: Sumar sin memoria es un circuito combinacional, como el semisumador.
+    fuente: mit-secuencial
+
+problemas:
+  - id: p-semaforo
+    enunciado: Diseñá el semáforo de la tabla con dos flip-flops D. Sacá las ecuaciones de D1 y D0 con Karnaugh (incluyendo el estado 11), armalo a 5 V y verificá que desde 11 vuelve a rojo.
+    fuente: kuphaldt-contadores
+    ubicacion: cap. 11, Finite State Machines, design procedure
+    dificultad: intermedio
+  - id: p-secuencia-011
+    enunciado: Hacé un detector de la secuencia 011 como Moore y después como Mealy. Simulá la misma entrada de 10 bits en los dos y marcá en qué ciclo se activa cada salida.
+    fuente: uf-moore-mealy
+    ubicacion: pp. 1-8, ejemplos de detector de secuencia
+    dificultad: avanzado
+
+trivia:
+  - id: q-d-sin-flanco
+    pregunta: En un flip-flop D por flanco de subida, D cambia tres veces mientras el reloj está quieto en 0. ¿Qué hace Q?
+    opciones:
+      - { texto: "No cambia", correcta: true }
+      - { texto: "Cambia tres veces, siguiendo a D" }
+      - { texto: "Cambia una vez, al último valor" }
+      - { texto: "Queda indefinida" }
+    explicacion: Sin flanco no hay muestra. Seguir a la entrada es lo que hace un latch habilitado.
+    dificultad: basico
+    fuente: mit-secuencial
+  - id: q-metaestabilidad
+    pregunta: ¿Qué puede provocar metaestabilidad en un flip-flop?
+    opciones:
+      - { texto: "Que el dato cambie justo alrededor del flanco", correcta: true }
+      - { texto: "Que el reloj sea demasiado lento" }
+      - { texto: "Que el dato quede fijo muchos ciclos" }
+      - { texto: "Que la salida vaya a dos entradas" }
+    explicacion: Si se violan setup o hold, el biestable puede quedar un tiempo sin decidirse.
+    dificultad: intermedio
+    fuente: mit-fsm
+  - id: q-contador-3bits
+    pregunta: Un contador binario de 3 bits está en 111 y recibe un pulso. ¿A qué valor pasa si cuenta hacia arriba?
+    opciones:
+      - { texto: "000", correcta: true }
+      - { texto: "1000" }
+      - { texto: "111" }
+      - { texto: "001" }
+    explicacion: Con 3 bits solo hay 8 valores, del 0 al 7. Después del 7 vuelve a 0 y el bit que sobra se pierde.
+    dificultad: basico
+    fuente: kuphaldt-contadores
+  - id: q-ripple
+    pregunta: ¿Por qué un contador asincrónico (ripple) muestra valores falsos por un instante?
+    opciones:
+      - { texto: "Cada etapa dispara a la siguiente y los retardos se suman", correcta: true }
+      - { texto: "Todas las etapas cambian a la vez y saturan la fuente" }
+      - { texto: "Sus flip-flops no guardan el dato entre pulsos" }
+      - { texto: "Cuenta en decimal y convierte al final" }
+    explicacion: Los bits no cambian juntos. El sincrónico lo evita con un reloj común.
+    dificultad: intermedio
+    fuente: kuphaldt-contadores
+  - id: q-salida-moore
+    pregunta: En una máquina de Moore, ¿de qué depende la salida?
+    opciones:
+      - { texto: "Solo del estado actual", correcta: true }
+      - { texto: "Solo de las entradas actuales" }
+      - { texto: "Del estado y de las entradas" }
+      - { texto: "Del valor del reloj" }
+    explicacion: Si depende también de las entradas, es de Mealy. Si depende solo de las entradas, no hay memoria.
+    dificultad: basico
+    fuente: mit-fsm
+  - id: q-bajar-reloj
+    pregunta: ¿Qué tipo de violación de tiempos NO se arregla bajando la frecuencia del reloj?
+    opciones:
+      - { texto: "La de hold", correcta: true }
+      - { texto: "La de setup" }
+      - { texto: "La del período mínimo" }
+      - { texto: "La de un camino lógico lento" }
+    explicacion: El hold compara el camino más rápido con la retención, y el período no aparece en esa cuenta.
+    dificultad: avanzado
+    fuente: mit-secuencial

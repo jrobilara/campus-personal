@@ -22,3 +22,24 @@
 
 ### No usadas
 - Harris y Harris, Horowitz y Hill: sin acceso. 3621 (candidata) omitida: unlam-planes no nombra álgebra de Boole ni circuitos en Matemática Discreta.
+
+## logica-secuencial
+| # | Afirmación clave | Dónde está | Fuente | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | Secuencial depende de la historia | Intuición; t-secuencial-vs-combinacional | kuphaldt-contadores | cap. 11, FSM | Leída |
+| 2 | Latch por nivel, flip-flop por flanco | Ojo; t-latch-vs-flipflop | kuphaldt-latch | cap. 10 | Leída |
+| 3 | SR con NOR: S=R=1 no válido y carrera | Formal; t-sr-invalido | kuphaldt-latch | S-R latch | Leída |
+| 4 | D latch, maestro-esclavo, setup y hold | Formal; t-setup-hold; q-d-sin-flanco | mit-secuencial | §5.1 | Leída |
+| 5 | T mínimo y ejemplo 3+5+2 = 10 ns; hold no depende del período | Formula; e-frecuencia-maxima; q-bajar-reloj | mit-secuencial | §5.1, restricciones | Leída (la fórmula del hold no tiene T: q-bajar-reloj sale de ahí) |
+| 6 | Contadores, divisor, ripple vs sincrónico, procedimiento de diseño | Formal; e-divisor-15; e-orden-fsm; q-ripple | kuphaldt-contadores | cap. 11 | Leída |
+| 7 | Definición de FSM, Moore/Mealy, bits de estado, códigos sin usar al inicial | Formal; t-moore-mealy; t-bits-estado | mit-fsm | §6.1 | Leída |
+| 8 | Mealy responde antes, asincrónica con la entrada, menos estados | Formal; e-mealy-moore | uf-moore-mealy | pp. 6-8 | PDF leído con pdftotext |
+| 9 | Metaestabilidad, sincronizador, probabilidad exponencial | Formal; q-metaestabilidad; t-sincronizador | mit-fsm | §6.1 | Leída |
+
+### Inventados y propios
+- Semáforo del caso y su tabla; 4, 13 y 3 ns; reloj de 32 768 Hz.
+- Profundizar (estados 11/00 por señal sin sincronizar): deducción propia a partir de 7 y 9.
+- Código Python ejecutado; la salida es la que dio.
+
+### No usadas
+- Ginosar, "Metastability and Synchronizers" (IEEE D&T 2011): la copia de Technion no respondió. Harris y Harris, Horowitz: sin acceso.
