@@ -98,6 +98,22 @@ fuentes:
     url: https://wiki.en.it-processmaps.com/index.php/Checklist_Incident_Priority
     edicion: CC BY-NC-SA 3.0 DE
     verMas: true
+  - id: ostep-mlfq
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces"
+    edicion: versión web, © 2008-2023
+    editorial: Arpaci-Dusseau Books
+    ubicacion: "cap. 8, The Multi-Level Feedback Queue, §8.2 y §8.3"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf
+  - id: little-2011
+    tipo: articulo
+    autor: John D. C. Little
+    titulo: Little's Law as Viewed on Its 50th Anniversary
+    edicion: Operations Research, vol. 59, n.º 3, 2011, pp. 536-549
+    url: https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf
+    ubicacion: §1 y §2.1
+    academica: true
 fechaVerificacion: 2026-11-11
 ---
 
@@ -205,5 +221,22 @@ La tabla de disponibilidad del libro de SRE da, para un mes, esta caída máxima
 | 99,99 % | 4,32 minutos |
 
 Un 99,9 % mensual deja entonces 43,2 minutos de margen, y dos caídas de 25 y 70 minutos en el mismo mes ya lo rompen. Medida así, la disponibilidad habla del servicio completo; no mide cuánto tardó la mesa de ayuda en contestar un ticket.
+
+<Profundizar titulo="La cola por dentro: hambruna, envejecimiento y la ley de Little">
+
+Si siempre atendés primero lo más prioritario y no paran de entrar P1 y P2, un P4 puede no salir nunca. A eso se le llama **hambruna** (*starvation*). Los planificadores de los sistemas operativos tienen el mismo problema: los trabajos de baja prioridad no reciben CPU si siempre hay algo por encima. Una salida es subirles la prioridad cada tanto a todos los que esperan<Cita f="ostep-mlfq" loc="§8.2 y §8.3" />. Llevado a la mesa de ayuda (es una analogía, no una norma), sería un **envejecimiento** (*aging*): un ticket que lleva mucho tiempo esperando sube un escalón.
+
+Para saber cuánto se espera en promedio sirve la **ley de Little**: en una cola, el promedio de elementos adentro ($L$) es igual a la tasa de llegada ($\lambda$) por el tiempo promedio que pasa cada uno ($W$)<Cita f="little-2011" loc="§1" />.
+
+$$
+L = \lambda W \quad\Rightarrow\quad W = \frac{L}{\lambda}
+$$
+
+Con 120 tickets abiertos de forma sostenida y 30 que entran (y se cierran) por día, cada uno pasa en promedio 4 días adentro. Para bajarlo hay que tener menos tickets abiertos para el mismo ritmo de llegada: cerrar más rápido por un tiempo, o que entren menos.
+
+Ojo con las condiciones: es un promedio, vale en la forma exacta cuando mirás un período que empieza y termina con la cola vacía y como buena aproximación cuando la cola está estable<Cita f="little-2011" loc="§2.1" />. No dice cuánto va a esperar el próximo ticket, ni cuánto espera un P4.
+
+</Profundizar>
+
 
 </Formal>

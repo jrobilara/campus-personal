@@ -120,6 +120,36 @@ ejercicios:
       Un SLA es un piso acordado, no una medida de satisfacción. ITIL 4 recomienda mirar desde la perspectiva de quien usa el servicio y buscar restaurar un nivel que lo satisfaga, sin esconderse detrás del plazo.
     fuente: peoplecert-practicas-2023
 
+  - id: e-little-tickets
+    tipo: numerico
+    enunciado: |
+      Tu mesa de ayuda tiene en promedio 120 tickets abiertos. Entran 30 por día y se cierran 30 por día, así que la cantidad se mantiene. ¿Cuántos **días** pasa abierto, en promedio, un ticket?
+    respuesta: 4
+    tolerancia:
+      absoluta: 0.05
+    unidad: días
+    explicacion: |
+      Por la ley de Little, $W = L / \lambda = 120 / 30 = 4$ días.
+    erroresComunes:
+      - valor: 0.25
+        explicacion: Dividiste al revés (30 / 120). El tiempo es lo que hay adentro sobre lo que entra por día.
+      - valor: 3600
+        explicacion: Multiplicaste. Despejando de L = λW, el tiempo se calcula dividiendo.
+    fuente: little-2011
+  - id: e-orden-cinco-tickets
+    tipo: ordenar
+    enunciado: |
+      Usá la matriz de ejemplo de 3 por 3 de este tema (impacto y urgencia). Ordená estos tickets del que se atiende primero al último.
+    pasos:
+      - 'Impacto alto, urgencia alta: el sistema de ventas no responde.'
+      - 'Impacto alto, urgencia media: el correo de toda una planta anda lento.'
+      - 'Impacto alto, urgencia baja: un cálculo contable fallará recién a fin de año.'
+      - 'Impacto medio, urgencia baja: un informe de un sector sale con el formato corrido.'
+      - 'Impacto bajo, urgencia baja: alguien pide cambiar el fondo de pantalla.'
+    explicacion: |
+      Según la matriz quedan P1, P2, P3, P4 y P5, sin empates. El cálculo de fin de año tiene impacto alto pero tiempo de sobra.
+    fuente: atlassian-impacto-urgencia
+
 casos:
   - id: c-lunes-gerente-enojado
     titulo: Lunes 9:00 con el gerente al teléfono
@@ -191,3 +221,59 @@ problemas:
     ubicacion: página "Create an impact urgency priority matrix" (matriz de ejemplo con 4 niveles de impacto y 5 de urgencia)
     url: https://support.atlassian.com/jira-service-management-cloud/docs/how-do-i-create-a-matrix-using-impact-and-urgency-values/
     dificultad: intermedio
+
+trivia:
+  - id: q-hambruna
+    pregunta: 'Con prioridad estricta y P1 que no paran de entrar, ¿qué riesgo corre un ticket P4?'
+    opciones:
+      - { texto: 'No ser atendido nunca', correcta: true }
+      - { texto: 'Convertirse solo en P1' }
+      - { texto: 'Ser atendido antes por ser corto' }
+      - { texto: 'Cerrarse automáticamente por viejo' }
+    explicacion: 'Se llama hambruna: siempre hay algo más prioritario delante. La prioridad por sí sola no cambia ni cierra nada; hace falta una regla que suba a los que esperan mucho.'
+    dificultad: basico
+    fuente: ostep-mlfq
+    ubicacion: '§8.2'
+  - id: q-little-meta
+    pregunta: 'Entran y se cierran 30 tickets por día. ¿Cuántos abiertos, en promedio, dan una espera media de 2 días?'
+    opciones:
+      - { texto: '60', correcta: true }
+      - { texto: '15' }
+      - { texto: '32' }
+      - { texto: '120' }
+    explicacion: 'Por la ley de Little, L = λW = 30 × 2 = 60 tickets abiertos.'
+    dificultad: intermedio
+    fuente: little-2011
+    ubicacion: '§1'
+  - id: q-cual-es-sli
+    pregunta: '¿Cuál de estas frases describe un SLI?'
+    opciones:
+      - { texto: 'El porcentaje de pedidos respondidos sin error', correcta: true }
+      - { texto: 'Queremos 99,5 % de pedidos sin error' }
+      - { texto: 'Si bajamos de 99 % devolvemos parte del abono' }
+      - { texto: 'La mesa de ayuda atiende de 8 a 18' }
+    explicacion: 'El SLI es la medida. La meta de 99,5 % es un SLO y la devolución ante incumplimiento es propia de un SLA.'
+    dificultad: intermedio
+    fuente: google-sre-slo
+    ubicacion: 'Indicators, Objectives'
+  - id: q-caida-99
+    pregunta: 'En un mes de 30 días, ¿cuánta caída total permite una disponibilidad del 99 %?'
+    opciones:
+      - { texto: '7,2 horas', correcta: true }
+      - { texto: '43,2 minutos' }
+      - { texto: '1 hora' }
+      - { texto: '72 horas' }
+    explicacion: 'El 1 % de 720 horas son 7,2 horas. Los 43,2 minutos corresponden al 99,9 %.'
+    dificultad: basico
+    fuente: google-sre-disponibilidad
+    ubicacion: 'Table 1-1'
+  - id: q-medio-alta
+    pregunta: 'En la matriz de ejemplo de 3 por 3, ¿qué prioridad tiene impacto medio con urgencia alta?'
+    opciones:
+      - { texto: 'P2', correcta: true }
+      - { texto: 'P1' }
+      - { texto: 'P3' }
+      - { texto: 'P4' }
+    explicacion: 'En esa matriz solo el impacto alto con urgencia alta es P1. Medio con alta queda en P2, igual que alto con media.'
+    dificultad: avanzado
+    fuente: atlassian-impacto-urgencia

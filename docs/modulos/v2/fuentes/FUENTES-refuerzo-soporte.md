@@ -31,3 +31,17 @@
 ### Fuentes agregadas
 - El plan proponía Agans y RFC 1122: Agans no lo abrí; RFC 1122 no hacía falta.
 - Los números (1 de cada 10) son inventados.
+
+## prioridad-y-sla
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Hambruna en planificación por prioridades; subir prioridad periódicamente | Profundizar, q-hambruna | ostep-mlfq | cap. 8, §8.2 y §8.3 | PDF leído con pdftotext; el traslado a tickets está dicho como analogía |
+| 2 | L = λW; exacta si el sistema está vacío al inicio y al final | Profundizar, e-little-tickets, q-little-meta | little-2011 | §1 y §2.1 (teorema LL.1) | PDF leído con pdftotext |
+| 3 | Matriz de 3×3 del tema | e-orden-cinco-tickets, q-medio-alta | atlassian-impacto-urgencia | — | Es la matriz de ejemplo del propio tema, no de Atlassian |
+| 4 | SLI, SLO, SLA | q-cual-es-sli | google-sre-slo | cap. 4 | Ya verificado en v1 |
+| 5 | 99 % = 7,2 h/mes | q-caida-99 | google-sre-disponibilidad | Table 1-1 | Ya verificado en v1; 1 % de 720 h |
+
+### Fuentes agregadas
+- El plan proponía Little 1961 (de pago): usé el repaso del propio Little de 2011.
+- Los tickets y sus cantidades son inventados.
