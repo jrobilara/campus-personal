@@ -95,12 +95,12 @@ Con dos compuertas NOR cruzadas se arma el latch **S-R**. S = 1 pone la salida e
 
 <SimLogica
   modo="flip-flop"
-  consigna="Con el tipo SR, probá S = 1 y flanco; después todo en 0 y flanco; al final S = R = 1. ¿Qué dice el simulador en el último caso?"
+  consigna="Con el tipo SR, probá S = 1 y flanco; después todo en 0 y flanco; al final S = R = 1 y flanco. ¿Qué dice el simulador en el último caso?"
   titulo="SR: poner, borrar, conservar"
   tipo="sr"
 />
 
-El simulador marca ese último caso como «no válido». En el circuito real con NOR, las dos salidas van a 0.
+El simulador marca ese último caso como «no válido» y muestra las dos salidas en 0, igual que el circuito real con NOR.
 
 El **latch D** evita el problema: hay una sola entrada de dato y R es siempre lo contrario de S<Cita f="kuphaldt-latch" loc="The D latch" />. Con la habilitación en 1 es transparente; en 0 guarda<Cita f="mit-secuencial" loc="D latch" />.
 
