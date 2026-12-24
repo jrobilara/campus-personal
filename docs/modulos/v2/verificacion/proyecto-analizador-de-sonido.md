@@ -27,4 +27,13 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 
 **H4 (menor, oficio):** un electret al revés no da 0 ni 3,3 V (suele dar menos de 1 V). Cambiar «Si da 0 o 3,3 V» por «Si no da cerca de 2 V (0, menos de 1 V o 3,3 V)».
 
-Estado del proyecto: OBSERVADO (1 grave, 2 medios, 1 menor abiertos)
+Estado al cierre de ronda 1: OBSERVADO (1 grave, 2 medios, 1 menor abiertos)
+
+## Cierre de ronda 2
+Sobre `5e8b5fa` (2026-12-24). Ningún circuito se armó.
+
+H1 a H4: **cerrados**. 3,5 kHz → 0,56 y 2,8 kHz → 0,74: coinciden texto y cuenta (0,563 y 0,737); no queda ningún 4 kHz como medición ni otra tabla que repita los valores; `fft.py` da el pico correcto a 1, 2, 2,8 y 3,5 kHz. `captura.py` y `fft.py`, extraídos de sus bloques, coinciden con lo probado. Circuito vuelto a armar: patas y polaridades correctas salvo lo que sigue.
+
+**H5 (menor, nuevo; el texto venía de mi corrección): el orden de la rama de realimentación queda libre.** Si el 10 µF va pegado a la entrada −, «+ hacia la resistencia» lo deja al revés (1,65 V). En `s-amplificar` cambiar «y de entrada − a AGND, 1 kΩ en serie con 10 µF.» por «y de entrada − a 1 kΩ, de ahí al + de un 10 µF, y el − de ese capacitor a AGND.»
+
+Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)

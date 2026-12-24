@@ -40,4 +40,13 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 
 **H10 (menor, oficio):** PubSubClient habla MQTT 3.1.1 y la cita es la 5.0. Agregar en `ubicacion` «(concepto; la librería usa 3.1.1)».
 
-Estado del proyecto: OBSERVADO (1 grave, 3 medios, 6 menores abiertos)
+Estado al cierre de ronda 1: OBSERVADO (1 grave, 3 medios, 6 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `5e8b5fa` (2026-12-24). Ningún circuito se armó.
+
+H1 a H10: **cerrados** (`s-fabricar` mide la polaridad antes; borneras; `mosquitto.conf`; hilos centrales del RJ11; textos menores). El bloque de lluvia coincide con lo compilado; el comando de `mosquitto_sub` pasa `bash -n`, sin ejecutarse. El esquema, vuelto a armar, ya cierra.
+
+**H11 (medio, nuevo): la polaridad se comprueba en `s-fabricar` pero no en los otros dos momentos en que se conecta el cable cortado.** En `s-consumo` (antes de la placa, contra el DevKitC) y en `s-montar` (hay que soltarlo de la bornera para pasarlo por la caja), dos hilos cruzados queman la placa o invierten el 470 µF. En `s-consumo`, antes de «Medí los 5 V en el extremo lejano», agregar: «Antes de unir el cable cortado a la placa, enchufá el cargador y medí cuál de sus puntas es +5 V (sin que se toquen); desenchufá y recién ahí conectá.» Al final de `s-montar`: «Al volver a atornillar el cable, repetí la medición de polaridad antes de conectarlo a la bornera.»
+
+Estado del proyecto: OBSERVADO (0 graves, 1 medio, 0 menores abiertos)

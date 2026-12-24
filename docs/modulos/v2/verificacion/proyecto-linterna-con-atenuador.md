@@ -29,4 +29,17 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 
 **H5 (menor): «ahí manda el propio 555».** Al mínimo los LED siguen al 1 % (≈0,45 mA) y el 555 toma unas décimas de mA. Cambiar por: «ahí pesan parecido el 555 y el 1 % que les queda a los LED: para que no gaste nada, apagá con la llave.»
 
-Estado del proyecto: OBSERVADO (0 graves, 3 medios, 2 menores abiertos)
+Estado al cierre de ronda 1: OBSERVADO (0 graves, 3 medios, 2 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `5e8b5fa` (2026-12-24). Ningún circuito se armó.
+
+H1 a H5: **cerrados** (procedimiento de medición en orden y sin corto; 180 Ω con rojos, 16,7 mA; polaridades; TN0702N3; texto del mínimo).
+
+**Circuito vuelto a armar con el TN0702N3.** Puerta = salida del 555 × 100/101: unos 3 V con pilas gastadas. Leí la hoja citada (Supertex, 2008) y la vigente de Microchip (DS20005941A, 2020): en las dos la tabla da V_GS(th) máx. 1,0 V y R_DS(on) máx. 5 Ω a 2 V, 2,5 Ω a 3 V, 1,3 Ω a 5 V. La de 2020 dice «1,6 V» solo en la portada, contra su propia tabla: aun con 1,6 V, la R_DS(on) a 2 V y 3 V sigue garantizada, así que el proyecto anda en el peor caso. Con 45 mA: 0,11 V (0,23 V a 2 V), ≤10 mW contra 1 W; 20 V y ±20 V sobran. Con pilas a 3 V lo que no prende son los LED blancos, y el texto lo dice. Lista de materiales completa.
+
+**H6 (medio, nuevo): el orden de las patas obliga a interpretar un dibujo en perspectiva** (la figura «Pin Configurations» rotula SOURCE, DRAIN y GATE de un modo que se lee fácil como S-D-G). El real es S-G-D: tabla 3-1 de DS20005941A (1 fuente, 2 compuerta, 3 drenador) y dibujo «Front View» 1-2-3 de la hoja citada. En `s-mosfet` cambiar «El orden de las patas se mira en la figura «Pin Configurations» de su hoja, no lo adivines.» por «Con la cara plana hacia vos y las patas hacia abajo, de izquierda a derecha: fuente (S), compuerta (G), drenador (D). Vale para el TN0702N3; en otro MOSFET mirá su hoja.» Conviene sumar la hoja de Microchip a la fuente (`https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702-N-Channel-Enhancement-Mode-Vertical-DMOS-FET-Data-Sheet-20005941A.pdf`).
+
+**H7 (menor, nuevo): los seis pasos de `s-medir` salen en un solo párrafo** (`lib/texto-corto.ts` no hace listas y junta las líneas). Dejar una línea en blanco entre 1, 2, 3, 4, 5 y 6.
+
+Estado del proyecto: OBSERVADO (0 graves, 1 medio, 1 menor abiertos)

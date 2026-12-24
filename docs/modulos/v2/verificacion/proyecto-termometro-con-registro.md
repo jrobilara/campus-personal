@@ -32,4 +32,13 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 
 **H7 (menor, oficio, sin verificar):** si Mosquitto se instaló como servicio ya ocupa el puerto 1883 y `mosquitto -c` falla. En `s-broker`: «Si dice que el puerto está en uso, detené antes el servicio de Mosquitto.»
 
-Estado del proyecto: OBSERVADO (0 graves, 3 medios, 4 menores abiertos)
+Estado al cierre de ronda 1: OBSERVADO (0 graves, 3 medios, 4 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `5e8b5fa` (2026-12-24). Ningún circuito se armó.
+
+H1 a H7: **cerrados**. Patas del DS18B20 correctas. Las tres partes, juntas y en orden, forman `main.py` completo (la 1 define `conectar`, la 2 `crudo` y la hora, la 3 el bucle); corrido en la PC con módulos falsos: normal, clave rechazada (sigue y avisa) y NTC desconectado (anota `nan`). `huecos.py` corrido con un `nan`. La línea del REPL solo pasó chequeo de sintaxis. El circuito no cambió.
+
+**H8 (menor, nuevo): la lista de lo no probado está incompleta.** En `FUENTES-proyectos-electronica.md`, «Código: qué se probó», cambiar «El REPL de s-calibrar (termómetro), mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.» por «El REPL de s-calibrar (termómetro), los comandos de mpremote (mip install, run, rm, cp), mosquitto_passwd, mosquitto -c, mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.»
+
+Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)

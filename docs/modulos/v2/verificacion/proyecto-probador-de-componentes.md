@@ -26,4 +26,13 @@ Cambiar además el mensaje final a «menor que 0,05 uF: no lo mido» y agregar e
 
 **H4 (menor):** la figura de §4.5 (pensada para el MCP6004) pone la entrada + a una tensión dentro del rango de salida, no a GND. Cambiar «entrada + a GND» por «entrada + a la mitad de la alimentación con dos resistencias, o a GND (funciona, aunque no es el circuito de la hoja)», o dejarlo y sacar §4.5 como respaldo de esa frase.
 
-Estado del proyecto: OBSERVADO (0 graves, 2 medios, 2 menores abiertos)
+Estado al cierre de ronda 1: OBSERVADO (0 graves, 2 medios, 2 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `5e8b5fa` (2026-12-24). Ningún circuito se armó.
+
+H1 a H4: **cerrados**. Los tres bloques, juntos y en orden, forman el sketch completo; corrido contra el modelo del nodo (g++): 0,09 a 4700 µF se miden.
+
+**Circuito vuelto a armar con el pulsador inversor.** Punta + al común; en reposo, por 1 kΩ 1/2 W a GND; apretado, al nodo. Con la pieza conectada sin apretar y 5 s de espera, 1000 µF a 25 V quedan en 0,17 V (τ = 1 s): las patas quedan a salvo; pico en la resistencia 0,6 W, transitorio. **Si se aprieta con el capacitor cargado** la protección no actúa (unos 80 mA por la pata 7 a 25 V): el texto lo evita con la descarga previa, la espera y el aviso «cargado puede dañar el Arduino». Tope declarado: 25 V y 1000 µF en `s-comparar`; con 4700 µF los 5 s no alcanzarían (quedaría un tercio), y está fuera del rango dicho. Calibrar y medir con el pulsador apretado: dicho.
+
+Estado del proyecto: APROBADO · 0 abiertos

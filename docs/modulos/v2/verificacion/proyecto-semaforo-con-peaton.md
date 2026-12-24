@@ -24,4 +24,11 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 
 **H3 (menor):** la hoja citada es la variante automotriz (7810) y el Uno trae el ATmega328P común; los valores usados son los de la automotriz. En `ubicacion` agregar «(versión automotriz; el Uno usa la común)» o citar la hoja general (no la abrí).
 
-Estado del proyecto: OBSERVADO (0 graves, 0 medios, 3 menores abiertos)
+Estado al cierre de ronda 1: OBSERVADO (0 graves, 0 medios, 3 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `5e8b5fa` (2026-12-24). Ningún circuito se armó.
+
+H1, H2 y H3: **cerrados**. Extraje los dos bloques del YAML, los junté en orden y coinciden línea por línea con lo ya probado; corrida de nuevo la simulación (g++, sin avr-gcc): nunca dos verdes, espera < 20 s. El circuito no cambió salvo la orientación del LED, que ahora está dicha y es correcta.
+
+Estado del proyecto: APROBADO · 0 abiertos
