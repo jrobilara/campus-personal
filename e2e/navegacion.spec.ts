@@ -107,3 +107,11 @@ test('la portada lleva al desafío, a proyectos y a materias', async ({ page }) 
   await expect(page.locator('main a.entrada[href$="/proyectos/"]')).toBeVisible();
   await expect(page.locator('main a.entrada[href$="/materias/"]')).toBeVisible();
 });
+
+test('el menú lleva al desafío y lo marca como la página actual', async ({ page }) => {
+  await page.goto('');
+  const enlace = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Desafío' });
+  await enlace.click();
+  await expect(page).toHaveURL(/desafio\/$/);
+  await expect(enlace).toHaveAttribute('aria-current', 'page');
+});
