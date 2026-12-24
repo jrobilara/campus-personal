@@ -1,0 +1,190 @@
+tarjetas:
+  - id: t-cuatro-tramos
+    frente: ¿Qué hace la red de transporte, a diferencia de la distribución?
+    dorso: Lleva grandes bloques de energía a larga distancia en alta tensión. La distribución reparte en cada zona.
+    fuente: ley-24065
+  - id: t-cammesa
+    frente: ¿Quién despacha el sistema interconectado argentino?
+    dorso: CAMMESA, como Organismo Encargado del Despacho (OED).
+    fuente: se-109-2026
+  - id: t-enrege
+    frente: ¿Qué organismo regula transporte y distribución desde mayo de 2026?
+    dorso: El ENReGE, que asume las funciones del ENRE y del ENARGAS.
+    fuente: decreto-318-2026
+  - id: t-transportista-no-vende
+    frente: ¿Puede un transportista comprar y vender energía?
+    dorso: No. Solo la transporta.
+    fuente: ley-24065
+  - id: t-sadi
+    frente: ¿Qué es el SADI?
+    dorso: El Sistema Argentino de Interconexión, la red que une las regiones.
+    fuente: ley-24065
+  - id: t-radial
+    frente: ¿Qué diferencia a una línea radial de una no radial?
+    dorso: La no radial tiene un camino de transporte alternativo.
+    fuente: res-137-92
+  - id: t-perdidas-corriente
+    frente: ¿Por qué se transporta en alta tensión?
+    dorso: "Porque para la misma potencia baja la corriente y el calor perdido va con $I^2R$."
+    fuente: openstax-up2
+  - id: t-hidro-ley
+    frente: Para la ley 27.191, ¿qué hidroeléctricas cuentan como renovables?
+    dorso: Las de hasta 50 MW.
+    fuente: ley-27191
+  - id: t-capacidad-contratada
+    frente: En una mediana demanda, ¿qué se paga aunque no haya consumo?
+    dorso: El cargo por cada kW de capacidad de suministro contratada.
+    fuente: enre-contrato
+  - id: t-no-tecnicas
+    frente: Nombrá una pérdida no técnica de una red.
+    dorso: El consumo por conexiones clandestinas, que no se factura.
+    fuente: antmann-perdidas
+
+ejercicios:
+  - id: e-perdidas-132
+    tipo: numerico
+    enunciado: |
+      Una línea trifásica de 132 kV lleva 100 MW con fp 1 y cada conductor tiene 10 Ω. ¿Cuántos MW se pierden en calor, con dos decimales?
+    respuesta: 5.74
+    tolerancia:
+      absoluta: 0.05
+    unidad: MW
+    explicacion: |
+      $I = 10^8/(\sqrt3 \cdot 132000) = 437{,}4$ A. $P = 3 I^2 R = 3 \cdot 437{,}4^2 \cdot 10 = 5{,}74$ MW.
+    erroresComunes:
+      - valor: 1.91
+        explicacion: Contaste un solo conductor. Hay tres.
+      - valor: 17.22
+        explicacion: Te faltó el √3 en la corriente, que quedó 1,73 veces más grande y las pérdidas 3 veces.
+    fuente: openstax-up2
+  - id: e-matriz-hidro
+    tipo: numerico
+    enunciado: |
+      En 2025 la oferta total fue 147 096 GWh, la hidro grande 30 144 GWh y las renovables de la ley 26 663 GWh. ¿Qué porcentaje de la oferta suman las dos, con un decimal?
+    respuesta: 38.6
+    tolerancia:
+      absoluta: 0.1
+    unidad: "%"
+    explicacion: |
+      $(30144 + 26663)/147096 = 38{,}6$ %.
+    erroresComunes:
+      - valor: 18.1
+        explicacion: Te olvidaste la hidro grande, que la ley no cuenta como renovable.
+      - valor: 39.8
+        explicacion: Dividiste por la generación local. La pregunta pide la oferta total, con importación.
+    fuente: cammesa-anual-2025
+  - id: e-orden-viaje
+    tipo: ordenar
+    enunciado: Ordená el camino de la energía desde la central hasta tu casa.
+    pasos:
+      - La central genera la electricidad.
+      - Un transformador la eleva a muy alta tensión.
+      - Las líneas de transporte la llevan lejos.
+      - Una estación la baja para la red de la zona.
+      - La distribuidora la entrega en tu medidor.
+    explicacion: Se eleva para transportar con poca corriente y se baja cerca del consumo.
+    fuente: openstax-up2
+  - id: e-parejas-actores
+    tipo: emparejar
+    enunciado: Uní cada actor con su función.
+    pares:
+      - { izquierda: CAMMESA, derecha: Despacha el sistema interconectado }
+      - { izquierda: ENReGE, derecha: Regula y controla transporte y distribución }
+      - { izquierda: Transener, derecha: Opera líneas de alta tensión }
+      - { izquierda: Secretaría de Energía, derecha: Dicta las reglas del mercado }
+    distractores: [Vende energía a los hogares]
+    explicacion: Vender a los hogares es cosa de las distribuidoras. CAMMESA no es dueña de líneas.
+    fuente: ley-24065
+  - id: e-potencia-energia
+    tipo: opcion-multiple
+    enunciado: En 2025 la nuclear era el 4 % de la potencia instalada y el 7,3 % de la oferta de energía. ¿Qué explica la diferencia?
+    opciones:
+      - texto: Que la nuclear funciona más horas por cada MW instalado que el promedio
+        correcta: true
+        explicacion: Energía es potencia por tiempo. Más horas por MW dan más energía.
+      - texto: Que la nuclear genera más potencia de la instalada
+        explicacion: No puede entregar más potencia que la instalada de forma sostenida.
+      - texto: Que CAMMESA no cuenta las centrales térmicas
+        explicacion: Sí las cuenta. Son más de la mitad de la oferta.
+      - texto: Que la nuclear importa energía
+        explicacion: La importación es un rubro aparte del balance.
+    fuente: cammesa-anual-2025
+
+trivia:
+  - id: q-despacho
+    pregunta: ¿Quién tiene la función de despachar el sistema interconectado argentino?
+    opciones:
+      - { texto: CAMMESA, correcta: true }
+      - { texto: Transener }
+      - { texto: ENReGE }
+      - { texto: EDENOR }
+    explicacion: CAMMESA es el Organismo Encargado del Despacho. Transener transporta y el ENReGE regula.
+    dificultad: basico
+    fuente: se-109-2026
+  - id: q-enrege
+    pregunta: ¿Qué organismo nuevo absorbe las funciones del ENRE?
+    opciones:
+      - { texto: ENReGE, correcta: true }
+      - { texto: CAMMESA }
+      - { texto: ENARSA }
+      - { texto: Transba }
+    explicacion: El Ente Nacional Regulador del Gas y la Electricidad.
+    dificultad: basico
+    fuente: decreto-318-2026
+  - id: q-tension-alta
+    pregunta: A igual potencia, ¿qué pasa con las pérdidas de la línea si la tensión se duplica?
+    opciones:
+      - { texto: Caen a la cuarta parte, correcta: true }
+      - { texto: Caen a la mitad }
+      - { texto: Se duplican }
+      - { texto: No cambian }
+    explicacion: La corriente se reduce a la mitad y las pérdidas van con su cuadrado.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §15.6
+  - id: q-termica-2025
+    pregunta: ¿Qué fuente aportó la mayor parte de la oferta de energía en 2025?
+    opciones:
+      - { texto: Térmica, correcta: true }
+      - { texto: Hidroeléctrica }
+      - { texto: Eólica }
+      - { texto: Nuclear }
+    explicacion: Térmica 51,1 %; hidro grande 20,5 %; renovables de la ley 18,1 % y nuclear 7,3 %.
+    dificultad: intermedio
+    fuente: cammesa-anual-2025
+    ubicacion: Balance
+  - id: q-renovable-cuenta
+    pregunta: Una represa de 500 MW, ¿cuenta como renovable para la ley 27.191?
+    opciones:
+      - { texto: No, correcta: true }
+      - { texto: "Sí, siempre" }
+      - { texto: Sí si genera en verano }
+      - { texto: Sí si es binacional }
+    explicacion: La ley pone el límite de 50 MW para la hidroeléctrica.
+    dificultad: avanzado
+    fuente: ley-27191
+    ubicacion: art. 2
+  - id: q-n-1
+    pregunta: ¿Qué exige el criterio N-1 del transporte?
+    opciones:
+      - { texto: Aguantar la falla de un elemento sin colapsar, correcta: true }
+      - { texto: Que haya una línea por cada central }
+      - { texto: "Aguantar cualquier falla doble sin cortar nada" }
+      - { texto: Cortar carga apenas cae una línea }
+    explicacion: Se diseña para una contingencia simple, sin desmembramiento del sistema.
+    dificultad: avanzado
+    fuente: res-137-92
+    ubicacion: §1.2
+
+problemas:
+  - id: p-leer-balance
+    enunciado: Abrí el balance anual del informe de CAMMESA y armá en una planilla la oferta y la demanda. Calculá cada porcentaje sobre la oferta y sobre la generación local y explicá por qué cambian.
+    fuente: cammesa-anual-2025
+    ubicacion: secciones Oferta y Balance
+    url: https://microfe.cammesa.com/static-content/CammesaWeb/download-manager-files/Informe%20Anual/2026/Informe%20Anual%202025.pdf
+    dificultad: intermedio
+  - id: p-transporte-sim
+    enunciado: En una planilla, calculá corriente y pérdidas para 100 MW a 132, 220, 330 y 500 kV con 10 Ω. Compará con el simulador y explicá por qué la escala no es lineal.
+    fuente: openstax-up2
+    ubicacion: §15.6
+    dificultad: basico

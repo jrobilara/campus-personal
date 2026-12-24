@@ -21,5 +21,26 @@
 Números ilustrativos: el taller de Villa Ballester, los 15 kW y 0,75, las corrientes y capacidades (recalculados con script).
 Sin verificar y por eso no publicado: porcentaje vigente del recargo a diciembre de 2026 (hubo cambios posteriores a 2025 que no pude leer completos; el texto pide mirar la norma vigente).
 
+## red-electrica-argentina
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta |
+|---|---|---|---|---|
+| 1 | Pico de 30 257 MW el 10/02/2025, 14:47, 37,9 °C | Caso real | cammesa-anual-2025 | Demanda, potencia máxima (pág. 20 del PDF) |
+| 2 | Alta tensión reduce pérdidas; subida y bajada | Intuición; t-perdidas-corriente; e-orden-viaje; q-tension-alta; e-perdidas-132 | openstax-up2 | §15.6 |
+| 3 | La red casi no almacena; picos del Reino Unido a las 18 h | Intuición; Formal | mackay-sustainable | cap. 26, fig. 26.1 |
+| 4 | Agentes, OED, transportistas sin compraventa, distribuidor 75 %, despacho por costo | Formal; tarjetas | ley-24065 (t.o. Dec. 450/2025) | arts. 4, 7, 9, 30, 35, 36 |
+| 5 | CAMMESA es el OED | Formal; t-cammesa; q-despacho | se-109-2026 | considerandos |
+| 6 | ENReGE asume ENRE y ENARGAS (decreto de mayo de 2026) | Formal; t-enrege; q-enrege | decreto-318-2026 | considerandos |
+| 7 | Km de líneas 500 kV y troncal | Formal | cammesa-anual-2025 | Transporte (pág. 78) |
+| 8 | Transener 13 245 km directos y 2116 supervisados | Formal | transener-2025 | descripción (agosto 2025) |
+| 9 | Criterio de contingencia simple; radial/no radial; 50 ±0,2 Hz | Formal; Profundizar; q-n-1; t-radial | res-137-92 | §1.2 y §2.1(a) |
+| 10 | T2 paga capacidad contratada haya o no consumo | Formal; t-capacidad-contratada | enre-contrato | Tarifa 2, incisos 2 y 4(a) |
+| 11 | Oferta por fuente, % y potencia instalada 2025 | Tabla; ejercicios; trivia | cammesa-anual-2025 | Balance (pág. 74), Oferta (págs. 24, 29) |
+| 12 | 39,8 % sobre generación local | Formal; e-matriz-hidro | cammesa-anual-2025 | pág. 22 (38,6 % en el Resumen Anual) |
+| 13 | Hidro ≤ 50 MW y meta 20 % al 31/12/2025 | Formal; t-hidro-ley; q-renovable-cuenta | ley-27191 | arts. 2, 5, 8 |
+| 14 | Pérdidas técnicas y no técnicas | Formal; t-no-tecnicas | antmann-perdidas | §1 |
+
+Sin datos inventados en este tema: la resistencia de 10 Ω y los 100 MW son los valores por defecto del simulador.
+
 ## Pedidos al director
 - `electronica/alterna-y-rlc` es prerrequisito y solo existe en la rama `contenido/electronica`.
+- Los prerrequisitos `energia/como-se-genera` y `energia/transformadores-motores-generadores` los escribe otro escritor.

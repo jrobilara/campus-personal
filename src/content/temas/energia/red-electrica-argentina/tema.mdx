@@ -1,0 +1,201 @@
+---
+titulo: "La red y el sistema eléctrico argentino"
+area: energia
+orden: 5
+resumen: Cómo llega la energía desde la central hasta tu enchufe en Argentina, quién hace cada cosa en 2026 y cómo leer la matriz sin caer en la trampa de los porcentajes.
+materias: []
+prerrequisitos: [energia/como-se-genera, energia/transformadores-motores-generadores]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    url: https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers
+    ubicacion: cap. 15, §15.6
+  - id: cammesa-anual-2025
+    tipo: doc-oficial
+    autor: CAMMESA
+    titulo: Informe Anual 2025 del Mercado Eléctrico Mayorista
+    edicion: publicado en 2026, datos de enero a diciembre de 2025
+    url: https://microfe.cammesa.com/static-content/CammesaWeb/download-manager-files/Informe%20Anual/2026/Informe%20Anual%202025.pdf
+    ubicacion: secciones Demanda, Oferta, Balance y Transporte
+  - id: ley-24065
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina
+    titulo: Ley 24.065, régimen de la energía eléctrica (texto ordenado por el Decreto 450/2025)
+    edicion: texto vigente desde julio de 2025
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-24065-464/actualizacion
+    ubicacion: arts. 4, 7, 9, 30, 35 y 36
+  - id: se-109-2026
+    tipo: doc-oficial
+    autor: Secretaría de Energía (Argentina)
+    titulo: Resolución 109/2026, Programación Estacional de Invierno
+    edicion: mayo de 2026
+    url: https://www.argentina.gob.ar/normativa/nacional/norma-425440/texto
+    ubicacion: considerandos
+  - id: decreto-318-2026
+    tipo: doc-oficial
+    autor: Poder Ejecutivo Nacional
+    titulo: Decreto 318/2026, directorio del Ente Nacional Regulador del Gas y la Electricidad
+    edicion: 4 de mayo de 2026
+    url: https://www.argentina.gob.ar/normativa/nacional/norma-425474/texto
+    ubicacion: considerandos
+  - id: transener-2025
+    tipo: doc-oficial
+    autor: Transener S.A.
+    titulo: Company Presentation, agosto de 2025
+    edicion: agosto de 2025
+    url: https://www.transener.com.ar/wp-content/uploads/2025/08/Transener-Company-Presentation-August-2025.pdf
+    ubicacion: descripción del sistema de transporte
+  - id: res-137-92
+    tipo: doc-oficial
+    autor: Secretaría de Energía (Argentina)
+    titulo: Resolución 137/1992, Anexo 16, Reglamento de Diseño y Calidad del Sistema de Transporte en Alta Tensión
+    edicion: "1992"
+    url: https://www.argentina.gob.ar/normativa/recurso/74669/res137-92ANEXO16-g/htm
+    ubicacion: §1.1, §1.2 y §2.1
+  - id: enre-contrato
+    tipo: doc-oficial
+    autor: Ente Nacional Regulador de la Electricidad (ENRE)
+    titulo: Contrato de concesión de EDENOR, Subanexo 1, Régimen Tarifario
+    url: https://www.enre.gov.ar/web/bibliotd.nsf/58d19f48e1cdebd503256759004e862f/31946eb113aaecdd0325684d005ef5a7
+    ubicacion: Tarifas 1 y 2
+  - id: ley-27191
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina
+    titulo: Ley 27.191, régimen de fomento de las fuentes renovables
+    edicion: "2015"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-27191-253626/actualizacion
+    ubicacion: arts. 2, 5 y 8
+  - id: antmann-perdidas
+    tipo: doc-oficial
+    autor: Pedro Antmann (Grupo Banco Mundial)
+    titulo: Reducing Technical and Non-Technical Losses in the Power Sector
+    edicion: documento de base para la estrategia de energía, 2009
+    url: https://documents1.worldbank.org/curated/en/829751468326689826/pdf/926390WP0Box3800in0the0power0sector.pdf
+    ubicacion: sección 1
+  - id: mackay-sustainable
+    tipo: libro
+    autor: David J. C. MacKay
+    titulo: Sustainable Energy, Without the Hot Air
+    edicion: 2009 (versión web libre)
+    editorial: UIT Cambridge
+    url: https://www.withouthotair.com/c26/page_186.shtml
+    ubicacion: cap. 26
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Las 14:47 de un día de febrero">
+
+El 10 de febrero de 2025 hizo 37,9 °C en el Gran Buenos Aires. A las 14:47, el país pidió 30 257 MW al mismo tiempo, el máximo de demanda registrado hasta entonces<Cita f="cammesa-anual-2025" loc="Demanda, potencia máxima" />.
+
+Cada aire acondicionado que arrancaba necesitaba energía **en ese instante**. No había un tanque gigante de reserva: alguien tenía que decidir qué central generaba más y por qué líneas iba.
+
+¿Quién lo decide, quién es dueño de los cables y de dónde salió esa energía?
+
+</CasoReal>
+
+<Intuicion>
+
+La electricidad hace un viaje en cuatro tramos:
+
+1. **Generación**: centrales que la producen.
+2. **Transporte**: líneas de muy alta tensión que la llevan lejos.
+3. **Distribución**: la red de tu zona, que la baja de tensión y la reparte.
+4. **Usuario**: vos, o una fábrica grande que compra por su cuenta.
+
+<Analogia titulo="El sistema de rutas">
+
+Las líneas de 500 kV son las autopistas entre regiones, las de 132 kV las rutas provinciales y la distribución son las calles. Con varios caminos posibles, si cortan una autopista el tránsito se desvía. La analogía falla en algo importante: en la red no elegís por dónde va la corriente, la reparten las leyes de la física según las impedancias.
+
+</Analogia>
+
+La otra diferencia es que la red casi no almacena: la oferta tiene que seguir a la demanda todo el tiempo<Cita f="mackay-sustainable" loc="cap. 26" />.
+
+<SimRedElectrica modo="transporte" consigna="Mandá 100 MW por una línea y compará 13,2, 132 y 500 kV. ¿Por qué a 13,2 kV no es viable y a 500 kV casi no pierde?" potenciaMw={100} tensionKv={132} />
+
+Vas a ver que subir la tensión baja la corriente, y que las pérdidas por calor van con la corriente al cuadrado. Por eso la energía viaja en alta tensión: se eleva a la salida de la central y se baja cerca de donde se usa<Cita f="openstax-up2" loc="§15.6" />.
+
+</Intuicion>
+
+<Formal>
+
+### Quién hace qué (a diciembre de 2026)
+
+| Actor | Qué hace |
+|---|---|
+| Generadores | Producen. Pueden vender por contrato o en el mercado spot |
+| Transportistas | Llevan la energía. Transener es la principal en alta tensión |
+| Distribuidoras | Abastecen a los usuarios de su zona (EDENOR y EDESUR en el área metropolitana) |
+| Grandes usuarios | Contratan su energía por su cuenta |
+| CAMMESA | Despacha el sistema y administra el mercado |
+| Secretaría de Energía | Dicta las reglas |
+| ENReGE | Regula y controla transporte y distribución |
+
+La ley reconoce como agentes del mercado a generadores, transportistas, distribuidores y grandes usuarios<Cita f="ley-24065" loc="art. 4" />. El despacho del **SADI** (Sistema Argentino de Interconexión, la red interconectada) está a cargo del Organismo Encargado del Despacho<Cita f="ley-24065" loc="art. 35" />, y esa función la tiene **CAMMESA** (Compañía Administradora del Mercado Mayorista Eléctrico S.A.)<Cita f="se-109-2026" loc="considerandos" />. Los transportistas no pueden comprar ni vender energía<Cita f="ley-24065" loc="art. 30" />: CAMMESA no es dueña de las líneas y Transener no "vende luz".
+
+Desde mayo de 2026 funciona el **ENReGE** (Ente Nacional Regulador del Gas y la Electricidad), que asume las funciones del viejo ENRE y del ENARGAS<Cita f="decreto-318-2026" loc="considerandos" />. Si leés una norma vieja que dice "ENRE", es el antecesor.
+
+Las distribuidoras tienen que contratar a término al menos el 75 % de la energía de sus usuarios que no pueden contratar por sí mismos<Cita f="ley-24065" loc="art. 9" />.
+
+### Las líneas
+
+En 2025 la red de alta tensión sumaba 14 910 km de 500 kV, y la distribución troncal unos 22 143 km, la mayor parte en 132 kV<Cita f="cammesa-anual-2025" loc="Transporte" />. Transener opera directamente 13 245 km de líneas de 500 y 220 kV y supervisa otros 2116 km de transportistas independientes<Cita f="transener-2025" />.
+
+**¿Por qué se malla?** Una línea **radial** no tiene camino alternativo y una **no radial** sí. El reglamento de transporte pide que, ante la falla de un elemento, el sistema siga estable y no se desarme<Cita f="res-137-92" loc="§1.2" />. Ese es el criterio conocido como **N-1**. El sistema trabaja a 50 Hz, controlados dentro de ±0,2 Hz en condiciones normales<Cita f="res-137-92" loc="§2.1(a)" />.
+
+<Formula nombre="Pérdidas en una línea trifásica" tex="I = \frac{P}{\sqrt{3}\, V\, \mathrm{fp}} \qquad P_{perd} = 3\, I^2 R">
+
+$V$ es la tensión de línea y $R$ la resistencia de cada conductor.
+
+</Formula>
+
+Con 100 MW, $R = 10$ Ω y fp 1 (valores del simulador): a 132 kV son 437 A y 5,7 MW perdidos; a 500 kV, 115 A y 0,40 MW.
+
+### Energía y potencia: dos cosas que se pagan distinto
+
+La **energía** (kWh) es cuánto consumiste en el período. La **potencia** (kW) es la velocidad a la que la pedís. A una casa (Tarifa 1) se le cobra un cargo fijo y la energía; a una mediana demanda (Tarifa 2) además un cargo por cada kW de **capacidad de suministro contratada**, haya consumido o no<Cita f="enre-contrato" loc="Tarifa 2, inciso 4" />. Es lo que cuesta que la red esté dimensionada para vos.
+
+### Demanda y despacho
+
+La demanda cambia con la hora y la estación: en el Reino Unido, por ejemplo, los picos de enero caen cerca de las 18 h<Cita f="mackay-sustainable" loc="cap. 26, figura 26.1" />. En Argentina el récord que abre el tema fue de verano y de siesta. El despacho tiene que cubrirla respetando las restricciones de la red: la norma manda un despacho económico basado en el costo del sistema<Cita f="ley-24065" loc="art. 36" />.
+
+### La matriz de 2025 y la trampa del "renovable"
+
+Oferta total (generación local más importación): 147 096 GWh<Cita f="cammesa-anual-2025" loc="Balance" />.
+
+| Fuente | GWh | % de la oferta |
+|---|---|---|
+| Térmica | 75 225 | 51,1 |
+| Hidro grande (más de 50 MW) | 30 144 | 20,5 |
+| Renovable según ley 27.191 | 26 663 | 18,1 |
+| Nuclear | 10 761 | 7,3 |
+| Importación | 4 304 | 2,9 |
+
+La ley 27.191 considera renovables a la hidroeléctrica **solo hasta 50 MW**<Cita f="ley-27191" loc="art. 2" />. Por eso el mismo año puede leerse de dos maneras: "renovables" (ley) 18,9 % **de la demanda**, o sumando la hidro grande, 38,6 % **de la oferta total**. La ley fijaba llegar al 20 % del consumo al 31/12/2025<Cita f="ley-27191" loc="arts. 5 y 8" />: con 18,9 % quedó cerca, pero abajo (la cifra de CAMMESA es sobre la demanda del mercado mayorista, que no es exactamente la misma base que el consumo nacional). Hay además un detalle de denominador: el informe de CAMMESA da 39,8 % en otra página, que es la cuenta sobre la generación **local** (sin importación)<Cita f="cammesa-anual-2025" loc="Oferta" />.
+
+Tampoco es lo mismo **potencia instalada** que **energía generada**. En 2025 había 44 177 MW instalados, de ellos 25 105 térmicos (56,8 %) y 1755 nucleares (4,0 %)<Cita f="cammesa-anual-2025" loc="Oferta, potencia instalada" />. La nuclear tiene el 4 % de la potencia y el 7,3 % de la energía, porque funciona muchas horas.
+
+En el balance hay una fila de "pérdidas y consumos" de 4813 GWh (3,3 %) y exportación de apenas 509 GWh<Cita f="cammesa-anual-2025" loc="Balance" />. Se importa de Brasil, Uruguay, Paraguay, Bolivia y Chile<Cita f="cammesa-anual-2025" loc="Intercambios" />.
+
+### Pérdidas técnicas y no técnicas
+
+Las **técnicas** son el calor en líneas, transformadores y medidores: son físicas y se achican invirtiendo. Las **no técnicas** vienen de afuera: conexiones clandestinas, falta de pago y errores de registro<Cita f="antmann-perdidas" loc="§1" />. El 3,3 % del balance mayorista no es el total de pérdidas del país: lo que se pierde en distribución queda dentro de la demanda de las distribuidoras.
+
+<Profundizar titulo="Qué pasa si cae una línea">
+
+El reglamento distingue la falla de un elemento (contingencia **simple**) de la de dos a la vez (**doble**). Para las líneas con camino alternativo, un cortocircuito monofásico que saca la línea no debería obligar a cortar carga ni generación automáticamente; ante fallas más severas o atípicas sí puede usarse ese recurso<Cita f="res-137-92" loc="§1.2(c)" />. Ojo: eso es el diseño del transporte. Una falla doble o una cadena de protecciones mal ajustadas puede llevar a un apagón, que es el tema siguiente.
+
+</Profundizar>
+
+<Ojo>
+
+No uses un porcentaje sin preguntar "¿de qué y de cuándo?": de potencia o de energía, de la oferta o de la demanda, con o sin hidro grande. Las cifras cambian cada mes: acá son anuales de 2025.
+
+</Ojo>
+
+</Formal>
