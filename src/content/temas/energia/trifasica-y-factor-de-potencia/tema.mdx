@@ -1,0 +1,177 @@
+---
+titulo: "Trifásica y factor de potencia"
+area: energia
+orden: 4
+resumen: Por qué la red viaja en tres fases, de dónde salen los 380 V y qué es el cos φ que puede aparecer como recargo en una factura aunque no hayas consumido más.
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos: [electronica/alterna-y-rlc]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-6061-polifasica
+    tipo: curso-abierto
+    academica: true
+    autor: J. L. Kirtley Jr. (MIT)
+    titulo: "6.061 Introduction to Electric Power Systems, Class Notes Chapter 3: Polyphase Networks"
+    url: https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/resources/mit6_061s11_ch3
+    ubicacion: §1, §3 y §4
+  - id: fiore-ac
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "AC Electrical Circuit Analysis: A Practical Approach"
+    edicion: versión 1.1.13, 2025 (libro abierto)
+    ubicacion: cap. 7 (pp. 273-280) y cap. 9 (pp. 338-365)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
+  - id: mit-6334-fp
+    tipo: curso-abierto
+    academica: true
+    autor: MIT OpenCourseWare
+    titulo: "6.334 Power Electronics (2007), cap. 3: Power Factor and Measures of Distortion"
+    url: https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch3
+    ubicacion: ecuaciones 3.8 a 3.15
+  - id: enre-85-2024
+    tipo: doc-oficial
+    autor: Ente Nacional Regulador de la Electricidad (ENRE)
+    titulo: Resolución 85/2024, Programa para la mejora del factor de potencia
+    edicion: 2 de febrero de 2024
+    url: https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-85-2024-396410/texto
+    ubicacion: considerandos y Anexo II
+  - id: enre-628-2024
+    tipo: doc-oficial
+    autor: Ente Nacional Regulador de la Electricidad (ENRE)
+    titulo: Resolución 628/2024
+    edicion: 9 de septiembre de 2024
+    url: https://www.argentina.gob.ar/normativa/nacional/norma-403933/actualizacion
+    ubicacion: considerandos, artículo 4 y Anexo I
+  - id: enre-76-2025
+    tipo: doc-oficial
+    autor: Ente Nacional Regulador de la Electricidad (ENRE)
+    titulo: Resolución 76/2025
+    edicion: 27 de enero de 2025
+    url: https://www.boletinoficial.gob.ar/detalleAviso/primera/320244/20250129
+    ubicacion: artículos 2 y 3
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El recargo que no venía del consumo">
+
+Un taller de Villa Ballester gasta casi lo mismo que el mes pasado, pero la factura trae un renglón nuevo: recargo por factor de potencia. Este mes sumaron tres motores a la línea (todo ilustrativo).
+
+Juntos, los motores toman 15 kW de potencia útil con un factor de potencia de 0,75. Con la misma potencia útil pero un factor de 0,95, la corriente por los cables sería 24 A. Con 0,75 son 30 A.
+
+El taller no usa más energía por eso. Entonces, ¿para qué viaja esa corriente de más, y por qué la distribuidora la cobra?
+
+</CasoReal>
+
+<Intuicion>
+
+La red no manda la energía por un solo par de cables. Usa **tres tensiones senoidales** iguales, corridas un tercio de ciclo una de otra (120°). Eso es el sistema **trifásico** (*three-phase*)<Cita f="mit-6061-polifasica" loc="§3" />.
+
+<Analogia titulo="Los tres pedales">
+
+Con una sola fase es como pedalear con una pierna: un empujón fuerte y después nada. Con tres, siempre hay alguien empujando. Fiore usa la imagen de la bicicleta para lo mismo<Cita f="fiore-ac" loc="p. 338" />. La analogía falla en un punto: en la red equilibrada la suma no solo es más pareja, es **exactamente constante**.
+
+</Analogia>
+
+<SimAlterna modo="trifasica" consigna="Con las tres cargas iguales, mirá la corriente del neutro. Después cortá la tercera: ¿cuánto pasa ahora por el neutro y qué pasó con la potencia total?" tensionFase={220} />
+
+Con las tres cargas iguales las tres corrientes se cancelan en el retorno común, el **neutro** (*neutral*). Si una carga es distinta, lo que no se cancela vuelve por ahí.
+
+El segundo misterio es la corriente del taller. Un motor necesita crear un campo magnético en cada ciclo: toma energía de la red y la devuelve un rato después. Esa ida y vuelta no hace trabajo, pero es corriente que sí recorre los cables.
+
+<Analogia titulo="La espuma del vaso">
+
+Lo que te sirve es la cerveza (la potencia **activa**), la espuma es la **reactiva** y el vaso entero que hay que llevar a la mesa es la **aparente**. Ojo: en el circuito no se suman como volúmenes, se componen en ángulo recto (un triángulo), así que la analogía solo sirve para saber quién es quién.
+
+</Analogia>
+
+<SimAlterna modo="potencia" consigna="La carga es de 2 kW con factor 0,7. Subí el capacitor de a poco: ¿con cuánta capacidad la corriente es mínima? ¿Qué pasa si te seguís pasando?" potenciaKw={2} factorPotencia={0.7} />
+
+Notá que la potencia activa nunca cambia: el capacitor solo cambia cuánta corriente hace falta para entregarla.
+
+</Intuicion>
+
+<Formal>
+
+### Tres fases
+
+Las tres tensiones de fase son $v_a = V\cos\omega t$, $v_b = V\cos(\omega t - 2\pi/3)$ y $v_c = V\cos(\omega t + 2\pi/3)$. Con tres cargas iguales, la potencia instantánea total no oscila<Cita f="mit-6061-polifasica" loc="§3, ec. 19" />:
+
+$$p = p_a + p_b + p_c = 3\,V_F I_F\cos\varphi$$
+
+donde $V_F$ e $I_F$ son los valores eficaces por fase. Para un motor, eso es un empuje parejo. La otra ventaja es el ahorro de conductor<Cita f="mit-6061-polifasica" loc="§1" />: la corriente del neutro es la suma de las tres y, equilibradas, da cero<Cita f="mit-6061-polifasica" loc="§3, ec. 20" />.
+
+### Estrella y triángulo
+
+En **estrella** (*wye*, Y) cada carga va entre una fase y el punto común. En **triángulo** (*delta*, Δ) cada carga va entre dos fases y no hay neutro<Cita f="mit-6061-polifasica" loc="§4" />.
+
+<Formula nombre="Línea y fase, equilibrado" tex="\text{Estrella: } V_L = \sqrt3\,V_F,\; I_L = I_F \qquad \text{Triángulo: } V_L = V_F,\; I_L = \sqrt3\,I_F">
+
+"Línea" es entre dos conductores de fase (o por uno de ellos); "fase" es lo que ve cada carga<Cita f="fiore-ac" loc="pp. 341-344" />.
+
+</Formula>
+
+Con 220 V entre fase y neutro, entre dos fases hay $\sqrt3 \cdot 220 = 381$ V: el famoso "380". No es $220 + 220$: las dos tensiones están desfasadas y se restan como flechas. La potencia total equilibrada, con valores de línea, es:
+
+$$P = \sqrt3\, V_L I_L \cos\varphi$$
+
+Sale de la anterior: en estrella $3 V_F I_F = 3 \cdot (V_L/\sqrt3) \cdot I_L = \sqrt3 V_L I_L$.
+
+Con carga **desbalanceada** el neutro lleva la suma de las corrientes, sumadas como fasores. Si el neutro no está y las cargas en estrella son distintas, el punto común se corre y cada carga recibe una tensión distinta<Cita f="mit-6061-polifasica" loc="§3" />. Por eso un neutro cortado en una instalación es peligroso para los equipos.
+
+### Las tres potencias
+
+<Formula nombre="Triángulo de potencias" tex="S = \sqrt{P^2 + Q^2} \qquad \mathrm{fp} = \frac{P}{S}">
+
+$P$ activa, en watts (W). $Q$ reactiva, en var. $S$ aparente, en volt-ampere (VA). Con tensión y corriente senoidales, fp es el coseno del desfasaje, $\cos\varphi$<Cita f="fiore-ac" loc="pp. 273-274" />.
+
+</Formula>
+
+Las cargas inductivas (motores) tienen factor **atrasado** (*lagging*) y las capacitivas **adelantado** (*leading*)<Cita f="fiore-ac" loc="p. 274" />. Las $Q$ de signos opuestos se restan. Por eso, sumar los VA de dos cargas distintas como si fueran watts está mal: se suman las $P$ por un lado y las $Q$ por otro.
+
+### El caso del taller, resuelto
+
+Para 15 kW a 380 V de línea:
+
+| | fp 0,75 | fp 0,95 |
+|---|---|---|
+| $Q = P\tan\varphi$ | 13,2 kvar | 4,9 kvar |
+| $S = P/\mathrm{fp}$ | 20,0 kVA | 15,8 kVA |
+| $I_L = S/(\sqrt3 \cdot 380)$ | 30,4 A | 24,0 A |
+
+La corriente baja un 21 % y, como el calor en un cable va con $I^2R$, las pérdidas en los cables que la traen bajan un 38 %.
+
+El banco de capacitores tiene que aportar la diferencia, $13{,}2 - 4{,}9 = 8{,}3$ kvar<Cita f="fiore-ac" loc="p. 354" />. Conectado en triángulo, cada uno de los tres ve 380 V y aporta un tercio:
+
+$$C = \frac{Q_C/3}{2\pi f V_L^2} = \frac{2767}{2\pi \cdot 50 \cdot 380^2} \approx 61\ \mu\text{F}$$
+
+En estrella cada capacitor vería 220 V y haría falta el triple (unos 182 µF). Es una cuenta de diseño, no una instrucción: un banco se dimensiona, instala y protege por un matriculado, y los capacitores pueden quedar cargados después de cortar la energía: la norma pide resistencias de descarga<Cita f="enre-85-2024" loc="Anexo II" />.
+
+### Cuando el fp no es cos φ
+
+Una fuente electrónica (cargador, variador, servidor viejo sin corrección) no toma corriente senoidal: toma pulsos. Esos pulsos tienen **armónicos** (*harmonics*), múltiplos de la frecuencia de red que no entregan potencia pero sí suman corriente eficaz. El factor de potencia se parte en dos<Cita f="mit-6334-fp" loc="ec. 3.13" />:
+
+$$\mathrm{fp} = \underbrace{\frac{I_{1}}{I_{ef}}}_{\text{distorsión}} \cdot \underbrace{\cos\varphi_1}_{\text{desplazamiento}}$$
+
+donde $I_1$ es la corriente eficaz de la componente de 50 Hz. Con distorsión armónica total (*THD*, la raíz de la suma de cuadrados de los armónicos sobre $I_1$), el primer factor vale $1/\sqrt{1+\mathrm{THD}^2}$<Cita f="mit-6334-fp" loc="ec. 3.15" />. Con THD del 100 % y $\cos\varphi_1 = 1$, el fp es 0,71 aunque no haya ningún desfasaje. Un capacitor corrige el desplazamiento, no la distorsión<Cita f="mit-6334-fp" loc="cap. 3, compensación pasiva" />, y puede resonar con los armónicos. Por eso el ENRE exige reactores antirresonantes en las baterías de capacitores de edificios cuando la distorsión de tensión llega a un umbral<Cita f="enre-628-2024" loc="art. 4" />.
+
+### Lo que dice la norma en Argentina (área de EDENOR y EDESUR)
+
+Las distribuidoras cobran o no según normas que cambian seguido. Lo que sigue vale para las dos concesionarias del área metropolitana, con las fechas indicadas; el resto del país tiene sus propias reglas.
+
+- En febrero de 2024 el ENRE subió el factor de referencia de 0,85 a **0,95** para todas las categorías. La resolución estima que pasar de 0,85 a 0,95 baja la corriente cerca de un 10 % y las pérdidas en la red cerca de un 20 %<Cita f="enre-85-2024" loc="considerandos" />.
+- Para pequeñas y medianas demandas (T1 y T2) se avisa al usuario y tiene 60 días para corregir; por debajo de 0,60 puede haber suspensión del servicio<Cita f="enre-628-2024" loc="Anexo I" />.
+- En grandes demandas (T3) el criterio es $\tan\varphi = Q/P$ mayor que 0,33, que equivale a fp de 0,95<Cita f="enre-628-2024" loc="Anexo I" />.
+- En septiembre de 2024 el ENRE exceptuó del recargo a los usuarios residenciales **monofásicos** de pequeña demanda: temía capacitores caseros de origen dudoso que, conectados de noche, subieran la tensión de la red<Cita f="enre-628-2024" loc="considerandos" />.
+- En la franja de 0,85 a 0,95, en enero de 2025 se fijó que se cobrara solo un 10 % del recargo, a revisar periódicamente<Cita f="enre-76-2025" loc="arts. 2 y 3" />. Antes de calcular plata, mirá la norma vigente y tu cuadro tarifario.
+
+<Ojo>
+
+"Mejorar el cos φ me baja la luz" no vale para una casa común: en el área de EDENOR y EDESUR el recargo no se aplica a los residenciales monofásicos, y un capacitor no reduce la potencia activa que consumís. Lo que baja es la corriente por los cables.
+
+</Ojo>
+
+</Formal>

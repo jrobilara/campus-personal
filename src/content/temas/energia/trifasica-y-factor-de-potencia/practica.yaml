@@ -1,0 +1,188 @@
+tarjetas:
+  - id: t-desfase-fases
+    frente: ¿Cuánto están desfasadas entre sí las tres tensiones de un sistema trifásico?
+    dorso: 120°, un tercio de ciclo.
+    fuente: mit-6061-polifasica
+  - id: t-neutro-equilibrado
+    frente: ¿Cuánta corriente lleva el neutro con las tres cargas iguales?
+    dorso: Cero, porque las tres corrientes se suman a cero en cada instante.
+    fuente: mit-6061-polifasica
+  - id: t-potencia-constante
+    frente: ¿Cómo es la potencia instantánea total de una carga trifásica equilibrada?
+    dorso: Constante, no pulsa como la de una sola fase.
+    fuente: mit-6061-polifasica
+  - id: t-linea-fase-estrella
+    frente: En estrella equilibrada, ¿cuánto vale la tensión de línea comparada con la de fase?
+    dorso: "$\\sqrt3$ veces: con 220 V de fase, unos 381 V."
+    fuente: fiore-ac
+  - id: t-triangulo-corriente
+    frente: En triángulo equilibrado, ¿cómo se relaciona la corriente de línea con la de fase?
+    dorso: "La de línea es $\\sqrt3$ veces la de fase."
+    fuente: fiore-ac
+  - id: t-unidades-potencias
+    frente: ¿En qué unidades se miden las potencias activa, reactiva y aparente?
+    dorso: Activa en W, reactiva en var y aparente en VA.
+    fuente: fiore-ac
+  - id: t-capacitor-compensa
+    frente: ¿Qué hace un capacitor en paralelo con un motor respecto de la potencia reactiva?
+    dorso: Aporta reactiva de signo contrario, así la red tiene que entregar menos.
+    fuente: fiore-ac
+  - id: t-fp-distorsion
+    frente: ¿Qué baja el factor de potencia de una carga con armónicos aunque cos φ₁ sea 1?
+    dorso: La distorsión, porque hay corriente eficaz que no entrega potencia.
+    fuente: mit-6334-fp
+  - id: t-recargo-tg
+    frente: En grandes demandas de EDENOR y EDESUR, ¿desde qué valor de tan φ puede haber recargo?
+    dorso: "Desde que Q/P supera 0,33 (equivale a fp 0,95), según la norma de 2024."
+    fuente: enre-628-2024
+
+ejercicios:
+  - id: e-corriente-linea-motor
+    tipo: numerico
+    enunciado: |
+      Un motor trifásico consume 7,5 kW de potencia activa con factor de potencia 0,8, a 380 V de línea. ¿Qué corriente de línea toma, en amperes, con un decimal?
+    respuesta: 14.2
+    tolerancia:
+      absoluta: 0.1
+    unidad: A
+    explicacion: |
+      $I = P/(\sqrt3 V_L\,\mathrm{fp}) = 7500/(1{,}732 \cdot 380 \cdot 0{,}8) = 14{,}2$ A.
+    erroresComunes:
+      - valor: 24.7
+        explicacion: Te faltó el √3. En trifásica, P = √3·V_L·I_L·fp.
+      - valor: 11.4
+        explicacion: Te faltó el factor de potencia. Sin él calculás la corriente de una carga puramente resistiva.
+    fuente: fiore-ac
+  - id: e-capacitor-banco
+    tipo: numerico
+    enunciado: |
+      Ese motor de 7,5 kW y fp 0,8 se quiere llevar a fp 0,95. ¿Cuántos kvar tiene que aportar el banco de capacitores, con dos decimales?
+    respuesta: 3.16
+    tolerancia:
+      absoluta: 0.05
+    unidad: kvar
+    explicacion: |
+      $Q_C = P(\tan\varphi_1 - \tan\varphi_2) = 7{,}5 \cdot (0{,}750 - 0{,}329) = 3{,}16$ kvar.
+    erroresComunes:
+      - valor: 5.63
+        explicacion: Eso es toda la reactiva del motor. Con 0,95 todavía queda una parte.
+      - valor: 1.13
+        explicacion: Restaste los factores de potencia. La reactiva se calcula con la tangente.
+    fuente: fiore-ac
+  - id: e-neutro-desbalanceado
+    tipo: opcion-multiple
+    enunciado: En estrella con neutro, las corrientes resistivas son 10 A, 5 A y 0 A (una fase sin carga). ¿Cuánto lleva el neutro?
+    opciones:
+      - texto: Unos 8,7 A
+        correcta: true
+        explicacion: "Se suman como flechas a 120°: √(10² + 5² − 10·5) = √75."
+      - texto: 15 A
+        explicacion: Las sumaste como números comunes. Están desfasadas 120°.
+      - texto: 5 A
+        explicacion: Las restaste como si fueran opuestas, pero no están a 180°.
+      - texto: 0 A
+        explicacion: Eso pasa solo con las tres iguales.
+    fuente: mit-6061-polifasica
+  - id: e-parejas-potencias
+    tipo: emparejar
+    enunciado: Uní cada cantidad con lo que representa.
+    pares:
+      - { izquierda: Potencia activa P, derecha: La que hace trabajo y se factura como energía }
+      - { izquierda: Potencia reactiva Q, derecha: La que va y vuelve cada ciclo }
+      - { izquierda: Potencia aparente S, derecha: El producto de tensión por corriente eficaces }
+      - { izquierda: Factor de potencia, derecha: El cociente entre activa y aparente }
+    distractores: [La suma aritmética de P y Q]
+    explicacion: S no es P + Q, sino la raíz de la suma de sus cuadrados. El banco de capacitores ataca la Q.
+    fuente: fiore-ac
+  - id: e-orden-correccion
+    tipo: ordenar
+    enunciado: Ordená los pasos para calcular un banco de capacitores en una carga trifásica equilibrada.
+    pasos:
+      - Medir o leer la potencia activa y el factor de potencia actual.
+      - Calcular la reactiva actual con la tangente del ángulo.
+      - Calcular la reactiva que quedaría con el factor deseado.
+      - Restar las dos para saber cuántos kvar aportar.
+      - Repartir entre las tres ramas y calcular cada capacidad.
+    explicacion: La capacidad recién se puede calcular cuando sabés cuántos kvar le toca a cada rama.
+    fuente: fiore-ac
+
+trivia:
+  - id: q-tension-linea-380
+    pregunta: Con 220 V entre fase y neutro, ¿cuánto hay entre dos fases?
+    opciones:
+      - { texto: "Unos 380 V", correcta: true }
+      - { texto: 440 V }
+      - { texto: 220 V }
+      - { texto: "Unos 660 V" }
+    explicacion: Es √3 por 220. No se suman los 220 porque las dos tensiones no están en fase.
+    dificultad: basico
+    fuente: fiore-ac
+    ubicacion: p. 346
+  - id: q-neutro-cero
+    pregunta: Tres resistencias iguales en estrella, con neutro, sobre una red trifásica simétrica. ¿Cuánto circula por el neutro?
+    opciones:
+      - { texto: Nada, correcta: true }
+      - { texto: La corriente de una fase }
+      - { texto: El triple de una fase }
+      - { texto: Raíz de 3 veces una fase }
+    explicacion: Las tres corrientes a 120° se cancelan en cada instante.
+    dificultad: basico
+    fuente: mit-6061-polifasica
+    ubicacion: ec. 20
+  - id: q-var
+    pregunta: ¿Qué unidad usa la potencia reactiva?
+    opciones:
+      - { texto: var, correcta: true }
+      - { texto: VA }
+      - { texto: W }
+      - { texto: kWh }
+    explicacion: VA es la aparente, W la activa y kWh es energía, no potencia.
+    dificultad: basico
+    fuente: fiore-ac
+    ubicacion: pp. 273-274
+  - id: q-fp-bajo-corriente
+    pregunta: Para entregar la misma potencia activa a igual tensión, ¿qué hace un factor de potencia más bajo?
+    opciones:
+      - { texto: Exige más corriente, correcta: true }
+      - { texto: Exige menos corriente }
+      - { texto: Sube la frecuencia }
+      - { texto: Sube la potencia activa }
+    explicacion: I = P/(V·fp) en monofásica. La activa que hace trabajo es la misma.
+    dificultad: intermedio
+    fuente: fiore-ac
+    ubicacion: p. 279
+  - id: q-armonicos-fp
+    pregunta: Una carga toma corriente en pulsos pero su componente de 50 Hz está en fase con la tensión. Su factor de potencia es
+    opciones:
+      - { texto: Menor que 1, correcta: true }
+      - { texto: "Igual a 1 porque cos φ es 1" }
+      - { texto: Mayor que 1 }
+      - { texto: Cero }
+    explicacion: Los armónicos suman corriente eficaz sin potencia media. cos φ₁ = 1 no alcanza.
+    dificultad: avanzado
+    fuente: mit-6334-fp
+    ubicacion: ec. 3.12 y 3.13
+  - id: q-capacitor-casa
+    pregunta: ¿Qué baja al poner el capacitor justo en una carga inductiva?
+    opciones:
+      - { texto: La corriente que viene por los cables, correcta: true }
+      - { texto: La potencia activa que consume el motor }
+      - { texto: La tensión de línea }
+      - { texto: La frecuencia de la red }
+    explicacion: El capacitor entrega localmente la reactiva. La potencia útil no cambia.
+    dificultad: intermedio
+    fuente: fiore-ac
+    ubicacion: p. 355
+
+problemas:
+  - id: p-fiore-trifasica
+    enunciado: Resolvé problemas de estrella y triángulo, calculando tensiones, corrientes y potencia total, y verificá cada uno con la potencia de una sola rama por tres.
+    fuente: fiore-ac
+    ubicacion: cap. 9, ejercicios 1 a 8 de §9.5 (p. 365 en adelante)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
+    dificultad: intermedio
+  - id: p-planilla-taller
+    enunciado: En una planilla, poné tres cargas (potencia activa y factor de potencia de cada una), sumá las P y las Q por separado, calculá S, la corriente de línea a 380 V y los kvar para llegar a 0,95. Comprobá que sumar los kVA por separado da otra cosa.
+    fuente: fiore-ac
+    ubicacion: cap. 7, pp. 273-280
+    dificultad: intermedio
