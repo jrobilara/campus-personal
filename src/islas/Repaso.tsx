@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { url } from '../lib/url';
 import { useCatalogo, useTarjetas } from '../progreso/catalogo-cliente';
-import { calificarTarjeta, useEstadoGuardado, useProgreso } from '../progreso/store';
+import { calificarTarjeta, useProgreso } from '../progreso/store';
+import AvisoGuardado from './AvisoGuardado';
 import { construirCola } from '../progreso/repaso';
 import { crearPlanificador, intervalosPrevistos, type Nota, type Planificador } from '../progreso/fsrs';
 import { leerAjustes } from '../progreso/ajustes';
@@ -18,7 +19,6 @@ export default function Repaso() {
   const cat = useCatalogo();
   const html = useTarjetas();
   const p = useProgreso();
-  const guardado = useEstadoGuardado();
   const ahora = useAhora(15_000);
   const [plan, setPlan] = useState<Planificador | null>(null);
   // id de la tarjeta cuya respuesta está a la vista: si la cola cambia de tarjeta (otra vuelve a su hora, otra pestaña califica), no se hereda
@@ -84,9 +84,7 @@ export default function Repaso() {
 
   return (
     <div className="repaso">
-      {guardado === 'futuro' && (
-        <div className="aviso mal" role="alert"><p>Tu progreso es de una versión más nueva de la app. Recargá la página.</p></div>
-      )}
+      <AvisoGuardado />
       {(filtroTema || filtroArea) && (
         <p className="meta">Repasando solo: <strong>{filtroTema?.titulo ?? filtroArea?.nombre}</strong> · <a href={url('repaso/')}>Ver todo lo de hoy</a></p>
       )}

@@ -3,13 +3,14 @@ import { useCatalogo } from '../progreso/catalogo-cliente';
 import { guardarAjustes, leerAjustes, type TemaPreferido } from '../progreso/ajustes';
 import {
   analizarImport, confirmarImport, contarHuerfanos, deshacerImportacion, exportarProgreso, hayCopiaPrevia, limpiarHuerfanos,
-  reiniciarProgreso, type ResumenImport,
+  reiniciarProgreso, ErrorProgresoDanado, leerParaExportar, type ResumenImport,
 } from '../progreso/importar';
+import { AVISOS } from '../progreso/avisos';
+import AvisoGuardado from './AvisoGuardado';
 import { ErrorVersionFutura } from '../progreso/migrar';
-import { almacenIdb, avisarCambioExterno, leerProgreso, mutar, useEstadoGuardado, useProgreso } from '../progreso/store';
+import { almacenIdb, avisarCambioExterno, leerProgreso, mutar, useProgreso } from '../progreso/store';
 import type { Progreso } from '../progreso/esquema';
 
-const AVISO_FUTURO = 'Tu progreso es de una versión más nueva de la app. Recargá la página.';
 const contar = (n: number, uno: string, muchos: string) => `${n} ${n === 1 ? uno : muchos}`;
 /** ", 3 preguntas de trivia, 1 simulacro": solo lo que el archivo trae, para no tocar el texto de siempre. */
 const extras = (r: ResumenImport) =>
@@ -23,7 +24,6 @@ const fmtFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es
 export default function PanelAjustes() {
   const cat = useCatalogo();
   const progreso = useProgreso();
-  const guardado = useEstadoGuardado();
   const [ajustes, setAjustes] = useState(() => leerAjustes());
   const [nuevas, setNuevas] = useState(String(ajustes.nuevasPorDia));
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'mal' | 'info'; texto: string } | null>(null);
@@ -47,11 +47,18 @@ export default function PanelAjustes() {
   /** Nada de lo de abajo puede fallar en silencio: si no se pudo, se dice y no se cambia nada. */
   const fallo = (e: unknown) => {
     console.warn('[ajustes] no pude completar la acción', e);
-    setMensaje({ tipo: 'mal', texto: e instanceof ErrorVersionFutura ? AVISO_FUTURO : 'No pude guardar en este navegador. Probá de nuevo.' });
+    setMensaje({ tipo: 'mal', texto: e instanceof ErrorVersionFutura ? AVISOS.futuro : 'No pude guardar en este navegador. Probá de nuevo.' });
   };
   async function exportar() {
-    const p = await leerProgreso();
-    if (guardado === 'futuro') { setMensaje({ tipo: 'mal', texto: AVISO_FUTURO }); return; }
+    let p: Progreso;
+    try { p = await leerParaExportar(almacenIdb); } catch (e) {
+      console.warn('[ajustes] no pude leer el progreso para exportar', e);
+      const texto = e instanceof ErrorVersionFutura ? AVISOS.futuro
+        : e instanceof ErrorProgresoDanado ? 'No exporté nada: el progreso guardado está dañado y el archivo saldría vacío.'
+        : 'No exporté nada: no pude leer tu progreso en este navegador. Recargá la página y probá de nuevo.';
+      setMensaje({ tipo: 'mal', texto });
+      return;
+    }
     const { nombre, texto } = exportarProgreso(p, new Date());
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
@@ -108,10 +115,7 @@ export default function PanelAjustes() {
         {mensaje && <div className={`aviso ${mensaje.tipo}`} data-testid="mensaje-ajustes"><p style={{ whiteSpace: 'pre-line' }}>{mensaje.texto}</p></div>}
       </div>
 
-      {guardado === 'futuro' && <div className="aviso mal" role="alert"><p>{AVISO_FUTURO}</p></div>}
-      {guardado === 'danado' && (
-        <div className="aviso mal" role="alert" data-testid="progreso-danado"><p>El progreso guardado en este navegador está dañado y no lo pude leer. Antes de escribir encima guardo una copia aparte.</p></div>
-      )}
+      <AvisoGuardado />
 
       <section className="bloque" aria-labelledby="tema-t">
         <h2 id="tema-t">Tema</h2>
