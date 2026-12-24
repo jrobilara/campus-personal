@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
 - **Alcance:** solo lo agregado desde `3fd6e9d` (Profundizar, 2 ejercicios, 5 de trivia). `git diff --numstat`: 0 líneas borradas, lo de v1 no cambió.
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (2 rondas)
 
 **Método.** Fuentes bajadas y leídas como texto (curl, pdftotext) o man pages locales; cuentas recalculadas con Python. Las respuestas estaban a la vista en el diff, así que no fue una resolución a ciegas. Sin builds.
 
@@ -28,3 +28,13 @@
 **H2 (menor): Edición desactualizada.** La URL `/docs/current/` sirve hoy PostgreSQL 19 (los números de sección coinciden). Cambiar `edicion` en `postgres-pitr` y `postgres-standby`.
 
 Estado del tema: OBSERVADO · 2 abiertos
+
+## Cierre de ronda 2
+Revisado solo lo cambiado en `d1adf2b`, más la prueba de pasos vecinos en los `ordenar`.
+
+- H1 cerrado. Contrastado con la guía (copia de ic3.gov, pasajes de los pasos 1, 2, 9, 16, 17 y 19): aislar, tomar imagen como evidencia, reconstruir limpio, cerrar vulnerabilidades y persistencia, y recién reconectar. El ejercicio restaura en un entorno limpio y verifica la entrada cerrada antes de dar servicio: no la contradice.
+- "Punto anterior a la intrusión" y el orden completo → incrementales no están en esos pasajes de CISA; el primero es criterio de oficio coherente con "no reinfectar" y el segundo lo respaldan NIST y PostgreSQL en el Profundizar. No lo dejo abierto.
+- `ordenar`: cambié cada par vecino (1-2 a 6-7); ninguno sirve con el enunciado nuevo.
+- H2 cerrado: `/docs/18/` responde, dice PostgreSQL 18, y §25.3.3, §25.3.5 y §26.2.2 contienen los pasajes citados (fragmentos buscados en el original).
+
+Estado del tema: APROBADO · 0 abiertos

@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
 - **Alcance:** solo lo agregado desde `3fd6e9d` (Profundizar, 2 ejercicios, 5 de trivia). `git diff --numstat`: 0 líneas borradas, lo de v1 no cambió.
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (2 rondas)
 
 **Método.** Fuentes bajadas y leídas como texto (curl, pdftotext) o man pages locales; cuentas recalculadas con Python. Las respuestas estaban a la vista en el diff, así que no fue una resolución a ciegas. Sin builds.
 
@@ -30,3 +30,13 @@
 **H3 (menor): "Recién a fin de año" depende de la fecha.** `e-orden-cinco-tickets`: leído en diciembre es la semana que viene y deja de ser urgencia baja. Propuesta: "fallará recién dentro de varios meses".
 
 Estado del tema: OBSERVADO · 3 abiertos
+
+## Cierre de ronda 2
+Revisado solo lo cambiado en `d1adf2b`, más la prueba de pasos vecinos en los `ordenar`.
+
+- H1 cerrado: "cerrar durante un tiempo más de lo que entra" respeta el mismo ritmo de llegada.
+- H2 cerrado: §2.2 (teorema LL.2, pasaje leído en el original) vale exacto aunque la cola nunca se vacíe, con W medido dentro del período, que es lo que dice el tema.
+- H3 cerrado: "dentro de varios meses".
+- `e-orden-cinco-tickets`: cambié cada par vecino; la matriz fija P1 a P5.
+
+Estado del tema: APROBADO · 0 abiertos

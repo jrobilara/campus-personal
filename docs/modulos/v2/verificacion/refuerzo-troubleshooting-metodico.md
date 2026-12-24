@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
 - **Alcance:** solo lo agregado desde `3fd6e9d` (Profundizar, 2 ejercicios, 5 de trivia). `git diff --numstat`: 0 líneas borradas, lo de v1 no cambió.
-- **Veredicto:** APROBADO (ronda 1)
+- **Veredicto:** APROBADO (2 rondas)
 
 **Método.** Fuentes bajadas y leídas como texto (curl, pdftotext) o man pages locales; cuentas recalculadas con Python. Las respuestas estaban a la vista en el diff, así que no fue una resolución a ciegas. Sin builds.
 
@@ -23,5 +23,13 @@
 
 ## Hallazgos abiertos
 Ninguno.
+
+Estado del tema: APROBADO · 0 abiertos
+
+## Cierre de ronda 2
+Revisado solo lo cambiado en `d1adf2b`, más la prueba de pasos vecinos en los `ordenar`.
+
+- Sin cambios en el commit `d1adf2b`.
+- `e-orden-de-abajo-hacia-arriba`: cambié cada par vecino; "capa más baja" y "lo más cercano" descartan todos.
 
 Estado del tema: APROBADO · 0 abiertos

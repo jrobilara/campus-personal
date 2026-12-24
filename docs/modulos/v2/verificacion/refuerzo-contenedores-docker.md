@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
 - **Alcance:** solo lo agregado desde `3fd6e9d` (Profundizar, 2 ejercicios, 5 de trivia). `git diff --numstat`: 0 líneas borradas, lo de v1 no cambió.
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (2 rondas)
 
 **Método.** Fuentes bajadas y leídas como texto (curl, pdftotext) o man pages locales; cuentas recalculadas con Python. Las respuestas estaban a la vista en el diff, así que no fue una resolución a ciegas. Sin builds.
 
@@ -24,3 +24,10 @@
 **H1 (grave): `e-orden-dockerfile-cache` admite otro Dockerfile válido.** `FROM`, `COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `WORKDIR /app`, `COPY . .`, `CMD`: la lista se copia en `/`, pip la encuentra ahí, la app queda en `/app` y tocar solo el código no reinstala. Cumple todo el enunciado y se marcaría mal. Propuesta: "…para una app en `/app`, con **todo** lo que copies (también la lista de dependencias) adentro de `/app`, y que al cambiar solo el código no reinstale…".
 
 Estado del tema: OBSERVADO · 1 abiertos
+
+## Cierre de ronda 2
+Revisado solo lo cambiado en `d1adf2b`, más la prueba de pasos vecinos en los `ordenar`.
+
+- H1 cerrado: con todo lo copiado dentro de `/app`, `WORKDIR` tiene que ir antes del primer `COPY`. Cambié cada par vecino: ninguno cumple el enunciado. Razonado, sin construir la imagen.
+
+Estado del tema: APROBADO · 0 abiertos

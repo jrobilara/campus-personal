@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
 - **Alcance:** solo lo agregado desde `3fd6e9d` (Profundizar, 2 ejercicios, 5 de trivia). `git diff --numstat`: 0 líneas borradas, lo de v1 no cambió.
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (2 rondas)
 
 **Método.** Fuentes bajadas y leídas como texto (curl, pdftotext) o man pages locales; cuentas recalculadas con Python. Las respuestas estaban a la vista en el diff, así que no fue una resolución a ciegas. Sin builds.
 
@@ -25,3 +25,11 @@
 **H1 (menor): Ubicación de una cita.** `tema.mdx`: la frase de la baja precisión sale del primer enfoque del capítulo (Table 5-1), y la única cita del párrafo apunta a Table 5-6. Agregar `loc="Table 5-1"` a esa frase.
 
 Estado del tema: OBSERVADO · 1 abiertos
+
+## Cierre de ronda 2
+Revisado solo lo cambiado en `d1adf2b`, más la prueba de pasos vecinos en los `ordenar`.
+
+- H1 cerrado: la frase de baja precisión cita Table 5-1 (pasaje leído en el original) y `ubicacion` la incluye.
+- El tema no tiene ejercicios `ordenar`.
+
+Estado del tema: APROBADO · 0 abiertos
