@@ -56,6 +56,18 @@ fuentes:
     ubicacion: sección "Simpson's paradox"
     url: https://pages.stat.wisc.edu/~kdlevin/teaching/Fall2022/STAT340/lecs/L11_causal.html
     academica: true
+  - id: nist-residuos
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: e-Handbook of Statistical Methods, How can I tell if a model fits my data?
+    url: https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm
+    ubicacion: §4.4.4
+  - id: nist-residuos-forma
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: e-Handbook of Statistical Methods, Is the functional part of the model adequate?
+    url: https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd441.htm
+    ubicacion: §4.4.4.1
 fechaVerificacion: 2026-11-11
 ---
 
@@ -169,7 +181,7 @@ Dos mesas de ayuda, con números inventados. Porcentaje de casos resueltos en el
 | Difíciles | 48 de 80 (60 %) | 10 de 20 (50 %) |
 | Total | 66 de 100 (66 %) | 78 de 100 (78 %) |
 
-A gana en cada grupo y pierde en el total, porque recibe muchos más casos difíciles. Eso es la paradoja de Simpson (*Simpson's paradox*): la comparación agregada se da vuelta al separar por una tercera variable<Cita f="levin-stat340" loc="Simpson's paradox" />. El caso real más citado compara dos tratamientos de cálculos renales, con 350 pacientes en cada uno<Cita f="charig" loc="resumen" />; lo tenés en la práctica.
+A gana en cada grupo y pierde en el total, porque recibe muchos más casos difíciles. Eso es la paradoja de Simpson (*Simpson's paradox*): la comparación agregada se da vuelta al separar por una tercera variable<Cita f="levin-stat340" loc="Simpson's paradox" />. El ejemplo clásico real sale de un estudio sobre cálculos renales, del que se toman dos tratamientos con 350 pacientes cada uno<Cita f="charig" loc="resumen" />; lo tenés en la práctica.
 
 Qué hacer con esa variable depende de cómo se conectan las causas. Un diagrama causal dibuja una flecha de cada causa a su efecto<Cita f="hernan" loc="§6.1" />:
 
@@ -178,6 +190,8 @@ Qué hacer con esa variable depende de cómo se conectan las causas. Un diagrama
 - **Colisionadora** (*collider*): es efecto de las dos. Sin tocarla no asocia nada; si filtrás por ella, aparece una asociación que no existía<Cita f="hernan" loc="§6.2 y §6.3" />.
 
 Regla corta: para medir el efecto total, controlá confusoras; no controles mediadoras ni colisionadoras. Qué es cada variable no sale de los datos: sale de lo que sabés del sistema.
+
+Y antes de creerle a cualquier ajuste, mirá los residuos: un patrón ahí dice que la forma del modelo se puede mejorar<Cita f="nist-residuos-forma" loc="§4.4.4.1" />.
 
 </Profundizar>
 

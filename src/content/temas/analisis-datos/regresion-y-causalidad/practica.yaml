@@ -176,6 +176,8 @@ ejercicios:
     unidad: '%'
     explicacion: |
       $(234 + 55)/(270 + 80) = 289/350 \approx 82{,}6\ \%$. A tiene $273/350 = 78\ \%$, aunque le gana a B en chicos (93 % contra 87 %) y en grandes (73 % contra 69 %).
+
+      Ojo si abrís la clase citada: para B escribe 0,84 porque divide 289 por 343 (263 + 80). El total correcto es 289 de 350, que es el que da el resumen del estudio original de Charig (83 %).
     erroresComunes:
       - valor: 77.7
         explicacion: Promediaste los dos porcentajes. Cada grupo pesa según su cantidad de casos.
@@ -293,10 +295,10 @@ trivia:
       - { texto: 'El modelo es correcto, porque R² es alto' }
       - { texto: 'No hay relación entre las variables' }
       - { texto: 'Hay que borrar los puntos de los extremos' }
-    explicacion: 'R² alto dice que la recta explica mucha variación, no que la forma sea la correcta. Un patrón en los residuos muestra estructura sin explicar.'
+    explicacion: 'R² alto dice que la recta explica mucha variación, no que la forma sea la correcta. Un patrón en los residuos muestra que la forma del modelo se puede mejorar (NIST §4.4.4.1).'
     dificultad: intermedio
-    fuente: emc-ds
-    ubicacion: '§6.1.3, pp. 173-175'
+    fuente: nist-residuos
+    ubicacion: '§4.4.4'
   - id: q-cual-es-extrapolar
     pregunta: 'La recta se ajustó con días de 100 a 400 sesiones de VPN. ¿Cuál de estas predicciones es extrapolar?'
     opciones:

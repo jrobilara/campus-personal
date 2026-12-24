@@ -17,7 +17,7 @@
 - `conway` (sin referato: sin marca académica), `azure-strangler`, `fowler-strangler`. Newman, *Monolith to Microservices*: no accesible.
 
 ### Números inventados o cuentas propias
-- El criterio para frenar es opinión propia y el texto lo dice. La ley de Brooks se menciona de paso en una explicación, sin cita.
+- El criterio para frenar es opinión propia y el texto lo dice; el límite de la vuelta atrás con datos separados sale de azure-strangler (ejemplo de base de datos). La ley de Brooks se menciona de paso en una explicación, sin cita.
 
 ## sincrono-vs-asincrono
 
@@ -47,7 +47,7 @@
 | 5 | Riesgos de carga perezosa, write-through, TTL | e-parejas-estrategias-riesgo | aws-estrategias-cache | Lazy loading, Write-through, Adding TTL | Leí la página |
 | 6 | Write-behind: la caché es la referencia hasta volcar | e-parejas-estrategias-riesgo, q-write-behind-caida | coherence-write-behind | Write-Behind Caching | Leí |
 | 7 | Fallos 100 a 200 | e-factor-carga-base | azure-cache-aside | cuenta propia | Python |
-| 8 | Escalar lo que no limita | q-escalar-app-limita-base | azure-escalado | Design infrastructure to scale | Leí la página; que más instancias empeoren la base es deducción |
+| 8 | Escalar consumidores sin acotar traslada la sobrecarga | q-escalar-app-limita-base | azure-colas | Problems and considerations | Leí la página |
 
 ### Fuentes agregadas
 - `nishtala-memcache`, `vattani-xfetch`, `redis-desalojo`, `aws-estrategias-cache`, `coherence-write-behind`. La URL de AWS del whitepaper hoy sirve la página "Caching strategies for Memcached".

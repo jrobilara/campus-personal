@@ -106,7 +106,7 @@ ejercicios:
       - 'Desviar todo el tráfico'
       - 'Borrar el código viejo'
     explicacion: |
-      Sin límite ni datos propios, el servicio nuevo nace atado al monolito. La fachada permite desviar de a poco y volver atrás mientras el código viejo exista.
+      Sin límite ni datos propios, el servicio nuevo nace atado al monolito. La fachada permite desviar de a poco y volver atrás mientras los datos sigan compartidos o sincronizados con el código viejo; si el servicio ya escribió solo en su base, hay que llevar esos cambios de vuelta. La fachada y el desvío gradual son del patrón; separar límite y tablas antes es la preparación que fija el enunciado.
     fuente: azure-strangler
   - id: e-parejas-sintomas-cortes
     tipo: emparejar
@@ -118,7 +118,7 @@ ejercicios:
       - { izquierda: 'La arquitectura termina con una pieza por cada equipo', derecha: 'Se cumple la ley de Conway' }
     distractores: ['Falta un balanceador de carga']
     explicacion: |
-      Separar el despliegue no sirve de mucho si los cambios o los datos siguen siendo compartidos. La cadena suma tiempos y multiplica disponibilidades, y los equipos dejan su forma en el diseño.
+      Separar el despliegue no sirve de mucho si los cambios o los datos siguen siendo compartidos. La cadena suma tiempos y multiplica disponibilidades, y los equipos dejan su forma en el diseño (eso último es la ley de Conway, del artículo de 1968 que citamos en la lección).
     fuente: azure-microservicios
 
 casos:

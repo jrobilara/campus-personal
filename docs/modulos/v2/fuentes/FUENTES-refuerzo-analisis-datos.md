@@ -10,13 +10,13 @@
 | 2 | Borrado por filas: sin sesgo bajo MCAR, sesga si no; crece con diferencia y proporción | Profundizar | vanbuuren | §1.3.1 (cita a Little y Rubin) | Leí |
 | 3 | Media real 84 contra 60 | Profundizar, e-media-con-faltantes-lentos | vanbuuren | cuenta propia | Python |
 | 4 | Orden del flujo | e-orden-flujo-limpieza | (tema v1) | Formal, "Un orden de trabajo posible" | El criterio está fijado en el enunciado |
-| 5 | Faltante guardado como 0 | q-cero-por-faltante | emc-ds | §3.2.2 | Ya verificado en v1 |
+| 5 | Un valor fijo puede representar un faltante | q-cero-por-faltante | r4ds-faltantes | §18.2.2 | Leí la página; la cuenta 45/30 es propia |
 | 6 | Vallas 1,5 IQR | q-valla-que-marca | nist-eda | §1.3.3.7 | Ya verificado en v1; números propios |
 | 7 | La mediana resiste extremos | q-media-o-mediana-error-unidad | nist-ubicacion | §1.3.5.1 | Leí la página; cuenta con Python |
 | 8 | drop_duplicates compara todas las columnas | q-mismo-id-distinto-valor | pandas-docs | drop_duplicates | Ya verificado en v1 |
 
 ### Fuentes agregadas
-- `vanbuuren`, `nist-ubicacion`. El plan proponía Little y Rubin (libro no accesible).
+- `vanbuuren`, `nist-ubicacion`, `r4ds-faltantes`. El plan proponía Little y Rubin (libro no accesible).
 
 ### Números inventados o cuentas propias
 - 180/20 tickets, 60 y 300 min, y todos los números de la trivia.
@@ -44,7 +44,7 @@
 | 2 | 700 contra 1066,67 | Profundizar | (tabla del tema) | cuenta propia | Ejecutado en PostgreSQL 17.12 (contenedor descartable); la consulta publicada es la que corrió |
 | 3 | Orden lógico FROM→…→LIMIT; ventanas después de HAVING | e-orden-logico-consulta, q-limit-sin-order | pg-select | Description | Leí; la posición de las ventanas sale de §7.2.5 (v1) |
 | 4 | row_number, rank, dense_rank, lag, ntile | e-parejas-funciones-ventana | pg-funciones | §9.22 | Leí |
-| 5 | count(*) contra count(columna) | q-count-columna-nulos | pg-agregados | §9.21 | Leí la tabla de agregados |
+| 5 | count(*) contra count(columna) | q-count-columna-nulos | pg-agregados | §9.21 (PostgreSQL 18) | Leí la tabla de agregados en /docs/18/ |
 | 6 | WHERE antes de la ventana | q-where-antes-de-ventana | pg-ventana | §3.5 | Ya verificado en v1 |
 
 ### Fuentes agregadas
@@ -58,11 +58,11 @@
 | 2 | Diagrama causal; causa común; mediadora; colisionadora | Profundizar, e-parejas-roles-causales, q-filtrar-por-colisionadora, q-controlar-mediadora | hernan | §6.1-§6.3 y §7.1 | Leí el PDF (versión 19-08-2026) |
 | 3 | 81/87, 192/263, 234/270, 55/80 | e-simpson-tasa-global | levin-stat340 | misma sección | Leí; recalculado con Python |
 | 4 | Totales 273/350 (78 %) y 289/350 (83 %), 350 pacientes cada uno | e-simpson-tasa-global, q-simpson-por-que-se-invierte | charig | resumen (PubMed 3083922) | Leí el resumen; el texto completo no lo pude abrir |
-| 5 | Residuos con patrón | q-residuos-con-curva | emc-ds | §6.1.3 | Ya verificado en v1 |
+| 5 | R² alto no garantiza ajuste; la estructura en los residuos indica que la forma se puede mejorar | q-residuos-con-curva | nist-residuos, nist-residuos-forma | §4.4.4 y §4.4.4.1 | Leí las dos páginas |
 | 6 | No extrapolar | q-cual-es-extrapolar | openintro | §8.2 | Ya verificado en v1 |
 
 ### Fuentes agregadas
-- `hernan`, `charig`, `levin-stat340`. La nota de Levin llama "drugs" a los tratamientos y da 0,84 para B; el resumen de Charig dice que son cirugías y 83 %: usé 289/350 = 82,6 %.
+- `hernan`, `charig`, `levin-stat340`, `nist-residuos`, `nist-residuos-forma`. La nota de Levin llama "drugs" a los tratamientos y da 0,84 para B; el resumen de Charig dice que son cirugías y 83 %: usé 289/350 = 82,6 %.
 
 ### Números inventados o cuentas propias
 - La tabla de las dos mesas de ayuda es inventada. El ejemplo de talento, suerte y capacitación es ilustrativo.

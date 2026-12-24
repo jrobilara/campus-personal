@@ -208,7 +208,7 @@ Si igual hay que sacar algo afuera, la alternativa a reescribir todo es la **hig
 
 La fachada tiene precio: hay que evitar que sea un punto único de falla o un cuello de botella, y mientras conviven los dos, ambos tienen que poder acceder a los datos compartidos. No sirve si no podés interceptar los pedidos, y para un sistema chico puede ser más simple reemplazarlo entero<Cita f="azure-strangler" loc="Problems and considerations y When to use" />.
 
-Definí antes cuándo frenar (criterio de diseño nuestro): si el servicio extraído empeora la latencia o los errores, la fachada vuelve a mandar el tráfico al código viejo, y por eso no lo borrás hasta estar conforme.
+Definí antes cuándo frenar (criterio de diseño nuestro): si el servicio extraído empeora la latencia o los errores, la fachada vuelve a mandar el tráfico al código viejo. Eso alcanza solo mientras los datos sigan compartidos o sincronizados. Si el servicio nuevo ya escribió en su propia base, el código viejo no tiene esos cambios. Azure lo plantea así: se puede volver atrás mientras las tablas y la sincronización sigan en la base del monolito; después hay que restaurarlas y reproducir los cambios, con mucho más esfuerzo y riesgo<Cita f="azure-strangler" loc="ejemplo de migración de base de datos" />. Por eso borrar lo viejo es un paso aparte y final.
 
 </Profundizar>
 

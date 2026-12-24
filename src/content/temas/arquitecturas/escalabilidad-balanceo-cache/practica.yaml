@@ -111,7 +111,7 @@ ejercicios:
       - { izquierda: 'Write-behind (escribir en caché y pasar a la base después)', derecha: 'Hasta que se vuelque, la caché tiene la única copia al día' }
       - { izquierda: 'Vencimiento (TTL) muy largo', derecha: 'Se sirven datos viejos durante mucho tiempo' }
     explicacion: |
-      Cada estrategia mueve el costo de lugar: la lectura, la escritura, la durabilidad o la frescura.
+      Cada estrategia mueve el costo de lugar: la lectura, la escritura, la durabilidad o la frescura. El caso de write-behind lo describe la documentación de Oracle Coherence; los otros, la de AWS.
     fuente: aws-estrategias-cache
   - id: e-factor-carga-base
     tipo: numerico
@@ -128,7 +128,6 @@ ejercicios:
         explicacion: Pensaste en 5 puntos sobre el total. Lo que importa es cuánto crecen los fallos, de 5 % a 10 %.
       - valor: 100
         explicacion: Eso es cuántos pedidos por segundo se suman, no por cuánto se multiplica.
-    fuente: azure-cache-aside
 
 casos:
   - id: c-hot-sale-pico
@@ -246,10 +245,10 @@ trivia:
       - { texto: 'Se duplica el rendimiento del sistema' }
       - { texto: 'La base queda al 50 %' }
       - { texto: 'Mejora la mitad que si se duplicara la base' }
-    explicacion: 'Escalar sirve en la pieza que limita. Más instancias abren más conexiones y consultas contra la base saturada.'
+    explicacion: 'Escalar sirve en la pieza que limita. Sumar instancias sin acotar la carga hacia abajo solo traslada la sobrecarga a la base.'
     dificultad: basico
-    fuente: azure-escalado
-    ubicacion: 'Design infrastructure to scale'
+    fuente: azure-colas
+    ubicacion: 'Problems and considerations'
   - id: q-write-behind-caida
     pregunta: 'Con write-behind, ¿cuál es el dato más nuevo un instante después de una escritura?'
     opciones:

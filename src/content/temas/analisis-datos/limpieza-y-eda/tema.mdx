@@ -74,6 +74,14 @@ fuentes:
     titulo: e-Handbook of Statistical Methods, Measures of Location
     url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm
     ubicacion: §1.3.5.1
+  - id: r4ds-faltantes
+    tipo: libro
+    autor: Hadley Wickham, Mine Çetinkaya-Rundel y Garrett Grolemund
+    titulo: R for Data Science
+    edicion: 2.ª ed. (versión abierta online)
+    editorial: O'Reilly
+    ubicacion: cap. 18 (Missing values), §18.2.2
+    url: https://r4ds.hadley.nz/missing-values.html
 fechaVerificacion: 2026-11-11
 ---
 
@@ -169,7 +177,7 @@ Antes de tirar las filas con vacíos conviene preguntarse por qué están vacía
 
 - **Al azar del todo** (*MCAR, missing completely at random*): todas las filas tienen la misma chance de quedar vacías. Se cortó la luz mientras se cargaban algunas.
 - **Al azar según algo que ves** (*MAR, missing at random*): la chance cambia según otra columna que sí tenés. Los tickets que entran por teléfono quedan sin minutos más seguido que los del portal, y dentro de cada canal es pura suerte.
-- **No al azar** (*MNAR, missing not at random*): ni lo uno ni lo otro. El caso típico es que la chance dependa del propio valor que falta: los tickets sin minutos son los que siguen abiertos, o sea los más largos.
+- **No al azar** (*MNAR, missing not at random*): ni lo uno ni lo otro. El caso típico es que la chance dependa del propio valor que falta: en este ejemplo suponemos que los que quedan sin minutos son sobre todo los que se estiran y siguen abiertos.
 
 Borrar las filas incompletas (*listwise deletion*) da medias sin sesgo si los datos son MCAR; si no lo son, puede sesgarlas bastante<Cita f="vanbuuren" loc="§1.3.1" />. El sesgo crece cuanto más distintos son los casos que faltan de los que quedan y cuanta mayor es la proporción que falta<Cita f="vanbuuren" loc="§1.3.1" />.
 

@@ -113,16 +113,15 @@ ejercicios:
   - id: e-orden-flujo-limpieza
     tipo: ordenar
     enunciado: |
-      Ordená el flujo de limpieza del export de tickets. Criterio: primero se mide lo que llegó; los duplicados salen antes de tocar valores; las unidades se corrigen antes de decidir faltantes y de calcular vallas; los extremos se revisan al final.
+      Ordená el flujo de limpieza del export de tickets. Criterio: primero se mide lo que llegó; los duplicados salen antes de tocar valores; las unidades se corrigen antes de tocar faltantes o calcular vallas; los extremos se revisan al final.
     pasos:
       - 'Contar filas y columnas tal como llegaron'
       - 'Quitar las filas repetidas'
       - 'Corregir los valores cargados en otra unidad'
-      - 'Decidir qué hacer con los faltantes'
-      - 'Calcular las vallas del diagrama de caja'
+      - 'Decidir qué hacer con los faltantes y, con eso resuelto, calcular las vallas'
       - 'Revisar de a uno los valores que quedaron fuera'
     explicacion: |
-      Contar primero te deja saber cuánto sacó cada paso. Las vallas van después de corregir unidades para que los cuartiles se calculen sobre datos comparables, y marcar un extremo es el comienzo de la revisión, no un borrado.
+      Contar primero te deja saber cuánto sacó cada paso. Faltantes y vallas van después de corregir unidades para que los cuartiles se calculen sobre datos comparables, y marcar un extremo es el comienzo de la revisión, no un borrado.
   - id: e-media-con-faltantes-lentos
     tipo: numerico
     enunciado: |
@@ -225,8 +224,8 @@ trivia:
       - { texto: '50 min' }
     explicacion: 'El 0 es un faltante disfrazado: se saca de la cuenta y queda (40 + 50) / 2 = 45. Si lo dejás como número, da 30.'
     dificultad: basico
-    fuente: emc-ds
-    ubicacion: '§3.2.2, pp. 85-86'
+    fuente: r4ds-faltantes
+    ubicacion: '§18.2.2 Fixed values'
   - id: q-valla-que-marca
     pregunta: 'Una columna tiene Q1 = 20 y Q3 = 30. Con la regla de 1,5 IQR, ¿cuál de estos valores queda marcado?'
     opciones:
