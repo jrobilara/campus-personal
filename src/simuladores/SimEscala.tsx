@@ -52,7 +52,7 @@ export default function SimEscala({ unidad, items }: PropsSimEscala) {
         </ol>
       </div>
       <Botones>
-        <Boton clave="acercar" onClick={() => setVista(acercar(eje, ia.valor, ib.valor))} deshabilitado={false}>Acercar a los comparados</Boton>
+        <Boton clave="acercar" onClick={() => setVista(acercar(eje, ia.valor, ib.valor))}>Acercar a los comparados</Boton>
         <Boton clave="alejar" onClick={() => setVista(null)}>Ver todo</Boton>
       </Botones>
       <Lecturas items={[

@@ -55,7 +55,7 @@ test('temperatura', async ({ page }) => {
   await fijar(fig, 'topP', 0.9);
   await expect(lectura(fig, 'candidatas')).toHaveText('3');
   await control(fig, 'sortear').click();
-  await expect(fig.getByRole('status')).toContainText('Salieron');
+  await expect(fig.locator('p[role="status"]')).toContainText('Salieron');
 });
 
 for (const ancho of [320, 390]) {

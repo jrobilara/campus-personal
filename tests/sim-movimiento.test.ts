@@ -27,7 +27,7 @@ describe('SimMovimiento · plano inclinado', () => {
   it('30°, μ = 0,2, 5 m', () => {
     const r = plano(30, 0.2, 1, 5);
     expect([num(r.aceleracion, 3), num(r.velocidadFinal, 2), num(r.anguloLimite, 2), r.seMueve]).toEqual(['3,206', '5,66', '11,31', true]);
-    expect(posicionPlano(r.aceleracion, 5, r.tiempo)).toBeCloseTo(5, 9);
+    expect(posicionPlano(r.aceleracion, 5, r.tiempo!)).toBeCloseTo(5, 9);
   });
   it('si no se mueve, el rozamiento es mg sen θ', () => {
     const r = plano(10, 0.2, 2, 5);

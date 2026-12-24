@@ -146,7 +146,7 @@ const aptitud = (x: number[]) => x.reduce((a, b) => a + b, 0);
 
 export function evolucionar(p: Genetico, generaciones: number) {
   const r = mulberry32(p.semilla);
-  let individuos = Array.from({ length: p.poblacion }, () => Array.from({ length: p.largo }, () => (r() < 0.5 ? 1 : 0)));
+  let individuos: number[][] = Array.from({ length: p.poblacion }, () => Array.from({ length: p.largo }, () => (r() < 0.5 ? 1 : 0)));
   const medir = () => {
     const a = individuos.map(aptitud);
     return { mejor: Math.max(...a), promedio: a.reduce((s, v) => s + v, 0) / a.length };

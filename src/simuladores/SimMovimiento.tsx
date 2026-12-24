@@ -5,7 +5,7 @@ import { num } from './formato';
 import type { PropsSimMovimiento } from './props';
 import { conAire, enVacio, oscilador, plano, posicionPlano, posicionVacio } from './movimiento/calculo';
 import { useReloj } from './movimiento/Reloj';
-import { camino, corto, Grafico, useAnchoLienzo } from './muestreo/comun';
+import { camino, corto, Grafico, redondearLog, useAnchoLienzo } from './muestreo/comun';
 import './muestreo/muestreo.css';
 import './movimiento/movimiento.css';
 
@@ -192,7 +192,7 @@ function Oscilador(p: De<'oscilador'>) {
       <div className="sim-controles">
         <Slider clave="amortiguamiento" etiqueta="Amortiguamiento (c)" valor={c} min={0} max={40} paso={0.5} formato={(v) => `${num(v, 1)} N·s/m`} onChange={setC} />
         <Slider clave="masa" etiqueta="Masa" valor={masa} min={0.1} max={10} paso={0.1} formato={(v) => `${num(v, 1)} kg`} onChange={setMasa} />
-        <Slider clave="rigidez" etiqueta="Rigidez del resorte (k)" valor={k} min={1} max={200} log formato={(v) => `${corto(v, 0)} N/m`} onChange={(v) => setK(Math.round(v))} />
+        <Slider clave="rigidez" etiqueta="Rigidez del resorte (k)" valor={k} min={1} max={200} log formato={(v) => `${corto(v, 0)} N/m`} onChange={(v) => setK(redondearLog(k, v, 1, 200))} />
         <Slider clave="amplitud" etiqueta="Amplitud inicial" valor={amp} min={0.05} max={1} paso={0.05} formato={(v) => `${num(v, 2)} m`} onChange={setAmp} />
       </div>
     </div>

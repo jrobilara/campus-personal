@@ -176,7 +176,7 @@ function Neuronal(p: De<'red'>) {
           {casos.map((c) => (
             <g key={c.x.join()}>
               <circle className={c.t ? 'caso1' : undefined} cx={c.x[0] * lado} cy={(1 - c.x[1]) * lado} r={7} />
-              <text x={c.x[0] * lado} y={(1 - c.x[1]) * lado + (c.x[1] ? 20 : -12)} textAnchor="middle">({c.x[0]},{c.x[1]}) → {num(adelante(e.red, c.x).salida, 2)}</text>
+              <text x={c.x[0] * lado + (c.x[0] ? 9 : -9)} y={(1 - c.x[1]) * lado + (c.x[1] ? 20 : -12)} textAnchor={c.x[0] ? 'end' : 'start'} style={{ fontSize: 10 }}>({c.x[0]},{c.x[1]}) → {num(adelante(e.red, c.x).salida, 2)}</text>
             </g>
           ))}
         </svg>
