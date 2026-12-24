@@ -1,0 +1,18 @@
+.sim-memoria-resumen { margin: 0; font-size: 0.95rem; }
+.sim-memoria-matriz { display: block; width: 100%; max-width: 24rem; height: auto; margin-inline: auto; background: var(--papel); }
+.sim-memoria-matriz rect { stroke: var(--linea-fuerte); stroke-width: 0.5; fill: var(--superficie); }
+.sim-memoria-matriz rect.acierto { fill: var(--ok); }
+.sim-memoria-matriz rect.fallo { fill: var(--mal); }
+.sim-memoria-matriz rect.actual { fill: none; stroke: var(--tinta); stroke-width: 2; }
+.sim-memoria-matriz circle { fill: var(--papel); }
+.sim-memoria-lineas { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.3rem; margin: 0; padding: 0; list-style: none; font: 500 0.76rem var(--f-mono); }
+.sim-memoria-lineas li { margin: 0; border: 1px solid var(--linea-fuerte); border-radius: 6px; padding: 0.2rem 0.4rem; background: var(--papel); }
+.sim-memoria-lineas li.actual { border: 2px solid var(--tinta); }
+.sim-memoria-tabla td, .sim-memoria-tabla th { text-align: center; font-family: var(--f-mono); }
+.sim-memoria-tabla td.fallo { background: var(--mal-fondo); font-weight: 800; }
+.sim-memoria-tabla td.entro { text-decoration: underline; }
+.sim-memoria-gantt { display: block; width: 100%; background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; font: 700 11px var(--f-mono); }
+.sim-memoria-gantt rect { fill: color-mix(in srgb, var(--color-area) 22%, var(--papel)); stroke: var(--color-area); }
+.sim-memoria-gantt rect.libre { fill: var(--linea); stroke: var(--linea-fuerte); stroke-dasharray: 3 3; }
+.sim-memoria-gantt text { fill: var(--tinta); }
+.sim-memoria-controles select { width: 100%; min-width: 0; }
