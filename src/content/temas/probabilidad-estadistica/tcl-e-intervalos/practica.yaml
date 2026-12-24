@@ -144,6 +144,33 @@ ejercicios:
       El margen es $z\sigma/\sqrt{n}$. Si $n$ se multiplica por 4, la raíz se multiplica por 2 y el margen se divide por 2.
     fuente: mendenhall
 
+  - id: e-orden-bootstrap
+    tipo: ordenar
+    enunciado: Ordená los pasos para armar un intervalo bootstrap del 95 % para la mediana.
+    pasos:
+      - Tomar la muestra original de n datos
+      - Sacar de ella una remuestra de n datos, con reposición
+      - Calcular la mediana de esa remuestra
+      - Repetir el remuestreo y el cálculo miles de veces
+      - Tomar los percentiles 2,5 y 97,5 de las medianas obtenidas
+    explicacion: |
+      Los percentiles solo tienen sentido cuando ya hay muchas medianas. Sin reposición, cada remuestra de tamaño $n$ sería la muestra original y la mediana no variaría.
+    fuente: mit1805
+  - id: e-om-margen-a-un-tercio
+    tipo: opcion-multiple
+    enunciado: Con la misma población y confianza, querés que el margen de error de la media sea un tercio del actual. ¿Cuántos datos necesitás?
+    opciones:
+      - texto: Nueve veces más.
+        correcta: true
+        explicacion: El margen cae con la raíz de n. Para dividirlo por 3 hay que multiplicar n por 9.
+      - texto: Tres veces más.
+        explicacion: Con el triple de datos el margen se divide por la raíz de 3, que es cerca de 1,73, no por 3.
+      - texto: Seis veces más.
+        explicacion: Con seis veces más datos el margen se divide por la raíz de 6, cerca de 2,45.
+      - texto: Veintisiete veces más.
+        explicacion: Es de más. Eso dividiría el margen por cerca de 5,2.
+    fuente: mendenhall
+
 casos:
   - id: c-informe-del-jueves
     titulo: El mail de festejo
@@ -209,3 +236,60 @@ problemas:
     ubicacion: Reading 23b, §4, ejemplo 3
     url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class23-prep-b.pdf
     dificultad: intermedio
+
+trivia:
+  - id: q-cuantos-no-cubren
+    pregunta: 'Armás 100 intervalos de confianza del 95 % con 100 muestras independientes. ¿Cuántos esperás que no contengan la media real?'
+    opciones:
+      - { texto: 'Alrededor de 5', correcta: true }
+      - { texto: 'Ninguno' }
+      - { texto: 'Alrededor de 50' }
+      - { texto: 'Exactamente 95' }
+    explicacion: 'El 95 % es la tasa de acierto del procedimiento. En promedio fallan 5 de cada 100, y en una tanda puntual pueden ser 3 u 8.'
+    dificultad: basico
+    fuente: mit1805
+    ubicacion: 'Reading 22, §3'
+  - id: q-tcl-datos-no-se-vuelven-normales
+    pregunta: 'Juntás 100.000 tiempos de respuesta, muy asimétricos. ¿Qué pasa con el histograma de esos tiempos?'
+    opciones:
+      - { texto: 'Sigue siendo asimétrico', correcta: true }
+      - { texto: 'Se vuelve una campana normal' }
+      - { texto: 'Se vuelve uniforme' }
+      - { texto: 'Se achica hasta un solo valor' }
+    explicacion: 'El teorema central del límite habla de la distribución de los promedios de muchas muestras, no de los datos. Más datos solo dibujan mejor la forma real.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Reading 6b, §5.2'
+  - id: q-muestra-sesgada-grande
+    pregunta: 'Una encuesta opcional en la web junta un millón de respuestas, casi todas de usuarios enojados. ¿Qué pasa con su intervalo de confianza?'
+    opciones:
+      - { texto: 'Es angosto, pero alrededor de un valor sesgado', correcta: true }
+      - { texto: 'Es ancho porque la muestra está sesgada' }
+      - { texto: 'Corrige el sesgo gracias al tamaño' }
+      - { texto: 'Es exacto: con un millón no hay sesgo' }
+    explicacion: 'El tamaño achica el azar del muestreo, no el error de cómo se eligió la gente. El resultado es un número muy preciso y equivocado.'
+    dificultad: basico
+    fuente: mit1805
+    ubicacion: 'Reading 6b, §2.1'
+  - id: q-bootstrap-reposicion
+    pregunta: 'En el bootstrap, ¿cómo se arma cada remuestra de una muestra de n datos?'
+    opciones:
+      - { texto: 'n datos sacados con reposición', correcta: true }
+      - { texto: 'n datos sacados sin reposición' }
+      - { texto: 'La mitad de los datos al azar' }
+      - { texto: 'Datos nuevos medidos de la población' }
+    explicacion: 'Se sortea con reposición y del mismo tamaño. Sin reposición saldrían siempre los mismos n datos, y medir de nuevo ya no sería bootstrap.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Class 24, §5-6'
+  - id: q-bootstrap-muchas-repeticiones
+    pregunta: 'Pasás de 1.000 a 100.000 remuestras bootstrap de los mismos 30 datos. ¿Qué mejora?'
+    opciones:
+      - { texto: 'El cálculo del intervalo varía menos entre corridas', correcta: true }
+      - { texto: 'La muestra pasa a representar mejor la población' }
+      - { texto: 'La estimación puntual se acerca al valor real' }
+      - { texto: 'El intervalo tiende a ancho cero' }
+    explicacion: 'Más remuestras reducen el ruido de la simulación. La información sigue siendo la de los 30 datos: no mejora la estimación ni representa más.'
+    dificultad: avanzado
+    fuente: mit1805
+    ubicacion: 'Class 24, §8-9'

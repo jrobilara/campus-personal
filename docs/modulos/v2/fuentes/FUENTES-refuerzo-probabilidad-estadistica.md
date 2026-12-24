@@ -21,3 +21,25 @@
 
 ### Números inventados o cuentas propias
 - Los casos de llamadas y servidores son ilustrativos.
+
+## tcl-e-intervalos
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Efron 1979: remuestrear para estimar la variación; supone muestra al azar de F | Profundizar | efron | §1-2 | Leí el PDF del artículo |
+| 2 | Receta percentil y mediana | Profundizar, e-orden-bootstrap | mit1805 | Class 24, §6, §7 y §9 | Leí el PDF |
+| 3 | Misma cantidad que la muestra; con reposición | Profundizar, q-bootstrap-reposicion | mit1805 | Class 24, §5 y §6.2 | Leí |
+| 4 | No mejora la estimación puntual; más remuestras estabilizan | Profundizar, q-bootstrap-muchas-repeticiones | mit1805 | Class 24, §8-9 | Leí |
+| 5 | Límites con muestra chica para la mediana | Profundizar | mit1805 | Class 24, §11 (cita de Hesterberg) | Leí |
+| 6 | Límites por dependencia y sesgo | Profundizar | efron | §2 (supuesto de muestra al azar) | Deducción a partir del supuesto i.i.d.; mirar |
+| 7 | Margen a un tercio: 9 veces n | e-om-margen-a-un-tercio | mendenhall | §8.9 | Fórmula ya verificada en v1 |
+| 8 | 95 % como tasa de acierto | q-cuantos-no-cubren | mit1805 | Reading 22, §3 | Ya verificado en v1 |
+| 9 | TCL sobre promedios | q-tcl-datos-no-se-vuelven-normales | mit1805 | Reading 6b, §5.2 | Ya verificado en v1 |
+| 10 | El sesgo no se arregla con n | q-muestra-sesgada-grande | mit1805 | Reading 6b, §2.1 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `efron`: PDF (copia de curso de la U. de Washington), leído con pdftotext.
+- El eje "n = 30 no es mágico" no lleva pregunta nueva: ya está en la tarjeta t-tcl-poblacion-asimetrica y en el formal.
+
+### Números inventados o cuentas propias
+- El caso de la encuesta es inventado.

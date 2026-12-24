@@ -42,6 +42,14 @@ fuentes:
     titulo: Confidence intervals (applet interactivo)
     url: https://mathlets.org/mathlets/confidence-intervals/
     verMas: true
+  - id: efron
+    tipo: articulo
+    autor: Bradley Efron
+    titulo: "Bootstrap Methods: Another Look at the Jackknife"
+    edicion: The Annals of Statistics, vol. 7, n.º 1, 1979
+    url: https://doi.org/10.1214/aos/1176344552
+    ubicacion: §1-2, pp. 1-4
+    academica: true
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -143,5 +151,22 @@ Con $\sigma = 22$, $z = 1{,}96$ y $B = 2$ minutos: $n \ge 464{,}8$, es decir, 46
 | 1000 | 1,4 |
 
 Para una proporción (por ejemplo, la fracción de tickets reabiertos), un intervalo conservador es $\hat{p} \pm z_{\alpha/2}/(2\sqrt{n})$, y con $z \approx 2$ queda la regla práctica $\hat{p} \pm 1/\sqrt{n}$<Cita f="mit1805" loc="Reading 23b, §3.1 y §3.3" />.
+
+<Profundizar titulo="Bootstrap: un intervalo cuando no hay fórmula">
+
+Para la media hay fórmula. Para la mediana de tus tiempos de resolución, no una simple. El **bootstrap**, que presentó Efron en 1979, estima la variación de un estadístico remuestreando los propios datos<Cita f="efron" loc="§1-2" />.
+
+La receta, con $n$ datos<Cita f="mit1805" loc="Class 24, §6 y §9" />:
+
+1. Sacás una muestra de tamaño $n$ de tus datos **con reposición** (un mismo dato puede salir varias veces).
+2. Calculás la mediana de esa remuestra.
+3. Repetís miles de veces.
+4. Ordenás las medianas y te quedás con los percentiles 2,5 y 97,5: ese es un intervalo percentil del 95 %.
+
+La remuestra tiene que ser del mismo tamaño porque la variación de un estadístico depende de cuántos datos entran en él<Cita f="mit1805" loc="Class 24, §6.2" />.
+
+El bootstrap no fabrica información. No mejora la estimación puntual: solo aproxima cuánto podría moverse<Cita f="mit1805" loc="Class 24, §8" />. Parte de que tus datos son una muestra al azar y representativa de la población<Cita f="efron" loc="§2" />. Si la muestra está sesgada, el intervalo hereda el sesgo, y si las observaciones dependen unas de otras (una misma caída que genera veinte tickets), remuestrearlas de a una rompe esa estructura. Con muestras chicas, además, la mediana solo puede tomar unos pocos valores y la aproximación es más tosca<Cita f="mit1805" loc="Class 24, §11" />.
+
+</Profundizar>
 
 </Formal>
