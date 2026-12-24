@@ -45,3 +45,20 @@
 
 ### No usadas
 - Cormen (sin acceso): reemplazado por MIT 6.006, Erickson y Lehman-Leighton-Meyer.
+
+## estructuras-de-datos
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Interfaz contra implementación; arreglo, lista enlazada, arreglo dinámico y sus costos | Intuición, Formal, tarjetas | mit-datos | clase 2 | PDF leído |
+| 2 | Hash: colisiones, encadenamiento, direccionamiento abierto, factor de carga, universal, O(1) esperado amortizado | Ojo, Formal, Profundizar, t-factor-carga, e-factor-carga, q-colision | mit-datos | clase 4 | PDF leído |
+| 3 | AVL y rotaciones | Formal | mit-datos | clase 7 | PDF leído |
+| 4 | Montículo en arreglo, índices 2i+1 y 2i+2, O(log n) | Formal, t-hijos-heap, e-hijo-heap, e-orden-insertar-heap | mit-datos | clase 8 | PDF leído |
+| 5 | Árbol binario de búsqueda: operaciones por camino, O(n) sin balancear | Formal, t-abb-ordenado, q-altura-ordenado | ods | §6.2 y Teorema 6.1 | PDF leído |
+| 6 | Pila, cola con deque, pop(0) lento, sets | Formal, e-cola-con-lista, q-lifo | python-tutorial | cap. 5 | Leída |
+| 7 | Marco de pila por llamada | Formal, t-caso-base | dive-memoria | Scope and Memory | Leída |
+| 8 | Límite de recursión | Formal | python-sys | getrecursionlimit, setrecursionlimit | Leída |
+| 9 | heap[0] es el mínimo | Formal, q-minimo-heap | python-heapq | Heap invariant | Leída |
+
+### Medidos o inventados
+- El importador de DNIs es un escenario inventado; 11,8 s y 0,0098 s, pop(0) 2,76 s contra popleft 0,016 s, alturas 1000 y 22, 16 bytes de struct nodo: medidos (Python 3.12.3, gcc 13.3.0, x86-64). El programa de la lista enlazada publicado se compiló y ejecutó tal cual con AddressSanitizer.
+- "TimeComplexity" de la wiki de Python no se usó.

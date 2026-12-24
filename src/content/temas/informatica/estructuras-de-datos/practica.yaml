@@ -1,0 +1,171 @@
+tarjetas:
+  - id: t-adt-vs-implementacion
+    frente: ¿Qué diferencia hay entre un tipo abstracto y su implementación?
+    dorso: El tipo abstracto dice qué operaciones hay; la implementación, cómo se hacen y cuánto cuestan.
+    fuente: mit-datos
+  - id: t-arreglo-indice
+    frente: ¿Por qué leer el elemento i de un arreglo es Θ(1)?
+    dorso: Porque está a una distancia fija del comienzo y se calcula su dirección directamente.
+    fuente: mit-datos
+  - id: t-lista-insertar
+    frente: ¿Cuándo es Θ(1) insertar en una lista enlazada?
+    dorso: Cuando ya tenés el lugar. Llegar hasta la posición i cuesta Θ(n).
+    fuente: mit-datos
+  - id: t-pila-cola
+    frente: ¿Qué sale primero de una pila?
+    dorso: Lo último que entró (LIFO).
+    fuente: python-tutorial
+  - id: t-caso-base
+    frente: ¿Qué le pasa a una recursión sin caso base?
+    dorso: Apila llamadas hasta agotar el límite o la memoria de la pila.
+    fuente: dive-memoria
+  - id: t-factor-carga
+    frente: ¿Qué es el factor de carga de una tabla hash?
+    dorso: La cantidad de elementos dividida por la cantidad de cubetas.
+    fuente: mit-datos
+  - id: t-abb-ordenado
+    frente: ¿Qué forma toma un árbol binario de búsqueda si insertás datos ya ordenados sin balancear?
+    dorso: Una fila, de altura igual a la cantidad de elementos.
+    fuente: ods
+  - id: t-hijos-heap
+    frente: En un montículo guardado en un arreglo desde 0, ¿dónde están los hijos de la posición i?
+    dorso: En 2i+1 y 2i+2.
+    fuente: mit-datos
+
+ejercicios:
+  - id: e-factor-carga
+    tipo: numerico
+    enunciado: Una tabla hash con encadenamiento tiene 900 elementos en 1200 cubetas. ¿Cuál es su factor de carga, con dos decimales?
+    respuesta: 0.75
+    tolerancia: { absoluta: 0.005 }
+    unidad: ""
+    explicacion: |
+      $\alpha = n / m = 900 / 1200 = 0{,}75$.
+    erroresComunes:
+      - valor: 1.33
+        explicacion: Dividiste las cubetas por los elementos. Es al revés.
+    fuente: mit-datos
+  - id: e-hijo-heap
+    tipo: numerico
+    enunciado: En un montículo binario guardado en un arreglo que empieza en 0, ¿en qué posición está el hijo izquierdo del elemento de la posición 4?
+    respuesta: 9
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      El hijo izquierdo está en $2i+1 = 2 \cdot 4 + 1 = 9$.
+    erroresComunes:
+      - valor: 8
+        explicacion: 2i es la fórmula para arreglos que empiezan en 1.
+      - valor: 10
+        explicacion: Ese es el hijo derecho, 2i+2.
+    fuente: mit-datos
+  - id: e-orden-insertar-heap
+    tipo: ordenar
+    enunciado: Ordená los pasos para meter un valor en un montículo de mínimos.
+    pasos:
+      - Ponerlo al final del arreglo, en la próxima hoja libre.
+      - Compararlo con su padre.
+      - Si es menor que el padre, intercambiarlos.
+      - Repetir desde la nueva posición hasta que no sea menor que su padre o llegue a la raíz.
+    explicacion: Se agrega al final para mantener el árbol completo, y después el valor sube lo que haga falta.
+    fuente: mit-datos
+  - id: e-estructura-uso
+    tipo: emparejar
+    enunciado: Uní cada necesidad con la estructura que mejor la resuelve.
+    pares:
+      - { izquierda: Deshacer los últimos cambios de un editor, derecha: Pila }
+      - { izquierda: Atender pedidos en orden de llegada, derecha: Cola }
+      - { izquierda: Saber si un DNI ya está cargado, derecha: Conjunto hash }
+      - { izquierda: Sacar siempre el ticket más urgente, derecha: Montículo }
+      - { izquierda: Listar en orden y pedir rangos mientras se insertan datos, derecha: Árbol balanceado }
+    explicacion: Cada estructura abarata una operación distinta. El conjunto hash no guarda orden y el montículo solo asegura el mínimo en la raíz.
+    fuente: mit-datos
+  - id: e-cola-con-lista
+    tipo: opcion-multiple
+    enunciado: Tu servidor usa una lista de Python como cola y saca con pop(0). Con 100000 pedidos acumulados se pone lento. ¿Qué cambiás?
+    opciones:
+      - texto: Usar collections.deque y popleft
+        correcta: true
+        explicacion: Sacar adelante de una deque no corre los demás elementos.
+      - texto: Usar pop() en la misma lista
+        explicacion: Es rápido, pero saca el último que entró y deja de ser una cola.
+      - texto: Ordenar la lista después de cada inserción
+        explicacion: Agrega trabajo y no arregla el corrimiento de pop(0).
+      - texto: Usar un set
+        explicacion: Un conjunto no respeta el orden de llegada.
+    fuente: python-tutorial
+  - id: e-hash-siempre
+    tipo: verdadero-falso
+    enunciado: Buscar en una tabla hash cuesta Θ(1) en el peor caso, pase lo que pase con las claves.
+    respuesta: false
+    justificacion: El Θ(1) es esperado, con una buena función y la tabla bien dimensionada. Si las claves caen en la misma cubeta, buscar es Θ(n).
+    fuente: mit-datos
+
+problemas:
+  - id: p-medir-lista-set
+    enunciado: Repetí la carga de DNIs con 5000, 10000 y 20000 elementos con lista y con set. Anotá los tiempos de tu máquina y decí qué orden sugiere cada uno.
+    fuente: python-tutorial
+    ubicacion: cap. 5, conjuntos
+    dificultad: basico
+  - id: p-pila-parentesis
+    enunciado: Con una pila, escribí una función que diga si los paréntesis, corchetes y llaves de un texto están bien anidados. Probala con casos que fallen de tres maneras distintas.
+    fuente: ods
+    ubicacion: §1.2.1, interfaces de pila
+    dificultad: intermedio
+  - id: p-abb-altura
+    enunciado: Implementá un árbol binario de búsqueda sin balancear e insertá 1000 números ordenados y después mezclados. Medí la altura de cada uno y los pasos de buscar el mayor.
+    fuente: ods
+    ubicacion: §6.2
+    dificultad: intermedio
+
+trivia:
+  - id: q-set-buscar
+    pregunta: ¿Qué estructura conviene para preguntar muchas veces si un valor ya está?
+    opciones:
+      - { texto: "Un conjunto basado en tabla hash", correcta: true }
+      - { texto: "Una lista sin ordenar" }
+      - { texto: "Una lista enlazada" }
+      - { texto: "Una cola" }
+    explicacion: En promedio la tabla hash responde en tiempo constante. Las otras tres tienen que mirar los elementos de a uno.
+    dificultad: basico
+    fuente: mit-datos
+  - id: q-lifo
+    pregunta: Metés 1, 2 y 3 en una pila y sacás una vez. ¿Qué sale?
+    opciones:
+      - { texto: "El 3", correcta: true }
+      - { texto: "El 1" }
+      - { texto: "El 2" }
+      - { texto: "El menor de los tres" }
+    explicacion: Una pila devuelve lo último que entró. El 1 sería una cola.
+    dificultad: basico
+    fuente: python-tutorial
+  - id: q-altura-ordenado
+    pregunta: Insertás los números 1 a 100 en orden en un árbol binario de búsqueda sin balancear. ¿Cuántos niveles queda?
+    opciones:
+      - { texto: "100", correcta: true }
+      - { texto: "7" }
+      - { texto: "50" }
+      - { texto: "10" }
+    explicacion: Cada número es mayor que todos y va siempre a la derecha, así que queda una fila. Un árbol balanceado quedaría cerca de 7.
+    dificultad: intermedio
+    fuente: ods
+  - id: q-minimo-heap
+    pregunta: ¿Dónde está el elemento más chico en un montículo de mínimos?
+    opciones:
+      - { texto: "En la posición 0, la raíz", correcta: true }
+      - { texto: "En la última posición del arreglo" }
+      - { texto: "En la hoja de más a la izquierda" }
+      - { texto: "En el medio del arreglo" }
+    explicacion: La propiedad del montículo pone a cada padre por debajo de sus hijos, así que el mínimo queda en la raíz. No es un arreglo ordenado.
+    dificultad: basico
+    fuente: python-heapq
+  - id: q-colision
+    pregunta: ¿Qué es una colisión en una tabla hash?
+    opciones:
+      - { texto: "Dos claves distintas que caen en la misma cubeta", correcta: true }
+      - { texto: "Una clave repetida que pisa su propio valor" }
+      - { texto: "Una tabla que se quedó sin memoria" }
+      - { texto: "Dos tablas que usan la misma función" }
+    explicacion: Como hay más claves posibles que cubetas, dos distintas pueden compartir índice. Volver a guardar la misma clave no es una colisión.
+    dificultad: intermedio
+    fuente: mit-datos

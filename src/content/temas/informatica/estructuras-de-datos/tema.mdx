@@ -1,0 +1,217 @@
+---
+titulo: "Estructuras de datos: elegir el cajón correcto"
+area: informatica
+orden: 3
+resumen: Arreglos, listas, pilas, colas, tablas hash, árboles y montículos, con lo que cuesta cada operación y cómo una sola línea cambiada puede pasar de segundos a milésimas.
+materias:
+  - carrera: ing-informatica
+    codigo: "3640"
+    nombre: Algoritmos y Estructuras de Datos
+prerrequisitos: [informatica/complejidad-algoritmica]
+nivel: intermedio
+minutos: 35
+fuentes:
+  - id: mit-datos
+    tipo: curso-abierto
+    autor: Erik Demaine, Jason Ku y Justin Solomon (MIT OpenCourseWare)
+    titulo: "6.006 Introduction to Algorithms, apuntes de las clases 2, 4, 7 y 8"
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/
+    edicion: Spring 2020
+    ubicacion: "clases 2 (secuencias), 4 (hashing), 7 (AVL) y 8 (montículos)"
+    academica: true
+  - id: ods
+    tipo: libro
+    autor: Pat Morin
+    titulo: Open Data Structures
+    edicion: "versión en seudocódigo Python (ods-python), libro libre"
+    ubicacion: "§1.5, cap. 3, 5, 6 y 10"
+    url: https://opendatastructures.org/ods-python.pdf
+  - id: dive-memoria
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2: Scope and Memory"
+    edicion: "versión web 1.2, 2023"
+    ubicacion: "pila de llamadas y heap"
+    url: https://diveintosystems.org/book/C2-C_depth/scope_memory.html
+  - id: python-tutorial
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: Data Structures
+    edicion: "Python 3.12"
+    ubicacion: "cap. 5 del tutorial"
+    url: https://docs.python.org/3.12/tutorial/datastructures.html
+  - id: python-heapq
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "heapq: Heap queue algorithm"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/heapq.html
+  - id: python-sys
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "sys: System-specific parameters and functions"
+    edicion: "Python 3.12"
+    ubicacion: "getrecursionlimit y setrecursionlimit"
+    url: https://docs.python.org/3.12/library/sys.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="¿Ya está cargado este DNI?">
+
+Un script importa 40 000 personas y antes de agregar cada una se fija si el DNI ya está. Con una lista:
+
+```python
+cargados = []
+for dni in dnis:
+    if dni not in cargados:
+        cargados.append(dni)
+```
+
+En Python 3.12.3 tardó 11,8 s. Cambiando `cargados = []` por `cargados = set()` (y `append` por `add`) tardó 0,0098 s. Son mediciones de una máquina: en la tuya van a ser otros números, pero la diferencia va a seguir siendo enorme. ¿Qué hizo esa línea?
+
+</CasoReal>
+
+<Intuicion>
+
+Una **estructura de datos** es una manera de acomodar la información para que ciertas operaciones salgan baratas. Ninguna es la mejor para todo: **elegís según lo que vas a hacer más veces**.
+
+Conviene separar dos cosas. El **tipo abstracto** (*abstract data type*) es el contrato: qué podés hacer (agregar, buscar, sacar). La **implementación** es cómo está hecho por dentro, y es la que fija los costos<Cita f="mit-datos" loc="clase 2" />.
+
+<Analogia titulo="Buscar en una biblioteca">
+
+Si los libros están en una pila en orden de llegada, para saber si uno está mirás de a uno. Si cada libro va a un estante que sale de una regla sobre su título, vas directo a un estante y mirás los pocos que hay. La lista es la pila; el conjunto es el estante. La regla es la **función hash**, y si mandara todos los libros al mismo estante, volverías a mirar de a uno.
+
+</Analogia>
+
+<SimAlgoritmo
+  modo="estructura"
+  consigna="Los múltiplos de 7 caen todos en la misma cubeta. Poné 42 en Número y tocá Buscar. Subí a 11 cubetas y repetí: ¿cuántos pasos ahora?"
+  titulo="Una tabla hash y sus choques"
+  estructura="tabla-hash"
+  cubetas={7}
+  datos={[7, 14, 21, 28, 35, 42]}
+/>
+
+El árbol es otro cajón: cada número va a la izquierda si es menor y a la derecha si es mayor.
+
+<SimAlgoritmo
+  modo="estructura"
+  consigna="Entraron ordenados: mirá la altura y buscá el 70. Después Vaciá y cargá 40, 20, 60, 10, 30, 50, 70. ¿Cuántos pasos cuesta ahora?"
+  titulo="El orden de entrada cambia el árbol"
+  estructura="arbol-binario"
+  datos={[10, 20, 30, 40, 50, 60, 70]}
+/>
+
+<Ojo titulo="«La tabla hash es O(1)»">
+
+Es cierto **en promedio**, con una función hash que reparte bien. En el peor caso todas las claves caen juntas y buscar es $\Theta(n)$<Cita f="mit-datos" loc="clase 4" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Arreglo y lista enlazada
+
+Un **arreglo** (*array*) es un bloque de memoria contiguo: el elemento $i$ está a una distancia fija del comienzo, así que leerlo es $\Theta(1)$. Insertar en el medio obliga a correr los que siguen<Cita f="mit-datos" loc="clase 2" />. En C, con `int a[3]` en x86-64 y gcc 13.3.0, `&a[1]` está 4 bytes después de `&a[0]`.
+
+Una **lista enlazada** (*linked list*) guarda cada elemento en un nodo con un **puntero** (la dirección del siguiente):
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+struct nodo { int dato; struct nodo *sig; };
+int main(void){
+  struct nodo *cabeza = NULL;
+  for (int v = 30; v >= 10; v -= 10) {
+    struct nodo *n = malloc(sizeof *n);
+    if (!n) return 1;
+    n->dato = v; n->sig = cabeza; cabeza = n;
+  }
+  for (struct nodo *p = cabeza; p; p = p->sig) printf("%d ", p->dato);
+  puts("");                       /* 10 20 30 */
+  while (cabeza) { struct nodo *s = cabeza->sig; free(cabeza); cabeza = s; }
+  return 0;
+}
+```
+
+En x86-64 ese `struct nodo` ocupa 16 bytes para guardar un `int` de 4: el puntero y el relleno pagan el resto. Agregar adelante es $\Theta(1)$. Insertar en la posición $i$ es $\Theta(1)$ **si ya tenés el nodo anterior**; llegar hasta él cuesta $\Theta(n)$<Cita f="mit-datos" loc="clase 2" />.
+
+En Python las variables son referencias: con `a = [10, 20, 30]`, `b = a` y `b.append(40)`, `a` también muestra el 40, porque hay una sola lista.
+
+### Pila y cola
+
+- **Pila** (*stack*): sale lo último que entró (LIFO). En Python, `append` y `pop` sobre una lista<Cita f="python-tutorial" />.
+- **Cola** (*queue*): sale lo primero que entró (FIFO). Usá `collections.deque`: `pop(0)` en una lista corre todos los demás<Cita f="python-tutorial" />. Vaciar 100 000 elementos tardó 2,76 s con `pop(0)` y 0,016 s con `popleft` (Python 3.12.3, mi medición).
+
+### Recursión y pila de llamadas
+
+Cada llamada a una función reserva un **marco** (*stack frame*) con sus parámetros y variables locales, y lo libera al volver<Cita f="dive-memoria" />. Una función recursiva necesita un **caso base**: sin él las llamadas se apilan hasta agotar el espacio. Python pone un límite<Cita f="python-sys" />:
+
+```python
+import sys
+def suma(n):
+    return 0 if n == 0 else n + suma(n - 1)
+print(sys.getrecursionlimit())  # 1000
+print(suma(100))                # 5050
+suma(10000)                     # RecursionError
+```
+
+### Tabla hash
+
+Una **función hash** convierte la clave en un índice de una tabla de $m$ cubetas. Como hay más claves posibles que cubetas, hay **colisiones**. Con **encadenamiento** cada cubeta tiene una listita; otra opción es buscar otro lugar libre (*open addressing*)<Cita f="mit-datos" loc="clase 4" />.
+
+<Formula nombre="Factor de carga" tex="\alpha = \frac{n}{m}">
+
+$n$ elementos en $m$ cubetas. Con hashing universal (una función elegida al azar de una familia preparada), la cadena esperada es del orden de $1 + \alpha$. Si la tabla crece cuando $\alpha$ sube, las operaciones son $O(1)$ **esperado y amortizado**<Cita f="mit-datos" loc="clase 4" />.
+
+</Formula>
+
+### Árbol binario de búsqueda y balanceo
+
+En cada nodo, lo menor queda a la izquierda y lo mayor a la derecha. Buscar, agregar y sacar recorren un camino, así que cuestan según la **altura** $h$<Cita f="ods" loc="§6.2" />. Con datos ordenados el árbol se vuelve una fila: insertando 1000 números en orden, la altura fue 1000; mezclados (una tirada), 22.
+
+Un árbol **balanceado** se reacomoda con **rotaciones** para mantener $h = O(\log n)$. Los AVL son un ejemplo; los rojo-negro, otro<Cita f="mit-datos" loc="clase 7" />.
+
+### Montículo y cola de prioridad
+
+Una **cola de prioridad** entrega siempre el más urgente. Se suele implementar con un **montículo binario** (*binary heap*): un árbol completo guardado en un arreglo, donde los hijos de la posición $i$ están en $2i+1$ y $2i+2$<Cita f="mit-datos" loc="clase 8" />. En `heapq` cada padre es menor o igual que sus hijos, así que `heap[0]` es el mínimo<Cita f="python-heapq" />. Meter y sacar cuesta $O(\log n)$<Cita f="mit-datos" loc="clase 8" />.
+
+```python
+import heapq
+h = []
+for p, t in [(3, "backup"), (1, "caída"), (2, "mail lento")]:
+    heapq.heappush(h, (p, t))
+print([heapq.heappop(h) for _ in range(3)])
+# [(1, 'caída'), (2, 'mail lento'), (3, 'backup')]
+```
+
+### Cómo elegir
+
+| Estructura | Lo que sale barato | Lo que sale caro |
+|---|---|---|
+| Arreglo dinámico (`list`) | leer por índice $\Theta(1)$; agregar al final $\Theta(1)$ amortizado | buscar un valor; insertar al principio: $\Theta(n)$ |
+| Lista enlazada | agregar o sacar adelante $\Theta(1)$ | llegar a la posición $i$: $\Theta(n)$ |
+| Tabla hash (`set`, `dict`) | buscar por clave $O(1)$ en promedio | peor caso $\Theta(n)$; no mantiene orden por clave |
+| Árbol balanceado | buscar, agregar, sacar y pasar al siguiente en orden: $O(\log n)$ cada una | más punteros y más código |
+| Montículo | mirar el mínimo $\Theta(1)$; meter y sacar $O(\log n)$ | buscar un valor cualquiera: $\Theta(n)$ |
+
+Costos del peor caso salvo donde se aclara<Cita f="mit-datos" loc="clases 2, 4, 7 y 8" />. Para recorrer en orden un árbol entero hacen falta $\Theta(n)$ pasos.
+
+<SimAlgoritmo
+  modo="buscar"
+  consigna="Poné n = 500 y buscá el 600, que no está. ¿Cuántos elementos mira cada método para poder decir que no?"
+  titulo="Decir que no también cuesta"
+  metodo="lineal"
+  n={500}
+  objetivo={600}
+/>
+
+<Profundizar titulo="Por qué el promedio de la tabla hash se puede atacar">
+
+Si la función es fija y conocida, alguien puede elegir claves que caigan todas en la misma cubeta y forzar el peor caso. Por eso el análisis usa funciones elegidas al azar: así ningún juego de claves fijado de antemano es malo para todas<Cita f="mit-datos" loc="clase 4, Universal hashing" />.
+
+</Profundizar>
+
+</Formal>
