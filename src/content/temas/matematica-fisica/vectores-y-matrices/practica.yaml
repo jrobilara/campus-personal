@@ -123,6 +123,34 @@ ejercicios:
     justificacion: En general el producto de matrices no es conmutativo. Con una escala distinta en cada eje (por ejemplo, el doble en horizontal y la mitad en vertical) el resultado cambia, como se ve en el primer ejercicio.
     fuente: zill
 
+  - id: e-orden-gauss-jordan
+    tipo: ordenar
+    enunciado: |
+      Resolvés $x+y+z=6$, $2x+3y+z=11$, $x+2y+3z=14$ por Gauss-Jordan con la matriz aumentada. Ordená las operaciones con este criterio: primero se hacen los ceros **debajo** de la diagonal, columna por columna de izquierda a derecha (de arriba hacia abajo en cada columna); después se deja en 1 el último pivote; por último los ceros **arriba**, empezando por la columna 3.
+    pasos:
+      - F2 pasa a ser F2 − 2·F1
+      - F3 pasa a ser F3 − F1
+      - F3 pasa a ser F3 − F2
+      - F3 pasa a ser F3 / 3
+      - F1 pasa a ser F1 − F3
+      - F2 pasa a ser F2 + F3
+      - F1 pasa a ser F1 − F2
+    explicacion: |
+      Hacia abajo queda la fila 2 como $(0, 1, -1 \mid -1)$ y la fila 3 como $(0, 0, 3 \mid 9)$, que se divide por 3. Hacia arriba se limpia la columna 3 y al final la columna 2. La solución es $x=1$, $y=2$, $z=3$.
+    fuente: ila
+  - id: e-parejas-matriz-efecto
+    tipo: emparejar
+    enunciado: Uní cada matriz con lo que le hace al plano. Mirá adónde van las columnas.
+    pares:
+      - { izquierda: '$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$', derecha: 'Deja cada punto donde estaba' }
+      - { izquierda: '$\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$', derecha: 'Espeja respecto del eje vertical' }
+      - { izquierda: '$\begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$', derecha: 'Aplasta todo sobre el eje vertical' }
+      - { izquierda: '$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$', derecha: 'Inclina: corre x según cuánto vale y' }
+    distractores: ['Gira 90 grados']
+    explicacion: |
+      Las columnas dicen adónde van $\hat\imath$ y $\hat\jmath$. La primera no mueve nada, la segunda manda $\hat\imath$ a $(-1, 0)$, la tercera manda $\hat\imath$ al origen y la cuarta es una cizalla (*shear*): $(x, y)$ pasa a $(x+y, y)$.
+    fuente: ila
+
 casos: []
 
 problemas:
@@ -144,3 +172,60 @@ problemas:
     fuente: zill
     ubicacion: cap. 14, §14.2, definición 14.2.3 y ejemplo 8 (pp. 606-607)
     dificultad: basico
+
+trivia:
+  - id: q-fila-cero-igual-cinco
+    pregunta: 'Al escalonar un sistema te queda una fila 0x + 0y + 0z = 5. ¿Qué concluís?'
+    opciones:
+      - { texto: 'No tiene solución', correcta: true }
+      - { texto: 'Tiene infinitas soluciones' }
+      - { texto: 'La solución es z = 5' }
+      - { texto: 'Tiene una única solución' }
+    explicacion: 'La fila pide que 0 sea igual a 5, y eso no lo cumple ningún valor. Una fila entera de ceros (0 = 0) es otra cosa: no contradice nada.'
+    dificultad: basico
+    fuente: ila
+    ubicacion: '§1.2'
+  - id: q-incognita-sin-pivote
+    pregunta: 'Un sistema compatible de 3 incógnitas queda con 2 pivotes. ¿Cuántas soluciones tiene?'
+    opciones:
+      - { texto: 'Infinitas, con una variable libre', correcta: true }
+      - { texto: 'Exactamente una' }
+      - { texto: 'Exactamente dos' }
+      - { texto: 'Ninguna' }
+    explicacion: 'La incógnita sin pivote queda libre y cada valor que le des genera una solución. Si es compatible, nunca hay exactamente dos.'
+    dificultad: intermedio
+    fuente: ila
+    ubicacion: '§1.3'
+  - id: q-rango-filas-proporcionales
+    pregunta: '¿Cuál es el rango de la matriz de filas (1, 2) y (2, 4)?'
+    opciones:
+      - { texto: '1', correcta: true }
+      - { texto: '2' }
+      - { texto: '0' }
+      - { texto: '4' }
+    explicacion: 'La segunda columna es el doble de la primera, así que las columnas generan una sola recta. Tiene dos filas y dos columnas, pero rango 1.'
+    dificultad: intermedio
+    fuente: ila
+    ubicacion: '§2.9'
+  - id: q-rango-y-nucleo
+    pregunta: 'Una matriz con 5 columnas tiene rango 3. ¿Qué dimensión tiene su núcleo (lo que manda al cero)?'
+    opciones:
+      - { texto: '2', correcta: true }
+      - { texto: '3' }
+      - { texto: '5' }
+      - { texto: '8' }
+    explicacion: 'Rango más dimensión del núcleo es igual a la cantidad de columnas: 3 + 2 = 5.'
+    dificultad: avanzado
+    fuente: ila
+    ubicacion: '§2.9, teorema del rango'
+  - id: q-resolver-sin-invertir
+    pregunta: 'Para resolver un sistema Ax = b una sola vez en código, ¿qué conviene?'
+    opciones:
+      - { texto: 'Eliminación (Gauss), sin calcular la inversa', correcta: true }
+      - { texto: 'Calcular la inversa y multiplicarla por b' }
+      - { texto: 'Calcular el determinante y dividir b por él' }
+      - { texto: 'Elevar A al cuadrado y despejar' }
+    explicacion: 'Calcular la inversa hace más cuentas y suele perder precisión. Las bibliotecas traen una función que resuelve el sistema directamente.'
+    dificultad: intermedio
+    fuente: moler
+    ubicacion: '§2.1'

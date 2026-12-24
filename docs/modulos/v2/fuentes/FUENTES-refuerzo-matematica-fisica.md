@@ -23,3 +23,24 @@
 
 ### Números inventados o cuentas propias
 - El ejemplo z = x²y de la cadena es inventado.
+
+## vectores-y-matrices
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Tres incógnitas: intersección de planos | Profundizar | ila | §1.1 | Leí la sección; la figura muestra planos |
+| 2 | Tres operaciones de fila conservan las soluciones | Profundizar | ila | §1.2.1 | Leí |
+| 3 | Columna aumentada con pivote = incompatible | Profundizar, q-fila-cero-igual-cinco | ila | §1.2 | Leí |
+| 4 | Variable libre = infinitas soluciones | Profundizar, q-incognita-sin-pivote | ila | §1.3 | Leí |
+| 5 | Rango y teorema del rango | Profundizar, q-rango-* | ila | §2.9 | Leí |
+| 6 | No conviene invertir: más cuentas y menos preciso (7x = 21) | Profundizar, q-resolver-sin-invertir | moler | §2.1 | Leí el texto del PDF |
+| 7 | Solución (1, 2, 3) por Gauss-Jordan | e-orden-gauss-jordan | ila | §1.2 | Ejecutado en Python |
+| 8 | Las columnas son las imágenes de la base | e-parejas-matriz-efecto | ila | §3.3 | Leí en ila §3.3.3 |
+
+### Fuentes agregadas
+- `ila`: Margalit y Rabinoff, *Interactive Linear Algebra*, web libre.
+- `moler`: C. Moler, *Numerical Computing with MATLAB*, cap. 2, PDF libre.
+- El plan proponía Strang (libro y OCW 18.06SC); usé fuentes que pude abrir.
+
+### Números inventados o cuentas propias
+- El sistema 3×3 es inventado.
