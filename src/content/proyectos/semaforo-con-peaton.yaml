@@ -1,0 +1,142 @@
+titulo: Semáforo con botón de peatón
+resumen: Tu primer circuito con estados, programado sin frenar el micro; sirve de maqueta, para enseñar y como base de cualquier automatismo.
+area: electronica
+temas:
+  - electronica/ohm-y-kirchhoff
+  - electronica/logica-digital
+  - electronica/logica-secuencial
+  - electronica/microcontroladores-y-buses
+tipo: hardware
+magnitud: chico
+horas: { min: 3, max: 5 }
+costo: { usdMin: 15, usdMax: 30, fecha: "2026-12", nota: "Uno compatible (unos USD 9) u original (unos USD 24) en tiendas de EE. UU., más piezas; sin envío ni impuestos" }
+dificultad: basico
+alimentacion: usb
+materiales:
+  - { nombre: "Arduino Uno o compatible, con cable USB" }
+  - { nombre: "LED de 5 mm: 2 rojos, 2 verdes y 1 amarillo", cantidad: "5" }
+  - { nombre: "Resistencias de 330 Ω", cantidad: "5" }
+  - { nombre: Pulsador }
+  - { nombre: Protoboard y cables }
+prerrequisitos:
+  - Instalar el Arduino IDE y cargar el ejemplo Blink
+pasos:
+  - id: s-estados
+    titulo: Dibujá los estados en papel
+    detalle: >-
+      Seis estados, en orden: todo rojo (2 s), autos verde (mínimo 8 s y hasta que alguien pida), autos amarillo (3 s), despeje con todo rojo (2 s), peatón verde (7 s), peatón titilando (4 s), y vuelta a todo rojo. Para cada uno anotá qué luces prenden. Regla que no se rompe: verde de autos y verde de peatón nunca juntos. Es una máquina de Moore: las luces dependen solo del estado.
+    fuente: mit-fsm
+  - id: s-corriente
+    titulo: Calculá la corriente de cada LED
+    detalle: >-
+      I = (5 − V_LED) / 330. Con un rojo de 2,0 V da 9,1 mA; con verde o amarillo de 2,1 a 2,2 V, unos 8,6 mA. El máximo absoluto de una pata del ATmega328P es 40 mA: estás muy lejos. Nunca hay más de dos LED prendidos a la vez, unos 18 mA en total. Cada resistencia disipa menos de 30 mW.
+    fuente: atmega328p
+  - id: s-armar
+    titulo: Armá y probá luz por luz
+    detalle: >-
+      Con el USB desconectado: cada LED entre una pata y GND, en serie con su resistencia. Autos: rojo en 2, amarillo en 3, verde en 4. Peatón: rojo en 5, verde en 6. El pulsador entre la pata 7 y GND, sin resistencia: vas a usar la interna. Cargá un programa que prenda de a una pata y comprobá que cada número enciende el LED que esperás. Si no prende, dalo vuelta.
+  - id: s-programa-1
+    titulo: "Programa, parte 1: estados, luces y arranque"
+    detalle: |-
+      Pegá esta parte y la siguiente en un mismo sketch. No usa delay.
+      const byte AR = 2, AA = 3, AV = 4, PR = 5, PV = 6, BOTON = 7;
+      enum Estado { TODO_ROJO, AUTOS_VERDE, AUTOS_AMARILLO, DESPEJE, PEATON_VERDE, PEATON_TITILA };
+      const unsigned long DURA[] = {2000, 8000, 3000, 2000, 7000, 4000};
+      Estado estado = TODO_ROJO;
+      unsigned long desde = 0, cambioBoton = 0;
+      bool pedido = false, ultimo = HIGH, firme = HIGH;
+
+      void luces(unsigned long t) {
+        bool cruza = estado == PEATON_VERDE || (estado == PEATON_TITILA && (t / 500) % 2 == 0);
+        digitalWrite(AV, estado == AUTOS_VERDE);
+        digitalWrite(AA, estado == AUTOS_AMARILLO);
+        digitalWrite(AR, estado != AUTOS_VERDE && estado != AUTOS_AMARILLO);
+        digitalWrite(PV, cruza);
+        digitalWrite(PR, estado != PEATON_VERDE && estado != PEATON_TITILA);
+      }
+    fuente: blink-millis
+  - id: s-programa-2
+    titulo: "Programa, parte 2: botón y máquina de estados"
+    detalle: |-
+      El botón se acepta cuando lleva 30 ms quieto (antirrebote) y el pedido queda guardado hasta que se cumple.
+      void leerBoton() {
+        bool ahora = digitalRead(BOTON);
+        if (ahora != ultimo) { ultimo = ahora; cambioBoton = millis(); }
+        if (millis() - cambioBoton >= 30 && ahora != firme) {
+          firme = ahora;
+          if (firme == LOW && estado != PEATON_VERDE) { pedido = true; Serial.println("pedido"); }
+        }
+      }
+
+      void setup() {
+        const byte salidas[] = {AR, AA, AV, PR, PV};
+        for (byte i = 0; i < 5; i++) pinMode(salidas[i], OUTPUT);
+        pinMode(BOTON, INPUT_PULLUP);
+        Serial.begin(9600);
+        luces(0);
+        desde = millis();
+      }
+
+      void loop() {
+        leerBoton();
+        unsigned long t = millis() - desde;
+        bool cumplido = t >= DURA[estado];
+        if (estado == AUTOS_VERDE) cumplido = cumplido && pedido;
+        if (cumplido) {
+          estado = estado == PEATON_TITILA ? TODO_ROJO : Estado(estado + 1);
+          if (estado == PEATON_VERDE) pedido = false;
+          desde = millis();
+          t = 0;
+          Serial.println(int(estado));
+        }
+        luces(t);
+      }
+    fuente: ganssle
+  - id: s-apretar
+    titulo: Apretá el botón en cada estado
+    detalle: >-
+      Abrí el monitor serie a 9600. Apretá en cada uno de los seis estados y anotá qué pasa. En verde de autos con los 8 s cumplidos, amarillea enseguida. Durante el peatón verde se ignora. Mientras titila se guarda para el ciclo siguiente. Si el botón no hace nada, revisá que esté cruzado en la protoboard: sus patas vienen unidas de a pares.
+  - id: s-filmar
+    titulo: Filmá el arranque y un ciclo completo
+    detalle: >-
+      Filmá desde que enchufás el USB: antes de que corra tu programa las patas son entradas y no prende nada; después arranca en todo rojo. Mirá el video cuadro por cuadro buscando dos verdes a la vez y compará los tiempos con tu tabla.
+listoCuando:
+  - El botón responde apretado en cualquier momento y el peatón recibe su verde en menos de 20 segundos
+  - Nunca hay verde de autos y de peatón a la vez, ni al arrancar
+seguridad:
+  - Alimentá la placa solo por USB desde una PC o un cargador comercial
+  - Desconectá el USB antes de cambiar cables
+  - Ningún LED sin su resistencia y ningún cable directo entre 5V y GND
+  - "No la pases a cuatro pilas directo al pin 5V: nuevas dan unos 6,4 V y el máximo absoluto del micro es 6,0 V"
+seguir:
+  - Dos calles coordinadas, sin que puedan verse dos verdes cruzados
+  - Rehacerlo sin micro, con flip-flops y compuertas, partiendo del mismo diagrama de estados
+fuentes:
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 01/2015
+    ubicacion: "cap. 13 (puertos) y §28.1 (máximos absolutos)"
+  - id: blink-millis
+    tipo: doc-oficial
+    autor: Arduino
+    titulo: Blink Without Delay (ejemplo oficial)
+    url: https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/02.digital/BlinkWithoutDelay/BlinkWithoutDelay.md
+  - id: ganssle
+    tipo: articulo
+    autor: Jack Ganssle
+    titulo: A Guide to Debouncing
+    edicion: "The Ganssle Group (copia en University of Utah)"
+    url: https://my.eng.utah.edu/~cs5780/debouncing.pdf
+    ubicacion: Bounce Stats
+  - id: mit-fsm
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 6: Finite State Machines"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c6/c6s1/
+    edicion: Spring 2017
+    ubicacion: FSM abstraction y Moore vs. Mealy
+    academica: true
+fechaVerificacion: 2026-12-24
