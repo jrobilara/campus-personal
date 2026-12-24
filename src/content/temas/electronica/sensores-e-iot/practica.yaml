@@ -20,7 +20,7 @@ tarjetas:
     fuente: mqtt5
   - id: t-will
     frente: Un nodo a pila duerme y manda un dato cada 10 minutos. ¿Cómo se entera el tablero de que se quedó sin pila?
-    dorso: Vigilando del lado que recibe; si pasan varios períodos sin lectura, avisa. El **Will** solo daría falsas alarmas con un nodo que duerme, salvo que le configures un plazo de espera (MQTT 5).
+    dorso: Vigilando del lado que recibe; si pasan varios períodos sin lectura, avisa. El **Will** solo daría falsas alarmas con un nodo que duerme, salvo que configures un plazo de espera y una sesión que dure más que ese plazo (MQTT 5).
     fuente: mqtt5
   - id: t-corriente-media
     frente: ¿Qué número decide cuánto dura la pila de un nodo que duerme?
@@ -135,7 +135,7 @@ casos:
 
 problemas:
   - id: p-calibrar-termistor
-    enunciado: Armá un divisor con un termistor, tomá lecturas en agua con hielo y en agua tibia medida con un termómetro, ajustá la recta y después comprobá un tercer punto. Anotá cuánto se aparta.
+    enunciado: "Armá un divisor con un termistor de patas aisladas (termocontraíble o una bolsita bien cerrada, porque el agua conduce y falsea la lectura), a 5 V o menos. Tomá lecturas en agua con hielo y en agua tibia medida con un termómetro, ajustá la recta y comprobá un tercer punto intermedio. Anotá cuánto se aparta y explicá por qué: el termistor no es lineal."
     fuente: hmc-temp
     ubicacion: secciones Thermistors y Calibration
     dificultad: intermedio

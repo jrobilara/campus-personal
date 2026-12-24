@@ -76,3 +76,8 @@ El trabajo es bueno: ninguna cita de la muestra se cayó. Lo que se les pasó so
 **Cierre:** aplicados V1 a V7 tal como están escritos, el área queda aprobada y no vuelve a contraste. Si se cambia la redacción de V1 a V4, que la mire otro agente.
 
 Estado del área: APROBADA CON ARREGLOS · 7 abiertos (1 grave, 4 medios, 2 menores)
+
+## Cierre (2026-12-24, director)
+Aplicados V1 a V7 con la redacción propuesta, sin cambios.
+
+Estado del área: APROBADA · 0 abiertos (pendiente: ver los simuladores en pantalla)

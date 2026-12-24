@@ -105,7 +105,7 @@ Un puerto se maneja escribiendo y leyendo **registros**, posiciones de memoria c
 
 Una entrada sin nada conectado queda **flotando** y lee cualquier cosa. La solución es una resistencia a VCC (*pull-up*). El chip trae una interna que se activa por software<Cita f="atmega328p" loc="§13.2" />, de entre 20 y 50 kΩ<Cita f="atmega328p" loc="§28.2" />. Con eso, un botón a masa lee 1 suelto y 0 apretado.
 
-Los límites no son sugerencias: en este chip ninguna pata (salvo RESET) puede ir más de 0,5 V por encima de VCC ni por debajo de masa, y por pata no se pueden superar 40 mA como máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Ese número es el borde del daño, no un valor para diseñar: dejá bastante margen. Alimentado a 3,3 V, meterle 5 V a una entrada está fuera de especificación.
+Los límites no son sugerencias: en este chip ninguna pata (salvo RESET) puede ir más de 0,5 V por encima de VCC ni por debajo de masa, y por pata no se pueden superar 40 mA como máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Ese número es el borde del daño, no un valor para diseñar: dejá bastante margen. Alimentado a 3,3 V, meterle 5 V a una entrada está fuera de especificación. La alimentación también tiene tope: trabaja de 2,7 a 5,5 V<Cita f="atmega328p" loc="§28.2" /> y a los 6,0 V llega al máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Cuatro pilas AA nuevas en serie pueden dar unos 6,4 V: nunca directo al micro, siempre con un regulador de baja caída en el medio.
 
 ### Sondeo o interrupción
 

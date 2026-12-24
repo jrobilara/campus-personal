@@ -130,7 +130,7 @@ Todo un rango de tensiones, de un LSB de ancho, da el mismo código. Dónde cae 
 
 La hoja de datos del ATmega328P dice 10 bits y, aparte, una **exactitud absoluta**. La portada del capítulo anuncia ±2 LSB<Cita f="atmega328p" loc="§23.1" />, pero la tabla de características da 2,2 LSB típico y **3,5 LSB máximo**, medidos con alimentación y referencia de 4 V<Cita f="atmega328p" loc="§28.9, tabla 28-8" />. Llevado a 5 V (una extrapolación), el máximo son unos ±17 mV, o sea ±1,7 °C en tu sensor. Y el código es un cociente contra $V_{ref}$: si la referencia se mueve, el número se mueve aunque la temperatura no. Los 5 V de un USB no son un patrón de medida.
 
-Para afinar el escalón podés usar la referencia interna de 1,1 V: $1{,}1/1024 = 1{,}07$ mV, unos 0,11 °C. El precio: el rango llega hasta 110 °C, y esa referencia "de 1,1 V" puede valer entre 1,0 y 1,2 V según el chip<Cita f="atmega328p" loc="tabla de características eléctricas" />. Ganás resolución y necesitás **calibrar** contra un termómetro confiable.
+Para afinar el escalón podés usar la referencia interna de 1,1 V: $1{,}1/1024 = 1{,}07$ mV, unos 0,11 °C. El precio: el rango llega hasta 110 °C, y esa referencia "de 1,1 V" puede valer entre 1,0 y 1,2 V según el chip<Cita f="atmega328p" loc="tabla de características eléctricas" />. Antes de elegirla, fijate que no haya ninguna tensión conectada a la pata AREF: quedaría en cortocircuito con la referencia interna<Cita f="atmega328p" loc="§23.5.2" />. Ganás resolución y necesitás **calibrar** contra un termómetro confiable.
 
 ### Cómo decide: aproximaciones sucesivas
 
