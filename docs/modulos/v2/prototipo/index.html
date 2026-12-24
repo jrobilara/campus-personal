@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo v2 · Campus</title>
+<style>
+:root{color-scheme:light dark;--papel:#f2f5f8;--sup:#fff;--sup2:#e8edf2;--tinta:#0f1b26;--suave:#485767;--linea:#d3dce5;--fuerte:#9fb0c0;--grilla:rgba(30,90,150,.075);--marca:#ffe14a;--marca-t:#0f1b26;--ok:#0f7a43;--ok-f:#e1f4e9;--mal:#b3261e;--mal-f:#fdebea;--aviso:#8f5300;--aviso-f:#fff1d6;--c:#2563eb;--ft:'Bricolage Grotesque Variable','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--papel:#0d141b;--sup:#141d26;--sup2:#1c2733;--tinta:#e9eef3;--suave:#9eb0c1;--linea:#263544;--fuerte:#46596b;--grilla:rgba(120,180,240,.055);--marca:#f5d83a;--marca-t:#0d141b;--ok:#4fd88b;--ok-f:#11301f;--mal:#ff8a80;--mal-f:#3a1815;--aviso:#ffc266;--aviso-f:#33260b;--c:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--papel);background-image:linear-gradient(var(--grilla) 1px,transparent 1px),linear-gradient(90deg,var(--grilla) 1px,transparent 1px);background-size:28px 28px;color:var(--tinta);font:1.0625rem/1.6 system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--ft);line-height:1.15;margin:0 0 .6rem;letter-spacing:-.015em}
+h1{font-size:clamp(1.8rem,1.2rem + 3vw,2.9rem)}h2{font-size:1.45rem;margin-top:1.8rem}h3{font-size:1.15rem}
+p{margin:0 0 .9rem}a{color:inherit}
+.proto{border-bottom:3px solid var(--tinta);background:var(--sup);padding:.8rem 1rem}
+.proto strong{display:block;max-width:70rem;margin:0 auto .6rem;font:800 1.15rem/1.3 var(--ft)}
+.proto nav{max-width:70rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:.35rem}
+.proto button{font:600 .85rem var(--ft);padding:.45rem .7rem;border-radius:999px;border:1px solid var(--fuerte);background:var(--papel);color:var(--tinta);cursor:pointer}
+.proto button[aria-current=page]{background:var(--marca);color:var(--marca-t);border-color:var(--marca-t)}
+main{max-width:70rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+.angosto{max-width:44rem;margin-inline:auto}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.suave{color:var(--suave)}.chico{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.8rem;padding:0 1.15rem;border-radius:999px;border:2px solid var(--tinta);background:var(--sup);color:var(--tinta);font:650 1rem var(--ft);cursor:pointer;text-decoration:none}
+.btn.marca{background:var(--marca);color:var(--marca-t);border-color:var(--marca-t)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.mini{min-height:2.75rem;min-width:2.75rem;padding:0 .7rem}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.sep{justify-content:space-between}
+.grilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));padding:0;list-style:none;margin:0}
+.carta{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:1rem 1.15rem}
+.area{border-left:.6rem solid var(--c);border-radius:4px 14px 14px 4px;height:100%}
+.nuevo{font:700 .72rem var(--ft);background:var(--marca);color:var(--marca-t);padding:.1rem .45rem;border-radius:999px;vertical-align:middle}
+fieldset{border:0;padding:0;margin:0 0 1rem;min-width:0}legend{font:700 1rem var(--ft);margin-bottom:.4rem;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{display:inline-flex;gap:.4rem;align-items:center;border:2px solid var(--linea);border-radius:999px;padding:.35rem .75rem;background:var(--papel);cursor:pointer;font-size:.92rem}
+.chip:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--papel))}
+input{accent-color:var(--c)}
+select{font:inherit;padding:.5rem;border-radius:10px;border:2px solid var(--fuerte);background:var(--papel);color:var(--tinta);max-width:100%}
+.opciones{display:grid;gap:.55rem;margin-bottom:1rem}
+.op{display:flex;gap:.7rem;text-align:left;width:100%;font:inherit;color:inherit;background:var(--sup);border:2px solid var(--linea);border-radius:10px;padding:.75rem .9rem;cursor:pointer}
+.op b{font-family:var(--ft)}
+.op[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--sup))}
+.op.bien{border-color:var(--ok);background:var(--ok-f)}.op.mal{border-color:var(--mal);background:var(--mal-f)}
+.op[disabled]{cursor:default}
+.nota{border-radius:10px;padding:.8rem 1rem;border-left:5px solid;margin-bottom:1rem}
+.nota p:last-child{margin:0}
+.nota.ok{background:var(--ok-f);border-color:var(--ok)}.nota.mal{background:var(--mal-f);border-color:var(--mal)}.nota.ojo{background:var(--aviso-f);border-color:var(--aviso)}
+.hud{font:700 1rem var(--ft);font-variant-numeric:tabular-nums}
+.barra{height:.55rem;background:var(--sup2);border-radius:99px;overflow:hidden;margin:.5rem 0 1.2rem}
+.barra i{display:block;height:100%;background:var(--c)}
+.grande{font:800 3.2rem/1 var(--ft);background:var(--marca);color:var(--marca-t);display:inline-block;padding:.08em .25em;border-radius:8px;margin-bottom:.8rem}
+.mapa{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}
+.mapa button{width:2.75rem;height:2.75rem;border-radius:8px;border:2px solid var(--linea);background:var(--sup);color:var(--tinta);font:700 .95rem var(--ft);cursor:pointer}
+.mapa .hecha{background:var(--sup2);border-color:var(--fuerte)}
+.mapa .rev{background:var(--aviso-f);border-color:var(--aviso)}
+.mapa [aria-current]{outline:3px solid var(--c)}
+ol.orden{list-style:none;padding:0}
+ol.orden li{display:flex;align-items:center;gap:.6rem;background:var(--sup);border:2px solid var(--linea);border-radius:10px;padding:.45rem .6rem;margin-bottom:.45rem}
+ol.orden li span{flex:1;min-width:0}
+ol.orden li.bien{border-color:var(--ok);background:var(--ok-f)}ol.orden li.mal{border-color:var(--mal);background:var(--mal-f)}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;align-items:center;margin-bottom:.6rem}
+@media (max-width:30rem){.par{grid-template-columns:minmax(0,1fr);gap:.2rem}}
+.par select{width:100%}
+label.paso{display:flex;gap:.7rem;align-items:flex-start;background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:.7rem .9rem;margin-bottom:.45rem;cursor:pointer}
+label.paso input{width:1.2rem;height:1.2rem;margin-top:.2rem;flex:none}
+label.paso:has(input:checked){background:var(--ok-f);border-color:var(--ok)}
+.solo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<header class="proto">
+  <strong>¿Estas pantallas te alcanzan para ponerte a prueba y arrancar un proyecto?</strong>
+  <nav aria-label="Pantallas del prototipo" id="barra"></nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<p class="solo" aria-live="polite" id="voz"></p>
+<noscript><p>Este prototipo necesita JavaScript.</p></noscript>
+<script>
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+const voz = (t) => { $('#voz').textContent = t; };
+const mm = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+const AREAS = [
+  ['Análisis de datos','#2563eb','Limpiar, explorar, graficar y consultar datos.',6],
+  ['Arquitecturas y microservicios','#7c3aed','Cómo se parte un sistema y cómo se hablan sus piezas.',6],
+  ['Servidores','#0f766e','Linux, monitoreo, backups y contenedores.',6],
+  ['Matemática y física aplicadas','#b45309','Derivadas, matrices, grafos y señales.',6],
+  ['Probabilidad y estadística','#be123c','Para no dejarse engañar por los números.',6],
+  ['Soporte técnico','#4d7c0f','Incidentes con método, prioridades y SLA.',6],
+  ['Electrónica','#c2410c','De la ley de Ohm al microcontrolador.',10,true],
+  ['Informática','#4f46e5','Bits, algoritmos, CPU y memoria.',8,true],
+  ['Redes y seguridad','#0e7490','TCP/IP, DNS, TLS y cómo defenderse.',6,true],
+  ['Inteligencia artificial','#a21caf','Qué es aprender de datos, sin humo.',5,true],
+  ['Cultura general','#a16207','Historia, ideas y fallas famosas de la ingeniería.',10,true],
+];
+// [área, pregunta, opciones, índice correcto, explicación, tema a repasar]
+const Q = [
+  [6,'Una fuente de 12 V alimenta una resistencia de 4 kΩ. ¿Qué corriente circula?',['3 mA','48 mA','0,33 mA','3 A'],0,'Ley de Ohm: I = V / R = 12 / 4000 = 0,003 A.','Magnitudes, Ohm y Kirchhoff'],
+  [7,'¿Cuánto vale el número binario 1011 en decimal?',['9','11','13','1011'],1,'8 + 0 + 2 + 1 = 11.','Binario y punto flotante'],
+  [8,'¿Cuántos hosts utilizables tiene una red IPv4 /26?',['64','62','30','126'],1,'Quedan 6 bits de host: 2⁶ = 64, menos la dirección de red y la de broadcast.','Subredes'],
+  [7,'¿Qué costo tiene la búsqueda binaria en una lista ordenada de n elementos?',['O(n)','O(n log n)','O(log n)','O(1)'],2,'Cada comparación descarta la mitad de lo que queda.','Complejidad'],
+  [9,'Un modelo acierta 99 % en entrenamiento y 62 % con datos nuevos. ¿Qué pasa?',['Subajuste','Sobreajuste','Faltan épocas','Nada raro'],1,'Aprendió de memoria los datos de entrenamiento y no generaliza.','Sobreajuste y evaluación'],
+  [6,'En un circuito RC con R = 10 kΩ y C = 100 µF, ¿cuánto vale la constante de tiempo?',['1 ms','0,1 s','1 s','10 s'],2,'τ = R · C = 10 000 × 0,0001 = 1 s.','Capacitores, inductores y RC'],
+  [8,'¿En qué orden va el saludo de tres vías de TCP?',['SYN, ACK, FIN','SYN, SYN-ACK, ACK','ACK, SYN, SYN-ACK','SYN, FIN, ACK'],1,'El cliente pide, el servidor acepta y pide, el cliente confirma.','TCP/IP'],
+  [10,'¿Quién publicó en 1948 «A Mathematical Theory of Communication»?',['Alan Turing','John von Neumann','Claude Shannon','Grace Hopper'],2,'Con ese trabajo Shannon fundó la teoría de la información.','Shannon y la información'],
+];
+
+const PROY = [
+  {n:'Semáforo con Arduino',area:'Electrónica',nivel:'Inicial',tipo:'hardware',costo:'USD 15 a 30',
+   para:'Perderle el miedo al protoboard y entender salidas digitales y tiempos.',
+   temas:['Magnitudes, Ohm y Kirchhoff','Lógica digital','Microcontroladores y buses'],
+   mat:['Placa compatible con Arduino Uno y cable USB','Protoboard y cables','3 LED (rojo, amarillo, verde)','3 resistencias de 330 Ω'],
+   pasos:['Calculá la resistencia de cada LED: con 5 V, 2 V de caída y 10 mA da 300 Ω (usás 330 Ω).','Armá un solo LED y hacelo parpadear.','Sumá los otros dos, cada uno con su resistencia.','Programá la secuencia como una máquina de estados.','Agregá un pulsador de peatón.'],
+   listo:'La secuencia corre 10 minutos sin trabarse y el pulsador no la rompe.',
+   seg:'Alimentalo solo por USB. Desconectá antes de cambiar cables. Nunca un LED sin resistencia.',
+   mas:'Cambiá los delay() por millis() para atender el pulsador sin esperas.'},
+  {n:'Termómetro con registro y gráfico',area:'Electrónica',nivel:'Intermedio',tipo:'hardware',costo:'USD 15 a 35',para:'Medir algo real y llevarlo hasta un gráfico.',temas:['ADC, DAC y PWM','Microcontroladores y buses','Series de tiempo'],mat:['Placa ESP32 y cable USB','Sensor de temperatura I2C','Protoboard y cables'],pasos:['Leé el sensor por I2C y mostralo por el puerto serie.','Guardá una lectura por minuto en la PC.','Graficá un día entero.'],listo:'Tenés 24 h de datos sin huecos y un gráfico que sabés explicar.',seg:'Alimentalo por USB y respetá los 3,3 V de la placa.',mas:'Poné una alerta por umbral.'},
+  {n:'Calculadora de subredes en consola',area:'Redes y seguridad',nivel:'Inicial',tipo:'software',costo:'Sin costo',para:'Fijar las máscaras haciendo las cuentas con bits.',temas:['Subredes','Binario y punto flotante'],mat:['PC con Python o Node'],pasos:['Leé una dirección en formato CIDR.','Calculá red, broadcast y hosts.','Escribí pruebas para /24, /26 y /30.'],listo:'Las pruebas pasan y coincide con tus cuentas a mano.',seg:'No necesita red: trabaja solo con texto.',mas:'Partí una red en subredes de tamaños distintos (VLSM).'},
+  {n:'Tablero de gastos con SQL',area:'Análisis de datos',nivel:'Intermedio',tipo:'datos',costo:'Sin costo',para:'Pasar de una planilla a consultas que contesten preguntas.',temas:['SQL analítico','Elegir el gráfico','Métricas y tableros'],mat:['SQLite','Un CSV de gastos inventado o propio'],pasos:['Cargá el CSV.','Limpiá fechas y categorías.','Escribí cinco consultas con agrupación y ventanas.','Armá tres gráficos.'],listo:'Contestás en qué se fue la plata cada mes sin abrir la planilla.',seg:'Si usás datos reales, no los subas a un repositorio.',mas:'Sumá una proyección del mes que viene.'},
+  {n:'Filtro de spam con Bayes',area:'Inteligencia artificial',nivel:'Avanzado',tipo:'datos',costo:'Sin costo',para:'Entrenar y evaluar un clasificador sin caja negra.',temas:['Bayes y falsos positivos','Qué es aprender de datos','Sobreajuste y evaluación'],mat:['Python','Un conjunto público de mensajes etiquetados, revisando su licencia'],pasos:['Separá entrenamiento y prueba.','Contá palabras por clase.','Aplicá Bayes con suavizado.','Medí precisión y exhaustividad.'],listo:'Podés explicar cada falso positivo.',seg:'No entrenes con mensajes privados de otras personas.',mas:'Comparalo con un árbol de decisión.'},
+];
+
+const PANTALLAS = [['portada','1 · Portada'],['desafio','2 · Ponete a prueba'],['trivia','3 · Trivia'],['simulacro','4 · Simulacro'],['ejercicios','5 · Ejercicios'],['proyectos','6 · Proyectos']];
+let reloj = null, pantalla = 'portada';
+const parar = () => { clearInterval(reloj); reloj = null; };
+function ir(p) {
+  parar(); pantalla = p;
+  document.querySelectorAll('#barra button').forEach((b) => b.toggleAttribute('aria-current', false));
+  $('#barra [data-p="' + p + '"]').setAttribute('aria-current', 'page');
+  ({portada, desafio, trivia:nuevaTrivia, simulacro:nuevoSim, ejercicios, proyectos})[p]();
+  window.scrollTo(0, 0);
+}
+$('#barra').innerHTML = PANTALLAS.map(([p,t]) => `<button type="button" data-p="${p}">${t}</button>`).join('');
+$('#barra').onclick = (e) => e.target.dataset.p && ir(e.target.dataset.p);
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+
+function portada() {
+  app.innerHTML = `<h1>Acordate de lo que ya aprendiste.</h1>
+  <p class="suave">Apuntes en criollo, repaso espaciado, pruebas y proyectos.</p>
+  <div class="grilla">
+    <button class="carta" data-ir="desafio" type="button"><h3>Ponete a prueba →</h3><span class="suave">Desafío del día, trivia y simulacro de examen.</span></button>
+    <button class="carta" data-ir="proyectos" type="button"><h3>Proyectos →</h3><span class="suave">Llevá lo que estudiaste a algo que funcione.</span></button>
+  </div>
+  <h2>Las 11 áreas</h2>
+  <ul class="grilla">${AREAS.map(([n,c,d,t,nueva]) => `<li><div class="carta area" style="--c:light-dark(${c}, color-mix(in srgb, ${c} 55%, white))">
+    <h3>${n} ${nueva ? '<span class="nuevo">nueva</span>' : ''}</h3><p class="suave chico">${d}</p><span class="suave chico">${t} temas</span></div></li>`).join('')}</ul>`;
+}
+
+const chipsAreas = () => `<fieldset><legend>Áreas</legend><div class="chips">${AREAS.map(([n],i) => `<label class="chip"><input type="checkbox" name="area" value="${i}" ${[6,7,8,9,10].includes(i)?'checked':''}>${n}</label>`).join('')}</div></fieldset>`;
+const radios = (leyenda, nombre, ops, sel) => `<fieldset><legend>${leyenda}</legend><div class="chips">${ops.map((o) => `<label class="chip"><input type="radio" name="${nombre}" ${o===sel?'checked':''}>${o}</label>`).join('')}</div></fieldset>`;
+function desafio() {
+  app.innerHTML = `<div class="angosto"><h1>Ponete a prueba</h1>
+  <section class="carta"><h3>Desafío del día</h3><p class="suave">5 preguntas, las mismas durante todo el día. Sin configurar nada.</p><button class="btn marca" data-ir="trivia">Jugar el de hoy</button></section>
+  <h2>Trivia</h2><form class="carta">${chipsAreas()}${radios('Cantidad','cant',['10 preguntas','20 preguntas'],'10 preguntas')}${radios('Reloj','reloj',['Con reloj','Sin reloj'],'Con reloj')}<button type="button" class="btn marca" data-ir="trivia">Empezar trivia</button></form>
+  <h2>Simulacro de examen</h2><form class="carta">${chipsAreas()}${radios('Cantidad','cant',['10','20','40'],'20')}${radios('Tiempo','t',['15 min','30 min','60 min'],'30 min')}<p class="suave chico">Sin corrección hasta entregar.</p><button type="button" class="btn marca" data-ir="simulacro">Empezar simulacro</button></form>
+  <p class="suave chico">Muestra: en el prototipo las tres entradas usan el mismo puñado de preguntas, sin importar lo elegido.</p></div>`;
+}
+
+const ops = (q, extra) => `<div class="opciones">${q[2].map((o,i) => `<button type="button" class="op ${extra.clase?.(i) || ''}" data-op="${i}" ${extra.atrib?.(i) || ''}><b>${'ABCD'[i]}</b><span>${o}</span></button>`).join('')}</div>`;
+
+/* Trivia */
+let T;
+function nuevaTrivia() {
+  T = {i:0, bien:0, racha:0, mejor:0, resp:null, seg:20, conReloj:true, falladas:[], qs:Q.slice(0,5)};
+  dibTrivia(); arrancaTrivia();
+}
+function arrancaTrivia() {
+  parar(); if (!T.conReloj) return;
+  reloj = setInterval(() => { T.seg--; const r = $('#seg'); if (r) r.textContent = mm(T.seg); if (T.seg <= 0) responder(-1); }, 1000);
+}
+function responder(i) {
+  parar(); const q = T.qs[T.i]; T.resp = i;
+  if (i === q[3]) { T.bien++; T.racha++; T.mejor = Math.max(T.mejor, T.racha); } else { T.racha = 0; T.falladas.push(q); }
+  dibTrivia(); voz(i === q[3] ? 'Correcto' : 'Incorrecto'); $('#sig').focus();
+}
+function dibTrivia() {
+  const q = T.qs[T.i], r = T.resp !== null;
+  app.innerHTML = `<div class="angosto"><div class="fila sep hud"><span>Pregunta ${T.i+1} de ${T.qs.length}</span><span>Racha: ${T.racha}</span><span>${T.conReloj ? 'Reloj <b id="seg">'+mm(T.seg)+'</b>' : 'Sin reloj'}</span></div>
+  <div class="barra"><i style="width:${(T.i+(r?1:0))/T.qs.length*100}%"></i></div>
+  <p class="suave chico">${AREAS[q[0]][0]}</p><h2 style="margin-top:0">${q[1]}</h2>
+  ${ops(q, {clase:(i) => r ? (i===q[3]?'bien':i===T.resp?'mal':'') : '', atrib:() => r?'disabled':''})}
+  ${r ? `<div class="nota ${T.resp===q[3]?'ok':'mal'}"><p><strong>${T.resp===q[3]?'✓ Correcto':T.resp<0?'✗ Se terminó el tiempo':'✗ No era esa'}</strong></p><p>${q[4]}</p><p class="chico">Tema: ${q[5]} · acá va la cita de la fuente</p></div>
+  <button type="button" class="btn marca" id="sig">${T.i+1<T.qs.length?'Siguiente':'Ver resultado'}</button>`
+  : `<button type="button" class="btn mini" id="sinr">${T.conReloj?'Jugar sin reloj':'Prender reloj'}</button>`}</div>`;
+  app.querySelectorAll('[data-op]').forEach((b) => b.onclick = () => responder(+b.dataset.op));
+  if (r) $('#sig').onclick = () => { if (++T.i >= T.qs.length) return finTrivia(); T.resp = null; T.seg = 20; dibTrivia(); arrancaTrivia(); };
+  else $('#sinr').onclick = () => { T.conReloj = !T.conReloj; T.seg = 20; dibTrivia(); arrancaTrivia(); };
+}
+function finTrivia() {
+  app.innerHTML = `<div class="angosto"><h1>Resultado</h1><div class="grande">${T.bien}/${T.qs.length}</div><p class="hud">Mejor racha: ${T.mejor}</p>
+  ${T.falladas.length ? `<h2>Para repasar</h2><ul>${T.falladas.map((q) => `<li>${q[5]} <span class="suave">(${AREAS[q[0]][0]})</span></li>`).join('')}</ul>` : '<p class="nota ok">Ninguna fallada.</p>'}
+  <div class="fila"><button class="btn marca" data-ir="trivia">Otra ronda</button><button class="btn" data-ir="desafio">Volver</button></div></div>`;
+}
+
+/* Simulacro */
+let S;
+function nuevoSim() {
+  S = {i:0, resp:Array(Q.length).fill(null), rev:new Set(), seg:1800, confirma:false};
+  dibSim();
+  reloj = setInterval(() => { S.seg--; const r = $('#seg'); if (r) r.textContent = mm(S.seg); if (S.seg <= 0) finSim(); }, 1000);
+}
+function dibSim(foco) {
+  const q = Q[S.i], faltan = S.resp.filter((r) => r === null).length;
+  app.innerHTML = `<div class="angosto"><div class="fila sep hud"><span>Simulacro</span><span>Quedan <b id="seg">${mm(S.seg)}</b></span></div>
+  <p class="suave chico">Respondidas ${Q.length-faltan} de ${Q.length} · marcadas para revisar ${S.rev.size}</p>
+  <nav class="mapa" aria-label="Preguntas">${Q.map((_,i) => `<button type="button" data-n="${i}" class="${S.rev.has(i)?'rev':S.resp[i]!==null?'hecha':''}" ${i===S.i?'aria-current="step"':''} aria-label="Pregunta ${i+1}${S.resp[i]!==null?', respondida':''}${S.rev.has(i)?', para revisar':''}">${i+1}${S.rev.has(i)?'⚑':S.resp[i]!==null?'•':''}</button>`).join('')}</nav>
+  <h2 style="margin-top:0">${S.i+1}. ${q[1]}</h2>
+  ${ops(q, {atrib:(i) => `aria-pressed="${S.resp[S.i]===i}"`})}
+  <div class="fila sep"><button type="button" class="btn" id="ant" ${S.i===0?'disabled':''}>← Anterior</button>
+  <button type="button" class="btn" id="marcar" aria-pressed="${S.rev.has(S.i)}">⚑ ${S.rev.has(S.i)?'Quitar marca':'Revisar después'}</button>
+  <button type="button" class="btn" id="sig" ${S.i===Q.length-1?'disabled':''}>Siguiente →</button></div>
+  <hr style="border-color:var(--linea);margin:1.5rem 0">
+  ${S.confirma ? `<div class="nota ojo"><p>Te quedan ${faltan} sin responder y ${S.rev.size} marcadas. Entregar no se puede deshacer.</p><div class="fila"><button type="button" class="btn marca" id="si">Sí, entregar</button><button type="button" class="btn" id="no">Seguir</button></div></div>` : '<button type="button" class="btn marca" id="entregar">Entregar simulacro</button>'}</div>`;
+  const re = (f) => { S.confirma = false; dibSim(f); };
+  app.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { S.i = +b.dataset.n; re('[data-n="'+S.i+'"]'); });
+  app.querySelectorAll('[data-op]').forEach((b) => b.onclick = () => { S.resp[S.i] = +b.dataset.op; re('[data-op="'+b.dataset.op+'"]'); });
+  $('#ant').onclick = () => { S.i--; re(S.i ? '#ant' : '#sig'); };
+  $('#sig').onclick = () => { S.i++; re(S.i < Q.length-1 ? '#sig' : '#ant'); };
+  $('#marcar').onclick = () => { S.rev.has(S.i) ? S.rev.delete(S.i) : S.rev.add(S.i); re('#marcar'); };
+  if ($('#entregar')) $('#entregar').onclick = () => { S.confirma = true; dibSim('#si'); };
+  if ($('#si')) { $('#si').onclick = finSim; $('#no').onclick = () => re('#entregar'); }
+  if (foco) $(foco)?.focus({preventScroll:true});
+}
+function finSim() {
+  parar();
+  const por = {}; let bien = 0; const temas = [];
+  Q.forEach((q,i) => { const a = por[q[0]] ||= [0,0]; a[1]++; if (S.resp[i] === q[3]) { a[0]++; bien++; } else temas.push(q[5]); });
+  app.innerHTML = `<div class="angosto"><h1>${S.seg<=0?'Se terminó el tiempo':'Simulacro entregado'}</h1><div class="grande">${Math.round(bien/Q.length*100)} %</div><p>${bien} de ${Q.length} correctas · usaste ${mm(1800-S.seg)}</p>
+  <h2>Por área</h2>${Object.entries(por).map(([a,[b,t]]) => `<div class="fila sep"><span>${AREAS[a][0]}</span><span class="hud">${b}/${t}</span></div><div class="barra"><i style="width:${b/t*100}%"></i></div>`).join('')}
+  <h2>Qué temas repasar</h2>${temas.length ? `<ul>${temas.map((t) => `<li><a href="#" onclick="return false">${t}</a></li>`).join('')}</ul>` : '<p class="nota ok">Nada pendiente de este simulacro.</p>'}
+  <h2>Corrección</h2>${Q.map((q,i) => `<details class="carta" style="margin-bottom:.5rem"><summary>${S.resp[i]===q[3]?'✓':'✗'} ${i+1}. ${q[1]}</summary><p>Tu respuesta: ${S.resp[i]===null?'sin responder':q[2][S.resp[i]]}<br>Correcta: ${q[2][q[3]]}</p><p class="suave">${q[4]}</p></details>`).join('')}
+  <div class="fila" style="margin-top:1rem"><button class="btn marca" data-ir="simulacro">Hacer otro</button><button class="btn" data-ir="desafio">Volver</button></div></div>`;
+  window.scrollTo(0,0); app.focus();
+}
+
+/* Ejercicios */
+const PASOS = ['El equipo mira su caché','Pregunta al resolver configurado','El resolver consulta un servidor raíz','Consulta el servidor del dominio de nivel superior (.ar)','Consulta el servidor autoritativo del dominio'];
+const PARES = [['Resistencia','Ohm (Ω)'],['Capacitancia','Faradio (F)'],['Inductancia','Henrio (H)'],['Potencia','Vatio (W)']];
+let orden, elegidas;
+function ejercicios() {
+  orden = [2,0,4,1,3]; elegidas = PARES.map(() => '');
+  app.innerHTML = `<div class="angosto"><h1>Ejercicios nuevos</h1>
+  <section class="carta"><h3>Ordenar pasos</h3><p>Ordená una resolución DNS sin nada en caché.</p><ol class="orden" id="lista"></ol><button type="button" class="btn marca" id="c1">Comprobar</button><div id="r1" role="status"></div></section>
+  <section class="carta" style="margin-top:1rem"><h3>Emparejar</h3><p>Elegí la unidad de cada magnitud.</p>
+  ${PARES.map(([a],i) => `<div class="par"><label for="p${i}">${a}</label><select id="p${i}"><option value="">Elegí…</option>${[2,0,3,1].map((j) => `<option>${PARES[j][1]}</option>`).join('')}</select></div>`).join('')}
+  <button type="button" class="btn marca" id="c2">Comprobar</button><div id="r2" role="status" style="margin-top:.8rem"></div></section></div>`;
+  dibOrden();
+  $('#c1').onclick = () => { dibOrden(true); const n = orden.filter((v,i) => v===i).length; $('#r1').innerHTML = `<p class="nota ${n===5?'ok':'mal'}" style="margin-top:.8rem">${n===5?'Correcto: ese es el recorrido.':n+' de 5 en su lugar. Los marcados con ✗ van en otra posición.'}</p>`; };
+  $('#c2').onclick = () => { const n = PARES.filter(([,u],i) => $('#p'+i).value===u).length; $('#r2').innerHTML = `<div class="nota ${n===4?'ok':'mal'}"><p>${n} de 4 bien.</p>${PARES.map(([a,u],i) => $('#p'+i).value===u?'':`<p class="chico">✗ Revisá: ${a}</p>`).join('')}</div>`; };
+}
+function dibOrden(corregir, foco) {
+  $('#lista').innerHTML = orden.map((v,i) => `<li class="${corregir?(v===i?'bien':'mal'):''}"><b>${corregir?(v===i?'✓':'✗'):i+1}</b><span>${PASOS[v]}</span>
+  <button type="button" class="btn mini" data-i="${i}" data-d="-1" aria-label="Subir: ${PASOS[v]}" ${i===0?'disabled':''}>↑</button><button type="button" class="btn mini" data-i="${i}" data-d="1" aria-label="Bajar: ${PASOS[v]}" ${i===orden.length-1?'disabled':''}>↓</button></li>`).join('');
+  $('#lista').querySelectorAll('button').forEach((b) => b.onclick = () => {
+    const i = +b.dataset.i, d = +b.dataset.d, j = i+d;
+    [orden[i], orden[j]] = [orden[j], orden[i]];
+    $('#r1').innerHTML = '';
+    const borde = j === 0 || j === orden.length-1;
+    dibOrden(false, `[data-i="${j}"][data-d="${borde ? (j===0?1:-1) : d}"]`);
+    voz(PASOS[orden[j]] + ', ahora en la posición ' + (j+1));
+  });
+  if (foco) $(foco).focus();
+}
+
+/* Proyectos */
+const F = {area:'', nivel:'', tipo:''};
+const hechos = {};
+function proyectos() {
+  const sel = (k, t, vs) => `<label class="chico">${t}<br><select data-f="${k}"><option value="">Todos</option>${vs.map((v) => `<option ${F[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`;
+  app.innerHTML = `<h1>Proyectos</h1><p class="suave">Baja tensión solamente: USB, pilas o hasta 12 V.</p>
+  <div class="fila">${sel('area','Área',[...new Set(PROY.map((p) => p.area))])}${sel('nivel','Nivel',['Inicial','Intermedio','Avanzado'])}${sel('tipo','Tipo',['software','hardware','datos'])}</div>
+  <p class="suave chico" id="cuantos" role="status" style="margin-top:.8rem"></p><ul class="grilla" id="pl"></ul>`;
+  const lista = () => {
+    const l = PROY.map((p,i) => [p,i]).filter(([p]) => Object.keys(F).every((k) => !F[k] || p[k]===F[k]));
+    $('#cuantos').textContent = l.length + (l.length===1?' proyecto':' proyectos');
+    $('#pl').innerHTML = l.length ? l.map(([p,i]) => `<li><button type="button" class="carta" data-proy="${i}" style="height:100%"><h3>${p.n}</h3><p class="suave chico">${p.para}</p><span class="chico">${p.area} · ${p.nivel} · ${p.tipo} · ${(hechos[i]?.size||0)}/${p.pasos.length} pasos</span></button></li>`).join('') : '<li class="suave">Nada con esos filtros. Poné alguno en «Todos».</li>';
+    $('#pl').querySelectorAll('[data-proy]').forEach((b) => b.onclick = () => detalle(+b.dataset.proy));
+  };
+  app.querySelectorAll('[data-f]').forEach((s) => s.onchange = () => { F[s.dataset.f] = s.value; lista(); });
+  lista();
+}
+function detalle(i) {
+  const p = PROY[i], h = hechos[i] ||= new Set();
+  const ul = (l) => '<ul>' + l.map((x) => `<li>${x}</li>`).join('') + '</ul>';
+  app.innerHTML = `<article class="angosto"><button type="button" class="btn mini" data-ir="proyectos">← Proyectos</button>
+  <h1 style="margin-top:1rem">${p.n}</h1><p class="suave">${p.area} · ${p.nivel} · ${p.tipo}</p>
+  <h2>Para qué sirve</h2><p>${p.para}</p>
+  <h2>Qué temas aplica</h2>${ul(p.temas)}
+  <h2>Materiales</h2>${ul(p.mat)}<p class="chico suave">Costo orientativo: ${p.costo} (dic. 2026).</p>
+  <h2>Seguridad</h2><div class="nota ojo"><p>${p.seg}</p></div>
+  <h2>Pasos</h2><p class="hud" id="av" role="status"></p>${p.pasos.map((x,j) => `<label class="paso"><input type="checkbox" data-j="${j}" ${h.has(j)?'checked':''}><span>${x}</span></label>`).join('')}
+  <h2>Está listo cuando…</h2><div class="nota ok"><p>${p.listo}</p></div>
+  <h2>Para ir más lejos</h2><p>${p.mas}</p></article>`;
+  const av = () => $('#av').textContent = h.size + ' de ' + p.pasos.length + ' pasos';
+  app.querySelectorAll('[data-j]').forEach((c) => c.onchange = () => { c.checked ? h.add(+c.dataset.j) : h.delete(+c.dataset.j); av(); });
+  av(); window.scrollTo(0,0); app.focus();
+}
+ir('portada');
+</script>
+</body>
+</html>
