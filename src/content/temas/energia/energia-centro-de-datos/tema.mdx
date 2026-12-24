@@ -127,7 +127,7 @@ En una sala con UPS de **doble conversión** (la red se pasa a continua y despu�
 | después | Las baterías vuelven a cargarse y la sala sigue con el grupo, mientras tenga combustible. |
 | vuelve la red | Se transfiere otra vez a la red y el grupo se apaga. |
 
-Si el grupo **no arranca**, te quedan los minutos de batería. Ahí el software tiene que apagar ordenado. En Linux, **NUT** (Network UPS Tools) dispara el apagado cuando la UPS informa "en batería y batería baja", avisando a las máquinas secundarias antes de que se apague la principal<Cita f="nut" />. Probalo en un laboratorio o en una ventana de mantenimiento, no en un corte de verdad. Cuidado: `upsdrvctl shutdown` corta la salida de la UPS de verdad y apaga todo lo que cuelga de ella<Cita f="nut" />.
+Si el grupo **no arranca**, te quedan los minutos de batería. Ahí el software tiene que apagar ordenado. En Linux, **NUT** (Network UPS Tools) dispara el apagado cuando la UPS informa "en batería y batería baja", avisando a las máquinas secundarias antes de que se apague la principal<Cita f="nut" />. Ese aviso puede llegar tarde: el umbral depende de la UPS (`battery.charge.low`, `battery.runtime.low`)<Cita f="nut" />. Medí cuánto tarda en apagarse todo y dejá un umbral con margen de sobra (oficio). Probalo en un laboratorio o en una ventana de mantenimiento, no en un corte de verdad. Cuidado: `upsdrvctl shutdown` corta la salida de la UPS de verdad y apaga todo lo que cuelga de ella<Cita f="nut" />.
 
 El orden importa. Al arrancar, primero la base, después la capa intermedia y al final los web<Cita f="microsoft-asr" />; para apagar se usa el orden inverso, primero los web y al final la base (deducción de oficio, no cita).
 

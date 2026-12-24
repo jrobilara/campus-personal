@@ -115,3 +115,19 @@
 ## Veredicto
 
 **APROBADA CON ARREGLOS.** A1 a A6 van antes de publicar; A7 a A13, en la misma pasada. Los textos son exactos: alcanza con comprobar que se aplicaron tal cual, sin otra ronda de verificación.
+
+## Cierre
+
+- A1: aplicado
+- A2: aplicado
+- A3: aplicado
+- A4: aplicado
+- A5: aplicado
+- A6: aplicado
+- A7: aplicado
+- A8: aplicado
+- A9: aplicado
+- A10: aplicado
+- A11: aplicado
+- A12: aplicado
+- A13: aplicado
