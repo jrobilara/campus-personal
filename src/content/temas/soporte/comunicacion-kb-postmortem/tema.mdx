@@ -81,6 +81,19 @@ fuentes:
     url: https://www.peoplecert.org/-/media/peoplecert/images/landing-pages/devops-launch-indian/peoplecert-devops-fundamentals.pdf
     edicion: v01.0, septiembre 2019
     ubicacion: "§8 Glossary, p. 15 (Knowledge Management)"
+  - id: pagerduty-blameless
+    tipo: doc-oficial
+    autor: PagerDuty
+    titulo: Postmortem Best Practices, The Blameless Postmortem
+    url: https://docs.pagerduty.com/ops-guides/postmortem-best-practices/blameless-postmortem
+    ubicacion: secciones sobre error humano, sesgo de retrospectiva y preguntas
+  - id: cook-fallan
+    tipo: articulo
+    autor: Richard I. Cook
+    titulo: How Complex Systems Fail
+    edicion: Cognitive Technologies Laboratory, University of Chicago
+    url: https://how.complexsystems.fail/
+    ubicacion: puntos 7 y 8
 fechaVerificacion: 2026-11-11
 ---
 
@@ -205,5 +218,22 @@ PagerDuty agrega un detalle de organización: un único responsable del post-mor
 | "Martín aplicó un cambio sin autorización." | "El cambio se aplicó fuera de ventana porque no había una revisión previa obligatoria para esa configuración." |
 | "Hay que capacitar mejor al equipo." | "Agregar un chequeo de pares antes de aplicar cambios en el antispam (responsable y fecha)." |
 | "La alerta tardó porque nadie miraba el panel." | "La alerta de falla de entrega saltaba recién a los 25 minutos; bajarla a 5." |
+
+<Profundizar titulo="Sesgo de retrospectiva: por qué 'error humano' es donde empieza el análisis">
+
+Sabiendo cómo terminó, todo parece obvio: "¿cómo no vio la alerta?". Ese es el **sesgo de retrospectiva** (*hindsight bias*), y Cook lo señala como el principal obstáculo para investigar accidentes, sobre todo cuando se juzga lo que hizo gente experta<Cita f="cook-fallan" loc="punto 8" />.
+
+El antídoto es contar la historia hacia adelante. Empezá la línea de tiempo antes del incidente y anotá qué se sabía en cada momento, no lo que se supo después<Cita f="pagerduty-blameless" loc="hindsight bias" />.
+
+Por lo mismo, "error humano" no cierra nada. La mirada que propone la guía lo trata como un síntoma de un problema del sistema: hay que preguntarse qué condiciones permitieron que pasara<Cita f="pagerduty-blameless" loc="human error" />. Y un accidente rara vez tiene una sola causa: hacen falta varios factores juntos<Cita f="cook-fallan" loc="punto 7" />, así que anotalos como **factores contribuyentes**.
+
+Para redactar sin juzgar:
+
+- Preguntá "cómo" y "qué" antes que "por qué" y "quién". "Por qué" empuja a justificarse; "cómo" hace describir las condiciones<Cita f="pagerduty-blameless" loc="preguntas" />.
+- Escribí hechos con hora y fuente ("10:02, sale la alerta; 10:25, la toma la guardia"), sin adverbios como "recién" o "apenas".
+- Anotá qué vio cada rol y qué decidió con eso.
+
+</Profundizar>
+
 
 </Formal>

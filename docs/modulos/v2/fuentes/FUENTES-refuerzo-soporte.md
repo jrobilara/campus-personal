@@ -45,3 +45,19 @@
 ### Fuentes agregadas
 - El plan proponía Little 1961 (de pago): usé el repaso del propio Little de 2011.
 - Los tickets y sus cantidades son inventados.
+
+## comunicacion-kb-postmortem
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | El sesgo de retrospectiva es el principal obstáculo al investigar | Profundizar, q-sesgo-retrospectiva | cook-fallan | punto 8 | Extracto textual por WebFetch |
+| 2 | Hacen falta varios factores juntos | Profundizar | cook-fallan | puntos 3 y 7 | Extracto textual |
+| 3 | Contar hacia adelante; error humano como síntoma; "cómo" y "qué" antes que "por qué" y "quién" | Profundizar, q-error-humano-sintoma, q-pregunta-como | pagerduty-blameless | secciones citadas | Extractos textuales por WebFetch |
+| 4 | La línea de tiempo es el primer foco; acciones y reunión de cierre | e-orden-postmortem, q-primera-tarea-postmortem | pagerduty-postmortem | Owner Responsibilities | Extractos textuales por WebFetch (URL nueva docs.pagerduty.com) |
+| 5 | Criterios de redacción y acciones verificables | e-reescribir-frases | google-sre-workbook-pm | cap. 10 | Ya verificado en v1; las frases son inventadas |
+| 6 | Capturar con las palabras del usuario | q-articulo-que-nadie-encuentra | kcs-v6 | Práctica 1 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- El plan proponía Dekker (libro, no lo abrí) y Fischhoff 1975 (la copia en PMC pide verificación humana; no la pasé): usé Cook y PagerDuty.
+- La guía de PagerDuty de v1 ahora redirige a docs.pagerduty.com.
+- El consejo sobre adverbios es criterio de redacción del tema, sin cita.
