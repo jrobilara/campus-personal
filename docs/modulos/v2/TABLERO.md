@@ -15,13 +15,12 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
 | Validación Opus de los 24 refuerzos | contenido/refuerzo | a4f2f0f4747bf6944 | arreglos, merge de main y build |
-| D: SimCircuito, Transitorio, Alterna, Semiconductor, Logica | app/d | a5ce1a1c81edbfb9f | merge a main |
 | F: SimAprendizaje, Cripto, Movimiento, Escala, LineaTiempo | app/f | abb0d93e1499f0cfd | merge a main |
 | Proyectos de electrónica (6), escribiendo | contenido/electronica | a31be1da7f66e775a | verificador nuevo |
-| Energía 7-9, verificando (aa263cf2b737a24f4) | contenido/energia | autor aeba599bd9d243851 | verificador nuevo. Mirar: W/VA de Schneider desde copia de UCLA (mejor cambiar de fuente), deducciones sin cita de instalación, consejos de baterías y UPS, ENERGY STAR borrador final, informe LBNL con marca EMBARGOED (¿está publicado en su página oficial?), consignas de SimAlterna y SimCircuito |
+| Energía 7-9, ronda 2 (aa263cf2b737a24f4) | contenido/energia | autor aeba599bd9d243851 | cerrar; después validación Opus del área (4 a 9 obligatorios los de seguridad) |
 
 ## Aprobados
-Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya mergeado en su rama. Build estricto en borrador en verde (61ee7bc). Faltan simuladores en pantalla y proyectos. Refuerzo: los 24 por contraste (falta validación Opus por muestra y build con el esquema de main). Energía 1 a 6. Mergeado a main: A, B, C y E (panel ya enlaza los proyectos). Mirar en pantalla /desafio/ a 390 px (claro y oscuro, con el banco real) y el bloque final de /progreso/; menú a 375 px y entre 832 y 1055 px; portada con CAMPUS_BORRADOR=todas; una ficha de proyecto de hardware. Pruebas inestables a investigar: progreso.spec.ts:77 (reiniciar) y sim-maquina-estados.spec.ts:157.
+Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya mergeado en su rama. Build estricto en borrador en verde (61ee7bc). Faltan simuladores en pantalla y proyectos. Refuerzo: los 24 por contraste (falta validación Opus por muestra y build con el esquema de main). Energía 1 a 6. Mergeado a main: A, B, C, D y E (panel ya enlaza los proyectos). Mirar en pantalla /desafio/ a 390 px (claro y oscuro, con el banco real) y el bloque final de /progreso/; menú a 375 px y entre 832 y 1055 px; portada con CAMPUS_BORRADOR=todas; una ficha de proyecto de hardware. Pruebas inestables a investigar: progreso.spec.ts:77 (reiniciar) y sim-maquina-estados.spec.ts:157.
 
 ## Falta lanzar, en este orden
 1. (hecho) 2. (en marcha) 3. SimSenal/SimControl (`PLAN-spec2.md` d). 4. Proyectos de electrónica. 5. Build con `CAMPUS_BORRADOR=electronica CAMPUS_ESTRICTO=1`, mirar en pantalla, publicar tramo 1. 6. Energía 7-9, informática, redes, IA. 7. Tramos 3, 4 y 5 (`SPEC-2.md`, sellarlo antes).
