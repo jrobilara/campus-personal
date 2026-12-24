@@ -1,0 +1,167 @@
+---
+titulo: "Del mundo real al número y vuelta: ADC, DAC y PWM"
+area: electronica
+orden: 9
+resumen: "Por qué tu termómetro salta de a medio grado, qué significa que un conversor tenga 10 bits (y qué no), y cómo una salida que solo prende y apaga termina dando una tensión intermedia."
+materias:
+  - carrera: ing-informatica
+    codigo: "3631"
+    nombre: Fundamentos de Sistemas Embebidos
+prerrequisitos: [electronica/capacitores-rc-y-rl, matematica-fisica/senales-frecuencia-ruido]
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: "ATmega328P, hoja de datos"
+    edicion: "7810D-AVR-01/15"
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    ubicacion: "cap. 23 (ADC) y §14.7 (PWM del Timer 0)"
+  - id: smith-dsp
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: California Technical Publishing, © 1997-2011 (versión web libre)
+    editorial: California Technical Publishing
+    ubicacion: "cap. 3"
+    url: https://www.dspguide.com/ch3/1.htm
+  - id: kuphaldt-conversion
+    tipo: libro
+    autor: Tony R. Kuphaldt
+    titulo: "Lessons in Electric Circuits, vol. IV (Digital), cap. 13: Digital-Analog Conversion"
+    edicion: versión web libre en ibiblio
+    ubicacion: "cap. 13"
+    url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_13.html
+  - id: ti-pwm-dac
+    tipo: doc-oficial
+    autor: Mike Mitchell (Texas Instruments)
+    titulo: "Using PWM Timer_B as a DAC (SLAA116A)"
+    edicion: "diciembre de 2000, revisado en marzo de 2018"
+    url: https://www.ti.com/lit/pdf/slaa116
+    ubicacion: "secciones 1 y 2"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="22,9 · 23,4 · 22,9 y nada en el medio">
+
+Armaste un termómetro: un sensor analógico que entrega 10 mV por cada grado, conectado a una placa con un conversor de 10 bits que usa los 5 V de alimentación como referencia. La pantalla muestra 22,9 °C. Al rato 23,4. Vuelve a 22,9. Nunca 23,0, ni 23,1, ni 23,2.
+
+Pensás que el sensor es malo y comprás uno mejor. Hace exactamente lo mismo.
+
+Después querés que un ventilador gire "a media máquina", y la placa resulta que no sabe entregar 2,5 V: sus pines dan 0 o 5. ¿Qué está pasando en los dos sentidos del camino?
+
+</CasoReal>
+
+<Intuicion>
+
+El mundo cambia de forma continua: la temperatura puede valer 23,0, 23,01 o 23,0137. Un micro solo guarda enteros. El **conversor analógico-digital** (*ADC*) traduce una tensión a un número, y en el camino **redondea** a uno de una cantidad fija de escalones.
+
+<Analogia titulo="La regla sin milímetros">
+
+Si tu regla solo tiene marcas cada centímetro, una madera de 23,4 cm y otra de 23,9 cm te dan "23". No importa lo buena que sea la madera ni cuántas veces midas: el escalón es de la regla. Con marcas cada milímetro verías más detalle. Pero si esa regla está mal impresa y sus "centímetros" miden 1,05 cm, tener más marcas no la vuelve correcta.
+
+</Analogia>
+
+Eso son dos cosas distintas: la **resolución** (el tamaño del escalón) y la **exactitud** (cuánto se acerca a la verdad).
+
+<SimMuestreo
+  modo="adc"
+  consigna="Con 10 bits y referencia de 5 V, poné la entrada en 0,23 V y anotá el escalón en mV. Bajá a 8 bits: ¿cuánto crece y qué pasa con el error?"
+  titulo="La escalera del conversor"
+  bits={10}
+  referencia={5}
+  entrada={0.23}
+/>
+
+Ahí está el termómetro: con 10 bits sobre 5 V cada escalón mide 4,88 mV, y para un sensor de 10 mV por grado eso es casi **medio grado**. Entre 22,9 y 23,4 el conversor no tiene nada que decir.
+
+Para el camino inverso, el ventilador, la placa hace un truco: prende y apaga muy rápido y cambia **qué fracción del tiempo** está prendida. Se llama **modulación por ancho de pulso** (*PWM*).
+
+<SimMuestreo
+  modo="pwm"
+  consigna="Poné el ciclo útil en 25 % y después en 50 %: ¿cuánto vale el promedio en cada caso? ¿La señal en algún momento vale eso?"
+  titulo="Prender y apagar para promediar"
+  cicloUtil={25}
+  frecuencia={1000}
+  tension={5}
+/>
+
+<Ojo titulo="El promedio no es una tensión">
+
+Un PWM al 50 % no entrega 2,5 V: entrega 5 V la mitad del tiempo y 0 V la otra mitad. Se "comporta" como 2,5 V solo si algo promedia: la inercia de un motor, tu ojo mirando un LED o un filtro con capacitor. Si alimentás un integrado con un PWM crudo, recibe 5 V enteros.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### El escalón
+
+Un conversor de $n$ bits distingue $2^n$ códigos. El escalón, llamado **LSB** (por *least significant bit*), depende de la **tensión de referencia** $V_{ref}$, que es el tope de la escala<Cita f="atmega328p" loc="§23.5.2 y §23.7" />.
+
+<Formula nombre="Resolución y código" tex="LSB = \frac{V_{ref}}{2^n} \qquad \text{código} = \left\lfloor \frac{V_{in}}{LSB} \right\rfloor \quad (\text{máximo } 2^n - 1)">
+
+donde $V_{in}$ es la tensión de entrada y $\lfloor \cdot \rfloor$ significa quedarse con la parte entera.
+
+</Formula>
+
+Es la fórmula del ATmega328P (el micro de muchas placas Arduino): código $= V_{in} \cdot 1024 / V_{ref}$, donde el 0 es masa y el último código, 1023, corresponde a la referencia menos un escalón<Cita f="atmega328p" loc="§23.7" />.
+
+El termómetro, paso a paso:
+
+1. $LSB = 5\,\text{V} / 1024 = 4{,}883$ mV.
+2. A 23 °C el sensor da 230 mV. Código: $230 / 4{,}883 = 47{,}1$, queda **47**.
+3. El programa reconstruye $47 \times 4{,}883 = 229{,}5$ mV, o sea 22,9 °C.
+4. El código 48 son 234,4 mV: 23,4 °C. No hay código 47,5.
+
+Vas a ver también $V_{ref}/(2^n-1)$. No es un error: cuenta los 1023 **intervalos** entre el primer código y el último, tomando que el último es el tope<Cita f="kuphaldt-conversion" loc="Resolution" />. Decí cuál convención usás y sostenela en todo el programa.
+
+### Error de cuantización
+
+Todo un rango de tensiones, de un LSB de ancho, da el mismo código. Si ese código se interpreta como el **centro** del escalón, el error es como mucho $\pm \tfrac{1}{2}$ LSB<Cita f="atmega328p" loc="§23.6.3" />. El simulador reconstruye desde el **borde de abajo** del escalón, así que ahí el error va de 0 a 1 LSB: la incertidumbre es la misma, corrida medio escalón.
+
+### Resolución no es exactitud
+
+La hoja de datos del ATmega328P dice 10 bits, y aparte una **exactitud absoluta** de ±2 LSB<Cita f="atmega328p" loc="§23.1" />: con 5 V de referencia son casi ±10 mV, alrededor de ±1 °C en tu sensor. Y el código es un cociente contra $V_{ref}$: si la referencia se mueve, el número se mueve aunque la temperatura no. Los 5 V de un USB no son un patrón de medida.
+
+Para afinar el escalón podés usar la referencia interna de 1,1 V: $1{,}1/1024 = 1{,}07$ mV, unos 0,11 °C. El precio: el rango llega hasta 110 °C, y esa referencia "de 1,1 V" puede valer entre 1,0 y 1,2 V según el chip<Cita f="atmega328p" loc="tabla de características eléctricas" />. Ganás resolución y necesitás **calibrar** contra un termómetro confiable.
+
+### Cómo decide: aproximaciones sucesivas
+
+El ATmega328P usa un ADC de **aproximaciones sucesivas** (*successive approximation*): primero retiene la tensión de entrada (*sample and hold*) para que no se mueva mientras convierte<Cita f="atmega328p" loc="§23.2" />. Después prueba los bits de mayor a menor: enciende un bit, compara con la entrada y decide si lo deja<Cita f="kuphaldt-conversion" loc="Successive-approximation ADC" />. Es el juego de adivinar un número preguntando "¿es mayor?": con 10 preguntas distinguís 1024 valores.
+
+Lleva tiempo. Una conversión normal son 13 ciclos del reloj del ADC, que tiene que estar entre 50 y 200 kHz para dar los 10 bits<Cita f="atmega328p" loc="§23.4" />. Con 125 kHz salen $125000/13 \approx 9615$ lecturas por segundo. Para que no haya *alias*, la señal no puede tener frecuencias desde la mitad de eso para arriba<Cita f="smith-dsp" loc="cap. 3, teorema de muestreo" />; si las tiene, se filtran **antes** del conversor con un pasa-bajos (filtro antialias).
+
+### Promediar: cuándo sirve
+
+Si la entrada es constante y **limpia**, promediar cien lecturas da cien veces el mismo código. Sirve cuando hay ruido del orden del escalón que hace bailar la lectura entre dos códigos vecinos: la proporción entre uno y otro dice dónde está el valor, y el promedio resuelve más fino que un LSB<Cita f="smith-dsp" loc="cap. 3, dithering" />. El promedio no corrige el error de la referencia ni el corrimiento del conversor: esos están en todas las lecturas por igual.
+
+### PWM
+
+<Formula nombre="Ciclo útil y valor medio" tex="D = \frac{t_{alto}}{T} \qquad V_{media} = D \cdot V \qquad f = \frac{1}{T}">
+
+donde $D$ es el ciclo útil (*duty cycle*), de 0 a 1; $t_{alto}$ el tiempo prendido; $T$ el período y $V$ la tensión de la salida.
+
+</Formula>
+
+A 5 V, 1 kHz y $D = 25\,\%$: $T = 1$ ms, 250 µs prendido, promedio 1,25 V.
+
+Con un contador de $n$ bits el ciclo útil tiene $2^n$ pasos, y el reloj tiene que ir $2^n$ veces más rápido que el PWM: $f_{reloj} = f_{PWM} \cdot 2^n$<Cita f="ti-pwm-dac" loc="§2.2" />. Para una frecuencia de reloj dada, **más bits significa PWM más lento**. En el ATmega328P, con reloj de 16 MHz, el PWM rápido de 8 bits sale a $16\,000\,000/(N \cdot 256)$, donde $N$ es el divisor elegido: 976,6 Hz con $N = 64$<Cita f="atmega328p" loc="§14.7.3" />.
+
+### El DAC barato
+
+Un **conversor digital-analógico** (*DAC*) hace el camino inverso. Uno real puede armarse con una escalera de resistencias de dos valores, R y 2R<Cita f="kuphaldt-conversion" loc="R/2R DAC" />. Muchos micros chicos no traen uno y se usa un PWM seguido de un filtro pasa-bajos RC<Cita f="ti-pwm-dac" loc="§1 y §2.5" />. El filtro tiene que cortar muy por debajo de la frecuencia del PWM y por encima de lo más rápido que quieras generar; cuanto más alto el PWM, más simple el filtro<Cita f="ti-pwm-dac" loc="§2.2 y §2.5" />.
+
+<Profundizar titulo="Cuánto rizado queda, con números">
+
+Con PWM de 976,6 Hz, $R = 10$ kΩ y $C = 10$ µF, la constante de tiempo es $RC = 0{,}1$ s y el corte $1/(2\pi RC) \approx 1{,}6$ Hz. Si el período es mucho más corto que $RC$, el capacitor sube y baja casi en línea recta, y el rizado pico a pico es aproximadamente
+
+$$\Delta V \approx \frac{V \cdot D\,(1-D)}{f \cdot RC}$$
+
+Es máximo en $D = 0{,}5$: $5 \times 0{,}25 / (976{,}6 \times 0{,}1) \approx 12{,}8$ mV. Es menos que el escalón de 8 bits (19,5 mV), así que alcanza. El precio es la lentitud: al cambiar el ciclo útil hay que esperar unos $5RC = 0{,}5$ s para que la salida llegue<Cita f="ti-pwm-dac" loc="§2.5" />. Con un $C$ diez veces menor respondés diez veces más rápido y tenés diez veces más rizado. Ojo además: si conectás a esa salida algo que consume, la resistencia del filtro tira la tensión abajo (el efecto de carga del divisor).
+
+</Profundizar>
+
+</Formal>

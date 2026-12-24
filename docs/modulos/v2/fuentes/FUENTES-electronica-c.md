@@ -43,3 +43,29 @@
 
 ### No usadas
 - Ginosar, "Metastability and Synchronizers" (IEEE D&T 2011): la copia de Technion no respondió. Harris y Harris, Horowitz: sin acceso.
+
+## adc-dac-y-pwm
+| # | Afirmación clave | Dónde está | Fuente | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | 10 bits, SAR, sample and hold, ±2 LSB de exactitud, hasta 15 kSPS | Formal; t-mas-bits; e-exactitud | atmega328p | §23.1-23.2 | PDF con pdftotext |
+| 2 | ADC = Vin·1024/Vref; 0x3FF = Vref − 1 LSB | Formula; t-lsb; e-codigo-10-bits; e-lsb-12-bits | atmega328p | §23.7 | Ídem |
+| 3 | Error de cuantización ±0,5 LSB | Formal | atmega328p | §23.6.3 | Ídem |
+| 4 | 13 ciclos; reloj 50-200 kHz | Formal | atmega328p | §23.4 | Ídem |
+| 5 | Referencia interna 1,0 a 1,2 V (Vcc 5 V) | Formal | atmega328p | tabla de características (Vint) | grep en el PDF |
+| 6 | PWM rápido = fclk/(N·256) | Formal | atmega328p | §14.7.3 | Ídem |
+| 7 | Convención 2^n − 1; SAR de MSB a LSB; escalera R/2R | Formal; t-sar; e-orden-sar; q-sar-comparaciones | kuphaldt-conversion | cap. 13 | Leída |
+| 8 | Alias y teorema de muestreo | Formal; q-antialias | smith-dsp | cap. 3 (3/1 a 3/4) | Leídas 3/1, 3/3 y 3/4; el teorema está en 3/2, ya registrado en el tema de señales |
+| 9 | Ruido hace que promediar resuelva más fino que 1 LSB | Formal; t-promediar | smith-dsp | cap. 3, p. web ch3/1 | Leída |
+| 10 | PWM + filtro como DAC; fclk = fPWM·2^n; corte del filtro | Formal; t-duty, t-pwm-bits, t-pwm-dac; q-pwm-reloj | ti-pwm-dac | §1, §2.2, §2.5 | PDF con pdftotext |
+
+### Propios e inventados
+- Sensor de 10 mV/°C y placa del caso (ilustrativos). Cuentas recalculadas con Python (22,95 y 23,44 °C; 4,883 mV; 9615 lecturas/s; 976,6 Hz).
+- Rizado ΔV ≈ V·D(1−D)/(f·RC): aproximación deducida por mí; comprobada contra la solución exacta exponencial en Python (12,80 mV en las dos). El "5RC" es regla del tema de RC; la cita a ti-pwm-dac §2.5 respalda el filtro, no el número.
+- El simulador `adc` reconstruye desde el borde inferior (error 0 a 1 LSB): el texto lo aclara.
+
+### No usadas
+- Kester, *Data Conversion Handbook* y MT-001 de Analog Devices: el sitio no respondió. Horowitz: sin acceso. RP2040: no hizo falta.
+
+## Pedidos al director
+- `minutos` de los tres temas es estimado (20, 20 y 25).
+- `adc-dac-y-pwm` depende de `capacitores-rc-y-rl`, de otro escritor.
