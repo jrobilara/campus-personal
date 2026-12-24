@@ -4,7 +4,7 @@ import { Lecturas, Leyenda, Slider } from './ui';
 import { num } from './formato';
 import type { PropsSimMuestreo } from './props';
 import { adc, aliasing, ondaPwm, pwm } from './muestreo/calculo';
-import { camino, corto, Grafico, limitar } from './muestreo/comun';
+import { camino, corto, Grafico, limitar, redondearLog } from './muestreo/comun';
 import './muestreo/muestreo.css';
 
 type De<M> = Extract<PropsSimMuestreo, { modo: M }>;
@@ -185,7 +185,7 @@ function Pwm(p: De<'pwm'>) {
       <p className="sim-muestreo-resumen">La señal solo vale 0 o {corto(v)} V; el promedio de {num(r.media, 2)} V sale de cuánto tiempo pasa en cada uno.</p>
       <div className="sim-controles">
         <Slider clave="cicloUtil" etiqueta="Ciclo útil" valor={duty} min={0} max={100} paso={1} formato={(x) => `${corto(x)} %`} onChange={setDuty} />
-        <Slider clave="frecuencia" etiqueta="Frecuencia" valor={f} min={1} max={20000} log formato={(x) => `${corto(x, 0)} Hz`} onChange={(x) => setF(Math.round(x))} />
+        <Slider clave="frecuencia" etiqueta="Frecuencia" valor={f} min={1} max={20000} log formato={(x) => `${corto(x, 0)} Hz`} onChange={(x) => setF(redondearLog(f, x, 1, 20000))} />
         <Slider clave="tension" etiqueta="Tensión del pin" valor={v} min={1} max={12} paso={0.1} formato={(x) => `${num(x, 1)} V`} onChange={setV} />
       </div>
     </div>
