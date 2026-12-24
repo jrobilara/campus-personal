@@ -1,0 +1,236 @@
+---
+titulo: "Sistemas de numeración: enteros, flotantes y texto"
+area: informatica
+orden: 1
+resumen: Por qué 0.1 + 0.2 no da 0.3, qué pasa cuando un número no entra en sus bits y cómo se guarda una ñ, con código que podés correr y números que salen de la máquina.
+materias:
+  - carrera: ing-informatica
+    codigo: "3638"
+    nombre: Arquitectura de Computadoras
+  - carrera: ing-informatica
+    codigo: "3625"
+    nombre: Sistemas de Numeración
+prerrequisitos: []
+nivel: basico
+minutos: 30
+fuentes:
+  - id: dive
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, cap. 4: Binary and Data Representation"
+    edicion: "versión web 1.2, 2023"
+    ubicacion: "§4.1 a §4.8"
+    url: https://diveintosystems.org/book/C4-Binary/index.html
+  - id: python-flotante
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "Floating-Point Arithmetic: Issues and Limitations"
+    edicion: "Python 3.12"
+    ubicacion: "cap. 15 del tutorial"
+    url: https://docs.python.org/3.12/tutorial/floatingpoint.html
+  - id: python-tipos
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: Built-in Types
+    edicion: "Python 3.12"
+    ubicacion: "tipos numéricos, int.to_bytes y str.encode"
+    url: https://docs.python.org/3.12/library/stdtypes.html
+  - id: goldberg
+    tipo: articulo
+    autor: David Goldberg
+    titulo: What Every Computer Scientist Should Know About Floating-Point Arithmetic
+    edicion: "ACM Computing Surveys 23(1), 1991 (reimpresión en la documentación de Oracle)"
+    url: https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
+    academica: true
+  - id: n1570
+    tipo: doc-oficial
+    autor: ISO/IEC JTC1/SC22/WG14
+    titulo: "N1570: borrador del estándar C11"
+    edicion: "2011"
+    ubicacion: "§6.2.5, §6.3.1 y §6.5"
+    url: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf
+  - id: postgres
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: Numeric Types
+    edicion: "PostgreSQL 17"
+    ubicacion: "§8.1.2 y §8.1.3"
+    url: https://www.postgresql.org/docs/17/datatype-numeric.html
+  - id: kfupm-codigos
+    tipo: curso-abierto
+    autor: King Fahd University of Petroleum and Minerals
+    titulo: "Digital Logic Design, lección 1.7: Binary Codes"
+    url: https://faculty.kfupm.edu.sa/coe/abouh/Lesson1_7.pdf
+    ubicacion: "BCD y códigos de detección de error"
+    academica: true
+  - id: rfc3629
+    tipo: doc-oficial
+    autor: F. Yergeau (IETF)
+    titulo: "RFC 3629: UTF-8, a transformation format of ISO 10646"
+    edicion: "2003"
+    ubicacion: "§1, §3 y §6"
+    url: https://www.rfc-editor.org/rfc/rfc3629
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El centavo que no cierra">
+
+Armaste un script que suma los conceptos de la liquidación de sueldos. Mil conceptos de $0,10 tienen que dar $100. El total dice `99.9999999999986` (Python 3.12.3, sumando en un bucle).
+
+Probás en la consola algo más chico: `0.1 + 0.2` responde `0.30000000000000004`, y `0.1 + 0.2 == 0.3` responde `False`.
+
+¿Está roto Python? ¿La máquina? ¿Y qué pasa con la plata de verdad?
+
+</CasoReal>
+
+<Intuicion>
+
+Una computadora guarda **todo** como secuencias de **bits** (ceros y unos). Lo que cambia es cómo se **leen**: los mismos 8 bits pueden ser un número sin signo, un número negativo, una letra o parte de una.
+
+Escribir en otra base es la misma idea que en decimal: cada posición vale una potencia de la base. En binario las potencias son de 2, en hexadecimal de 16. Como 16 es 2 a la cuarta, cada dígito hexadecimal equivale a exactamente 4 bits<Cita f="dive" loc="§4.2" />.
+
+<Analogia titulo="El cuentakilómetros">
+
+Un cuentakilómetros de 3 dígitos llega a 999 y el siguiente es 000. No es que se rompa: no tiene dónde guardar el 1 que sobra. Con los bits pasa lo mismo: si la cuenta no entra, se pierde la parte de arriba<Cita f="dive" loc="§4.5" />. La analogía vale para el hardware; lo que tu lenguaje **promete** en ese caso es otra historia (mirá Lo formal).
+
+</Analogia>
+
+Para los negativos, casi todas las máquinas usan **complemento a dos** (*two's complement*): el bit de más a la izquierda pesa en negativo<Cita f="dive" loc="§4.3" />.
+
+<SimBits
+  modo="entero"
+  consigna="Arranca con 100 + 50 en 8 bits. Bajá el Sumando hasta que '¿Desbordó?' diga no: ¿cuál es el mayor que entra? Después pasá a 16 bits."
+  titulo="Un entero por dentro"
+  bits={8}
+  valor={100}
+  sumando={50}
+/>
+
+Con 8 bits con signo se llega de −128 a 127. Por eso 100 + 50 no da 150: el simulador muestra −106, que es lo que queda al cortar el resultado a 8 bits.
+
+Los números con coma siguen otra regla. Un **flotante** (*floating point*) es como la notación científica en base 2: un signo, una **mantisa** (los dígitos) y un **exponente** (dónde va la coma)<Cita f="goldberg" loc="formatos IEEE" />. El problema: en base 2, 1/10 es periódico, igual que 1/3 en decimal<Cita f="python-flotante" />.
+
+<SimBits
+  modo="flotante"
+  consigna="Con 0,1 mirá 'Lo que queda guardado'. Probá 0,5 y -6,5 con los botones. Después escribí 16777217: ¿qué número guardó?"
+  titulo="Un flotante de 32 bits"
+  valor={0.1}
+/>
+
+0,5 y −6,5 entran exactos porque son sumas de potencias de 2. El 0,1 no. Ojo: el simulador usa 32 bits (**binary32**) y la consola de Python usa 64 (**binary64**). El error de 0,1 es distinto en cada uno: 0,10000000149… en 32 bits y 0,1000000000000000055511… en 64.
+
+<Ojo titulo="No es un bug del flotante">
+
+El flotante hace lo que promete: guarda el número representable más cercano. `0.1` en 64 bits es la fracción 3602879701896397 / 2⁵⁵, muy cerca de 1/10 pero no igual<Cita f="python-flotante" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Bases y complemento a dos
+
+El valor de un número sin signo es la suma de cada dígito por la base elevada a su posición, contando desde 0 a la derecha<Cita f="dive" loc="§4.1 y §4.2" />. Así, `0x2F` es $2 \cdot 16 + 15 = 47$, y en binario es `101111`.
+
+Con $n$ bits en complemento a dos el bit más alto vale $-2^{n-1}$ y los demás suman como siempre<Cita f="dive" loc="§4.3" />.
+
+<Formula nombre="Rango con signo" tex="-2^{n-1} \;\le\; x \;\le\; 2^{n-1}-1">
+
+$n$ es la cantidad de bits. Hay un negativo más que positivos porque el 0 usa uno de los patrones "positivos".
+
+</Formula>
+
+Para cambiar el signo se invierten todos los bits y se suma 1<Cita f="dive" loc="§4.3" />.
+
+### Desborde: qué promete cada lenguaje
+
+Hay desborde (*overflow*) cuando el resultado no entra. Con signo, se detecta porque se suman dos números del mismo signo y el resultado sale con el otro<Cita f="dive" loc="§4.5" />. Qué hace tu programa depende del lenguaje:
+
+- **Python:** los `int` no tienen límite de precisión<Cita f="python-tipos" />. `2147483647 + 1` da `2147483648`.
+- **C, sin signo:** la cuenta se hace módulo $2^n$; está definido<Cita f="n1570" loc="§6.2.5 p9" />.
+- **C, con signo:** si el resultado de una expresión no entra en su tipo, el comportamiento es **indefinido** (*undefined behavior*)<Cita f="n1570" loc="§6.5 p5" />. No podés contar con que dé la vuelta.
+
+Mirá este programa (gcc 13.3.0, `-std=c11`):
+
+```c
+#include <stdio.h>
+#include <limits.h>
+__attribute__((noinline)) int es_mayor(int x){ return x + 1 > x; }
+int main(void){ volatile int m = INT_MAX; printf("%d\n", es_mayor(m)); }
+```
+
+Imprime `1`, con `-O0` y con `-O2`: el compilador supone que el desborde no puede pasar y da la comparación por cierta. Con `-fwrapv`, que le pide dar la vuelta, imprime `0`. Ese `1` es lo que salió acá; con indefinido, otra versión puede hacer otra cosa. Para encontrarlo, compilá con `-fsanitize=signed-integer-overflow`: un `int y = m + 1;` con `m = INT_MAX` avisa *signed integer overflow* al ejecutarse.
+
+Un detalle que confunde: con `int8_t a = 100, b = 50;` la suma `a + b` se calcula como `int` y da 150 sin problema. Recién al guardarla en un `int8_t` no entra, y esa conversión es **definida por la implementación** (no indefinida)<Cita f="n1570" loc="§6.3.1.3" />. Con gcc 13.3.0 da −106, como el simulador.
+
+### Punto fijo y flotante
+
+En **punto fijo** (*fixed point*) la coma queda siempre en el mismo lugar: por ejemplo, guardás centavos en un entero<Cita f="dive" loc="§4.8" />. En flotante la coma se mueve con el exponente. El estándar IEEE 754 reparte así los bits<Cita f="goldberg" loc="IEEE Standard" />:
+
+| Formato | Signo | Exponente | Mantisa guardada | Sesgo |
+|---|---|---|---|---|
+| binary32 | 1 | 8 | 23 | 127 |
+| binary64 | 1 | 11 | 52 | 1023 |
+
+Para un número normal, el valor es $(-1)^s \cdot 1{,}f \cdot 2^{e - \text{sesgo}}$: el 1 de adelante no se guarda, así que binary32 tiene 24 bits de precisión y binary64, 53. El exponente todo en 0 o todo en 1 se reserva para casos especiales: ±0, subnormales, ±infinito y **NaN** (*not a number*)<Cita f="goldberg" loc="Special Quantities" />. NaN no es igual a nada, ni a sí mismo: en Python `float('nan') == float('nan')` da `False`.
+
+Los enteros grandes también sufren: `float(2**53 + 1)` da `9007199254740992.0`, porque no hay bits para el último dígito.
+
+### Comparar y sumar
+
+No compares flotantes calculados con `==`. Usá una tolerancia adecuada a tu problema, como `math.isclose`<Cita f="python-flotante" />. En Python 3.12.3:
+
+```python
+import math
+print(0.1 + 0.2 == 0.3)              # False
+print(math.isclose(0.1 + 0.2, 0.3))  # True
+t = 0.0
+for _ in range(10):
+    t += 0.1
+print(t)                             # 0.9999999999999999
+print(sum([0.1] * 10))               # 1.0
+```
+
+El último `1.0` es de `sum()`, que en 3.12 usa más precisión intermedia<Cita f="python-flotante" />. El bucle a mano no.
+
+### La plata
+
+Para montos, usá enteros (centavos) o un tipo decimal exacto. La documentación de PostgreSQL recomienda `numeric` y desaconseja `real` y `double precision` cuando hace falta exactitud<Cita f="postgres" loc="§8.1" />. En Python está `decimal`<Cita f="python-flotante" />:
+
+```python
+from decimal import Decimal
+print(Decimal("0.10") + Decimal("0.20"))   # 0.30
+print(sum([10] * 1000) / 100)              # 100.0  (mil conceptos en centavos)
+```
+
+Creá el `Decimal` desde texto. `Decimal(0.1)` copia el error que el flotante ya tenía.
+
+Otra codificación es **BCD** (*binary-coded decimal*): 4 bits por cada dígito decimal, así 13 queda `0001 0011` y no `1101`<Cita f="kfupm-codigos" />.
+
+Para detectar errores al transmitir se agrega un **bit de paridad**, que deja par (o impar) la cantidad de unos. Detecta una cantidad impar de bits cambiados; dos a la vez pasan sin aviso<Cita f="kfupm-codigos" />.
+
+### Texto: código y codificación
+
+**Unicode** le asigna a cada carácter un número, el **punto de código** (*code point*), como U+00F1 para la ñ. **UTF-8** dice cómo convertir ese número en bytes: usa de 1 a 4, y los primeros 128 son iguales a **ASCII**<Cita f="rfc3629" loc="§1 y §3" />.
+
+| Carácter | Punto de código | Bytes en UTF-8 |
+|---|---|---|
+| A | U+0041 | `41` |
+| ñ | U+00F1 | `c3 b1` |
+| € | U+20AC | `e2 82 ac` |
+| 😀 | U+1F600 | `f0 9f 98 80` |
+
+En Python, `len("ñ")` es 1 (un punto de código) y `len("ñ".encode())` es 2 (dos bytes)<Cita f="python-tipos" loc="str.encode" />. Si leés esos bytes con la codificación equivocada, `"año".encode().decode("latin-1")` devuelve `aÃ±o`.
+
+### Orden de bytes
+
+Un número de varios bytes se puede guardar empezando por el byte menos significativo (**little-endian**, como x86) o por el más significativo (**big-endian**, el "orden de red")<Cita f="dive" loc="§4.7" />. Con `0x12345678`, `int.to_bytes`<Cita f="python-tipos" loc="int.to_bytes" /> da `12 34 56 78` en big y `78 56 34 12` en little. Cuando leas un archivo binario o un paquete, fijate qué orden declara el formato.
+
+<Profundizar titulo="Por qué el orden de la suma cambia el resultado">
+
+Cada operación flotante redondea<Cita f="goldberg" loc="Rounding Error" />, así que sumar en otro orden puede dar otro número. En Python 3.12.3, `1e16 + 1 == 1e16` da `True`: el 1 es más chico que la separación entre dos flotantes vecinos a esa altura y desaparece. Si sumás muchos valores chicos a un total enorme, uno por uno, pueden perderse todos. Para sumar listas, `math.fsum` redondea una sola vez al final<Cita f="python-flotante" />.
+
+</Profundizar>
+
+</Formal>
