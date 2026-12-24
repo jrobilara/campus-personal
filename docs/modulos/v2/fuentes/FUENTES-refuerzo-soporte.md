@@ -38,7 +38,7 @@
 |---|---|---|---|---|---|
 | 1 | Hambruna en planificación por prioridades; subir prioridad periódicamente | Profundizar, q-hambruna | ostep-mlfq | cap. 8, §8.2 y §8.3 | PDF leído con pdftotext; el traslado a tickets está dicho como analogía |
 | 2 | L = λW; exacta si el sistema está vacío al inicio y al final | Profundizar, e-little-tickets, q-little-meta | little-2011 | §1 y §2.1 (teorema LL.1) | PDF leído con pdftotext |
-| 3 | Matriz de 3×3 del tema | e-orden-cinco-tickets, q-medio-alta | atlassian-impacto-urgencia | — | Es la matriz de ejemplo del propio tema, no de Atlassian |
+| 3 | Impacto alto puede tener urgencia baja si el daño llega después | q-impacto-alto-lejano | atlassian-impacto-urgencia | definición de urgency | Extracto textual por WebFetch; el caso de sueldos es inventado (e-orden-cinco-tickets usa la matriz de ejemplo del tema, sin fuente) |
 | 4 | SLI, SLO, SLA | q-cual-es-sli | google-sre-slo | cap. 4 | Ya verificado en v1 |
 | 5 | 99 % = 7,2 h/mes | q-caida-99 | google-sre-disponibilidad | Table 1-1 | Ya verificado en v1; 1 % de 720 h |
 

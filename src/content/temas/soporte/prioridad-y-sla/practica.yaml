@@ -147,8 +147,7 @@ ejercicios:
       - 'Impacto medio, urgencia baja: un informe de un sector sale con el formato corrido.'
       - 'Impacto bajo, urgencia baja: alguien pide cambiar el fondo de pantalla.'
     explicacion: |
-      Según la matriz quedan P1, P2, P3, P4 y P5, sin empates. El cálculo de fin de año tiene impacto alto pero tiempo de sobra.
-    fuente: atlassian-impacto-urgencia
+      Según la matriz del tema quedan P1, P2, P3, P4 y P5, sin empates. El cálculo de fin de año tiene impacto alto pero tiempo de sobra.
 
 casos:
   - id: c-lunes-gerente-enojado
@@ -267,13 +266,13 @@ trivia:
     dificultad: basico
     fuente: google-sre-disponibilidad
     ubicacion: 'Table 1-1'
-  - id: q-medio-alta
-    pregunta: 'En la matriz de ejemplo de 3 por 3, ¿qué prioridad tiene impacto medio con urgencia alta?'
+  - id: q-impacto-alto-lejano
+    pregunta: 'Un error en el cálculo de sueldos afectará a toda la empresa, pero recién dentro de varios meses. ¿Cómo lo clasificás hoy?'
     opciones:
-      - { texto: 'P2', correcta: true }
-      - { texto: 'P1' }
-      - { texto: 'P3' }
-      - { texto: 'P4' }
-    explicacion: 'En esa matriz solo el impacto alto con urgencia alta es P1. Medio con alta queda en P2, igual que alto con media.'
+      - { texto: 'Impacto alto y urgencia baja', correcta: true }
+      - { texto: 'Impacto bajo y urgencia baja' }
+      - { texto: 'Impacto alto y urgencia alta' }
+      - { texto: 'Impacto bajo y urgencia alta' }
+    explicacion: 'El impacto mide el efecto sobre el negocio, que es grande; la urgencia mide cuánto falta para que se sienta, y todavía falta mucho.'
     dificultad: avanzado
     fuente: atlassian-impacto-urgencia
