@@ -162,6 +162,34 @@ ejercicios:
       La varianza escala con el cuadrado del factor: $\operatorname{Var}(2X) = 4\operatorname{Var}(X)$. Lo que se duplica es el desvío estándar.
     fuente: mit1805
 
+  - id: e-parejas-modelo
+    tipo: emparejar
+    enunciado: Uní cada situación con el modelo que probarías primero.
+    pares:
+      - { izquierda: 'Cuántos de 50 servidores independientes fallan este mes', derecha: Binomial }
+      - { izquierda: 'Cuántas llamadas entran en una hora', derecha: Poisson }
+      - { izquierda: 'Cuánto falta para la próxima llamada', derecha: Exponencial }
+      - { izquierda: 'El error de un sensor, suma de muchos efectos chicos', derecha: Normal }
+    explicacion: |
+      La binomial cuenta éxitos en una cantidad fija de intentos; la Poisson cuenta eventos en un intervalo; la exponencial mide la espera entre eventos; la normal describe medidas continuas en forma de campana.
+    fuente: mit1805
+  - id: e-espera-exponencial
+    tipo: numerico
+    enunciado: |
+      El tiempo entre llamadas a la mesa de ayuda es exponencial con media 10 minutos. ¿Cuál es la probabilidad de esperar **más de 20 minutos** por la próxima? Respondé como número entre 0 y 1, con tres decimales.
+    respuesta: 0.135
+    tolerancia:
+      absoluta: 0.001
+    unidad: ''
+    explicacion: |
+      La media es $1/\lambda = 10$, así que $\lambda = 0{,}1$. $P(X > 20) = e^{-0{,}1 \cdot 20} = e^{-2} \approx 0{,}135$.
+    erroresComunes:
+      - valor: 0.865
+        explicacion: Ese es $P(X \le 20)$, la probabilidad de que la llamada llegue antes.
+      - valor: 0.5
+        explicacion: Dividiste 10 por 20. La exponencial no baja en proporción inversa al tiempo.
+    fuente: mit1805
+
 casos:
   - id: c-rafaga-de-tickets
     titulo: 22 tickets en una hora
@@ -227,3 +255,60 @@ problemas:
     ubicacion: §1.3.6.6.19 (Poisson) para la fórmula
     url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm
     dificultad: basico
+
+trivia:
+  - id: q-sin-memoria
+    pregunta: 'Las llamadas llegan con espera exponencial y ya van 10 minutos sin ninguna. ¿Cómo queda la probabilidad de esperar otros 10 o más?'
+    opciones:
+      - { texto: 'Igual que la de esperar 10 o más desde cero', correcta: true }
+      - { texto: 'Menor, porque ya toca una llamada' }
+      - { texto: 'Mayor, porque hoy vienen espaciadas' }
+      - { texto: 'Es cero: en 10 minutos tiene que entrar' }
+    explicacion: 'La exponencial no tiene memoria: lo ya esperado no cambia lo que falta. Pensar que "ya toca" es el error del jugador.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Reading 5c, §4'
+  - id: q-covarianza-cero
+    pregunta: 'Dos variables tienen covarianza cero. ¿Qué podés asegurar?'
+    opciones:
+      - { texto: 'Que Var(X+Y) = Var(X) + Var(Y)', correcta: true }
+      - { texto: 'Que son independientes' }
+      - { texto: 'Que una no depende para nada de la otra' }
+      - { texto: 'Que las dos tienen la misma varianza' }
+    explicacion: 'Con covarianza cero se anula el término cruzado de la varianza de la suma. No asegura independencia: con Y = X² y X simétrica la covarianza es 0 y la dependencia es total.'
+    dificultad: avanzado
+    fuente: mit1805
+    ubicacion: 'Reading 7b, §2.1'
+  - id: q-promedio-de-una-suma
+    pregunta: 'X e Y son dos tiempos que dependen uno del otro. ¿Cuándo vale E[X+Y] = E[X] + E[Y]?'
+    opciones:
+      - { texto: 'Siempre, dependan o no', correcta: true }
+      - { texto: 'Solo si son independientes' }
+      - { texto: 'Solo si tienen covarianza positiva' }
+      - { texto: 'Solo si las dos son normales' }
+    explicacion: 'La esperanza es lineal sin condiciones. La independencia hace falta para sumar varianzas sin el término de covarianza.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Reading 4b, linealidad de la esperanza'
+  - id: q-var-suma-covarianza
+    pregunta: 'Var(X) = 4, Var(Y) = 9 y Cov(X, Y) = 3. ¿Cuánto vale Var(X+Y)?'
+    opciones:
+      - { texto: '19', correcta: true }
+      - { texto: '13' }
+      - { texto: '16' }
+      - { texto: '22' }
+    explicacion: '4 + 9 + 2·3 = 19. Sumar solo 4 + 9 ignora que se mueven juntas, y 16 suma la covarianza una sola vez.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Reading 7b, §2.1, propiedad 5'
+  - id: q-cola-pesada-media
+    pregunta: 'Los tamaños de archivo de un servidor siguen una cola pesada con α = 1,5. ¿Qué es cierto en el modelo?'
+    opciones:
+      - { texto: 'La media es finita y la varianza infinita', correcta: true }
+      - { texto: 'La media y la varianza son infinitas' }
+      - { texto: 'La media y la varianza son finitas' }
+      - { texto: 'La media es infinita y la varianza finita' }
+    explicacion: 'Con 1 < α < 2 la media existe pero la varianza no es finita, así que el promedio se estabiliza muy despacio y el desvío estándar no resume nada útil.'
+    dificultad: avanzado
+    fuente: crovella
+    ubicacion: '§2.3'
