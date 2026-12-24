@@ -35,3 +35,8 @@ Ejercicios y trivia: resueltos, coinciden (6 ns; 837; orden; 3 pares; falso; por
 "con `gcc -O1`, probando" → "con `gcc -O1`, imprimiendo la suma al final (si no la usás, el compilador puede borrar el lazo) y probando".
 
 **Estado del tema: OBSERVADO · 2 abiertos**
+
+## Cierre final (2026-12-24, director)
+Cada hallazgo se corrigió con el texto que propuso el verificador, comparado contra el diff. El área pasa todavía por la validación Opus.
+
+**Estado del tema: APROBADO · 0 abiertos**

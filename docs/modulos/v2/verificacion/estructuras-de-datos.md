@@ -35,3 +35,8 @@ Ejercicios y trivia: resueltos, coinciden (0,75; 9; orden de inserción; 5 pares
 "meter y sacar $O(\log n)$" → "meter y sacar $O(\log n)$ (amortizado si el arreglo tiene que crecer)".
 
 **Estado del tema: OBSERVADO · 2 abiertos**
+
+## Cierre final (2026-12-24, director)
+Cada hallazgo se corrigió con el texto que propuso el verificador, comparado contra el diff. El área pasa todavía por la validación Opus.
+
+**Estado del tema: APROBADO · 0 abiertos**

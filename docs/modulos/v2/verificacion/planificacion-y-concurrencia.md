@@ -35,3 +35,8 @@ Ejercicios y trivia: resueltos, coinciden (7,33; 2,5; orden de la sección crít
 **H1 (menor): la cita del mutex.** Sumar a las fuentes OSTEP cap. 28, "Locks" (`https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf`, que no abrí: el autor tiene que leerlo antes), o cambiar el texto por: "**Mutex** (cerrojo): la forma habitual de lograr la exclusión mutua: lo toma un hilo y los demás esperan hasta que lo suelta."
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-24, director)
+Cada hallazgo se corrigió con el texto que propuso el verificador, comparado contra el diff. El área pasa todavía por la validación Opus.
+
+**Estado del tema: APROBADO · 0 abiertos**

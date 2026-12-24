@@ -37,3 +37,8 @@ Enunciado: "Reproducí el caso del principio en tu máquina. Guardá el arreglo 
 **H2 (medio): ubicación equivocada de `mit-isa`.** La URL es `c9s1` (9.1, diapositivas anotadas); 9.2 son los videos. En el frontmatter, `ubicacion: "unidad 9, §9.2"` → `"unidad 9, §9.1, diapositiva Instruction Set Architecture (ISA)"`.
 
 **Estado del tema: OBSERVADO · 2 abiertos**
+
+## Cierre final (2026-12-24, director)
+Cada hallazgo se corrigió con el texto que propuso el verificador, comparado contra el diff. El área pasa todavía por la validación Opus.
+
+**Estado del tema: APROBADO · 0 abiertos**

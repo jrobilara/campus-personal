@@ -55,3 +55,8 @@ Consigna (146 caracteres): "Arranca con 100 + 50. Pasá a 16 bits: ¿sigue desbo
 **H6 (menor): falta la señal.** "esa conversión es **definida por la implementación** (no indefinida)" → "en C11 el resultado de esa conversión es **definido por la implementación**, o se emite una señal (no es comportamiento indefinido)".
 
 **Estado del tema: OBSERVADO · 6 abiertos**
+
+## Cierre final (2026-12-24, director)
+Cada hallazgo se corrigió con el texto que propuso el verificador, comparado contra el diff. El área pasa todavía por la validación Opus.
+
+**Estado del tema: APROBADO · 0 abiertos**

@@ -44,3 +44,8 @@ Reemplazar "Cuesta $\Theta(m \cdot k)$ cuentas de candidatos, con $k$ monedas (c
 Texto: "Su promedio es $O(n \log n)$ si suponés que todas las permutaciones de la entrada son igual de probables, algo que los datos reales no tienen por qué cumplir. Eligiendo el pivote al azar, la suposición deja de hacer falta: el azar lo pone el algoritmo<Cita f="erickson-rec" loc="§1.5, Analysis" />."
 
 **Estado del tema: OBSERVADO · 3 abiertos**
+
+## Cierre final (2026-12-24, director)
+Cada hallazgo se corrigió con el texto que propuso el verificador, comparado contra el diff. El área pasa todavía por la validación Opus.
+
+**Estado del tema: APROBADO · 0 abiertos**
