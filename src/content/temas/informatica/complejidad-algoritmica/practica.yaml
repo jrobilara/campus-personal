@@ -1,0 +1,175 @@
+tarjetas:
+  - id: t-o-cota-superior
+    frente: ¿Qué clase de cota expresa la O grande?
+    dorso: Una cota por arriba, a partir de cierto n y salvo un factor constante.
+    fuente: mcs
+  - id: t-theta
+    frente: ¿Cuándo se dice que f es Θ de g?
+    dorso: Cuando f es O de g y g es O de f.
+    fuente: mcs
+  - id: t-amortizado
+    frente: ¿Qué costo tiene agregar al final de una lista de Python, amortizado?
+    dorso: Θ(1), aunque alguna inserción suelta copie todo y cueste Θ(n).
+    fuente: mit-intro
+  - id: t-peor-rapido
+    frente: ¿Con qué entrada el quicksort de último pivote cae en su peor caso?
+    dorso: Con datos ya ordenados (o al revés), que dejan particiones totalmente desbalanceadas.
+    fuente: erickson-rec
+  - id: t-cota-ordenar
+    frente: ¿Cuál es el piso de comparaciones en el peor caso para ordenar comparando?
+    dorso: Ω(n log n).
+    fuente: mit-intro
+  - id: t-binaria-requisito
+    frente: ¿Qué le tenés que exigir a un arreglo para usar búsqueda binaria?
+    dorso: Que esté ordenado por la clave que buscás.
+    fuente: mit-intro
+  - id: t-dp-idea
+    frente: ¿Qué evita la programación dinámica?
+    dorso: Recalcular el mismo subproblema, porque guarda cada resultado.
+    fuente: erickson-pd
+  - id: t-np-letra
+    frente: ¿Qué significa la N de NP?
+    dorso: No determinista. NP son problemas cuyas respuestas sí se verifican en tiempo polinomial.
+    fuente: erickson-np
+
+ejercicios:
+  - id: e-triplicar-cuadratico
+    tipo: numerico
+    enunciado: Un proceso de costo Θ(n²) tarda 2 s con 10000 registros. Suponiendo que manda el término cuadrático y la misma máquina, ¿cuántos segundos tardará con 30000?
+    respuesta: 18
+    tolerancia: { absoluta: 0.5 }
+    unidad: s
+    explicacion: |
+      Triplicar $n$ multiplica $n^2$ por 9. $2 \cdot 9 = 18$ s.
+    erroresComunes:
+      - valor: 6
+        explicacion: Eso vale para un costo lineal. En uno cuadrático el factor se eleva al cuadrado.
+      - valor: 4
+        explicacion: Sumaste o duplicaste. El tiempo cuadrático escala con el factor al cuadrado.
+    fuente: mcs
+  - id: e-miradas-binaria
+    tipo: numerico
+    enunciado: ¿Cuántos elementos mira como máximo una búsqueda binaria en un arreglo ordenado de 1000000 de elementos?
+    respuesta: 20
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      El máximo es $\lfloor \log_2 n \rfloor + 1$. Como $2^{19} \le 10^6 < 2^{20}$, da $19 + 1 = 20$.
+    erroresComunes:
+      - valor: 500000
+        explicacion: Ese es el promedio aproximado de una búsqueda lineal, no de la binaria.
+      - valor: 19
+        explicacion: Olvidaste el último paso, cuando queda un solo elemento por mirar.
+    fuente: mit-intro
+  - id: e-ordenar-crecimiento
+    tipo: ordenar
+    enunciado: Ordená de menor a mayor crecimiento cuando n se hace grande.
+    pasos:
+      - Constante (1)
+      - Logarítmico (log n)
+      - Lineal (n)
+      - Lineal por logarítmico (n log n)
+      - Cuadrático (n²)
+      - Exponencial (2ⁿ)
+    explicacion: Para n grande cada una queda por debajo de la siguiente, sin importar las constantes.
+    fuente: mit-intro
+  - id: e-algoritmo-costo
+    tipo: emparejar
+    enunciado: Uní cada algoritmo con su costo en el peor caso.
+    pares:
+      - { izquierda: Búsqueda binaria, derecha: Θ(log n) }
+      - { izquierda: Búsqueda lineal, derecha: Θ(n) }
+      - { izquierda: Ordenar por mezcla, derecha: Θ(n log n) }
+      - { izquierda: Ordenar por inserción, derecha: Θ(n²) }
+    distractores: [Θ(2ⁿ)]
+    explicacion: Inserción es cuadrática cuando los datos vienen al revés; mezcla mantiene n log n con cualquier entrada.
+    fuente: mit-intro
+  - id: e-vuelto-voraz
+    tipo: opcion-multiple
+    enunciado: Con monedas de 1, 3 y 4, un algoritmo voraz que siempre toma la moneda más grande posible da vuelto de 6. ¿Qué pasa?
+    opciones:
+      - texto: Usa tres monedas cuando alcanzaban dos
+        correcta: true
+        explicacion: Toma 4, 1 y 1; con 3 y 3 alcanzaban dos.
+      - texto: Usa dos monedas, que es lo óptimo
+        explicacion: El voraz toma primero el 4 y después solo le quedan monedas de 1.
+      - texto: No puede dar el vuelto exacto
+        explicacion: Con la moneda de 1 siempre se completa el monto.
+      - texto: Usa seis monedas de 1
+        explicacion: El voraz prefiere las monedas grandes mientras entren.
+    fuente: erickson-voraz
+  - id: e-lineal-siempre
+    tipo: verdadero-falso
+    enunciado: Un algoritmo Θ(n) siempre tarda menos que uno Θ(n²), para cualquier tamaño de entrada.
+    respuesta: false
+    justificacion: La notación ignora las constantes y vale a partir de cierto n. Con entradas chicas el cuadrático puede ganar.
+    fuente: mcs
+
+problemas:
+  - id: p-duplicar-y-medir
+    enunciado: Tomá una función tuya que recorra listas y medila con n, 2n, 4n y 8n. Calculá los cocientes, decí qué orden sugieren y qué pudo meter ruido.
+    fuente: mit-intro
+    ubicacion: clase 1, modelo de cómputo y medición
+    dificultad: basico
+  - id: p-voraz-contraejemplo
+    enunciado: Escribí voraz() y minimo() y buscá, probando montos de 1 a 50, otro juego de monedas donde el voraz falle. Anotá el menor monto que lo delata.
+    fuente: erickson-voraz
+    ubicacion: ejercicio del vuelto
+    dificultad: intermedio
+  - id: p-rapido-ordenado
+    enunciado: Implementá quicksort con último elemento como pivote, contá comparaciones con datos al azar y ya ordenados para n = 100, 200 y 400. Después elegí el pivote al azar y repetí.
+    fuente: erickson-rec
+    ubicacion: §1.5, Quicksort
+    dificultad: intermedio
+
+trivia:
+  - id: q-duplicar-n
+    pregunta: Un algoritmo cuadrático tarda 3 s con n datos. ¿Cuánto esperás con 2n datos?
+    opciones:
+      - { texto: "Unos 12 s", correcta: true }
+      - { texto: "Unos 6 s" }
+      - { texto: "Unos 9 s" }
+      - { texto: "Unos 3 s" }
+    explicacion: Duplicar n multiplica n² por 4. Los 6 s serían de un algoritmo lineal.
+    dificultad: basico
+    fuente: mcs
+  - id: q-omega
+    pregunta: ¿Qué notación usarías para decir que un algoritmo tarda al menos cuadrático?
+    opciones:
+      - { texto: "Ω(n²)", correcta: true }
+      - { texto: "O(n²)" }
+      - { texto: "o(n²)" }
+      - { texto: "O(log n)" }
+    explicacion: Ω es la cota inferior. O acota por arriba, así que no sirve para decir "al menos".
+    dificultad: basico
+    fuente: mcs
+  - id: q-merge-peor
+    pregunta: ¿Cuál es el costo de merge sort en el peor caso?
+    opciones:
+      - { texto: "Θ(n log n)", correcta: true }
+      - { texto: "Θ(n²)" }
+      - { texto: "Θ(n)" }
+      - { texto: "Θ(log n)" }
+    explicacion: Parte en mitades hasta el fondo (log n niveles) y cada nivel cuesta n al mezclar, con cualquier entrada.
+    dificultad: basico
+    fuente: mit-intro
+  - id: q-amortizado-no-azar
+    pregunta: ¿Sobre qué se reparte el costo en el análisis amortizado?
+    opciones:
+      - { texto: "Sobre una secuencia de operaciones", correcta: true }
+      - { texto: "Sobre todas las entradas posibles al azar" }
+      - { texto: "Sobre los núcleos del procesador" }
+      - { texto: "Sobre las entradas del mejor caso" }
+    explicacion: Amortizado es el total de una secuencia dividido por la cantidad de operaciones. No hay probabilidades; eso es el promedio.
+    dificultad: intermedio
+    fuente: mit-intro
+  - id: q-np-verificar
+    pregunta: ¿Qué caracteriza a un problema de la clase NP?
+    opciones:
+      - { texto: "Una respuesta sí se puede verificar en tiempo polinomial", correcta: true }
+      - { texto: "No se puede resolver en tiempo polinomial" }
+      - { texto: "Solo admite algoritmos exponenciales" }
+      - { texto: "No se puede verificar en tiempo polinomial" }
+    explicacion: NP habla de verificar, no de no poder resolver. Todos los problemas de P también están en NP.
+    dificultad: intermedio
+    fuente: erickson-np

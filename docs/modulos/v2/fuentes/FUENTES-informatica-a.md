@@ -24,3 +24,24 @@
 
 ### No usadas
 - Bryant y O'Hallaron (sin acceso): reemplazado por Dive into Systems.
+
+## complejidad-algoritmica
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Contar operaciones en función de n; tabla de órdenes | Intuición, Formal | mit-intro | clase 1 | PDF leído (pdftotext) |
+| 2 | O, Ω (g = O(f)), Θ; constantes | Formal, Ojo, t-o-cota-superior, t-theta, e-lineal-siempre, q-omega | mcs | §13.7.2, 13.7.3, 13.7.5, Def. 13.7.9 | PDF leído |
+| 3 | Arreglo dinámico: Θ(1) amortizado; definición de amortizado | Formal, Profundizar, t-amortizado, q-amortizado-no-azar | mit-intro | clase 2 | PDF leído |
+| 4 | Binaria sobre arreglo ordenado; inserción y mezcla | Formal, práctica | mit-intro | clases 3 y 4 | PDF leído |
+| 5 | Cota Ω(n log n) por comparación; conteo y radix | Formal, t-cota-ordenar | mit-intro | clase 5 | PDF leído |
+| 6 | Quicksort: peor O(n²); promedio bajo permutaciones equiprobables | Formal, t-peor-rapido | erickson-rec | §1.5, Analysis | PDF leído |
+| 7 | Dividir y conquistar | Formal | erickson-rec | §1.6 | Encabezado y texto del PDF |
+| 8 | Voraz exige demostración; monedas donde falla | Formal, e-vuelto-voraz | erickson-voraz | cap. 4, texto de ejercicios | PDF leído; el contraejemplo 1-3-4 lo calculé y ejecuté |
+| 9 | Programación dinámica: recursión sin repetición | Formal, t-dp-idea | erickson-pd | §3.4 | PDF leído |
+| 10 | P, NP, NP-hard, NP-completo; NP = nondeterministic polynomial | Formal, t-np-letra, q-np-verificar | erickson-np | §12.1 a §12.3 y nota sobre máquinas no deterministas | PDF leído |
+
+### Medidos o inventados
+- Tabla de tiempos del reporte y 0,006 s con diccionario: medidos (Python 3.12.3). El escenario del reporte es inventado. "Más de diez minutos" con 100000 es extrapolación cuadrática (5,3 s × 156 ≈ 14 min).
+- 28 cambios de tamaño en mil append y 2 692 537 llamadas de Fibonacci(30): medidos.
+
+### No usadas
+- Cormen (sin acceso): reemplazado por MIT 6.006, Erickson y Lehman-Leighton-Meyer.
