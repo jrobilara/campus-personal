@@ -45,3 +45,14 @@
 **H2 (menor): el caso del LED verde no cierra.** `practica.yaml` c-led-apagado: con LED verde dice que aparecen "unos 3 V" en la resistencia (implica LED de 2 V), pero la fuente citada da 3,4 V típicos para verde (p. 51), o sea ~1,6 V. Además el desenlace `quemado` dice que el LED estaba al derecho con un cable flojo y `invertido` que estaba al revés. Corrección: LED rojo, y una sola causa real.
 
 **H3 (menor): citas y ubicaciones.** `t-led-no-ohmico` cita fiore-semi, pero "no es óhmico" lo sostiene OpenStax §9.4. El frontmatter de fiore-dc dice "pp. 75-83, 111 y 115" y lo usado son pp. 79, 82 y 103.
+
+## Cierre de ronda 2 (2026-12-24, `git show 7469d3d`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (7469d3d) | Margen explicado y declarado en el enunciado como regla de criterio. 2 × 1,44 = 2,88 W: la única primera opción que la cumple es 3 W (valor que la propia hoja Yageo lista). Hoja abierta (p. 3, V.2, 27-09-2023): 100 % hasta 70 °C y cero a 155 °C |
+| H2 | CERRADO (7469d3d) | LED rojo, ~3 V en la resistencia, y una sola causa (polaridad) en los dos desenlaces |
+| H3 | CERRADO (7469d3d) | `t-led-no-ohmico` cita openstax-up2; frontmatter pp. 79, 82 y 103 |
+
+Hallazgos nuevos: ninguno. El YAML parsea.
+
+**Estado del tema: APROBADO** · 0 abiertos

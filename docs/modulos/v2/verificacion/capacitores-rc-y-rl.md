@@ -49,3 +49,17 @@
 **H5 (medio): problema que no se puede hacer desde el enlace.** La página §10.5 no tiene problemas. Están en https://openstax.org/books/university-physics-volume-2/pages/10-problems, sección 10.5, números 49 a 57.
 
 **H6 (menor): precisiones.** (a) Ganssle apartó dos muestras, no una: la de 157 ms y otra de 11,3 ms. (b) 1 µF es el ejemplo de Fiore en amplificadores; en integrados digitales lo habitual es 100 nF cerámico (conocimiento propio, sin fuente abierta). (c) p-led-capacitor no fija la resistencia: con 330 Ω τ ≈ 0,33 s, difícil de contar; sugerir 1 kΩ o más.
+
+## Cierre de ronda 2 (2026-12-24, `git show 7469d3d`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (7469d3d) | La lección dice en paralelo, antiparalelo, nunca en serie |
+| H2 | CERRADO (7469d3d) | p. 272 en texto, trivia y frontmatter |
+| H3 | CERRADO (7469d3d) | pp. 384 y 388; la p. 384 trae la fórmula de fc y los 3 dB |
+| H4 | CERRADO (7469d3d) | 10·fc = −20,04 dB y 100·fc = −40,00 dB: la consigna da 20 dB, dentro del rango del simulador; los 17 dB desde fc están aclarados |
+| H5 | CERRADO (7469d3d) | `10-problems`, 49 a 57 |
+| H6 | CERRADO (7469d3d) | Dos muestras apartadas como en Ganssle; 1 µF acotado a los amplificadores del libro; 1 kΩ y 1000 µF dan τ = 1 s |
+
+Hallazgos nuevos: ninguno. El YAML parsea.
+
+**Estado del tema: APROBADO** · 0 abiertos

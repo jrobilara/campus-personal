@@ -52,3 +52,19 @@
 - 220 V: Resolución 618/99, Secretaría de Industria, Comercio y Minería (considerando: la tensión de distribución domiciliaria es de 220 volt). https://www.argentina.gob.ar/normativa/nacional/norma-59641/texto
 - 50 Hz: Resolución 137/92, Anexo 16, §2.1(a): frecuencia nominal 50 Hz ±0,2 Hz, referida al sistema de transporte. https://www.argentina.gob.ar/normativa/recurso/74669/res137-92ANEXO16-g/htm
 - No comprobé la vigencia de ninguna de las dos.
+
+## Cierre de ronda 2 (2026-12-24, `git show 7469d3d`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (7469d3d) | Fiore AC pp. 313-314: pico de impedancia, fase 0, f0 igual con Q ≥ 10 y algo menor con Q bajo, tanque como pasabanda. Tarjeta `t-resonancia-paralelo` correcta. Queda H6 |
+| H2 | CERRADO (7469d3d) | Pide no polarizado, menos tensión y avisa los 10 W |
+| H3 | CERRADO (7469d3d) | §10.3, p. 384 |
+| H4 | CERRADO (7469d3d) | `15-problems`: 24-29 (§15.3) y 36-42 (§15.5). Bajo §15.5 llega al 43, que es un dispositivo de circuito desconocido, no un RLC dado: bien excluido |
+| H5 | CERRADO (7469d3d) | q-eficaz-220 cita openstax §15.4 |
+
+Las resoluciones 618/99 (220 V, considerandos) y 137/92 SE, Anexo 16 §2.1(a) (50 Hz ±0,2 Hz, transporte) se citan como lo que son, sin afirmar vigencia (volví a abrir la 137/92: Secretaría de Energía, 30-11-1992).
+
+## Hallazgos abiertos
+**H6 (menor, nuevo): dos cosas sin respaldo en el texto agregado.** (a) `tema.mdx` §En paralelo es al revés: "La sintonía de una radio sencilla como la del caso suele armarse así" no lleva cita, y las pp. 313-314 no hablan de radios (la sugerencia fue mía, sin fuente). Corrección: borrar la oración o citar una fuente que lo diga. (b) `practica.yaml` `t-f0` ahora dice "en serie o en paralelo" y sigue citando openstax §15.5, que trata el serie. Corrección: `fuente: fiore-ac`.
+
+**Estado del tema: OBSERVADO** · 1 abierto
