@@ -54,11 +54,11 @@ ejercicios:
       absoluta: 0.5
     unidad: cuentas
     explicacion: |
-      El temporizador avanza a $16\,000\,000/64 = 250\,000$ cuentas por segundo, o sea 250 por milisegundo. Como arranca en 0, el valor de comparación a cargar es 249.
+      El temporizador avanza a $16\,000\,000/64 = 250\,000$ cuentas por segundo, o sea 250 por milisegundo. En el modo de comparación con reinicio (CTC, §14.7.2 de la hoja de datos) la cuenta arranca en 0 y vuelve a 0 al llegar al valor de comparación, así que hay que cargar 249.
     erroresComunes:
       - valor: 16000
         explicacion: Te olvidaste del divisor previo de 64.
-    fuente: berkeley-es
+    fuente: atmega328p
   - id: e-orden-escritura-i2c
     tipo: ordenar
     enunciado: Ordená lo que pasa cuando el controlador **escribe un byte** en un periférico I2C y termina.
@@ -119,9 +119,9 @@ casos:
         tipo: decision
         texto: Las dos puntas dicen 115200 y todavía hay errores. ¿Y ahora?
         opciones:
-          - texto: Calculo el error de baudios con mi cristal y pruebo 9600 o el modo de doble velocidad.
+          - texto: Calculo el error de baudios con mi cristal y bajo a una velocidad que salga limpia, como 9600.
             va: final-bien
-            consecuencia: A 16 MHz, 115200 tiene −3,5 % de error, por encima de lo recomendado. Con 9600 el texto sale perfecto.
+            consecuencia: A 16 MHz, 115200 tiene −3,5 % de error, por encima de lo recomendado. El modo de doble velocidad mejora (+2,1 %) pero sigue fuera de su límite (±1,5 %). Con 9600 el texto sale perfecto.
           - texto: Agrego una pausa larga entre letra y letra.
             va: final-regular
             consecuencia: Mejora un poco porque el receptor se vuelve a sincronizar en cada inicio, pero siguen apareciendo letras mal.

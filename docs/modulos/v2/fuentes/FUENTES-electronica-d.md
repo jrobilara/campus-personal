@@ -79,3 +79,23 @@
 
 ## Pedidos al director
 - El libro de Lee y Seshia (PDF del autor) supera el tope de tamaño de WebFetch: no se citó; se usó el curso de Berkeley de los mismos autores.
+
+## Correcciones tras la verificación (2026-12-24)
+
+| Afirmación | Dónde | Fuente | Ubicación | Cómo verifiqué |
+|---|---|---|---|---|
+| 1 kΩ en serie y 2 kΩ a masa (al revés, 1,67 V) | micro, Formal | cálculo | — | 5×2/3 = 3,33; 5×1/3 = 1,67 |
+| VIH = 0,6·VCC | micro, Formal | atmega328p | §28.2 | Leí |
+| Comparación con reinicio (CTC) | micro, e-timer | atmega328p | §14.7.2 | Leí |
+| Doble velocidad: ±1,5 % con 8 bits (+2,1 % a 115200) | micro, caso | atmega328p | Tablas 19-3 y 19-12 | Leí |
+| DISCONNECT borra el Will; corte a 1,5 × keep alive | sensores, Formal | mqtt5 | §3.1.2.5 y §3.1.2.10 | Leí |
+| Definiciones de rango, sensibilidad, resolución y exactitud | sensores, Formal y trivia | vim (JCGM 200:2012) | §4.7, §4.12, §4.14, §2.13 | Leí el PDF |
+| LoRa 50 kbit/s (Tabla IV); 50 bit/s a 300 kbit/s en el texto | sensores, tabla | ding-iot | Tabla IV y apartado LoRa | Leí |
+| Secciones reales de la clase 04 | placa | mit-pcb4 | — | Abrí la página |
+| Corrientes grandes en capas externas | placa, Formal | mit-pcb3 | Trace Location | Abrí la página |
+| Anteojos, soldador en su soporte, quemaduras | placa, Formal | mit-ehs | §3.3 | Leí |
+| Osciloscopio a tierra; pinza a masa conocida | medir, Ojo | tek-xyz | Ground the Oscilloscope; Ground Clip | Leí; el cortocircuito es deducción eléctrica |
+| Orden para medir corriente, fusible | medir | fluke | Measuring AC or DC Current | Leí |
+| CAT III 600 V | medir | fluke | Safety Information | Leí |
+
+Criterio de oficio, sin cita: 40 mA no es valor de diseño; número de ciclos sin lectura para avisar; corte automático del riego y bomba de baja tensión; rango más alto y borne de 10 A sin fusible; orden del método en placa; aspecto de la soldadura fría.

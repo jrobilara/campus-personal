@@ -5,8 +5,8 @@ tarjetas:
     fuente: openstax-up2
   - id: t-amperimetro-serie
     frente: ¿Cómo se conecta el multímetro para medir **corriente**?
-    dorso: En serie, abriendo el circuito para que la corriente pase por el instrumento.
-    fuente: openstax-up2
+    dorso: En serie; cortás la alimentación, abrís el circuito, lo intercalás y recién ahí das tensión.
+    fuente: fluke
   - id: t-borne-amperes
     frente: Terminaste de medir corriente. ¿Qué hacés antes de medir otra cosa?
     dorso: Devolvés la punta roja al borne de volts; si no, la próxima medición es un cortocircuito.
@@ -63,17 +63,17 @@ ejercicios:
       - valor: 0.03
         explicacion: Te faltó el porcentaje de la lectura.
     fuente: fluke
-  - id: e-orden-diagnostico
+  - id: e-orden-corriente
     tipo: ordenar
-    enunciado: Un circuito a pilas no hace nada. Ordená los pasos según el método del tema.
+    enunciado: Querés medir cuánta corriente toma tu circuito a pilas. El fusible del multímetro ya está revisado. Ordená los pasos.
     pasos:
-      - Mirar polaridades, puentes de estaño y cables sueltos.
-      - Medir la alimentación en las patas de los integrados.
-      - Comprobar que las masas estén unidas.
-      - Buscar la señal de control o el reloj.
-      - Seguir la señal etapa por etapa, partiendo al medio.
-    explicacion: Primero lo barato y lo que afecta a todo; después lo específico.
-    fuente: sre
+      - Cortar la alimentación del circuito.
+      - Abrir el circuito en el punto donde querés medir.
+      - Conectar el multímetro en serie en esa abertura, con la punta roja en el borne de amperes.
+      - Dar alimentación y leer.
+      - Cortar la alimentación y recién ahí sacar el multímetro.
+    explicacion: Nunca se abre ni se conecta con el circuito vivo. Al terminar, la punta roja vuelve al borne de volts.
+    fuente: fluke
   - id: e-emparejar-instrumentos
     tipo: emparejar
     enunciado: Uní cada duda con la herramienta que la contesta mejor.

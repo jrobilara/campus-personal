@@ -5,7 +5,7 @@ tarjetas:
   - id: t-resolucion-exactitud
     frente: Un sensor muestra décimas de grado. ¿Eso garantiza que acierta a la décima?
     dorso: No. Eso es **resolución**; la exactitud puede ser de varios grados de diferencia con la verdad.
-    fuente: hmc-temp
+    fuente: vim
   - id: t-self-heating
     frente: ¿Por qué no conviene hacer pasar mucha corriente por un termistor?
     dorso: Porque se calienta a sí mismo y mide una temperatura que no es la del ambiente.
@@ -19,8 +19,8 @@ tarjetas:
     dorso: Publicar el nivel con **retained**, así el broker se lo entrega al que se suscribe después.
     fuente: mqtt5
   - id: t-will
-    frente: ¿Cómo se entera el tablero de que un nodo se quedó sin pila?
-    dorso: Con el mensaje **Will**, que el broker publica cuando la conexión se corta sin despedida.
+    frente: Un nodo a pila duerme y manda un dato cada 10 minutos. ¿Cómo se entera el tablero de que se quedó sin pila?
+    dorso: Vigilando del lado que recibe; si pasan varios períodos sin lectura, avisa. El **Will** sirve para equipos siempre conectados, no para uno que duerme.
     fuente: mqtt5
   - id: t-corriente-media
     frente: ¿Qué número decide cuánto dura la pila de un nodo que duerme?
@@ -95,7 +95,7 @@ casos:
     titulo: El riego se prendió solo de madrugada
     rol: Sos el dueño del sistema de riego del patio y te despierta el ruido de la bomba a las 4:00.
     contexto: |
-      El broker corre en una placa en tu casa. Dejaste abierto el puerto 1883 en el router para verlo desde afuera, sin usuario ni clave.
+      La bomba es de 12 V. El broker corre en una placa en tu casa. Dejaste abierto el puerto 1883 en el router para verlo desde afuera, sin usuario ni clave.
     inicio: primer-paso
     nodos:
       - id: primer-paso
@@ -131,8 +131,7 @@ casos:
         resultado: mal
         texto: Se vació el tanque, se inundaron las macetas y la bomba quedó trabajando en seco.
     leccion: |
-      Un actuador tiene que fallar hacia lo seguro (apagarse solo) y nadie sin credenciales tiene que poder darle órdenes. Esconder el nombre del tópico no es seguridad.
-    fuente: nist8259a
+      Un actuador tiene que fallar hacia lo seguro (apagarse solo) y nadie sin credenciales tiene que poder darle órdenes. Esconder el nombre del tópico no es seguridad. (Lo del corte automático es criterio de diseño.)
 
 problemas:
   - id: p-calibrar-termistor
@@ -148,7 +147,7 @@ problemas:
 
 trivia:
   - id: q-sensor-resolucion
-    pregunta: ¿Cómo se llama cuánto se aparta una medición del valor verdadero?
+    pregunta: ¿Cómo se llama qué tan cerca está una medición del valor verdadero?
     opciones:
       - { texto: Exactitud, correcta: true }
       - { texto: Resolución }
@@ -156,8 +155,8 @@ trivia:
       - { texto: Sensibilidad }
     explicacion: La resolución es el escalón más chico; la sensibilidad, cuánto cambia la salida por unidad medida.
     dificultad: basico
-    fuente: hmc-temp
-    ubicacion: Integrated Silicon Linear Sensors
+    fuente: vim
+    ubicacion: §2.13
   - id: q-ntc
     pregunta: ¿Qué le pasa a la resistencia de un termistor NTC cuando sube la temperatura?
     opciones:

@@ -24,11 +24,18 @@ fuentes:
     edicion: Spring 2012
     ubicacion: secciones Thermistors, Integrated Silicon Linear Sensors y Calibration
     academica: true
+  - id: vim
+    tipo: doc-oficial
+    autor: BIPM (JCGM)
+    titulo: "JCGM 200:2012, Vocabulario internacional de metrología (VIM)"
+    url: https://www.bipm.org/documents/20126/2071204/JCGM_200_2012.pdf
+    edicion: 3.ª edición, 2012
+    ubicacion: "§2.13, §4.7, §4.12 y §4.14"
   - id: ding-iot
     tipo: articulo
     autor: Jie Ding, Mahyar Nemati, Chathurika Ranaweera y Jinho Choi
     titulo: "IoT Connectivity Technologies and Applications: A Survey"
-    edicion: IEEE Access, vol. 8, 2020
+    edicion: "IEEE Access, vol. 8, 2020 (el enlace es la versión preprint de arXiv)"
     ubicacion: sección II (tecnologías de corto y largo alcance)
     url: https://arxiv.org/pdf/2002.12646
     academica: true
@@ -92,7 +99,7 @@ Después el dato viaja. En IoT lo habitual es un camino de cuatro tramos: **nodo
 
 <SimFlujo
   modo="cola"
-  consigna="Tirá el consumidor y mirá la cola. ¿Qué pasa cuando vuelve? ¿Y si la capacidad es chica y llegan muchos mensajes?"
+  consigna="Marcá un consumidor caído y subí los mensajes que llegan. ¿Qué pasa con la cola cuando se llena? ¿Y cuando el consumidor vuelve?"
   tasaLlegada={4}
   consumidores={2}
   tiempoProceso={0.4}
@@ -106,6 +113,12 @@ El simulador es una cola de trabajo, donde cada mensaje lo procesa uno solo. Un 
 
 </Ojo>
 
+<Ojo titulo="Agua y electricidad">
+
+El riego de este tema es con una bomba de baja tensión (a pilas o con una fuente de 12 V). Una bomba de 220 V al lado del agua es trabajo de un electricista.
+
+</Ojo>
+
 Lo tercero es la energía. Un micro despierto gasta mucho; dormido, casi nada. El truco es despertarse, medir, mandar y volver a dormir.
 
 </Intuicion>
@@ -114,10 +127,10 @@ Lo tercero es la energía. Un micro despierto gasta mucho; dormido, casi nada. E
 
 ### Cómo se compara un sensor
 
-- **Rango**: entre qué valores mide.
-- **Sensibilidad**: cuánto cambia la salida por cada unidad de lo que medís.
-- **Resolución**: el escalón más chico que distinguís.
-- **Exactitud** (*accuracy*): cuánto se aparta de la verdad.
+- **Rango** (intervalo de medida): los valores que puede medir con una incertidumbre especificada<Cita f="vim" loc="§4.7" />.
+- **Sensibilidad**: cuánto cambia la indicación por cada unidad que cambia lo que medís<Cita f="vim" loc="§4.12" />.
+- **Resolución**: el cambio más chico en lo medido que produce un cambio perceptible en la indicación<Cita f="vim" loc="§4.14" />.
+- **Exactitud** (*accuracy*): qué tan cerca está el valor medido del verdadero<Cita f="vim" loc="§2.13" />.
 
 Resolución no es exactitud. Un sensor de temperatura integrado como el MCP9701A entrega 19,5 mV por grado, pero su exactitud es de ±2 °C entre 0 y 70 °C<Cita f="hmc-temp" loc="Integrated Silicon Linear Sensors" />.
 
@@ -143,7 +156,9 @@ Para suavizar el ruido, tomá varias muestras seguidas y promedialas. Eso no arr
 - **QoS 0**: como mucho una vez, sin reintento. **QoS 1**: al menos una vez, puede duplicar. **QoS 2**: exactamente una vez, con un intercambio de cuatro pasos<Cita f="mqtt5" loc="§4.3" />.
 - Esa garantía es entre **un emisor y un receptor** (nodo y broker, broker y suscriptor), cada tramo por separado<Cita f="mqtt5" loc="§4.3" />. No dice nada de lo que hagas después con el mensaje.
 - **Retained**: el broker guarda el último mensaje del tópico y se lo entrega al que se suscribe después<Cita f="mqtt5" loc="§3.3.1.3" />.
-- **Will**: un mensaje que el nodo deja cargado y el broker publica si la conexión se corta sin despedida<Cita f="mqtt5" loc="§3.1.2.5" />. Sirve para saber que una maceta "se murió".
+- **Will**: un mensaje que el nodo deja cargado y el broker publica si la conexión se corta sin despedida<Cita f="mqtt5" loc="§3.1.2.5" />. Sirve para un equipo que está siempre conectado.
+
+Con un nodo a pila que duerme, el Will no alcanza. Si antes de dormir se despide como corresponde, el broker descarta el Will<Cita f="mqtt5" loc="§3.1.2.5" />. Si se duerme sin despedirse, al pasar una vez y media el *keep alive* el broker cierra la conexión y lo publica en cada ciclo, o sea falsas alarmas<Cita f="mqtt5" loc="§3.1.2.10" />. Lo que sirve es que lo vigile el que recibe: si el nodo manda cada 10 minutos y pasan tres ciclos sin una lectura, el tablero avisa. (El número de ciclos es un criterio de diseño tuyo.)
 
 Por eso al riego no le mandás "cambiá de estado", sino "quedate abierto 60 segundos": si el mensaje llega repetido, no pasa nada raro. Y la bomba se apaga sola aunque se caiga la red.
 
@@ -154,9 +169,9 @@ Por eso al riego no le mandás "cambiá de estado", sino "quedate abierto 60 seg
 | Wi-Fi | unos 100 m | muchos | Hay enchufe cerca |
 | Bluetooth LE | decenas a cientos de metros | pocos | Celular al lado |
 | Zigbee | hasta 100 m, con malla | hasta 250 kbit/s | Muchos nodos en casa |
-| LoRa | kilómetros | de bits a cientos de kbit/s | Campo, pocos datos |
+| LoRa | kilómetros | de 50 bit/s a unos 50 kbit/s | Campo, pocos datos |
 
-Los alcances y velocidades salen de un relevamiento académico<Cita f="ding-iot" loc="Tablas II y IV" /> y bajan mucho con paredes. Para sensores a pila, el dato que decide es cuánto consume la radio mientras está prendida.
+Los alcances y velocidades salen de un relevamiento académico<Cita f="ding-iot" loc="Tablas II y IV" /> y bajan mucho con paredes. El máximo de LoRa de la tabla es el de la Tabla IV (50 kbit/s); el texto del mismo artículo menciona hasta 300 kbit/s según la configuración. Para sensores a pila, el dato que decide es cuánto consume la radio mientras está prendida.
 
 ### La cuenta de la pila
 

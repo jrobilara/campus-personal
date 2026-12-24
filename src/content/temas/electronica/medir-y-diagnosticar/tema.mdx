@@ -58,7 +58,7 @@ Tenés un multímetro de los baratos en el cajón. ¿Qué medís primero, cómo 
 
 <Ojo titulo="Solo baja tensión">
 
-Todo este tema es para circuitos a pilas o USB, hasta 12 V. Los equipos y tableros de 220 V no se abren ni se miden: eso es trabajo de un electricista.
+Todo este tema es para circuitos a pilas o USB, hasta 12 V. Los equipos y tableros de 220 V no se abren ni se miden: eso es trabajo de un electricista. Vas a ver multímetros marcados con categorías como CAT III 600 V: dicen qué sobretensiones aguanta el instrumento<Cita f="fluke" loc="Safety Information" />, no que vos estés habilitado para medir 220 V sin formación.
 
 </Ojo>
 
@@ -105,6 +105,8 @@ El amperímetro va en serie y tiene resistencia muy chica; el voltímetro va en 
 
 Antes de medir resistencia, continuidad o diodos: cortá la alimentación y descargá los capacitores<Cita f="fluke" loc="Safety Information" />. Y nunca pongas las puntas en paralelo con algo mientras los cables están en el borne de amperes<Cita f="fluke" loc="Measuring AC or DC Current" />. Después de medir corriente, volvé la punta roja al borne de volts: es el error más caro.
 
+Para medir corriente, en este orden: revisá el fusible del instrumento, cortá la alimentación, abrí el circuito, intercalá el multímetro y recién ahí volvé a dar tensión<Cita f="fluke" loc="Measuring AC or DC Current" />. Si no sabés cuánto va a dar, arrancá por el rango más alto. Y en muchos multímetros baratos el borne de 10 A no tiene fusible: miralo en el manual antes de confiar. Estas dos últimas son de oficio.
+
 ### Cuánto creerle
 
 La exactitud de un multímetro digital se escribe como un porcentaje de la lectura más una cantidad de **dígitos** (*counts*), que son pasos del último dígito que muestra.
@@ -121,6 +123,12 @@ Por ejemplo, un modelo de referencia declara en continua ±(0,5 % + 2 dígitos) 
 
 El multímetro te da un número promedio o estable. Para ver **cómo cambia en el tiempo** (un PWM, un pulso, un rebote) hace falta un **osciloscopio**. Para ver muchas señales digitales a la vez, un **analizador lógico**: cuando los canales del osciloscopio no alcanzan, es la herramienta indicada<Cita f="tek-xyz" loc="Trigger" />.
 
+<Ojo titulo="La pinza de masa del osciloscopio está a tierra">
+
+El osciloscopio de banco se conecta a la tierra del enchufe<Cita f="tek-xyz" loc="Ground the Oscilloscope" />, y la pinza cocodrilo de la punta suele estar unida a ese mismo punto. Si la enganchás en un nodo que no es masa mientras tu circuito también está a tierra (por ejemplo, alimentado por el USB de una PC de escritorio), hacés un cortocircuito a través de la tierra y podés romper la placa, el puerto o la punta. La pinza va **siempre a la masa** del circuito<Cita f="tek-xyz" loc="Connecting the Ground Clip" />.
+
+</Ojo>
+
 Del osciloscopio importan dos cosas:
 
 - **Ancho de banda**: la frecuencia en la que una senoide ya se muestra al 70,7 % de su amplitud (−3 dB). La regla práctica es que sea 5 veces la mayor frecuencia de la señal<Cita f="tek-xyz" loc="Bandwidth" />.
@@ -128,15 +136,14 @@ Del osciloscopio importan dos cosas:
 
 ### El método
 
-El mismo que en un servidor: formular una hipótesis, probarla, y anotar qué probaste y qué dio<Cita f="sre" loc="Test and Treat" />. En sistemas largos, partir por la mitad<Cita f="sre" loc="Simplify and reduce" />. En una placa, este orden descarta casi todo:
+El mismo que en un servidor: formular una hipótesis, probarla, y anotar qué probaste y qué dio<Cita f="sre" loc="Test and Treat" />. En sistemas largos, partir por la mitad<Cita f="sre" loc="Simplify and reduce" />. En una placa, este orden suele descartar rápido lo más común (es criterio de oficio, no una regla):
 
 1. **Mirar** (y oler): polaridad de LEDs, diodos e integrados, puentes de estaño, cables sueltos, algo quemado.
-2. **Alimentación**: ¿llega la tensión correcta a las patas de cada integrado, con el circuito andando?
-3. **Masa**: ¿están todas unidas?
-4. **Reloj o señal de control**: ¿algo se mueve donde debería?
-5. **Señal**, etapa por etapa, partiendo al medio.
+2. **Alimentación y masa**: con el circuito andando, medí entre las patas de alimentación y masa de cada integrado; con las pilas sacadas, probá con continuidad que las masas estén unidas.
+3. **Reloj o señal de control**: ¿algo se mueve donde debería?
+4. **Señal**, etapa por etapa, partiendo al medio.
 
-Fallas típicas: soldadura fría (opaca y agrietada), componente al revés, falso contacto en la protoboard, pila gastada que da tensión en vacío y se cae con carga.
+Fallas típicas: soldadura fría (agrietada, hecha una bolita o sin mojar la pata; el estaño sin plomo puede verse opaco aun estando bien), componente al revés, falso contacto en la protoboard, pila gastada que da tensión en vacío y se cae con carga.
 
 <Profundizar titulo="La cuenta del efecto de carga">
 

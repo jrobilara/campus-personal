@@ -105,7 +105,7 @@ Un puerto se maneja escribiendo y leyendo **registros**, posiciones de memoria c
 
 Una entrada sin nada conectado queda **flotando** y lee cualquier cosa. La solución es una resistencia a VCC (*pull-up*). El chip trae una interna que se activa por software<Cita f="atmega328p" loc="§13.2" />, de entre 20 y 50 kΩ<Cita f="atmega328p" loc="§28.2" />. Con eso, un botón a masa lee 1 suelto y 0 apretado.
 
-Los límites no son sugerencias: en este chip ninguna pata (salvo RESET) puede ir más de 0,5 V por encima de VCC ni por debajo de masa, y por pata no se pueden superar 40 mA como máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Alimentado a 3,3 V, meterle 5 V a una entrada está fuera de especificación.
+Los límites no son sugerencias: en este chip ninguna pata (salvo RESET) puede ir más de 0,5 V por encima de VCC ni por debajo de masa, y por pata no se pueden superar 40 mA como máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Ese número es el borde del daño, no un valor para diseñar: dejá bastante margen. Alimentado a 3,3 V, meterle 5 V a una entrada está fuera de especificación.
 
 ### Sondeo o interrupción
 
@@ -144,7 +144,7 @@ Cuatro cables: reloj (SCK), datos hacia el periférico (MOSI), datos de vuelta (
 | Cuántos en el bus | De a dos | Muchos, por dirección | Varios, por pata de selección |
 | Usalo para | Consola, GPS, módulos | Sensores, pantallas chicas | Tarjeta SD, pantallas grandes |
 
-Para hablar entre 5 V y 3,3 V: de 5 V hacia 3,3 V alcanza un divisor de 1 kΩ y 2 kΩ (deja 3,33 V). En I2C, que es bidireccional, usá un módulo adaptador de niveles.
+Para hablar entre 5 V y 3,3 V: de 5 V hacia 3,3 V alcanza un divisor: 1 kΩ en serie con la señal y 2 kΩ de la entrada a masa (deja 3,33 V; al revés quedan 1,67 V). De 3,3 V hacia 5 V, este chip alimentado a 5 V garantiza leer un 1 desde 0,6·VCC = 3,0 V<Cita f="atmega328p" loc="§28.2" />: pasa, pero con poco margen. En I2C, que es bidireccional, usá un módulo adaptador de niveles.
 
 <Profundizar titulo="¿De cuánto son los pull-ups de I2C?">
 
