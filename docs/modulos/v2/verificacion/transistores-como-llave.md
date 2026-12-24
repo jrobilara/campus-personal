@@ -58,3 +58,8 @@ Nota sin contar como abierto: no se da el orden de patas; en el P2N2222A difiere
 Simuladores: pendiente de ver en pantalla.
 
 Estado del tema: OBSERVADO · 2 abiertos
+
+## Cierre final (2026-12-24, director)
+Aplicadas las dos correcciones exactas de la ronda 2: ubicación de `ti-motor` en §1.1 y se quitó «frená el eje». Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos

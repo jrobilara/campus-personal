@@ -17,7 +17,7 @@ fuentes:
     titulo: Understanding Motor Driver Current Ratings (SLVA505A)
     url: https://www.ti.com/lit/pdf/slva505
     edicion: rev. 2024
-    ubicacion: "§2, disipación en la llave de lado alto y de lado bajo"
+    ubicacion: "§1.1, disipación en la llave de lado alto y de lado bajo"
   - id: ti-drv8833
     tipo: doc-oficial
     autor: Texas Instruments
@@ -198,7 +198,7 @@ Para el motor, con la cota de 25 mΩ a 5 V: $P = 0{,}5^2 \cdot 0{,}025 = 6{,}25$
 
 ### El pico de arranque
 
-Los 500 mA son el motor **andando**. Al arrancar, o trabado, puede pedir varias veces eso: un ejemplo de diseño de TI supone 0,8 A en marcha y 2 A al arrancar<Cita f="ti-drv8833" loc="§8.2.1" />. Para el tuyo, frená el eje y usá la cota $I \approx V / R_{bobinado}$, con la resistencia medida en el motor desconectado: 6 V sobre 3 Ω serían 2 A. Con ese número se revisa todo: la llave ($2^2 \cdot 0{,}025 = 0{,}1$ W, el IRLZ44N va sobrado), el diodo (su pico admisible) y las pilas, que tienen que entregarlo sin hundirse.
+Los 500 mA son el motor **andando**. Al arrancar, o trabado, puede pedir varias veces eso: un ejemplo de diseño de TI supone 0,8 A en marcha y 2 A al arrancar<Cita f="ti-drv8833" loc="§8.2.1" />. Para el tuyo, usá la cota $I \approx V / R_{bobinado}$, con la resistencia medida en el motor desconectado: 6 V sobre 3 Ω serían 2 A. Con ese número se revisa todo: la llave ($2^2 \cdot 0{,}025 = 0{,}1$ W, el IRLZ44N va sobrado), el diodo (su pico admisible) y las pilas, que tienen que entregarlo sin hundirse.
 
 En el **lado alto** (*high side*) la llave va entre el positivo y la carga; en el bajo, entre la carga y masa<Cita f="ti-motor" />. Es útil si la carga tiene que quedar conectada a masa, pero un MOSFET N necesita la compuerta **por encima** de la alimentación; se usa un canal P o un circuito que genere esa tensión<Cita f="ti-loadswitch" loc="§3.1" />.
 
