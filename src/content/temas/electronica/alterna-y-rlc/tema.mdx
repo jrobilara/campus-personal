@@ -1,0 +1,136 @@
+---
+titulo: "Corriente alterna, impedancia y resonancia"
+area: electronica
+orden: 3
+resumen: Qué es el valor eficaz, por qué capacitores y bobinas frenan distinto según la frecuencia, cómo se suman tensiones que no están en fase y por qué una bobina y un capacitor eligen una sola emisora.
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos: [electronica/capacitores-rc-y-rl, matematica-fisica/senales-frecuencia-ruido]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: cap. 15, §15.1 y §15.3 a §15.5
+    url: https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac
+  - id: fiore-ac
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "AC Electrical Circuit Analysis: A Practical Approach"
+    edicion: versión 1.1.13, 2025 (libro abierto)
+    ubicacion: cap. 1 (pp. 23-24 y 31-32), cap. 7 (pp. 274 y 286), cap. 8 (pp. 295-298) y cap. 10 (p. 388)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Una perilla y una sola emisora">
+
+A la antena de una radio de las más simples y viejas le llegan todas las emisoras a la vez, mezcladas. Girás una perilla y de todo ese barullo queda una sola.
+
+No hay programa que elija, ni procesador, ni memoria. Adentro hay una bobina y un capacitor, y la perilla mueve las placas del capacitor. Con una bobina de 250 µH (ilustrativo), para quedarse con 590 kHz el capacitor tiene que valer unos 291 pF, y para 1000 kHz, unos 101 pF.
+
+¿Cómo dos componentes que no amplifican nada pueden "preferir" una frecuencia?
+
+</CasoReal>
+
+<Intuicion>
+
+En corriente **alterna** (*alternating current*, CA) la tensión sube y baja en forma de onda. La forma que se usa casi siempre es la **senoide** (*sinusoid*): se repite $f$ veces por segundo, en hertz, y la de la red eléctrica se repite 50 o 60 veces por segundo según el país<Cita f="openstax-up2" loc="§15.1" />.
+
+Lo nuevo es que el capacitor y la bobina **reaccionan según la rapidez** del cambio. A más frecuencia, el capacitor deja pasar más y la bobina frena más. Esa oposición se llama **reactancia** (*reactance*) y se mide en ohms, igual que la resistencia, pero con una diferencia: no calienta.
+
+<Analogia titulo="La hamaca">
+
+A una hamaca la podés empujar a cualquier ritmo, pero solo cuando empujás a su ritmo propio sube cada vez más alto. Con bobina y capacitor pasa algo así: la energía va y viene entre los dos, y la frecuencia a la que ese vaivén se hace "solo" es la de **resonancia**. La analogía se queda corta en que en el circuito el ritmo propio depende de dos cosas, $L$ y $C$, y la resistencia cumple el papel del roce que frena la hamaca.
+
+</Analogia>
+
+El otro cambio: la tensión y la corriente ya no suben juntas. En una resistencia sí (están **en fase**), en una bobina la corriente llega un cuarto de vuelta **tarde** y en un capacitor un cuarto de vuelta **antes**. Por eso las tensiones de la bobina y del capacitor, en serie, tienen signos opuestos y se **restan**.
+
+<SimAlterna modo="rlc" consigna="Arrancás en 50 Hz. Usá el botón para ir a la resonancia y mirá qué pasa con Z, la corriente y la fase. Después bajá la resistencia a 10 Ω: ¿cuánto crece la corriente en resonancia?" tensionEficaz={10} resistencia={100} inductanciaMh={100} capacidadUf={10} frecuencia={50} />
+
+Fijate que en resonancia la corriente es máxima y queda en fase con la tensión, y que con menos resistencia el pico es mucho más alto y angosto.
+
+<Ojo>
+
+En resonancia no desaparece la oposición: se cancelan la reactancia de la bobina con la del capacitor y **queda la resistencia**.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Pico y valor eficaz
+
+Una senoide tiene un valor **pico** $V_p$. Para saber cuánto "rinde" se usa el valor **eficaz** (*RMS*): la continua que produciría la misma potencia en una resistencia. Para una senoide<Cita f="fiore-ac" loc="pp. 23-24" />:
+
+<Formula nombre="Eficaz de una senoide" tex="V_{ef} = \frac{V_p}{\sqrt{2}} \approx 0{,}707\, V_p">
+
+Vale para senoides. Cada forma de onda tiene su propio factor; en una cuadrada simétrica, por ejemplo, el eficaz es el pico.
+
+</Formula>
+
+Los valores de la red, como los "220 V" del enchufe, se dan como eficaces<Cita f="openstax-up2" loc="§15.4" />: con 220 V eficaces el pico es de unos 311 V. Con 12 V de pico, el eficaz es de 8,49 V.
+
+### Reactancias
+
+<Formula nombre="Reactancia de capacitor y bobina" tex="X_C = \frac{1}{2\pi f C} \qquad X_L = 2\pi f L">
+
+$f$ en Hz, $C$ en faradios, $L$ en henrios, resultado en ohms<Cita f="fiore-ac" loc="pp. 31-32" />.
+
+</Formula>
+
+La del capacitor baja cuando sube la frecuencia y la de la bobina sube<Cita f="fiore-ac" loc="p. 32" />. Un capacitor de 1 µF a 1 kHz tiene unos 159 Ω.
+
+### Impedancia y fasores
+
+La **impedancia** $Z$ es la oposición total. En un RLC en serie<Cita f="openstax-up2" loc="§15.3" />:
+
+$$Z = \sqrt{R^2 + (X_L - X_C)^2} \qquad \varphi = \arctan\frac{X_L - X_C}{R}$$
+
+La corriente es $I = V / Z$ (la versión en alterna de Ohm)<Cita f="openstax-up2" loc="§15.3" />. $\varphi$ es el desfasaje: positivo si manda la bobina (la corriente se atrasa) y negativo si manda el capacitor.
+
+Las tensiones de R, L y C **no se suman como números comunes**. Se dibujan como flechas (**fasores**): la de R va con la corriente, la de L un cuarto de vuelta adelante y la de C un cuarto de vuelta atrás. Las de L y C se restan y el resultado se compone con la de R por Pitágoras<Cita f="openstax-up2" loc="§15.3" />. Con $V_R = 30$, $V_L = 80$ y $V_C = 40$ V, la fuente entrega $\sqrt{30^2 + (80-40)^2} = 50$ V, no 150. Los números complejos son solo la forma de hacer esta cuenta con menos dibujos.
+
+Con los valores del simulador (10 V, 100 Ω, 100 mH, 10 µF, 50 Hz): $X_L = 31{,}4$ Ω, $X_C = 318{,}3$ Ω, $Z = 303{,}8$ Ω, $I = 32{,}9$ mA y $\varphi = -70{,}8^\circ$ (manda el capacitor).
+
+### Resonancia, ancho de banda y Q
+
+Se define la resonancia serie como la frecuencia donde $X_L = X_C$<Cita f="fiore-ac" loc="p. 296" />. De ahí:
+
+<Formula nombre="Frecuencia de resonancia" tex="f_0 = \frac{1}{2\pi\sqrt{LC}}">
+
+La impedancia queda mínima e igual a $R$, la corriente máxima y en fase con la tensión<Cita f="openstax-up2" loc="§15.5" />.
+
+</Formula>
+
+La agudeza del pico se mide con el **factor de calidad** $Q$. El **ancho de banda** $BW$ es el rango de frecuencias en el que la corriente se mantiene por encima del 70,7 % del máximo, o sea la potencia por encima de la mitad<Cita f="fiore-ac" loc="p. 298" />:
+
+$$Q = \frac{f_0}{BW} \qquad Q = \frac{2\pi f_0 L}{R}$$
+
+La primera es la definición<Cita f="fiore-ac" loc="p. 298" />, la segunda vale para el RLC serie<Cita f="openstax-up2" loc="§15.5" />. Con 100 Ω, $f_0 = 159{,}2$ Hz, $Q = 1$ y $BW \approx 159$ Hz. Con 10 Ω, $Q = 10$ y $BW \approx 16$ Hz. Un $Q$ alto significa que la radio separa bien emisoras vecinas<Cita f="openstax-up2" loc="§15.5" />.
+
+<Profundizar titulo="La sorpresa de la tensión multiplicada">
+
+En resonancia, $V_L = I X_L$ y $V_C = I X_C$ son iguales y opuestas, así que se anulan entre sí, pero **cada una** puede ser mucho mayor que la fuente. Con 10 V, 10 Ω, 100 mH y 10 µF: $I = 1$ A y $X_L = X_C = 100$ Ω, así que hay 100 V sobre la bobina y 100 V sobre el capacitor. La relación es justamente $Q$. Si armás un RLC, elegí componentes que aguanten esa tensión.
+
+</Profundizar>
+
+### Potencia y factor de potencia
+
+La potencia media es $P = V_{ef} I_{ef} \cos\varphi$<Cita f="openstax-up2" loc="§15.4" />. En capacitores y bobinas ideales $\cos\varphi = 0$: toman energía en medio ciclo y la devuelven en el otro, así que no consumen en promedio<Cita f="openstax-up2" loc="§15.4" />. El $\cos\varphi$ se llama **factor de potencia**<Cita f="fiore-ac" loc="p. 274" />. Con un factor bajo hace falta más corriente para la misma potencia útil; se corrige agregando la reactancia contraria, por ejemplo capacitores para una carga inductiva<Cita f="fiore-ac" loc="p. 286" />.
+
+### Filtros: la respuesta en frecuencia
+
+La misma idea sirve para filtrar. Con $R$ y $C$, la salida sobre el capacitor deja pasar lo lento (pasabajos)<Cita f="fiore-ac" loc="p. 388" />; si tomás la salida sobre la resistencia, deja pasar lo rápido (pasaaltos)<Cita f="fiore-ac" loc="p. 388" />.
+
+<SimTransitorio modo="filtro" consigna="Elegí pasa-altos con los valores puestos y mové la frecuencia por debajo y por encima de la de corte. ¿Hacia qué lado se achica la salida?" tipo="pasa-altos" resistencia={1000} capacidadNf={100} frecuencia={1591} />
+
+</Formal>
