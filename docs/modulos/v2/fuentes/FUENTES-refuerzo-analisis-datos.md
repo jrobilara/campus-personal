@@ -35,3 +35,17 @@
 
 ### Fuentes agregadas
 - `few-doble-eje` (artículo sin referato, sin marca académica). El plan proponía Cleveland y McGill 1984 (de pago, no lo abrí).
+
+## sql-analitico
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | generate_series con timestamp e intervalo; con enteros | Profundizar, q-serie-de-dias-filas, q-promedio-con-dia-faltante | pg-series | Table "Series Generating Functions" | Leí la página |
+| 2 | 700 contra 1066,67 | Profundizar | (tabla del tema) | cuenta propia | Ejecutado en PostgreSQL 17.12 (contenedor descartable); la consulta publicada es la que corrió |
+| 3 | Orden lógico FROM→…→LIMIT; ventanas después de HAVING | e-orden-logico-consulta, q-limit-sin-order | pg-select | Description | Leí; la posición de las ventanas sale de §7.2.5 (v1) |
+| 4 | row_number, rank, dense_rank, lag, ntile | e-parejas-funciones-ventana | pg-funciones | §9.22 | Leí |
+| 5 | count(*) contra count(columna) | q-count-columna-nulos | pg-agregados | §9.21 | Leí la tabla de agregados |
+| 6 | WHERE antes de la ventana | q-where-antes-de-ventana | pg-ventana | §3.5 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `pg-series`, `pg-select`, `pg-agregados`. El plan proponía Tanimura (libro no accesible): las cohortes quedan solo como mención, sin método.

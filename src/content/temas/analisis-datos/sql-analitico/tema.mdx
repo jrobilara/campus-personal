@@ -52,6 +52,25 @@ fuentes:
     edicion: Wiley, 2015
     editorial: John Wiley & Sons
     ubicacion: cap. 11, §11.3.1 "Window Functions", pp. 343-344
+  - id: pg-series
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: PostgreSQL Documentation, Set Returning Functions
+    url: https://www.postgresql.org/docs/current/functions-srf.html
+    ubicacion: tabla de generate_series
+  - id: pg-select
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: PostgreSQL Documentation, SELECT
+    url: https://www.postgresql.org/docs/current/sql-select.html
+    ubicacion: Description (orden general de procesamiento)
+
+  - id: pg-agregados
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: PostgreSQL Documentation, Aggregate Functions
+    url: https://www.postgresql.org/docs/current/functions-aggregate.html
+    ubicacion: §9.21
 fechaVerificacion: 2026-11-11
 ---
 
@@ -226,6 +245,35 @@ WHERE pos <= 2;
 <Profundizar titulo="¿Y el orden en que se ejecuta todo?">
 
 Un orden mental útil: primero `FROM` y `WHERE` eligen las filas, luego `GROUP BY` y `HAVING` las agrupan y filtran, después se calculan las ventanas sobre lo que quedó, y al final se aplica el `ORDER BY` de la consulta<Cita f="pg-agrupar" loc="§7.2.5" />. El orden de salida de las filas solo está garantizado si ponés un `ORDER BY` al final; no lo asumas por el orden de una ventana.
+
+</Profundizar>
+
+<Profundizar titulo="Los días que no están: huecos, series y promedios móviles">
+
+Una ventana trabaja sobre las filas que existen. Si un día no hubo ventas, ese día no está en la tabla, y «las 2 filas anteriores» dejan de ser «los 2 días anteriores».
+
+La salida es fabricar el calendario y pegarle las ventas. `generate_series` genera una fila por cada paso entre un inicio y un fin, también con fechas si el paso es un intervalo<Cita f="pg-series" loc="tabla de generate_series" />:
+
+```sql
+WITH diario AS (
+  SELECT fecha, sum(monto) AS total FROM ventas GROUP BY fecha
+),
+calendario AS (
+  SELECT d::date AS fecha
+  FROM generate_series(timestamp '2026-03-23', timestamp '2026-03-31',
+                       interval '1 day') AS g(d)
+)
+SELECT c.fecha, coalesce(diario.total, 0) AS total,
+       round(avg(coalesce(diario.total, 0)) OVER (ORDER BY c.fecha
+             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS promedio_3_dias
+FROM calendario AS c
+LEFT JOIN diario ON diario.fecha = c.fecha
+ORDER BY c.fecha;
+```
+
+El 29/03 este promedio da 700: cuenta el 27 (1400), el 28 (0) y el 29 (700). Sin calendario, las tres filas serían 23, 27 y 29, y daría 1066,67. Las primeras dos filas promedian menos días porque la serie recién empieza.
+
+En una tabla de retención por cohortes (grupos que arrancaron en el mismo mes, seguidos mes a mes) el problema es el mismo: el mes sin actividad hay que fabricarlo para que figure como cero.
 
 </Profundizar>
 
