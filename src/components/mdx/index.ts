@@ -20,9 +20,25 @@ import SimMaquinaEstados from './SimMaquinaEstados.astro';
 import SimSerieTemporal from './SimSerieTemporal.astro';
 import SimGrafo from './SimGrafo.astro';
 import SimMatrizPrioridad from './SimMatrizPrioridad.astro';
+import SimCircuito from './SimCircuito.astro';
+import SimTransitorio from './SimTransitorio.astro';
+import SimAlterna from './SimAlterna.astro';
+import SimSemiconductor from './SimSemiconductor.astro';
+import SimLogica from './SimLogica.astro';
+import SimMuestreo from './SimMuestreo.astro';
+import SimRedElectrica from './SimRedElectrica.astro';
+import SimBits from './SimBits.astro';
+import SimAlgoritmo from './SimAlgoritmo.astro';
+import SimMemoria from './SimMemoria.astro';
+import SimAprendizaje from './SimAprendizaje.astro';
+import SimCripto from './SimCripto.astro';
+import SimMovimiento from './SimMovimiento.astro';
+import SimEscala from './SimEscala.astro';
+import SimLineaTiempo from './SimLineaTiempo.astro';
 
 export const componentesMdx = {
   CasoReal, Intuicion, Formal, Analogia, Nota, Ojo, Cita, Formula, Profundizar,
   SimFuncion, SimTransformacion2D, SimDistribucion, SimInferencia, SimBayes, SimDatos,
   SimTablaSQL, SimFlujo, SimMaquinaEstados, SimSerieTemporal, SimGrafo, SimMatrizPrioridad,
+  SimCircuito, SimTransitorio, SimAlterna, SimSemiconductor, SimLogica, SimMuestreo, SimRedElectrica, SimBits, SimAlgoritmo, SimMemoria, SimAprendizaje, SimCripto, SimMovimiento, SimEscala, SimLineaTiempo,
 };

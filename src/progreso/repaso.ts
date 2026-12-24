@@ -1,6 +1,6 @@
 // Selección de tarjetas para el repaso de hoy (PROGRESO-JSON.md §3.1). Módulo puro.
 import type { Catalogo, CatalogoTarjeta } from './tipos';
-import type { ProgresoV1 } from './esquema';
+import type { Progreso } from './esquema';
 import { diaLocal, finDelDia } from './fechas';
 
 export interface Filtro { tema?: string; area?: string }
@@ -16,12 +16,12 @@ export interface Cola {
 }
 
 /** Cuántas tarjetas nuevas se calificaron hoy (revlog de hoy con state 0). */
-export function nuevasCalificadasHoy(p: ProgresoV1, ahora: Date): number {
+export function nuevasCalificadasHoy(p: Progreso, ahora: Date): number {
   const hoy = diaLocal(ahora);
   return p.revlog.filter((r) => r.log.state === 0 && diaLocal(new Date(r.log.reviewTime)) === hoy).length;
 }
 
-export function construirCola(cat: Catalogo, p: ProgresoV1, ahora: Date, nuevasPorDia: number, filtro: Filtro = {}): Cola {
+export function construirCola(cat: Catalogo, p: Progreso, ahora: Date, nuevasPorDia: number, filtro: Filtro = {}): Cola {
   const candidatas = cat.tarjetas.filter((t) => (!filtro.tema || t.tema === filtro.tema) && (!filtro.area || t.area === filtro.area));
   const fin = finDelDia(ahora).getTime();
   const venc: { t: CatalogoTarjeta; due: number }[] = [];

@@ -1,4 +1,4 @@
-// src/simuladores/props.ts — esquemas Zod de las props de los 12 simuladores (SIMULADORES.md §2).
+// src/simuladores/props.ts — esquemas Zod de las props de los 27 simuladores (SIMULADORES.md §2 y CONTRATO-V2 §9).
 // No importa `astro:content`: lo usan los envoltorios .astro, la regla I9 y Vitest.
 import { z } from 'astro/zod';
 
@@ -196,6 +196,149 @@ export const propsSimMatrizPrioridad = z.strictObject({
   slas: z.strictObject({ P1: sla, P2: sla, P3: sla, P4: sla, P5: sla }).optional(),
 });
 
+// ---------- v2 (CONTRATO-V2 §9.1): los valores por defecto viven en el esquema ----------
+const ent = (min: number, max: number) => z.number().int().min(min).max(max);
+const semillaV2 = z.number().int().default(42);
+const refF = z.string().max(30).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'id de una fuente del frontmatter');
+
+export const propsSimCircuito = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('ohm'), tension: num(0.5, 24).default(12), resistencia: num(1, 1e6).default(4000) }),
+  z.strictObject({ ...base, modo: z.literal('divisor'), tension: num(0.5, 24).default(12), r1: num(1, 1e6).default(1000), r2: num(1, 1e6).default(2000), carga: num(10, 1e6).nullable().default(null) }),
+  z.strictObject({ ...base, modo: z.literal('serie-paralelo'), tension: num(0.5, 24).default(9), resistencias: z.array(num(1, 1e6)).min(2).max(4).default([100, 200, 300]), conexion: z.enum(['serie', 'paralelo']).default('serie') }),
+  z.strictObject({ ...base, modo: z.literal('led'), tension: num(3, 12).default(5), caida: num(1.6, 3.6).default(2), corrienteMa: num(1, 30).default(10), resistencia: num(10, 10000).default(330) }),
+]);
+
+export const propsSimTransitorio = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('rc'), tension: num(1, 12).default(5), resistencia: num(100, 1e6).default(10000), capacidadUf: num(0.01, 4700).default(100), fase: z.enum(['carga', 'descarga']).default('carga') }),
+  z.strictObject({ ...base, modo: z.literal('rl'), tension: num(1, 12).default(12), resistencia: num(1, 10000).default(100), inductanciaMh: num(0.1, 10000).default(100), fase: z.enum(['carga', 'descarga']).default('carga') }),
+  z.strictObject({ ...base, modo: z.literal('filtro'), tipo: z.enum(['pasa-bajos', 'pasa-altos']).default('pasa-bajos'), resistencia: num(10, 1e6).default(1000), capacidadNf: num(0.1, 1e5).default(100), frecuencia: num(1, 1e6).default(1000) }),
+]);
+
+export const propsSimAlterna = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('rlc'), tensionEficaz: num(1, 24).default(10), resistencia: num(1, 10000).default(100), inductanciaMh: num(0.1, 10000).default(100), capacidadUf: num(0.01, 4700).default(10), frecuencia: num(1, 10000).default(50) }),
+  z.strictObject({ ...base, modo: z.literal('potencia'), tensionEficaz: num(100, 400).default(220), frecuencia: z.union([z.literal(50), z.literal(60)]).default(50), potenciaKw: num(0.1, 20).default(2), factorPotencia: num(0.3, 1).default(0.7), capacitorUf: num(0, 1000).default(0) }),
+  z.strictObject({ ...base, modo: z.literal('trifasica'), tensionFase: num(100, 400).default(220), resistencias: z.tuple([num(5, 1000).nullable(), num(5, 1000).nullable(), num(5, 1000).nullable()]).default([48.4, 48.4, 48.4]) }),
+]);
+
+export const propsSimSemiconductor = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('diodo'), tension: num(-5, 12).default(5), resistencia: num(10, 10000).default(330) }),
+  z.strictObject({ ...base, modo: z.literal('rectificador'), tensionEficaz: num(3, 12).default(12), tipo: z.enum(['media-onda', 'puente']).default('puente'), capacidadUf: num(0, 4700).default(1000), corrienteMa: num(1, 1000).default(100) }),
+  z.strictObject({ ...base, modo: z.literal('mosfet'), tensionPuerta: num(0, 12).default(5), tensionUmbral: num(0.5, 4).default(2), k: num(0.01, 5).default(0.5), tensionFuente: num(3, 12).default(12), resistencia: num(1, 10000).default(100) }),
+  z.strictObject({ ...base, modo: z.literal('opamp'), configuracion: z.enum(['inversor', 'no-inversor', 'seguidor', 'comparador']).default('inversor'), rEntrada: num(100, 1e6).default(1000), rRealimentacion: num(100, 1e6).default(10000), entrada: num(-5, 5).default(0.5), alimentacion: num(3, 12).default(12) }),
+]);
+
+export const propsSimLogica = z
+  .discriminatedUnion('modo', [
+    z.strictObject({ ...base, modo: z.literal('compuertas'), compuerta: z.enum(['and', 'or', 'not', 'nand', 'nor', 'xor', 'xnor']).default('and'), a: z.boolean().default(false), b: z.boolean().default(false) }),
+    z.strictObject({ ...base, modo: z.literal('sumador'), bits: ent(1, 8).default(4), a: ent(0, 255).default(5), b: ent(0, 255).default(3), acarreoInicial: z.boolean().default(false) }),
+    z.strictObject({ ...base, modo: z.literal('flip-flop'), tipo: z.enum(['sr', 'd', 'jk', 't']).default('d') }),
+    z.strictObject({ ...base, modo: z.literal('contador'), bits: ent(2, 4).default(3), modulo: ent(2, 16).optional(), sentido: z.enum(['sube', 'baja']).default('sube') }),
+  ])
+  .superRefine((p, ctx) => {
+    if (p.modo === 'sumador') (['a', 'b'] as const).forEach((c) => {
+      if (p[c] >= 2 ** p.bits) ctx.addIssue({ code: 'custom', path: [c], message: `no entra en ${p.bits} bits (máximo ${2 ** p.bits - 1})` });
+    });
+    if (p.modo === 'contador' && p.modulo !== undefined && p.modulo > 2 ** p.bits) ctx.addIssue({ code: 'custom', path: ['modulo'], message: `con ${p.bits} bits el módulo máximo es ${2 ** p.bits}` });
+  });
+
+export const propsSimMuestreo = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('adc'), bits: ent(1, 12).default(8), referencia: num(1, 5).default(5), entrada: num(0, 5).default(3.3) }),
+  z.strictObject({ ...base, modo: z.literal('aliasing'), frecuencia: num(1, 40).default(10), frecuenciaMuestreo: num(2, 100).default(12) }),
+  z.strictObject({ ...base, modo: z.literal('pwm'), cicloUtil: num(0, 100).default(25), frecuencia: num(1, 20000).default(1000), tension: num(1, 12).default(5) }),
+]);
+
+export const propsSimRedElectrica = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('balance'), baseMw: num(100, 50000).default(20000), inerciaS: num(1, 10).default(5), escalonMw: num(-5000, 5000).default(1000), estatismo: num(0.02, 0.1).default(0.05), constanteTurbinaS: num(1, 20).default(8), corteAutomatico: z.boolean().default(false), umbralCorteHz: num(47, 49.8).default(49), porcentajeCorte: num(1, 20).default(5) }),
+  z.strictObject({ ...base, modo: z.literal('transporte'), potenciaMw: num(1, 2000).default(100), tensionKv: z.union([z.literal(13.2), z.literal(33), z.literal(66), z.literal(132), z.literal(220), z.literal(330), z.literal(500)]).default(132), resistenciaOhm: num(0.1, 100).default(10), factorPotencia: num(0.7, 1).default(1) }),
+  z.strictObject({ ...base, modo: z.literal('solar-bateria'), panelesKwp: num(0, 10).default(2), bateriaKwh: num(0, 20).default(5), rendimientoSistema: num(0.5, 1).default(0.75), eficienciaBateria: num(0.6, 1).default(0.9) }),
+]);
+
+export const propsSimBits = z
+  .discriminatedUnion('modo', [
+    z.strictObject({ ...base, modo: z.literal('entero'), bits: z.union([z.literal(8), z.literal(16)]).default(8), valor: ent(-32768, 32767).default(-5), sumando: ent(-32768, 32767).optional() }),
+    z.strictObject({ ...base, modo: z.literal('flotante'), valor: num(-1e38, 1e38).default(0.1) }),
+    z.strictObject({ ...base, modo: z.literal('subred'), ip: z.ipv4('dirección IPv4, ej. "192.168.10.77"').default('192.168.10.77'), prefijo: ent(8, 32).default(26) }),
+    z.strictObject({ ...base, modo: z.literal('trama'), caracter: z.string().regex(/^[\x20-\x7e]$/, 'un solo carácter ASCII imprimible').default('A'), baudios: z.union([z.literal(9600), z.literal(19200), z.literal(57600), z.literal(115200)]).default(9600), paridad: z.enum(['ninguna', 'par', 'impar']).default('ninguna'), bitsParada: z.union([z.literal(1), z.literal(2)]).default(1) }),
+  ])
+  .superRefine((p, ctx) => {
+    if (p.modo !== 'entero') return;
+    const max = 2 ** (p.bits - 1);
+    (['valor', 'sumando'] as const).forEach((c) => {
+      const v = p[c];
+      if (v !== undefined && (v < -max || v >= max)) ctx.addIssue({ code: 'custom', path: [c], message: `fuera del rango con signo de ${p.bits} bits (${-max} a ${max - 1})` });
+    });
+  });
+
+const funcionCosto = z.enum(['1', 'log n', 'n', 'n log n', 'n²', '2ⁿ']);
+export const propsSimAlgoritmo = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('ordenar'), algoritmo: z.enum(['burbuja', 'insercion', 'mezcla', 'rapido']).default('burbuja'), datos: z.array(ent(1, 99)).min(3).max(12).default([5, 2, 8, 1, 9, 3]) }),
+  z.strictObject({ ...base, modo: z.literal('buscar'), metodo: z.enum(['lineal', 'binaria']).default('binaria'), n: ent(8, 1000).default(64), objetivo: ent(1, 1000).default(50) }),
+  z.strictObject({ ...base, modo: z.literal('crecimiento'), n: ent(1, 1000).default(20), funciones: z.array(funcionCosto).min(2).max(6).default(['log n', 'n', 'n log n', 'n²', '2ⁿ']) }),
+  z.strictObject({ ...base, modo: z.literal('estructura'), estructura: z.enum(['pila', 'cola', 'arbol-binario', 'tabla-hash']).default('arbol-binario'), datos: z.array(ent(1, 99)).min(1).max(12).default([50, 30, 70, 20, 40, 60, 80]), cubetas: ent(3, 13).default(7) }),
+]);
+
+export const propsSimMemoria = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('cache'), lado: z.union([z.literal(8), z.literal(16), z.literal(32)]).default(16), lineas: z.union([z.literal(4), z.literal(8), z.literal(16), z.literal(32)]).default(8), bytesPorLinea: z.union([z.literal(8), z.literal(16), z.literal(32), z.literal(64)]).default(16), vias: z.union([z.literal(1), z.literal(2), z.literal(4)]).default(1), recorrido: z.enum(['filas', 'columnas']).default('filas') }),
+  z.strictObject({ ...base, modo: z.literal('paginas'), algoritmo: z.enum(['fifo', 'lru', 'optimo']).default('fifo'), marcos: ent(1, 7).default(3), secuencia: z.array(ent(0, 9)).min(4).max(24).default([1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]) }),
+  z.strictObject({
+    ...base, modo: z.literal('planificador'), algoritmo: z.enum(['fcfs', 'sjf', 'srtf', 'round-robin']).default('fcfs'), quantum: ent(1, 10).default(4),
+    procesos: z.array(z.strictObject({ nombre: z.string().min(1).max(4), llegada: ent(0, 30), rafaga: ent(1, 20) })).min(2).max(6)
+      .default([{ nombre: 'P1', llegada: 0, rafaga: 8 }, { nombre: 'P2', llegada: 1, rafaga: 4 }, { nombre: 'P3', llegada: 2, rafaga: 9 }, { nombre: 'P4', llegada: 3, rafaga: 5 }]),
+  }),
+]);
+
+export const propsSimAprendizaje = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, semilla: semillaV2, modo: z.literal('sobreajuste'), grado: ent(1, 11).default(3), ruido: num(0, 1).default(0.25) }),
+  z.strictObject({ ...base, modo: z.literal('arbol'), criterio: z.enum(['entropia', 'gini']).default('entropia'), profundidadMax: ent(0, 3).default(1) }),
+  z.strictObject({ ...base, semilla: semillaV2, modo: z.literal('red'), problema: z.enum(['and', 'or', 'xor']).default('xor'), neuronas: ent(1, 6).default(4), tasa: num(0.1, 10).default(2) }),
+  z.strictObject({ ...base, semilla: semillaV2, modo: z.literal('genetico'), poblacion: ent(4, 50).default(20), largo: ent(8, 32).default(20), mutacion: num(0, 0.5).default(0.02), elitismo: z.boolean().default(true) }),
+  z.strictObject({
+    ...base, semilla: semillaV2, modo: z.literal('temperatura'), temperatura: num(0.1, 3).default(1), topP: num(0.1, 1).default(1),
+    opciones: z.array(z.strictObject({ texto: z.string().trim().min(1).max(20), puntaje: num(-10, 10) })).min(2).max(8)
+      .default([{ texto: 'mate', puntaje: 2 }, { texto: 'café', puntaje: 1 }, { texto: 'té', puntaje: 0.5 }, { texto: 'nafta', puntaje: 0 }]),
+  }),
+]);
+
+export const propsSimCripto = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('hash'), textoA: z.string().max(60).default('hola'), textoB: z.string().max(60).default('holb') }),
+  z.strictObject({ ...base, modo: z.literal('diffie-hellman'), p: z.union([z.literal(23), z.literal(47), z.literal(97)]).default(23), secretoA: ent(2, 95).default(6), secretoB: ent(2, 95).default(15) }),
+  z.strictObject({ ...base, modo: z.literal('rsa'), clave: z.enum(['61x53', '11x13', '17x11']).default('61x53'), mensaje: ent(2, 142).default(65) }),
+]);
+
+export const propsSimMovimiento = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('proyectil'), velocidad: num(1, 50).default(20), angulo: num(5, 85).default(45), gravedad: num(1.6, 25).default(9.81), rozamientoAire: z.boolean().default(false) }),
+  z.strictObject({ ...base, modo: z.literal('plano'), angulo: num(0, 60).default(30), mu: num(0, 1).default(0.2), masa: num(0.1, 20).default(1), largo: num(1, 20).default(5) }),
+  z.strictObject({ ...base, modo: z.literal('oscilador'), masa: num(0.1, 10).default(1), rigidez: num(1, 200).default(25), amortiguamiento: num(0, 40).default(1), amplitud: num(0.05, 1).default(0.5) }),
+]);
+
+export const propsSimEscala = z.strictObject({
+  ...base,
+  unidad: z.string().trim().min(1).max(12), // "s", "m", "W", "bytes"
+  items: z.array(z.strictObject({ nombre: z.string().trim().min(1).max(50), valor: z.number().positive(), f: refF, nota: z.string().trim().max(160).optional() })).min(3).max(14),
+});
+
+export const propsSimLineaTiempo = z
+  .strictObject({
+    ...base,
+    eventos: z.array(z.strictObject({
+      id: z.string().max(40).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'id en kebab-case'),
+      anio: ent(-3000, 2100), fecha: z.string().trim().max(30).optional(), // "20 de julio de 1969"
+      titulo: z.string().trim().min(1).max(70), detalle: z.string().trim().min(1).max(280),
+      conecta: z.array(z.string()).max(3).default([]), f: refF,
+    })).min(4).max(16),
+  })
+  .superRefine((p, ctx) => {
+    const anios = new Map(p.eventos.map((e) => [e.id, e.anio]));
+    if (anios.size !== p.eventos.length) ctx.addIssue({ code: 'custom', path: ['eventos'], message: 'hay ids de evento repetidos' });
+    p.eventos.forEach((e, i) => {
+      if (i > 0 && e.anio < p.eventos[i - 1]!.anio) ctx.addIssue({ code: 'custom', path: ['eventos', i, 'anio'], message: 'los eventos van en orden cronológico' });
+      e.conecta.forEach((c, j) => {
+        const a = anios.get(c);
+        if (a === undefined || c === e.id || a > e.anio) ctx.addIssue({ code: 'custom', path: ['eventos', i, 'conecta', j], message: `"${c}" tiene que ser el id de un evento anterior` });
+      });
+    });
+  });
+
 export const ESQUEMAS_SIMULADORES = {
   SimFuncion: propsSimFuncion,
   SimTransformacion2D: propsSimTransformacion2D,
@@ -209,6 +352,21 @@ export const ESQUEMAS_SIMULADORES = {
   SimSerieTemporal: propsSimSerieTemporal,
   SimGrafo: propsSimGrafo,
   SimMatrizPrioridad: propsSimMatrizPrioridad,
+  SimCircuito: propsSimCircuito,
+  SimTransitorio: propsSimTransitorio,
+  SimAlterna: propsSimAlterna,
+  SimSemiconductor: propsSimSemiconductor,
+  SimLogica: propsSimLogica,
+  SimMuestreo: propsSimMuestreo,
+  SimRedElectrica: propsSimRedElectrica,
+  SimBits: propsSimBits,
+  SimAlgoritmo: propsSimAlgoritmo,
+  SimMemoria: propsSimMemoria,
+  SimAprendizaje: propsSimAprendizaje,
+  SimCripto: propsSimCripto,
+  SimMovimiento: propsSimMovimiento,
+  SimEscala: propsSimEscala,
+  SimLineaTiempo: propsSimLineaTiempo,
 } as const;
 
 export type NombreSimulador = keyof typeof ESQUEMAS_SIMULADORES;
@@ -242,3 +400,18 @@ export type PropsSimMaquinaEstados = z.infer<typeof propsSimMaquinaEstados>;
 export type PropsSimSerieTemporal = z.infer<typeof propsSimSerieTemporal>;
 export type PropsSimGrafo = z.infer<typeof propsSimGrafo>;
 export type PropsSimMatrizPrioridad = z.infer<typeof propsSimMatrizPrioridad>;
+export type PropsSimCircuito = z.infer<typeof propsSimCircuito>;
+export type PropsSimTransitorio = z.infer<typeof propsSimTransitorio>;
+export type PropsSimAlterna = z.infer<typeof propsSimAlterna>;
+export type PropsSimSemiconductor = z.infer<typeof propsSimSemiconductor>;
+export type PropsSimLogica = z.infer<typeof propsSimLogica>;
+export type PropsSimMuestreo = z.infer<typeof propsSimMuestreo>;
+export type PropsSimRedElectrica = z.infer<typeof propsSimRedElectrica>;
+export type PropsSimBits = z.infer<typeof propsSimBits>;
+export type PropsSimAlgoritmo = z.infer<typeof propsSimAlgoritmo>;
+export type PropsSimMemoria = z.infer<typeof propsSimMemoria>;
+export type PropsSimAprendizaje = z.infer<typeof propsSimAprendizaje>;
+export type PropsSimCripto = z.infer<typeof propsSimCripto>;
+export type PropsSimMovimiento = z.infer<typeof propsSimMovimiento>;
+export type PropsSimEscala = z.infer<typeof propsSimEscala>;
+export type PropsSimLineaTiempo = z.infer<typeof propsSimLineaTiempo>;

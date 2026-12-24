@@ -5,18 +5,29 @@ import {
   analizarImport, confirmarImport, contarHuerfanos, deshacerImportacion, exportarProgreso, hayCopiaPrevia, limpiarHuerfanos,
   reiniciarProgreso, type ResumenImport,
 } from '../progreso/importar';
-import { almacenIdb, avisarCambioExterno, leerProgreso, mutar, useProgreso } from '../progreso/store';
-import type { ProgresoV1 } from '../progreso/esquema';
+import { ErrorVersionFutura } from '../progreso/migrar';
+import { almacenIdb, avisarCambioExterno, leerProgreso, mutar, useEstadoGuardado, useProgreso } from '../progreso/store';
+import type { Progreso } from '../progreso/esquema';
 
+const AVISO_FUTURO = 'Tu progreso es de una versión más nueva de la app. Recargá la página.';
+const contar = (n: number, uno: string, muchos: string) => `${n} ${n === 1 ? uno : muchos}`;
+/** ", 3 preguntas de trivia, 1 simulacro": solo lo que el archivo trae, para no tocar el texto de siempre. */
+const extras = (r: ResumenImport) =>
+  [
+    r.preguntas > 0 && contar(r.preguntas, 'pregunta de trivia', 'preguntas de trivia'),
+    r.simulacros > 0 && contar(r.simulacros, 'simulacro', 'simulacros'),
+    r.proyectos > 0 && contar(r.proyectos, 'proyecto empezado', 'proyectos empezados'),
+  ].filter(Boolean).map((x) => `, ${x}`).join('');
 const fmtFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }) : 'sin fecha');
 
 export default function PanelAjustes() {
   const cat = useCatalogo();
   const progreso = useProgreso();
+  const guardado = useEstadoGuardado();
   const [ajustes, setAjustes] = useState(() => leerAjustes());
   const [nuevas, setNuevas] = useState(String(ajustes.nuevasPorDia));
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'mal' | 'info'; texto: string } | null>(null);
-  const [pendiente, setPendiente] = useState<{ progreso: ProgresoV1; resumen: ResumenImport; actual: { tarjetas: number; dias: number } } | null>(null);
+  const [pendiente, setPendiente] = useState<{ progreso: Progreso; resumen: ResumenImport; actual: { tarjetas: number; dias: number } } | null>(null);
   const [hayCopia, setHayCopia] = useState(false);
   const [textoReiniciar, setTextoReiniciar] = useState('');
   const [confirmaHuerfanos, setConfirmaHuerfanos] = useState(false);
@@ -33,8 +44,14 @@ export default function PanelAjustes() {
   };
   const nuevasInvalido = nuevas.trim() === '' || !Number.isInteger(Number(nuevas)) || Number(nuevas) < 0 || Number(nuevas) > 50;
 
+  /** Nada de lo de abajo puede fallar en silencio: si no se pudo, se dice y no se cambia nada. */
+  const fallo = (e: unknown) => {
+    console.warn('[ajustes] no pude completar la acción', e);
+    setMensaje({ tipo: 'mal', texto: e instanceof ErrorVersionFutura ? AVISO_FUTURO : 'No pude guardar en este navegador. Probá de nuevo.' });
+  };
   async function exportar() {
     const p = await leerProgreso();
+    if (guardado === 'futuro') { setMensaje({ tipo: 'mal', texto: AVISO_FUTURO }); return; }
     const { nombre, texto } = exportarProgreso(p, new Date());
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
@@ -61,24 +78,25 @@ export default function PanelAjustes() {
   }
   async function confirmar() {
     if (!pendiente) return;
-    await confirmarImport(pendiente.progreso, almacenIdb);
+    try { await confirmarImport(pendiente.progreso, almacenIdb); } catch (e) { setPendiente(null); fallo(e); return; }
     await avisarCambioExterno();
     setPendiente(null);
     setMensaje({ tipo: 'ok', texto: 'Listo: importé el progreso. Si te equivocaste de archivo, podés deshacer la importación.' });
   }
   async function deshacer() {
-    const ok = await deshacerImportacion(almacenIdb);
+    let ok: boolean;
+    try { ok = await deshacerImportacion(almacenIdb); } catch (e) { fallo(e); return; }
     await avisarCambioExterno();
     setMensaje(ok ? { tipo: 'ok', texto: 'Volví a tu progreso de antes de importar.' } : { tipo: 'info', texto: 'No hay nada que deshacer.' });
   }
   async function limpiar() {
     if (!cat) return;
-    await mutar((p) => limpiarHuerfanos(p, cat));
+    try { await mutar((p) => limpiarHuerfanos(p, cat)); } catch (e) { fallo(e); return; }
     setConfirmaHuerfanos(false);
     setMensaje({ tipo: 'ok', texto: 'Borré los elementos de temas que ya no existen.' });
   }
   async function reiniciar() {
-    await reiniciarProgreso(almacenIdb);
+    try { await reiniciarProgreso(almacenIdb); } catch (e) { fallo(e); return; }
     await avisarCambioExterno();
     setTextoReiniciar('');
     setMensaje({ tipo: 'ok', texto: 'Reinicié tu progreso. Tus ajustes quedaron como estaban.' });
@@ -89,6 +107,11 @@ export default function PanelAjustes() {
       <div role="status" aria-live="polite">
         {mensaje && <div className={`aviso ${mensaje.tipo}`} data-testid="mensaje-ajustes"><p style={{ whiteSpace: 'pre-line' }}>{mensaje.texto}</p></div>}
       </div>
+
+      {guardado === 'futuro' && <div className="aviso mal" role="alert"><p>{AVISO_FUTURO}</p></div>}
+      {guardado === 'danado' && (
+        <div className="aviso mal" role="alert" data-testid="progreso-danado"><p>El progreso guardado en este navegador está dañado y no lo pude leer. Antes de escribir encima guardo una copia aparte.</p></div>
+      )}
 
       <section className="bloque" aria-labelledby="tema-t">
         <h2 id="tema-t">Tema</h2>
@@ -125,7 +148,7 @@ export default function PanelAjustes() {
           <div className="aviso info" data-testid="confirmar-importacion" role="alertdialog" aria-label="Confirmar importación">
             <p>
               Vas a reemplazar tu progreso actual ({pendiente.actual.tarjetas} tarjetas, {pendiente.actual.dias} días) por el del archivo
-              ({pendiente.resumen.tarjetas} tarjetas, {pendiente.resumen.dias} días, exportado el {fmtFecha(pendiente.resumen.exportadoEn)}). ¿Seguir?
+              ({pendiente.resumen.tarjetas} tarjetas, {pendiente.resumen.dias} días{extras(pendiente.resumen)}, exportado el {fmtFecha(pendiente.resumen.exportadoEn)}). ¿Seguir?
             </p>
             {pendiente.resumen.huerfanos > 0 && <p>{pendiente.resumen.huerfanos} elementos son de temas que ya no existen: se guardan, pero no cuentan.</p>}
             <div className="fila-acciones">
@@ -155,7 +178,7 @@ export default function PanelAjustes() {
 
       <section className="bloque" aria-labelledby="reini-t">
         <h2 id="reini-t">Reiniciar progreso</h2>
-        <p className="meta">Borra tus tarjetas, ejercicios, casos y días de estudio de este navegador. No se puede deshacer: exportá antes si querés guardar una copia. Para confirmar, escribí <code>REINICIAR</code>.</p>
+        <p className="meta">Borra tus tarjetas, ejercicios, casos, trivia, simulacros, proyectos y días de estudio de este navegador. No se puede deshacer: exportá antes si querés guardar una copia. Para confirmar, escribí <code>REINICIAR</code>.</p>
         <div className="fila-acciones">
           <input className="campo-simple" style={{ width: '11rem' }} value={textoReiniciar} onChange={(e) => setTextoReiniciar(e.target.value)} aria-label="Escribí REINICIAR para confirmar" autoComplete="off" spellCheck={false} />
           <button type="button" className="btn btn-peligro" disabled={textoReiniciar !== 'REINICIAR'} onClick={reiniciar}>Reiniciar progreso</button>

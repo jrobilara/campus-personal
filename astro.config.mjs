@@ -46,7 +46,8 @@ export default defineConfig({
         // La interfaz lista de Pagefind no se usa (el buscador es propio): fuera del precache.
         globIgnores: ['404.html', 'pagefind/pagefind-*ui*.{js,css}', 'pagefind/pagefind-highlight.js'],
         // pagefind.js pide `pagefind-entry.json?ts=<reloj>` (anti-caché): sin ignorar `ts`, el precache no lo reconoce y sin red el buscador no arranca.
-        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^ts$/],
+        // tema, area y modo: filtros de /repaso/ y /desafio/ que resuelve el navegador; sin red, el precache tiene que reconocer la página.
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^ts$/, /^(tema|area|modo)$/],
         navigateFallback: null,
       },
     }),

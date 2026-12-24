@@ -2,10 +2,11 @@
 import { expect, test } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { areasVisibles } from './util';
 
 const RAIZ = resolve(import.meta.dirname, '../src/content/temas');
 const temas = readdirSync(RAIZ)
-  .filter((a) => a !== 'ejemplo')
+  .filter((a) => a !== 'ejemplo' && areasVisibles().has(a)) // un área oculta no tiene páginas
   .flatMap((a) => readdirSync(resolve(RAIZ, a)).map((t) => `${a}/${t}`));
 
 test.use({ viewport: { width: 360, height: 800 } });

@@ -5,12 +5,15 @@ import { renderKatex } from './katex-render';
 
 const escapar = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function enLinea(texto: string): string {
+/** `output: 'mathml'`: fórmulas más livianas (para trivia.json) y que leen los lectores de pantalla. */
+export interface OpcionesTexto { output?: 'mathml' }
+
+function enLinea(texto: string, opciones: OpcionesTexto): string {
   const guardados: string[] = [];
   const guardar = (html: string) => `\u0000${guardados.push(html) - 1}\u0000`;
   let t = texto
     .replace(/`([^`\n]+)`/g, (_, c: string) => guardar(`<code>${escapar(c)}</code>`))
-    .replace(/\$([^$\n]+)\$/g, (_, f: string) => guardar(renderKatex(f)));
+    .replace(/\$([^$\n]+)\$/g, (_, f: string) => guardar(renderKatex(f, opciones)));
   t = escapar(t)
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
@@ -18,13 +21,13 @@ function enLinea(texto: string): string {
 }
 
 /** Renderiza texto corto a HTML (bloques `<p>` y `<pre><code>`). */
-export function textoCorto(fuente: string): string {
+export function textoCorto(fuente: string, opciones: OpcionesTexto = {}): string {
   const lineas = fuente.replace(/\r\n?/g, '\n').split('\n');
   const bloques: string[] = [];
   let parrafo: string[] = [];
   let codigo: string[] | null = null;
   const cerrarParrafo = () => {
-    if (parrafo.length) bloques.push(`<p>${enLinea(parrafo.join(' '))}</p>`);
+    if (parrafo.length) bloques.push(`<p>${enLinea(parrafo.join(' '), opciones)}</p>`);
     parrafo = [];
   };
   for (const l of lineas) {
@@ -46,8 +49,11 @@ export function textoCorto(fuente: string): string {
 }
 
 /** Igual que `textoCorto` pero sin envolver en `<p>` si es un solo párrafo (para frentes/opciones en una línea). */
-export function textoCortoEnLinea(fuente: string): string {
-  const html = textoCorto(fuente);
+export function textoCortoEnLinea(fuente: string, opciones: OpcionesTexto = {}): string {
+  const html = textoCorto(fuente, opciones);
   const m = /^<p>([\s\S]*)<\/p>$/.exec(html);
   return m && !m[1]!.includes('</p>') ? m[1]! : html;
 }
+
+/** Para nombres accesibles: el mismo texto sin las marcas de formato. */
+export const sinFormato = (fuente: string) => fuente.replace(/[`$]|\*\*?/g, '').replace(/\s+/g, ' ').trim();
