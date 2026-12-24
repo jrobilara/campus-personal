@@ -66,3 +66,8 @@ Solo lo cambiado. ARN y OpenStax: citas cortas de WebFetch; ECE 333: láminas le
 > No todos se conectan igual: la mayoría de los aerogeneradores modernos gira a velocidad variable gracias a electrónica de potencia, por la que pasa toda la energía o solo una parte (en los de doble alimentación, los convertidores son de alrededor del 25 % de la potencia)<Cita f="ece333" loc="clase 6, láms. 25-28" />. La solar, que ni siquiera gira, entra a la red por un inversor.
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-24, director)
+Aplicada la corrección exacta de la ronda 2. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos

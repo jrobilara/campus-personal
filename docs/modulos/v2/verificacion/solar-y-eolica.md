@@ -53,3 +53,8 @@ Solo lo cambiado. Sandia §2.2: pasaje leído con `pdftotext`. CPSC y art. 12 a:
 > `ubicacion: "§2.1 (conectado a red sin almacenamiento) y §2.2 (con almacenamiento)"`
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-24, director)
+Aplicada la corrección exacta de la ronda 2. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos
