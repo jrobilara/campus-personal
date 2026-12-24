@@ -178,7 +178,7 @@ Los alcances y velocidades salen de un relevamiento académico<Cita f="ding-iot"
 El micro tiene modos de sueño; en el más profundo (*power-down*) se frenan los relojes y lo despiertan una interrupción externa o el watchdog<Cita f="atmega328p" loc="§9.5" />. Lo que importa es la **corriente media**:
 
 $$
-I_{media} = \frac{I_{activo}\,t_{activo} + I_{sueño}\,t_{sueño}}{t_{activo}+t_{sueño}}
+I_{\text{media}} = \frac{I_{\text{activo}}\,t_{\text{activo}} + I_{\text{sueño}}\,t_{\text{sueño}}}{t_{\text{activo}}+t_{\text{sueño}}}
 $$
 
 Con números de ejemplo (80 mA durante 2 s cada 10 minutos y 20 µA dormido) da 0,29 mA. Una pila de 2500 mAh aguantaría unas 8700 horas en el papel, cerca de un año, contra 31 horas sin dormir. En la práctica es bastante menos: las placas de desarrollo tienen reguladores y LED que siguen gastando, y la pila no entrega toda su capacidad.
