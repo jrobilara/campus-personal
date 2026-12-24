@@ -95,11 +95,11 @@ ejercicios:
     tipo: emparejar
     enunciado: Uní cada término con lo que mide o significa.
     pares:
-      - { izquierda: PUE, derecha: Energía del edificio sobre energía de IT }
-      - { izquierda: N+1, derecha: Una unidad de repuesto por encima de lo necesario }
-      - { izquierda: PDU, derecha: Reparte la energía en circuitos para los racks }
-      - { izquierda: Grupo electrógeno, derecha: Genera energía durante cortes largos }
-    distractores: [Guarda energía solo por segundos para el arranque]
+      - { izquierda: "PUE", derecha: "Energía del edificio sobre energía de IT" }
+      - { izquierda: "N+1", derecha: "Una unidad de repuesto por encima de lo necesario" }
+      - { izquierda: "PDU", derecha: "Reparte la energía en circuitos para los racks" }
+      - { izquierda: "Grupo electrógeno", derecha: "Genera energía durante cortes largos" }
+    distractores: ["Guarda energía solo por segundos para el arranque"]
     explicacion: El que guarda para el hueco es el almacenamiento de la UPS; el grupo genera mientras tenga combustible.
     fuente: barroso
 
@@ -107,50 +107,50 @@ trivia:
   - id: q-pue-total
     pregunta: Sala A, PUE 1,1 y 10 MW de IT. Sala B, PUE 2,0 y 1 MW de IT. ¿Cuál consume más en total?
     opciones:
-      - { texto: La A, con 11 MW, correcta: true }
-      - { texto: La B, porque su PUE es peor }
-      - { texto: Consumen igual }
-      - { texto: La A, con 10 MW }
+      - { texto: "La A, con 11 MW", correcta: true }
+      - { texto: "La B, porque su PUE es peor" }
+      - { texto: "Consumen igual" }
+      - { texto: "La A, con 10 MW" }
     explicacion: El total es IT por PUE. 10 × 1,1 = 11 MW contra 1 × 2 = 2 MW.
     dificultad: intermedio
     fuente: barroso
   - id: q-hueco-grupo
     pregunta: ¿Quién alimenta la sala en los segundos entre el corte y el grupo listo?
     opciones:
-      - { texto: El almacenamiento de la UPS, correcta: true }
-      - { texto: El grupo electrógeno en ralentí }
-      - { texto: La PDU }
-      - { texto: El transformador de la red }
+      - { texto: "El almacenamiento de la UPS", correcta: true }
+      - { texto: "El grupo electrógeno en ralentí" }
+      - { texto: "La PDU" }
+      - { texto: "El transformador de la red" }
     explicacion: El grupo tarda unos 10 a 15 segundos y ese hueco lo cubre lo que la UPS guardó.
     dificultad: basico
     fuente: barroso
   - id: q-sobrecarga-ups
     pregunta: UPS de 1500 VA y 900 W. Carga de 1000 W con factor 0,95. ¿Cómo está?
     opciones:
-      - { texto: Sobrecargada en watts, correcta: true }
-      - { texto: Bien, porque son unos 1053 VA }
-      - { texto: Sobrecargada en VA }
-      - { texto: Al 100 % de sus watts }
+      - { texto: "Sobrecargada en watts", correcta: true }
+      - { texto: "Bien, porque son unos 1053 VA" }
+      - { texto: "Sobrecargada en VA" }
+      - { texto: "Al 100 % de sus watts" }
     explicacion: Los 1000 W superan los 900 W aunque los VA entren.
     dificultad: intermedio
     fuente: watts-va
   - id: q-disponibilidad-serie
     pregunta: Tres eslabones en serie, cada uno de 99,9 % e independientes. ¿Cuánto queda aproximadamente?
     opciones:
-      - { texto: 99,7 %, correcta: true }
-      - { texto: 99,9 % }
-      - { texto: 99,9999 % }
-      - { texto: 97 % }
+      - { texto: "99,7 %", correcta: true }
+      - { texto: "99,9 %" }
+      - { texto: "99,9999 %" }
+      - { texto: "97 %" }
     explicacion: Se multiplican las disponibilidades, 0,999 al cubo es 0,997.
     dificultad: intermedio
     fuente: barroso
   - id: q-calor
     pregunta: ¿Qué pasa con la energía eléctrica que consume un servidor?
     opciones:
-      - { texto: Termina casi toda como calor, correcta: true }
-      - { texto: Se guarda en los discos }
-      - { texto: Sale como datos y casi no calienta }
-      - { texto: Se la devuelve a la UPS }
+      - { texto: "Termina casi toda como calor", correcta: true }
+      - { texto: "Se guarda en los discos" }
+      - { texto: "Sale como datos y casi no calienta" }
+      - { texto: "Se la devuelve a la UPS" }
     explicacion: Los equipos no acumulan esa energía, así que hay que sacarla como calor.
     dificultad: basico
     fuente: barroso

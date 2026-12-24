@@ -53,11 +53,11 @@ ejercicios:
     tipo: emparejar
     enunciado: Uní cada situación con la protección que está pensada para actuar.
     pares:
-      - { izquierda: Varios aparatos juntos piden más corriente que la nominal, derecha: Parte térmica de la llave }
-      - { izquierda: Vivo y neutro se tocan directamente en un cable dañado, derecha: Parte magnética de la llave }
-      - { izquierda: Parte de la corriente se va a tierra por una persona, derecha: Diferencial }
-      - { izquierda: Camino para que una falla a la carcasa se vaya a tierra, derecha: Conductor de protección }
-    distractores: [Medidor]
+      - { izquierda: "Varios aparatos juntos piden más corriente que la nominal", derecha: "Parte térmica de la llave" }
+      - { izquierda: "Vivo y neutro se tocan directamente en un cable dañado", derecha: "Parte magnética de la llave" }
+      - { izquierda: "Parte de la corriente se va a tierra por una persona", derecha: "Diferencial" }
+      - { izquierda: "Camino para que una falla a la carcasa se vaya a tierra", derecha: "Conductor de protección" }
+    distractores: ["Medidor"]
     explicacion: La térmica mira la corriente del cable, el diferencial mira la diferencia y la tierra da el camino.
     fuente: openstax-sistemas
   - id: e-termica-mas-grande
@@ -72,7 +72,7 @@ ejercicios:
       - texto: Cambiar el diferencial por uno de más miliamperes
         explicacion: El diferencial no tiene nada que ver con la sobrecarga, y además quedarías menos protegido.
       - texto: Enchufar los dos en una zapatilla para repartir la carga
-        explicacion: La zapatilla no reparte nada: la corriente del circuito es la misma y sumás un punto débil.
+        explicacion: La zapatilla no reparte nada, la corriente del circuito es la misma y sumás un punto débil.
     fuente: abb-curvas
   - id: e-vf-termica-descarga
     tipo: verdadero-falso
@@ -85,20 +85,20 @@ trivia:
   - id: q-que-mira-diferencial
     pregunta: ¿Qué mide el diferencial para decidir que corta?
     opciones:
-      - { texto: La diferencia entre lo que va y lo que vuelve, correcta: true }
-      - { texto: La corriente total del circuito }
-      - { texto: La temperatura del cable }
-      - { texto: La tensión de la red }
+      - { texto: "La diferencia entre lo que va y lo que vuelve", correcta: true }
+      - { texto: "La corriente total del circuito" }
+      - { texto: "La temperatura del cable" }
+      - { texto: "La tensión de la red" }
     explicacion: Si la ida y la vuelta no coinciden, hay corriente que se fue por otro camino.
     dificultad: basico
     fuente: openstax-sistemas
   - id: q-no-soltar
     pregunta: Según la tabla del tema, ¿con qué corriente los músculos ya no te dejan soltar?
     opciones:
-      - { texto: 10 a 20 mA, correcta: true }
-      - { texto: 1 mA }
-      - { texto: 16 A }
-      - { texto: 5 A }
+      - { texto: "10 a 20 mA", correcta: true }
+      - { texto: "1 mA" }
+      - { texto: "16 A" }
+      - { texto: "5 A" }
     explicacion: A 1 mA apenas se siente y a 10 o 20 mA se contrae el músculo de forma sostenida.
     dificultad: intermedio
     fuente: openstax-riesgo
@@ -106,30 +106,30 @@ trivia:
   - id: q-curva-c
     pregunta: Una térmica curva C de 16 A, ¿desde qué rango de corriente dispara en forma magnética?
     opciones:
-      - { texto: 80 a 160 A, correcta: true }
-      - { texto: 16 a 20 A }
-      - { texto: 48 a 80 A }
-      - { texto: 160 a 320 A }
+      - { texto: "80 a 160 A", correcta: true }
+      - { texto: "16 a 20 A" }
+      - { texto: "48 a 80 A" }
+      - { texto: "160 a 320 A" }
     explicacion: La curva C dispara de 5 a 10 veces la nominal. 48 a 80 A sería curva B.
     dificultad: avanzado
     fuente: abb-curvas
   - id: q-boton-prueba
     pregunta: Apretás el botón de prueba y el diferencial no salta. ¿Qué hacés?
     opciones:
-      - { texto: Llamás a un electricista matriculado, correcta: true }
-      - { texto: Lo apretás más fuerte y seguís usando la casa }
-      - { texto: Abrís el tablero para revisarlo }
-      - { texto: Lo reemplazás por una térmica }
+      - { texto: "Llamás a un electricista matriculado", correcta: true }
+      - { texto: "Lo apretás más fuerte y seguís usando la casa" }
+      - { texto: "Abrís el tablero para revisarlo" }
+      - { texto: "Lo reemplazás por una térmica" }
     explicacion: Si no dispara en la prueba, no podés contar con que dispare en una fuga.
     dificultad: basico
     fuente: srt-900
   - id: q-tierra-falta
     pregunta: Sin puesta a tierra, un lavarropas con una falla a la carcasa
     opciones:
-      - { texto: Puede quedar con tensión hasta que alguien lo toque, correcta: true }
-      - { texto: Hace saltar la térmica al instante }
-      - { texto: Se apaga solo por la falla }
-      - { texto: Queda sin tensión porque no hay camino a tierra }
+      - { texto: "Puede quedar con tensión hasta que alguien lo toque", correcta: true }
+      - { texto: "Hace saltar la térmica al instante" }
+      - { texto: "Se apaga solo por la falla" }
+      - { texto: "Queda sin tensión porque no hay camino a tierra" }
     explicacion: Sin camino a tierra no circula corriente de falla hasta que aparece uno, y ese puede ser tu cuerpo.
     dificultad: intermedio
     fuente: srt-900
