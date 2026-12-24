@@ -17,8 +17,8 @@ export function Fuente({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** LED sobre un cable vertical, con la corriente hacia abajo. `brillo` 0-1; `quemado` lo tacha. */
-export function Led({ x, y, brillo, quemado }: { x: number; y: number; brillo: number; quemado: boolean }) {
+/** LED sobre un cable vertical, con la corriente hacia abajo. `brillo` 0-1; `quemado` lo tacha; `comun` es un diodo sin luz. */
+export function Led({ x, y, brillo, quemado, comun }: { x: number; y: number; brillo: number; quemado: boolean; comun?: boolean }) {
   return (
     <g data-brillo={brillo.toFixed(2)}>
       <circle cx={x} cy={y} r={24} fill={quemado ? 'var(--mal)' : 'var(--marca)'} opacity={brillo === 0 ? 0 : 0.2 + 0.7 * brillo} />
@@ -26,7 +26,7 @@ export function Led({ x, y, brillo, quemado }: { x: number; y: number; brillo: n
       <path className="sim-circuito-cable" d={`M${x - 10} ${y + 8}h20`} />
       {quemado
         ? <path d={`M${x - 16} ${y - 16}l32 32M${x + 16} ${y - 16}l-32 32`} stroke="var(--mal)" strokeWidth={3} />
-        : <path className="sim-circuito-cable" d={`M${x + 14} ${y - 6}l9 -8m-6 0h6v6M${x + 16} ${y + 4}l9 -8m-6 0h6v6`} />}
+        : !comun && <path className="sim-circuito-cable" d={`M${x + 14} ${y - 6}l9 -8m-6 0h6v6M${x + 16} ${y + 4}l9 -8m-6 0h6v6`} />}
     </g>
   );
 }

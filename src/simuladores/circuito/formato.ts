@@ -50,3 +50,6 @@ export function indiceEn(escala: number[], v: number): number {
   for (let i = 1; i < escala.length; i++) if (Math.abs(escala[i]! - v) < Math.abs(escala[mejor]! - v)) mejor = i;
   return mejor;
 }
+
+/** Coordenada de SVG: Node y el navegador difieren en los últimos decimales de sin, cos o log y React lo marca al hidratar. */
+export const px2 = (n: number) => Math.round(n * 100) / 100;
