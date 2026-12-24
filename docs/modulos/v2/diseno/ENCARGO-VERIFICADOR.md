@@ -11,3 +11,4 @@
 - Informe final ≤12 renglones: por tema, estado y hallazgos por gravedad, con los graves en una línea cada uno.
 - **Decí solo lo que hiciste.** Por fila: "pasaje leído en el original", "fragmento buscado" o "no verificado". Un ✅ sin pasaje mirado es una falta más grave que un hallazgo. "Leí la fuente completa" solo si es cierto.
 - Lo que sale de tu oficio o memoria va rotulado así y sirve para abrir un hallazgo, nunca para aprobar una afirmación.
+- **Pasada de "lo armo de verdad".** Seguí cada caso, problema y proyecto como si lo fueras a armar o ejecutar: ¿con qué se alimenta?, ¿pasa el máximo de alguna pieza?, ¿algo quema, da una descarga o moja?, ¿falta un paso previo (desconectar, aislar, respaldar)? Después cruzalo con los otros temas del área: que ninguno contradiga lo que otro advierte. En electrónica se escaparon justo estas (validación final, V1 a V5).
