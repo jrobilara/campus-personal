@@ -1,0 +1,28 @@
+# FUENTES — Informática (letra b: temas 4-6)
+- Escritor: v2-informatica-b · Fecha: 2026-12-24
+- Código ejecutado en una carpeta temporal: gcc 13.3.0, Python 3.12.3, objdump, Ubuntu 24.04, x86-64, AMD Ryzen 5 3450U (4 núcleos, 8 hilos).
+
+## cpu-y-assembler
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Buscar, decodificar, ejecutar, escribir; PC, registros, ALU | Intuición, t-contador-programa, e-ciclo-instruccion, q-pc | dive-arq | §5.6 | Página leída |
+| 2 | ISA como contrato | Formal | mit-isa | §9.2, ISA | Leída |
+| 3 | Una ISA admite varias microarquitecturas; microprograma, CPI, x86 con algo de microcódigo | Formal, Profundizar, t-isa-vs-micro | mit-microcodigo | diap. 2, 3, 5, 27, 28 | PDF (pdftotext) |
+| 4 | cmp, test, banderas, saltos | Intuición, t-cmp-flags, e-parejas-asm | dive-asm | §7.4 (preliminaries) | Leída |
+| 5 | call/ret, argumento en rdi, retorno en rax | Formal, t-call-ret, q-call | dive-asm | §7.5 | Leída |
+| 6 | t = I × CPI × T | Formal, e-tiempo-cpu | mit-pipeline | §15.1, Single-Cycle Beta Performance | Leída |
+| 7 | GHz no compara arquitecturas distintas | Formal, q-ghz | dive-arq | §5.6.1 | Leída |
+| 8 | Segmentar mejora caudal, no latencia | Formal, t-pipeline-latencia, e-pipeline-vf | mit-pipeline | Pipelined Implementation | Leída |
+| 9 | Hazards de datos y control, forwarding, predicción | Formal, t-salto-mal-predicho | dive-arq | §5.8 | Leída |
+| 10 | Superescalar, dependencias; núcleo vs hilo de hardware | Formal, q-dependencia, q-smt | dive-arq | §5.9 | Leída |
+| 11 | Sondeo, interrupciones, DMA | Formal, t-dma, q-interrupcion | ostep-io | §36.3-36.5 | PDF |
+| 12 | GCC no reasocia sumas flotantes por defecto | Formal | gcc-opt | -fassociative-math | Leída |
+
+### Mediciones y números propios
+- Caso: 3 corridas, una cadena 0,97 / 1,13 / 1,07 s; cuatro cadenas 0,27 / 0,27 / 0,26 s. gcc -O1, taskset -c 2, arreglo global de 4096 double, 100.000 repeticiones.
+- La explicación (dependencias) es inferencia: perf no está permitido en esta máquina, no se contaron ciclos.
+- 4007 instrucciones: contadas con la bandera de paso a paso (trap flag) sobre suma_hasta compilada con -O1.
+- Ejercicio de CPI: números ilustrativos.
+
+### Pedidos al director
+- El prerrequisito electronica/logica-secuencial vive en otra rama: el build estricto de esta lo marcará (I4) hasta mergear electrónica.

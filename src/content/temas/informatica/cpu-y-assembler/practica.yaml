@@ -1,0 +1,165 @@
+tarjetas:
+  - id: t-contador-programa
+    frente: ¿Qué guarda el contador de programa (PC)?
+    dorso: La dirección de memoria de la próxima instrucción a buscar.
+    fuente: dive-arq
+  - id: t-isa-vs-micro
+    frente: Dos procesadores ejecutan el mismo binario pero por dentro son muy distintos. ¿Qué comparten y qué no?
+    dorso: Comparten la ISA; difieren en la microarquitectura.
+    fuente: mit-microcodigo
+  - id: t-call-ret
+    frente: ¿Cómo sabe `ret` adónde volver en x86-64?
+    dorso: Desapila la dirección de retorno que dejó `call` y la carga en `rip`.
+    fuente: dive-asm
+  - id: t-cmp-flags
+    frente: ¿Dónde deja su resultado `cmp`, si no modifica ningún registro de datos?
+    dorso: En las banderas (flags), que después lee un salto condicional.
+    fuente: dive-asm
+  - id: t-pipeline-latencia
+    frente: ¿Qué mejora la segmentación, la latencia de cada instrucción o el caudal?
+    dorso: El caudal; cada instrucción no tarda menos.
+    fuente: mit-pipeline
+  - id: t-salto-mal-predicho
+    frente: ¿Qué hace el procesador segmentado cuando predijo mal un salto?
+    dorso: Descarta las instrucciones que empezó por el camino equivocado y busca las correctas.
+    fuente: dive-arq
+  - id: t-dma
+    frente: Vas a copiar un bloque grande del disco a RAM. ¿Qué evita que la CPU mueva cada byte?
+    dorso: El DMA, que copia solo y avisa con una interrupción al terminar.
+    fuente: ostep-io
+
+ejercicios:
+  - id: e-tiempo-cpu
+    tipo: numerico
+    enunciado: Un programa ejecuta 6000 millones de instrucciones con un CPI promedio de 1,5 en un procesador a 3 GHz. ¿Cuántos segundos de CPU usa?
+    respuesta: 3
+    tolerancia: { absoluta: 0.05 }
+    unidad: s
+    explicacion: |
+      Ciclos: $6 \times 10^9 \times 1{,}5 = 9 \times 10^9$. Tiempo: $9 \times 10^9 / 3 \times 10^9 = 3$ s.
+    erroresComunes:
+      - valor: 2
+        explicacion: Dividiste instrucciones por frecuencia. Falta multiplicar por el CPI.
+      - valor: 1.33
+        explicacion: Dividiste por el CPI en lugar de multiplicar.
+    fuente: mit-pipeline
+  - id: e-instrucciones-lazo
+    tipo: numerico
+    enunciado: "En el listado `-O1` de `suma_hasta`, con n = 1000 se ejecutan las 5 primeras instrucciones, 1000 vueltas del lazo `.L3` (4 instrucciones cada una) y las 2 de `.L1`. ¿Cuántas instrucciones son en total?"
+    respuesta: 4007
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      $5 + 1000 \times 4 + 2 = 4007$. Es lo que dio al contarlas una por una en x86-64 con el modo paso a paso del procesador.
+    erroresComunes:
+      - valor: 4000
+        explicacion: Contaste solo el lazo. Falta lo de antes y lo de después.
+      - valor: 11
+        explicacion: Esas son las instrucciones escritas del camino. El lazo se ejecuta 1000 veces.
+    fuente: dive-asm
+  - id: e-ciclo-instruccion
+    tipo: ordenar
+    enunciado: Ordená lo que pasa con una instrucción que suma dos registros en una CPU sencilla sin segmentar.
+    pasos:
+      - Buscar en memoria la instrucción que marca el contador de programa.
+      - Decodificarla y leer los dos registros de origen.
+      - La ALU suma los dos valores.
+      - Escribir el resultado en el registro de destino.
+    explicacion: No se puede decodificar lo que no llegó, ni sumar sin saber qué operandos, ni guardar un resultado que todavía no existe.
+    fuente: dive-arq
+  - id: e-pipeline-vf
+    tipo: verdadero-falso
+    enunciado: Segmentar el procesador hace que cada instrucción, por sí sola, termine en menos tiempo.
+    respuesta: false
+    justificacion: Se solapan instrucciones y se termina una por ciclo en el mejor caso, pero cada una recorre todas las etapas y puede tardar algo más.
+    fuente: mit-pipeline
+  - id: e-parejas-asm
+    tipo: emparejar
+    enunciado: Uní cada instrucción de x86-64 con lo que hace.
+    pares:
+      - { izquierda: mov, derecha: Copia un valor de un lugar a otro }
+      - { izquierda: cmp, derecha: Compara y deja el resultado en las banderas }
+      - { izquierda: jne, derecha: Salta si la comparación no dio igual }
+      - { izquierda: call, derecha: Apila la dirección de retorno y salta }
+    distractores: [Vacía la caché]
+    explicacion: Las cuatro son los verbos básicos de cualquier programa compilado.
+    fuente: dive-asm
+
+problemas:
+  - id: p-mirar-assembler
+    enunciado: Compilá una función con un lazo usando `gcc -O0 -S` y `gcc -O2 -S`. Contá las instrucciones dentro del lazo en cada caso y explicá qué cambió. En otra arquitectura vas a ver otras instrucciones.
+    fuente: dive-asm
+    ubicacion: "§7.4, lazos"
+    dificultad: intermedio
+  - id: p-medir-cadenas
+    enunciado: Reproducí el caso del principio en tu máquina. Guardá el arreglo como global, medí con `clock_gettime`, compilá con `-O1` y corré tres veces cada versión. Probá también con 2 y 8 acumuladores y anotá dónde deja de mejorar.
+    fuente: dive-arq
+    ubicacion: "§5.8 y §5.9.1"
+    dificultad: avanzado
+  - id: p-interrupciones
+    enunciado: En un Linux, mirá `cat /proc/interrupts`, copiá un archivo grande y volvé a mirar. Anotá qué contadores crecieron y relacionalos con disco, red o temporizador.
+    fuente: ostep-io
+    ubicacion: "§36.4"
+    dificultad: basico
+
+trivia:
+  - id: q-pc
+    pregunta: ¿Qué contiene el contador de programa mientras corre un programa?
+    opciones:
+      - { texto: "La dirección de la próxima instrucción", correcta: true }
+      - { texto: "La cantidad de instrucciones ejecutadas" }
+      - { texto: "El resultado de la última cuenta de la ALU" }
+      - { texto: "La cantidad de programas abiertos" }
+    explicacion: Se usa para buscar la instrucción y avanza solo, salvo que un salto lo cambie. No lleva estadísticas.
+    dificultad: basico
+    fuente: dive-arq
+  - id: q-ghz
+    pregunta: Un procesador va a 4 GHz y otro, de otra arquitectura, a 3 GHz. ¿Qué se puede concluir sobre cuál corre antes tu programa?
+    opciones:
+      - { texto: "Nada: faltan las instrucciones y el CPI", correcta: true }
+      - { texto: "Que el de 4 GHz tarda un 25 % menos" }
+      - { texto: "Que el de 3 GHz tiene menor CPI" }
+      - { texto: "Que el de 4 GHz ejecuta menos instrucciones" }
+    explicacion: El tiempo es instrucciones por CPI por período. La frecuencia es solo uno de los tres factores.
+    dificultad: intermedio
+    fuente: dive-arq
+  - id: q-call
+    pregunta: ¿Qué deja en la pila la instrucción `call` de x86-64?
+    opciones:
+      - { texto: "La dirección de retorno", correcta: true }
+      - { texto: "La dirección de la función llamada" }
+      - { texto: "El valor que va a devolver la función" }
+      - { texto: "El contenido de todos los registros" }
+    explicacion: La dirección de la función va al PC; lo que se apila es dónde seguir después del `ret`.
+    dificultad: intermedio
+    fuente: dive-asm
+  - id: q-smt
+    pregunta: ¿Qué es un hilo de hardware en un procesador con SMT?
+    opciones:
+      - { texto: "Un estado de registros que comparte las unidades de un núcleo", correcta: true }
+      - { texto: "Un núcleo completo con todas sus unidades" }
+      - { texto: "Una función del compilador que parte el programa" }
+      - { texto: "Un cable del bus de memoria" }
+    explicacion: El sistema operativo lo ve como una CPU más, pero comparte las unidades de ejecución con el otro hilo del núcleo.
+    dificultad: intermedio
+    fuente: dive-arq
+  - id: q-dependencia
+    pregunta: En un lazo `s += a[i]`, ¿qué limita que un procesador superescalar haga varias de esas sumas a la vez?
+    opciones:
+      - { texto: "Cada suma necesita el total que dejó la anterior", correcta: true }
+      - { texto: "La ALU no puede sumar más de una vez por programa" }
+      - { texto: "El contador de programa no puede repetir direcciones" }
+      - { texto: "El compilador prohíbe usar registros" }
+    explicacion: Es una dependencia de datos. Con varios acumuladores independientes se reparte el trabajo.
+    dificultad: avanzado
+    fuente: dive-arq
+  - id: q-interrupcion
+    pregunta: ¿Para qué sirve una interrupción de disco?
+    opciones:
+      - { texto: "Avisar a la CPU que terminó, sin que pregunte en un lazo", correcta: true }
+      - { texto: "Frenar el disco para que no se caliente" }
+      - { texto: "Copiar los datos byte por byte usando la ALU" }
+      - { texto: "Borrar la caché antes de leer" }
+    explicacion: Mientras tanto el sistema operativo le da la CPU a otro proceso.
+    dificultad: basico
+    fuente: ostep-io
