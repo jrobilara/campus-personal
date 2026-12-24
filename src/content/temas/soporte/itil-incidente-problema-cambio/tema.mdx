@@ -87,6 +87,25 @@ fuentes:
     titulo: "ITIL 4: Guiding Principles and Practices"
     url: https://www.atlassian.com/itsm/itil
     ubicacion: sección "ITIL 4 practices"
+  - id: cms-rca
+    tipo: doc-oficial
+    autor: Centers for Medicare & Medicaid Services (CMS)
+    titulo: Guidance for Performing Root Cause Analysis (RCA) with Performance Improvement Projects (PIPs)
+    url: https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/guidanceforrca.pdf
+    ubicacion: "Step 5: Identify the root causes"
+  - id: cms-fishbone
+    tipo: doc-oficial
+    autor: Centers for Medicare & Medicaid Services (CMS)
+    titulo: How to Use the Fishbone Tool for Root Cause Analysis
+    url: https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/fishbonerevised.pdf
+    ubicacion: Overview y Directions
+  - id: cook-fallan
+    tipo: articulo
+    autor: Richard I. Cook
+    titulo: How Complex Systems Fail
+    edicion: Cognitive Technologies Laboratory, University of Chicago
+    url: https://how.complexsystems.fail/
+    ubicacion: puntos 3 y 7
 fechaVerificacion: 2026-11-11
 ---
 
@@ -180,5 +199,18 @@ problema:
   solucion_temporal: reiniciar el equipo y verificar con una factura de prueba
   cambio_propuesto: CHG-0120      # actualización de firmware, fuera de horario
 ```
+
+<Profundizar titulo="Análisis de causa: cinco porqués, espina de pescado y dónde se quedan cortos">
+
+Los **cinco porqués** (*five whys*) son preguntar "¿por qué?" sobre cada respuesta hasta llegar a una falla de proceso o de sistema, no al hecho que disparó todo. Una guía de análisis de causa raíz para establecimientos de salud propone dos preguntas de control: ¿habría pasado sin esta causa?, ¿va a volver si la corregimos?<Cita f="cms-rca" loc="Step 5" />.
+
+La **espina de pescado** (*fishbone* o Ishikawa) pone el problema en la cabeza y reparte causas posibles por categorías, como equipos, entorno, reglas y personas. Sirve para que el equipo mire lugares que no había pensado<Cita f="cms-fishbone" loc="Overview y Directions" />.
+
+El límite: los sistemas complejos casi nunca caen por una sola cosa. Hacen falta varias fallas pequeñas juntas, y por eso Cook sostiene que buscar "la" causa raíz después de un accidente es un error de fondo<Cita f="cook-fallan" loc="puntos 3 y 7" />. Una sola cadena de porqués te lleva por un camino y deja afuera los otros.
+
+Con la impresora (datos ilustrativos): se cuelga → el firmware falla → nadie lo actualizó → las impresoras no figuran en el inventario de equipos con versiones → no hay rutina que revise avisos del proveedor. En paralelo: no había alerta y el reinicio no estaba documentado. Salen dos acciones: un **cambio** para actualizar el firmware esta vez y otro para agregar las impresoras al inventario y revisar sus versiones cada tanto.
+
+</Profundizar>
+
 
 </Formal>
