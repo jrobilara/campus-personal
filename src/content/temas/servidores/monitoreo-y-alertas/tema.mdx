@@ -117,6 +117,21 @@ fuentes:
     url: https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html
     edicion: "2017"
     verMas: true
+  - id: sre-workbook-slo
+    tipo: libro
+    autor: Steven Thurgood y otros, en Beyer et al. (eds.)
+    titulo: The Site Reliability Workbook. Practical Ways to Implement SRE
+    edicion: 1.ª ed., O'Reilly, 2018
+    editorial: O'Reilly Media
+    ubicacion: cap. 5, "Alerting on SLOs" (tablas 5-4 y 5-6)
+    url: https://sre.google/workbook/alerting-on-slos/
+  - id: grafana-metodos
+    tipo: doc-oficial
+    autor: Grafana Labs
+    titulo: Grafana dashboard best practices
+    url: https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/
+    ubicacion: secciones USE method y RED method
+    edicion: versión web consultada el 2026-12-24
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -243,5 +258,24 @@ Las métricas `node_*` (como `node_cpu_seconds_total`) las expone el *node expor
 Cada minuto de `for` es un minuto más hasta enterarte de un problema real. Una duración de 10 minutos aplicada a una caída total retrasa el aviso 10 minutos. Por eso se usa `for` largo en métricas de recursos (CPU, load) y corto, o ninguno, en síntomas de usuario como la tasa de errores.
 
 </Profundizar>
+
+<Profundizar titulo="USE, RED y presupuesto de error: alertar por lo rápido que te quedás sin margen">
+
+Hay dos recetas cortas para no mirar cualquier cosa. El método **USE** es para recursos (CPU, memoria, red): utilización, saturación y errores. El método **RED** es para servicios: cuántos pedidos por segundo, cuántos fallan y cuánto tardan<Cita f="grafana-metodos" loc="USE method y RED method" />.
+
+El **presupuesto de error** (*error budget*) es lo que el objetivo de servicio (*SLO*) te deja fallar. Con 99,9 % en 30 días, es el 0,1 %: unos 43 minutos si todo se cae. La **velocidad de consumo** (*burn rate*) dice qué tan rápido lo gastás respecto de ese ritmo. A velocidad 1 se agota justo al final de los 30 días; con 1 % de errores la velocidad es 10 y se agota en 3 días<Cita f="sre-workbook-slo" loc="Table 5-4" />.
+
+Alertar apenas la tasa de error pasa el 0,1 % durante unos minutos avisa de muchos sucesos que no ponen en riesgo el objetivo. El libro propone como punto de partida alertar según cuánto presupuesto se quemó<Cita f="sre-workbook-slo" loc="Table 5-6" />:
+
+| Presupuesto consumido | Ventana | Velocidad | Aviso |
+|---|---|---|---|
+| 2 % | 1 hora | 14,4 | Guardia |
+| 5 % | 6 horas | 6 | Guardia |
+| 10 % | 3 días | 1 | Ticket |
+
+La cuenta de la primera fila: 1 hora es 1/720 de un mes de 30 días, y 14,4 × (1/720) = 0,02. Una falla grave despierta a alguien pronto y una pérdida lenta llega como ticket.
+
+</Profundizar>
+
 
 </Formal>
