@@ -100,6 +100,20 @@ fuentes:
     editorial: O'Reilly
     ubicacion: libro completo (capítulos no verificados)
     verMas: true
+  - id: abadi-pacelc
+    tipo: articulo
+    autor: Daniel J. Abadi
+    titulo: Consistency Tradeoffs in Modern Distributed Database System Design
+    edicion: IEEE Computer 45(2), 2012
+    ubicacion: sección de PACELC
+    url: https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf
+    academica: true
+  - id: azure-bulkhead
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Bulkhead pattern (Azure Architecture Center)
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+    ubicacion: Context and problem y Solution
 fechaVerificacion: 2026-11-11
 ---
 
@@ -207,6 +221,19 @@ Un ejemplo de e-commerce: el carrito puede ser muy disponible aunque a veces pie
 <Profundizar titulo="¿CP y AP como etiqueta de productos?">
 
 Es tentador clasificar bases de datos como "CP" o "AP", pero las definiciones de CAP son estrechas: la consistencia que usa el teorema es la atómica, no la "C" de ACID<Cita f="gilbert-lynch-cap" loc="§2" /><Cita f="brewer-cap" loc="ACID, BASE, and CAP" />. Kleppmann argumenta que por eso muchos sistemas no entran en ninguna de las dos cajas; está en el artículo de la lista "para ver más" (ver fuentes). La salida práctica es la de arriba: decidir por operación qué hacer durante una partición.
+
+</Profundizar>
+
+<Profundizar titulo="PACELC, mamparos y descarte de carga">
+
+CAP habla de lo que pasa cuando la red se parte. Abadi propone completarlo como **PACELC**: si hay partición (P), elegís entre disponibilidad y consistencia (A o C); si no (E, *else*), elegís entre latencia y consistencia (L o C)<Cita f="abadi-pacelc" loc="PACELC" />. Esa segunda elección se paga en cada operación normal: confirmar que las réplicas están de acuerdo lleva tiempo. El artículo pone a Dynamo, Cassandra y Riak, en su configuración por defecto de ese momento, como PA/EL, y a VoltDB o HBase como PC/EC<Cita f="abadi-pacelc" loc="PACELC" />.
+
+Dos patrones completan al circuit breaker:
+
+- **Mamparos** (*bulkheads*): como los compartimentos de un barco. Un grupo de conexiones o de instancias por cada dependencia o por cada tipo de cliente, para que la que se cuelga agote solo lo suyo<Cita f="azure-bulkhead" loc="Solution" />.
+- **Descarte de carga** (*load shedding*): cuando no das abasto, rechazar temprano una parte de los pedidos para seguir respondiendo el resto, en vez de atender todo mal y caerte<Cita f="sre-cascadas" loc="Load Shedding and Graceful Degradation" />.
+
+El breaker corta las llamadas a quien está fallando; el mamparo limita cuánto puede arrastrarte; el descarte te protege de quien te llama a vos.
 
 </Profundizar>
 

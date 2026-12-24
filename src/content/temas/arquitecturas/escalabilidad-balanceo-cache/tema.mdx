@@ -46,6 +46,46 @@ fuentes:
     titulo: Reliability Pillar, AWS Well-Architected Framework — Availability
     url: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html
     ubicacion: "Calculating availability with redundant components"
+  - id: nishtala-memcache
+    tipo: articulo
+    autor: Rajesh Nishtala y otros
+    titulo: Scaling Memcache at Facebook
+    edicion: 10th USENIX Symposium on Networked Systems Design and Implementation (NSDI), 2013
+    ubicacion: §3.2.1 (Leases)
+    url: https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf
+    academica: true
+  - id: vattani-xfetch
+    tipo: articulo
+    autor: Andrea Vattani, Flavio Chierichetti y Keegan Lowenstein
+    titulo: Optimal Probabilistic Cache Stampede Prevention
+    edicion: Proceedings of the VLDB Endowment 8(8), 2015
+    ubicacion: §1
+    url: https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+    academica: true
+  - id: redis-desalojo
+    tipo: doc-oficial
+    autor: Redis
+    titulo: Key eviction
+    url: https://redis.io/docs/latest/develop/reference/eviction/
+    ubicacion: Eviction policies
+  - id: aws-estrategias-cache
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: Caching strategies for Memcached (ElastiCache)
+    url: https://docs.aws.amazon.com/whitepapers/latest/database-caching-strategies-using-redis/caching-patterns.html
+    ubicacion: Lazy loading, Write-through y Adding TTL
+  - id: coherence-write-behind
+    tipo: doc-oficial
+    autor: Oracle
+    titulo: Coherence 15.1.1, Caching Data Sources
+    url: https://docs.oracle.com/en/middleware/standalone/coherence/15.1.1/develop-applications/caching-data-sources.html
+    ubicacion: Write-Behind Caching
+  - id: azure-colas
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Queue-Based Load Leveling pattern (Azure Architecture Center)
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling
+    edicion: página con fecha 2026-06-09
 fechaVerificacion: 2026-11-11
 ---
 
@@ -179,5 +219,19 @@ El orden importa: si invalidás antes de escribir, otro pedido puede recargar el
 ### Picos y arranque en frío
 
 Con cachés vacías las solicitudes cuestan más; Google recomienda sobredimensionar, subir la carga de a poco para ir calentando la caché y usarla para ahorrar latencia, no para sostener la capacidad<Cita f="sre-cascadas" loc="Slow Startup and Cold Caching" />. Si igual te pasás de capacidad, conviene tener preparado qué cortar primero: Google describe descartar carga de forma temprana (*load shedding*) y degradar la calidad de las respuestas antes que caerse<Cita f="sre-cascadas" loc="Load Shedding and Graceful Degradation" />.
+
+<Profundizar titulo="La estampida de caché y a quién echar cuando se llena">
+
+Vence una clave muy pedida. Todos los pedidos que llegan mientras alguien la recalcula ven un fallo y van también a la base: eso es la **estampida** (*cache stampede*). Con 10 lecturas por segundo y un recálculo de 3 segundos, unas 30 hacen el mismo trabajo<Cita f="vattani-xfetch" loc="§1" />.
+
+Tres defensas, que se combinan:
+
+- **Un solo recálculo.** El que encuentra el fallo se lleva un permiso; los demás esperan un momento y reintentan. Facebook lo hizo en memcache con *leases*: en claves propensas, el pico de consultas a la base bajó de 17.000 a 1.300 por segundo<Cita f="nishtala-memcache" loc="§3.2.1" />.
+- **Servir lo viejo** mientras se busca lo nuevo, cuando el dato tolera estar un poco atrasado<Cita f="nishtala-memcache" loc="§3.2.1, Stale values" />.
+- **Vencer antes, al azar.** Cada pedido puede decidir refrescar antes del vencimiento, con probabilidad creciente a medida que se acerca; así no se enteran todos a la vez<Cita f="vattani-xfetch" loc="§1" />.
+
+Aparte está qué borrar cuando la memoria se llena. **LRU** (*least recently used*) saca lo que hace más tiempo que no se usa; **LFU** (*least frequently used*), lo que se usa menos veces. Redis sugiere LRU como punto de partida cuando una parte de las claves se lleva casi todos los accesos<Cita f="redis-desalojo" loc="Eviction policies" />.
+
+</Profundizar>
 
 </Formal>

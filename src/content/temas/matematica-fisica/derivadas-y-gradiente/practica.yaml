@@ -134,6 +134,35 @@ ejercicios:
         explicacion: Eso te hace subir la cuesta, no bajarla. No corrige el rebote.
     fuente: mml
 
+  - id: e-parejas-derivadas-basicas
+    tipo: emparejar
+    enunciado: Uní cada función con su derivada respecto de $x$.
+    pares:
+      - { izquierda: '$x^3$', derecha: '3x²' }
+      - { izquierda: '$\sin x$', derecha: 'cos x' }
+      - { izquierda: '$e^x$', derecha: 'eˣ' }
+      - { izquierda: '$\ln x$ (con $x > 0$)', derecha: '1/x' }
+    distractores: ['x²', '−cos x']
+    explicacion: |
+      $x^3$ baja el exponente y queda $3x^2$. La derivada de $\sin x$ es $\cos x$ (sin signo menos; ese aparece al derivar $\cos x$). $e^x$ es su propia derivada y la de $\ln x$ es $1/x$.
+    fuente: openstax-calc1
+  - id: e-taylor-exponencial
+    tipo: numerico
+    enunciado: |
+      Aproximá $e^{0{,}2}$ con el polinomio de Taylor de orden 2 de $e^x$ alrededor de 0. Respondé con dos decimales.
+    respuesta: 1.22
+    tolerancia:
+      absoluta: 0.001
+    unidad: ''
+    explicacion: |
+      Todas las derivadas de $e^x$ valen 1 en 0, así que $p_2(x) = 1 + x + x^2/2$. Con $x = 0{,}2$: $1 + 0{,}2 + 0{,}02 = 1{,}22$. El valor exacto es $\approx 1{,}2214$: el error es de unas 14 diezmilésimas.
+    erroresComunes:
+      - valor: 1.2
+        explicacion: Ese es el polinomio de orden 1, la recta tangente. Falta el término $x^2/2$.
+      - valor: 1.24
+        explicacion: Sumaste $x^2$ sin dividir por $2! = 2$.
+    fuente: openstax-calc2
+
 casos: []
 
 problemas:
@@ -155,3 +184,60 @@ problemas:
     fuente: mml
     ubicacion: §7.1 y ejemplo 7.2 (pp. 228-230)
     dificultad: intermedio
+
+trivia:
+  - id: q-derivada-cero-sin-extremo
+    pregunta: '¿Cuál de estas funciones tiene derivada cero en x = 0 pero ahí no tiene ni máximo ni mínimo?'
+    opciones:
+      - { texto: 'x³', correcta: true }
+      - { texto: 'x²' }
+      - { texto: 'x⁴' }
+      - { texto: '−x²' }
+    explicacion: 'x³ pasa de valores negativos a positivos en 0: la tangente es horizontal y la función sigue creciendo. x² y x⁴ tienen un mínimo ahí, y −x² un máximo.'
+    dificultad: intermedio
+    fuente: openstax-calc1
+    ubicacion: '§4.3, ejemplo de x³'
+  - id: q-direccion-mas-rapida-de-bajada
+    pregunta: 'Para f(x, y) = x² + y², parado en (1, 0), ¿en qué dirección baja más rápido f?'
+    opciones:
+      - { texto: '(−1, 0)', correcta: true }
+      - { texto: '(1, 0)' }
+      - { texto: '(0, 1)' }
+      - { texto: '(0, −1)' }
+    explicacion: 'El gradiente ahí es (2, 0) y apunta cuesta arriba. La bajada más rápida es la dirección opuesta. (1, 0) es la de mayor subida, y (0, ±1) van por la curva de nivel.'
+    dificultad: intermedio
+    fuente: openstax-calc3
+    ubicacion: '§4.6, teorema 4.13'
+  - id: q-continua-no-derivable
+    pregunta: 'La función valor absoluto, |x|, en x = 0:'
+    opciones:
+      - { texto: 'Es continua pero no derivable', correcta: true }
+      - { texto: 'Es derivable pero no continua' }
+      - { texto: 'Es continua y derivable' }
+      - { texto: 'No es continua ni derivable' }
+    explicacion: 'Toda función derivable en un punto es continua ahí, pero no al revés. |x| no tiene saltos, pero en 0 hace un pico: la pendiente por izquierda es −1 y por derecha es 1.'
+    dificultad: basico
+    fuente: openstax-calc1
+    ubicacion: '§3.2, teorema 3.1 y ejemplo de |x|'
+  - id: q-derivada-recta-tangente-taylor
+    pregunta: '¿Cuál es el polinomio de Taylor de orden 1 de eˣ alrededor de 0?'
+    opciones:
+      - { texto: '1 + x', correcta: true }
+      - { texto: 'x' }
+      - { texto: '1 + x²' }
+      - { texto: '1 + x + x²/2' }
+    explicacion: 'Orden 1 es la recta tangente: f(0) + f′(0)·x = 1 + x. Con el término x²/2 ya es de orden 2, y x solo se olvida del valor en 0.'
+    dificultad: basico
+    fuente: openstax-calc2
+    ubicacion: '§6.3'
+  - id: q-error-seno-a-la-mitad
+    pregunta: 'Usás sen x ≈ x con un ángulo chico. Si el ángulo se reduce a la mitad, ¿por cuánto se divide aproximadamente el error?'
+    opciones:
+      - { texto: 'Por 8', correcta: true }
+      - { texto: 'Por 2' }
+      - { texto: 'Por 4' }
+      - { texto: 'Por 16' }
+    explicacion: 'El primer término que falta es x³/6. Como crece con el cubo, a la mitad del ángulo el error queda en (1/2)³ = 1/8. Dividir por 2 o por 4 supone que el error crece como x o como x².'
+    dificultad: avanzado
+    fuente: openstax-calc2
+    ubicacion: '§6.3, teorema 6.7'

@@ -122,6 +122,32 @@ ejercicios:
       Un timeout no dice si el servidor procesó el pedido. Puede haber cobrado y no alcanzado a responder, y reintentar cobraría dos veces. Hace falta una clave de idempotencia (como el id de la orden) para que el receptor descarte el duplicado.
     fuente: rfc9110
 
+  - id: e-parejas-patrones-fallas
+    tipo: emparejar
+    enunciado: Uní cada patrón con lo que contiene.
+    pares:
+      - { izquierda: 'Timeout', derecha: 'Una espera sin fin que retiene hilos y conexiones' }
+      - { izquierda: 'Reintento con jitter', derecha: 'Fallas pasajeras, sin que todos vuelvan a la vez' }
+      - { izquierda: 'Circuit breaker', derecha: 'Seguir golpeando a un servicio que viene fallando' }
+      - { izquierda: 'Bulkhead', derecha: 'Que una dependencia lenta se coma los recursos de las otras' }
+      - { izquierda: 'Descarte de carga', derecha: 'Más pedidos entrantes de los que podés atender' }
+    explicacion: |
+      Los cinco se combinan: cada uno corta un camino distinto por el que una falla chica se vuelve grande. La fuente de este ejercicio cubre el mamparo; los otros están citados en la lección.
+    fuente: azure-bulkhead
+  - id: e-orden-ciclo-breaker
+    tipo: ordenar
+    enunciado: Ordená un ciclo completo del circuit breaker que arranca cerrado y termina con el servicio recuperado.
+    pasos:
+      - 'Las fallas superan el umbral en el período'
+      - 'El breaker se abre y arranca el temporizador'
+      - 'Los pedidos se rechazan sin llamar al servicio'
+      - 'Vence la espera y pasa a semiabierto'
+      - 'Deja pasar unos pocos pedidos de prueba'
+      - 'Las pruebas salen bien y vuelve a cerrado'
+    explicacion: |
+      Si una prueba fallara, volvería a abierto y reiniciaría el temporizador.
+    fuente: azure-circuit-breaker
+
 casos:
   - id: c-proveedor-pagos-cuelga
     titulo: El proveedor de pagos se cuelga un viernes a la noche
@@ -202,3 +228,60 @@ problemas:
     ubicacion: §2 (el teorema) y §4.4 (segmentar consistencia y disponibilidad)
     url: https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf
     dificultad: avanzado
+
+trivia:
+  - id: q-pacelc-sin-particion
+    pregunta: 'Según PACELC, cuando no hay partición, ¿entre qué dos cosas se elige?'
+    opciones:
+      - { texto: 'Latencia y consistencia', correcta: true }
+      - { texto: 'Disponibilidad y tolerancia a particiones' }
+      - { texto: 'Costo y disponibilidad' }
+      - { texto: 'Durabilidad y aislamiento' }
+    explicacion: 'Es el ELC de la sigla: else, latency o consistency. La elección entre disponibilidad y consistencia es la del caso con partición.'
+    dificultad: basico
+    fuente: abadi-pacelc
+    ubicacion: 'PACELC'
+  - id: q-pa-el-significado
+    pregunta: 'Un sistema clasificado PA/EL, ¿qué prioriza?'
+    opciones:
+      - { texto: 'Disponibilidad si hay partición y baja latencia si no', correcta: true }
+      - { texto: 'Consistencia en los dos casos' }
+      - { texto: 'Disponibilidad si hay partición y consistencia si no' }
+      - { texto: 'Consistencia si hay partición y baja latencia si no' }
+    explicacion: 'PA: ante partición, disponibilidad. EL: en operación normal, latencia. En los dos casos cede consistencia.'
+    dificultad: avanzado
+    fuente: abadi-pacelc
+    ubicacion: 'PACELC'
+  - id: q-bulkhead-pool-unico
+    pregunta: 'Todas tus llamadas salientes comparten un mismo pool de conexiones y un proveedor se cuelga. ¿Qué riesgo corrés?'
+    opciones:
+      - { texto: 'Que las llamadas a los proveedores sanos tampoco consigan conexión', correcta: true }
+      - { texto: 'Que solo fallen las llamadas al proveedor colgado' }
+      - { texto: 'Que el pool crezca solo hasta cubrir la demanda' }
+      - { texto: 'Que el proveedor colgado se recupere más rápido' }
+    explicacion: 'Las conexiones quedan ocupadas esperando al colgado. Con un pool por dependencia, el daño queda encerrado.'
+    dificultad: intermedio
+    fuente: azure-bulkhead
+    ubicacion: 'Context and problem'
+  - id: q-descarte-temprano
+    pregunta: 'Estás al doble de tu capacidad. ¿Qué hace el descarte de carga?'
+    opciones:
+      - { texto: 'Rechaza rápido una parte para atender bien el resto', correcta: true }
+      - { texto: 'Encola todo sin límite hasta que baje el pico' }
+      - { texto: 'Reintenta cada pedido fallido tres veces' }
+      - { texto: 'Abre el circuit breaker de todas tus dependencias' }
+    explicacion: 'Una cola sin límite solo agrega espera y los reintentos suman carga. Rechazar temprano es barato y deja recursos para lo que sí se atiende.'
+    dificultad: basico
+    fuente: sre-cascadas
+    ubicacion: 'Load Shedding and Graceful Degradation'
+  - id: q-plazo-propagado
+    pregunta: 'El que te llama te da 10 s en total y ya gastaste 8. Vas a llamar a otro servicio. ¿Qué plazo le ponés?'
+    opciones:
+      - { texto: '2 s como máximo', correcta: true }
+      - { texto: '10 s, el mismo que recibiste' }
+      - { texto: '8 s, lo que ya pasó' }
+      - { texto: 'Sin plazo, porque el que llama ya tiene el suyo' }
+    explicacion: 'Pasados esos 2 s nadie va a esperar la respuesta: seguir trabajando es gastar recursos al vacío.'
+    dificultad: intermedio
+    fuente: sre-cascadas
+    ubicacion: 'Latency and Deadlines'

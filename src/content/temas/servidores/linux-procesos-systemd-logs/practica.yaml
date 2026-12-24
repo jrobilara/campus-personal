@@ -84,6 +84,34 @@ ejercicios:
         explicacion: Sigue el log en vivo de todo el sistema; no te muestra lo que ya pasó a las 02:30.
     fuente: journalctl-man
 
+  - id: e-senales-efecto
+    tipo: emparejar
+    enunciado: Uní cada señal con lo que hace o para qué se usa.
+    pares:
+      - { izquierda: 'SIGTERM', derecha: 'Pide que termine, y el programa puede atraparla para cerrar ordenado' }
+      - { izquierda: 'SIGKILL', derecha: 'Termina el proceso sin que pueda atraparla ni ignorarla' }
+      - { izquierda: 'SIGHUP', derecha: 'Avisa que se cortó la terminal, y systemd la usa para pedir recargas' }
+      - { izquierda: 'SIGSTOP', derecha: 'Congela el proceso sin terminarlo' }
+    distractores: ['Reinicia el proceso con el mismo PID']
+    explicacion: |
+      `SIGKILL` y `SIGSTOP` son las dos que ningún programa puede atrapar ni ignorar: una termina y la otra detiene. `SIGHUP` nació como aviso de terminal colgada; las unidades con `Type=notify-reload` la reciben para recargar la configuración.
+    fuente: signal-man
+  - id: e-orden-diagnostico-caido
+    tipo: ordenar
+    enunciado: |
+      El servicio está en `failed` por el límite de arranques y sospechás que se quedó sin memoria por su propio tope. Ordená el diagnóstico: primero todo lo que dice la unidad (su estado y después su log), recién entonces confirmá en el kernel. No corrijas sin la causa confirmada ni limpies el contador antes de corregirla, y limpialo antes de volver a arrancar.
+    pasos:
+      - Ver el estado de la unidad con `systemctl status`.
+      - Leer el log completo de la unidad con `journalctl -u`.
+      - Confirmar en el log del kernel, con `journalctl -k`, que actuó el OOM killer.
+      - Corregir la causa (el consumo del programa o el `MemoryMax=`).
+      - Limpiar el contador con `systemctl reset-failed`.
+      - Arrancar la unidad con `systemctl start`.
+      - Verificar que queda `active` y que el log sigue sin errores.
+    explicacion: |
+      El estado da la pista, el log de la unidad la amplía y el del kernel confirma quién mató al proceso. Recién con la causa corregida tiene sentido limpiar el contador y arrancar, y el trabajo termina cuando verificaste.
+    fuente: journalctl-man
+
 casos:
   - id: c-facturacion-failed-viernes
     titulo: La unidad de facturación quedó en failed
@@ -171,3 +199,60 @@ problemas:
     fuente: tlpi
     ubicacion: cap. 26, §26.2 (Orphans and Zombies), ejemplo 26-4
     dificultad: intermedio
+
+trivia:
+  - id: q-estado-137
+    pregunta: 'En bash, un comando termina con estado 137. Según la convención para señales, ¿qué pasó?'
+    opciones:
+      - { texto: 'Lo terminó la señal 9, SIGKILL', correcta: true }
+      - { texto: 'Lo terminó la señal 15, SIGTERM' }
+      - { texto: 'El comando no se encontró' }
+      - { texto: 'El archivo no tenía permiso de ejecución' }
+    explicacion: 'Cuando una señal N mata al comando, bash informa 128 + N: 128 + 9 = 137. Con SIGTERM sería 143, no encontrado es 127 y sin permiso de ejecución, 126.'
+    dificultad: intermedio
+    fuente: bash-man
+    ubicacion: 'EXIT STATUS'
+  - id: q-senal-al-detener
+    pregunta: 'Hacés systemctl stop de un servicio sin KillSignal= definido. ¿Qué señal manda systemd primero?'
+    opciones:
+      - { texto: 'SIGTERM', correcta: true }
+      - { texto: 'SIGKILL' }
+      - { texto: 'SIGSTOP' }
+      - { texto: 'SIGINT' }
+    explicacion: 'El valor por defecto de KillSignal= es SIGTERM, que da la chance de cerrar ordenado. SIGKILL viene después si el proceso no termina a tiempo.'
+    dificultad: basico
+    fuente: systemd-kill
+    ubicacion: 'KillSignal='
+  - id: q-zombi-que-ocupa
+    pregunta: '¿Qué recurso sigue ocupando un proceso zombi?'
+    opciones:
+      - { texto: 'Un lugar en la tabla de procesos del kernel', correcta: true }
+      - { texto: 'Toda la memoria que usaba mientras corría' }
+      - { texto: 'Un núcleo de CPU hasta que lo recojan' }
+      - { texto: 'Un puerto de red por cada conexión que abrió' }
+    explicacion: 'El kernel guarda solo lo mínimo (PID, estado de salida y consumo) para el wait del padre. Si se acumulan y la tabla se llena, no se pueden crear procesos nuevos.'
+    dificultad: basico
+    fuente: wait-man
+    ubicacion: 'NOTES'
+  - id: q-memorymax-superado
+    pregunta: 'Una unidad con MemoryMax=500M no logra mantenerse por debajo de ese tope. ¿Qué hace el kernel?'
+    opciones:
+      - { texto: 'Invoca al OOM killer dentro de esa unidad', correcta: true }
+      - { texto: 'Mata al proceso más grande de todo el servidor' }
+      - { texto: 'Le recorta tiempo de CPU hasta que libere memoria' }
+      - { texto: 'Congela la unidad hasta que alguien suba el tope' }
+    explicacion: 'El límite es del grupo de control de la unidad, así que el OOM killer actúa ahí adentro aunque el servidor tenga memoria libre.'
+    dificultad: intermedio
+    fuente: systemd-resource
+    ubicacion: 'MemoryMax='
+  - id: q-intervalo-cero
+    pregunta: '¿Qué pasa si una unidad define StartLimitIntervalSec=0?'
+    opciones:
+      - { texto: 'Se desactiva el límite de arranques', correcta: true }
+      - { texto: 'La unidad no puede arrancar nunca' }
+      - { texto: 'Se permite un solo arranque por encendido' }
+      - { texto: 'Se usa el intervalo por defecto del manager' }
+    explicacion: 'El valor 0 apaga cualquier límite de frecuencia de arranque: con Restart= puede reintentar en loop sin pasar a failed por ese motivo.'
+    dificultad: avanzado
+    fuente: systemd-unit
+    ubicacion: 'StartLimitIntervalSec='
