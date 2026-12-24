@@ -41,6 +41,19 @@ Sin verificar y por eso no publicado: porcentaje vigente del recargo a diciembre
 
 Sin datos inventados en este tema: la resistencia de 10 Ω y los 100 MW son los valores por defecto del simulador.
 
+## frecuencia-y-apagones
+
+| id | Fuente | Qué respalda |
+|---|---|---|
+| fiuba-2019 | Informe final FIUBA 2019-DE-FIUBA-IN-001_1 para el ENRE (20/7/2020), en enre.gov.ar | 16/6/2019: prefalla, secuencia, DAG, cortes, recomposición |
+| enre-nota-2021 | Nota ENRE en argentina.gob.ar (14/5/2021) | responsabilidad principal de Transener |
+| nerc-balancing | NERC, Balancing and Frequency Control (11/5/2021) | capas de control, inercia, estatismo, inversores, corte por subfrecuencia |
+| openstax-up1 | OpenStax University Physics Vol. 1, §10.4 | energía rotacional |
+| entsoe-iberia | ENTSO-E Expert Panel, informe final (20/3/2026) | apagón ibérico 2025 |
+| res-137-92 | Res. SE 137/92, Anexo 16 | 50 ±0,2 Hz |
+
+Notas: no hay informe abierto de CAMMESA ni de la Secretaría para 2019 en lo que se encontró; se usó el estudio de la FIUBA pedido por el ENRE. Kundur y el informe EE.UU.-Canadá 2003 no se abrieron (no se citan). La fórmula de la pendiente inicial sale de derivar la energía rotacional (§10.4) con H (NERC).
+
 ## Pedidos al director
 - `electronica/alterna-y-rlc` es prerrequisito y solo existe en la rama `contenido/electronica`.
 - Los prerrequisitos `energia/como-se-genera` y `energia/transformadores-motores-generadores` los escribe otro escritor.
