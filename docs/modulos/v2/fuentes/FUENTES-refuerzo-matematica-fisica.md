@@ -44,3 +44,22 @@
 
 ### Números inventados o cuentas propias
 - El sistema 3×3 es inventado.
+
+## grafos
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Suma de grados = 2E | Profundizar, q-suma-de-grados | ocw-6042-grafos | §1.2, teorema 1.1 | Leí el PDF |
+| 2 | Componentes conexas | Profundizar, q-unir-dos-componentes | ocw-6042-grafos | §2.2 | Leí; el efecto de sumar una arista está en la prueba del teorema 2.9 |
+| 3 | Árbol: n-1 aristas | Profundizar, q-aristas-de-un-arbol | ocw-6042-grafos | §3.1, teorema 3.1(6) | Leí |
+| 4 | Definición de MST | Profundizar, q-mst-y-camino-minimo | ocw-6046-mst | p. 1 | Leí el PDF |
+| 5 | Kruskal: ordenar por peso y unir componentes distintas | Profundizar, e-orden-kruskal | ocw-6046-mst | p. 5 | Leí (el pseudocódigo tiene una errata: "=" donde va "distinto"; la prosa y la prueba hablan de unir componentes distintas) |
+| 6 | Ejemplo A-B 4, B-C 4, A-C 5 | Profundizar | ocw-6046-mst | p. 1 | Cuenta a mano |
+| 7 | Problema → técnica | e-parejas-problema-algoritmo | ocw-6046-mst | p. 1 (MST); resto ya citado en v1 | Cruzado con ocw-6006 |
+| 8 | Bellman-Ford con pesos negativos | q-pesos-negativos-que-algoritmo | ocw-6006 | p. 1, tabla | Fuente ya verificada en v1 |
+
+### Fuentes agregadas
+- `ocw-6046-mst` y `ocw-6042-grafos`: PDF de MIT OCW, leídos con pdftotext. El plan citaba CLRS (no accesible).
+
+### Números inventados o cuentas propias
+- Los grafos de ejemplo son inventados.

@@ -118,6 +118,31 @@ ejercicios:
         explicacion: Un grafo no conexo se puede ordenar sin problema. Lo que lo impide es el ciclo.
     fuente: mcs
 
+  - id: e-orden-kruskal
+    tipo: ordenar
+    enunciado: |
+      Un grafo de cinco nodos tiene estas aristas: A–B (7), B–C (2), A–C (4), C–D (9) y D–E (3). Ordená las aristas que **Kruskal agrega** al árbol, en el orden en que las agrega.
+    pasos:
+      - Agregar B–C, peso 2
+      - Agregar D–E, peso 3
+      - Agregar A–C, peso 4
+      - Agregar C–D, peso 9
+    explicacion: |
+      Kruskal recorre las aristas de menor a mayor: 2, 3, 4, 7, 9. La de 7 (A–B) se descarta porque A y B ya están unidos pasando por C: cerraría un ciclo. Quedan 4 aristas para 5 nodos, con costo total $2+3+4+9 = 18$.
+    fuente: ocw-6046-mst
+  - id: e-parejas-problema-algoritmo
+    tipo: emparejar
+    enunciado: Uní cada problema con la técnica que lo resuelve.
+    pares:
+      - { izquierda: Llegar con la menor cantidad de trasbordos, derecha: Búsqueda en anchura (BFS) }
+      - { izquierda: La ruta más barata desde tu casa (costos positivos), derecha: Dijkstra }
+      - { izquierda: En qué orden instalar paquetes con dependencias, derecha: Orden topológico }
+      - { izquierda: Conectar todas las oficinas con el menor cable total, derecha: Árbol generador mínimo }
+    distractores: [Búsqueda binaria]
+    explicacion: |
+      Sin pesos alcanza con BFS; con costos no negativos hace falta Dijkstra. Las dependencias piden un orden topológico y conectar todo al menor costo es un árbol generador mínimo, que no busca caminos entre dos puntos.
+    fuente: ocw-6046-mst
+
 casos: []
 
 problemas:
@@ -139,3 +164,60 @@ problemas:
     fuente: mcs
     ubicacion: cap. 10, §10.5.1 (p. 434)
     dificultad: basico
+
+trivia:
+  - id: q-suma-de-grados
+    pregunta: 'Un grafo tiene 10 aristas. ¿Cuánto suman los grados de todos sus vértices?'
+    opciones:
+      - { texto: '20', correcta: true }
+      - { texto: '10' }
+      - { texto: '11' }
+      - { texto: '5' }
+    explicacion: 'Cada arista aporta 1 al grado de cada uno de sus dos extremos, así que la suma es 2 por la cantidad de aristas.'
+    dificultad: basico
+    fuente: ocw-6042-grafos
+    ubicacion: '§1.2, teorema 1.1'
+  - id: q-aristas-de-un-arbol
+    pregunta: 'Una red con forma de árbol conecta 50 equipos. ¿Cuántos enlaces tiene?'
+    opciones:
+      - { texto: '49', correcta: true }
+      - { texto: '50' }
+      - { texto: '51' }
+      - { texto: '100' }
+    explicacion: 'Un árbol tiene un vértice más que aristas. Con 50 aristas habría un ciclo, o sea un enlace redundante.'
+    dificultad: basico
+    fuente: ocw-6042-grafos
+    ubicacion: '§3.1, teorema 3.1'
+  - id: q-unir-dos-componentes
+    pregunta: 'Un grafo tiene 4 componentes conexas y agregás una arista entre vértices de dos componentes distintas. ¿Cuántas quedan?'
+    opciones:
+      - { texto: '3', correcta: true }
+      - { texto: '4' }
+      - { texto: '2' }
+      - { texto: '5' }
+    explicacion: 'La arista nueva fusiona esas dos componentes en una y no toca las otras. Si uniera dos vértices de la misma componente, seguirían siendo 4.'
+    dificultad: intermedio
+    fuente: ocw-6042-grafos
+    ubicacion: '§2.2 y teorema 2.9'
+  - id: q-mst-y-camino-minimo
+    pregunta: 'En el árbol generador mínimo de una red, el recorrido por el árbol entre dos nodos:'
+    opciones:
+      - { texto: 'Puede ser más largo que el camino mínimo en la red', correcta: true }
+      - { texto: 'Siempre es el camino mínimo en la red' }
+      - { texto: 'Siempre usa una sola arista' }
+      - { texto: 'Siempre es más corto que el camino mínimo' }
+    explicacion: 'El árbol minimiza el peso total, no cada distancia. Puede dejar afuera justo el tramo directo entre dos nodos. Y nunca puede ser más corto que el camino mínimo.'
+    dificultad: intermedio
+    fuente: ocw-6046-mst
+    ubicacion: 'p. 1, definición'
+  - id: q-pesos-negativos-que-algoritmo
+    pregunta: 'Necesitás caminos mínimos en un grafo dirigido que tiene algunas aristas de peso negativo. ¿Cuál usás?'
+    opciones:
+      - { texto: 'Bellman-Ford', correcta: true }
+      - { texto: 'Dijkstra' }
+      - { texto: 'Búsqueda en anchura (BFS)' }
+      - { texto: 'Kruskal' }
+    explicacion: 'Bellman-Ford admite pesos negativos, a cambio de ser más lento. Dijkstra supone pesos no negativos, BFS ignora los pesos y Kruskal arma árboles, no caminos.'
+    dificultad: avanzado
+    fuente: ocw-6006
+    ubicacion: 'p. 1, tabla'
