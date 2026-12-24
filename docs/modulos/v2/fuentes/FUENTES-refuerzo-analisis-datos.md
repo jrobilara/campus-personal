@@ -20,3 +20,18 @@
 
 ### Números inventados o cuentas propias
 - 180/20 tickets, 60 y 300 min, y todos los números de la trivia.
+
+## elegir-el-grafico
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Paletas cualitativa, secuencial, divergente | Profundizar, e-paleta-sobre-bajo-promedio, q-paleta-sin-orden | wilke | cap. 4, §4.1-4.2 | Leí la página |
+| 2 | 8 % / 0,5 %; divergentes rojo-verde; más de ~8 categorías, etiquetar; arcoíris no monótono | Profundizar, e-paleta-sobre-bajo-promedio | wilke | cap. 19 | Leí |
+| 3 | Eje log: paso multiplicativo, razones, sin cero, rotular | Profundizar, q-recta-en-log | wilke | cap. 3, §3.2 | Leí; "recta = mismo factor" es consecuencia directa |
+| 4 | Doble eje: cruce sin sentido; dos gráficos o índice porcentual | Profundizar, q-cruce-en-doble-eje | few-doble-eje | pp. 5-6 | Leí el PDF |
+| 5 | Pedido y gráfico | e-parejas-pregunta-grafico | wilke | cap. 5 | Ya verificado en v1 |
+| 6 | Área rellena desde cero | q-area-rellena-desde-cero | wilke | cap. 13, §13.1 | Ya verificado en v1 |
+| 7 | Barras antes que torta | q-torta-ocho-parejas | wilke | cap. 10, §10.2 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `few-doble-eje` (artículo sin referato, sin marca académica). El plan proponía Cleveland y McGill 1984 (de pago, no lo abrí).
