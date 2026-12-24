@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Hambruna y subida periódica de prioridad | OSTEP cap. 8 §8.2 y §8.3 | ✅ | pasaje leído en el original |
 | 2 | Traslado a tickets | Profundizar | ✅ | el tema dice "es una analogía, no una norma": claro |
-| 3 | L = λW; exacta con sistema vacío al inicio y al final | Little 2011 §1 y §2.1 | ✅ | pasaje leído en el original |
+| 3 | L = λW; exacta con sistema vacío al inicio y al final | Little 2011 §1 y §2.1 | ✅ | fragmento buscado en el original |
 | 4 | "Buena aproximación cuando la cola está estable" | Little §2.1 | ❌ | busqué "approx" en todo el paper; ver H2 |
 | 5 | Cómo bajar el tiempo en cola | Profundizar | ❌ | Ver H1 |
 | 6 | 4 días (errores 0,25 y 3600); 60 tickets; 7,2 h | Little; SRE Table 1-1 | ✅ | recalculado; fila 99 % leída |

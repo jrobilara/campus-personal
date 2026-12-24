@@ -14,7 +14,7 @@
 | 1 | Cambios sistemáticos y documentados | SRE cap. 12, Test and Treat | ✅ | pasaje leído en el original |
 | 2 | Marcar despliegues sobre el gráfico; lo último tocado | What touched it last | ✅ | pasaje leído en el original |
 | 3 | Correlación no es causa | Common Pitfalls | ✅ | pasaje leído en el original |
-| 4 | Delta debugging reduce a un caso mínimo | Zeller y Hildebrandt, resumen y §I | ✅ | pasaje leído en el original |
+| 4 | Delta debugging reduce a un caso mínimo | Zeller y Hildebrandt, resumen y §I | ✅ | fragmento buscado en el original |
 | 5 | P(A y B) = P(A)P(B) si son independientes | OpenStax §3.2 | ✅ | pasaje leído en el original |
 | 6 | 0,9^10 = 0,349; n = 29; 0,9^28 = 0,052 | — | ✅ | recalculado |
 | 7 | De lo cercano a lo lejano para aislar la falla | ping(8) | ✅ | pasaje leído en el original (man local) |

@@ -18,7 +18,7 @@
 | 5 | El standby aplica el WAL de forma continua | postgres-standby §26.2.2 | ✅ | pasaje leído en el original; que replica un DROP es consecuencia directa |
 | 6 | RTO/RPO; 8 h en `q-rto-real` | NIST §3.2.1, p. 17 | ✅ | fragmento buscado en el original |
 | 7 | 115 GB (errores 105 y 120) | — | ✅ | recalculado |
-| 8 | `e-orden-restaurar-base`: orden único | enunciado | ✅ | probé permutaciones: el enunciado fija aislar antes de tocar respaldos y anotar al final |
+| 8 | `e-orden-restaurar-base`: orden único | enunciado | ✅ | razonado a mano: el enunciado fija aislar antes de tocar respaldos y anotar al final |
 | 9 | `e-orden-restaurar-base`: completo para un incidente de seguridad | caso `c-ransomware-viernes` y guía | ⚠️ | Ver H1 |
 | 10 | Edición "PostgreSQL 18" | fuentes postgres-* | ❌ | Ver H2 |
 
