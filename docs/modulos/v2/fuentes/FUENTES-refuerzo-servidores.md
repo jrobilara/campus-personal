@@ -51,3 +51,17 @@
 - `acronis-gfs` es doc de fabricante (no hay norma para abuelo-padre-hijo); los plazos son valores por defecto de ese producto, no una regla.
 - Los números de los ejercicios son inventados.
 - El orden de restauración (aislar primero) sigue la guía de CISA ya citada en el tema; el resto del orden es criterio fijado en el enunciado.
+
+## contenedores-docker
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Namespaces de PID, red y montaje aíslan recursos globales | Profundizar, e-mecanismo-aisla, q-namespace-red | ns-man | DESCRIPTION y tabla | Man page local |
+| 2 | Los cgroups limitan y miden recursos | Profundizar, e-mecanismo-aisla | cgroups-man | DESCRIPTION | Man page local |
+| 3 | Kernel compartido: aislamiento menor que una VM | Profundizar, q-kernel-compartido | nist-800-190 | §2.2 y §3.5.2, p. 18 | PDF por WebFetch, leído con pdftotext |
+| 4 | Imágenes configuradas para correr sin privilegios | Profundizar | nist-800-190 | §4.1.2, p. 19 | Leído |
+| 5 | Un cambio invalida esa capa y las siguientes | Profundizar, e-orden-dockerfile-cache, q-capa-cambiada | docker-cache | invalidación | Extracto textual por WebFetch |
+| 6 | USER para no correr como root; las etiquetas son mutables, digest | q-root-adentro, q-etiqueta-base | docker-practicas | USER, Pin base image versions | Extractos textuales |
+
+### Fuentes agregadas
+- El Dockerfile del ejercicio es el del tema; no lo construí de nuevo.

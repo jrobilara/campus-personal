@@ -116,6 +116,33 @@ ejercicios:
         explicacion: Las imágenes son inmutables; un contenedor en ejecución no cambia la imagen.
     fuente: docker-volumes
 
+  - id: e-orden-dockerfile-cache
+    tipo: ordenar
+    enunciado: |
+      Armá un Dockerfile para una app de Python que quede en `/app` y que al cambiar solo el código no reinstale las dependencias. El comando de arranque va en la última línea.
+    pasos:
+      - FROM python:3.12-slim
+      - WORKDIR /app
+      - COPY requirements.txt .
+      - RUN pip install -r requirements.txt
+      - COPY . .
+      - CMD ["python", "app.py"]
+    explicacion: |
+      La base va primero. El directorio se fija antes de copiar para que las rutas relativas caigan en `/app`. La lista de dependencias se copia e instala antes que el código, así un cambio en el código solo invalida desde `COPY . .` en adelante.
+    fuente: docker-cache
+  - id: e-mecanismo-aisla
+    tipo: emparejar
+    enunciado: Uní cada mecanismo del kernel con lo que le da a un contenedor.
+    pares:
+      - { izquierda: 'Espacio de nombres de PID', derecha: 'Numeración propia de procesos' }
+      - { izquierda: 'Espacio de nombres de red', derecha: 'Interfaces y puertos propios' }
+      - { izquierda: 'Espacio de nombres de montaje', derecha: 'Puntos de montaje propios' }
+      - { izquierda: 'Grupo de control (cgroup)', derecha: 'Topes de memoria y CPU' }
+    distractores: ['Un kernel propio']
+    explicacion: |
+      Los espacios de nombres recortan lo que el proceso ve y los cgroups lo que puede consumir. Ningún mecanismo le da un kernel propio: usa el del host.
+    fuente: ns-man
+
 casos:
   - id: c-contenedor-restarting-3am
     titulo: Son las 3:05 y el contenedor de la API no deja de reiniciarse
@@ -190,3 +217,59 @@ problemas:
     ubicacion: instrucciones FROM, WORKDIR, COPY, CMD y EXPOSE
     url: https://docs.docker.com/reference/dockerfile/
     dificultad: basico
+
+trivia:
+  - id: q-kernel-compartido
+    pregunta: '¿Qué comparte un contenedor con el host que una máquina virtual no comparte?'
+    opciones:
+      - { texto: 'El kernel del sistema operativo', correcta: true }
+      - { texto: 'La numeración de procesos' }
+      - { texto: 'Las librerías instaladas en el host' }
+      - { texto: 'Los puertos de red del contenedor' }
+    explicacion: 'Los contenedores usan el kernel del host; la máquina virtual trae el suyo arriba de un hipervisor. Las librerías y los puertos del contenedor son propios.'
+    dificultad: basico
+    fuente: nist-800-190
+    ubicacion: '§2.2'
+  - id: q-capa-cambiada
+    pregunta: 'Cambia una capa en el medio de tu Dockerfile. ¿Qué pasa en el próximo build?'
+    opciones:
+      - { texto: 'Se rehacen esa capa y las que siguen', correcta: true }
+      - { texto: 'Se rehace solo la capa que cambió' }
+      - { texto: 'Se rehacen las capas anteriores a ella' }
+      - { texto: 'Se rehace todo, desde la imagen base' }
+    explicacion: 'Las capas anteriores salen de la caché; desde la que cambió en adelante se vuelven a ejecutar, aunque produzcan lo mismo.'
+    dificultad: intermedio
+    fuente: docker-cache
+  - id: q-root-adentro
+    pregunta: '¿Qué instrucción del Dockerfile usás para que la app no corra como root?'
+    opciones:
+      - { texto: 'USER', correcta: true }
+      - { texto: 'EXPOSE' }
+      - { texto: 'WORKDIR' }
+      - { texto: 'ENV' }
+    explicacion: 'USER cambia el usuario con el que corre lo que sigue y la aplicación. EXPOSE documenta un puerto, WORKDIR fija el directorio y ENV define variables.'
+    dificultad: basico
+    fuente: docker-practicas
+    ubicacion: 'USER'
+  - id: q-etiqueta-base
+    pregunta: 'Tu Dockerfile dice FROM con una etiqueta, sin digest. ¿Qué puede pasar al reconstruirlo en unos meses?'
+    opciones:
+      - { texto: 'Que la etiqueta apunte a otra imagen', correcta: true }
+      - { texto: 'Que Docker rechace la etiqueta por vieja' }
+      - { texto: 'Que se use siempre la imagen del primer día' }
+      - { texto: 'Que el contenedor no tenga red' }
+    explicacion: 'Las etiquetas son mutables: quien publica puede moverlas. Para fijar la imagen exacta se usa el digest, a costa de actualizarlo vos.'
+    dificultad: intermedio
+    fuente: docker-practicas
+    ubicacion: 'Pin base image versions'
+  - id: q-namespace-red
+    pregunta: 'Dos contenedores escuchan cada uno en el puerto 8080 adentro y no chocan. ¿Qué lo permite?'
+    opciones:
+      - { texto: 'Cada uno tiene su espacio de nombres de red', correcta: true }
+      - { texto: 'Cada uno tiene su propio cgroup de memoria' }
+      - { texto: 'Cada uno tiene su propio kernel' }
+      - { texto: 'Las capas de la imagen son de solo lectura' }
+    explicacion: 'El espacio de nombres de red da interfaces y puertos propios a cada contenedor. El choque aparecería al publicar los dos en el mismo puerto del host.'
+    dificultad: avanzado
+    fuente: ns-man
+    ubicacion: 'tipos de namespaces'
