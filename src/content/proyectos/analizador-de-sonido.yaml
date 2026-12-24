@@ -19,6 +19,7 @@ materiales:
   - { nombre: "Resistencias: 100 Ω, 2,2 kΩ, 1 kΩ, 8,2 kΩ, 10 kΩ y 100 kΩ", cantidad: "1, 1, 1, 2, 2 y 2" }
   - { nombre: "Capacitores: 4,7 nF, 10 nF, 100 nF, 1 µF, 10 µF y 100 µF", cantidad: "1, 1, 1, 1, 2 y 1" }
   - { nombre: Protoboard y cables cortos }
+  - { nombre: Multímetro }
   - { nombre: "PC con Python 3 y mpremote, y un celular con un generador de tonos" }
 prerrequisitos:
   - Usar la terminal y correr un script de Python
@@ -27,12 +28,12 @@ pasos:
   - id: s-microfono
     titulo: Alimentá el micrófono
     detalle: >-
-      Con el USB desconectado. De 3V3(OUT), 100 Ω a un punto con 100 µF a AGND (filtra el ruido de la fuente); de ahí 2,2 kΩ a la pata + del micrófono, y su pata − a AGND. Toma como mucho 0,5 mA; la hoja da 3 V típicos y apenas 3 dB menos de sensibilidad bajando a 2 V. Medí entre sus patas: tienen que quedar unos 2 V. Si da 0 o 3,3 V, está al revés o mal conectado.
+      Con el USB desconectado. De 3V3(OUT), 100 Ω a un punto con 100 µF a AGND (con el + en ese punto) (filtra el ruido de la fuente); de ahí 2,2 kΩ a la pata + del micrófono, y su pata − (la unida a la cápsula metálica) a AGND. Toma como mucho 0,5 mA; la hoja da 3 V típicos y apenas 3 dB menos de sensibilidad bajando a 2 V. Medí entre sus patas: tienen que quedar unos 2 V. Si no da cerca de 2 V (0, menos de 1 V o 3,3 V), está al revés o mal conectado.
     fuente: cma4544
   - id: s-amplificar
     titulo: Amplificá alrededor de media tensión
     detalle: >-
-      MCP6002 a 3V3, con 100 nF pegado. Vref: dos 10 kΩ entre 3V3 y AGND, con 10 µF del medio a AGND (1,65 V). Del micrófono, 1 µF a la entrada +; 100 kΩ de Vref a esa entrada. Realimentación: 100 kΩ de salida a entrada −, y de entrada − a AGND, 1 kΩ en serie con 10 µF. Ganancia 101 en audio y 1 en continua: la salida reposa en 1,65 V. A 94 dB de presión el micrófono da 6,3 mV y salen 0,64 V eficaces.
+      MCP6002 a 3V3, con 100 nF pegado. Sus patas: 1 salida A, 2 − A, 3 + A, 4 GND, 5 + B, 6 − B, 7 salida B, 8 VDD. Vref: dos 10 kΩ entre 3V3 y AGND, con 10 µF del medio a AGND (1,65 V). Del micrófono, 1 µF a la entrada +; 100 kΩ de Vref a esa entrada. Realimentación: 100 kΩ de salida a entrada −, y de entrada − a AGND, 1 kΩ en serie con 10 µF. Electrolíticos: el 100 µF lleva el + en el punto de 100 Ω; el 10 µF de Vref, + en Vref; el 10 µF de la realimentación, + hacia la resistencia de 1 kΩ; si el de 1 µF es electrolítico, + hacia el micrófono. Ganancia 101 en audio y 1 en continua: la salida reposa en 1,65 V. A 94 dB de presión el micrófono da 6,3 mV y salen 0,64 V eficaces.
     fuente: mcp6002
   - id: s-rango
     titulo: Comprobá que nunca salga del rango del conversor
@@ -47,6 +48,7 @@ pasos:
     titulo: Muestreá a frecuencia fija
     detalle: |-
       Guardalo como captura.py y corré: mpremote run captura.py > datos.csv (atraso_us negativo o cercano a 0 = llegó a tiempo).
+      ```
       import array, gc, time
       from machine import ADC, Pin
 
@@ -66,11 +68,13 @@ pasos:
       print("min", min(datos), "max", max(datos), "atraso_us", atraso)
       for v in datos:
           print(v)
+      ```
     fuente: micropython
   - id: s-fft
     titulo: Calculá la FFT en la PC
     detalle: |-
       fft.py, solo con la biblioteca estándar: python3 fft.py datos.csv. Cada casillero mide 8000/4096 ≈ 2 Hz.
+      ```
       import cmath, math, sys
 
       FS = 8000
@@ -93,6 +97,7 @@ pasos:
           print("%7.1f Hz  %6.1f mV" % (k * FS / n, amp[k] * 1000))
       with open("espectro.csv", "w") as f:
           f.writelines("%.1f,%.6f\n" % (k * FS / n, a) for k, a in enumerate(amp))
+      ```
     fuente: dsp9
   - id: s-la
     titulo: Tocá un la de 440 Hz
@@ -101,7 +106,7 @@ pasos:
   - id: s-respuesta
     titulo: Medí la respuesta de tu filtro
     detalle: >-
-      El parlante del celular y el micrófono no son planos, así que compará: mismo tono, mismo volumen y lugar, una vez con GP26 en la salida del filtro y otra en la del primer operacional. El cociente de las dos amplitudes es la respuesta del filtro. A 1, 2, 2,8 y 4 kHz la cuenta predice 1,00, 0,92, 0,73 y 0,46. Graficá las dos curvas. Con componentes de 5 a 10 % de tolerancia no van a coincidir al decimal.
+      El parlante del celular y el micrófono no son planos, así que compará: mismo tono, mismo volumen y lugar, una vez con GP26 en la salida del filtro y otra en la del primer operacional. El cociente de las dos amplitudes es la respuesta del filtro. A 1, 2, 2,8 y 3,5 kHz la cuenta predice 1,00, 0,92, 0,74 y 0,56. Graficá las dos curvas. Con componentes de 5 a 10 % de tolerancia no van a coincidir al decimal.
   - id: s-alias
     titulo: Sacá el filtro y provocá un alias
     detalle: >-

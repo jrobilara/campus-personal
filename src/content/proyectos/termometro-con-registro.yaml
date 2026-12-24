@@ -26,7 +26,7 @@ pasos:
   - id: s-divisor
     titulo: Armá el termistor en un divisor
     detalle: >-
-      Con el USB desconectado: de 3V3(OUT) una resistencia de 10 kΩ a GP26, y de GP26 el NTC a AGND. A 25 °C los dos valen 10 kΩ y leés 1,65 V; a 0 °C unos 2,5 V y a 50 °C unos 0,87 V: siempre dentro de 0 a 3,3 V. El termistor disipa menos de 0,3 mW, así que casi no se calienta solo. El DS18B20: GND, VDD a 3V3 y el dato a GP15, con 4,7 kΩ entre dato y 3V3. Con el DS18B20 al revés se calienta en segundos: desenchufá y revisá su patillaje.
+      Con el USB desconectado: de 3V3(OUT) una resistencia de 10 kΩ a GP26, y de GP26 el NTC a AGND. A 25 °C los dos valen 10 kΩ y leés 1,65 V; a 0 °C unos 2,5 V y a 50 °C unos 0,87 V: siempre dentro de 0 a 3,3 V. El termistor disipa menos de 0,3 mW, así que casi no se calienta solo. El DS18B20: GND, VDD a 3V3 y el dato a GP15, con 4,7 kΩ entre dato y 3V3. En el encapsulado suelto (TO-92), con la cara plana hacia vos y las patas hacia abajo: GND, dato, VDD (confirmalo en la hoja). En la versión sumergible los colores cambian según el vendedor: miralos en su ficha. Al revés se calienta: no lo toques, desenchufá primero.
     fuente: ds18b20
   - id: s-grados
     titulo: Convertí cuentas a grados
@@ -35,8 +35,16 @@ pasos:
     fuente: hmc-temp
   - id: s-calibrar
     titulo: Calibrá en dos temperaturas contra el digital
-    detalle: >-
-      Juntá los dos sensores, sin mojarlos. Anotá ambos a temperatura ambiente fría y después en un lugar tibio (sobre el router, al sol detrás de un vidrio), esperando 10 minutos cada vez. Con esos dos pares corregís la lectura del NTC con una recta (R1 y R2 son el NTC; X1 y X2 el digital). Ojo: el DS18B20 tiene ±0,5 °C de error propio, así que después de calibrar el NTC coincide con él, no con la verdad.
+    detalle: |-
+      Juntá los dos sensores, sin mojarlos. Anotá ambos a temperatura ambiente fría y después en un lugar tibio (sobre el router, al sol detrás de un vidrio), esperando 10 minutos cada vez. El digital se lee en el REPL:
+
+      ```
+      import onewire, ds18x20, time; from machine import Pin
+      ds = ds18x20.DS18X20(onewire.OneWire(Pin(15)))
+      ds.convert_temp(); time.sleep_ms(750); print(ds.read_temp(ds.scan()[0]))
+      ```
+
+      Para el NTC usá la cuenta del paso anterior. Con esos dos pares corregís el NTC con una recta (R1 y R2 son el NTC; X1 y X2 el digital). Ojo: el DS18B20 tiene ±0,5 °C de error propio: calibrado, el NTC coincide con él, no con la verdad.
     fuente: ds18b20
   - id: s-ruido
     titulo: Promediá y mirá cuánto baja el ruido
@@ -45,12 +53,13 @@ pasos:
   - id: s-broker
     titulo: Prepará el broker en tu PC
     detalle: >-
-      Creá el usuario con mosquitto_passwd -c claves pico (desde la versión 2.0 hay que declarar la autenticación). En el archivo de configuración: listener 1883, allow_anonymous false y password_file con la ruta a claves. Arrancá con mosquitto -c mosquitto.conf y en otra terminal: mosquitto_sub -u pico -P tu-clave -t pieza/temp. No abras el puerto en el router. En 1883 la clave viaja sin cifrar: usá una que no repitas en ningún lado.
+      Creá el usuario con mosquitto_passwd -c claves pico (desde la versión 2.0 hay que declarar la autenticación). En el archivo de configuración: listener 1883, allow_anonymous false y password_file con la ruta a claves. Arrancá con mosquitto -c mosquitto.conf y en otra terminal: mosquitto_sub -u pico -P tu-clave -t pieza/temp. Si dice que el puerto está en uso, detené antes el servicio de Mosquitto. No abras el puerto en el router. En 1883 la clave viaja sin cifrar: usá una que no repitas en ningún lado.
     fuente: mosquitto
   - id: s-programa-1
     titulo: "Programa, parte 1: wifi, sensores y hora"
     detalle: |-
       Instalá la librería con mpremote mip install umqtt.simple. Creá config.py con WIFI, CLAVE, BROKER (IP de la PC), USUARIO y PASS. main.py, parte 1:
+      ```
       import math, time, network, ntptime, onewire, ds18x20
       from machine import ADC, Pin
       from umqtt.simple import MQTTClient
@@ -73,9 +82,17 @@ pasos:
                       break
                   time.sleep(1)
           return wlan.isconnected()
-
+      ```
+    fuente: micropython
+  - id: s-programa-2
+    titulo: "Programa, parte 2: convertir y poner en hora"
+    detalle: |-
+      Sigue en el mismo main.py. Sin hora de internet no arranca el registro.
+      ```
       def crudo():
           x = sum(adc.read_u16() for _ in range(64)) / 64 / 65535
+          if not 0.001 < x < 0.999:
+              return float("nan")   # NTC desconectado o en corto
           r = 10000 * x / (1 - x)
           return 1 / (1 / 298.15 + math.log(r / 10000) / B) - 273.15
 
@@ -87,11 +104,13 @@ pasos:
           except OSError:
               pass
           time.sleep(5)
+      ```
     fuente: micropython
-  - id: s-programa-2
-    titulo: "Programa, parte 2: medir, guardar y publicar"
+  - id: s-programa-3
+    titulo: "Programa, parte 3: medir, guardar y publicar"
     detalle: |-
       Guarda primero en la memoria de la placa y después publica: si se cae el wifi no perdés datos. Horas en UTC (Argentina: restá 3).
+      ```
       while True:
           proximo = time.time() // 60 * 60 + 60
           while time.time() < proximo:
@@ -114,28 +133,34 @@ pasos:
                   c.connect()
                   c.publish(b"pieza/temp", linea)
                   c.disconnect()
-          except OSError:
+          except Exception:
               print("no pude publicar; queda en datos.csv")
+      ```
     fuente: umqtt
   - id: s-graficar
     titulo: Dejalo 48 horas y graficá
     detalle: >-
-      Con el cargador comercial, a la sombra y lejos del micro y de la estufa. Son unas 2900 líneas, cerca de 100 KB. Cada reinicio agrega al final del mismo archivo. Al terminar, conectá la PC (se corta el registro) y bajalo con mpremote cp :datos.csv . (con el punto final). Abrilo en una planilla y graficá las dos temperaturas contra la hora.
+      Borrá antes las pruebas con mpremote rm :datos.csv. Con el cargador comercial, a la sombra y lejos del micro y de la estufa. Son unas 2900 líneas, cerca de 100 KB. Cada reinicio agrega al final del mismo archivo. Al terminar, conectá la PC (se corta el registro) y bajalo con mpremote cp :datos.csv . (con el punto final). Abrilo en una planilla y graficá las dos temperaturas contra la hora.
     fuente: picow
   - id: s-huecos
     titulo: Contá huecos y diferencia con un script
     detalle: |-
-      Corré esto en la PC, junto a datos.csv:
+      Corré esto en la PC, junto a datos.csv. Si cuenta lecturas sin NTC (un nan), hubo un mal contacto:
+
+      ```
       import csv
       from datetime import datetime
 
       filas = [f for f in csv.reader(open("datos.csv")) if len(f) == 3 and f[2]]
       horas = [datetime.strptime(f[0], "%Y-%m-%d %H:%M") for f in filas]
       saltos = [(b - a).total_seconds() / 60 for a, b in zip(horas, horas[1:])]
-      dif = sorted(abs(float(f[1]) - float(f[2])) for f in filas)
+      todas = [abs(float(f[1]) - float(f[2])) for f in filas]
+      dif = sorted(d for d in todas if d == d)   # d != d es un nan
+      print("lecturas sin NTC:", len(todas) - len(dif))
       print("horas cubiertas:", (horas[-1] - horas[0]).total_seconds() / 3600)
       print("huecos:", sum(s > 1 for s in saltos))
       print("diferencia mediana:", dif[len(dif) // 2])
+      ```
   - id: s-explicar
     titulo: Explicá cada subida
     detalle: >-
@@ -165,7 +190,7 @@ fuentes:
     titulo: Temperature Measurements (notas de clase)
     url: https://pages.hmc.edu/spjut/NewE80/PDFs/TemperatureMeasurementLecNotes.pdf
     edicion: Spring 2012
-    ubicacion: Thermistors y Calibration
+    ubicacion: "Thermistors (Steinhart-Hart; con solo el término B1 queda la forma con B = 1/B1) y Calibration"
     academica: true
   - id: micropython
     tipo: doc-oficial

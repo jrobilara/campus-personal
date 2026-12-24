@@ -8,7 +8,8 @@
 | 1 | TLC555C de 2 a 15 V (I: 3 a 15); absoluto 18 V; salida entrega hasta 15 mA y absorbe 150 | materiales, s-mosfet | tlc555 | §5.1, §5.3 | Texto del PDF (pdftotext) |
 | 2 | Astable clásico con RA/RB; la variante cargada desde la salida con diodos es derivación propia | s-oscilador | tlc555 | §6.3.2 | Texto del PDF (pdftotext); la variante NO está en la hoja |
 | 3 | VF 2,8 a 3,6 V a 20 mA; IF máx. 30 mA; 100 mW; haz ±10° | s-calcular, s-caja | vlhw5100 | Parts table y tablas | Texto del PDF (pdftotext) |
-| 4 | RDS(on) máx. 37 mΩ a 2,5 V; 30 V; compuerta ±12 V | s-mosfet | irlml6344 | Electrical characteristics | Texto del PDF (pdftotext) |
+| 4 | RDS(on) máx. 5 Ω a 2 V, 2,5 Ω a 3 V, 1,3 Ω a 5 V; VGS(th) máx. 1,0 V; 20 V; 530 mA; compuerta ±20 V; 1 W; θja 170 °C/W | s-mosfet, materiales | tn0702 | Absolute maximum ratings, Thermal y Electrical characteristics | Texto del PDF (pdftotext) y página 1 mirada como imagen. Hoja Supertex de 2008; la de Microchip dio HTTP 403 y el buscador sugiere que alguna revisión nueva pone VGS(th) máx. 1,6 V (no confirmado; la ficha de DigiKey dice 1 V) |
+| 4b | El 2N7000 solo da RDS(on) a 4,5 y 10 V | materiales (nota) | onsemi NDS7002A-D (2N7000), https://www.onsemi.com/pdf/datasheet/nds7002a-d.pdf | RDS(on) | WebFetch (resumen de la página) |
 | 5 | IF(AV) 150 mA; VF ≤1 V a 10 mA | s-frecuencia | 1n4148 | Tablas | Texto del PDF (pdftotext) |
 
 ## semaforo-con-peaton
@@ -53,18 +54,17 @@
 | 2 | BME280: 1,71 a 3,6 V; ±3 %HR | s-protoboard | bme280 | Specs | Texto del PDF (pdftotext) |
 | 3 | La fuente externa tiene que dar al menos 0,5 A | s-consumo | wroom | Recommended operating conditions | Texto del PDF (pdftotext) |
 | 4 | Opciones de alimentación del DevKitC mutuamente excluyentes | s-fabricar | devkitc | power supply | WebFetch (resumen de la página) |
-| 5 | 0,2794 mm por cierre de contacto | s-lluvia | rain | página del producto | WebFetch (resumen de la página) |
+| 5 | 0,2794 mm por cierre de contacto; el contacto va a los dos conductores centrales del RJ11 | s-protoboard, s-lluvia | rain | página del producto | WebFetch (resumen y texto de la página) |
 | 6 | MQTT como protocolo de publicación | s-enviar | mqtt5 | estándar | No reabierto; citado por el tema sensores-e-iot |
 | 7 | Sensor entre 1,25 y 2 m; obstáculos a ≥2 veces su altura sobre la boca del pluviómetro | s-montar | omm8 | cap. 1 (texto y anexo de clasificación) | Texto del PDF (pdftotext) |
 
 ## Código: qué se probó
-- Semáforo y probador (C++): compilados con g++ contra un Arduino.h de mentira y simulados en la PC. No compilados con avr-gcc ni cargados en una placa. Contador de lluvia: solo compilado igual.
+- Semáforo y probador (C++): compilados con g++ contra un Arduino.h de mentira y simulados en la PC. No compilados con avr-gcc ni cargados en una placa. Contador de lluvia: solo compilado igual. Tras las correcciones se volvieron a correr las simulaciones y el código de cada YAML coincide con el probado. El REPL de s-calibrar (termómetro), mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.
 - term.py: corrido en la PC con módulos falsos (48 h simuladas). huecos.py y fft.py: corridos con datos sintéticos. captura.py: solo chequeo de sintaxis.
 
 ## Precios (2026-12, por buscador; no se abrió cada tienda salvo el pluviómetro)
-- Pico W USD 6; Pico 2 W 7; Uno original 23,90 (lista); compatible ~9; BME280 Adafruit 14,95; DS18B20 sumergible ~10; ESP32-DevKitC-32E ~8 (DigiKey); pluviómetro SparkFun 14,95 (página abierta); 5 placas JLCPCB desde 2 más envío.
+- Pico W USD 6; Pico 2 W 7; Uno original 23,90 (lista); compatible ~9; BME280 Adafruit 14,95; DS18B20 sumergible ~10; ESP32-DevKitC-32E ~8 (DigiKey); TN0702N3-G ~1,5 (DigiKey, con stock); pluviómetro SparkFun 14,95 (página abierta); 5 placas JLCPCB desde 2 más envío.
 
 ## Pedidos al director
-- La página de proyecto tiene que mostrar `detalle` con `white-space: pre-wrap` y fuente monoespaciada en los bloques de código (Python depende de la sangría). Mejor todavía: un campo de código en el esquema.
 - Enlazar cuando existan: termometro → analisis-datos/series-de-tiempo, informatica/sistemas-de-numeracion; analizador → cultura-general/matematica-que-cambio-el-mundo; estación → analisis-datos/series-de-tiempo.
 - No pude abrir la página de descarga del SMN (402): el proyecto de la estación no la enlaza.

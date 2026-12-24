@@ -34,11 +34,12 @@ pasos:
   - id: s-armar
     titulo: Armá y probá luz por luz
     detalle: >-
-      Con el USB desconectado: cada LED entre una pata y GND, en serie con su resistencia. Autos: rojo en 2, amarillo en 3, verde en 4. Peatón: rojo en 5, verde en 6. El pulsador entre la pata 7 y GND, sin resistencia: vas a usar la interna. Cargá un programa que prenda de a una pata y comprobá que cada número enciende el LED que esperás. Si no prende, dalo vuelta.
+      Con el USB desconectado: cada LED entre una pata y GND, en serie con su resistencia, con la pata larga del LED hacia la pata del Arduino. Autos: rojo en 2, amarillo en 3, verde en 4. Peatón: rojo en 5, verde en 6. El pulsador entre la pata 7 y GND, sin resistencia: vas a usar la interna. Cargá un programa que prenda de a una pata y comprobá que cada número enciende el LED que esperás. Si no prende, dalo vuelta.
   - id: s-programa-1
     titulo: "Programa, parte 1: estados, luces y arranque"
     detalle: |-
       Pegá esta parte y la siguiente en un mismo sketch. No usa delay.
+      ```
       const byte AR = 2, AA = 3, AV = 4, PR = 5, PV = 6, BOTON = 7;
       enum Estado { TODO_ROJO, AUTOS_VERDE, AUTOS_AMARILLO, DESPEJE, PEATON_VERDE, PEATON_TITILA };
       const unsigned long DURA[] = {2000, 8000, 3000, 2000, 7000, 4000};
@@ -54,11 +55,13 @@ pasos:
         digitalWrite(PV, cruza);
         digitalWrite(PR, estado != PEATON_VERDE && estado != PEATON_TITILA);
       }
+      ```
     fuente: blink-millis
   - id: s-programa-2
     titulo: "Programa, parte 2: botón y máquina de estados"
     detalle: |-
       El botón se acepta cuando lleva 30 ms quieto (antirrebote) y el pedido queda guardado hasta que se cumple.
+      ```
       void leerBoton() {
         bool ahora = digitalRead(BOTON);
         if (ahora != ultimo) { ultimo = ahora; cambioBoton = millis(); }
@@ -91,6 +94,7 @@ pasos:
         }
         luces(t);
       }
+      ```
     fuente: ganssle
   - id: s-apretar
     titulo: Apretá el botón en cada estado
@@ -101,7 +105,7 @@ pasos:
     detalle: >-
       Filmá desde que enchufás el USB: antes de que corra tu programa las patas son entradas y no prende nada; después arranca en todo rojo. Mirá el video cuadro por cuadro buscando dos verdes a la vez y compará los tiempos con tu tabla.
 listoCuando:
-  - El botón responde apretado en cualquier momento y el peatón recibe su verde en menos de 20 segundos
+  - El botón apretado fuera del verde peatonal nunca se pierde y el peatón recibe su verde en menos de 20 segundos
   - Nunca hay verde de autos y de peatón a la vez, ni al arrancar
 seguridad:
   - Alimentá la placa solo por USB desde una PC o un cargador comercial
@@ -118,7 +122,7 @@ fuentes:
     titulo: ATmega328P, hoja de datos
     url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
     edicion: 7810D, 01/2015
-    ubicacion: "cap. 13 (puertos) y §28.1 (máximos absolutos)"
+    ubicacion: "cap. 13 (puertos) y §28.1 (máximos absolutos) (versión automotriz; el Uno usa la común)"
   - id: blink-millis
     tipo: doc-oficial
     autor: Arduino

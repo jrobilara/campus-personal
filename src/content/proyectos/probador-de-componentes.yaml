@@ -10,7 +10,7 @@ temas:
 tipo: hardware
 magnitud: mediano
 horas: { min: 12, max: 16 }
-costo: { usdMin: 15, usdMax: 30, fecha: "2026-12", nota: "Uno compatible u original (USD 9 a 24), OLED y piezas; tiendas de EE. UU., sin envío ni impuestos, sin multímetro" }
+costo: { usdMin: 15, usdMax: 40, fecha: "2026-12", nota: "Uno compatible u original (USD 9 a 24), OLED y piezas; tiendas de EE. UU., sin envío ni impuestos, sin multímetro" }
 dificultad: intermedio
 alimentacion: usb
 materiales:
@@ -18,6 +18,8 @@ materiales:
   - { nombre: "Resistencias patrón de 1 %: 1 kΩ, 10 kΩ y 100 kΩ" }
   - { nombre: "Resistencias de 220 Ω (descarga) y 10 kΩ (protección)", cantidad: "1 + 1" }
   - { nombre: "Operacional MCP6002 en DIP y capacitor de 100 nF" }
+  - { nombre: "Pulsador o llave inversora (SPDT) momentánea, tipo (ON)-ON", nota: "Protege al Arduino: en reposo descarga la pieza" }
+  - { nombre: "Resistencia de 1 kΩ, 1/2 W (descarga por el pulsador)" }
   - { nombre: "Pantalla OLED I2C 128x64 (SSD1306) que admita 5 V", opcional: true }
   - { nombre: Dos cables con pinza cocodrilo como puntas }
   - { nombre: Protoboard y cables }
@@ -29,17 +31,18 @@ pasos:
   - id: s-circuito
     titulo: Armá el nodo de medición
     detalle: >-
-      Con el USB desconectado. Un nodo común (la punta +) recibe: 1 kΩ desde la pata 8, 10 kΩ desde la 9, 100 kΩ desde la 10 y 220 Ω desde la 7. La punta − es GND. La pieza va entre las dos puntas. Cuando una pata no se usa queda como entrada y no molesta. La peor corriente por una pata es la de descarga, 5 V / 245 Ω ≈ 20 mA, bajo el máximo absoluto de 40 mA; con las puntas en corto, el patrón de 1 kΩ deja 5 mA.
+      Con el USB desconectado. Un nodo común recibe: 1 kΩ desde la pata 8, 10 kΩ desde la 9, 100 kΩ desde la 10 y 220 Ω desde la 7. La punta − es GND. La punta + NO va directo al nodo: va al común de un pulsador inversor momentáneo. En reposo, el común queda unido a GND por 1 kΩ de 1/2 W; apretado, al nodo. Así una pieza recién conectada se descarga antes de tocar el Arduino. Buscá las tres patas del pulsador con el multímetro en continuidad. Cuando una pata no se usa queda como entrada y no molesta. La peor corriente por una pata es la de descarga, 5 V / 245 Ω ≈ 20 mA, bajo el máximo absoluto de 40 mA; con las puntas en corto, el patrón de 1 kΩ deja 5 mA.
     fuente: atmega328p
   - id: s-seguidor
     titulo: Sumá el operacional como seguidor
     detalle: >-
-      MCP6002 alimentado a 5 V (admite 1,8 a 6 V), con 100 nF pegado a sus patas. Del nodo, 10 kΩ a la entrada + de un operacional; su salida va a su entrada − y a A0. Así el conversor no le saca corriente a lo que medís, y su offset (hasta 4,5 mV) es menos de un escalón. Los 10 kΩ limitan la corriente si por error entra algo de más. El segundo operacional no queda suelto: entrada + a GND y salida a su entrada −.
+      MCP6002 alimentado a 5 V (admite 1,8 a 6 V), con 100 nF pegado a sus patas. Del nodo, 10 kΩ a la entrada + de un operacional; su salida va a su entrada − y a A0. Así el conversor no le saca corriente a lo que medís, y su offset (hasta 4,5 mV) es menos de un escalón. Los 10 kΩ protegen la entrada del operacional si por error entra algo de más (no protegen las patas 7 a 10: de eso se ocupa el pulsador). MCP6002 en DIP: 1 salida A, 2 entrada − A, 3 entrada + A, 4 GND, 5 entrada + B, 6 entrada − B, 7 salida B, 8 VDD. El segundo no queda suelto: entrada + (5) a GND y salida (7) a su entrada − (6); funciona, aunque la hoja (§4.5) dibuja la entrada + a media alimentación.
     fuente: mcp6002
   - id: s-programa-1
     titulo: "Programa, parte 1: patas y descarga"
     detalle: |-
       Las tres partes van en un mismo sketch.
+      ```
       const byte PATRON[] = {8, 9, 10};                /* 1 k, 10 k, 100 k */
       float OHM[] = {1000, 10000, 100000};             /* tus valores calibrados */
       const byte DESCARGA = 7;                         /* con 220 ohm en serie */
@@ -58,10 +61,12 @@ pasos:
         soltar();
         return true;
       }
+      ```
   - id: s-programa-2
     titulo: "Programa, parte 2: resistencia y capacidad"
     detalle: |-
       Resistencia: divisor contra el patrón que deja la lectura más cerca de la mitad. Capacidad: tiempo hasta 63,2 % (código 647).
+      ```
       void resistencia() {
         float mejor = 2000, r = 0; byte rango = 0;
         for (byte i = 0; i < 3; i++) {
@@ -83,15 +88,17 @@ pasos:
           t = micros() - t0;
           descargar();
           if (t >= 6000000UL) { Serial.println(F("no llega: perdida o demasiado grande")); return; }
-          if (t >= 10000UL) { Serial.print(t / OHM[i], 3); Serial.println(F(" uF")); return; }
+          if (t >= 10000UL || (i == 2 && t >= 5000UL)) { Serial.print(t / OHM[i], 3); Serial.println(F(" uF")); return; }
         }
-        Serial.println(F("menor que 0,1 uF: no lo mido"));
+        Serial.println(F("menor que 0,05 uF: no lo mido"));
       }
+      ```
     fuente: openstax-rc
   - id: s-programa-3
     titulo: "Programa, parte 3: diodo y órdenes"
     detalle: |-
       En el monitor serie a 9600: r, c o d.
+      ```
       void diodo() {
         soltar(); dar(0); delay(20);
         float c = leer();
@@ -110,10 +117,11 @@ pasos:
         if (orden == 'c') capacitor();
         if (orden == 'd') diodo();
       }
+      ```
   - id: s-calibrar
     titulo: Calibrá cada patrón
     detalle: >-
-      La pata del Arduino tiene su propia resistencia (decenas de ohms), que pesa en el patrón de 1 kΩ. Para cada rango, medí con el multímetro una resistencia de referencia parecida al patrón, medila con tu probador y corregí ese valor en OHM[]: nuevo = viejo × valor real / valor leído. Poné también en VCC los volts que medís entre 5V y GND; solo afecta a la tensión de diodos, porque resistencia y capacidad son cocientes.
+      La pata del Arduino tiene su propia resistencia (decenas de ohms), que pesa en el patrón de 1 kΩ. Para cada rango, medí con el multímetro una resistencia de referencia parecida al patrón, medila con tu probador (con el pulsador apretado, como siempre) y corregí ese valor en OHM[]: nuevo = viejo × valor real / valor leído. Poné también en VCC los volts que medís entre 5V y GND; solo afecta a la tensión de diodos, porque resistencia y capacidad son cocientes.
   - id: s-pantalla
     titulo: Mostrá valor y unidad en la pantalla
     detalle: >-
@@ -121,17 +129,17 @@ pasos:
   - id: s-comparar
     titulo: Compará diez piezas contra el multímetro
     detalle: >-
-      Elegí resistencias, capacitores y diodos variados, de valores dentro de rango: resistencias de 100 Ω a 1 MΩ y capacitores de 0,1 a 1000 µF. Los electrolíticos con su + en la punta +; su tolerancia suele ser de 20 %. Para cada pieza anotá valor marcado, lectura del multímetro y lectura tuya.
+      Elegí resistencias, capacitores y diodos variados, de valores dentro de rango: resistencias de 100 Ω a 1 MΩ y capacitores de 0,1 a 1000 µF, de hasta 25 V. Antes de conectar cada capacitor, descargalo con 1 kΩ. Conectalo con el pulsador SIN apretar, contá 5 segundos (ahí se descarga lo que haya quedado), recién entonces apretá, mandá la orden y no sueltes hasta ver el resultado. Para cambiar de pieza: soltá, cambiá y volvé a contar 5 segundos. Los electrolíticos con su + en la punta +; su tolerancia suele ser de 20 %. Para cada pieza anotá valor marcado, lectura del multímetro y lectura tuya. El multímetro se usa con la pieza fuera del probador.
   - id: s-error
     titulo: Declará el error por rango
     detalle: >-
-      Con un solo escalón de diferencia el error de una resistencia ronda el 1 % entre un décimo y diez veces el patrón, y crece afuera. En capacitores, la lectura del conversor tarda unos 0,1 ms: sobre 10 ms es 1 %. Escribí en la caja el rango y el error que viste en cada uno, no el que te gustaría.
+      Con un solo escalón de diferencia el error de una resistencia ronda el 1 % entre un décimo y diez veces el patrón, y crece afuera. En capacitores, la lectura del conversor tarda unos 0,1 ms: sobre 10 ms es 1 %; por debajo de 0,1 µF el error sube a varios por ciento. Escribí en la caja el rango y el error que viste en cada uno, no el que te gustaría.
 listoCuando:
   - Nueve de diez piezas quedan dentro de su tolerancia más el error que declaraste
   - Sabés decir qué rangos no mide y por qué
 seguridad:
   - Solo piezas sueltas, nunca soldadas a un circuito ni conectadas a una pila
-  - "Capacitores descargados antes de tocar las puntas: descargalos con una resistencia de 1 kΩ, sin unir las patas con un destornillador"
+  - "Descargá cada capacitor con 1 kΩ antes de conectarlo, sin destornilladores, y conectalo con el pulsador sin apretar: cargado puede dañar el Arduino"
   - Nada sacado de fuentes, cargadores o equipos de 220 V
   - "Electrolíticos con la polaridad correcta: al revés pueden calentarse y abrirse"
   - Desconectá el USB antes de cambiar cables
@@ -145,7 +153,7 @@ fuentes:
     titulo: ATmega328P, hoja de datos
     url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
     edicion: 7810D, 01/2015
-    ubicacion: "cap. 23 (ADC) y §28.1"
+    ubicacion: "cap. 23 (ADC) y §28.1 (versión automotriz; el Uno usa la común)"
   - id: mcp6002
     tipo: doc-oficial
     autor: Microchip
