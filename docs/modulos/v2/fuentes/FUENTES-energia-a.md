@@ -27,3 +27,23 @@
 **Fuentes que rechazaron:** IPCC (403, AR5 anexo III y AR6) y UNECE (403); se usó el resumen de NREL (dominio nlr.gov). CAMMESA informe anual completo supera el tope de tamaño; se usó el resumen anual.
 
 **Simuladores:** SimRedElectrica y SimAlterna todavía muestran "en construcción" en este worktree; las consignas siguen el CONTRATO-V2 §9.
+
+## solar-y-eolica
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Condiciones estándar: 1000 W/m², 25 °C, AM1,5 | Intuición | pveducation | Module Measurement | Abierta |
+| 2 | Horas solares pico | Intuición | pveducation | Average Solar Radiation / Peak sun hours | La URL "peak-sun-hours" dio 404; se leyó average-solar-radiation |
+| 3 | Potencia máxima cae 0,4-0,5 %/°C (Si) | Formal | pveducation | Effect of Temperature | Abierta |
+| 4 | Curva I-V y MPP | Formal | pveducation | IV Curve | Abierta |
+| 5 | Sombra en serie y diodos de bypass | Formal | pveducation | Shading | Abierta. El "puede bajar a la mitad" es el ejemplo de la página |
+| 6 | Inversor: MPPT, alterna sincronizada | Formal | sandia-pv | §2.1 | PDF leído |
+| 7 | Anti-isla: evita energizar línea con personal; grupo electrógeno mal enchufado | Intuición | irec-red | cap. 3, Islanding | PDF leído |
+| 8 | Potencia ½ρAv³Cp; Betz 59,3 %; en la práctica < 50 % | Formal | ece333 | clase 6, láms. 13-18 | PDF leído |
+| 9 | Promedio de v³ distinto de cubo del promedio | Formal | ece333 | clase 7, láms. 16 y 25 | PDF leído; el 6/π es cuenta propia |
+| 10 | Atlas La Matanza: PVOUT 1583 kWh/kWp año, julio 99,4, enero 162,6 | Formal | solar-atlas | API, punto -34,77, -58,62 | Leído |
+| 11 | Ley 27.424: balance neto, autorización, adhesión provincial | Formal | ley-27424 | arts. 3, 8, 12, 40 | InfoLEG texto actualizado, abierto |
+| 12 | Generación eólica y solar 2025 | Formal | cammesa-2025 | Generación renovable | PDF leído |
+
+**Números propios:** el caso (8 paneles de 500 Wp, 600 W); 200 W/m² y rendimiento 0,75 supuestos; 3,37 kW; viento con rotor de 100 m y 80 m; ejemplo 4/12 m/s.
+**Cambios respecto del plan:** MacKay no se usó (las fórmulas son imágenes en la web); se usó la ECE 333 de Illinois como académica. La edición de los datos del atlas es 1.7.
