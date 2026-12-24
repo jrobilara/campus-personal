@@ -47,7 +47,7 @@
 | 5 | Pistas cortas en alta corriente, separar secciones, puntos de prueba, 100 nF, lazos | Formal, Profundizar | mit-pcb6 | diapositivas de trazado | pdftotext |
 | 6 | Calculador de pistas usa IPC-2221 | Formal | kicad-calc | Track Width | Leí |
 | 7 | Brown-out | Formal, tarjeta | atmega328p | §10.5 | Leí |
-| 8 | Colofonia y asma; ventilación; plomo mano-boca | Formal, trivia | mit-ehs | §3.1 y §3.2 | pdftotext. El lavado de manos y preferir sin plomo son consejo derivado |
+| 8 | Colofonia y asma; ventilación; plomo mano-boca | Formal, trivia | mit-ehs | §3.1, §3.2 y §3.3 | pdftotext |
 
 ### Números / cálculos
 - 10 cm × 0,25 mm × 35 µm = 0,192 Ω; 5 cm × 0,5 mm = 48 mΩ (script). 35 µm (1 oz) es el espesor habitual, sin cita.
