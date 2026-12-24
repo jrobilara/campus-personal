@@ -1,0 +1,72 @@
+---
+import '../../styles/proyectos.css';
+import Base from '../../layouts/Base.astro';
+import FiltroProyectos from '../../islas/FiltroProyectos';
+import { cargarCampus } from '../../contenido/campus';
+import { textoCortoEnLinea } from '../../lib/texto-corto';
+import { DIFICULTAD, DURACION, MAGNITUD, TIPO, textoCosto, textoHoras, textoMes } from '../../lib/proyectos';
+import { url } from '../../lib/url';
+
+const campus = await cargarCampus();
+const areas = new Map(campus.areas.map((a) => [a.id, a]));
+const orden = (id: string) => areas.get(id)!.orden;
+const TAMANIOS = ['chico', 'mediano', 'grande'] as const;
+const proyectos = [...campus.proyectos].sort(
+  (a, b) => orden(a.data.area) - orden(b.data.area) || TAMANIOS.indexOf(a.data.magnitud) - TAMANIOS.indexOf(b.data.magnitud) || a.data.titulo.localeCompare(b.data.titulo, 'es'),
+);
+const fichas = proyectos.map((p) => ({ id: p.id, area: p.data.area, magnitud: p.data.magnitud, dificultad: p.data.dificultad, tipo: p.data.tipo }));
+/** Solo los valores que aparecen en algún proyecto, en su orden natural. */
+const opciones = <T extends string>(clave: 'area' | 'magnitud' | 'dificultad' | 'tipo', textos: [T, string][]) =>
+  textos.filter(([v]) => fichas.some((f) => f[clave] === v)).map(([valor, texto]) => ({ valor, texto }));
+const todas = {
+  area: opciones('area', campus.areas.map((a) => [a.id, a.nombre] as [string, string])),
+  magnitud: opciones('magnitud', Object.entries(MAGNITUD)),
+  dificultad: opciones('dificultad', Object.entries(DIFICULTAD)),
+  tipo: opciones('tipo', Object.entries(TIPO)),
+};
+---
+<Base titulo="Proyectos · Campus personal" descripcion="Proyectos para llevar lo que estudiaste a algo que funcione." activo="proyectos" sinBuscador>
+  <main id="contenido">
+    <header class="pagina-cab">
+      <h1>Proyectos</h1>
+      <p>Para llevar lo que estudiaste a algo que funcione. Todo en baja tensión: USB, pilas o hasta 12 V.</p>
+    </header>
+
+    {proyectos.length === 0 ? (
+      <div class="vacio">
+        <h2>Los proyectos se están armando</h2>
+        <p>Todavía no hay ninguno publicado. Mientras tanto, cada área tiene sus temas y su repaso.</p>
+      </div>
+    ) : (
+      <>
+        <FiltroProyectos client:load fichas={fichas} opciones={todas} />
+        <ul class="proy-lista">
+          {proyectos.map((p) => {
+            const a = areas.get(p.data.area)!;
+            return (
+              <li data-proyecto={p.id}>
+                <article class="proy-tarjeta" style={`--area-claro:${a.color};--area-oscuro:${a.colorOscuro}`}>
+                  <p class="proy-area">{a.nombre} · {TIPO[p.data.tipo]}</p>
+                  <h2><a href={url(`proyectos/${p.id}/`)}>{p.data.titulo}</a></h2>
+                  <p set:html={textoCortoEnLinea(p.data.resumen)} />
+                  <dl class="proy-datos">
+                    <div><dt>Tamaño</dt><dd>{MAGNITUD[p.data.magnitud]} ({DURACION[p.data.magnitud]})</dd></div>
+                    <div><dt>Horas</dt><dd>{textoHoras(p.data.horas)}</dd></div>
+                    <div><dt>Costo orientativo</dt><dd>{textoCosto(p.data.costo)} <small>({textoMes(p.data.costo.fecha)})</small></dd></div>
+                    <div><dt>Dificultad</dt><dd>{DIFICULTAD[p.data.dificultad]}</dd></div>
+                  </dl>
+                  {p.data.seguridad.length > 0 && (
+                    <p class:list={['proy-seguridad', { hardware: p.data.tipo === 'hardware' }]}>
+                      <strong>⚠ Seguridad:</strong> <span set:html={textoCortoEnLinea(p.data.seguridad[0]!)} />
+                      {p.data.seguridad.length > 1 && <> (y {p.data.seguridad.length - 1} más)</>}
+                    </p>
+                  )}
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    )}
+  </main>
+</Base>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { url } from '../lib/url';
 
-interface Resultado { url: string; titulo: string; area: string; extracto: string }
+interface Resultado { url: string; titulo: string; area: string; clase: string; extracto: string }
 interface Pagefind {
   options(o: Record<string, unknown>): Promise<void>;
   init(): Promise<void>;
@@ -25,12 +25,17 @@ export default function Buscador() {
   const [q, setQ] = useState(() => new URLSearchParams(location.search).get('q') ?? '');
   const [area, setArea] = useState('');
   const [areas, setAreas] = useState<string[]>([]);
+  const [clase, setClase] = useState('');
+  const [hayProyectos, setHayProyectos] = useState(false);
   const [res, setRes] = useState<Resultado[] | null>(null);
   const [estado, setEstado] = useState<'listo' | 'buscando' | 'sin-indice'>('listo');
   const pedido = useRef(0);
 
   useEffect(() => {
-    cargarPagefind().then((pf) => pf.filters()).then((f) => setAreas(Object.keys(f.area ?? {}).sort()), () => setEstado('sin-indice'));
+    cargarPagefind().then((pf) => pf.filters()).then((f) => {
+      setAreas(Object.keys(f.area ?? {}).sort());
+      setHayProyectos((f.clase?.Proyectos ?? 0) > 0);
+    }, () => setEstado('sin-indice'));
   }, []);
 
   useEffect(() => {
@@ -41,22 +46,23 @@ export default function Buscador() {
       setEstado('buscando');
       try {
         const pf = await cargarPagefind();
-        const r = await pf.search(texto, area ? { filters: { area } } : undefined);
+        const filtros = { ...(area ? { area } : {}), ...(clase ? { clase } : {}) };
+        const r = await pf.search(texto, Object.keys(filtros).length ? { filters: filtros } : undefined);
         const datos = await Promise.all(r.results.slice(0, 10).map((x) => x.data()));
         if (mio !== pedido.current) return;
-        setRes(datos.map((d) => ({ url: d.url, titulo: d.meta.title ?? d.url, area: d.meta.area ?? '', extracto: d.excerpt })));
+        setRes(datos.map((d) => ({ url: d.url, titulo: d.meta.title ?? d.url, area: d.meta.area ?? '', clase: d.meta.clase ?? '', extracto: d.excerpt })));
         setEstado('listo');
       } catch {
         if (mio === pedido.current) setEstado('sin-indice');
       }
     }, 150);
     return () => clearTimeout(t);
-  }, [q, area]);
+  }, [q, area, clase]);
 
   return (
     <div className="buscador">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="buscador-campo">
-        <label className="solo-lectores" htmlFor="q">Buscar en los temas, tarjetas y ejercicios</label>
+        <label className="solo-lectores" htmlFor="q">Buscar en los temas, tarjetas, ejercicios y proyectos</label>
         <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Por ejemplo: varianza" autoComplete="off" autoFocus />
         {areas.length > 0 && (
           <>
@@ -64,6 +70,16 @@ export default function Buscador() {
             <select id="area" value={area} onChange={(e) => setArea(e.target.value)}>
               <option value="">Todas las áreas</option>
               {areas.map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </>
+        )}
+        {hayProyectos && (
+          <>
+            <label className="solo-lectores" htmlFor="clase">Filtrar por temas o proyectos</label>
+            <select id="clase" value={clase} onChange={(e) => setClase(e.target.value)}>
+              <option value="">Temas y proyectos</option>
+              <option value="Temas">Solo temas</option>
+              <option value="Proyectos">Solo proyectos</option>
             </select>
           </>
         )}
@@ -87,7 +103,7 @@ export default function Buscador() {
             <ul className="resultados" data-testid="resultados">
               {res.map((r) => (
                 <li key={r.url} className="resultado-busqueda">
-                  {r.area && <span className="area-etiqueta">{r.area}</span>}
+                  {r.area && <span className="area-etiqueta">{r.clase ? `${r.clase} · ${r.area}` : r.area}</span>}
                   <h3><a href={r.url}>{r.titulo}</a></h3>
                   <p dangerouslySetInnerHTML={{ __html: r.extracto }} />
                 </li>

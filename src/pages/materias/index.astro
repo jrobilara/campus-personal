@@ -1,0 +1,56 @@
+---
+import '../../styles/proyectos.css';
+import Base from '../../layouts/Base.astro';
+import { cargarCampus } from '../../contenido/campus';
+import { agruparPlan, explicarMateria, temasDeMateria } from '../../lib/materias';
+import { rutaTema } from '../../lib/proyectos';
+import { url } from '../../lib/url';
+
+const campus = await cargarCampus();
+const carreras = agruparPlan(campus.materias);
+const porCodigo = new Map(campus.materias.map((m) => [m.codigo, m]));
+---
+<Base titulo="Materias · Campus personal" descripcion="El plan de la UNLaM, materia por materia, con los temas del campus que preparan cada una." activo="materias" sinBuscador>
+  <main id="contenido" class="angosto" data-pagefind-ignore>
+    <header class="pagina-cab">
+      <h1>Materias</h1>
+      <p>El plan de la UNLaM, con los temas del campus que preparan cada materia.</p>
+      <nav aria-label="Carreras">
+        <ul class="carreras">{carreras.map((c) => <li><a class="btn btn-chico" href={`#${c.id}`}>{c.nombre}</a></li>)}</ul>
+      </nav>
+    </header>
+
+    {carreras.map((c) => (
+      <section id={c.id} aria-labelledby={`${c.id}-t`} class="carrera">
+        <h2 id={`${c.id}-t`}>{c.nombre}</h2>
+        {c.aviso && <p class="aviso info">{c.aviso}</p>}
+        {c.periodos.map((p) => (
+          <>
+            <h3>{p.titulo}</h3>
+            <ul class="materias">
+              {p.materias.map((m) => {
+                const temas = temasDeMateria(campus.temas, m);
+                const explicacion = explicarMateria(m, temas.length);
+                return (
+                  <li class="materia" id={`m-${m.codigo}`}>
+                    <h4>{m.nombre} <span class="meta">({m.codigo})</span></h4>
+                    {temas.length > 0 && <ul class="materia-temas">{temas.map((t) => <li><a href={url(rutaTema(t))}>{t.data.titulo}</a></li>)}</ul>}
+                    {explicacion && <p class="materia-nota">{explicacion}</p>}
+                    {(m.correlativas.length > 0 || m.programa) && (
+                      <p class="meta">
+                        {m.correlativas.length > 0 && (
+                          <>Correlativas: {m.correlativas.map((x, i) => (<>{i > 0 && ', '}<a href={`#m-${x}`}>{porCodigo.get(x)?.nombre ?? x}</a></>))}</>
+                        )}
+                        {m.programa && <>{m.correlativas.length > 0 && ' · '}<a href={m.programa} rel="noopener noreferrer">Ver el programa<span class="solo-lectores"> de {m.nombre}</span></a></>}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ))}
+      </section>
+    ))}
+  </main>
+</Base>
