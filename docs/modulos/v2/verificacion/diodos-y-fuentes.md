@@ -48,3 +48,17 @@
 **H5 (menor): capacitor electrolítico.** En todo el tema no se dice que tiene polaridad y que al revés o pasado de tensión puede reventar. Agregar una línea (hay "tensión nominal holgada", falta la polaridad).
 
 **H6 (menor): protoboard con 7805 y módulo reductor.** No menciona los capacitores de entrada y salida que la hoja pide o recomienda (0,22 y 0,1 µF, sobre todo lejos del filtro). En el caso, el módulo conmutado "probado con carga" debería decir además: ajustado y medido en 5 V antes de conectar la placa (los ajustables pueden venir en otra tensión).
+
+## Re-verificación / Cierre de ronda 2 (2026-12-24, `git show c4f1371`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (c4f1371) | la consigna sube a 500 mA antes de poner C = 0 |
+| H2 | CERRADO | 7,5 V, como la hoja del LM340 §6.6 |
+| H3 | CERRADO | 1N5819 0,6 V y 1N4001 1,1 V máx. a 1 A y 25 °C, leídos en las hojas de Vishay |
+| H4 | CERRADO | fiore-semi §14.2: en conmutación el transistor idealmente no disipa |
+| H5 | CERRADO | Chemi-Con: polaridad y sobretensión, apertura de la válvula |
+| H6 | CERRADO | 0,22 y 0,1 µF (§6.6 nota 1, §8.2.1); el módulo se ajusta y mide en 5 V |
+
+Hallazgos nuevos: ninguno. Simuladores: pendiente de ver en pantalla.
+
+Estado del tema: APROBADO · 0 abiertos

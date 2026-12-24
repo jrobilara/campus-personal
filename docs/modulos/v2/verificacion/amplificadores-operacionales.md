@@ -41,3 +41,19 @@
 **H5 (medio): R1 y R2 sin definir.** La fórmula ±Vs·R1/(R1+R2) y p-umbrales no dicen que R1 va de + a masa y R2 de la salida a +. Al revés los umbrales salen ±11 V en el ejemplo.
 
 **H6 (menor): 99 kΩ no es un valor comercial.** Quien arme necesita saber que se hace con dos resistencias o usar 100 kΩ (ganancia 101).
+
+## Re-verificación / Cierre de ronda 2 (2026-12-24, `git show c4f1371`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 (grave) | CERRADO (c4f1371) | INA125 (hoja leída): G = 4 + 60 kΩ/RG, 625 Ω para 100 (620 da 100,8); fuente simple desde 2,7 V; entradas a 2,5 V (piden ≥1 V); con referencia en 2,5 V la salida va a 2,8 V, bajo el máximo de V+ − 1,7 = 3,3 V |
+| H1: caso, práctica y trivia | CERRADO | 2,5 V, 0,035 V, ganancia 101 y unos 250 V coinciden; 3 mV → 300 mV → 61 escalones |
+| H2 | CERRADO | §5.7: 7 mV, 0,7 MHz, 0,3 V/µs; 7 kHz, 32 kHz y 700 mV recalculados |
+| H3 | CERRADO | V+ − 1,5 V (− 2 V en temperatura) |
+| H4 | CERRADO | −0,3 V, máximo absoluto §5.1 |
+| H5 | CERRADO | R1 y R2 definidos en el texto y en p-umbrales, como en la clase 21 |
+| H6 | CERRADO | 100 kΩ y 1 kΩ |
+| Nuevo: diferencial al 1 % e instrumentación | ✅ | 0,099 V de modo común; TI §12.2 y §3.5 |
+
+Hallazgos nuevos: ninguno. Nota para cuando se arme de verdad (no abierto): el INA125 pide SLEEP a V+ y VREFOUT unido a una de las referencias. Simuladores: pendiente de ver en pantalla.
+
+Estado del tema: APROBADO · 0 abiertos

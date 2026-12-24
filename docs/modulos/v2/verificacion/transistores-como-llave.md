@@ -41,3 +41,20 @@
 **H4 (medio): cita que no respalda del todo.** En la página c3s1 leída están "complementary" y el objetivo de disipación nula en reposo, pero no que el consumo aparezca al conmutar. Citar la unidad que lo diga o sacar la frase.
 
 Nota sin contar como abierto: no se da el orden de patas; en el P2N2222A difiere de otros 2N2222 (está en el registro de fuentes, convendría que llegue al texto).
+
+## Re-verificación / Cierre de ronda 2 (2026-12-24, `git show c4f1371`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (c4f1371) | 1N4001: 1 A, 30 A de pico, 50 V (hoja Vishay); alcanza para encendido y apagado |
+| H2 | CERRADO | DRV8833 §8.2.1: 0,8 A en marcha y 2 A de arranque; 6 V / 3 Ω = 2 A; 0,1 W en la llave. Ver H6 |
+| H3 | ABIERTO en la ubicación | SLVA505A sí dice lado alto a la alimentación y lado bajo a masa, pero en §1.1, no en §2 (que es protección de sobrecorriente). Ver H5 |
+| H4 | CERRADO | MIT c8s1: disipación dinámica por carga y descarga, y fugas en transistores chicos |
+| (nota) patas | CERRADO | P2N2222A, STYLE 17: 1 colector, 2 base, 3 emisor |
+
+**H5 (medio): ubicación errada.** `tema.mdx`, fuente `ti-motor`: `ubicacion: "§2, …"`. Poner §1.1.
+
+**H6 (menor): "frená el eje" confunde.** "El pico de arranque": la cuenta usa la resistencia medida con el motor desconectado, así que la orden de frenar el eje sobra y puede leerse como trabar el motor alimentado. Sacarla, o decir que el eje quede quieto mientras se mide, sin alimentación.
+
+Simuladores: pendiente de ver en pantalla.
+
+Estado del tema: OBSERVADO · 2 abiertos
