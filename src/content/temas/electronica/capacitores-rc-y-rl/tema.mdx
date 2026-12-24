@@ -24,7 +24,7 @@ fuentes:
     autor: James M. Fiore
     titulo: "DC Electrical Circuit Analysis: A Practical Approach"
     edicion: versión 1.0.14, 2025 (libro abierto)
-    ubicacion: caps. 8 y 9 (pp. 271, 275 y 303)
+    ubicacion: caps. 8 y 9 (pp. 271, 272, 275 y 303)
     url: https://www2.mvcc.edu/users/faculty/jfiore/books/DCElectricalCircuitAnalysis.pdf
   - id: fiore-semi
     tipo: libro
@@ -38,7 +38,7 @@ fuentes:
     autor: James M. Fiore
     titulo: "AC Electrical Circuit Analysis: A Practical Approach"
     edicion: versión 1.1.13, 2025 (libro abierto)
-    ubicacion: cap. 10, "Lag Network Response" (p. 388)
+    ubicacion: cap. 10, §10.3 (pp. 384 y 388)
     url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
   - id: ganssle
     tipo: articulo
@@ -104,7 +104,7 @@ $$U_C = \tfrac{1}{2} C V^2 \qquad U_L = \tfrac{1}{2} L I^2$$
 
 donde $L$ es la inductancia en henrios<Cita f="openstax-up2" loc="§8.3 y §14.3" />. Un capacitor de 100 µF a 5 V guarda 1,25 mJ, y una bobina de 100 mH con 120 mA guarda 0,72 mJ.
 
-Lo que **no puede saltar de golpe** es la tensión en un capacitor<Cita f="fiore-dc" loc="p. 271" /> y la corriente en una bobina<Cita f="fiore-dc" loc="p. 303" />. Por eso, en el primer instante, un capacitor descargado se comporta como un cortocircuito<Cita f="fiore-dc" loc="p. 271" />.
+Lo que **no puede saltar de golpe** es la tensión en un capacitor<Cita f="fiore-dc" loc="p. 271" /> y la corriente en una bobina<Cita f="fiore-dc" loc="p. 303" />. Por eso, en el primer instante, un capacitor descargado se comporta como un cortocircuito<Cita f="fiore-dc" loc="p. 272" />.
 
 ### Las curvas
 
@@ -126,19 +126,19 @@ Si abrís de golpe un circuito con una bobina (un relé, un motor), la corriente
 
 ### Filtro RC pasabajos y desacople
 
-Si la salida es la tensión del capacitor, las señales lentas pasan y las rápidas se atenúan: es un **filtro pasabajos** (*low-pass*). La frecuencia de corte es donde la reactancia del capacitor iguala a $R$<Cita f="fiore-ac" loc="§10.3, p. 388" />:
+Si la salida es la tensión del capacitor, las señales lentas pasan y las rápidas se atenúan: es un **filtro pasabajos** (*low-pass*). La frecuencia de corte es donde la reactancia del capacitor iguala a $R$<Cita f="fiore-ac" loc="§10.3, pp. 384 y 388" />:
 
 $$f_c = \frac{1}{2\pi R C}$$
 
-Ahí la salida queda en el 70,7 % (−3 dB), y arriba cae unos 20 dB por cada vez que multiplicás la frecuencia por diez<Cita f="fiore-ac" loc="§10.3, p. 388" />. Con 1 kΩ y 100 nF, $f_c \approx 1{,}59$ kHz.
+Ahí la salida queda en el 70,7 % (−3 dB)<Cita f="fiore-ac" loc="§10.3, p. 384" />, y **muy por encima** del corte cae unos 20 dB por década, o sea cada vez que multiplicás la frecuencia por diez<Cita f="fiore-ac" loc="§10.3, p. 388" />. Cerca del corte la caída es menor: de $f_c$ a $10 f_c$ son unos 17 dB. Con 1 kΩ y 100 nF, $f_c \approx 1{,}59$ kHz.
 
-<SimTransitorio modo="filtro" consigna="Poné la frecuencia en la de corte y anotá la ganancia en dB. Después multiplicala por diez: ¿cuántos dB más perdiste?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
+<SimTransitorio modo="filtro" consigna="Poné la frecuencia en diez veces la de corte (unos 15 915 Hz) y anotá la ganancia en dB. Después en cien veces (unos 159 155 Hz): ¿cuántos dB más perdiste?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
 
-Un primo cercano es el **capacitor de desacople** (*bypass capacitor*): un capacitor chico, por ejemplo de 1 µF, pegado a las patas de alimentación de un componente para que el ruido y los picos de la fuente tengan por dónde irse<Cita f="fiore-semi" loc="p. 174" />. Tiene que estar **cerca**, porque las pistas también tienen resistencia e inductancia<Cita f="fiore-semi" loc="p. 174" />.
+Un primo cercano es el **capacitor de desacople** (*bypass capacitor*): un capacitor chico, por ejemplo del orden de 1 µF en los amplificadores del libro (el valor para tu chip lo da su hoja de datos), pegado a las patas de alimentación de un componente para que el ruido y los picos de la fuente tengan por dónde irse<Cita f="fiore-semi" loc="p. 174" />. Tiene que estar **cerca**, porque las pistas también tienen resistencia e inductancia<Cita f="fiore-semi" loc="p. 174" />.
 
 ### Volvamos al botón
 
-Los contactos de un interruptor rebotan. Ganssle midió 18 interruptores: en 16 de ellos el rebote promedió 1,56 ms, con máximo de 6,2 ms, pero hubo uno que llegó a 157 ms<Cita f="ganssle" loc="Bounce Stats" />. Su consejo conservador es cubrir 20 ms<Cita f="ganssle" loc="Doing the math" />. El capacitor hace que la tensión suba y baje despacio, y los rebotes la sacuden sin llegar a cruzar el umbral.
+Los contactos de un interruptor rebotan. Ganssle midió 18 interruptores y apartó dos muestras raras (uno llegó a rebotar 157 ms y otro tardó una vez 11,3 ms en cerrar); en los 16 restantes el rebote promedió 1,56 ms, con máximo de 6,2 ms<Cita f="ganssle" loc="Bounce Stats" />. Su consejo conservador es cubrir 20 ms<Cita f="ganssle" loc="Doing the math" />. El capacitor hace que la tensión suba y baje despacio, y los rebotes la sacuden sin llegar a cruzar el umbral.
 
 Dos cosas importan más que el número exacto. La entrada tiene que tener **disparador de Schmitt** (umbrales distintos para subir y bajar), porque una tensión que cambia lento en una entrada común puede hacerla oscilar<Cita f="ganssle" loc="An RC Debouncer" />. Y conviene una resistencia en serie con el contacto para no descargar el capacitor de golpe<Cita f="ganssle" loc="An RC Debouncer" />.
 

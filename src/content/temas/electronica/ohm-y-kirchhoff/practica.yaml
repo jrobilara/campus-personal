@@ -30,7 +30,7 @@ tarjetas:
   - id: t-led-no-ohmico
     frente: ¿Por qué no podés calcular la corriente de un LED con la ley de Ohm aplicada al LED?
     dorso: Porque es un diodo, no es óhmico. Se usa su caída aproximada y Ohm se aplica a la resistencia en serie.
-    fuente: fiore-semi
+    fuente: openstax-up2
   - id: t-potencia-cuadrado
     frente: Duplicás la tensión sobre una resistencia fija. ¿Cuánto cambia la potencia que disipa?
     dorso: Se multiplica por cuatro, porque P = V²/R.
@@ -76,17 +76,17 @@ ejercicios:
   - id: e-potencia-nominal
     tipo: opcion-multiple
     enunciado: |
-      Vas a poner una resistencia de 100 Ω directamente entre 12 V. ¿Cuál es la potencia nominal más chica de esta lista que la aguanta?
+      Vas a poner una resistencia de 100 Ω directamente entre 12 V. Para dejar margen usás la regla de criterio de este tema: elegir al menos el doble de lo que disipa. ¿Cuál es la potencia nominal más chica de la lista que la cumple?
     opciones:
-      - texto: ¼ W
-        explicacion: Disipa 1,44 W, casi seis veces más de lo que aguanta.
       - texto: ½ W
         explicacion: Disipa 1,44 W, casi el triple de lo que aguanta.
       - texto: 1 W
-        explicacion: 1,44 W supera 1 W.
+        explicacion: 1,44 W ya supera 1 W.
       - texto: 2 W
+        explicacion: En el papel aguanta, pero queda al 72 % de su nominal, sin el margen pedido, y va a trabajar muy caliente.
+      - texto: 3 W
         correcta: true
-        explicacion: $P = 12^2/100 = 1{,}44$ W. Entra en 2 W, aunque va a calentar.
+        explicacion: $P = 12^2/100 = 1{,}44$ W y el doble es 2,88 W. La primera que lo cubre es la de 3 W.
     fuente: openstax-up2
   - id: e-orden-resistencia-led
     tipo: ordenar
@@ -96,7 +96,7 @@ ejercicios:
       - Restar la caída del LED a la tensión de la fuente.
       - Dividir esa tensión por la corriente para tener los ohms.
       - Elegir un valor comercial igual o mayor al calculado.
-      - Calcular la potencia con el valor elegido y comprobar que la resistencia la aguante.
+      - Calcular la potencia con el valor elegido y elegir una potencia nominal con margen, por ejemplo el doble.
     explicacion: Primero los datos del LED, después la tensión que sobra, Ohm, el valor real y recién ahí el calor, porque la potencia depende del valor que vas a soldar.
     fuente: fiore-semi
   - id: e-parejas-kirchhoff
@@ -159,9 +159,9 @@ trivia:
   - id: q-pila-bornes
     pregunta: Una pila entrega corriente a un motor. La tensión en sus bornes, comparada con su fem, es
     opciones:
-      - { texto: Menor, por la resistencia interna, correcta: true }
-      - { texto: Igual, porque la fem es fija }
-      - { texto: Mayor, por la corriente extra }
+      - { texto: "Menor, por la resistencia interna", correcta: true }
+      - { texto: "Igual, porque la fem es fija" }
+      - { texto: "Mayor, por la corriente extra" }
       - { texto: Cero mientras haya corriente }
     explicacion: En los bornes queda la fem menos I·r. La fem es la de la fuente ideal de adentro.
     dificultad: avanzado
@@ -182,7 +182,7 @@ trivia:
 casos:
   - id: c-led-apagado
     titulo: El indicador de la placa no prende
-    rol: Armaste una placa de prueba en protoboard y el LED verde de "encendido" queda apagado.
+    rol: Armaste una placa de prueba en protoboard y el LED rojo de "encendido" queda apagado.
     contexto: |
       Fuente de 5 V, resistencia en serie y LED. Tenés un multímetro. La fuente marca 5 V en sus bornes.
     inicio: medir
@@ -192,7 +192,7 @@ casos:
         texto: ¿Por dónde empezás?
         opciones:
           - { texto: Medir la tensión sobre la resistencia y sobre el LED, va: lecturas, consecuencia: Te da un mapa de dónde está cayendo la tensión. }
-          - { texto: Sacar la resistencia para que llegue más corriente, va: quemado, consecuencia: Sin nada que limite la corriente, el LED se la juega entera. }
+          - { texto: Sacar la resistencia para que llegue más corriente, va: quemado, consecuencia: "Sin nada que limite la corriente, el LED se la juega entera." }
       - id: lecturas
         tipo: decision
         texto: Sobre la resistencia medís 0 V y sobre el LED 5 V. ¿Qué significa?
@@ -202,7 +202,7 @@ casos:
       - id: invertido
         tipo: desenlace
         resultado: bien
-        texto: Estaba puesto al revés. Lo das vuelta, en la resistencia aparecen unos 3 V y el LED prende.
+        texto: "Estaba puesto al revés. Lo das vuelta, en la resistencia aparecen unos 3 V y el LED prende. Era una sola causa: la polaridad."
       - id: confundido
         tipo: desenlace
         resultado: regular
@@ -210,7 +210,7 @@ casos:
       - id: quemado
         tipo: desenlace
         resultado: mal
-        texto: Era el LED al derecho con un cable flojo. Cuando hizo contacto, sin resistencia, se quemó.
+        texto: El LED estaba al revés. Sin la resistencia, cuando al probar lo diste vuelta quedó directo a la fuente y se quemó.
     leccion: La caída sobre la resistencia te dice cuánta corriente hay. Si es cero, el circuito está abierto en algún lado.
     fuente: fiore-semi
 

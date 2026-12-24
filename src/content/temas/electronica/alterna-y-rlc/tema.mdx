@@ -24,8 +24,22 @@ fuentes:
     autor: James M. Fiore
     titulo: "AC Electrical Circuit Analysis: A Practical Approach"
     edicion: versión 1.1.13, 2025 (libro abierto)
-    ubicacion: cap. 1 (pp. 23-24 y 31-32), cap. 7 (pp. 274 y 286), cap. 8 (pp. 295-298) y cap. 10 (p. 388)
+    ubicacion: cap. 1 (pp. 23-24 y 31-32), cap. 7 (pp. 274 y 286), cap. 8 (pp. 296-298 y 310-314) y cap. 10 (pp. 384-388)
     url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
+  - id: res-618-99
+    tipo: doc-oficial
+    autor: Secretaría de Industria, Comercio y Minería (Argentina)
+    titulo: Resolución 618/1999
+    edicion: 25 de agosto de 1999
+    ubicacion: considerandos
+    url: https://www.argentina.gob.ar/normativa/nacional/norma-59641/texto
+  - id: res-137-92
+    tipo: doc-oficial
+    autor: Secretaría de Energía (Argentina)
+    titulo: Resolución 137/1992, Anexo 16, Reglamento de Diseño y Calidad del Sistema de Transporte en Alta Tensión
+    edicion: "1992"
+    ubicacion: §2.1(a)
+    url: https://www.argentina.gob.ar/normativa/recurso/74669/res137-92ANEXO16-g/htm
 fechaVerificacion: 2026-12-24
 ---
 
@@ -55,7 +69,7 @@ El otro cambio: la tensión y la corriente ya no suben juntas. En una resistenci
 
 <SimAlterna modo="rlc" consigna="Arrancás en 50 Hz. Usá el botón para ir a la resonancia y mirá qué pasa con Z, la corriente y la fase. Después bajá la resistencia a 10 Ω: ¿cuánto crece la corriente en resonancia?" tensionEficaz={10} resistencia={100} inductanciaMh={100} capacidadUf={10} frecuencia={50} />
 
-Fijate que en resonancia la corriente es máxima y queda en fase con la tensión, y que con menos resistencia el pico es mucho más alto y angosto.
+Fijate que en este circuito en serie, en resonancia, la corriente es máxima y queda en fase con la tensión, y que con menos resistencia el pico es mucho más alto y angosto.
 
 <Ojo>
 
@@ -77,7 +91,7 @@ Vale para senoides. Cada forma de onda tiene su propio factor; en una cuadrada s
 
 </Formula>
 
-Los valores de la red, como los "220 V" del enchufe, se dan como eficaces<Cita f="openstax-up2" loc="§15.4" />: con 220 V eficaces el pico es de unos 311 V. Con 12 V de pico, el eficaz es de 8,49 V.
+La tensión domiciliaria se da como valor eficaz<Cita f="openstax-up2" loc="§15.4" />. En Argentina es de 220 V<Cita f="res-618-99" loc="considerandos" />, o sea un pico de unos 311 V, y el sistema de transporte se diseña para 50 Hz, controlados dentro de ±0,2 Hz en condiciones normales<Cita f="res-137-92" loc="§2.1(a)" />. Con 12 V de pico, el eficaz es de 8,49 V.
 
 ### Reactancias
 
@@ -117,9 +131,15 @@ $$Q = \frac{f_0}{BW} \qquad Q = \frac{2\pi f_0 L}{R}$$
 
 La primera es la definición<Cita f="fiore-ac" loc="p. 298" />, la segunda vale para el RLC serie<Cita f="openstax-up2" loc="§15.5" />. Con 100 Ω, $f_0 = 159{,}2$ Hz, $Q = 1$ y $BW \approx 159$ Hz. Con 10 Ω, $Q = 10$ y $BW \approx 16$ Hz. Un $Q$ alto significa que la radio separa bien emisoras vecinas<Cita f="openstax-up2" loc="§15.5" />.
 
+### En paralelo es al revés
+
+Si ponés la bobina y el capacitor **en paralelo** (un circuito *tanque*), en resonancia las reactivas también se cancelan, pero ahora la impedancia hace un **pico** en vez de un mínimo, con fase cero<Cita f="fiore-ac" loc="§8.3, p. 313" />. La fuente entrega entonces el mínimo de corriente, y si la que alimenta es una fuente de corriente, la tensión sobre el tanque es máxima cerca de $f_0$ y chica lejos: es una forma de hacer un filtro pasabanda<Cita f="fiore-ac" loc="§8.3, p. 314" />. La sintonía de una radio sencilla como la del caso suele armarse así.
+
+La fórmula $f_0 = 1/(2\pi\sqrt{LC})$ sigue valiendo con componentes ideales y, con bobinas reales, cuando $Q$ es alto (10 o más). Con $Q$ bajo, la resistencia de la bobina corre la resonancia un poco hacia abajo<Cita f="fiore-ac" loc="§8.3, p. 313" />.
+
 <Profundizar titulo="La sorpresa de la tensión multiplicada">
 
-En resonancia, $V_L = I X_L$ y $V_C = I X_C$ son iguales y opuestas, así que se anulan entre sí, pero **cada una** puede ser mucho mayor que la fuente. Con 10 V, 10 Ω, 100 mH y 10 µF: $I = 1$ A y $X_L = X_C = 100$ Ω, así que hay 100 V sobre la bobina y 100 V sobre el capacitor. La relación es justamente $Q$. Si armás un RLC, elegí componentes que aguanten esa tensión.
+En resonancia, $V_L = I X_L$ y $V_C = I X_C$ son iguales y opuestas, así que se anulan entre sí, pero **cada una** puede ser mucho mayor que la fuente. Con 10 V, 10 Ω, 100 mH y 10 µF: $I = 1$ A y $X_L = X_C = 100$ Ω, así que hay 100 V sobre la bobina y 100 V sobre el capacitor. La relación es justamente $Q$. Si lo armás, no pongas un capacitor electrolítico (está polarizado y en alterna puede calentarse y reventar): usá uno no polarizado, de film o cerámico, con tensión nominal holgada. Y usá mucha menos tensión de fuente: con 1 A, la resistencia de 10 Ω disipa 10 W.
 
 </Profundizar>
 
@@ -129,7 +149,7 @@ La potencia media es $P = V_{ef} I_{ef} \cos\varphi$<Cita f="openstax-up2" loc="
 
 ### Filtros: la respuesta en frecuencia
 
-La misma idea sirve para filtrar. Con $R$ y $C$, la salida sobre el capacitor deja pasar lo lento (pasabajos)<Cita f="fiore-ac" loc="p. 388" />; si tomás la salida sobre la resistencia, deja pasar lo rápido (pasaaltos)<Cita f="fiore-ac" loc="p. 388" />.
+La misma idea sirve para filtrar. Con $R$ y $C$, la salida sobre el capacitor deja pasar lo lento (pasabajos)<Cita f="fiore-ac" loc="p. 388" />; si tomás la salida sobre la resistencia, deja pasar lo rápido (pasaaltos)<Cita f="fiore-ac" loc="§10.3, p. 384" />.
 
 <SimTransitorio modo="filtro" consigna="Elegí pasa-altos con los valores puestos y mové la frecuencia por debajo y por encima de la de corte. ¿Hacia qué lado se achica la salida?" tipo="pasa-altos" resistencia={1000} capacidadNf={100} frecuencia={1591} />
 

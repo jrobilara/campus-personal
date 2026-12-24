@@ -23,7 +23,7 @@
 | 16 | La conservación de la energía. | t-mallas-conservacion | openstax-up2 | §10.3 |
 | 17 | Menor, porque agregás un camino más para la corriente. | t-paralelo-menor | openstax-up2 | §10.2 |
 | 18 | Porque la carga queda en paralelo con la resistencia de abajo y baja el valor equivalente. | t-divisor-cargado | openstax-up2 | §10.2 (paralelo; el divisor cargado es deducción) |
-| 19 | Porque es un diodo, no es óhmico. Se usa su caída aproximada y Ohm se aplica a la resistencia en serie. | t-led-no-ohmico | fiore-semi | Fiore Semi p. 53 (Example 2.7); no óhmico: OpenStax §9.4 |
+| 19 | Porque es un diodo, no es óhmico. Se usa su caída aproximada y Ohm se aplica a la resistencia en serie. | t-led-no-ohmico | openstax-up2 | §9.4 |
 | 20 | Se multiplica por cuatro, porque P = V²/R. | t-potencia-cuadrado | openstax-up2 | §9.5 |
 | 21 | Porque su resistencia interna se queda con una caída I·r, y en los bornes queda ε − I·r. | t-resistencia-interna | openstax-up2 | §10.1 |
 | 22 | Por la ley de mallas, la resistencia se queda con $9 - 2 = 7$ V. Por Ohm, $R = 7 / 0{,}015 = 466{,}7$ Ω. En la práctica usarías el valor com | e-resistencia-led-9v | fiore-semi | p. 53 |
@@ -46,15 +46,15 @@
 |---|---|---|---|---|
 | 1 | Q=CV, faradio, F grande | Formal | openstax-up2 | §8.1 |
 | 2 | U=½CV², U=½LI² | Formal | openstax-up2 | §8.3 y §14.3 |
-| 3 | Tensión en C no salta; C descargado = corto al inicio | Formal | fiore-dc | p. 271 |
+| 3 | Tensión en C no salta (p. 271); C descargado = corto al inicio (p. 272) | Formal | fiore-dc | pp. 271-272 |
 | 4 | Corriente en L no salta | Formal | fiore-dc | p. 303 |
 | 5 | Curvas RC, τ=RC, 63,2 % y 36,8 % | Formal | openstax-up2 | §10.5 |
 | 6 | Regla de 5τ | Formal | fiore-dc | p. 275 |
 | 7 | τ=L/R, curva RL | Formal | openstax-up2 | §14.4 |
 | 8 | Flyback y diodo en paralelo con la bobina | Formal | fiore-semi | p. 109 |
-| 9 | fc=1/(2πRC), −3 dB, −20 dB/década | Formal | fiore-ac | p. 388 |
-| 10 | Desacople ~1 µF pegado al componente | Formal | fiore-semi | p. 174 |
-| 11 | 16 de 18 interruptores: 1,56 ms promedio, máx. 6,2 ms; otro 157 ms | Formal | ganssle | "Bounce Stats" |
+| 9 | fc=1/(2πRC) y −3 dB (p. 384); −20 dB/década asintótico (p. 388) | Formal | fiore-ac | pp. 384 y 388 |
+| 10 | Desacople del orden de 1 µF en amplificadores, pegado | Formal | fiore-semi | p. 174 |
+| 11 | 18 interruptores, 2 apartados (157 ms y 11,3 ms); 16: 1,56 ms promedio, máx. 6,2 ms | Formal | ganssle | "Bounce Stats" |
 | 12 | Cubrir 20 ms | Formal | ganssle | "Doing The Math" |
 | 13 | Schmitt trigger y resistencia en serie | Formal | ganssle | "An RC Debouncer" |
 | 14 | $Q = CV$. | t-carga-capacitor-formula | openstax-up2 | §8.1 |
@@ -73,11 +73,11 @@
 | 27 | El capacitor guarda energía según su tensión y la bobina según su corriente. | e-parejas-elementos | openstax-up2 | §8.3, §10.5, §14.3, §14.4 |
 | 28 | La causa es la inercia de la corriente, el efecto es la sobretensión, y el que la sufre es la llave. | e-orden-pico-bobina | fiore-semi | p. 109 |
 | 29 | Cuando hay una bobina, el corte es el momento peligroso. El diodo de rueda libre va de serie, no después. | c-reset-al-apagar-rele | fiore-semi | pp. 109 y 174 (caso inventado) |
-| 30 | Resolvé problemas de circuitos RC del capítulo 10 (carga y descarga), calculando τ y la tensión a 1, 2 y 5 τ, y dibujá la curva a mano. | p-rc-openstax | openstax-up2 | problemas del cap. 10, §10.5 |
+| 30 | Resolvé problemas de circuitos RC del capítulo 10 (carga y descarga), calculando τ y la tensión a 1, 2 y 5 τ, y dibujá la curva a mano. | p-rc-openstax | openstax-up2 | problemas 49-57 |
 | 31 | Armá con tres pilas (4,5 V) un LED con su resistencia y, en paralelo con ese conjunto, un capacitor electrolítico de 1000 µF (respetá la pol | p-led-capacitor | openstax-up2 | §10.5 |
 | 32 | Es 1 − 1/e ≈ 63,2 %. El 37 % es lo que queda en la descarga. | q-63-por-ciento | openstax-up2 | §10.5 |
 | 33 | τ = RC es proporcional a C. | q-tau-doble-capacidad | openstax-up2 | §10.5 |
-| 34 | Su tensión no puede saltar, y vale 0, así que no hay tensión sobre él. Abierto es como queda al final. | q-capacitor-primer-instante | fiore-dc | p. 271 |
+| 34 | Su tensión no puede saltar, y vale 0, así que no hay tensión sobre él. Abierto es como queda al final. | q-capacitor-primer-instante | fiore-dc | p. 272 |
 | 35 | A 5τ queda menos del 1 % por cargar. A 1τ va por el 63 %. | q-cinco-tau | fiore-dc | p. 275 |
 | 36 | El capacitor casi cortocircuita esas frecuencias. Ojo que sale chica, no desaparece por completo. | q-pasabajos-alta | fiore-ac | p. 388 |
 | 37 | U = ½CV², con la tensión al cuadrado. | q-energia-doble-tension | openstax-up2 | §8.3 |
@@ -96,7 +96,7 @@
 | 9 | Q=ω0L/R en serie | Formal | openstax-up2 | §15.5 |
 | 10 | P=VIcosφ; L y C no consumen en promedio | Formal | openstax-up2 | §15.4 |
 | 11 | Factor de potencia; corrección con reactancia opuesta | Formal | fiore-ac | pp. 274 y 286 |
-| 12 | Pasabajos y su transpuesto pasaaltos | Formal | fiore-ac | p. 388 |
+| 12 | Pasabajos (p. 388) y pasaaltos (p. 384) | Formal | fiore-ac | pp. 384-388 |
 | 13 | $V_{ef} = V_p / \sqrt{2}$, unos 0,707 veces el pico. | t-eficaz-senoide | fiore-ac | pp. 23-24 |
 | 14 | La tensión continua que daría la misma potencia en una resistencia. | t-eficaz-significado | fiore-ac | p. 23 |
 | 15 | Baja, porque $X_C = 1/(2\pi f C)$. | t-reactancia-capacitor | fiore-ac | p. 32 |
@@ -112,16 +112,28 @@
 | 25 | $LC = 10^{-2} \cdot 10^{-7} = 10^{-9}$, $\sqrt{LC} = 31{,}6$ µs y $f_0 = 1/(2\pi \cdot 31{,}6\times10^{-6}) = 5033$ Hz.  | e-resonancia-lc | openstax-up2 | §15.5 |
 | 26 | En un receptor con bobina fija querés pasar de una emisora de frecuencia alta a una más baja. ¿Qué hacés con el capacitor? | e-mas-capacidad-resonancia | openstax-up2 | §15.5 |
 | 27 | Sin las reactancias no hay Z y sin Z no hay corriente. | e-orden-f0 | openstax-up2 | §15.3 |
-| 28 | Resolvé problemas de RLC serie del capítulo 15, calculando las reactancias, Z, la corriente y el desfasaje, y dibujá el diagrama de fasores  | p-rlc-openstax | openstax-up2 | problemas del cap. 15 |
+| 28 | Resolvé problemas de RLC serie del capítulo 15, calculando las reactancias, Z, la corriente y el desfasaje, y dibujá el diagrama de fasores  | p-rlc-openstax | openstax-up2 | problemas 24-29 y 36-42 |
 | 29 | Armá un filtro pasabajos con 10 kΩ y 100 nF (corte teórico de 159 Hz). Meté senoides de distintas frecuencias con la salida de audio de la P | p-filtro-pc | fiore-ac | p. 388 |
-| 30 | Es el eficaz. El pico es unos 311 V, y el promedio de una senoide en un ciclo entero es cero. | q-eficaz-220 | fiore-ac | pp. 23-24 |
+| 30 | Es el eficaz. El pico es unos 311 V, y el promedio de una senoide en un ciclo entero es cero. | q-eficaz-220 | openstax-up2 | §15.4 |
 | 31 | X_C = 1/(2πfC), inversamente proporcional a la frecuencia. La que se duplica es la de la bobina. | q-xc-doble-frecuencia | fiore-ac | p. 32 |
 | 32 | Queda solo R, que limita la corriente. Se cancelan las reactancias, no la corriente. | q-resonancia-corriente | openstax-up2 | §15.5 |
 | 33 | La corriente y la tensión están a 90°, cos φ = 0. Absorbe y devuelve la misma energía. | q-capacitor-potencia | openstax-up2 | §15.4 |
 | 34 | Q = f₀/BW = 1000/100. | q-q-banda | fiore-ac | p. 298 |
 | 35 | P = V·I·cos φ, así que con cos φ chico hace falta más I. | q-factor-potencia-bajo | fiore-ac | p. 286 |
 
+### Agregado en la ronda 1 de corrección
+| Afirmación | Tema | Fuente | Ubicación |
+|---|---|---|---|
+| Potencia nominal a 70 °C; baja hasta cero a 155 °C | ohm-y-kirchhoff | yageo-cfr | curva de reducción |
+| "Elegir al menos el doble" y "puede quemar": criterio propio | ohm-y-kirchhoff | — | — |
+| Tensión domiciliaria 220 V | alterna-y-rlc | res-618-99 | considerandos |
+| Transporte: 50 Hz ±0,2 Hz | alterna-y-rlc | res-137-92 | Anexo 16, §2.1(a) |
+| LC paralelo: pico de Z, fase 0, f0 con Q≥10, tanque pasabanda | alterna-y-rlc | fiore-ac | §8.3, pp. 313-314 |
+| Capacitor no polarizado y 10 W en 10 Ω: aviso propio | alterna-y-rlc | — | — |
+
 ### Fuentes
+- `yageo-cfr`: Yageo, CFR Series, V.2 (2023), PDF en cdn.sparkfun.com.
+- `res-618-99` y `res-137-92`: argentina.gob.ar/normativa.
 - `openstax-up2`: OpenStax, University Physics Vol. 2, web libre (secciones §8.1, 8.3, 9.1, 9.4, 9.5, 10.1-10.3, 10.5, 14.3, 14.4, 15.3-15.5 abiertas).
 - `fiore-dc`: J. M. Fiore, DC Electrical Circuit Analysis, v1.0.14 (2025), PDF de www2.mvcc.edu.
 - `fiore-ac`: J. M. Fiore, AC Electrical Circuit Analysis, v1.1.13 (2025), PDF de www2.mvcc.edu (pág. impresa = pág. del PDF).
@@ -135,6 +147,5 @@
 - Ejercicios, trivia, casos de guardia y analogías: redacción propia.
 
 ## Pedidos al director
-- Ninguna fuente para "conviene dejar margen de potencia": se dejó afuera.
-- Los 50 Hz / 220 V argentinos no se citan con fuente oficial: el texto habla de "según el país" y de "220 V" como ejemplo.
+- 220 V y 50 Hz: resoluciones 618/99 y 137/92 leídas; no se comprobó que sigan vigentes.
 - El problema `p-filtro-pc` usa la salida de audio de la PC: baja tensión.

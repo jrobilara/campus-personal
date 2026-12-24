@@ -28,9 +28,13 @@ tarjetas:
     dorso: Solo R, porque las reactancias se cancelan.
     fuente: openstax-up2
   - id: t-f0
-    frente: ¿Cuál es la fórmula de la frecuencia de resonancia de un LC?
+    frente: ¿Cuál es la frecuencia de resonancia de un LC con componentes ideales, en serie o en paralelo?
     dorso: "$f_0 = 1/(2\\pi\\sqrt{LC})$."
     fuente: openstax-up2
+  - id: t-resonancia-paralelo
+    frente: En un LC en paralelo, ¿la impedancia en resonancia es máxima o mínima?
+    dorso: Máxima. Al revés que en serie, donde queda mínima.
+    fuente: fiore-ac
   - id: t-q-ancho-banda
     frente: Un circuito resonante tiene un Q alto. ¿Cómo es su ancho de banda?
     dorso: Angosto, porque BW = f₀/Q.
@@ -122,8 +126,8 @@ trivia:
       - { texto: El valor promedio de un ciclo }
     explicacion: Es el eficaz. El pico es unos 311 V, y el promedio de una senoide en un ciclo entero es cero.
     dificultad: basico
-    fuente: fiore-ac
-    ubicacion: pp. 23-24
+    fuente: openstax-up2
+    ubicacion: §15.4
   - id: q-xc-doble-frecuencia
     pregunta: Se duplica la frecuencia sobre un capacitor. ¿Qué pasa con su reactancia?
     opciones:
@@ -139,7 +143,7 @@ trivia:
     pregunta: En un RLC serie en resonancia, la corriente es
     opciones:
       - { texto: Máxima y en fase con la tensión, correcta: true }
-      - { texto: Cero, porque se anulan }
+      - { texto: "Cero, porque se anulan" }
       - { texto: Mínima y atrasada }
       - { texto: Infinita aunque haya R }
     explicacion: Queda solo R, que limita la corriente. Se cancelan las reactancias, no la corriente.
@@ -182,10 +186,10 @@ trivia:
 
 problemas:
   - id: p-rlc-openstax
-    enunciado: Resolvé problemas de RLC serie del capítulo 15, calculando las reactancias, Z, la corriente y el desfasaje, y dibujá el diagrama de fasores de cada uno.
+    enunciado: Resolvé los problemas de RLC serie del capítulo 15, calculando las reactancias, Z, la corriente y el desfasaje, y dibujá el diagrama de fasores de cada uno.
     fuente: openstax-up2
-    ubicacion: cap. 15, problemas de §15.3 y §15.5
-    url: https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac
+    ubicacion: cap. 15, problemas 24 a 29 (§15.3) y 36 a 42 (§15.5)
+    url: https://openstax.org/books/university-physics-volume-2/pages/15-problems
     dificultad: intermedio
   - id: p-filtro-pc
     enunciado: Armá un filtro pasabajos con 10 kΩ y 100 nF (corte teórico de 159 Hz). Meté senoides de distintas frecuencias con la salida de audio de la PC a volumen bajo y medí con un multímetro en alterna (fijate que mida bien a esas frecuencias). Graficá salida sobre entrada.

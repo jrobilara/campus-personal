@@ -24,7 +24,7 @@ fuentes:
     autor: James M. Fiore
     titulo: "DC Electrical Circuit Analysis: A Practical Approach"
     edicion: versión 1.0.14, 2025 (libro abierto)
-    ubicacion: caps. 3 y 4 (pp. 75-83, 111 y 115)
+    ubicacion: cap. 3 (pp. 79, 82 y 103)
     url: https://www2.mvcc.edu/users/faculty/jfiore/books/DCElectricalCircuitAnalysis.pdf
   - id: fiore-semi
     tipo: libro
@@ -33,6 +33,13 @@ fuentes:
     edicion: versión 2.0.10, 2026 (libro abierto)
     ubicacion: cap. 2, "Light Emitting Diode" (pp. 49-53)
     url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: yageo-cfr
+    tipo: doc-oficial
+    autor: Yageo
+    titulo: Carbon Film Resistors, CFR Series (hoja de datos)
+    edicion: V.2, 27 de septiembre de 2023
+    ubicacion: curva de reducción de potencia (derating curve)
+    url: https://cdn.sparkfun.com/assets/a/9/3/0/e/yageo-cfr_datasheet.pdf
 fechaVerificacion: 2026-12-24
 ---
 
@@ -100,7 +107,7 @@ Las dos últimas formas salen de meter Ohm en la primera, así que valen solo pa
 
 </Formula>
 
-Como la tensión va al cuadrado, duplicar la tensión sobre una resistencia fija cuadruplica el calor que disipa<Cita f="openstax-up2" loc="§9.5" />. Cada resistencia tiene una **potencia nominal** (¼ W, ½ W, 1 W) que es la que aguanta. Ejemplo de libro: 9 V sobre 40 Ω dan 225 mA y 2,025 W, así que una de ¼ W se quema<Cita f="fiore-dc" loc="Example 3.3, p. 79" />.
+Como la tensión va al cuadrado, duplicar la tensión sobre una resistencia fija cuadruplica el calor que disipa<Cita f="openstax-up2" loc="§9.5" />. Cada resistencia tiene una **potencia nominal** (¼ W, ½ W, 1 W…), que es la máxima que puede disipar y no una meta. Además vale hasta cierta temperatura: en una hoja de datos de resistencias de carbón, hasta 70 °C de ambiente, y desde ahí hay que ir bajando la potencia permitida hasta llegar a cero a 155 °C<Cita f="yageo-cfr" loc="Derating curve" />. En la práctica se deja margen: como regla de criterio, elegí al menos el doble de lo calculado, y no la toques para ver si calienta, porque puede quemar. Ejemplo de libro: 9 V sobre 40 Ω dan 225 mA y 2,025 W, así que una de ¼ W se quema<Cita f="fiore-dc" loc="Example 3.3, p. 79" />.
 
 ### Kirchhoff: dos cuentas que no podés romper
 
