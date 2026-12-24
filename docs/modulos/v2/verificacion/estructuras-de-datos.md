@@ -21,7 +21,7 @@
 | 9 | heap[0] es el mínimo | python-heapq | invariante | ✅ | cita |
 | 10 | Salidas: `10 20 30`, 5050, límite 1000, RecursionError, orden del heapq | ejecución | | ✅ | AddressSanitizer sin errores |
 | 11 | Alturas 1000 y 22; lista contra set; pop(0) contra popleft | ejecución | | ✅ | 1000 ordenados → 1000; 1000 mezclas dieron de 18 a 30. Aquí 8,8 s / 0,008 s y 1,25 s / 0,006 s: otros valores, misma diferencia |
-| 12 | 16 bytes por nodo; a[1] a 4 bytes | | | no verificado | no imprimí sizeof ni direcciones; de oficio es correcto en x86-64 |
+| 12 | 16 bytes por nodo; a[1] a 4 bytes | ejecución | | ✅ | `sizeof` da 16 y la distancia entre direcciones, 4 |
 | 13 | Materia 3640 (solo por nombre) | PLAN, PROGRAMAS-FALTANTES | | ✅ | |
 
 Ejercicios y trivia: resueltos, coinciden (0,75; 9; orden de inserción; 5 pares; deque; falso; set, 3, 100, raíz, colisión). En `e-orden-insertar-heap`, ningún intercambio de pasos vecinos queda defendible. Simuladores: buscar 42 cuesta 6 pasos con 7 cubetas y 1 con 11; árbol en orden altura 7 y 7 pasos, con la otra secuencia altura 3 y 3 pasos; en 500, buscar 600 mira 500 (lineal) o 9 (binaria).
