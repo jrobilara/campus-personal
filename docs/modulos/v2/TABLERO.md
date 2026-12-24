@@ -14,12 +14,12 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Validación Opus de energía | contenido/energia | ver agentes | arreglos, merge de main, build y proyectos de energía |
-| F: SimAprendizaje, Cripto, Movimiento, Escala, LineaTiempo | app/f | abb0d93e1499f0cfd | merge a main |
-| Proyectos de electrónica (6), verificando (a006f51c5a32b3f65) | contenido/electronica | autor a31be1da7f66e775a | corregir; seguridad la valida un Opus |
+| Energía: aplicando A1-A13 y build | contenido/energia | aeba599bd9d243851 | proyectos de energía |
+| Informática 1-3 y 4-6, escribiendo | contenido/informatica | ada31d8528fdd7ff8 · a12617e47e078ae88 | verificadores nuevos |
+| Proyectos de electrónica (6), corrigiendo; re-verifica a006f51c5a32b3f65 | contenido/electronica | autor a31be1da7f66e775a | corregir; seguridad la valida un Opus |
 
 ## Aprobados
-Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya mergeado en su rama. Build estricto en borrador en verde (61ee7bc). Faltan simuladores en pantalla y proyectos. Refuerzo: los 24, con validación Opus y sus 5 arreglos. contenido/electronica ya junta main + refuerzos: de ahí sale el tramo 1. Energía: los 9 por contraste. Mergeado a main: A, B, C, D y E (panel ya enlaza los proyectos). Mirar en pantalla /desafio/ a 390 px (claro y oscuro, con el banco real) y el bloque final de /progreso/; menú a 375 px y entre 832 y 1055 px; portada con CAMPUS_BORRADOR=todas; una ficha de proyecto de hardware. Pruebas inestables a investigar: progreso.spec.ts:77 (reiniciar) y sim-maquina-estados.spec.ts:157.
+Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya mergeado en su rama. Build estricto en borrador en verde (61ee7bc). Faltan simuladores en pantalla y proyectos. Refuerzo: los 24, con validación Opus y sus 5 arreglos. contenido/electronica ya junta main + refuerzos: de ahí sale el tramo 1. Energía: los 9 por contraste. Mergeado a main: A, B, C, D, E y F (15 de 17 simuladores; sin prueba de teclado los 5 de D) (panel ya enlaza los proyectos). Mirar en pantalla /desafio/ a 390 px (claro y oscuro, con el banco real) y el bloque final de /progreso/; menú a 375 px y entre 832 y 1055 px; portada con CAMPUS_BORRADOR=todas; una ficha de proyecto de hardware. Pruebas inestables a investigar: progreso.spec.ts:77 (reiniciar) y sim-maquina-estados.spec.ts:157.
 
 ## Revisión en pantalla (24/12, 20:45)
 25 páginas en 4 vistas sin errores, desbordes ni simuladores en construcción. Tramos de captura en `/tmp/claude-1000/s/700706948819/scratchpad/pantallas/t/` (cel claro, pc oscuro). Portada, desafío, linterna y un tema, mirados por el director: bien. Falta que el agente `capturas` mire los simuladores y /materias/.
