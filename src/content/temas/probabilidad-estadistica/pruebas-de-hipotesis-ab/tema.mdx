@@ -45,6 +45,30 @@ fuentes:
     url: https://arxiv.org/abs/1512.04922
     ubicacion: resumen e introducción
     edicion: arXiv:1512.04922, v3, 2019
+  - id: benjamini-hochberg
+    tipo: articulo
+    autor: Yoav Benjamini y Yosef Hochberg
+    titulo: "Controlling the False Discovery Rate: a Practical and Powerful Approach to Multiple Testing"
+    edicion: Journal of the Royal Statistical Society B, vol. 57, n.º 1, 1995
+    url: https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    ubicacion: §3, pp. 292-293
+    academica: true
+  - id: kohavi-guia
+    tipo: articulo
+    autor: Ron Kohavi, Randal M. Henne y Dan Sommerfield
+    titulo: "Practical Guide to Controlled Experiments on the Web: Listen to Your Customers not to the HiPPO"
+    edicion: KDD 2007 (versión de autor)
+    url: https://exp-platform.com/Documents/GuideControlledExperiments.pdf
+    ubicacion: §3 (unidad experimental y tamaño de muestra)
+    academica: true
+  - id: fabijan-srm
+    tipo: articulo
+    autor: Aleksander Fabijan y otros
+    titulo: "Diagnosing Sample Ratio Mismatch in Online Controlled Experiments: A Taxonomy and Rules of Thumb for Practitioners"
+    edicion: KDD 2019 (versión de autor)
+    url: https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf
+    ubicacion: §1 y §4
+    academica: true
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -146,5 +170,20 @@ Para dimensionarlo, simulé (resultado propio, no de los autores) un test sin di
 | 2 | 8,4 % |
 | 5 | 13,8 % |
 | 30 (cada 100 visitas) | 28,1 % |
+
+<Profundizar titulo="Diez métricas a la vez, y dos chequeos de diseño">
+
+Con muchas pruebas hay dos formas de ponerse estricto. **Bonferroni** compara cada p-valor con $\alpha/m$ y controla la chance de tener aunque sea un falso positivo. **Benjamini-Hochberg** controla otra cosa, la proporción esperada de falsos descubrimientos (*false discovery rate*): ordena los p-valores, busca el mayor $i$ con $p_{(i)} \le \tfrac{i}{m} q$ y rechaza desde el primero hasta ese. La garantía está demostrada para estadísticos independientes<Cita f="benjamini-hochberg" loc="§3, pp. 292-293" />. Con $m = 10$ y $\alpha = q = 0{,}05$:
+
+| $i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| p-valor | 0,001 | 0,004 | 0,006 | 0,011 | 0,014 | 0,029 | 0,038 | 0,21 | 0,44 | 0,72 |
+| umbral BH | 0,005 | 0,010 | 0,015 | 0,020 | 0,025 | 0,030 | 0,035 | 0,040 | 0,045 | 0,050 |
+
+Bonferroni corta en 0,005 y se queda con 2. BH llega hasta $i = 6$ y rechaza 6: detecta más, aceptando que algunas pueden ser falsas.
+
+Antes de mirar resultados, dos chequeos. Primero, **qué unidad asignás**: en la web suele ser el usuario, que además tiene que ver siempre la misma versión<Cita f="kohavi-guia" loc="§3" />. Segundo, **la proporción de la muestra** (*sample ratio mismatch*): si pediste 50/50 y los grupos difieren más de lo que explica el azar, algo se rompió en la asignación o en el registro y no conviene creerle a las métricas. Se detecta con una prueba chi cuadrado, y en Microsoft aparecía en cerca del 6 % de los experimentos<Cita f="fabijan-srm" loc="§4 y §4.1" />.
+
+</Profundizar>
 
 </Formal>
