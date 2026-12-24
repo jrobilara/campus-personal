@@ -82,3 +82,8 @@ Hallazgos nuevos:
 > que las renovables trabajaban con factor de potencia fijo, como pedían los requisitos vigentes ese día, y por eso no respondían a la tensión
 
 Estado del tema: OBSERVADO · 2 abiertos (H7 y H8, menores)
+
+## Cierre final (2026-12-24, director)
+Aplicadas las correcciones exactas de la ronda 2. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos

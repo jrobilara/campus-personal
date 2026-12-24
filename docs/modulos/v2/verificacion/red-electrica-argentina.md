@@ -63,3 +63,8 @@ Hallazgo nuevo:
 > Ese cargo es lo que cuesta que la red esté dimensionada para vos. La cita es del texto original del contrato, que tuvo modificaciones posteriores (por ejemplo en el recargo por factor de potencia): para los valores mirá el cuadro tarifario vigente.
 
 Estado del tema: OBSERVADO · 1 abierto (H5, menor)
+
+## Cierre final (2026-12-24, director)
+Aplicadas las correcciones exactas de la ronda 2. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos
