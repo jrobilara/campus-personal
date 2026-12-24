@@ -5,9 +5,6 @@ orden: 1
 resumen: Por qué 0.1 + 0.2 no da 0.3, qué pasa cuando un número no entra en sus bits y cómo se guarda una ñ, con código que podés correr y números que salen de la máquina.
 materias:
   - carrera: ing-informatica
-    codigo: "3638"
-    nombre: Arquitectura de Computadoras
-  - carrera: ing-informatica
     codigo: "3625"
     nombre: Sistemas de Numeración
 prerrequisitos: []
@@ -99,7 +96,7 @@ Para los negativos, casi todas las máquinas usan **complemento a dos** (*two's 
 
 <SimBits
   modo="entero"
-  consigna="Arranca con 100 + 50 en 8 bits. Bajá el Sumando hasta que '¿Desbordó?' diga no: ¿cuál es el mayor que entra? Después pasá a 16 bits."
+  consigna="Arranca con 100 + 50. Pasá a 16 bits: ¿sigue desbordando? Volvé a 8 y bajá el Sumando hasta que '¿Desbordó?' diga no: ¿cuál es el mayor que entra?"
   titulo="Un entero por dentro"
   bits={8}
   valor={100}
@@ -160,9 +157,9 @@ __attribute__((noinline)) int es_mayor(int x){ return x + 1 > x; }
 int main(void){ volatile int m = INT_MAX; printf("%d\n", es_mayor(m)); }
 ```
 
-Imprime `1`, con `-O0` y con `-O2`: el compilador supone que el desborde no puede pasar y da la comparación por cierta. Con `-fwrapv`, que le pide dar la vuelta, imprime `0`. Ese `1` es lo que salió acá; con indefinido, otra versión puede hacer otra cosa. Para encontrarlo, compilá con `-fsanitize=signed-integer-overflow`: un `int y = m + 1;` con `m = INT_MAX` avisa *signed integer overflow* al ejecutarse.
+Imprime `1`, con `-O0` y con `-O2`: el compilador supone que el desborde no puede pasar y da la comparación por cierta. Con `-fwrapv`, que le pide dar la vuelta, imprime `0`. Ese `1` es lo que salió acá; con indefinido, otra versión puede hacer otra cosa. Ojo: ni el sanitizador lo caza. Con `-fsanitize=signed-integer-overflow`, este programa imprime `1` sin avisar, porque el compilador ya había reemplazado la comparación. El chequeo solo ve las cuentas que llegan a hacerse: un `int y = m + 1;` con `m = INT_MAX` sí avisa *signed integer overflow* al ejecutarse.
 
-Un detalle que confunde: con `int8_t a = 100, b = 50;` la suma `a + b` se calcula como `int` y da 150 sin problema. Recién al guardarla en un `int8_t` no entra, y esa conversión es **definida por la implementación** (no indefinida)<Cita f="n1570" loc="§6.3.1.3" />. Con gcc 13.3.0 da −106, como el simulador.
+Un detalle que confunde: con `int8_t a = 100, b = 50;` la suma `a + b` se calcula como `int` y da 150 sin problema. Recién al guardarla en un `int8_t` no entra, y en C11 el resultado de esa conversión es **definido por la implementación**, o se emite una señal (no es comportamiento indefinido)<Cita f="n1570" loc="§6.3.1.3" />. Con gcc 13.3.0 da −106, como el simulador.
 
 ### Punto fijo y flotante
 

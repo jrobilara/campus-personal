@@ -96,7 +96,7 @@ Si entran $n$ personas y cada una saluda a todas las demás, los saludos crecen 
 
 Mirá que $2^n$ no es "un poco más caro": cerca de $n = 50$ ya son días, mientras $n^2$ sigue en microsegundos.
 
-**Un truco práctico:** medí con $n$, $2n$ y $4n$. Si el tiempo se multiplica por ~2, pinta lineal; por ~4, cuadrático; si apenas sube, logarítmico. Arriba, de 2000 a 4000 dio ×4,1 y de 4000 a 8000, ×4,8. Es una pista, no una demostración: la caché, el recolector de memoria y otros procesos meten ruido.
+**Un truco práctico:** medí con $n$, $2n$ y $4n$. Si el tiempo se multiplica por ~2 (o apenas más, como en $n \log n$), pinta lineal o casi; por ~4, cuadrático; si apenas sube, logarítmico. Arriba, de 2000 a 4000 dio ×4,1 y de 4000 a 8000, ×4,8. Es una pista, no una demostración: la caché, el recolector de memoria y otros procesos meten ruido.
 
 <Ojo titulo="O no es un cronómetro">
 
@@ -126,7 +126,7 @@ O, Ω y Θ describen **una función**. Aparte, hay que decir **cuál** función:
 - **Promedio**: el costo esperado, suponiendo cómo se reparten las entradas (o las elecciones al azar del algoritmo).
 - **Amortizado**: el costo por operación repartido sobre una **secuencia** de operaciones. No tiene nada de azar<Cita f="mit-intro" loc="clase 2" />.
 
-El **quicksort** que elige siempre el último elemento como pivote es $O(n^2)$ en el peor caso, por ejemplo con datos ya ordenados. Su promedio es $O(n \log n)$ solo si las permutaciones son igual de probables, una suposición que los datos reales no tienen por qué cumplir<Cita f="erickson-rec" loc="§1.5, Analysis" />.
+El **quicksort** que elige siempre el último elemento como pivote es $O(n^2)$ en el peor caso, por ejemplo con datos ya ordenados. Su promedio es $O(n \log n)$ si suponés que todas las permutaciones de la entrada son igual de probables, algo que los datos reales no tienen por qué cumplir. Eligiendo el pivote al azar, la suposición deja de hacer falta: el azar lo pone el algoritmo<Cita f="erickson-rec" loc="§1.5, Analysis" />.
 
 El ejemplo clásico de amortizado es agregar al final de una lista de Python: es un **arreglo dinámico**. De vez en cuando se llena y hay que copiarlo entero, así que **una** operación puede costar $\Theta(n)$. Pero como al agrandarse deja lugar de sobra, $n$ agregados cuestan $\Theta(n)$ en total: $\Theta(1)$ amortizado cada uno<Cita f="mit-intro" loc="clase 2" />. En CPython 3.12.3, mil `append` cambiaron el tamaño reservado (según `sys.getsizeof`) 28 veces, no mil.
 
@@ -191,7 +191,7 @@ def minimo(m, monedas):
 print(voraz(6, [1, 3, 4]), minimo(6, [1, 3, 4]))   # [4, 1, 1] [3, 3]
 ```
 
-El voraz agarra el 4 y termina con tres monedas; lo óptimo son dos. `minimo` es **programación dinámica** (*dynamic programming*): resuelve montos chicos, los guarda en una tabla y no repite cuentas<Cita f="erickson-pd" loc="§3.4" />. Cuesta $\Theta(m \cdot k)$ cuentas de candidatos, con $k$ monedas (copiar las listas suma un poco más).
+El voraz agarra el 4 y termina con tres monedas; lo óptimo son dos. `minimo` es **programación dinámica** (*dynamic programming*): resuelve montos chicos, los guarda en una tabla y no repite cuentas<Cita f="erickson-pd" loc="§3.4" />. Prueba $\Theta(m \cdot k)$ candidatos, con $k$ monedas. Ojo: además cada candidato copia una lista que crece con el monto, así que con monedas fijas el tiempo total crece como $m^2$. Guardando en la tabla solo la última moneda usada se evita la copia y queda $\Theta(m \cdot k)$.
 
 Sin tabla, repetir subproblemas sale carísimo: un Fibonacci recursivo ingenuo hizo 2 692 537 llamadas para $n = 30$.
 

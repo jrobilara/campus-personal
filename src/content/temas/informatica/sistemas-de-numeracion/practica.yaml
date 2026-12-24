@@ -73,7 +73,7 @@ ejercicios:
       - texto: Da la vuelta módulo 2 a la 32 como cualquier entero
         explicacion: Esa regla es de los tipos sin signo.
       - texto: El programa se detiene con un error de ejecución
-        explicacion: Solo si compilás con un chequeo como el sanitizador; el estándar no lo exige.
+        explicacion: El estándar no lo exige. Hasta el sanitizador avisa y sigue, salvo que compiles con -fno-sanitize-recover.
     fuente: n1570
   - id: e-bytes-utf8
     tipo: emparejar
@@ -162,12 +162,12 @@ trivia:
     dificultad: intermedio
     fuente: dive
   - id: q-utf8-bytes
-    pregunta: ¿Cuántos bytes ocupa en UTF-8 un texto formado por la palabra año?
+    pregunta: ¿Cuántos bytes ocupa en UTF-8 la palabra año, con la ñ como un solo punto de código (U+00F1)?
     opciones:
       - { texto: "4", correcta: true }
       - { texto: "3" }
       - { texto: "5" }
       - { texto: "6" }
-    explicacion: La a y la o ocupan 1 byte cada una y la ñ precompuesta ocupa 2. Contar caracteres no es contar bytes.
+    explicacion: La a y la o ocupan 1 byte cada una y la ñ, 2. Contar caracteres no es contar bytes.
     dificultad: intermedio
     fuente: rfc3629

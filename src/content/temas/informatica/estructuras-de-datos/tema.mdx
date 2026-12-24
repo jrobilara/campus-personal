@@ -79,7 +79,7 @@ Conviene separar dos cosas. El **tipo abstracto** (*abstract data type*) es el c
 
 <Analogia titulo="Buscar en una biblioteca">
 
-Si los libros están en una pila en orden de llegada, para saber si uno está mirás de a uno. Si cada libro va a un estante que sale de una regla sobre su título, vas directo a un estante y mirás los pocos que hay. La lista es la pila; el conjunto es el estante. La regla es la **función hash**, y si mandara todos los libros al mismo estante, volverías a mirar de a uno.
+Si los libros están amontonados en orden de llegada, para saber si uno está mirás de a uno. Si cada libro va a un estante que sale de una regla sobre su título, vas directo a un estante y mirás los pocos que hay. La lista es el montón; el conjunto es el estante. La regla es la **función hash**, y si mandara todos los libros al mismo estante, volverías a mirar de a uno.
 
 </Analogia>
 
@@ -195,7 +195,7 @@ print([heapq.heappop(h) for _ in range(3)])
 | Lista enlazada | agregar o sacar adelante $\Theta(1)$ | llegar a la posición $i$: $\Theta(n)$ |
 | Tabla hash (`set`, `dict`) | buscar por clave $O(1)$ en promedio | peor caso $\Theta(n)$; no mantiene orden por clave |
 | Árbol balanceado | buscar, agregar, sacar y pasar al siguiente en orden: $O(\log n)$ cada una | más punteros y más código |
-| Montículo | mirar el mínimo $\Theta(1)$; meter y sacar $O(\log n)$ | buscar un valor cualquiera: $\Theta(n)$ |
+| Montículo | mirar el mínimo $\Theta(1)$; meter y sacar $O(\log n)$ (amortizado si el arreglo tiene que crecer) | buscar un valor cualquiera: $\Theta(n)$ |
 
 Costos del peor caso salvo donde se aclara<Cita f="mit-datos" loc="clases 2, 4, 7 y 8" />. Para recorrer en orden un árbol entero hacen falta $\Theta(n)$ pasos.
 

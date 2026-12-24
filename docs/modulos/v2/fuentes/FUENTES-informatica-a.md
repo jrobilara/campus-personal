@@ -24,6 +24,7 @@
 
 ### No usadas
 - Bryant y O'Hallaron (sin acceso): reemplazado por Dive into Systems.
+- Tras la verificación: se quitó la materia 3638 (unlam-planes no nombra representación de números ni de texto).
 
 ## complejidad-algoritmica
 | # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
