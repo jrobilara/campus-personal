@@ -13,7 +13,7 @@ fuentes:
     tipo: curso-abierto
     autor: Christiana Honsberg y Stuart Bowden
     titulo: PVEducation
-    ubicacion: "Peak sun hours, Module Measurement, Effect of Temperature, IV Curve y Shading"
+    ubicacion: "Average Solar Radiation, Module Measurement, Effect of Temperature, IV Curve y Shading"
     url: https://www.pveducation.org/pvcdrom/modules-and-arrays/module-measurement
   - id: ece333
     tipo: curso-abierto
@@ -49,6 +49,11 @@ fuentes:
     edicion: datos 1.7, consultados en diciembre de 2026
     ubicacion: "punto -34,77, -58,62 (La Matanza)"
     url: https://api.globalsolaratlas.info/data/lta?loc=-34.77,-58.62
+  - id: cpsc-co
+    tipo: doc-oficial
+    autor: U.S. Consumer Product Safety Commission
+    titulo: Carbon Monoxide Information Center
+    url: https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center
   - id: cammesa-2025
     tipo: doc-oficial
     autor: CAMMESA
@@ -74,7 +79,7 @@ Es como el consumo de fábrica de un auto: sirve para comparar modelos en las mi
 
 </Analogia>
 
-Para saber **energía** (kWh), se usa la idea de las **horas solares pico** (*peak sun hours*): cuántas horas a 1000 W/m² juntarían la misma energía que todo el día real<Cita f="pveducation" loc="Peak sun hours" />. Un día con 5 horas solares pico da con 4 kWp unos 20 kWh ideales, y menos en la práctica por las pérdidas.
+Para saber **energía** (kWh), se usa la idea de las **horas solares pico** (*peak sun hours*): cuántas horas a 1000 W/m² juntarían la misma energía que todo el día real<Cita f="pveducation" loc="Average Solar Radiation" />. Un día con 5 horas solares pico da con 4 kWp unos 20 kWh ideales, y menos en la práctica por las pérdidas.
 
 Con y sin batería cambia mucho cuánto aprovechás de lo que generás. Probalo.
 
@@ -82,7 +87,7 @@ Con y sin batería cambia mucho cuánto aprovechás de lo que generás. Probalo.
 
 <Ojo>
 
-**Un sistema conectado a red sin batería no te da luz en un corte.** El inversor tiene que desconectarse cuando la red se cae, para no dejar con tensión una línea que creen apagada y donde puede haber gente trabajando<Cita f="irec-red" loc="cap. 3, Islanding" />. Nunca enchufes un grupo electrógeno a la instalación de tu casa para "alimentar todo": esa corriente sale hacia la red y puede electrocutar a quien está reparando<Cita f="irec-red" loc="cap. 3" />. Lo hace un matriculado con una llave de transferencia. Tampoco toques cables de paneles al sol: en serie juntan tensiones de continua peligrosas.
+**Un sistema conectado a red sin batería no te da luz en un corte.** Y con batería, tampoco por sí sola: para tener respaldo hacen falta además un inversor preparado para funcionar aislado y un circuito de cargas críticas separado de la red<Cita f="sandia-pv" loc="§2.2" />. La "autonomía" del simulador mide cuánto de tu consumo cubrís vos, no si vas a tener luz en un apagón. El inversor tiene que desconectarse cuando la red se cae, para no dejar con tensión una línea que creen apagada y donde puede haber gente trabajando<Cita f="irec-red" loc="cap. 3, Islanding" />. Nunca enchufes un grupo electrógeno a la instalación de tu casa para "alimentar todo": esa corriente sale hacia la red y puede electrocutar a quien está reparando<Cita f="irec-red" loc="cap. 3" />. Lo hace un matriculado con una llave de transferencia. El grupo va siempre al aire libre, nunca en un garaje o adentro: el escape tiene monóxido de carbono, que no se ve ni se huele<Cita f="cpsc-co" />. Tampoco toques cables de paneles al sol ni desenchufes sus conectores con el sistema generando: en serie juntan tensiones de continua peligrosas y al separarlos puede formarse un arco.
 
 </Ojo>
 
@@ -136,6 +141,6 @@ El sol es de día y el viento puede soplar de noche, así que se complementan en
 
 ### Generar en tu casa: ley 27.424
 
-La ley 27.424 define al **usuario-generador**, que puede autoconsumir e inyectar excedentes a la red, con un esquema de **balance neto de facturación**: se compensa en la factura lo que tomás con lo que entregás<Cita f="ley-27424" loc="arts. 3 y 12" />. Antes de conectar hace falta **autorización** de la distribuidora<Cita f="ley-27424" loc="art. 8" />. Las provincias tienen que adherir<Cita f="ley-27424" loc="art. 40" />: confirmá la situación en tu jurisdicción y contratá a un instalador matriculado.
+La ley 27.424 define al **usuario-generador**, que puede autoconsumir e inyectar excedentes a la red, con un esquema de **balance neto de facturación**: se compensa en la factura el costo de lo que tomás con el valor de lo que entregás<Cita f="ley-27424" loc="arts. 3 y 12" />. No es un kWh por otro: lo inyectado se paga a una **tarifa de inyección** referida al precio estacional mayorista, distinta de lo que pagás por consumir<Cita f="ley-27424" loc="art. 12, inc. a" />. No calcules el repago como si fuera 1 a 1. Antes de conectar hace falta **autorización** de la distribuidora<Cita f="ley-27424" loc="art. 8" />. La ley invita a las provincias y a la Ciudad de Buenos Aires a adherir<Cita f="ley-27424" loc="art. 40" />: confirmá la situación en tu jurisdicción y contratá a un instalador matriculado.
 
 </Formal>

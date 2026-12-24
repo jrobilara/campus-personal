@@ -87,6 +87,19 @@ fuentes:
     titulo: "Informe Trimestral de Coyuntura Energética, tercer trimestre de 2025"
     ubicacion: "Tabla 10, potencia instalada en el SADI"
     url: https://www.argentina.gob.ar/sites/default/files/trimestral-3q2025.pdf.pdf
+  - id: ece333
+    tipo: curso-abierto
+    autor: George Gross (University of Illinois, ECE 333)
+    titulo: "Green Electric Energy, clase 6 (conversión del viento)"
+    edicion: Fall 2018
+    ubicacion: "láminas 19 a 28, tipos de aerogenerador"
+    url: https://courses.grainger.illinois.edu/ece333/fa2018/handouts/ECE_333_Lecture%206_Limits%20on%20Conversion.pdf
+    academica: true
+  - id: arn-atucha
+    tipo: doc-oficial
+    autor: Autoridad Regulatoria Nuclear (Argentina)
+    titulo: "Parada programada de reacondicionamiento de la Central Nuclear Atucha I"
+    url: https://www.argentina.gob.ar/parada-programada-de-reacondicionamiento-de-la-central-nuclear-atucha-i
   - id: nrel-lca
     tipo: doc-oficial
     autor: National Renewable Energy Laboratory (NREL)
@@ -109,11 +122,11 @@ En 2025 las centrales del mercado eléctrico mayorista argentino generaron unos 
 
 La idea de fondo es una sola: si **cambia el flujo magnético** que atraviesa una bobina, aparece una tensión en sus extremos. Es la **inducción** (*electromagnetic induction*)<Cita f="openstax-up2" loc="§13.1" />. No importa si movés el imán o la bobina: alcanza con que haya movimiento relativo<Cita f="openstax-up2" loc="§13.1" />.
 
-Casi todas las centrales son entonces tres piezas en fila: algo que mueve (agua, vapor, gases calientes, viento), una **turbina** que convierte ese movimiento en giro y un **generador** que convierte el giro en electricidad. Después viene la red.
+Represas, térmicas, nucleares y parques eólicos son entonces tres piezas en fila: algo que mueve (agua, vapor, gases calientes, viento), una **turbina** que convierte ese movimiento en giro y un **generador** que convierte el giro en electricidad. Después viene la red. No todos se conectan igual: la mayoría de los aerogeneradores modernos gira a velocidad variable y entra a la red a través de electrónica de potencia<Cita f="ece333" loc="clase 6, láms. 25-28" />, y la solar, que ni siquiera gira, también entra por electrónica.
 
 <Analogia titulo="La dinamo de la bicicleta">
 
-La dinamo de una bici es un generador en miniatura: la rueda hace girar un imán cerca de una bobina y se prende el foco. Cuanto más rápido pedaleás, más tensión. La central es lo mismo, pero el que "pedalea" es un río, un chorro de vapor o el viento. La analogía deja de valer en un punto: en la red no podés acelerar cuando querés, porque los generadores conectados giran todos sincronizados con la frecuencia de la red.
+La dinamo de una bici es un generador en miniatura: la rueda hace girar un imán cerca de una bobina y se prende el foco. Cuanto más rápido pedaleás, más tensión. La central es lo mismo, pero el que "pedalea" es un río, un chorro de vapor o el viento. La analogía deja de valer en un punto: en la red no podés acelerar cuando querés, porque los generadores sincrónicos (los de represas, térmicas y nucleares) giran al compás de la frecuencia de la red.
 
 </Analogia>
 
@@ -141,7 +154,7 @@ donde $\varepsilon$ es la tensión inducida (V), $N$ la cantidad de vueltas de l
 
 </Formula>
 
-Si la bobina gira con velocidad angular $\omega$ en un campo $B$ uniforme, con área $A$, la tensión sale senoidal: $\varepsilon = NBA\omega\,\sin(\omega t)$<Cita f="openstax-up2" loc="§13.6" />. Girar más rápido da más tensión y también más frecuencia: por eso la velocidad de la turbina está atada a la frecuencia de la red. Las centrales de la red suelen usar tres juegos de bobinas desfasados 120°, así que entregan **tres** senoidales: la corriente **trifásica**<Cita f="fiore-ac" loc="§9.2" />.
+Si la bobina gira con velocidad angular $\omega$ en un campo $B$ uniforme, con área $A$, la tensión sale senoidal: $\varepsilon = NBA\omega\,\sin(\omega t)$<Cita f="openstax-up2" loc="§13.6" />. Girar más rápido da más tensión y también más frecuencia: por eso, en un generador sincrónico conectado directo, la velocidad de la turbina está atada a la frecuencia de la red. Las centrales de la red suelen usar tres juegos de bobinas desfasados 120°, así que entregan **tres** senoidales: la corriente **trifásica**<Cita f="fiore-ac" loc="§9.2" />.
 
 <SimAlterna modo="trifasica" consigna="Mirá las tres senoidales. ¿Alguna vez llegan las tres al máximo al mismo tiempo? ¿Cuánto se desplazan entre sí?" />
 
@@ -198,7 +211,7 @@ Con datos argentinos, la potencia instalada en septiembre de 2025<Cita f="se-tri
 | Térmica | 25 048 | 75 225 | 34 % |
 | Solar | 2 167 | 5 106 | 27 % |
 
-Es una cuenta aproximada: la potencia es la de un momento y durante el año se fueron sumando máquinas. Aun así, se ve que un MW nuclear entregó más del doble de energía que un MW solar. El total del país en 2025 fue: térmica 75 225 GWh, hidráulica grande 30 144, renovables de la ley 26 663 (eólica, solar, biomasa, biogás e hidro de hasta 50 MW) y nuclear 10 761<Cita f="cammesa-2025" loc="Generación" />.
+Es una cuenta aproximada: la potencia es la de un momento y durante el año se fueron sumando máquinas. Aun así, se ve que un MW nuclear entregó más del doble de energía que un MW solar. El 70 % nuclear tampoco es un valor típico: en 2025 Atucha I estuvo fuera de servicio por las obras de extensión de vida, que empezaron en septiembre de 2024 con una duración prevista de 30 meses<Cita f="arn-atucha" />. En el mercado eléctrico mayorista, 2025 fue: térmica 75 225 GWh, hidráulica grande 30 144, renovables de la ley 27.191 26 663 GWh (eólica, solar, biomasa, biogás e hidro de hasta 50 MW) y nuclear 10 761<Cita f="cammesa-2025" loc="Generación" />.
 
 ### Emisiones: contá la vida entera
 

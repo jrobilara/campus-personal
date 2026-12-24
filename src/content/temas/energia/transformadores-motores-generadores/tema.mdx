@@ -19,14 +19,14 @@ fuentes:
     titulo: University Physics Volume 2
     edicion: OpenStax (versión web libre)
     editorial: OpenStax
-    ubicacion: "§13.1, §13.6 (fcem) y §15.6 (transformadores)"
+    ubicacion: "§9.5 (potencia), §13.1, §13.6 (fcem) y §15.6 (transformadores)"
     url: https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers
   - id: mit-6061
     tipo: curso-abierto
     autor: MIT OpenCourseWare (James L. Kirtley Jr.)
     titulo: "6.061 Introduction to Electric Power Systems, apuntes del curso"
     edicion: Spring 2011
-    ubicacion: "cap. 6 (§6.3 corrientes parásitas y §7), cap. 10 (inducción), cap. 11 (conmutador) y cap. 12 (sin escobillas)"
+    ubicacion: "cap. 8 (§6.3 corrientes parásitas y §7, pérdidas en el hierro), cap. 9 (máquina sincrónica), cap. 10 (inducción), cap. 11 (conmutador) y cap. 12 (sin escobillas)"
     url: https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/6_061_s11_textbook.pdf
     academica: true
   - id: fiore-semi
@@ -87,22 +87,22 @@ $N_1$ y $N_2$ son las vueltas del primario y del secundario. Vale para alterna, 
 
 En el ideal, la potencia que entra es igual a la que sale: $V_1 I_1 = V_2 I_2$<Cita f="openstax-up2" loc="§15.6" />. La relación de vueltas se aplica a tensiones y corrientes, **no** a la potencia. Con 220 V, 1 000 vueltas en el primario y 50 en el secundario salen 11 V; si la carga toma 2 A (22 W), el primario toma 0,1 A.
 
-Con una batería no funciona: la inducción aparece mientras el flujo cambia<Cita f="openstax-up2" loc="§13.1" />. Además, sin ese cambio nada se opone a la corriente salvo la resistencia del cobre, que es chica: el primario se calienta y puede quemarse.
+Con una batería no funciona: la inducción aparece mientras el flujo cambia<Cita f="openstax-up2" loc="§13.1" />. Y **no lo pruebes**: al desconectar, el flujo cae de golpe y puede aparecer un pico de tensión alto en los bobinados, sobre todo si alimentaste el de baja<Cita f="openstax-up2" loc="§13.1" />. Además, sin ese cambio nada se opone a la corriente salvo la resistencia del cobre, que es chica: el primario se calienta y puede quemarse.
 
-Los reales pierden algo en el **cobre** (calor en el alambre, $I^2R$) y en el **hierro**: la histéresis y las corrientes parásitas que induce el propio flujo en el núcleo. Por eso el núcleo se arma con chapas finas aisladas, a menudo de acero al silicio<Cita f="mit-6061" loc="cap. 6, §6.3 y §7" />. Uno bueno puede perder apenas 1 % de la potencia que pasa<Cita f="openstax-up2" loc="§15.6" />.
+Los reales pierden algo en el **cobre** (calor en el alambre, $I^2R$) y en el **hierro**: la histéresis y las corrientes parásitas que induce el propio flujo en el núcleo. Por eso el núcleo se arma con chapas finas aisladas, a menudo de acero al silicio<Cita f="mit-6061" loc="cap. 8, §6.3 y §7" />. Uno bueno puede perder apenas 1 % de la potencia que pasa<Cita f="openstax-up2" loc="§15.6" />.
 
 ### Por qué la frecuencia achica el transformador
 
-De la ley de inducción para una bobina con flujo senoidal sale $V_{ef} = 4{,}44\, f\, N\, B_{max}\, A$ (cuenta propia a partir de $\varepsilon = NBA\omega$<Cita f="openstax-up2" loc="§13.6" />; $A$ es la sección del núcleo). Vale solo para tensiones senoidales. Para la misma tensión y el mismo campo máximo, más frecuencia pide menos vueltas por sección.
+De la ley de inducción para una bobina con flujo senoidal sale $V_{ef} = 4{,}44\, f\, N\, B_{max}\, A$ (cuenta propia a partir de $\varepsilon = NBA\omega$<Cita f="openstax-up2" loc="§13.6" />; $A$ es la sección del núcleo). Vale solo para tensiones senoidales. Para la misma tensión y el mismo campo máximo, más frecuencia permite achicar el producto $N \cdot A$: menos vueltas, menos núcleo, o las dos cosas.
 
-Como orden de magnitud (valores supuestos): a 50 Hz, con $B = 1{,}2$ T y 2 cm² de núcleo, cada vuelta da 53 mV y 220 V piden unas 4 100 vueltas. A 100 kHz, con ferrita, $B = 0{,}1$ T y 1 cm², cada vuelta da 4,4 V y alcanzan 50. Los cargadores modernos conmutan a alta frecuencia, del orden de 100 kHz o más, y por eso sus componentes magnéticos son chicos<Cita f="fiore-semi" loc="cap. 15" />.
+Como orden de magnitud (valores supuestos): a 50 Hz, con $B = 1{,}2$ T y 2 cm² de núcleo, cada vuelta da 53 mV y 220 V piden unas 4 100 vueltas. A 100 kHz, con ferrita, $B = 0{,}1$ T y 1 cm², cada vuelta da 4,4 V y alcanzan 50. Un cargador moderno primero **rectifica** los 220 V a continua y después la corta y la reconecta a alta frecuencia (la conmuta) para alimentar un transformador chico. Su onda no es senoidal, así que las cuentas de arriba sirven solo como orden de magnitud. En reguladores conmutados elevadores es común trabajar a 100 kHz o más, para achicar el inductor y el capacitor<Cita f="fiore-semi" loc="cap. 15" />; que lo mismo achica un transformador es una deducción a partir de la fórmula.
 
 ### Motores: cuatro familias que vas a ver
 
 - **De continua con escobillas:** un conmutador va cambiando la corriente en las bobinas del rotor. Barato y simple; las escobillas se gastan<Cita f="mit-6061" loc="cap. 11" />.
 - **Sin escobillas (BLDC):** el imán va en el rotor y la electrónica conmuta las bobinas del estátor.<Cita f="mit-6061" loc="cap. 12" />.
 - **De inducción:** el estátor alimentado con trifásica crea un campo **giratorio** que induce corrientes en el rotor y lo arrastra. Es de los más usados en la industria<Cita f="mit-6061" loc="cap. 10, §1 y §2" />.
-- **Sincrónico:** el rotor gira exactamente con el campo; es y es la máquina de los turbogeneradores de las centrales<Cita f="mit-6061" loc="cap. 9" />.
+- **Sincrónico:** el rotor gira exactamente con el campo; es la máquina de los turbogeneradores de las centrales<Cita f="mit-6061" loc="cap. 9" />.
 
 En el de inducción el rotor nunca alcanza al campo: si lo hiciera, no habría flujo cambiante en él y no habría par. La diferencia relativa es el **deslizamiento** (*slip*)<Cita f="mit-6061" loc="cap. 10, ec. 33-34" />:
 
@@ -112,11 +112,13 @@ $f$ la frecuencia de la red (Hz), $p$ los pares de polos, $n$ la velocidad del r
 
 </Formula>
 
-Si desde afuera lo hacés girar **más rápido** que $n_s$, el deslizamiento es negativo y entrega potencia: funciona como generador<Cita f="mit-6061" loc="cap. 10, §2" />.
+Si desde afuera lo hacés girar **más rápido** que $n_s$, el deslizamiento es negativo y entrega potencia: funciona como generador<Cita f="mit-6061" loc="cap. 10, §3" />.
 
 ### La fuerza contraelectromotriz y el arranque
 
 Mientras gira, el motor genera una tensión que se opone a la que lo alimenta, la **fcem** (*back emf*), proporcional a la velocidad<Cita f="openstax-up2" loc="§13.6" />.
+
+La potencia eléctrica que el motor convierte en movimiento es $P = E \cdot I$ (la tensión que "se opone" por la corriente), por $P = V\,I$<Cita f="openstax-up2" loc="§9.5" />; parte se va después en rozamientos.
 
 <Formula nombre="Motor de continua (modelo simple)" tex="I = \frac{V - E}{R}">
 
@@ -126,7 +128,7 @@ $V$ la tensión aplicada, $E$ la fcem y $R$ la resistencia del bobinado. Vale en
 
 Quieto, $E = 0$. Ejemplo de libro: un motor de 48 V con 0,4 Ω toma **120 A** al encender y, ya en marcha con 40 V de fcem, **20 A**<Cita f="openstax-up2" loc="§13.6" />. En motores de inducción arrancados directo a la línea, la corriente de arranque suele ser de 6 a 8 veces la normal, y por eso existen los arrancadores suaves y los variadores<Cita f="doe-motores" loc="Soft-Starting Devices" />.
 
-<SimTransitorio modo="rl" consigna="Bajá la resistencia a 1 Ω y mirá cuánto sube la corriente final. ¿Cuánto tarda en llegar al 63 %?" tension={12} resistencia={1} inductanciaMh={100} />
+<SimTransitorio modo="rl" consigna="Bajá la resistencia de 10 Ω a 1 Ω: ¿cuánto cambian la corriente final y el tiempo en llegar al 63 %?" tension={12} resistencia={10} inductanciaMh={100} />
 
 Ojo con el simulador: muestra una bobina con resistencia, sin rotor. Sirve para ver que la corriente no salta de golpe, pero **no** tiene la fcem que aparece cuando el motor empieza a girar, así que no es el arranque de un motor completo.
 

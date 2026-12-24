@@ -55,8 +55,8 @@
 | 1 | Inducción mutua, V2/V1 = N2/N1, I inversa, potencia conservada, 1 % de pérdidas, alta tensión | Intuición, Formal | openstax-up2 | §15.6 | Abierta |
 | 2 | Inducción solo con flujo que cambia | Formal | openstax-up2 | §13.1 | Abierta |
 | 3 | Fcem proporcional a la velocidad; ejemplo 48 V, 0,4 Ω, 120 A y 20 A | Formal | openstax-up2 | §13.6 | Abierta |
-| 4 | Histéresis, parásitas, chapas, acero al silicio | Formal | mit-6061 | cap. 6, §6.3 y §7 | PDF leído |
-| 5 | Conmutador, BLDC, inducción, sincrónica; deslizamiento; generador con s negativo | Formal | mit-6061 | cap. 9, 10 (ec. 33-34), 11, 12 | PDF leído |
+| 4 | Histéresis, parásitas, chapas, acero al silicio | Formal | mit-6061 | cap. 8, §6.3 y §7 | PDF leído |
+| 5 | Conmutador, BLDC, inducción, sincrónica; deslizamiento; generador con s negativo | Formal | mit-6061 | cap. 9, 10 (§2 ec. 33-34; §3 generador), 11, 12 | PDF leído |
 | 6 | Reguladores conmutados: 100 kHz o más achican inductor y capacitor | Formal | fiore-semi | cap. 15 (resumen de IGBT, p. 397-398) | PDF leído. La fuente habla de inductor y capacitor; extenderlo al transformador es inferencia apoyada en la fórmula |
 | 7 | Arranque directo: 6 a 8 veces la corriente normal | Formal | doe-motores | Soft-Starting Devices | PDF leído |
 
@@ -67,3 +67,17 @@
 
 - Los prerrequisitos `electronica/ohm-y-kirchhoff` y `electronica/alterna-y-rlc` no existen en `contenido/energia`: hasta integrar, el build con `CAMPUS_ESTRICTO=1` los marcará.
 - SimRedElectrica, SimAlterna y SimTransitorio figuran "en construcción" acá; las consignas siguen CONTRATO-V2 §9 y conviene releerlas cuando estén.
+
+## Correcciones tras la verificación (2026-12-24)
+
+| Afirmación nueva | Tema | Fuente (id) | Ubicación | Cómo se verificó |
+|---|---|---|---|---|
+| Aerogeneradores modernos: velocidad variable y conexión por convertidores | como-se-genera | ece333 | clase 6, láms. 25-28 | PDF leído |
+| Atucha I fuera de servicio desde el 29/9/2024, 30 meses previstos | como-se-genera | arn-atucha | página ARN | Abierta |
+| Respaldo con batería e inversor alimenta cargas críticas | solar-y-eolica | sandia-pv | §2.2 | PDF leído. El "preparado para funcionar aislado" es redacción propia de ese esquema |
+| Tarifa de inyección referida al precio estacional | solar-y-eolica | ley-27424 | art. 12 a | Abierta |
+| Grupo electrógeno nunca adentro; monóxido sin olor ni color | solar-y-eolica | cpsc-co | centro de información CO | Abierta |
+| P = E·I en el motor | transformadores | openstax-up2 | §9.5 | Deducción de P = VI |
+| Pico al desconectar un transformador | transformadores | openstax-up2 | §13.1 | Deducción de Faraday |
+
+Aviso sin fuente propia: arco al desenchufar conectores de paneles en carga (sugerido por el verificador, de oficio).
