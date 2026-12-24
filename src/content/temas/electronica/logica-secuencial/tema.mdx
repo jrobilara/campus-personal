@@ -58,7 +58,7 @@ Querés armar un semáforo en la protoboard con tres LED: verde, amarillo, rojo,
 
 Probás con lo que sabés de compuertas y te trabás enseguida. La entrada es siempre la misma, un pulso. Con el mismo pulso, a veces hay que ir a amarillo y otras a rojo. La salida depende de algo que no está en las entradas: **en qué luz estaba antes**.
 
-¿Cómo hace un circuito para acordarse? Y cuando ya se acuerda, ¿por qué a veces, con un botón de peatón, se queda en un estado raro con dos luces prendidas?
+¿Cómo hace un circuito para acordarse? Y cuando ya se acuerda, probás avanzarlo con un botón: a veces un solo apretón corre varias luces, y alguna vez de verde pasa directo a rojo, sin amarillo. ¿Por qué?
 
 </CasoReal>
 
@@ -104,7 +104,9 @@ Con dos compuertas NOR cruzadas se arma el latch **S-R**. S = 1 pone la salida e
   tipo="sr"
 />
 
-El **latch D** evita el problema: hay una sola entrada de dato y R es siempre lo contrario de S. Con la habilitación en 1 es transparente; en 0 guarda<Cita f="mit-secuencial" loc="D latch" />.
+El simulador marca ese último caso como «no válido». En el circuito real con NOR, las dos salidas van a 0.
+
+El **latch D** evita el problema: hay una sola entrada de dato y R es siempre lo contrario de S<Cita f="kuphaldt-latch" loc="The D latch" />. Con la habilitación en 1 es transparente; en 0 guarda<Cita f="mit-secuencial" loc="D latch" />.
 
 ### El flip-flop D y sus dos exigencias
 
@@ -145,7 +147,7 @@ Una **máquina de estados finitos** (*finite state machine*, FSM) es un conjunto
 
 Las dos pueden resolver el mismo problema. La diferencia se ve en el tiempo: la Moore responde un ciclo después; la Mealy puede cambiar apenas cambia la entrada, sin esperar al reloj, y suele necesitar menos estados<Cita f="uf-moore-mealy" loc="Moore vs. Mealy Timing Comparison, pp. 6-8" />.
 
-El semáforo, como Moore, con entrada $T$ (1 cuando se cumplió el tiempo):
+El semáforo, como Moore, con entrada $T$: un temporizador la pone en 1 durante un solo ciclo de reloj cuando se cumple el tiempo.
 
 | Estado | Q1 Q0 | Luz | Siguiente si T = 0 | Siguiente si T = 1 |
 |---|---|---|---|---|
@@ -172,11 +174,18 @@ La salida es: 1 verde, 2 amarillo, 3 rojo, 4 verde, 5 amarillo, 6 rojo.
 
 Un botón lo apretás cuando querés, así que alguna vez va a cambiar justo sobre el flanco y violar el setup o el hold. El flip-flop puede quedar **metaestable**: en un punto de equilibrio que no es ni 0 ni 1, sin límite garantizado para decidirse<Cita f="mit-fsm" loc="Synchronization and Metastability" />. Si dos partes del circuito leen esa señal, una puede ver 0 y otra 1.
 
-No se puede eliminar, pero sí hacer muy improbable: se pasa la señal por **dos flip-flops seguidos** (un **sincronizador**), que le dan al primero un período entero para resolverse. La probabilidad de que siga indeciso cae exponencialmente con el tiempo de espera<Cita f="mit-fsm" loc="quarantine" />.
+La metaestabilidad no se puede eliminar, pero sí hacer muy improbable: se pasa la señal por **dos flip-flops seguidos** (un **sincronizador**), que le dan al primero un período entero para resolverse. La probabilidad de que siga indeciso cae exponencialmente con el tiempo de espera<Cita f="mit-fsm" loc="quarantine" />.
 
-<Profundizar titulo="Cuidado con las dos luces prendidas">
+El botón trae además otro problema, que el sincronizador no arregla: sus contactos **rebotan** y un apretón puede verse como varios. Hace falta un **antirrebote** (*debounce*), por ejemplo con un circuito que genere un solo pulso de duración fija<Cita f="kuphaldt-latch" loc="Monostable multivibrators" />, o con un filtro RC como en [Circuitos RC y RL](/campus-personal/electronica/capacitores-rc-y-rl/). Y para que un apretón largo cuente una sola vez, la máquina tiene que esperar a que sueltes antes de aceptar otro<Cita f="kuphaldt-contadores" loc="Finite State Machines" />.
 
-Si las entradas de la lógica de estado cambian sin sincronizar, cada flip-flop puede tomar su decisión con un valor distinto de la misma señal. Suponé que el estado pasa de 01 a 10: un bit sube y otro baja. Si uno ve la entrada nueva y el otro la vieja, podés terminar en 11 o en 00, estados que la tabla no quería. Por eso las dos defensas van juntas: sincronizar la entrada una sola vez, en un solo lugar, y mandar los códigos sin usar a un estado seguro<Cita f="mit-fsm" loc="unused states; synchronizer" />.
+<Profundizar titulo="Cómo se saltea el amarillo">
+
+Suponé que $T$ cambia justo en el flanco, sin sincronizar, y el semáforo está en verde (01). Para pasar a amarillo (10) tienen que cambiar los dos bits. Si la lógica de un flip-flop toma $T$ como 1 y la del otro todavía como 0, hay dos resultados posibles:
+
+- **00:** es Rojo, un estado válido de la tabla. El circuito queda tranquilo, pero se salteó el amarillo.
+- **11:** es el código sin usar. Según la tabla prende solo la roja y en el siguiente ciclo vuelve a 00.
+
+Con esa tabla nunca hay dos luces a la vez. Aparecerían si, para ahorrarte compuertas, colgaras el LED verde directo de Q0 y el amarillo de Q1 sin decodificar: en 11 prenderían los dos. (Este análisis sale de recorrer la tabla de arriba; la fuente respalda el riesgo de las entradas sin sincronizar<Cita f="mit-fsm" loc="Synchronization and Metastability" /> y mandar los códigos sin usar a un estado seguro<Cita f="mit-fsm" loc="unused states" />.)
 
 </Profundizar>
 

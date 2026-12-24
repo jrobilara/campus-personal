@@ -48,6 +48,13 @@ fuentes:
     edicion: versión web libre en ibiblio
     ubicacion: "cap. 9"
     url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_9.html
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: "ATmega328P, hoja de datos"
+    edicion: "7810D-AVR-01/15"
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    ubicacion: "§28.1, Absolute Maximum Ratings"
 fechaVerificacion: 2026-12-24
 ---
 
@@ -96,7 +103,7 @@ En una compuerta CMOS (la familia más común hoy) una entrada sin conectar no v
 
 Un "0" no es exactamente 0 V ni un "1" exactamente 5 V. Cada uno es un rango. La entrada lee 0 por debajo de una tensión $V_{IL}$ y lee 1 por encima de $V_{IH}$; en el medio queda una zona prohibida donde no hay garantía de qué hace el circuito<Cita f="mit-abstraccion" loc="Digital Abstraction" />.
 
-A la salida se le exige más que a la entrada: su 0 tiene que quedar por debajo de $V_{OL}$, menor que $V_{IL}$, y su 1 por encima de $V_{OH}$, mayor que $V_{IH}$. La diferencia es el **margen de ruido** (*noise margin*): cuánto se puede ensuciar la señal en el cable y seguir leyéndose bien<Cita f="mit-abstraccion" loc="Noise and Noise Margins" />.
+A la salida se le exige más que a la entrada: su 0 tiene que quedar por debajo de $V_{OL}$, menor que $V_{IL}$, y su 1 por encima de $V_{OH}$, mayor que $V_{IH}$. La diferencia es el **margen de ruido** (*noise margin*): cuánto se puede ensuciar la señal en el cable y seguir leyéndose bien<Cita f="mit-abstraccion" loc="Noise Margins" />.
 
 <Formula nombre="Márgenes de ruido" tex="NM_L = V_{IL} - V_{OL} \qquad NM_H = V_{OH} - V_{IH}">
 
@@ -111,7 +118,11 @@ Con 5 V, los números típicos son estos<Cita f="kuphaldt-compuertas" loc="Logic
 | TTL | 0,5 V | 0,8 V | 2,0 V | 2,7 V | 0,3 V | 0,7 V |
 | CMOS | 0,05 V | 1,5 V | 3,5 V | 4,95 V | 1,45 V | 1,45 V |
 
+Las cifras de salida CMOS valen casi sin carga: si la salida tiene que entregar corriente, se alejan de 0 V y de la alimentación<Cita f="kuphaldt-compuertas" loc="Logic signal voltage levels" />. Y otras familias tienen otros umbrales, así que manda la hoja de datos de tu integrado.
+
 De acá sale un problema muy real: una salida que da 3,3 V como "1" no llega a los 3,5 V que pide una entrada CMOS de 5 V. Puede andar en tu mesa y fallar otro día. Antes de unir dos placas de distinta tensión, mirá estas cuatro cifras en las hojas de datos.
+
+**Y no alcanza con esas cuatro.** En el otro sentido, una salida de 5 V sobre una entrada de 3,3 V pasa todas las cuentas y puede dañar el pin. Mirá además la **tensión máxima absoluta** de la entrada: en el ATmega328P, por ejemplo, un pin común no puede superar la alimentación en más de 0,5 V<Cita f="atmega328p" loc="§28.1" />. Si tu señal se pasa, bajala antes con un divisor de resistencias o un conversor de nivel.
 
 ### Álgebra de Boole y De Morgan
 
@@ -141,7 +152,7 @@ Así como está, pide inversores, tres AND de tres entradas y un OR de tres. Fun
 
 ### Simplificar con el mapa de Karnaugh
 
-El **mapa de Karnaugh** (*K-map*) reacomoda la tabla para que dos celdas vecinas difieran en una sola entrada. Por eso las columnas van en el orden 00, 01, 11, 10 (código Gray) y no en orden binario<Cita f="kuphaldt-karnaugh" loc="Karnaugh maps, truth tables, and Boolean expressions" />:
+El **mapa de Karnaugh** (*K-map*) reacomoda la tabla para que dos celdas vecinas difieran en una sola entrada. Por eso las columnas van en el orden 00, 01, 11, 10 (código Gray) y no en orden binario<Cita f="kuphaldt-karnaugh" loc="Logic simplification with Karnaugh maps" />:
 
 | A \ PV | 00 | 01 | 11 | 10 |
 |---|---|---|---|---|
@@ -163,7 +174,7 @@ Dos compuertas de dos entradas, que es la frase original. El mapa sirve cómodo 
 
 ### NAND: con un solo tipo de compuerta alcanza
 
-La **NAND** (un AND negado) es **universal**: con ella sola se arma cualquier función. La NOR también<Cita f="mit-combinacional" loc="NAND universality" />. Para la alarma, negando dos veces y aplicando De Morgan:
+La **NAND** (un AND negado) es **universal**: con ella sola se arma cualquier función. La NOR también<Cita f="mit-combinacional" loc="Universal Building Blocks" /><Cita f="kuphaldt-compuertas" loc="Gate universality" />. Para la alarma, negando dos veces y aplicando De Morgan:
 
 $$S = AP + AV = \overline{\;\overline{AP} \cdot \overline{AV}\;}$$
 
@@ -192,7 +203,7 @@ Un **multiplexor** (*multiplexer*) es un selector: con $k$ líneas de selección
 
 ### Las compuertas tardan
 
-Entre que cambia la entrada y cambia la salida pasa el **retardo de propagación** (*propagation delay*). El de un circuito sin lazos es el del camino más largo de entrada a salida<Cita f="mit-abstraccion" loc="Composition Rules" />. Mientras los caminos llegan a destiempo, la salida puede dar un pulso falso brevísimo (*glitch*)<Cita f="mit-combinacional" loc="Logic simplification and glitches" />. En una sirena no se nota. Si esa salida cuenta eventos, sí: es el tema que sigue, la lógica secuencial.
+Entre que cambia la entrada y cambia la salida pasa el **retardo de propagación** (*propagation delay*). El de un circuito sin lazos es el del camino más largo de entrada a salida<Cita f="mit-abstraccion" loc="composition rules" />. Mientras los caminos llegan a destiempo, la salida puede dar un pulso falso brevísimo (*glitch*)<Cita f="mit-combinacional" loc="Logic Simplification" />. En una sirena no se nota. Si esa salida cuenta eventos, sí: es el tema que sigue, la lógica secuencial.
 
 <Profundizar titulo="El acarreo que tarda: por qué un sumador largo es lento">
 

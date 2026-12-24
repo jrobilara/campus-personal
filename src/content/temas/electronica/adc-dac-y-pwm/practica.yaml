@@ -49,7 +49,7 @@ ejercicios:
     fuente: atmega328p
   - id: e-codigo-10-bits
     tipo: numerico
-    enunciado: En un ATmega328P (10 bits) con referencia de 5 V entran 1,5 V. ¿Qué código entero sale de la conversión ideal?
+    enunciado: En un ATmega328P (10 bits) con referencia de 5 V entran 1,5 V. ¿Qué código entero sale de un conversor ideal que trunca?
     respuesta: 307
     tolerancia: { absoluta: 0.1 }
     unidad: ""
@@ -107,7 +107,8 @@ problemas:
     ubicacion: cap. 23, §23.5.2 y §23.7
     dificultad: basico
   - id: p-pwm-rc
-    enunciado: Filtrá un PWM con 10 kΩ y 10 µF, medí la salida al 25, 50 y 75 % y compará con D por la tensión real de la placa. Después cambiá el capacitor por uno de 1 µF y explicá qué cambió.
+    enunciado: |
+      Con la placa a USB, filtrá un PWM con 10 kΩ y 10 µF (si el capacitor es electrolítico, el terminal negativo va a masa). Medí la salida al 25, 50 y 75 % y compará con D por la tensión real de la placa. Después cambiá el capacitor por uno de 1 µF: el promedio que marca el multímetro no cambia, así que para ver el rizado y la demora usá un osciloscopio.
     fuente: ti-pwm-dac
     ubicacion: §2.5, filtros
     dificultad: intermedio

@@ -22,7 +22,7 @@ fuentes:
     tipo: libro
     autor: Steven W. Smith
     titulo: The Scientist and Engineer's Guide to Digital Signal Processing
-    edicion: California Technical Publishing, © 1997-2011 (versión web libre)
+    edicion: California Technical Publishing, © 1997-2026 (versión web libre)
     editorial: California Technical Publishing
     ubicacion: "cap. 3"
     url: https://www.dspguide.com/ch3/1.htm
@@ -55,7 +55,7 @@ Después querés que un ventilador gire "a media máquina", y la placa resulta q
 
 <Intuicion>
 
-El mundo cambia de forma continua: la temperatura puede valer 23,0, 23,01 o 23,0137. Un micro solo guarda enteros. El **conversor analógico-digital** (*ADC*) traduce una tensión a un número, y en el camino **redondea** a uno de una cantidad fija de escalones.
+El mundo cambia de forma continua: la temperatura puede valer 23,0, 23,01 o 23,0137. El **conversor analógico-digital** (*ADC*) traduce una tensión a un número entero, y en el camino la lleva a uno de una cantidad fija de escalones.
 
 <Analogia titulo="La regla sin milímetros">
 
@@ -91,6 +91,8 @@ Para el camino inverso, el ventilador, la placa hace un truco: prende y apaga mu
 
 Un PWM al 50 % no entrega 2,5 V: entrega 5 V la mitad del tiempo y 0 V la otra mitad. Se "comporta" como 2,5 V solo si algo promedia: la inercia de un motor, tu ojo mirando un LED o un filtro con capacitor. Si alimentás un integrado con un PWM crudo, recibe 5 V enteros.
 
+**Y el ventilador nunca va colgado del pin.** En el ATmega328P el máximo absoluto es 40 mA por pin<Cita f="atmega328p" loc="§28.1" />, y un motor además devuelve picos de tensión. El pin solo da la orden: el motor lleva un transistor o MOSFET, un diodo de rueda libre y su propia alimentación. Cómo se arma está en [Transistores como llave](/campus-personal/electronica/transistores-como-llave/).
+
 </Ojo>
 
 </Intuicion>
@@ -107,7 +109,9 @@ donde $V_{in}$ es la tensión de entrada y $\lfloor \cdot \rfloor$ significa que
 
 </Formula>
 
-Es la fórmula del ATmega328P (el micro de muchas placas Arduino): código $= V_{in} \cdot 1024 / V_{ref}$, donde el 0 es masa y el último código, 1023, corresponde a la referencia menos un escalón<Cita f="atmega328p" loc="§23.7" />.
+Esa es la cuenta de un conversor ideal que trunca, la que usan el simulador y los ejercicios. El ATmega328P (el micro de muchas placas Arduino) usa la misma relación, código $= V_{in} \cdot 1024 / V_{ref}$, donde el 0 es masa y el último código, 1023, corresponde a la referencia menos un escalón<Cita f="atmega328p" loc="§23.7" />.
+
+**Antes de conectar un sensor:** la entrada no puede bajar de −0,5 V ni superar la alimentación del chip en más de 0,5 V<Cita f="atmega328p" loc="§28.1" />. Fuera de eso se puede dañar.
 
 El termómetro, paso a paso:
 
@@ -120,11 +124,11 @@ Vas a ver también $V_{ref}/(2^n-1)$. No es un error: cuenta los 1023 **interval
 
 ### Error de cuantización
 
-Todo un rango de tensiones, de un LSB de ancho, da el mismo código. Si ese código se interpreta como el **centro** del escalón, el error es como mucho $\pm \tfrac{1}{2}$ LSB<Cita f="atmega328p" loc="§23.6.3" />. El simulador reconstruye desde el **borde de abajo** del escalón, así que ahí el error va de 0 a 1 LSB: la incertidumbre es la misma, corrida medio escalón.
+Todo un rango de tensiones, de un LSB de ancho, da el mismo código. Dónde cae ese rango depende del conversor. En el ATmega328P, el primer cambio de código ideal ocurre a **0,5 LSB**<Cita f="atmega328p" loc="§23.6.3" />: cambia de código a mitad de escalón, así que código × LSB queda en el centro del rango y el error de cuantización es como mucho $\pm \tfrac{1}{2}$ LSB. El simulador, en cambio, modela un conversor ideal que trunca: cambia justo en cada múltiplo del LSB y su error va de 0 a 1 LSB. El ancho de la incertidumbre es el mismo, corrido medio escalón.
 
 ### Resolución no es exactitud
 
-La hoja de datos del ATmega328P dice 10 bits, y aparte una **exactitud absoluta** de ±2 LSB<Cita f="atmega328p" loc="§23.1" />: con 5 V de referencia son casi ±10 mV, alrededor de ±1 °C en tu sensor. Y el código es un cociente contra $V_{ref}$: si la referencia se mueve, el número se mueve aunque la temperatura no. Los 5 V de un USB no son un patrón de medida.
+La hoja de datos del ATmega328P dice 10 bits y, aparte, una **exactitud absoluta**. La portada del capítulo anuncia ±2 LSB<Cita f="atmega328p" loc="§23.1" />, pero la tabla de características da 2,2 LSB típico y **3,5 LSB máximo**, medidos con alimentación y referencia de 4 V<Cita f="atmega328p" loc="§28.9, tabla 28-8" />. Llevado a 5 V (una extrapolación), el máximo son unos ±17 mV, o sea ±1,7 °C en tu sensor. Y el código es un cociente contra $V_{ref}$: si la referencia se mueve, el número se mueve aunque la temperatura no. Los 5 V de un USB no son un patrón de medida.
 
 Para afinar el escalón podés usar la referencia interna de 1,1 V: $1{,}1/1024 = 1{,}07$ mV, unos 0,11 °C. El precio: el rango llega hasta 110 °C, y esa referencia "de 1,1 V" puede valer entre 1,0 y 1,2 V según el chip<Cita f="atmega328p" loc="tabla de características eléctricas" />. Ganás resolución y necesitás **calibrar** contra un termómetro confiable.
 
@@ -160,7 +164,7 @@ Con PWM de 976,6 Hz, $R = 10$ kΩ y $C = 10$ µF, la constante de tiempo es $RC 
 
 $$\Delta V \approx \frac{V \cdot D\,(1-D)}{f \cdot RC}$$
 
-Es máximo en $D = 0{,}5$: $5 \times 0{,}25 / (976{,}6 \times 0{,}1) \approx 12{,}8$ mV. Es menos que el escalón de 8 bits (19,5 mV), así que alcanza. El precio es la lentitud: al cambiar el ciclo útil hay que esperar unos $5RC = 0{,}5$ s para que la salida llegue<Cita f="ti-pwm-dac" loc="§2.5" />. Con un $C$ diez veces menor respondés diez veces más rápido y tenés diez veces más rizado. Ojo además: si conectás a esa salida algo que consume, la resistencia del filtro tira la tensión abajo (el efecto de carga del divisor).
+Es máximo en $D = 0{,}5$: $5 \times 0{,}25 / (976{,}6 \times 0{,}1) \approx 12{,}8$ mV. Es menos que el escalón de 8 bits (19,5 mV), así que alcanza. El precio es la lentitud: al cambiar el ciclo útil hay que esperar unos $5RC = 0{,}5$ s para que la salida llegue, la regla de las cinco constantes de tiempo de [Circuitos RC y RL](/campus-personal/electronica/capacitores-rc-y-rl/). Con un $C$ diez veces menor respondés diez veces más rápido y tenés diez veces más rizado. Ojo además: si conectás a esa salida algo que consume, la resistencia del filtro tira la tensión abajo (el efecto de carga del divisor).
 
 </Profundizar>
 

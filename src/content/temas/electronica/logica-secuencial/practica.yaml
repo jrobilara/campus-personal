@@ -25,7 +25,7 @@ tarjetas:
     fuente: mit-fsm
   - id: t-sincronizador
     frente: Vas a leer un botón con una máquina de estados con reloj. ¿Qué ponés en el medio?
-    dorso: Un sincronizador, o sea dos flip-flops en serie con el mismo reloj.
+    dorso: Un antirrebote y un sincronizador (dos flip-flops en serie con el mismo reloj).
     fuente: mit-fsm
   - id: t-divisor
     frente: ¿Qué frecuencia tiene cada bit de un contador binario respecto del bit anterior?
@@ -70,7 +70,7 @@ ejercicios:
       - Describir en palabras qué tiene que hacer.
       - Dibujar el diagrama de estados con sus transiciones.
       - Asignar un código binario a cada estado.
-      - Completar la tabla de estado actual, entradas, estado siguiente y salidas.
+      - Completar con esos códigos la tabla de estado actual, entradas, estado siguiente y salidas.
       - Sacar las ecuaciones de cada flip-flop y de las salidas.
       - Armar el circuito y conectar el reloj.
     explicacion: Los códigos se asignan cuando ya sabés cuántos estados hay, y las ecuaciones salen de la tabla, no del diagrama a ojo.
@@ -95,7 +95,7 @@ ejercicios:
 
 problemas:
   - id: p-semaforo
-    enunciado: Diseñá el semáforo de la tabla con dos flip-flops D. Sacá las ecuaciones de D1 y D0 con Karnaugh (incluyendo el estado 11), armalo a 5 V y verificá que desde 11 vuelve a rojo.
+    enunciado: Diseñá el semáforo de la tabla con dos flip-flops D. Sacá las ecuaciones de D1 y D0 con Karnaugh (incluyendo el estado 11), armalo a 5 V de USB, cada LED con su resistencia en serie, y verificá que desde 11 vuelve a rojo. Si lo avanzás con un botón, sumale antirrebote.
     fuente: kuphaldt-contadores
     ubicacion: cap. 11, Finite State Machines, design procedure
     dificultad: intermedio

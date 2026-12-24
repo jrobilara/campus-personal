@@ -69,3 +69,18 @@
 ## Pedidos al director
 - `minutos` de los tres temas es estimado (20, 20 y 25).
 - `adc-dac-y-pwm` depende de `capacitores-rc-y-rl`, de otro escritor.
+
+## Correcciones de la ronda 1 (2026-12-24)
+| Tema | Afirmación nueva o cambiada | Fuente | Ubicación | Cómo |
+|---|---|---|---|---|
+| logica-digital | Máximo de un pin: VCC + 0,5 V | atmega328p | §28.1 | PDF con pdftotext |
+| logica-digital | Salidas CMOS valen con carga mínima | kuphaldt-compuertas | Logic signal voltage levels | HTML original |
+| logica-digital | NOR universal (MIT sí lo dice: "2-INPUT NOR gates are also universal") | mit-combinacional y kuphaldt-compuertas | Universal Building Blocks / Gate universality | HTML original |
+| logica-secuencial | R complemento de S en el latch D | kuphaldt-latch | The D latch | HTML original |
+| logica-secuencial | Antirrebote con monoestable | kuphaldt-latch | Monostable multivibrators | HTML original |
+| logica-secuencial | Salto a 00 o 11 | deducción propia sobre la tabla | — | a mano |
+| adc-dac-y-pwm | 40 mA por pin; entrada entre −0,5 V y VCC + 0,5 V | atmega328p | §28.1 | PDF |
+| adc-dac-y-pwm | Exactitud 2,2 típ. / 3,5 máx. LSB | atmega328p | §28.9, tabla 28-8 | PDF; 17 mV es extrapolación a 5 V |
+| adc-dac-y-pwm | Primera transición ideal a 0,5 LSB | atmega328p | §23.6.3 | PDF |
+
+Reemplaza a las filas 1 y 3 anteriores de ADC en lo que difieran. El 5RC ya no cita a TI.
