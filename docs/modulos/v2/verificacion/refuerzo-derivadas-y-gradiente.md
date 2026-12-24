@@ -3,7 +3,7 @@
 - **Tema:** `matematica-fisica/derivadas-y-gradiente`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1: 0 graves, 0 medios, 2 menores)
+- **Veredicto:** APROBADO (ronda 1: OBSERVADO, 0 graves, 0 medios, 2 menores; ronda 2: cerrados)
 
 **Método.** Solo lo agregado desde `3fd6e9d` (un Profundizar, 2 ejercicios, 5 de trivia). PDF leídos con `pdftotext` desde los archivos que deja WebFetch; páginas web, con cita literal corta pedida a WebFetch. Cuentas y respuestas recalculadas con Python. `git diff --numstat` de `src/content/temas`: 0 líneas borradas, así que no se cambió ni renombró nada de v1; sin ids repetidos. Sin build. El refuerzo no agrega simuladores.
 
@@ -24,7 +24,7 @@
 
 **Estado del tema: OBSERVADO** (2 abiertos).
 
-## Hallazgos abiertos
+## Hallazgos de la ronda 1
 
 ### H1 (menor) — Profundizar, primer párrafo
 - **Qué pasa:** «copia cada vez mejor a la función cerca de ese punto» vale cuando el resto tiende a cero, no para toda función derivable muchas veces (ej.: e^(−1/x²) en 0).
@@ -33,3 +33,17 @@
 ### H2 (menor) — `tema.mdx` → frontmatter de `openstax-calc1` y `openstax-calc3`
 - **Qué pasa:** `openstax-calc1` dice §3.1 con URL de 3-1, pero el ejercicio nuevo sale de §3.3, §3.5 y §3.9; `openstax-calc3` no lista §4.5, citada en el texto.
 - **Arreglo sugerido:** Sumar esas secciones a `ubicacion`.
+
+## Cierre de ronda 2
+
+Sobre `a241768`. `git diff 3fd6e9d..a241768 -- src`: las únicas 6 líneas borradas son `ubicacion` de v1, y cada una conserva el texto anterior y agrega al final; nada más de v1 cambió. Sin build.
+
+«Leído en el original» es el pasaje citado, no la obra entera; «fragmento buscado» es una búsqueda en el texto extraído o una cita literal pedida a WebFetch. Lo mismo vale para la tabla de la ronda 1: ninguna fuente se leyó completa.
+
+| Hallazgo / cambio | Resultado | Fuente y ubicación | Lectura |
+|---|---|---|---|
+| H1 Taylor «cada vez mejor» | ✅ Dice «en las funciones habituales» | OpenStax Calc 2 §6.3 | fragmento buscado |
+| H2 `ubicacion` corta: §3.2, §3.5, §3.9, §4.3 | ✅ Ampliada; el texto anterior se conserva | OpenStax Calc 1 | fragmento buscado |
+| H2 §3.3 (potencia), §4.5 de Calc 3 | ✅ Teorema 3.3 y teorema 4.8 | OpenStax Calc 1 y 3 | fragmento buscado |
+
+Estado del tema: APROBADO · 0 abiertos

@@ -3,7 +3,7 @@
 - **Tema:** `probabilidad-estadistica/tcl-e-intervalos`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1: 0 graves, 3 medios, 3 menores)
+- **Veredicto:** APROBADO (ronda 1: OBSERVADO, 0 graves, 3 medios, 3 menores; ronda 2: cerrados)
 
 **Método.** Solo lo agregado desde `3fd6e9d` (un Profundizar, 2 ejercicios, 5 de trivia). PDF leídos con `pdftotext` desde los archivos que deja WebFetch; páginas web, con cita literal corta pedida a WebFetch. Cuentas y respuestas recalculadas con Python. `git diff --numstat` de `src/content/temas`: 0 líneas borradas, así que no se cambió ni renombró nada de v1; sin ids repetidos. Sin build. El refuerzo no agrega simuladores.
 
@@ -27,7 +27,7 @@
 
 **Estado del tema: OBSERVADO** (6 abiertos).
 
-## Hallazgos abiertos
+## Hallazgos de la ronda 1
 
 ### H1 (medio) — Profundizar, última frase
 - **Qué pasa:** La cita a §11 es una nota de Hesterberg que dice que con muestras chicas la distribución bootstrap de la mediana no se parece a la verdadera, pero que aun así el intervalo percentil no es malo (cercano al exacto). El texto se queda con la primera mitad.
@@ -52,3 +52,21 @@
 ### H6 (menor) — `tema.mdx` → frontmatter, `ubicacion` de `mit1805`
 - **Qué pasa:** La fuente reutilizada no amplió su `ubicacion`: falta Class 24, que es el sostén principal del Profundizar. Los ejercicios no tienen campo `ubicacion` propio, así que la página no les señala el lugar correcto.
 - **Arreglo sugerido:** Sumar esas secciones a `ubicacion`.
+
+## Cierre de ronda 2
+
+Sobre `a241768`. `git diff 3fd6e9d..a241768 -- src`: las únicas 6 líneas borradas son `ubicacion` de v1, y cada una conserva el texto anterior y agrega al final; nada más de v1 cambió. Sin build.
+
+«Leído en el original» es el pasaje citado, no la obra entera; «fragmento buscado» es una búsqueda en el texto extraído o una cita literal pedida a WebFetch. Lo mismo vale para la tabla de la ronda 1: ninguna fuente se leyó completa.
+
+| Hallazgo / cambio | Resultado | Fuente y ubicación | Lectura |
+|---|---|---|---|
+| H1 mediana con muestra chica | ✅ Dice las dos mitades: distribución distinta, percentil cerca del exacto (la fuente lo plantea para población continua, que es el caso de los tiempos) | MIT Class 24 §11 | leído en el original |
+| H2 fuente de `e-om-margen-a-un-tercio` | ✅ x̄ ± z·σ/√n: un tercio pide 9n | MIT Reading 22 §4.1 | leído en el original |
+| H3 `ubicacion` del histograma | ✅ §4.1: el histograma de muchos datos copia la densidad | MIT Reading 6b §4.1 | leído en el original |
+| H4 dependencia sin cita | ✅ Frase nueva respaldada: el caso dependiente no es el de Efron; se remuestrean bloques consecutivos | Bühlmann 1999 §1 y §2.3 | leído en el original |
+| H4 sesgo sin cita | ✅ La frase se sacó; el sesgo sigue cubierto por `q-muestra-sesgada-grande` | — | fragmento buscado |
+| H5 `q-cuantos-no-cubren` | ✅ «95 % de las veces» está en el resumen | MIT Reading 22 §4.1 y §4.5 | leído en el original |
+| H6 `ubicacion` Class 24 | ✅ Ampliada | MIT Class 24 | leído en el original |
+
+Estado del tema: APROBADO · 0 abiertos

@@ -155,6 +155,34 @@ ejercicios:
     justificacion: En el cuarteto de Anscombe los cuatro conjuntos dan R² cercano a 0,67, y el segundo es claramente curvo. La linealidad se chequea mirando el gráfico y los residuos, no el R².
     fuente: emc-ds
 
+  - id: e-parejas-roles-causales
+    tipo: emparejar
+    enunciado: Uní cada variable con el papel que cumple en el ejemplo.
+    pares:
+      - { izquierda: 'Fumar, al estudiar si llevar encendedor se asocia con cáncer de pulmón', derecha: 'Confusora' }
+      - { izquierda: 'La agregación de plaquetas, entre tomar aspirina y el riesgo cardíaco', derecha: 'Mediadora' }
+      - { izquierda: 'La enfermedad cardíaca, causada por un gen y por fumar, al estudiar gen y fumar', derecha: 'Colisionadora' }
+      - { izquierda: 'El cáncer de pulmón, cuando se estudia qué le hace fumar', derecha: 'Resultado' }
+    explicacion: |
+      La confusora causa las dos variables que se comparan; la mediadora transmite el efecto; la colisionadora recibe dos flechas; el resultado es lo que se quiere explicar.
+    fuente: hernan
+  - id: e-simpson-tasa-global
+    tipo: numerico
+    enunciado: |
+      Un estudio comparó dos tratamientos de cálculos renales. El B (nefrolitotomía percutánea) tuvo éxito en 234 de 270 cálculos chicos y en 55 de 80 grandes. El A (cirugía abierta), en 81 de 87 y 192 de 263. ¿Cuál es la tasa de éxito global de B, en %, con un decimal?
+    respuesta: 82.6
+    tolerancia:
+      absoluta: 0.1
+    unidad: '%'
+    explicacion: |
+      $(234 + 55)/(270 + 80) = 289/350 \approx 82{,}6\ \%$. A tiene $273/350 = 78\ \%$, aunque le gana a B en chicos (93 % contra 87 %) y en grandes (73 % contra 69 %).
+    erroresComunes:
+      - valor: 77.7
+        explicacion: Promediaste los dos porcentajes. Cada grupo pesa según su cantidad de casos.
+      - valor: 78
+        explicacion: Esa es la tasa global de A.
+    fuente: levin-stat340
+
 casos:
   - id: c-vpn-incidentes
     titulo: La VPN y los incidentes
@@ -223,3 +251,60 @@ problemas:
     ubicacion: cap. 1, §1.3 (subsección Observational studies)
     url: https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Introduction_to_Statistics_4e_(Diez_et_al.)/01%3A_Introduction_to_Data/1.03%3A_Sampling_Principles_and_Strategies
     dificultad: intermedio
+
+trivia:
+  - id: q-simpson-por-que-se-invierte
+    pregunta: 'En la comparación de cálculos renales, ¿por qué el tratamiento que gana en cada tamaño pierde en el total?'
+    opciones:
+      - { texto: 'Recibió muchos más casos grandes, que son los difíciles', correcta: true }
+      - { texto: 'Tuvo menos pacientes en total que el otro' }
+      - { texto: 'Los porcentajes de cada grupo se calcularon mal' }
+      - { texto: 'La diferencia es puro azar de una muestra chica' }
+    explicacion: 'Los dos tuvieron 350 pacientes. La cirugía abierta se usó sobre todo en cálculos grandes, y eso le baja el promedio global.'
+    dificultad: intermedio
+    fuente: levin-stat340
+    ubicacion: 'Simpson''s paradox'
+  - id: q-filtrar-por-colisionadora
+    pregunta: 'El talento y la suerte son independientes, y los dos ayudan a que te contraten. Mirando solo a los contratados, ¿qué puede pasar?'
+    opciones:
+      - { texto: 'Que talento y suerte aparezcan asociados', correcta: true }
+      - { texto: 'Que sigan sin asociación, porque son independientes' }
+      - { texto: 'Que se pueda concluir que el talento causa la suerte' }
+      - { texto: 'Que desaparezca el efecto del talento en la contratación de todos' }
+    explicacion: 'Ser contratado es efecto de ambos. Al filtrar por ese efecto se abre una asociación: entre los contratados, a quien le faltó una cosa le tuvo que sobrar la otra.'
+    dificultad: avanzado
+    fuente: hernan
+    ubicacion: '§6.3'
+  - id: q-controlar-mediadora
+    pregunta: 'Una capacitación mejora las ventas porque mejora cómo se ofrece el producto. Querés el efecto total. ¿Conviene comparar solo vendedores que ofrecen igual?'
+    opciones:
+      - { texto: 'No: eso tapa el camino por el que actúa la capacitación', correcta: true }
+      - { texto: 'Sí: siempre conviene controlar todo lo que se pueda' }
+      - { texto: 'Sí: la forma de ofrecer es una confusora' }
+      - { texto: 'No: porque la forma de ofrecer es un efecto de las ventas' }
+    explicacion: 'La forma de ofrecer es mediadora: está entre la causa y el resultado. Fijarla bloquea el efecto que querías medir.'
+    dificultad: avanzado
+    fuente: hernan
+    ubicacion: '§6.3'
+  - id: q-residuos-con-curva
+    pregunta: 'Una recta tiene R² = 0,92, pero el gráfico de residuos dibuja una U clara. ¿Qué concluís?'
+    opciones:
+      - { texto: 'Le falta capturar una curva: el modelo se puede mejorar', correcta: true }
+      - { texto: 'El modelo es correcto, porque R² es alto' }
+      - { texto: 'No hay relación entre las variables' }
+      - { texto: 'Hay que borrar los puntos de los extremos' }
+    explicacion: 'R² alto dice que la recta explica mucha variación, no que la forma sea la correcta. Un patrón en los residuos muestra estructura sin explicar.'
+    dificultad: intermedio
+    fuente: emc-ds
+    ubicacion: '§6.1.3, pp. 173-175'
+  - id: q-cual-es-extrapolar
+    pregunta: 'La recta se ajustó con días de 100 a 400 sesiones de VPN. ¿Cuál de estas predicciones es extrapolar?'
+    opciones:
+      - { texto: 'Los incidentes esperados con 900 sesiones', correcta: true }
+      - { texto: 'Los incidentes esperados con 150 sesiones' }
+      - { texto: 'Los incidentes esperados con el promedio de sesiones' }
+      - { texto: 'Los incidentes esperados con 390 sesiones' }
+    explicacion: '900 cae fuera del rango observado: nada asegura que la relación siga siendo lineal ahí.'
+    dificultad: basico
+    fuente: openintro
+    ubicacion: '§8.2'

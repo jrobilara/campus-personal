@@ -3,7 +3,7 @@
 - **Tema:** `probabilidad-estadistica/pruebas-de-hipotesis-ab`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1: 0 graves, 1 medios, 1 menores)
+- **Veredicto:** APROBADO (ronda 1: OBSERVADO, 0 graves, 1 medios, 1 menores; ronda 2: cerrados)
 
 **Método.** Solo lo agregado desde `3fd6e9d` (un Profundizar, 2 ejercicios, 5 de trivia). PDF leídos con `pdftotext` desde los archivos que deja WebFetch; páginas web, con cita literal corta pedida a WebFetch. Cuentas y respuestas recalculadas con Python. `git diff --numstat` de `src/content/temas`: 0 líneas borradas, así que no se cambió ni renombró nada de v1; sin ids repetidos. Sin build. El refuerzo no agrega simuladores.
 
@@ -26,7 +26,7 @@
 
 **Estado del tema: OBSERVADO** (2 abiertos).
 
-## Hallazgos abiertos
+## Hallazgos de la ronda 1
 
 ### H1 (medio) — `q-significativo-y-diminuto` → `mendenhall` §9.5
 - **Qué pasa:** No pude abrir el libro: sin verificar contra el original. La respuesta es correcta por cálculo y v1 ya había usado la fuente.
@@ -35,3 +35,16 @@
 ### H2 (menor) — Profundizar, cita «§4 y §4.1»
 - **Qué pasa:** El 6 % está en §4.1; la prueba chi cuadrado, en §2.1.
 - **Arreglo sugerido:** Sumar §2.1.
+
+## Cierre de ronda 2
+
+Sobre `a241768`. `git diff 3fd6e9d..a241768 -- src`: las únicas 6 líneas borradas son `ubicacion` de v1, y cada una conserva el texto anterior y agrega al final; nada más de v1 cambió. Sin build.
+
+«Leído en el original» es el pasaje citado, no la obra entera; «fragmento buscado» es una búsqueda en el texto extraído o una cita literal pedida a WebFetch. Lo mismo vale para la tabla de la ronda 1: ninguna fuente se leyó completa.
+
+| Hallazgo / cambio | Resultado | Fuente y ubicación | Lectura |
+|---|---|---|---|
+| H1 `q-significativo-y-diminuto` | ✅ Punto 7: en estudios grandes, efectos muy chicos salen significativos; sostiene la respuesta. Revista y vol. 31 (2016) coinciden | Greenland y otros 2016, punto 7 | fragmento buscado |
+| H2 chi cuadrado | ✅ Sumado §2.1 | Fabijan §2.1 | fragmento buscado |
+
+Estado del tema: APROBADO · 0 abiertos

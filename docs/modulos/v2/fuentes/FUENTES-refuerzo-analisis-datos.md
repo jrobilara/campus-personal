@@ -49,3 +49,20 @@
 
 ### Fuentes agregadas
 - `pg-series`, `pg-select`, `pg-agregados`. El plan proponía Tanimura (libro no accesible): las cohortes quedan solo como mención, sin método.
+
+## regresion-y-causalidad
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Simpson: la comparación se invierte al separar | Profundizar, q-simpson-por-que-se-invierte | levin-stat340 | "Simpson's paradox" | Leí la página |
+| 2 | Diagrama causal; causa común; mediadora; colisionadora | Profundizar, e-parejas-roles-causales, q-filtrar-por-colisionadora, q-controlar-mediadora | hernan | §6.1-§6.3 y §7.1 | Leí el PDF (versión 19-08-2026) |
+| 3 | 81/87, 192/263, 234/270, 55/80 | e-simpson-tasa-global | levin-stat340 | misma sección | Leí; recalculado con Python |
+| 4 | Totales 273/350 (78 %) y 289/350 (83 %), 350 pacientes cada uno | e-simpson-tasa-global, q-simpson-por-que-se-invierte | charig | resumen (PubMed 3083922) | Leí el resumen; el texto completo no lo pude abrir |
+| 5 | Residuos con patrón | q-residuos-con-curva | emc-ds | §6.1.3 | Ya verificado en v1 |
+| 6 | No extrapolar | q-cual-es-extrapolar | openintro | §8.2 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `hernan`, `charig`, `levin-stat340`. La nota de Levin llama "drugs" a los tratamientos y da 0,84 para B; el resumen de Charig dice que son cirugías y 83 %: usé 289/350 = 82,6 %.
+
+### Números inventados o cuentas propias
+- La tabla de las dos mesas de ayuda es inventada. El ejemplo de talento, suerte y capacitación es ilustrativo.

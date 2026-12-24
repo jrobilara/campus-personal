@@ -3,7 +3,7 @@
 - **Tema:** `matematica-fisica/grafos`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1: 0 graves, 2 medios, 1 menores)
+- **Veredicto:** APROBADO (ronda 1: OBSERVADO, 0 graves, 2 medios, 1 menores; ronda 2: cerrados)
 
 **Método.** Solo lo agregado desde `3fd6e9d` (un Profundizar, 2 ejercicios, 5 de trivia). PDF leídos con `pdftotext` desde los archivos que deja WebFetch; páginas web, con cita literal corta pedida a WebFetch. Cuentas y respuestas recalculadas con Python. `git diff --numstat` de `src/content/temas`: 0 líneas borradas, así que no se cambió ni renombró nada de v1; sin ids repetidos. Sin build. El refuerzo no agrega simuladores.
 
@@ -26,7 +26,7 @@ Nota: la «errata» del pseudocódigo de Kruskal que anota FUENTES parece ser de
 
 **Estado del tema: OBSERVADO** (3 abiertos).
 
-## Hallazgos abiertos
+## Hallazgos de la ronda 1
 
 ### H1 (medio) — `e-parejas-problema-algoritmo` → `fuente`
 - **Qué pasa:** `ocw-6046-mst` solo respalda el árbol generador mínimo; no trata BFS, Dijkstra ni orden topológico (cita que no respalda tres de las cuatro parejas).
@@ -39,3 +39,21 @@ Nota: la «errata» del pseudocódigo de Kruskal que anota FUENTES parece ser de
 ### H3 (menor) — Profundizar, primer párrafo
 - **Qué pasa:** «Cada componente conexa es un grupo de vértices que se alcanzan entre sí» omite que es el grupo completo (maximal).
 - **Arreglo sugerido:** «cada grupo completo de vértices que se alcanzan entre sí».
+
+## Cierre de ronda 2
+
+Sobre `a241768`. `git diff 3fd6e9d..a241768 -- src`: las únicas 6 líneas borradas son `ubicacion` de v1, y cada una conserva el texto anterior y agrega al final; nada más de v1 cambió. Sin build.
+
+«Leído en el original» es el pasaje citado, no la obra entera; «fragmento buscado» es una búsqueda en el texto extraído o una cita literal pedida a WebFetch. Lo mismo vale para la tabla de la ronda 1: ninguna fuente se leyó completa.
+
+| Hallazgo / cambio | Resultado | Fuente y ubicación | Lectura |
+|---|---|---|---|
+| H1 fuente de `e-parejas-problema-algoritmo`: BFS | ✅ Longitud = cantidad de aristas | Erickson §8.4 (página vista) | leído en el original |
+| H1 orden topológico | ✅ Definición e imposibilidad con ciclos | Erickson cap. 6 | fragmento buscado |
+| H1 Dijkstra | ✅ Cola de prioridad; pesos no negativos | Erickson §8.6 y aristas negativas | fragmento buscado |
+| H1 árbol generador mínimo | ✅ Definición | Erickson cap. 7 | fragmento buscado |
+| Datos de la fuente nueva | ✅ 1.ª ed., junio 2019 | página del libro | fragmento buscado |
+| H2 «trasbordos» | ✅ Ahora «paradas»: correcto | Erickson §8.4 | leído en el original |
+| H3 componente maximal | ✅ «grupo completo… no queda ninguno afuera» | ocw-6042 §2.2 | fragmento buscado |
+
+Estado del tema: APROBADO · 0 abiertos

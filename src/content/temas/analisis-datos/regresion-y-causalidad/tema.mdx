@@ -32,6 +32,30 @@ fuentes:
     edicion: Wiley, 2015
     editorial: John Wiley & Sons
     ubicacion: cap. 3, §3.2.1, pp. 82-84; cap. 6, §6.1 (pp. 163-165 y 173-175) y §6.3 (p. 189)
+  - id: hernan
+    tipo: libro
+    autor: Miguel A. Hernán y James M. Robins
+    titulo: "Causal Inference: What If"
+    edicion: versión abierta del 19 de agosto de 2026 (ed. impresa Chapman & Hall/CRC)
+    editorial: Chapman & Hall/CRC
+    ubicacion: cap. 6 (§6.1 a §6.3) y cap. 7 (§7.1)
+    url: https://miguelhernan.org/whatifbook
+  - id: charig
+    tipo: articulo
+    autor: C. R. Charig, D. R. Webb, S. R. Payne y J. E. A. Wickham
+    titulo: Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy
+    edicion: British Medical Journal 292 (6524), 1986
+    ubicacion: resumen
+    url: https://pubmed.ncbi.nlm.nih.gov/3083922/
+    academica: true
+  - id: levin-stat340
+    tipo: curso-abierto
+    autor: Keith Levin, University of Wisconsin-Madison
+    titulo: "STAT 340, Lecture 11: causal inference"
+    edicion: noviembre de 2022
+    ubicacion: sección "Simpson's paradox"
+    url: https://pages.stat.wisc.edu/~kdlevin/teaching/Fall2022/STAT340/lecs/L11_causal.html
+    academica: true
 fechaVerificacion: 2026-11-11
 ---
 
@@ -132,6 +156,28 @@ Dos precauciones más. No extrapoles: fuera del rango de los datos, la relación
 <Profundizar titulo="¿Qué haría yo con la VPN?">
 
 Primero buscaría qué otra variable se mueve con la VPN (cantidad de gente conectada, día de la semana, cierres de mes) y miraría si la relación sobrevive cuando comparo días parecidos. Si queda un efecto, lo siguiente es un experimento: cambiar la configuración para un grupo de usuarios elegidos al azar y comparar incidentes entre grupos. Cortar la VPN para todos sería el peor diseño: cambia todo a la vez y no deja grupo de comparación.
+
+</Profundizar>
+
+<Profundizar titulo="Simpson y el dibujo de las causas: qué controlar y qué no">
+
+Dos mesas de ayuda, con números inventados. Porcentaje de casos resueltos en el primer contacto:
+
+| Casos | Mesa A | Mesa B |
+|---|---|---|
+| Fáciles | 18 de 20 (90 %) | 68 de 80 (85 %) |
+| Difíciles | 48 de 80 (60 %) | 10 de 20 (50 %) |
+| Total | 66 de 100 (66 %) | 78 de 100 (78 %) |
+
+A gana en cada grupo y pierde en el total, porque recibe muchos más casos difíciles. Eso es la paradoja de Simpson (*Simpson's paradox*): la comparación agregada se da vuelta al separar por una tercera variable<Cita f="levin-stat340" loc="Simpson's paradox" />. El caso real más citado compara dos tratamientos de cálculos renales, con 350 pacientes en cada uno<Cita f="charig" loc="resumen" />; lo tenés en la práctica.
+
+Qué hacer con esa variable depende de cómo se conectan las causas. Un diagrama causal dibuja una flecha de cada causa a su efecto<Cita f="hernan" loc="§6.1" />:
+
+- **Confusora**: causa común de las dos (dificultad → a qué mesa va, y dificultad → se resuelve). Genera asociación que no es efecto; se controla comparando dentro de cada nivel<Cita f="hernan" loc="§6.3 y §7.1" />.
+- **Mediadora**: está en el camino (acción → mediadora → resultado). Si la fijás, bloqueás justo el efecto que querías medir completo<Cita f="hernan" loc="§6.3" />.
+- **Colisionadora** (*collider*): es efecto de las dos. Sin tocarla no asocia nada; si filtrás por ella, aparece una asociación que no existía<Cita f="hernan" loc="§6.2 y §6.3" />.
+
+Regla corta: para medir el efecto total, controlá confusoras; no controles mediadoras ni colisionadoras. Qué es cada variable no sale de los datos: sale de lo que sabés del sistema.
 
 </Profundizar>
 
