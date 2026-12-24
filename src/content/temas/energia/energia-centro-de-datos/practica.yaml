@@ -1,0 +1,223 @@
+tarjetas:
+  - id: t-camino
+    frente: ¿Qué tres funciones suele combinar la UPS de un centro de datos?
+    dorso: Elegir entre red y grupo, guardar energía para el hueco y acondicionar la tensión.
+    fuente: barroso
+  - id: t-grupo-segundos
+    frente: ¿Cuánto tarda típicamente un grupo en arrancar y asumir la carga?
+    dorso: De 10 a 15 segundos. Las baterías cubren ese hueco.
+    fuente: barroso
+  - id: t-doble-conversion
+    frente: ¿Qué hace una UPS de doble conversión con la energía de la red?
+    dorso: La pasa a continua, donde están las baterías, y la vuelve a convertir en alterna.
+    fuente: barroso
+  - id: t-pue
+    frente: ¿Qué es el PUE?
+    dorso: La energía total del edificio dividida por la de los equipos de IT. Más cerca de 1 es mejor.
+    fuente: barroso
+  - id: t-pue-poca-carga
+    frente: ¿Qué suele pasarle al PUE cuando baja la carga de IT?
+    dorso: Empeora, porque parte del consumo de la infraestructura no baja en proporción.
+    fuente: barroso
+  - id: t-2n
+    frente: ¿Qué significa redundancia 2N?
+    dorso: Dos conjuntos completos, cada uno capaz de la carga, en caminos separados.
+    fuente: barroso
+  - id: t-va-w
+    frente: ¿Por qué una UPS puede estar sobrecargada con VA de sobra?
+    dorso: Porque también tiene un máximo en watts y no se puede superar ninguno de los dos.
+    fuente: watts-va
+  - id: t-btu
+    frente: ¿Cuántos BTU/h de calor produce 1 kW de equipos?
+    dorso: Unos 3 412.
+    fuente: nist-811
+  - id: t-ocioso
+    frente: ¿Un servidor sin trabajar consume casi nada?
+    dorso: No. Los modelos de un informe de 2024 le asignan 36 % del máximo a un convencional de 2023.
+    fuente: lbnl-2024
+
+ejercicios:
+  - id: e-orden-corte
+    tipo: ordenar
+    enunciado: Se corta la red en una sala con UPS de doble conversión y grupo que arranca bien. Ordená lo que pasa.
+    pasos:
+      - Cae la red y la UPS sigue entregando alterna desde las baterías.
+      - El grupo arranca y llega a poder asumir la carga.
+      - La UPS pasa a alimentarse del grupo y vuelve a cargar las baterías.
+      - Vuelve la red y se transfiere la carga a ella.
+    explicacion: Las baterías cubren el hueco hasta que el grupo puede asumir; recién entonces la entrada pasa al grupo.
+    fuente: barroso
+  - id: e-pue
+    tipo: numerico
+    enunciado: |
+      Una sala consume 18 kW en total y sus equipos de IT toman 12 kW (ilustrativo). ¿Cuál es el PUE? Respondé con un decimal.
+    respuesta: 1.5
+    tolerancia:
+      absoluta: 0.05
+    unidad: ""
+    explicacion: |
+      $18 / 12 = 1{,}5$.
+    erroresComunes:
+      - valor: 0.67
+        explicacion: Invertiste la fracción. El total va arriba.
+      - valor: 6
+        explicacion: Esos son los kW que no son de IT, no el PUE.
+    fuente: barroso
+  - id: e-btu
+    tipo: numerico
+    enunciado: |
+      Un rack consume 6 kW. ¿Cuántos BTU/h de calor hay que sacar? Respondé sin decimales.
+    respuesta: 20473
+    tolerancia:
+      relativa: 0.01
+    unidad: BTU/h
+    explicacion: |
+      $6 \cdot 3412 \approx 20\,473$ BTU/h.
+    erroresComunes:
+      - valor: 3412
+        explicacion: Ese es el calor de 1 kW. Multiplicá por los 6 kW.
+      - valor: 1759
+        explicacion: Dividiste por 3,412 en vez de multiplicar.
+    fuente: nist-811
+  - id: e-tablero-compartido
+    tipo: opcion-multiple
+    enunciado: Dos UPS independientes (2N) alimentan las entradas A y B de tus servidores, pero ambas cuelgan del mismo tablero de entrada. ¿Qué pasa en el instante en que ese tablero falla?
+    opciones:
+      - texto: Las dos UPS se quedan sin entrada a la vez y pasan a batería
+        correcta: true
+        explicacion: Lo compartido afecta a los dos caminos, y el grupo solo ayuda si entra aguas abajo de ese tablero.
+      - texto: Nada, porque hay 2N
+        explicacion: Las dos UPS pierden la entrada juntas, y quedás con el tiempo contado.
+      - texto: Solo la UPS del lado A pasa a batería, y la del B sigue con la red
+        explicacion: Si comparten tablero, pierden la red las dos.
+    fuente: barroso
+  - id: e-parejas-centro
+    tipo: emparejar
+    enunciado: Uní cada término con lo que mide o significa.
+    pares:
+      - { izquierda: PUE, derecha: Energía del edificio sobre energía de IT }
+      - { izquierda: N+1, derecha: Una unidad de repuesto por encima de lo necesario }
+      - { izquierda: PDU, derecha: Reparte la energía en circuitos para los racks }
+      - { izquierda: Grupo electrógeno, derecha: Genera energía durante cortes largos }
+    distractores: [Guarda energía solo por segundos para el arranque]
+    explicacion: El que guarda para el hueco es el almacenamiento de la UPS; el grupo genera mientras tenga combustible.
+    fuente: barroso
+
+trivia:
+  - id: q-pue-total
+    pregunta: Sala A, PUE 1,1 y 10 MW de IT. Sala B, PUE 2,0 y 1 MW de IT. ¿Cuál consume más en total?
+    opciones:
+      - { texto: La A, con 11 MW, correcta: true }
+      - { texto: La B, porque su PUE es peor }
+      - { texto: Consumen igual }
+      - { texto: La A, con 10 MW }
+    explicacion: El total es IT por PUE. 10 × 1,1 = 11 MW contra 1 × 2 = 2 MW.
+    dificultad: intermedio
+    fuente: barroso
+  - id: q-hueco-grupo
+    pregunta: ¿Quién alimenta la sala en los segundos entre el corte y el grupo listo?
+    opciones:
+      - { texto: El almacenamiento de la UPS, correcta: true }
+      - { texto: El grupo electrógeno en ralentí }
+      - { texto: La PDU }
+      - { texto: El transformador de la red }
+    explicacion: El grupo tarda unos 10 a 15 segundos y ese hueco lo cubre lo que la UPS guardó.
+    dificultad: basico
+    fuente: barroso
+  - id: q-sobrecarga-ups
+    pregunta: UPS de 1500 VA y 900 W. Carga de 1000 W con factor 0,95. ¿Cómo está?
+    opciones:
+      - { texto: Sobrecargada en watts, correcta: true }
+      - { texto: Bien, porque son unos 1053 VA }
+      - { texto: Sobrecargada en VA }
+      - { texto: Al 100 % de sus watts }
+    explicacion: Los 1000 W superan los 900 W aunque los VA entren.
+    dificultad: intermedio
+    fuente: watts-va
+  - id: q-disponibilidad-serie
+    pregunta: Tres eslabones en serie, cada uno de 99,9 % e independientes. ¿Cuánto queda aproximadamente?
+    opciones:
+      - { texto: 99,7 %, correcta: true }
+      - { texto: 99,9 % }
+      - { texto: 99,9999 % }
+      - { texto: 97 % }
+    explicacion: Se multiplican las disponibilidades, 0,999 al cubo es 0,997.
+    dificultad: intermedio
+    fuente: barroso
+  - id: q-calor
+    pregunta: ¿Qué pasa con la energía eléctrica que consume un servidor?
+    opciones:
+      - { texto: Termina casi toda como calor, correcta: true }
+      - { texto: Se guarda en los discos }
+      - { texto: Sale como datos y casi no calienta }
+      - { texto: Se la devuelve a la UPS }
+    explicacion: Los equipos no acumulan esa energía, así que hay que sacarla como calor.
+    dificultad: basico
+    fuente: barroso
+
+casos:
+  - id: c-corte-3-12
+    titulo: El corte de las 3:12
+    rol: Sos el de guardia de una sala chica con UPS y sin grupo electrógeno.
+    contexto: |
+      Se cortó la red. La UPS informa 14 minutos de autonomía y hay una base de datos y dos servidores web. Los números son inventados.
+    inicio: primer-paso
+    nodos:
+      - id: primer-paso
+        tipo: decision
+        texto: El monitoreo avisa "en batería". ¿Qué hacés primero?
+        opciones:
+          - texto: Confirmo el estado y la autonomía en la UPS y empiezo a apagar lo no crítico.
+            va: con-menos-carga
+            consecuencia: Bajó la carga y la autonomía estimada sube.
+          - texto: Espero, seguro vuelve enseguida.
+            va: esperar
+            consecuencia: La autonomía baja y no tenés ningún plan en marcha.
+      - id: con-menos-carga
+        tipo: decision
+        texto: Pasaron unos minutos, la red no vuelve y quedan 6 minutos. ¿Y ahora?
+        opciones:
+          - texto: Apago ordenado la base de datos mientras hay margen y después el resto.
+            va: final-bien
+            consecuencia: Todo queda cerrado limpio antes de que se agote la batería.
+          - texto: Enchufo un calefactor en la UPS porque en la sala hace frío.
+            va: final-mal
+            consecuencia: La UPS se sobrecarga y corta la salida.
+      - id: esperar
+        tipo: decision
+        texto: La UPS marca batería baja. ¿Qué hacés?
+        opciones:
+          - texto: Lanzo el apagado ordenado ya, empezando por la base de datos.
+            va: final-regular
+            consecuencia: Llegás justo, con servicios cortados de golpe en el camino.
+          - texto: Sigo esperando.
+            va: final-mal
+            consecuencia: La batería se agota y todo se apaga sin aviso.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Volvió la red media hora después y levantaste todo sin reparar nada.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Los datos se salvaron, pero quedaron sesiones y tareas a medias para revisar.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Corte sucio, con recuperación de la base y horas de trabajo.
+    leccion: La UPS compra minutos. El apagado ordenado tiene que estar automatizado y probado antes del corte.
+    fuente: nut
+
+problemas:
+  - id: p-inventario-ups
+    enunciado: Listá los equipos que cuelgan de una UPS que administres, con sus W y VA de placa o medidos. Compará con los dos máximos de la UPS y anotá el margen en cada uno y la fecha de las baterías.
+    fuente: watts-va
+    ubicacion: límites en W y VA
+    url: https://bookstack.kb.ucla.edu/books/useful-links/page/more-than-you-want-to-know-about-watts-and-amps/revisions/12635
+    dificultad: intermedio
+  - id: p-ensayo-nut
+    enunciado: En una máquina de laboratorio con NUT, escribí la secuencia de apagado y ensayala con la opción de simulación (upsdrvctl -t shutdown). Anotá cuánto tarda y compará con la autonomía.
+    fuente: nut
+    ubicacion: prueba del apagado
+    url: https://networkupstools.org/docs/user-manual.chunked/Configuration_notes.html
+    dificultad: avanzado

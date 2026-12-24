@@ -33,3 +33,22 @@ No abiertas: la ficha de Río Grande (no se usó); FAA y NREL respondieron 403 y
 Sin confirmar: fecha de entrada en vigencia de la edición 2026 (la ficha solo da fecha de entrega; el índice en PDF respondió 403). El texto de la AEA es pago y no se le atribuye ningún valor (los 30 mA salen de la guía de la SRT). electrical-installation.org respondió 403.
 "El diferencial no protege si tocás vivo y neutro a la vez" y "sin tierra el diferencial corta recién con la persona en contacto" son deducciones del principio de funcionamiento.
 Ilustrativos: caso (2 500 W, 2 000 W, 16 A), aparatos del numérico.
+
+## energia-centro-de-datos
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta |
+|---|---|---|---|---|
+| 1 | Camino de la energía; UPS: transferencia, almacenamiento, acondicionamiento; grupo 10-15 s; doble conversión, hasta 15 % de pérdida, 96-98 % | Intuición; Formal; t-camino, t-grupo-segundos, t-doble-conversion; e-orden-corte; q-hueco-grupo | barroso | §4.2 y §4.2.1 |
+| 2 | N+1, 2N, entradas A/B; tiers y disponibilidad; más del 70 % error humano | Formal; t-2n; e-tablero-compartido | barroso | §4.1.1 y §4.2.2 |
+| 3 | PUE, sus límites, 1,12 y 1,06 | Formula; t-pue, t-pue-poca-carga; e-pue; q-pue-total | barroso | §5.1.1 y §5.1.2 |
+| 4 | PUE promedio EE.UU. 1,6 (2014) a 1,4 (2023), modelado; ocioso 36 % / 20 %; 10,2 kW H100; 750 W a 1 kW o más; 0,34 kg/kWh | Formal; t-ocioso | lbnl-2024 | Figura 4.6, Idle Power, Server Power, Accelerated servers, intensidad de emisiones |
+| 5 | 485 TWh (2025) y 950 TWh (2030) | Formal | iea-2026 | resumen ejecutivo |
+| 6 | Máximos en W y VA | Formal; t-va-w; q-sobrecarga-ups; p-inventario-ups | watts-va | White Paper 26 |
+| 7 | VFD, VI, VFI | Formal | energystar-ups | definiciones E.1 a E.3 |
+| 8 | Plomo-ácido a flote en UPS: unos 5 años a 25 °C | Formal | pnnl-ups | §4.2.4.1 |
+| 9 | Menos capacidad a más corriente | Formal | mit-evt | Capacity |
+| 10 | NUT: apagado con OB LB, secundarias antes; prueba | Formal; caso; p-ensayo-nut | nut | Configuration notes |
+| 11 | 1 BTU/h = 0,2930711 W | Formal; t-btu; e-btu | nist-811 | B.9 |
+| 12 | Pasillos, placas frías | Formal | barroso | §4.5.1 y §4.5.6 |
+
+Cuentas propias: disponibilidad en serie (0,999^5 = 99,50 %) y en paralelo; q-disponibilidad-serie es aritmética. Ilustrativos: 8 kW, 12 kW, 400 W, US$ 0,10, UPS 1 500 VA/900 W, los 14 y 6 minutos del caso. La secuencia "primeros segundos" y "vuelve la red" es descripción general, sin cita.
+La copia UCLA del white paper de Schneider se usó porque se.com y apc.com respondieron 404/403; eaton.com respondió 403. El sitio de Springer (503) y OAPEN no abrieron: Barroso se leyó de la copia de la Universidad de Wisconsin.
