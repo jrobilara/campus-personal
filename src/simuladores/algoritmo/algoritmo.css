@@ -1,0 +1,27 @@
+.sim-algoritmo-resumen { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.sim-algoritmo-barras { display: flex; align-items: flex-end; gap: 3px; height: 10rem; background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; padding: 0.4rem; }
+.sim-algoritmo-barra { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font: 600 0.75rem var(--f-mono); }
+.sim-algoritmo-barra i { display: block; width: 100%; background: var(--color-area); border-radius: 3px 3px 0 0; }
+.sim-algoritmo-barra.marcada i { background: repeating-linear-gradient(45deg, var(--mal) 0 4px, color-mix(in srgb, var(--mal) 55%, var(--papel)) 4px 8px); }
+.sim-algoritmo-barra.marcada span { font-weight: 800; color: var(--mal); text-decoration: underline; }
+.sim-algoritmo-tramo { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.4rem; align-items: center; font: 500 0.78rem var(--f-mono); }
+.sim-algoritmo-riel { position: relative; height: 0.9rem; background: var(--linea); border-radius: 4px; }
+.sim-algoritmo-vivo { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--color-area) 45%, var(--papel)); border-radius: 4px; }
+.sim-algoritmo-mira { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: var(--tinta); }
+.sim-algoritmo-grafico path.f0 { stroke: var(--suave); }
+.sim-algoritmo-grafico path.f1 { stroke: var(--ok); }
+.sim-algoritmo-grafico path.f2 { stroke: var(--color-area); }
+.sim-algoritmo-grafico path.f3 { stroke: var(--aviso); stroke-dasharray: 8 4; }
+.sim-algoritmo-grafico path.f4 { stroke: var(--mal); stroke-dasharray: 3 3; }
+.sim-algoritmo-grafico path { stroke-width: 2.2; }
+.sim-algoritmo-marcas { display: flex; flex-wrap: wrap; gap: 0 1rem; border: 0; padding: 0; margin: 0; }
+.sim-algoritmo-marcas legend { font: 600 0.85rem var(--f-titulo); }
+.sim-algoritmo-dibujo { background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; font: 700 12px var(--f-mono); }
+.sim-algoritmo-dibujo line { stroke: var(--linea-fuerte); stroke-width: 2; }
+.sim-algoritmo-dibujo circle, .sim-algoritmo-dibujo rect { fill: var(--superficie); stroke: var(--color-area); stroke-width: 2; }
+.sim-algoritmo-dibujo text { fill: var(--tinta); }
+.sim-algoritmo-fila { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; min-height: 2.4rem; background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; padding: 0.4rem 0.6rem; }
+.sim-algoritmo-caja { border: 2px solid var(--color-area); border-radius: 6px; padding: 0.15rem 0.45rem; font: 700 0.9rem var(--f-mono); }
+.sim-algoritmo-etiqueta { font: 600 0.75rem var(--f-titulo); color: var(--suave); }
+.sim-algoritmo-cubetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.sim-algoritmo-cubetas li { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0; }

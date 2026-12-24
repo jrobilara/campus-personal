@@ -1,0 +1,42 @@
+/* "Ponete a prueba" y su bloque en el panel de progreso. */
+.desafio .des-bloque { margin-bottom: 1.2rem; }
+.des-titulo { scroll-margin-top: calc(var(--alto-barra) + 1rem); overflow-wrap: anywhere; }
+h2.des-titulo { font-size: 1.3rem; margin-bottom: 0.9rem; }
+.des-campo { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+.des-campo legend { font: 700 1rem var(--f-titulo); margin-bottom: 0.4rem; padding: 0; }
+.des-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.des-chip { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.6rem; padding: 0.3rem 0.85rem; border: 2px solid var(--linea); border-radius: 999px; background: var(--papel); cursor: pointer; }
+.des-chip:has(input:checked) { border-color: var(--color-area); background: color-mix(in srgb, var(--color-area) 10%, var(--papel)); }
+.desafio input[type='radio'], .desafio input[type='checkbox'] { accent-color: var(--color-area); flex: none; }
+.desafio .opcion { flex-wrap: wrap; min-height: 2.75rem; }
+.desafio .opcion > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.des-marca { flex-basis: 100%; font: 700 0.85rem var(--f-titulo); }
+.des-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font: 700 1rem var(--f-titulo); font-variant-numeric: tabular-nums; }
+.des-avance { display: block; margin: 0.5rem 0 1rem; }
+.des-grande { display: inline-block; font: 800 3.2rem/1 var(--f-titulo); background: var(--marca); color: var(--marca-tinta); padding: 0.08em 0.25em; border-radius: 8px; margin-bottom: 0.8rem; }
+.des-linea { display: inline; }
+.des-linea p { display: inline; }
+.des-mapa { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.8rem 0 1rem; }
+.des-mapa button { display: grid; place-content: center; justify-items: center; width: 2.75rem; height: 2.75rem; border-radius: 8px; border: 2px solid var(--linea); background: var(--superficie); color: inherit; font: 700 0.9rem/1 var(--f-titulo); cursor: pointer; }
+.des-mapa button span { font-size: 0.7rem; min-height: 0.8rem; }
+.des-mapa button.hecha { background: var(--superficie-2); border-color: var(--linea-fuerte); }
+.des-mapa button.revisar { background: var(--aviso-fondo); border-color: var(--aviso); }
+.des-mapa button[aria-current] { outline: 3px solid var(--color-area); outline-offset: 1px; }
+.des-marcar { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; cursor: pointer; }
+.des-entregar { justify-content: space-between; border-top: 1px solid var(--linea); padding-top: 1rem; margin-top: 1.2rem; }
+.des-areas { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.6rem; }
+.des-areas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 0.8rem; font-variant-numeric: tabular-nums; }
+.des-areas .medidor { grid-column: 1 / -1; }
+.des-detalle { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 0.2rem 0.9rem; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+.des-detalle summary { cursor: pointer; padding: 0.6rem 0; min-height: 2.5rem; }
+.des-detalle summary p, .des-detalle p span p { display: inline; }
+.des-bien { color: var(--ok); font-weight: 700; }
+.des-mal { color: var(--mal); font-weight: 700; }
+.des-juego h3 { font-size: 1rem; margin: 1rem 0 0.3rem; }
+.des-juego ul { padding-left: 1.2rem; margin: 0; }
+.desafio .des-nombre { font: 700 1rem var(--f-titulo); letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .desafio .medidor > i, .desafio .btn { transition: none; } .desafio .btn:hover { transform: none; } }
+/* corregida: el verde y el rojo le ganan al color de "marcada" */
+.desafio .opcion.correcta { border-color: var(--ok); background: var(--ok-fondo); }
+.desafio .opcion.incorrecta { border-color: var(--mal); background: var(--mal-fondo); }
+.desafio .des-bloque > h2 { margin-bottom: 0.6rem; }

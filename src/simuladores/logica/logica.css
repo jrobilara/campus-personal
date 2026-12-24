@@ -1,0 +1,15 @@
+.sim-logica-tabla table { margin-inline: auto; font-family: var(--f-mono); }
+.sim-logica-tabla td, .sim-logica-tabla th { text-align: center; }
+.sim-logica-tabla tr.sim-logica-actual td { background: var(--marca); color: var(--marca-tinta); font-weight: 700; }
+.sim-logica-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.75rem; align-items: center; }
+.sim-logica-par > * { min-width: 0; }
+.sim-logica-etapas { display: flex; flex-direction: row-reverse; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.sim-logica-etapas li { margin: 0; min-width: 4.6rem; border: 2px solid var(--linea); border-radius: 8px; padding: 0.3rem 0.4rem; text-align: center; font: 0.8rem/1.45 var(--f-mono); }
+.sim-logica-etapas li b { font-size: 1.1rem; display: block; }
+.sim-logica-etapas li.sim-logica-activa { border-color: var(--color-area); background: color-mix(in srgb, var(--color-area) 14%, var(--superficie)); }
+.sim-logica-etapas li.sim-logica-pendiente { opacity: 0.45; }
+.sim-logica-leds { display: flex; justify-content: center; gap: 0.7rem; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.sim-logica-leds li { margin: 0; text-align: center; font: 600 0.8rem var(--f-mono); }
+.sim-logica-led { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 2px solid var(--tinta); font-size: 1.1rem; margin-bottom: 0.2rem; }
+.sim-logica-led.sim-logica-prendido { background: var(--marca); color: var(--marca-tinta); }
+.sim-logica-bit { font-family: var(--f-mono); }
