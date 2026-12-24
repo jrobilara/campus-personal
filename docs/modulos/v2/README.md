@@ -35,3 +35,6 @@ Segundo módulo: 7 áreas nuevas (electrónica, electricidad y energía, inform�
   5. Un Opus por área valida: muestra al azar, lo más difícil (física, electrónica, cripto, IA) y seguridad de los proyectos. Si la muestra falla, el área entera vuelve al paso 3.
   6. Veredicto del director y publicación por tramo.
 - Hasta 6 subagentes a la vez; builds y Playwright, de a uno. Parte al dueño cada hora con el conteo.
+
+## Pendientes y "te espera"
+- Programas de 21 materias de Informática sin leer: el sitio de la UNLaM rechaza la lectura automática y no se fuerza. Se vinculan "solo por nombre" y no cuentan como cobertura verificada (criterio 1 queda parcial hasta tenerlos). El dueño puede bajar los PDF desde su navegador: lista y enlaces en `diseno/PROGRAMAS-FALTANTES.md`.
