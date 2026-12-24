@@ -19,12 +19,12 @@ fuentes:
     editorial: Morgan & Claypool
     ubicacion: "cap. 4 (energía y refrigeración) y cap. 5 (eficiencia)"
     url: https://pages.cs.wisc.edu/~shivaram/cs744-readings/dc-computer-v3.pdf
-  - id: lbnl-2024
+  - id: lbnl-2025
     tipo: doc-oficial
-    autor: Arman Shehabi y otros (Lawrence Berkeley National Laboratory)
-    titulo: 2024 United States Data Center Energy Usage Report
-    edicion: "diciembre de 2024, datos hasta 2023"
-    url: https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf
+    autor: "Sarah J. Smith y otros (Lawrence Berkeley National Laboratory)"
+    titulo: "United States Data Center Energy Usage Report: 2025 Update"
+    edicion: "junio de 2026, datos hasta 2024"
+    url: https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update
   - id: iea-2026
     tipo: doc-oficial
     autor: International Energy Agency (IEA)
@@ -38,10 +38,11 @@ fuentes:
     url: https://bookstack.kb.ucla.edu/books/useful-links/page/more-than-you-want-to-know-about-watts-and-amps/revisions/12635
   - id: energystar-ups
     tipo: doc-oficial
-    autor: U.S. Environmental Protection Agency, programa ENERGY STAR
-    titulo: "Product Specification for Uninterruptible Power Supplies, Final Draft Version 2.0"
+    autor: "U.S. Environmental Protection Agency, programa ENERGY STAR"
+    titulo: "Product Specification for Uninterruptible Power Supplies, Version 2.0"
+    edicion: "vigente desde el 1 de enero de 2019"
     ubicacion: "§1, definiciones VFD, VI y VFI"
-    url: https://www.energystar.gov/sites/default/files/asset/document/Final%20Draft%20Version%202.0%20UPS%20Specification.pdf
+    url: https://energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Uninterruptible%20Power%20Supplies%20Final%20Version%202.0%20Specification.pdf
   - id: pnnl-ups
     tipo: doc-oficial
     autor: Pacific Northwest National Laboratory, Departamento de Energía de EE.UU.
@@ -65,6 +66,22 @@ fuentes:
     autor: National Institute of Standards and Technology (NIST)
     titulo: "Guide for the Use of the SI (SP 811), apéndice B.9"
     url: https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9
+  - id: ashrae-tc99
+    tipo: doc-oficial
+    autor: "ASHRAE Technical Committee 9.9"
+    titulo: "Data Center Power Equipment Thermal Guidelines and Best Practices"
+    edicion: "revisión de junio de 2016"
+    url: https://www.ashrae.org/file%20library/technical%20resources/bookstore/ashrae_tc0909_power_white_paper_22_june_2016_revised.pdf
+  - id: energystar-sala
+    tipo: doc-oficial
+    autor: "ENERGY STAR"
+    titulo: "Case Study: The ROI of Cooling System Energy Efficiency Upgrades"
+    url: https://www.energystar.gov/sites/default/files/asset/document/CaseStudy_TheROIofCoolingSystemEnergyEfficiencyUpgrades.pdf
+  - id: microsoft-asr
+    tipo: doc-oficial
+    autor: "Microsoft Learn"
+    titulo: "About recovery plans in Azure Site Recovery"
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/recovery-plan-overview
 fechaVerificacion: 2026-12-24
 ---
 
@@ -90,9 +107,9 @@ Todo lo que el servidor consume sale como **calor**, y después hay que sacarlo:
 
 Cada eslabón en serie puede fallar. Mirá lo que hace eso con la disponibilidad.
 
-<SimFlujo modo="cadena" consigna="Poné 5 eslabones de 99,9 % (red, UPS, tablero, PDU, fuente) y leé la disponibilidad y las horas caídas por año. Bajá a 1 eslabón. La latencia del simulador acá no significa nada." saltos={5} disponibilidadPorServicio={0.999} latenciaPorSalto={1} />
+<SimFlujo modo="cadena" consigna="Poné 5 eslabones de 99,9 % (tablero de salida, PDU, cableado, enchufe, fuente única) y leé la disponibilidad y las horas caídas por año. Bajá a 1. La latencia acá no significa nada." saltos={5} disponibilidadPorServicio={0.999} latenciaPorSalto={1} />
 
-Con cinco eslabones de 99,9 % queda 99,50 %, unas 44 horas al año (valores inventados, con fallas independientes). Los eslabones en serie solo restan: la redundancia pone caminos en paralelo.
+Con cinco eslabones de 99,9 % queda 99,50 %, unas 44 horas al año (valores inventados, con fallas independientes). Los eslabones en serie solo restan: la redundancia pone caminos en paralelo. La red no va en esta cadena: tiene respaldo (UPS y grupo).
 
 </Intuicion>
 
@@ -110,13 +127,17 @@ En una sala con UPS de **doble conversión** (la red se pasa a continua y despu�
 | después | Las baterías vuelven a cargarse y la sala sigue con el grupo, mientras tenga combustible. |
 | vuelve la red | Se transfiere otra vez a la red y el grupo se apaga. |
 
-Si el grupo **no arranca**, te quedan los minutos de batería. Ahí el software tiene que apagar ordenado. En Linux, **NUT** (Network UPS Tools) dispara el apagado cuando la UPS informa "en batería y batería baja", avisando a las máquinas secundarias antes de que se apague la principal<Cita f="nut" />. Probalo en una ventana de mantenimiento, no en un corte de verdad.
+Si el grupo **no arranca**, te quedan los minutos de batería. Ahí el software tiene que apagar ordenado. En Linux, **NUT** (Network UPS Tools) dispara el apagado cuando la UPS informa "en batería y batería baja", avisando a las máquinas secundarias antes de que se apague la principal<Cita f="nut" />. Probalo en un laboratorio o en una ventana de mantenimiento, no en un corte de verdad. Cuidado: `upsdrvctl shutdown` corta la salida de la UPS de verdad y apaga todo lo que cuelga de ella<Cita f="nut" />.
+
+El orden importa. Al arrancar, primero la base, después la capa intermedia y al final los web<Cita f="microsoft-asr" />; para apagar se usa el orden inverso, primero los web y al final la base (deducción de oficio, no cita).
 
 En una oficina chica suele no haber grupo: la UPS solo compra tiempo para apagar bien.
 
+Ojo con el calor: la UPS puede alimentar los equipos pero no el aire acondicionado<Cita f="energystar-sala" />. Hasta que arranca el grupo, o durante todo el corte si no arranca, la sala se calienta: cuando falla la refrigeración, subir 30 °C en apenas 5 minutos no es raro<Cita f="ashrae-tc99" />. Averiguá qué cuelga de cada cosa.
+
 ### Qué UPS tenés
 
-La especificación ENERGY STAR (en borrador final, con las definiciones de la norma IEC) distingue tres comportamientos<Cita f="energystar-ups" loc="definiciones" />:
+La especificación ENERGY STAR para UPS (versión 2.0, vigente desde 2019), con definiciones tomadas de la regulación del Departamento de Energía de EE.UU., distingue tres comportamientos<Cita f="energystar-ups" loc="definiciones" />:
 
 - **VFD** (en el comercio, *offline* o *standby*): la salida depende de la tensión y frecuencia de entrada.
 - **VI** (*line-interactive*): además corrige tensiones bajas o altas sostenidas.
@@ -142,7 +163,7 @@ Un PUE de 1 sería una sala donde todo va a servidores y red<Cita f="barroso" lo
 
 Con 8 kW de IT y 12 kW en total (supuesto), PUE = 1,5: por cada kWh útil pagás 1,5.
 
-En Estados Unidos el promedio estimado (con modelos) bajó de 1,6 en 2014 a 1,4 en 2023<Cita f="lbnl-2024" loc="PUE" />. Google informó 1,12 para su flota, y aclaró que según cómo se cuente daba 1,06<Cita f="barroso" loc="§5.1.2" />.
+En Estados Unidos el promedio estimado (con modelos) bajó de 1,55 en 2018 a 1,45 en 2024<Cita f="lbnl-2025" loc="§3.5 y 3.6" />. Google informó 1,12 para su flota, y aclaró que según cómo se cuente daba 1,06<Cita f="barroso" loc="§5.1.2" />.
 
 Límites:
 
@@ -158,7 +179,7 @@ Los niveles (*tiers*) van de I, un camino sin redundancia, a IV, dos caminos act
 
 <Profundizar titulo="Dos caminos que no son dos">
 
-Si cada camino tiene 99,9 % y son **independientes**, ambos caen a la vez con probabilidad $0{,}001^2$: queda 99,9999 %. Si A y B salen del mismo tablero de 99,9 %, ese tablero queda en serie: $0{,}999999 \times 0{,}999 \approx 99{,}9\,\%$. La redundancia que comparte un punto de falla casi no sirve. Es cuenta propia con fallas independientes.
+Si cada camino tiene 99,9 % y son **independientes**, ambos caen a la vez con probabilidad $0{,}001^2$: queda 99,9999 %. Si A y B pasan por un mismo tablero **de salida** (después de las UPS) de 99,9 %, ese tablero queda en serie: $0{,}999999 \times 0{,}999 \approx 99{,}9\,\%$. Si lo compartido está antes de las UPS, la falla no apaga nada al instante, pero si no se repone antes de que se agoten las baterías, caen los dos lados. La redundancia que comparte un punto de falla casi no sirve. Es cuenta propia con fallas independientes.
 
 </Profundizar>
 
@@ -166,14 +187,14 @@ Si cada camino tiene 99,9 % y son **independientes**, ambos caen a la vez con pr
 
 Un kW de IT es un kW de calor: **unos 3 412 BTU/h**<Cita f="nist-811" />, el número con que se habla de equipos de aire. Las salas se arman con **pasillos fríos y calientes** para que el aire que sale no vuelva a entrar<Cita f="barroso" loc="§4.5.1" />. Para chips muy densos se usan placas frías con líquido<Cita f="barroso" loc="§4.5.6" />.
 
-Un servidor **ocioso** no es gratis: un informe supone que en 2023 los convencionales consumían sin trabajar un 36 % de su máximo y los de IA un 20 % de su potencia nominal<Cita f="lbnl-2024" loc="Idle Power" />. Lo ideal sería consumir casi nada sin carga (*energy proportionality*)<Cita f="barroso" loc="§5.3" />.
+Un servidor **ocioso** no es gratis: el modelo de ese informe le asigna a los de IA un 20 % de su potencia nominal, y a los convencionales le pone un piso de 30 % de su máximo<Cita f="lbnl-2025" loc="§3.4.2" />. Lo ideal sería consumir casi nada sin carga (*energy proportionality*)<Cita f="barroso" loc="§5.3" />.
 
 Costo anual, con un promedio de 400 W y precio inventado de US$ 0,10 el kWh: 3 504 kWh, por PUE 1,5 son 5 256 kWh, unos **US$ 526**.
 
-Las **emisiones** dependen de la red que alimenta: para los centros de datos de EE.UU. en 2023 el promedio fue 0,34 kg de CO₂ equivalente por kWh<Cita f="lbnl-2024" loc="emisiones" />. Cambia con el lugar y con la hora, porque cambia la mezcla de generación.
+Las **emisiones** dependen de la red que alimenta: cambian con el lugar y con la hora, porque cambia la mezcla de generación (deducción, no cita).
 
 ### La IA y la densidad
 
-Un servidor de IA con 8 GPU de clase H100 tiene **10,2 kW** de potencia nominal<Cita f="lbnl-2024" loc="Accelerated servers" />, contra unos 750 W a 1 kW o más de máximo en un servidor convencional de dos procesadores<Cita f="lbnl-2024" loc="Server Power" />. A nivel mundial, la IEA estima 485 TWh en 2025 para todos los centros de datos y proyecta 950 TWh en 2030, cerca del 3 % de la electricidad<Cita f="iea-2026" />. Es una proyección, no un dato.
+En el escenario de referencia del informe de LBNL, el consumo promedio de un servidor de IA con 8 GPU sube fuerte hasta 2026 y pasa los 4 kW<Cita f="lbnl-2025" loc="Figura 8" />: es una proyección. A nivel mundial, la IEA estima 485 TWh en 2025 para todos los centros de datos y proyecta 950 TWh en 2030, cerca del 3 % de la electricidad<Cita f="iea-2026" />. Es una proyección, no un dato.
 
 </Formal>

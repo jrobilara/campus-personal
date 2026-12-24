@@ -33,8 +33,8 @@ tarjetas:
     fuente: nist-811
   - id: t-ocioso
     frente: ¿Un servidor sin trabajar consume casi nada?
-    dorso: No. Los modelos de un informe de 2024 le asignan 36 % del máximo a un convencional de 2023.
-    fuente: lbnl-2024
+    dorso: No. El modelo de LBNL le asigna al menos 30 % del máximo a un convencional.
+    fuente: lbnl-2025
 
 ejercicios:
   - id: e-orden-corte
@@ -177,17 +177,17 @@ casos:
         tipo: decision
         texto: Pasaron unos minutos, la red no vuelve y quedan 6 minutos. ¿Y ahora?
         opciones:
-          - texto: Apago ordenado la base de datos mientras hay margen y después el resto.
+          - texto: "Apago ordenado primero los servidores web, así nadie sigue escribiendo, y después la base, mientras hay margen."
             va: final-bien
             consecuencia: Todo queda cerrado limpio antes de que se agote la batería.
-          - texto: Enchufo un calefactor en la UPS porque en la sala hace frío.
+          - texto: Enchufo un ventilador grande en la UPS porque la sala se está calentando.
             va: final-mal
             consecuencia: La UPS se sobrecarga y corta la salida.
       - id: esperar
         tipo: decision
         texto: La UPS marca batería baja. ¿Qué hacés?
         opciones:
-          - texto: Lanzo el apagado ordenado ya, empezando por la base de datos.
+          - texto: "Lanzo el apagado ordenado ya, empezando por los web y después la base."
             va: final-regular
             consecuencia: Llegás justo, con servicios cortados de golpe en el camino.
           - texto: Sigo esperando.
@@ -205,18 +205,18 @@ casos:
         tipo: desenlace
         resultado: mal
         texto: Corte sucio, con recuperación de la base y horas de trabajo.
-    leccion: La UPS compra minutos. El apagado ordenado tiene que estar automatizado y probado antes del corte.
+    leccion: "La UPS compra minutos. El apagado ordenado (primero los web, al final la base, orden de oficio) tiene que estar automatizado y probado antes del corte."
     fuente: nut
 
 problemas:
   - id: p-inventario-ups
-    enunciado: Listá los equipos que cuelgan de una UPS que administres, con sus W y VA de placa o medidos. Compará con los dos máximos de la UPS y anotá el margen en cada uno y la fecha de las baterías.
+    enunciado: Listá los equipos que cuelgan de una UPS que administres, con sus W y VA de placa o los que informe la UPS o la PDU (no midas en 220 V). Compará con los dos máximos de la UPS y anotá el margen en cada uno y la fecha de las baterías.
     fuente: watts-va
     ubicacion: límites en W y VA
     url: https://bookstack.kb.ucla.edu/books/useful-links/page/more-than-you-want-to-know-about-watts-and-amps/revisions/12635
     dificultad: intermedio
   - id: p-ensayo-nut
-    enunciado: En una máquina de laboratorio con NUT, escribí la secuencia de apagado y ensayala con la opción de simulación (upsdrvctl -t shutdown). Anotá cuánto tarda y compará con la autonomía.
+    enunciado: "En un laboratorio con NUT, mirá primero la secuencia con upsdrvctl -t shutdown (no apaga nada). Para medir cuánto tarda, hacé un apagado forzado real con upsmon -c fsd: apaga las máquinas y normalmente corta la salida de la UPS, así que solo en el laboratorio. No corras upsdrvctl shutdown sin -t: corta la salida de la UPS de verdad. Compará el tiempo con la autonomía."
     fuente: nut
     ubicacion: prueba del apagado
     url: https://networkupstools.org/docs/user-manual.chunked/Configuration_notes.html
