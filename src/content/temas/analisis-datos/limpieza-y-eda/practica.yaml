@@ -110,6 +110,36 @@ ejercicios:
     justificacion: La regla solo marca candidatos a revisar. El valor puede ser un error, pero también una observación real e informativa, y por eso se investiga antes de decidir.
     fuente: nist-outliers
 
+  - id: e-orden-flujo-limpieza
+    tipo: ordenar
+    enunciado: |
+      Ordená el flujo de limpieza del export de tickets. Criterio: primero se mide lo que llegó; los duplicados salen antes de tocar valores; las unidades se corrigen antes de decidir faltantes y de calcular vallas; los extremos se revisan al final.
+    pasos:
+      - 'Contar filas y columnas tal como llegaron'
+      - 'Quitar las filas repetidas'
+      - 'Corregir los valores cargados en otra unidad'
+      - 'Decidir qué hacer con los faltantes'
+      - 'Calcular las vallas del diagrama de caja'
+      - 'Revisar de a uno los valores que quedaron fuera'
+    explicacion: |
+      Contar primero te deja saber cuánto sacó cada paso. Las vallas van después de corregir unidades para que los cuartiles se calculen sobre datos comparables, y marcar un extremo es el comienzo de la revisión, no un borrado.
+  - id: e-media-con-faltantes-lentos
+    tipo: numerico
+    enunciado: |
+      De 200 tickets, 180 tienen minutos cargados y promedian 60. Los otros 20 están vacíos porque siguen abiertos, y sabés que terminaron promediando 300 minutos. ¿Cuál es la media real de los 200? Respondé en minutos.
+    respuesta: 84
+    tolerancia:
+      absoluta: 0.5
+    unidad: min
+    explicacion: |
+      Se suman los totales: $180 \times 60 + 20 \times 300 = 10800 + 6000 = 16800$. Dividido por 200 da 84 min. Si borrás los vacíos informás 60.
+    erroresComunes:
+      - valor: 60
+        explicacion: Esa es la media de los cargados. Los 20 que faltan no se parecen a los demás.
+      - valor: 180
+        explicacion: Promediaste 60 con 300 sin ponderar por la cantidad de tickets de cada grupo.
+    fuente: vanbuuren
+
 casos:
   - id: c-excel-listo-para-analizar
     titulo: El Excel que llegó "listo para analizar"
@@ -184,3 +214,60 @@ problemas:
     fuente: emc-ds
     ubicacion: cap. 3, §3.2.2 (Dirty Data), pp. 85-87
     dificultad: intermedio
+
+trivia:
+  - id: q-cero-por-faltante
+    pregunta: 'Tres tickets: 40 min, 50 min y uno sin dato que el sistema guardó como 0. ¿Cuál es la media de los tickets con dato?'
+    opciones:
+      - { texto: '45 min', correcta: true }
+      - { texto: '30 min' }
+      - { texto: '40 min' }
+      - { texto: '50 min' }
+    explicacion: 'El 0 es un faltante disfrazado: se saca de la cuenta y queda (40 + 50) / 2 = 45. Si lo dejás como número, da 30.'
+    dificultad: basico
+    fuente: emc-ds
+    ubicacion: '§3.2.2, pp. 85-86'
+  - id: q-valla-que-marca
+    pregunta: 'Una columna tiene Q1 = 20 y Q3 = 30. Con la regla de 1,5 IQR, ¿cuál de estos valores queda marcado?'
+    opciones:
+      - { texto: '46', correcta: true }
+      - { texto: '44' }
+      - { texto: '31' }
+      - { texto: '6' }
+    explicacion: 'El IQR es 10, así que las vallas están en 20 - 15 = 5 y 30 + 15 = 45. Solo 46 queda afuera.'
+    dificultad: intermedio
+    fuente: nist-eda
+    ubicacion: '§1.3.3.7'
+  - id: q-mnar-reconocer
+    pregunta: 'Los sensores de temperatura dejan de reportar justamente cuando hace más calor, y no hay otra columna que lo explique. ¿Qué tipo de faltante es?'
+    opciones:
+      - { texto: 'MNAR: depende del propio valor que falta', correcta: true }
+      - { texto: 'MCAR: todas las lecturas tienen la misma chance de faltar' }
+      - { texto: 'MAR: depende solo de columnas que están completas' }
+      - { texto: 'Duplicado: la lectura se cargó dos veces' }
+    explicacion: 'La chance de faltar crece con la temperatura, que es justo el dato ausente. Por eso las filas que quedan no representan los días calurosos.'
+    dificultad: intermedio
+    fuente: vanbuuren
+    ubicacion: '§1.2'
+  - id: q-media-o-mediana-error-unidad
+    pregunta: 'Los tiempos son 40, 45, 50, 55 y 180 min, pero el de 180 se cargó como 3 (horas). ¿Qué medida se mueve más?'
+    opciones:
+      - { texto: 'La media: baja de 74 a 38,6', correcta: true }
+      - { texto: 'La mediana: baja de 50 a 3' }
+      - { texto: 'Las dos bajan lo mismo' }
+      - { texto: 'Ninguna cambia' }
+    explicacion: 'La mediana pasa de 50 a 45; la media, de 74 a 38,6. La mediana mira posiciones y por eso resiste mejor un valor extremo.'
+    dificultad: intermedio
+    fuente: nist-ubicacion
+    ubicacion: '§1.3.5.1'
+  - id: q-mismo-id-distinto-valor
+    pregunta: 'Dos filas tienen el mismo id de ticket y distintos minutos. ¿Qué hace df.drop_duplicates() sin argumentos?'
+    opciones:
+      - { texto: 'Deja las dos, porque no son iguales en todas las columnas', correcta: true }
+      - { texto: 'Deja solo la primera, porque el id se repite' }
+      - { texto: 'Deja solo la última, porque es la más nueva' }
+      - { texto: 'Borra las dos por conflictivas' }
+    explicacion: 'Por defecto compara todas las columnas. Para mirar solo el id hay que pasar subset, y antes conviene resolver cuál valor es el bueno.'
+    dificultad: basico
+    fuente: pandas-docs
+    ubicacion: 'DataFrame.drop_duplicates'
