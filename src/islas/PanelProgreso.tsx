@@ -166,7 +166,7 @@ function Juego({ cat, p }: { cat: Catalogo; p: Progreso }) {
       {proyectos.length > 0 && (
         <>
           <h3>Proyectos empezados</h3>
-          <ul>{proyectos.map((x) => <li key={x.id}>{x.titulo}: {x.hechos} de {x.total} pasos{x.hechos === x.total ? ' · terminado' : ''}</li>)}</ul>
+          <ul>{proyectos.map((x) => <li key={x.id}><a href={url(`proyectos/${x.id}/`)}>{x.titulo}</a>: {x.hechos} de {x.total} pasos{x.hechos === x.total ? ' · terminado' : ''}</li>)}</ul>
         </>
       )}
     </section>
