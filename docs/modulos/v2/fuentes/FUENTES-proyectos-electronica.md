@@ -59,7 +59,7 @@
 | 7 | Sensor entre 1,25 y 2 m; obstáculos a ≥2 veces su altura sobre la boca del pluviómetro | s-montar | omm8 | cap. 1 (texto y anexo de clasificación) | Texto del PDF (pdftotext) |
 
 ## Código: qué se probó
-- Semáforo y probador (C++): compilados con g++ contra un Arduino.h de mentira y simulados en la PC. No compilados con avr-gcc ni cargados en una placa. Contador de lluvia: solo compilado igual. Tras las correcciones se volvieron a correr las simulaciones y el código de cada YAML coincide con el probado. El REPL de s-calibrar (termómetro), mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.
+- Semáforo y probador (C++): compilados con g++ contra un Arduino.h de mentira y simulados en la PC. No compilados con avr-gcc ni cargados en una placa. Contador de lluvia: solo compilado igual. Tras las correcciones se volvieron a correr las simulaciones y el código de cada YAML coincide con el probado. El REPL de s-calibrar (termómetro), los comandos de mpremote (mip install, run, rm, cp), mosquitto_passwd, mosquitto -c, mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.
 - term.py: corrido en la PC con módulos falsos (48 h simuladas). huecos.py y fft.py: corridos con datos sintéticos. captura.py: solo chequeo de sintaxis.
 
 ## Precios (2026-12, por buscador; no se abrió cada tienda salvo el pluviómetro)

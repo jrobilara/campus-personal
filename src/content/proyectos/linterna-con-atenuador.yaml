@@ -50,7 +50,7 @@ pasos:
   - id: s-mosfet
     titulo: Sumá el MOSFET como llave del lado bajo
     detalle: >-
-      Sacá las pilas. Uní los tres cátodos de los LED y llevalos al drenador (D); la fuente (S) va a negativo. De la pata 3 del 555 a la compuerta (G) poné 1 kΩ (así la carga de la compuerta no le pide al 555 más de unos 5 mA), y de la compuerta a negativo 100 kΩ para que la llave quede abierta si el 555 no maneja nada. La hoja del TN0702N3 garantiza como mucho 2,5 Ω con 3 V en la compuerta y 5 Ω con 2 V; aguanta 20 V entre D y S, 530 mA y ±20 V en la compuerta. Con 45 mA pierde como mucho 0,11 V con 3 V (0,23 V con 2 V) y disipa unos 10 mW en el peor caso, contra 1 W. El orden de las patas se mira en la figura «Pin Configurations» de su hoja, no lo adivines.
+      Sacá las pilas. Uní los tres cátodos de los LED y llevalos al drenador (D); la fuente (S) va a negativo. De la pata 3 del 555 a la compuerta (G) poné 1 kΩ (así la carga de la compuerta no le pide al 555 más de unos 5 mA), y de la compuerta a negativo 100 kΩ para que la llave quede abierta si el 555 no maneja nada. La hoja del TN0702N3 garantiza como mucho 2,5 Ω con 3 V en la compuerta y 5 Ω con 2 V; aguanta 20 V entre D y S, 530 mA y ±20 V en la compuerta. Con 45 mA pierde como mucho 0,11 V con 3 V (0,23 V con 2 V) y disipa unos 10 mW en el peor caso, contra 1 W. Con la cara plana hacia vos y las patas hacia abajo, de izquierda a derecha: fuente (S), compuerta (G), drenador (D). Vale para el TN0702N3; en otro MOSFET mirá su hoja.
     fuente: tn0702
   - id: s-medir
     titulo: Medí la corriente y comparala con la cuenta
@@ -58,10 +58,15 @@ pasos:
       La corriente se mide en serie. Nunca pongas una punta en cada polo de las pilas con el medidor en mA: es un corto.
 
       1. Sacá las pilas y soltá de la protoboard el cable rojo del portapilas.
+
       2. Punta negra en COM, roja en el borne de mA, perilla del medidor en mA de continua (200 mA).
+
       3. Punta roja al cable rojo suelto; punta negra a la fila de donde lo sacaste.
+
       4. Poné las pilas y anotá la corriente con el brillo al máximo y al mínimo.
+
       5. Sacá las pilas y el medidor, y volvé a enchufar el cable rojo.
+
       6. Pasá la punta roja al borne de V y el medidor a V de continua. Recién ahí poné las pilas y, al máximo, medí entre los rieles, sobre cada LED y del drenador (D) a negativo.
 
       Calculado al máximo: sumá (V rieles − V del LED − V de D) / 100 de los tres, más menos de 1 mA del 555. Tienen que diferir menos de 20 %. Si no: LED sin resistencia, MOSFET que no cierra o medidor en otro rango. Al mínimo pesan parecido el 555 y el 1 % que les queda a los LED: para que no gaste nada, apagá con la llave.
@@ -104,6 +109,12 @@ fuentes:
     titulo: TN0702, hoja de datos (DSFP-TN0702)
     url: https://datasheet.octopart.com/TN0702N3-Supertex-datasheet-534181.pdf
     ubicacion: "Absolute maximum ratings, Thermal y Electrical characteristics, Pin Configurations"
+  - id: tn0702-microchip
+    tipo: doc-oficial
+    autor: Microchip Technology
+    titulo: TN0702, hoja de datos (DS20005941A, 2020)
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702-N-Channel-Enhancement-Mode-Vertical-DMOS-FET-Data-Sheet-20005941A.pdf
+    ubicacion: "Electrical characteristics y tabla 3-1 (patas)"
   - id: 1n4148
     tipo: doc-oficial
     autor: Vishay

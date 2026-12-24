@@ -42,3 +42,8 @@ H1 a H7: **cerrados**. Patas del DS18B20 correctas. Las tres partes, juntas y en
 **H8 (menor, nuevo): la lista de lo no probado está incompleta.** En `FUENTES-proyectos-electronica.md`, «Código: qué se probó», cambiar «El REPL de s-calibrar (termómetro), mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.» por «El REPL de s-calibrar (termómetro), los comandos de mpremote (mip install, run, rm, cp), mosquitto_passwd, mosquitto -c, mosquitto.conf y el comando de mosquitto_sub no se ejecutaron.»
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)
+
+## Cierre final (2026-12-24, director)
+H8: aplicado con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

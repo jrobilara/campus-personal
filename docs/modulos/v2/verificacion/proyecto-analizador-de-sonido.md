@@ -37,3 +37,8 @@ H1 a H4: **cerrados**. 3,5 kHz → 0,56 y 2,8 kHz → 0,74: coinciden texto y cu
 **H5 (menor, nuevo; el texto venía de mi corrección): el orden de la rama de realimentación queda libre.** Si el 10 µF va pegado a la entrada −, «+ hacia la resistencia» lo deja al revés (1,65 V). En `s-amplificar` cambiar «y de entrada − a AGND, 1 kΩ en serie con 10 µF.» por «y de entrada − a 1 kΩ, de ahí al + de un 10 µF, y el − de ese capacitor a AGND.»
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)
+
+## Cierre final (2026-12-24, director)
+H5: aplicado con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

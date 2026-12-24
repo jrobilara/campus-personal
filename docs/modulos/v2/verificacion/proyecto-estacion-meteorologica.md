@@ -50,3 +50,8 @@ H1 a H10: **cerrados** (`s-fabricar` mide la polaridad antes; borneras; `mosquit
 **H11 (medio, nuevo): la polaridad se comprueba en `s-fabricar` pero no en los otros dos momentos en que se conecta el cable cortado.** En `s-consumo` (antes de la placa, contra el DevKitC) y en `s-montar` (hay que soltarlo de la bornera para pasarlo por la caja), dos hilos cruzados queman la placa o invierten el 470 µF. En `s-consumo`, antes de «Medí los 5 V en el extremo lejano», agregar: «Antes de unir el cable cortado a la placa, enchufá el cargador y medí cuál de sus puntas es +5 V (sin que se toquen); desenchufá y recién ahí conectá.» Al final de `s-montar`: «Al volver a atornillar el cable, repetí la medición de polaridad antes de conectarlo a la bornera.»
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 0 menores abiertos)
+
+## Cierre final (2026-12-24, director)
+H11: aplicado con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

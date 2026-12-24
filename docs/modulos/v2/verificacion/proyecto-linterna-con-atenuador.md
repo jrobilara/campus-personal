@@ -43,3 +43,8 @@ H1 a H5: **cerrados** (procedimiento de medición en orden y sin corto; 180 Ω c
 **H7 (menor, nuevo): los seis pasos de `s-medir` salen en un solo párrafo** (`lib/texto-corto.ts` no hace listas y junta las líneas). Dejar una línea en blanco entre 1, 2, 3, 4, 5 y 6.
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 1 menor abiertos)
+
+## Cierre final (2026-12-24, director)
+H6 y H7: aplicado con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

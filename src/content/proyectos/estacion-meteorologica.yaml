@@ -85,7 +85,7 @@ pasos:
   - id: s-consumo
     titulo: Medí consumo y caída en el cable
     detalle: >-
-      Con un cable de 5 m ida y vuelta de 24 AWG (unos 0,8 Ω) y picos de 500 mA (la hoja del módulo pide una fuente de al menos 0,5 A) se pierden 0,4 V; con 28 AWG, cerca de 1 V, y el micro se reinicia. Medí los 5 V en el extremo lejano con el wifi trabajando: en promedio apuntá a 4,75 V o más; en los picos, que el multímetro no ve, va a bajar unas décimas más: por eso el capacitor de 470 µF y el cable grueso.
+      Con un cable de 5 m ida y vuelta de 24 AWG (unos 0,8 Ω) y picos de 500 mA (la hoja del módulo pide una fuente de al menos 0,5 A) se pierden 0,4 V; con 28 AWG, cerca de 1 V, y el micro se reinicia. Antes de unir el cable cortado a la placa, enchufá el cargador y medí cuál de sus puntas es +5 V (sin que se toquen); desenchufá y recién ahí conectá. Medí los 5 V en el extremo lejano con el wifi trabajando: en promedio apuntá a 4,75 V o más; en los picos, que el multímetro no ve, va a bajar unas décimas más: por eso el capacitor de 470 µF y el cable grueso.
     fuente: wroom
   - id: s-esquema
     titulo: Dibujá el esquema y pasá ERC
@@ -105,7 +105,7 @@ pasos:
   - id: s-montar
     titulo: Montala a la sombra y ventilada
     detalle: >-
-      Sensor en un abrigo ventilado, a la sombra, entre 1,25 y 2 m del suelo, separado de la placa (que calienta) con un cable de I2C corto, de menos de 30 cm. Pluviómetro nivelado, a una distancia de paredes y árboles de al menos dos veces su altura por encima de la boca. La placa en caja estanca con los cables entrando por abajo; el cargador, adentro de casa.
+      Sensor en un abrigo ventilado, a la sombra, entre 1,25 y 2 m del suelo, separado de la placa (que calienta) con un cable de I2C corto, de menos de 30 cm. Pluviómetro nivelado, a una distancia de paredes y árboles de al menos dos veces su altura por encima de la boca. La placa en caja estanca con los cables entrando por abajo; el cargador, adentro de casa. Al volver a atornillar el cable, repetí la medición de polaridad antes de conectarlo a la bornera.
     fuente: omm8
   - id: s-comparar
     titulo: Comparalo un mes con la estación oficial
