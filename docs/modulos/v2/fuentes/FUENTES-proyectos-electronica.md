@@ -28,3 +28,10 @@
 | 4 | Firmas de MQTTClient y publish | s-programa-2 | umqtt | simple.py | WebFetch (resumen de la página) |
 | 5 | Desde 2.0 hay que declarar autenticación; password_file | s-broker | mosquitto | toda la página | WebFetch (resumen de la página) |
 | 6 | Alimentación de entrada 1,8 a 5,5 V | s-graficar, seguir | picow | product brief | Texto del PDF (pdftotext) |
+
+## probador-de-componentes
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | 40 mA absoluto por pata; ADC de 10 bits | s-circuito | atmega328p | cap. 23 y §28.1 | Ubicación tomada de los temas de la rama; no reabierta |
+| 2 | 1,8 a 6,0 V (absoluto 7,0); ±2 mA en entradas; offset ±4,5 mV; operacional sin usar | s-seguidor | mcp6002 | Ratings, DC specs, §4.5 | Texto del PDF (pdftotext) |
+| 3 | A un tau la carga está en 63,2 % | s-programa-2 | openstax-rc | §10.5 | WebFetch (resumen de la página) |
