@@ -51,3 +51,8 @@ Solo lo cambiado en `fbe60ee`. Sin builds ni Playwright.
 1. **[menor]** Fuente `nist-residuos-forma`: el `titulo` dice «Is the functional part of the model adequate?», pero la página se titula «How can I assess the sufficiency of the functional part of the model?» (leído en el original). Arreglo: copiar el título real.
 
 Estado del tema: OBSERVADO · 1 abierto
+
+## Cierre final (2026-12-24, director)
+Corregido el título de `nist-residuos-forma` con el que dio la ronda 2. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos
