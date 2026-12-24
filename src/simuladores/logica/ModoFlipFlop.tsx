@@ -60,6 +60,7 @@ export default function ModoFlipFlop(props: { tipo: TipoFF }) {
         { clave: 'flancos', etiqueta: 'Flancos', valor: flancos },
         { clave: 'estado', etiqueta: 'Estado', valor: e.estado, tono: e.estado === 'normal' ? undefined : 'alerta' },
       ]} />
+      <Aviso tono="aviso">{tipo === 'sr' && a && b && e.estado !== 'no válido' && 'S y R están las dos en 1: dale un flanco de reloj para ver qué pasa.'}</Aviso>
       <Aviso>{e.estado === 'no válido' && 'No válido: S y R a la vez piden poner y borrar. Con compuertas NOR, Q y /Q quedan las dos en 0.'}</Aviso>
       <Aviso>{e.estado === 'impredecible' && 'Impredecible: al soltar S y R juntas después del caso no válido, no se puede saber en qué queda. Poné o borrá para recuperarlo.'}</Aviso>
     </div>

@@ -37,6 +37,7 @@ test('flip-flop: D solo cambia con el flanco; SR no válido e impredecible', asy
   await control(fig, 'tipo').selectOption('sr');
   await control(fig, 's').check();
   await control(fig, 'r').check();
+  await expect(fig).toContainText('dale un flanco de reloj');
   await control(fig, 'flanco').click();
   await expect(lectura(fig, 'estado')).toHaveText('no válido');
   await expect(lectura(fig, 'q')).toHaveText('0');
