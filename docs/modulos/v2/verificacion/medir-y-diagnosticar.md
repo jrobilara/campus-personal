@@ -46,3 +46,8 @@ Simulador `SimCircuito`: pendiente de ver en pantalla.
 - **H6 (medio).** El renglón de CAT III cita `fluke`, «Safety Information», y el pasaje de las categorías está en «Introduction» (página anterior a «Safety Information»). Cambiar el `loc` a «Introduction».
 
 Estado del tema: OBSERVADO · 1 abierto
+
+## Cierre final (2026-12-24, director)
+Aplicado H6 como lo pidió la ronda 2. Lo vuelve a mirar la validación Opus del área.
+
+Estado del tema: APROBADO · 0 abiertos

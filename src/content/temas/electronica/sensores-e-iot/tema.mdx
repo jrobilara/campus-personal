@@ -45,7 +45,7 @@ fuentes:
     titulo: MQTT Version 5.0, OASIS Standard
     url: https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html
     edicion: marzo 2019
-    ubicacion: "§3.1.2.5, §3.3.1.3, §4.3 y §4.7"
+    ubicacion: "§3.1.2.5, §3.1.3.2.2, §3.3.1.3, §4.3 y §4.7"
   - id: nist8259a
     tipo: doc-oficial
     autor: NIST
@@ -158,7 +158,7 @@ Para suavizar el ruido, tomá varias muestras seguidas y promedialas. Eso no arr
 - **Retained**: el broker guarda el último mensaje del tópico y se lo entrega al que se suscribe después<Cita f="mqtt5" loc="§3.3.1.3" />.
 - **Will**: un mensaje que el nodo deja cargado y el broker publica si la conexión se corta sin despedida<Cita f="mqtt5" loc="§3.1.2.5" />. Sirve para un equipo que está siempre conectado.
 
-Con un nodo a pila que duerme, el Will no alcanza. Si antes de dormir se despide como corresponde, el broker descarta el Will<Cita f="mqtt5" loc="§3.1.2.5" />. Si se duerme sin despedirse, al pasar una vez y media el *keep alive* el broker cierra la conexión y lo publica en cada ciclo, o sea falsas alarmas<Cita f="mqtt5" loc="§3.1.2.10" />. Lo que sirve es que lo vigile el que recibe: si el nodo manda cada 10 minutos y pasan tres ciclos sin una lectura, el tablero avisa. (El número de ciclos es un criterio de diseño tuyo.)
+Con un nodo a pila que duerme, el Will solo, sin configurar nada más, no alcanza. Si antes de dormir se despide como corresponde, el broker descarta el Will<Cita f="mqtt5" loc="§3.1.2.5" />. Si se duerme sin despedirse, al pasar una vez y media el *keep alive* el broker cierra la conexión y lo publica en cada ciclo, o sea falsas alarmas<Cita f="mqtt5" loc="§3.1.2.10" />. MQTT 5 suma un plazo de espera (*Will Delay Interval*): el broker aguanta ese tiempo, o hasta que venza la sesión, y no publica nada si el nodo vuelve antes<Cita f="mqtt5" loc="§3.1.3.2.2" />. Lo más simple es que lo vigile el que recibe: si el nodo manda cada 10 minutos y pasan tres ciclos sin una lectura, el tablero avisa. (El número de ciclos es un criterio de diseño tuyo.)
 
 Por eso al riego no le mandás "cambiá de estado", sino "quedate abierto 60 segundos": si el mensaje llega repetido, no pasa nada raro. Y la bomba se apaga sola aunque se caiga la red.
 

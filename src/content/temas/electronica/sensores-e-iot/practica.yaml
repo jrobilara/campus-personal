@@ -20,7 +20,7 @@ tarjetas:
     fuente: mqtt5
   - id: t-will
     frente: Un nodo a pila duerme y manda un dato cada 10 minutos. ¿Cómo se entera el tablero de que se quedó sin pila?
-    dorso: Vigilando del lado que recibe; si pasan varios períodos sin lectura, avisa. El **Will** sirve para equipos siempre conectados, no para uno que duerme.
+    dorso: Vigilando del lado que recibe; si pasan varios períodos sin lectura, avisa. El **Will** solo daría falsas alarmas con un nodo que duerme, salvo que le configures un plazo de espera (MQTT 5).
     fuente: mqtt5
   - id: t-corriente-media
     frente: ¿Qué número decide cuánto dura la pila de un nodo que duerme?
