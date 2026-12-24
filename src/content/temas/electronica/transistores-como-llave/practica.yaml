@@ -1,0 +1,230 @@
+tarjetas:
+  - id: t-llave-dos-estados
+    frente: ¿Por qué un transistor usado como llave se lleva a los extremos y no a mitad de camino?
+    dorso: Porque a medias tiene tensión y corriente a la vez, y eso se convierte en calor.
+    fuente: fiore-semi
+  - id: t-bjt-gobierna
+    frente: ¿Qué magnitud gobierna un BJT y cuál un MOSFET?
+    dorso: El BJT se gobierna con corriente de base; el MOSFET, con tensión de compuerta.
+    fuente: fiore-semi
+  - id: t-beta-forzada
+    frente: Para saturar un BJT, ¿por qué no calculás la base con la ganancia típica?
+    dorso: Porque $\beta$ varía mucho; se fuerza una relación cercana a 10 para asegurar la saturación.
+    fuente: fiore-semi
+  - id: t-umbral
+    frente: ¿Qué indica $V_{GS(th)}$ de un MOSFET?
+    dorso: Cuándo empieza a conducir una corriente mínima, no cuándo está prendido del todo.
+    fuente: ds-irlz44n
+  - id: t-nivel-logico
+    frente: ¿Qué mirás en la hoja de datos para saber si un pin de 3,3 V prende bien un MOSFET?
+    dorso: Que la $R_{DS(on)}$ esté garantizada a un $V_{GS}$ de 3,3 V o menos.
+    fuente: ds-irlz44n
+  - id: t-rueda-libre
+    frente: ¿Qué pasa si cortás la corriente de un motor sin diodo de rueda libre?
+    dorso: La bobina genera un pico de tensión que puede romper el transistor.
+    fuente: fiore-semi
+  - id: t-pulldown-compuerta
+    frente: ¿Para qué sirve una resistencia entre compuerta y fuente?
+    dorso: Para que la llave quede abierta cuando nadie está manejando la compuerta.
+    fuente: ti-compuerta
+  - id: t-lado-bajo
+    frente: ¿Dónde queda un MOSFET N en una llave de lado bajo?
+    dorso: Entre la carga y masa, con la carga conectada al positivo.
+    fuente: ti-loadswitch
+  - id: t-cmos-reposo
+    frente: ¿Por qué una compuerta CMOS casi no consume cuando no cambia de estado?
+    dorso: Porque nunca quedan conduciendo a la vez el camino a la alimentación y el camino a masa.
+    fuente: mit6004-cmos
+
+ejercicios:
+  - id: e-resistencia-base
+    tipo: numerico
+    enunciado: |
+      Querés saturar un BJT que maneja un relé de 80 mA desde un pin de 5 V, con $I_C/I_B = 10$ y $V_{BE} = 0{,}7$ V. ¿Qué resistencia de base te da la cuenta, en Ω?
+    respuesta: 537.5
+    tolerancia:
+      relativa: 0.02
+    unidad: Ω
+    explicacion: |
+      $I_B = 80/10 = 8$ mA. $R_B = (5-0{,}7)/0{,}008 = 537{,}5$ Ω. Tomás el valor comercial de abajo (470 Ω) para saturar con margen.
+    erroresComunes:
+      - valor: 625
+        explicacion: Te olvidaste de restar los 0,7 V de la juntura base-emisor.
+      - valor: 53.75
+        explicacion: Usaste los 80 mA del relé como corriente de base. La base lleva la décima parte.
+    fuente: fiore-semi
+  - id: e-potencia-mosfet
+    tipo: numerico
+    enunciado: |
+      Una tira de LED toma 2 A a través de un MOSFET con $R_{DS(on)} = 35$ mΩ. ¿Cuántos mW disipa la llave?
+    respuesta: 140
+    tolerancia:
+      absoluta: 1
+    unidad: mW
+    explicacion: |
+      $P = I^2 R = 2^2 \cdot 0{,}035 = 0{,}14$ W.
+    erroresComunes:
+      - valor: 70
+        explicacion: Multiplicaste por la corriente una sola vez. Eso es la caída en mV, no la potencia.
+    fuente: ds-irlz44n
+  - id: e-elegir-llave
+    tipo: opcion-multiple
+    enunciado: Un micro de **3,3 V** tiene que prender un motor de 1 A. ¿Qué elegís?
+    opciones:
+      - texto: El pin directo al motor, con una resistencia en serie.
+        explicacion: El pin no entrega 1 A, y la resistencia solo le sacaría tensión al motor.
+      - texto: Un MOSFET N que garantice su resistencia con 2,5 V o 3,3 V en la compuerta, con diodo de rueda libre.
+        correcta: true
+        explicacion: Se prende bien con el pin, disipa poco y el diodo absorbe el pico.
+      - texto: Cualquier MOSFET cuyo umbral sea menor a 3,3 V.
+        explicacion: El umbral solo dice cuándo empieza a conducir. A 3,3 V podría quedar a medias y calentar.
+    fuente: ds-irlz44n
+  - id: e-orden-llave-motor
+    tipo: ordenar
+    enunciado: Ordená lo que pasa al apagar un motor manejado por un MOSFET con diodo de rueda libre.
+    pasos:
+      - El programa pone el pin en bajo.
+      - La compuerta se descarga y el MOSFET se abre.
+      - La bobina sube la tensión del drenaje para seguir empujando corriente.
+      - El diodo entra en conducción y la corriente circula por él hasta apagarse.
+    explicacion: El diodo no hace nada mientras el motor anda, porque está en inversa. Actúa solo cuando la bobina invierte su tensión.
+    fuente: fiore-semi
+  - id: e-parejas-protecciones
+    tipo: emparejar
+    enunciado: Uní cada componente con el problema que evita.
+    pares:
+      - { izquierda: Diodo en paralelo con el motor, derecha: Pico de tensión al cortar la bobina }
+      - { izquierda: Resistencia de compuerta a fuente, derecha: Llave que se prende sola con el pin sin configurar }
+      - { izquierda: Resistencia en serie con la compuerta, derecha: Golpe de corriente en el pin al conmutar }
+      - { izquierda: Resistencia de base, derecha: Exceso de corriente en la juntura de un BJT }
+    distractores: [Ruido de la red de 220 V]
+    explicacion: Cada uno cuida algo distinto y ninguno reemplaza a otro.
+    fuente: ti-compuerta
+
+casos:
+  - id: c-motor-resetea
+    titulo: El robot se reinicia cuando arranca el motor
+    rol: Armaste un carrito con un micro de 5 V, un MOSFET de nivel lógico y un motor a pilas.
+    contexto: |
+      El motor gira, pero a los pocos arranques la placa se reinicia y una vez se quemó el MOSFET. El motor tiene la llave en el lado bajo y no pusiste diodo.
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: ¿Qué hacés primero, con todo desconectado?
+        opciones:
+          - texto: Repaso el circuito contra el esquema y agrego el diodo de rueda libre sobre el motor.
+            va: alimentacion
+            consecuencia: El MOSFET deja de estar expuesto al pico. Los reinicios bajan, pero siguen de a ratos.
+          - texto: Cambio el MOSFET por uno igual y vuelvo a probar.
+            va: final-mal
+            consecuencia: Se quema de nuevo en la tercera parada.
+          - texto: Pongo el diodo en serie con el motor.
+            va: final-mal
+            consecuencia: El motor anda con menos tensión y el pico sigue sin tener camino. El diodo tenía que ir en paralelo.
+      - id: alimentacion
+        tipo: decision
+        texto: Quedan reinicios al arrancar. El micro y el motor comparten las mismas cuatro pilas.
+        opciones:
+          - texto: Alimento el micro aparte (o lo desacoplo bien) y uno las masas en un solo punto.
+            va: final-bien
+            consecuencia: El arranque del motor ya no hunde la alimentación del micro.
+          - texto: Agrego una pausa en el programa antes de prender el motor.
+            va: final-regular
+            consecuencia: El reinicio ocurre igual, un poco más tarde.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Carrito estable. Separaste las dos causas, el pico de la bobina y la caída de tensión en el arranque.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: El programa no puede arreglar una alimentación que se hunde.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Sigue fallando y ya gastaste piezas. Primero se entiende el camino de la corriente.
+    leccion: Una carga inductiva se apaga con un camino preparado para su corriente, y un motor que arranca no debería mandar sobre la alimentación del micro.
+    fuente: fiore-semi
+
+problemas:
+  - id: p-fiore-llave
+    enunciado: Resolvé en papel el manejador de LED saturado del libro y después diseñá uno para un relé de 5 V y 70 mA, justificando la resistencia de base y el diodo.
+    fuente: fiore-semi
+    ubicacion: cap. 4, §4.7 y problemas del capítulo
+    dificultad: intermedio
+  - id: p-hoja-mosfet
+    enunciado: Bajá la hoja de datos de dos MOSFET distintos y compará a qué VGS garantizan la RDS(on). Decidí cuál sirve para un micro de 3,3 V y 1 A, y calculá la potencia.
+    fuente: ds-irlz44n
+    ubicacion: tabla de características estáticas (como modelo de lectura)
+    dificultad: intermedio
+  - id: p-inversor-mosfet
+    enunciado: Con el modelo llave-resistencia, calculá la salida de un inversor con RL = 10 kΩ y RON = 100 Ω a 5 V, en los dos estados.
+    fuente: mit6002-llave
+    ubicacion: clase 5, modelo SR
+    dificultad: basico
+
+trivia:
+  - id: q-que-gobierna-mosfet
+    pregunta: Un MOSFET se gobierna principalmente con…
+    opciones:
+      - { texto: La tensión entre compuerta y fuente, correcta: true }
+      - { texto: La corriente continua que entra por la compuerta }
+      - { texto: La temperatura del encapsulado }
+      - { texto: La tensión entre drenaje y alimentación }
+    explicacion: La compuerta está aislada y en continua casi no toma corriente. La que se gobierna con corriente de base es la del BJT.
+    dificultad: basico
+    fuente: fiore-semi
+    ubicacion: §12.4
+  - id: q-diodo-flyback
+    pregunta: ¿Cómo se conecta el diodo de rueda libre en un motor de lado bajo?
+    opciones:
+      - { texto: En paralelo con el motor, con el cátodo al positivo, correcta: true }
+      - { texto: En paralelo con el motor, con el ánodo al positivo }
+      - { texto: En serie con el motor }
+      - { texto: Entre la compuerta y el pin }
+    explicacion: Tiene que estar en inversa mientras el motor anda. Con el ánodo al positivo haría un cortocircuito al prender.
+    dificultad: intermedio
+    fuente: fiore-semi
+    ubicacion: §4.7
+  - id: q-calor-medias
+    pregunta: ¿Cuándo disipa más un transistor usado como llave?
+    opciones:
+      - { texto: Cuando queda a medio camino entre abierto y cerrado, correcta: true }
+      - { texto: Cuando está completamente abierto }
+      - { texto: Cuando está completamente cerrado }
+      - { texto: Disipa lo mismo en cualquier estado }
+    explicacion: Abierto casi no tiene corriente y cerrado casi no tiene tensión. A medias tiene las dos.
+    dificultad: basico
+    fuente: fiore-semi
+  - id: q-pin-maximo
+    pregunta: En el ATmega328P, el máximo absoluto de corriente por pin es…
+    opciones:
+      - { texto: 40 mA, correcta: true }
+      - { texto: 4 mA }
+      - { texto: 400 mA }
+      - { texto: 1 A }
+    explicacion: Es un límite de daño, no de trabajo. Para cualquier carga mayor va una llave.
+    dificultad: intermedio
+    fuente: ds-atmega328p
+  - id: q-saturacion
+    pregunta: Un BJT usado como llave cerrada está en…
+    opciones:
+      - { texto: Saturación, correcta: true }
+      - { texto: Corte }
+      - { texto: Zona activa lineal }
+      - { texto: Ruptura }
+    explicacion: Corte es la llave abierta. La zona activa sirve para amplificar y ahí disipa mucho más.
+    dificultad: basico
+    fuente: fiore-semi
+    ubicacion: §4.7
+  - id: q-umbral-significado
+    pregunta: Un MOSFET tiene umbral de 2 V. Con 2 V en la compuerta…
+    opciones:
+      - { texto: Apenas empieza a conducir, correcta: true }
+      - { texto: Está cerrado del todo }
+      - { texto: Ya alcanzó su resistencia mínima }
+      - { texto: Se daña la compuerta }
+    explicacion: El umbral se mide con corrientes de microamperes. La resistencia baja recién se garantiza con bastante más tensión.
+    dificultad: intermedio
+    fuente: ds-irlz44n

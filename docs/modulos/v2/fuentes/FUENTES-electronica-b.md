@@ -21,3 +21,20 @@
 | 15 | Schottky en serie protege contra polaridad invertida | Formal, q-protege-polaridad | ti-polaridad | §2.1 | PDF leído |
 
 Números propios (ejemplos): 12 V eficaces, 1000 µF, 100 mA, 500 mA, el caso de la batería de 12 V y los valores de los ejercicios. Calculados con script.
+
+## transistores-como-llave
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Máximo absoluto 40 mA por pin | CasoReal, q-pin-maximo | ds-atmega328p | §28.1 | PDF leído |
+| 2 | BJT saturado como llave; β forzada ≈ 10; ejemplo 4.3 (915 µA, 9,7 mA) | Formal | fiore-semi | §4.7, p. 106-108 | PDF leído |
+| 3 | Compuerta aislada; tensión de umbral | Intuicion | fiore-semi | §12.4, p. 332-333 | PDF leído |
+| 4 | Diodo de rueda libre y pico inductivo | Formal, caso, e-orden | fiore-semi | §4.7, p. 109 | PDF leído |
+| 5 | VCE(sat) máx 1,0 V a 500 mA con 50 mA de base | Formal | ds-p2n2222a | tabla de características ON | PDF leído |
+| 6 | Modelos S y SR; RON | Formal | mit6002-llave | clase 5 | PDF leído |
+| 7 | RDS(on) 22/25/35 mΩ a 10/5/4 V; umbral 1-2 V a 250 µA; nivel lógico | Formal, Ojo | ds-irlz44n | características estáticas | PDF leído. No especifica 3,3 V |
+| 8 | Resistencia serie de compuerta y velocidad | Formal | ti-compuerta | sección de resistencia serie | PDF leído |
+| 9 | Resistencia compuerta-fuente en el arranque | Formal, t-pulldown | ti-compuerta | §3.5 | PDF leído. El texto la justifica por dv/dt al energizar |
+| 10 | NMOS en lado alto necesita compuerta sobre la fuente | Formal | ti-loadswitch | §3.1 | PDF leído |
+| 11 | CMOS: redes complementarias, sin consumo en reposo ideal | Profundizar | mit6004-cmos | unidad 3 | Página leída |
+
+Números propios: motor de 6 V y 500 mA, relé de 80 mA, tira de 2 A, valores 220 Ω y 100 kΩ. Calculados con script. El P2N2222A es la versión de onsemi del 2N2222: el orden de patas cambia entre fabricantes.
