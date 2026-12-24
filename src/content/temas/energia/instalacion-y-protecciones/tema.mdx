@@ -1,0 +1,151 @@
+---
+titulo: La instalación de tu casa y sus protecciones
+area: energia
+orden: 8
+resumen: "Qué cuida la térmica y qué cuida el diferencial, para qué está la puesta a tierra, por qué no se pone una llave más grande y cuándo llamar a un electricista matriculado."
+materias: []
+prerrequisitos:
+  - electronica/ohm-y-kirchhoff
+nivel: basico
+minutos: 20
+fuentes:
+  - id: openstax-riesgo
+    tipo: libro
+    autor: OpenStax (Urone, Hinrichs y otros)
+    titulo: College Physics 2e
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§20.6 (riesgo eléctrico en el cuerpo)"
+    url: https://openstax.org/books/college-physics-2e/pages/20-6-electric-hazards-and-the-human-body
+  - id: openstax-sistemas
+    tipo: libro
+    autor: OpenStax (Urone, Hinrichs y otros)
+    titulo: College Physics 2e
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§23.8 (interruptor, tres conductores, detector de fuga)"
+    url: https://openstax.org/books/college-physics-2e/pages/23-8-electrical-safety-systems-and-devices
+  - id: srt-900
+    tipo: doc-oficial
+    autor: Superintendencia de Riesgos del Trabajo (SRT)
+    titulo: "Guía Práctica de interpretación de la Resolución SRT 900/2015, protocolo de puesta a tierra"
+    edicion: "2015"
+    ubicacion: "esquema TT, conductor de protección y diferenciales"
+    url: https://www.argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf
+  - id: abb-curvas
+    tipo: doc-oficial
+    autor: ABB (Thomas Weinmann)
+    titulo: What you need to know about MCB trip curves
+    ubicacion: "Understanding trip curves"
+    url: https://library.e.abb.com/public/b5acf03b2a1f42e3b08ed2fc27672c30/What%20you%20need%20to%20know%20about%20MCB%20trip%20curves.pdf
+  - id: aea-770
+    tipo: doc-oficial
+    autor: Asociación Electrotécnica Argentina (AEA)
+    titulo: "AEA 90364-7-770, Viviendas unifamiliares (hasta 63 A), ficha de la tienda oficial"
+    edicion: Edición 2026
+    url: https://aea.org.ar/producto/viviendas-unifamiliares-hasta-63a-clasificaciones-ba2-y-bd1/
+  - id: aea-tienda
+    tipo: doc-oficial
+    autor: Asociación Electrotécnica Argentina (AEA)
+    titulo: Tienda AEA, lista de reglamentaciones
+    ubicacion: "90364-7-770 (2026) y 90364-7-771 (2006)"
+    url: https://aea.org.ar/tienda-aea/
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Salta la térmica">
+
+Domingo a la noche. Prendés el horno eléctrico (2 500 W) y, mientras, la pava (2 000 W). A los pocos minutos, **clac**: media cocina sin luz. Tu cuñado propone la solución: "poné una térmica más grande". Números ilustrativos: el circuito tiene una térmica de 16 A.
+
+Es la peor idea disponible. ¿Por qué?
+
+</CasoReal>
+
+<Intuicion>
+
+En tu casa la energía entra por el **medidor**, pasa a un **tablero** y se reparte en **circuitos** (iluminación, tomas, a veces uno para un equipo grande). Además hay un conductor de **puesta a tierra** (*earth*). En el tablero conviven dos protecciones que hacen trabajos distintos:
+
+- La **llave térmica** (*circuit breaker*) cuida **el cable** de tener demasiada corriente.
+- El **disyuntor diferencial** (*residual current device*, RCD) cuida **a las personas** de una corriente que se va por donde no debe.
+
+<Analogia titulo="El caño y la pérdida">
+
+La térmica es como un límite de caudal: si pedís más agua de la que el caño aguanta, corta. El diferencial compara cuánta agua entra y cuánta vuelve: si falta, hay una pérdida y corta, aunque el caudal sea chiquito. La analogía deja de valer en la escala: a una persona le hacen daño fugas cientos o miles de veces más chicas que la corriente que dispara una térmica.
+
+</Analogia>
+
+Enchufar más cosas pone más caminos en **paralelo**, y en paralelo las corrientes se suman.
+
+<SimCircuito modo="serie-paralelo" consigna="Con 12 V, compará la conexión en paralelo con la conexión en serie: ¿en cuál crece la corriente total al haber más resistencias? El simulador llega a 24 V: es para entender, no para tu pared." tension={12} resistencias={[12, 24, 36]} conexion="paralelo" />
+
+En la casa es lo mismo con 220 V. La corriente de un aparato resistivo es potencia sobre tensión: el horno toma 11,4 A y la pava 9,1 A. Juntos, 20,5 A sobre una térmica de 16 A.
+
+<SimAlterna modo="potencia" consigna="Con factor de potencia 1 y 220 V, mirá la corriente con 2 kW. Subí a 4,5 kW: ¿pasa de los 16 A del caso?" potenciaKw={2} factorPotencia={1} />
+
+La térmica corta porque el cable está por calentarse de más. Una más grande no hace que el cable aguante más: solo deja que se caliente sin que nadie se entere. **El arreglo correcto** es no usar los dos a la vez en ese circuito y pedirle a un electricista matriculado que revise la instalación.
+
+</Intuicion>
+
+<Formal>
+
+### La térmica: sobrecarga y cortocircuito
+
+Tiene dos mecanismos. Uno **térmico** (una lámina bimetálica), lento, para la sobrecarga sostenida. Otro **magnético**, que actúa en milisegundos ante un cortocircuito<Cita f="abb-curvas" />. El interruptor va en serie con el conductor vivo y corta si la corriente es excesiva<Cita f="openstax-sistemas" loc="circuit breaker" />.
+
+La **curva de disparo** dice cuántas veces la corriente nominal hace falta para el corte instantáneo<Cita f="abb-curvas" loc="B, C y D" />:
+
+| Curva | Disparo magnético |
+|---|---|
+| B | 3 a 5 veces la nominal |
+| C | 5 a 10 veces |
+| D | 10 a 20 veces |
+
+Una curva C de 16 A tolera un pico de arranque sin cortar al instante, pero la sobrecarga sostenida la sigue vigilando la parte térmica. Cuál corresponde la define el proyecto, no vos.
+
+### El diferencial: fuga a tierra
+
+Compara la corriente que va por el vivo con la que vuelve por el neutro. Si no son iguales, algo se está yendo por otro lado, quizá una persona, y corta<Cita f="openstax-sistemas" loc="ground fault interrupter" />. Una guía oficial argentina de 2015, que citaba la versión 2006 de la AEA, repite su regla: los circuitos de iluminación y tomas de hasta 32 A llevan además un diferencial de **30 mA o menos**<Cita f="srt-900" loc="diferenciales IΔn ≤ 30 mA" />. A 30 mA tiene que abrir en 300 ms como máximo, y con 150 mA en 40 ms<Cita f="srt-900" loc="ensayos del diferencial" />.
+
+Lo que **no** hace: cortar por sobrecarga, ni protegerte si tocás a la vez el vivo y el neutro sin fuga a tierra (las dos corrientes se ven iguales). Y la térmica no te protege de una descarga: necesita amperes, y una persona se daña con miliamperes.
+
+### Qué le hace al cuerpo
+
+Valores de un libro para corriente de 60 Hz, 1 segundo, a través del tronco, en un hombre adulto promedio (en mujeres son de 60 a 80 % de estos)<Cita f="openstax-riesgo" loc="Tabla 20.3" />:
+
+| Corriente | Efecto |
+|---|---|
+| 1 mA | se empieza a sentir |
+| 10 a 20 mA | los músculos se contraen y no podés soltar |
+| 100 a 300 mA | posible fibrilación ventricular, a menudo fatal |
+
+Los 30 mA del diferencial están **arriba** del umbral de no poder soltar. No evita que sientas la descarga: la corta rápido. Y lo que importa es la corriente y el tiempo, no solo la tensión: la piel seca opone mucha resistencia, la mojada mucho menos<Cita f="openstax-riesgo" loc="resistencia de la piel" />. Por eso "12 V no hace nada y 220 V siempre mata" es una simplificación.
+
+### La puesta a tierra
+
+El conductor de protección (verde y amarillo<Cita f="srt-900" loc="conductor de protección" />) une las carcasas metálicas con una tierra propia de la instalación. Si un cable vivo toca la carcasa de un lavarropas, la corriente tiene un camino a tierra y el diferencial corta **antes** de que alguien la toque. Sin tierra, la carcasa queda con tensión hasta que la tocás vos, y el diferencial corta recién cuando la corriente ya pasa por tu cuerpo.
+
+En el esquema habitual de la guía (llamado **TT**), la corriente de falla es chica, típicamente unos 20 A en su ejemplo, y una térmica de 20 A no alcanza a disparar al instante: ahí la protección es el diferencial<Cita f="srt-900" loc="esquema TT" />. Tierra y diferencial trabajan juntos; ninguno reemplaza al otro.
+
+### La norma y el electricista
+
+La reglamentación argentina es la **AEA 90364**. La AEA vende la sección 770 (viviendas unifamiliares hasta 63 A) en **edición 2026**<Cita f="aea-770" /> y la 771 (viviendas, oficinas y locales) en edición 2006<Cita f="aea-tienda" />. No pude confirmar desde cuándo rige la edición 2026 ni leer su texto, que es pago: por eso acá no se le atribuye ningún valor. Preguntale al matriculado qué edición exige tu municipio o provincia.
+
+Lo que **sí** hacés vos:
+
+- **Mirar desde afuera:** si hay diferencial y térmicas, si la tapa del tablero está cerrada, si hay enchufes quemados u olor a plástico.
+- **Botón de prueba** (T) del diferencial: una vez por mes<Cita f="srt-900" loc="prueba mensual" />. Corta la luz de lo que cuelga de él, así que antes apagá bien lo sensible (un servidor, una PC). Tiene que saltar; después subís la palanca. Prueba que el aparato dispara, **no** que la tierra esté bien.
+- **Llamar** si el diferencial no salta con el botón, no se puede volver a subir o salta seguido; si la térmica salta seguido; si hay olor, calor, chispas, o sentís un cosquilleo al tocar un aparato; o si entró agua.
+
+Si alguien está recibiendo una descarga, **no lo toques** y llamá al 911.
+
+<Ojo>
+
+No se abre el tablero, no se mide en 220 V y no se cambia ninguna protección. Todo eso es trabajo de un matriculado.
+
+</Ojo>
+
+### Zapatillas y alargues
+
+Una zapatilla no crea tomas: reparte la misma corriente del circuito. Mirá la potencia máxima impresa y sumá lo que enchufás. Un alargue fino puede calentarse **antes** de que la térmica corte, porque la térmica está elegida para el cable de la pared.
+
+</Formal>

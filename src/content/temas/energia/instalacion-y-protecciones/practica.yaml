@@ -1,0 +1,192 @@
+tarjetas:
+  - id: t-termica
+    frente: ¿Qué protege la llave térmica?
+    dorso: Los cables, contra la sobrecarga y el cortocircuito. No te protege de una descarga.
+    fuente: abb-curvas
+  - id: t-diferencial
+    frente: ¿Cómo sabe el diferencial que hay una fuga?
+    dorso: Compara la corriente que va por el vivo con la que vuelve por el neutro y corta si difieren.
+    fuente: openstax-sistemas
+  - id: t-30ma
+    frente: ¿Qué sensibilidad máxima pide la AEA para el diferencial de tomas e iluminación, según la guía de la SRT?
+    dorso: 30 mA, en circuitos terminales de hasta 32 A.
+    fuente: srt-900
+  - id: t-dos-mecanismos
+    frente: ¿Qué dos mecanismos tiene una térmica?
+    dorso: Uno térmico, lento, para la sobrecarga y uno magnético, casi instantáneo, para el cortocircuito.
+    fuente: abb-curvas
+  - id: t-tierra
+    frente: ¿Para qué está la puesta a tierra de las carcasas?
+    dorso: Para que una falla a la carcasa tenga camino a tierra y el diferencial corte antes de que alguien la toque.
+    fuente: srt-900
+  - id: t-color-tierra
+    frente: ¿De qué colores es el aislante del conductor de protección (tierra) en Argentina?
+    dorso: Verde y amarillo.
+    fuente: srt-900
+  - id: t-boton
+    frente: ¿Qué comprueba el botón de prueba del diferencial y qué no?
+    dorso: Comprueba que el aparato dispara. No comprueba que la puesta a tierra esté bien.
+    fuente: srt-900
+  - id: t-paralelo
+    frente: Al enchufar más aparatos en el mismo circuito, ¿qué pasa con la corriente del cable?
+    dorso: Sube, porque los aparatos están en paralelo y sus corrientes se suman.
+    fuente: openstax-sistemas
+
+ejercicios:
+  - id: e-corriente-microondas
+    tipo: numerico
+    enunciado: |
+      Un aparato resistivo de 1 800 W y otro de 2 200 W (ilustrativos) quedan enchufados en el mismo circuito de 220 V. ¿Cuántos amperes circulan en total? Respondé con un decimal.
+    respuesta: 18.2
+    tolerancia:
+      absoluta: 0.2
+    unidad: A
+    explicacion: |
+      $(1800 + 2200) / 220 = 18{,}2$ A. Es más que una térmica de 16 A.
+    erroresComunes:
+      - valor: 10
+        explicacion: Te quedaste con uno solo de los dos aparatos.
+      - valor: 4000
+        explicacion: Sumaste las potencias pero no dividiste por la tensión.
+    fuente: openstax-sistemas
+  - id: e-parejas-protecciones
+    tipo: emparejar
+    enunciado: Uní cada situación con la protección que está pensada para actuar.
+    pares:
+      - { izquierda: Varios aparatos juntos piden más corriente que la nominal, derecha: Parte térmica de la llave }
+      - { izquierda: Vivo y neutro se tocan directamente en un cable dañado, derecha: Parte magnética de la llave }
+      - { izquierda: Parte de la corriente se va a tierra por una persona, derecha: Diferencial }
+      - { izquierda: Camino para que una falla a la carcasa se vaya a tierra, derecha: Conductor de protección }
+    distractores: [Medidor]
+    explicacion: La térmica mira la corriente del cable, el diferencial mira la diferencia y la tierra da el camino.
+    fuente: openstax-sistemas
+  - id: e-termica-mas-grande
+    tipo: opcion-multiple
+    enunciado: La térmica de la cocina salta cuando usás horno y pava juntos. ¿Qué hacés?
+    opciones:
+      - texto: No usarlos juntos en ese circuito y llamar a un matriculado para que lo revise
+        correcta: true
+        explicacion: La térmica está avisando que el cable no da para esa carga.
+      - texto: Pedir que pongan una térmica más grande en el mismo cable
+        explicacion: El cable sigue siendo el mismo y se calentaría sin que nada lo corte.
+      - texto: Cambiar el diferencial por uno de más miliamperes
+        explicacion: El diferencial no tiene nada que ver con la sobrecarga, y además quedarías menos protegido.
+      - texto: Enchufar los dos en una zapatilla para repartir la carga
+        explicacion: La zapatilla no reparte nada: la corriente del circuito es la misma y sumás un punto débil.
+    fuente: abb-curvas
+  - id: e-vf-termica-descarga
+    tipo: verdadero-falso
+    enunciado: Si la llave térmica es de 16 A y el circuito no tiene diferencial, la térmica igual te corta antes de que una descarga sea peligrosa.
+    respuesta: false
+    justificacion: Una descarga peligrosa es de decenas o cientos de miliamperes, muy por debajo de lo que dispara una térmica de 16 A.
+    fuente: openstax-riesgo
+
+trivia:
+  - id: q-que-mira-diferencial
+    pregunta: ¿Qué mide el diferencial para decidir que corta?
+    opciones:
+      - { texto: La diferencia entre lo que va y lo que vuelve, correcta: true }
+      - { texto: La corriente total del circuito }
+      - { texto: La temperatura del cable }
+      - { texto: La tensión de la red }
+    explicacion: Si la ida y la vuelta no coinciden, hay corriente que se fue por otro camino.
+    dificultad: basico
+    fuente: openstax-sistemas
+  - id: q-no-soltar
+    pregunta: Según la tabla del tema, ¿con qué corriente los músculos ya no te dejan soltar?
+    opciones:
+      - { texto: 10 a 20 mA, correcta: true }
+      - { texto: 1 mA }
+      - { texto: 16 A }
+      - { texto: 5 A }
+    explicacion: A 1 mA apenas se siente y a 10 o 20 mA se contrae el músculo de forma sostenida.
+    dificultad: intermedio
+    fuente: openstax-riesgo
+    ubicacion: Tabla 20.3
+  - id: q-curva-c
+    pregunta: Una térmica curva C de 16 A, ¿desde qué rango de corriente dispara en forma magnética?
+    opciones:
+      - { texto: 80 a 160 A, correcta: true }
+      - { texto: 16 a 20 A }
+      - { texto: 48 a 80 A }
+      - { texto: 160 a 320 A }
+    explicacion: La curva C dispara de 5 a 10 veces la nominal. 48 a 80 A sería curva B.
+    dificultad: avanzado
+    fuente: abb-curvas
+  - id: q-boton-prueba
+    pregunta: Apretás el botón de prueba y el diferencial no salta. ¿Qué hacés?
+    opciones:
+      - { texto: Llamás a un electricista matriculado, correcta: true }
+      - { texto: Lo apretás más fuerte y seguís usando la casa }
+      - { texto: Abrís el tablero para revisarlo }
+      - { texto: Lo reemplazás por una térmica }
+    explicacion: Si no dispara en la prueba, no podés contar con que dispare en una fuga.
+    dificultad: basico
+    fuente: srt-900
+  - id: q-tierra-falta
+    pregunta: Sin puesta a tierra, un lavarropas con una falla a la carcasa
+    opciones:
+      - { texto: Puede quedar con tensión hasta que alguien lo toque, correcta: true }
+      - { texto: Hace saltar la térmica al instante }
+      - { texto: Se apaga solo por la falla }
+      - { texto: Queda sin tensión porque no hay camino a tierra }
+    explicacion: Sin camino a tierra no circula corriente de falla hasta que aparece uno, y ese puede ser tu cuerpo.
+    dificultad: intermedio
+    fuente: srt-900
+
+casos:
+  - id: c-termica-del-domingo
+    titulo: La térmica del domingo
+    rol: Sos quien vive en la casa y no sos electricista.
+    contexto: |
+      Con el horno y la pava prendidos saltó la térmica de la cocina. No hay olor raro ni chispas. Los números son inventados.
+    inicio: que-hacer
+    nodos:
+      - id: que-hacer
+        tipo: decision
+        texto: ¿Cómo seguís?
+        opciones:
+          - texto: Dejo de usar uno de los dos aparatos y anoto qué estaba prendido para contárselo a un matriculado.
+            va: llamar
+            consecuencia: No vuelve a saltar y tenés un dato útil para la visita.
+          - texto: Pido a un conocido que ponga una térmica más grande.
+            va: final-mal
+            consecuencia: No salta más, y el cable empieza a trabajar por encima de lo que aguanta.
+      - id: llamar
+        tipo: decision
+        texto: A la semana salta de nuevo, con menos cosas prendidas. ¿Y ahora?
+        opciones:
+          - texto: Llamo al matriculado y le cuento los dos episodios.
+            va: final-bien
+            consecuencia: Puede medir lo que vos no y buscar si hay una falla o un circuito sobrecargado.
+          - texto: La subo varias veces hasta que aguante.
+            va: final-regular
+            consecuencia: Seguís teniendo luz a ratos y el problema sigue ahí.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Hay un diagnóstico profesional y la térmica queda como está, cuidando el cable.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Convivís con un aviso que nadie investigó.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Se sobrecalienta el cable dentro de la pared, con riesgo de incendio.
+    leccion: Una protección que salta está avisando algo. Se investiga la causa, no se agranda la protección.
+    fuente: abb-curvas
+
+problemas:
+  - id: p-potencia-circuito
+    enunciado: Anotá, mirando las etiquetas desde afuera, la potencia de lo que suele estar prendido a la vez en tu cocina. Calculá la corriente total y llevale la lista a un matriculado junto con la pregunta de cuántos circuitos tenés.
+    fuente: openstax-sistemas
+    ubicacion: §23.8
+    url: https://openstax.org/books/college-physics-2e/pages/23-8-electrical-safety-systems-and-devices
+    dificultad: basico
+  - id: p-preguntas-electricista
+    enunciado: Armá cinco preguntas para una visita (si hay diferencial de 30 mA en tomas e iluminación, si la tierra está medida, qué edición de la AEA aplica, qué circuitos hay y qué carga admite cada uno) y guardá las respuestas.
+    fuente: srt-900
+    ubicacion: diferenciales y puesta a tierra
+    url: https://www.argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf
+    dificultad: intermedio

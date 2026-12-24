@@ -20,3 +20,16 @@
 
 Números ilustrativos: notebook (4 h, 2 h 24 min, 50/30 Wh), banco de 85 % de conversión, 100 pesos el kWh, 20 W de router. Simulador: cifras recalculadas replicando `red-electrica/calculo.ts`.
 No abiertas: la ficha de Río Grande (no se usó); FAA y NREL respondieron 403 y se reemplazaron por MIT EVT y PNNL.
+
+## instalacion-y-protecciones
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta |
+|---|---|---|---|---|
+| 1 | Interruptor en serie con el vivo; detector de fuga compara ida y vuelta; puesta a tierra | Intuición; Formal; t-diferencial, t-paralelo; q-que-mira-diferencial | openstax-sistemas | §23.8 |
+| 2 | Tabla de efectos (1 mA, 10-20 mA, 100-300 mA), 60 Hz, 1 s, hombre adulto; mujeres 60-80 %; piel seca/mojada | Formal; e-vf-termica-descarga; q-no-soltar | openstax-riesgo | §20.6, Tabla 20.3 y nota |
+| 3 | Diferencial ≤30 mA en iluminación y tomas hasta 32 A; 300 ms a IΔn y 40 ms a 5×IΔn; prueba mensual; verde-amarillo; TT, 20 A y térmica que no dispara | Formal; t-30ma, t-color-tierra, t-boton, t-tierra; q-boton-prueba, q-tierra-falta | srt-900 | secciones de ECT TT, conductor de protección, diferenciales y Art. 4 |
+| 4 | Térmica bimetálica y magnética; curvas B 3-5, C 5-10, D 10-20 | Formal; t-termica, t-dos-mecanismos; q-curva-c | abb-curvas | Understanding trip curves / Trip curve origins |
+| 5 | AEA 90364-7-770 ed. 2026; 771 ed. 2006 | Formal "La norma" | aea-770, aea-tienda | ficha y tienda |
+
+Sin confirmar: fecha de entrada en vigencia de la edición 2026 (la ficha solo da fecha de entrega; el índice en PDF respondió 403). El texto de la AEA es pago y no se le atribuye ningún valor (los 30 mA salen de la guía de la SRT). electrical-installation.org respondió 403.
+"El diferencial no protege si tocás vivo y neutro a la vez" y "sin tierra el diferencial corta recién con la persona en contacto" son deducciones del principio de funcionamiento.
+Ilustrativos: caso (2 500 W, 2 000 W, 16 A), aparatos del numérico.
