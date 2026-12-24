@@ -1,0 +1,160 @@
+tarjetas:
+  - id: t-hilo-comparte
+    frente: ¿Qué comparten los hilos de un mismo proceso y qué tiene cada uno?
+    dorso: Comparten la memoria del proceso; cada uno tiene sus registros y su pila.
+    fuente: ostep-hilos
+  - id: t-concurrencia
+    frente: ¿Puede haber concurrencia en un procesador de un solo núcleo?
+    dorso: Sí, por turnos; lo que no hay es paralelismo entre esos hilos.
+    fuente: oracle-hilos
+  - id: t-quantum
+    frente: ¿Qué se paga por achicar mucho el quantum de round-robin?
+    dorso: Una parte mayor del tiempo se va en cambios de contexto.
+    fuente: ostep-plan
+  - id: t-respuesta
+    frente: ¿Cómo se calcula el tiempo de respuesta de un proceso?
+    dorso: Primera vez que corre menos su llegada.
+    fuente: ostep-plan
+  - id: t-atomico
+    frente: ¿Por qué `contador++` entre dos hilos puede perder sumas?
+    dorso: Porque se compila a leer, sumar y guardar, y otro hilo puede meterse en el medio.
+    fuente: ostep-hilos
+  - id: t-while-wait
+    frente: Al volver de `wait()` en una variable de condición, ¿qué hacés antes de seguir?
+    dorso: Comprobar otra vez la condición, con un `while`.
+    fuente: ostep-condicion
+  - id: t-orden-cerrojos
+    frente: Dos funciones toman los cerrojos A y B en orden inverso. ¿Cómo evitás el interbloqueo?
+    dorso: Haciendo que las dos los tomen siempre en el mismo orden.
+    fuente: ostep-bugs
+  - id: t-amdahl-tope
+    frente: Si el 10 % de un programa es serie, ¿cuál es la aceleración máxima con infinitos núcleos?
+    dorso: 10 veces.
+    fuente: dive-amdahl
+
+ejercicios:
+  - id: e-fcfs-espera
+    tipo: numerico
+    enunciado: Tres procesos llegan en el instante 0, en este orden, con ráfagas de 10, 2 y 3 unidades. Con FCFS, ¿cuál es la espera media? Respondé con dos decimales.
+    respuesta: 7.33
+    tolerancia: { absoluta: 0.01 }
+    unidad: unidades
+    explicacion: |
+      Esperan 0, 10 y 12. $(0 + 10 + 12) / 3 = 7{,}33$.
+    erroresComunes:
+      - valor: 2.33
+        explicacion: Ese es el resultado de SJF, que ordena 2, 3, 10. FCFS respeta la llegada.
+      - valor: 12.33
+        explicacion: Ese es el retorno medio (10, 12 y 15). La espera descuenta la ráfaga propia.
+    fuente: ostep-plan
+  - id: e-amdahl
+    tipo: numerico
+    enunciado: El 80 % de un programa se puede repartir entre núcleos y el resto va en serie. Según Amdahl, ¿cuántas veces más rápido corre con 4 núcleos?
+    respuesta: 2.5
+    tolerancia: { absoluta: 0.01 }
+    unidad: veces
+    explicacion: |
+      $1 / (0{,}2 + 0{,}8/4) = 1 / 0{,}4 = 2{,}5$.
+    erroresComunes:
+      - valor: 4
+        explicacion: Supusiste que todo se reparte. El 20 % en serie no se acelera.
+      - valor: 5
+        explicacion: Ese es el tope con infinitos núcleos, 1 dividido 0,2.
+    fuente: dive-amdahl
+  - id: e-seccion-critica
+    tipo: ordenar
+    enunciado: Ordená lo que hace un cajero para descontar una unidad sin carreras, leyendo y escribiendo el stock compartido.
+    pasos:
+      - Tomar el cerrojo del producto.
+      - Leer el stock actual.
+      - Comprobar que el valor leído sea mayor que cero.
+      - Guardar el valor leído menos uno.
+      - Soltar el cerrojo.
+    explicacion: Si se lee antes de tomar el cerrojo, o se suelta antes de guardar, otro cajero puede usar el mismo valor viejo.
+    fuente: ostep-hilos
+  - id: e-romper-deadlock
+    tipo: emparejar
+    enunciado: Cada medida ataca una condición del interbloqueo. Uní condición con medida.
+    pares:
+      - { izquierda: Exclusión mutua, derecha: Usar operaciones atómicas en vez de cerrojos }
+      - { izquierda: Retención y espera, derecha: Pedir todos los cerrojos de una sola vez }
+      - { izquierda: Sin expropiación, derecha: Soltar lo tomado si el otro está ocupado }
+      - { izquierda: Espera circular, derecha: Tomar los cerrojos siempre en un mismo orden }
+    distractores: [Agregar más hilos]
+    explicacion: Alcanza con romper una. Más hilos no quita ninguna de las cuatro.
+    fuente: ostep-bugs
+  - id: e-probar-no-alcanza
+    tipo: verdadero-falso
+    enunciado: Si un programa con hilos pasa 10.000 pruebas seguidas, queda demostrado que no tiene condiciones de carrera.
+    respuesta: false
+    justificacion: Las pruebas recorren algunos órdenes de ejecución, no todos. En el caso del stock, 10.000 pruebas no mostraron la venta doble que sí es posible.
+    fuente: ostep-hilos
+
+problemas:
+  - id: p-ver-carrera
+    enunciado: Escribí en C el contador con dos hilos, compilalo con `gcc -O1 -pthread` y corrélo varias veces, con y sin `taskset`. Después agregá el mutex y medí cuánto cuesta. Compilalo también con `-fsanitize=thread` y leé el aviso (si corta con «unexpected memory mapping», ejecutalo con `setarch -R ./programa`).
+    fuente: ostep-hilos
+    ubicacion: "cap. 26, el ejemplo del contador"
+    dificultad: intermedio
+  - id: p-deadlock
+    enunciado: Armá una transferencia entre dos cuentas, cada una con su cerrojo, y provocá el interbloqueo (usá `acquire(timeout=1)` para no quedar colgado). Arreglalo ordenando los cerrojos por número de cuenta.
+    fuente: ostep-bugs
+    ubicacion: "§32.3"
+    dificultad: avanzado
+  - id: p-semaforo
+    enunciado: Resolvé productor-consumidor con `threading.Semaphore`, con dos semáforos de lugares libres y ocupados y un cerrojo para la cola. Explicá por qué el orden en que se toman importa.
+    fuente: ostep-semaforos
+    ubicacion: "§31.4"
+    dificultad: avanzado
+
+trivia:
+  - id: q-hilos-memoria
+    pregunta: ¿Qué diferencia principal hay entre dos hilos de un proceso y dos procesos?
+    opciones:
+      - { texto: "Los hilos comparten la memoria del proceso", correcta: true }
+      - { texto: "Los hilos no usan registros" }
+      - { texto: "Los procesos no pueden comunicarse" }
+      - { texto: "Los hilos nunca corren en paralelo" }
+    explicacion: Cada proceso tiene su espacio de direcciones. Los procesos se comunican por mecanismos del sistema, y los hilos pueden correr en varios núcleos.
+    dificultad: basico
+    fuente: ostep-hilos
+  - id: q-sjf
+    pregunta: Todos los trabajos llegan juntos. ¿Qué política da el menor retorno medio?
+    opciones:
+      - { texto: "El más corto primero (SJF)", correcta: true }
+      - { texto: "El más largo primero" }
+      - { texto: "Orden de llegada, siempre" }
+      - { texto: "Round-robin con quantum mínimo" }
+    explicacion: Sacar primero los cortos hace que menos trabajos esperen mucho. FCFS solo empata si llegaron en ese orden.
+    dificultad: intermedio
+    fuente: ostep-plan
+  - id: q-sleep
+    pregunta: Agregás un `sleep` entre dos hilos y la carrera deja de aparecer. ¿Qué pasó?
+    opciones:
+      - { texto: "Cambiaron los turnos y es menos probable, pero sigue ahí", correcta: true }
+      - { texto: "La carrera quedó eliminada" }
+      - { texto: "Las operaciones pasaron a ser atómicas" }
+      - { texto: "Los hilos pasaron a compartir menos memoria" }
+    explicacion: Un sleep no da exclusión mutua. Hace falta sincronizar.
+    dificultad: basico
+    fuente: ostep-hilos
+  - id: q-semaforo
+    pregunta: Un semáforo arranca en 3 y cinco hilos hacen `wait` sin que nadie avise. ¿Cuántos quedan bloqueados?
+    opciones:
+      - { texto: "2", correcta: true }
+      - { texto: "3" }
+      - { texto: "5" }
+      - { texto: "0" }
+    explicacion: Los tres primeros consumen el valor inicial y pasan; los otros dos esperan.
+    dificultad: intermedio
+    fuente: ostep-semaforos
+  - id: q-circular
+    pregunta: Todos los hilos toman los cerrojos en el mismo orden global. ¿Qué condición de interbloqueo se rompe?
+    opciones:
+      - { texto: "Espera circular", correcta: true }
+      - { texto: "Exclusión mutua" }
+      - { texto: "Retención y espera" }
+      - { texto: "Sin expropiación" }
+    explicacion: Con un orden fijo no se puede cerrar la ronda. Los cerrojos siguen siendo exclusivos y se retienen igual.
+    dificultad: avanzado
+    fuente: ostep-bugs

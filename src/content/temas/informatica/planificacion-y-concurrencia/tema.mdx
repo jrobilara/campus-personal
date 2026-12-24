@@ -1,0 +1,268 @@
+---
+titulo: "Planificación y concurrencia: repartir la CPU sin chocarse"
+area: informatica
+orden: 6
+resumen: "Procesos, hilos y quién usa la CPU; por qué dos hilos pueden vender la misma unidad, cómo se evita con mutex, semáforos y variables de condición, cuándo se traban y cuánto se puede acelerar."
+materias:
+  - { carrera: ing-informatica, codigo: "3649", nombre: "Sistemas Operativos" }
+  - { carrera: ing-informatica, codigo: "3658", nombre: "Programación Concurrente" }
+prerrequisitos: [informatica/memoria-y-cache, servidores/linux-procesos-systemd-logs]
+nivel: avanzado
+minutos: 20
+fuentes:
+  - id: ostep-procesos
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 4: The Abstraction: The Process"
+    edicion: "versión 1.10"
+    ubicacion: "cap. 4"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf
+  - id: ostep-cambio
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 6: Limited Direct Execution"
+    edicion: "versión 1.10"
+    ubicacion: "§6.3"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf
+  - id: ostep-plan
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 7: Scheduling: Introduction"
+    edicion: "versión 1.10"
+    ubicacion: "cap. 7"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf
+  - id: ostep-hilos
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 26: Concurrency: An Introduction"
+    edicion: "versión 1.10"
+    ubicacion: "cap. 26"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf
+  - id: ostep-condicion
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 30: Condition Variables"
+    edicion: "versión 1.10"
+    ubicacion: "§30.2"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf
+  - id: ostep-semaforos
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 31: Semaphores"
+    edicion: "versión 1.10"
+    ubicacion: "§31.1 a §31.4"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf
+  - id: ostep-bugs
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 32: Common Concurrency Problems"
+    edicion: "versión 1.10"
+    ubicacion: "§32.3"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf
+  - id: mit-concurrencia
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 19: Concurrency and Synchronization (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c19/c19s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 19, §19.1"
+    academica: true
+  - id: dive-amdahl
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §14.4: Measuring the Performance of Parallel Programs"
+    edicion: "versión web 1.2"
+    ubicacion: "Amdahl's Law"
+    url: https://diveintosystems.org/book/C14-SharedMemory/performance_basics.html
+  - id: c11
+    tipo: doc-oficial
+    autor: ISO/IEC JTC1/SC22/WG14
+    titulo: "N1570, borrador final del estándar C11"
+    url: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf
+    edicion: "N1570, 2011"
+    ubicacion: "§5.1.2.4"
+  - id: python-faq
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "Library and Extension FAQ: What kinds of global value mutation are thread-safe?"
+    url: https://docs.python.org/3.12/faq/library.html
+    edicion: "Python 3.12"
+    ubicacion: thread safety
+  - id: oracle-hilos
+    tipo: doc-oficial
+    autor: Oracle
+    titulo: "Multithreaded Programming Guide: glosario"
+    url: https://docs.oracle.com/cd/E19455-01/806-5257/6je9h032b/index.html
+    ubicacion: "Concurrency, Parallelism"
+  - id: man-sched
+    tipo: doc-oficial
+    autor: Linux man-pages
+    titulo: "sched(7)"
+    url: https://man7.org/linux/man-pages/man7/sched.7.html
+    ubicacion: "políticas de planificación"
+  - id: man-ps
+    tipo: doc-oficial
+    autor: Linux man-pages (procps-ng)
+    titulo: "ps(1)"
+    url: https://man7.org/linux/man-pages/man1/ps.1.html
+    ubicacion: "Process State Codes"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Había una unidad y se vendieron dos">
+
+Dos cajeros descuentan stock del mismo producto casi en el mismo instante. El código de cada uno es razonable: si hay stock, restá uno y anotá la venta. Con 1 unidad disponible, el sistema registra 2 ventas y deja el stock en −1. En las pruebas no pasó nunca.
+
+Se puede forzar el mal momento con una barrera que hace que los dos hilos pregunten antes de que ninguno reste (Python 3.12.3):
+
+```python
+if stock > 0:
+    punto.wait()          # los dos ya preguntaron
+    stock -= 1
+    vendidos += 1
+```
+
+```text
+sin cerrojo: vendidos=2 stock=-1
+con cerrojo: vendidos=1 stock=0
+```
+
+La versión «con cerrojo» mete la pregunta y la resta dentro de un mismo `with cerrojo:`, sin barrera. Sin barrera y sin cerrojo, 10.000 pruebas no mostraron ni una venta doble. ¿Está bien entonces el código original?
+
+</CasoReal>
+
+<Intuicion>
+
+No. Que no haya aparecido solo dice que esta vez los turnos cayeron bien.
+
+Un **proceso** es un programa en ejecución, con su propia memoria<Cita f="ostep-procesos" />. Un **hilo** (*thread*) es una línea de ejecución dentro de un proceso: tiene sus registros y su pila, y **comparte** la memoria con los otros hilos<Cita f="ostep-hilos" />. Hay más hilos que núcleos, así que el sistema operativo les da turnos. Puede cortarte entre dos instrucciones cualesquiera.
+
+<Analogia titulo="La pizarra del depósito">
+
+Dos empleados leen «queda 1» en la pizarra. Cada uno atiende a su cliente y después borra y escribe «0». Ninguno hizo nada raro: el error está en que entre leer y escribir se coló el otro.
+
+</Analogia>
+
+Repartir la CPU es el trabajo del **planificador** (*scheduler*). En este simulador hay tres procesos: A llega en 0 y necesita 8 unidades; B llega en 1 y necesita 4; C llega en 2 y necesita 2.
+
+<SimMemoria
+  modo="planificador"
+  consigna="Compará la espera media con FCFS, SJF y SRTF. Después poné round-robin con quantum 1 y con quantum 10: mirá la espera y los cambios de proceso."
+  titulo="Quién usa la CPU"
+  algoritmo="fcfs"
+  quantum={4}
+  procesos={[{ nombre: 'A', llegada: 0, rafaga: 8 }, { nombre: 'B', llegada: 1, rafaga: 4 }, { nombre: 'C', llegada: 2, rafaga: 2 }]}
+/>
+
+FCFS espera 5,67 en promedio; SJF, 5; SRTF, 2,67. Round-robin con quantum 1 da 4,67 con 10 cambios; con quantum 10 es igual a FCFS. El simulador no le cobra tiempo al cambio de proceso: en una máquina real sí se paga.
+
+Un proceso no siempre quiere la CPU. Movelo entre estados. En Linux, `R` cubre tanto al que está corriendo como al que espera turno<Cita f="man-ps" />.
+
+<SimMaquinaEstados
+  preset="proceso-linux"
+  consigna="Mandalo a esperar disco (D) y enviale SIGSTOP: ¿se detiene enseguida? Comparalo con SIGSTOP cuando está en S."
+  titulo="Estados de un proceso"
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Turnos y métricas
+
+Cambiar de proceso es un **cambio de contexto** (*context switch*): guardar los registros del que sale y cargar los del que entra<Cita f="ostep-cambio" loc="§6.3" />.
+
+- **Retorno** (*turnaround*): fin menos llegada.
+- **Respuesta**: primera vez que corre menos llegada<Cita f="ostep-plan" loc="§7.6" />.
+- **Espera**: retorno menos ráfaga (así la calcula el simulador).
+
+**FCFS** atiende en orden de llegada y un trabajo largo frena a los cortos. **SJF** elige el más corto; **SRTF**, al que menos le falta, y puede quitar la CPU. **Round-robin** da turnos de un **quantum**: mejora la respuesta, pero un quantum diminuto gasta el tiempo en cambios<Cita f="ostep-plan" />. En el ejemplo, la respuesta media baja de 5,67 (FCFS) a 1 (round-robin con quantum 2). Las **prioridades** eligen por importancia: Linux tiene políticas normales y de tiempo real (`SCHED_FIFO`, `SCHED_RR`) con prioridad estática<Cita f="man-sched" />.
+
+**Tiempo real**, en una idea: lo que importa es cumplir un **plazo**. Con `SCHED_DEADLINE`, cada tarea declara cuánto cómputo necesita, cada cuánto se activa y para cuándo debe terminar<Cita f="man-sched" />.
+
+### Concurrencia no es paralelismo
+
+Hay **concurrencia** cuando al menos dos hilos están avanzando, aunque sea turnándose. Hay **paralelismo** cuando se ejecutan a la vez, para lo que hace falta más de una unidad de ejecución<Cita f="oracle-hilos" />. Una carrera puede ocurrir con un solo núcleo.
+
+### Condición de carrera
+
+Una **condición de carrera** (*race condition*) aparece cuando el resultado depende de cómo se intercalan los hilos. El tramo que toca lo compartido es la **sección crítica**, y la **exclusión mutua** exige que entre uno por vez<Cita f="ostep-hilos" />.
+
+Una línea no es una operación indivisible. En C, dos hilos hacen 1.000.000 de `contador++` cada uno sobre una variable `volatile`, con `gcc -O1 -pthread` (13.3.0, x86-64). Cada vuelta son tres instrucciones:
+
+```text
+mov     rax, QWORD PTR contador[rip]    ; leer
+add     rax, 1                          ; sumar
+mov     QWORD PTR contador[rip], rax    ; guardar
+```
+
+```text
+sin cerrojo: 1003277 de 2000000
+con mutex  : 2000000 de 2000000
+```
+
+Fijado a un solo núcleo (`taskset -c 2`) también se perdieron sumas: una corrida dio 1.000.000. El número cambia cada vez. Además, en C una **carrera de datos** es comportamiento indefinido: `volatile` acá solo sirve para que se vea, no arregla nada<Cita f="c11" loc="§5.1.2.4" />. En Python, `i = i+1` tampoco es atómico, aunque haya GIL<Cita f="python-faq" />.
+
+Un `sleep` cambia los turnos, no la carrera: la hace más rara o más frecuente.
+
+### Las herramientas
+
+- **Mutex** (cerrojo): lo toma un hilo, los demás esperan hasta que lo suelta<Cita f="ostep-hilos" />.
+- **Semáforo**: un entero con dos operaciones, esperar (resta y bloquea si no hay) y avisar (suma y despierta). Con valor inicial 1 hace de cerrojo; con N deja entrar a N<Cita f="ostep-semaforos" />.
+- **Variable de condición**: dormir hasta que algo sea cierto, soltando el cerrojo mientras tanto. Al despertar se vuelve a comprobar, con `while` y no con `if`<Cita f="ostep-condicion" />.
+
+El caso clásico es **productor-consumidor**, con una cola de capacidad limitada:
+
+```python
+def productor():
+    for i in list(range(1, 6)) + [None]:     # None: fin
+        with cond:
+            while len(cola) == capacidad:
+                cond.wait()
+            cola.append(i)
+            cond.notify_all()
+
+def consumidor():
+    while True:
+        with cond:
+            while not cola:
+                cond.wait()
+            i = cola.popleft()
+            cond.notify_all()
+        if i is None:
+            return
+        recibidos.append(i)
+```
+
+Con `cola = deque()`, `capacidad = 2` y `cond = threading.Condition()`, `print(recibidos)` al final dio `[1, 2, 3, 4, 5]`. La prueba no demuestra que esté bien: lo que lo sostiene es que la cola se toca siempre con el cerrojo y las esperas se recomprueban.
+
+### Interbloqueo
+
+Si un hilo tiene A y pide B, y otro tiene B y pide A, ninguno avanza (**deadlock**). Para que ocurra hacen falta las cuatro condiciones a la vez<Cita f="ostep-bugs" loc="§32.3" />:
+
+1. **Exclusión mutua:** el recurso no se comparte.
+2. **Retención y espera:** se conserva uno mientras se pide otro.
+3. **Sin expropiación:** nadie puede quitárselo a quien lo tiene.
+4. **Espera circular:** cada uno espera algo del siguiente, en ronda.
+
+Romper una alcanza. La receta más usada es la cuarta: tomar los cerrojos **siempre en el mismo orden**.
+
+### Cuánto acelera: Amdahl
+
+<Formula nombre="Ley de Amdahl" tex="aceleraci\acute{o}n(c) = \frac{1}{S + \frac{P}{c}}">
+
+$S$ es la fracción que va en serie, $P = 1 - S$ la paralelizable y $c$ los núcleos<Cita f="dive-amdahl" />.
+
+</Formula>
+
+Con $P = 0{,}9$: 2 núcleos dan 1,82; 8 dan 4,71; y nunca se pasa de 10. La fórmula no cuenta el costo de coordinar, así que en la práctica suele ser peor.
+
+Más hilos tampoco garantizan nada. Cuatro tareas de cuenta pura en Python 3.12.3, cinco corridas en una máquina de 4 núcleos y 8 hilos que además estaba ocupada: en serie 3,0 a 5,3 s, con 4 hilos 5,1 a 8,1 s, con 4 procesos 1,1 a 2,4 s. En CPython con GIL solo un hilo ejecuta Python a la vez<Cita f="python-faq" />.
+
+<Profundizar titulo="Memoria compartida o mensajes">
+
+Los hilos se comunican leyendo y escribiendo la misma memoria, y por eso necesitan sincronizarse. La alternativa es el **paso de mensajes**: cada proceso tiene lo suyo y manda copias a través del sistema operativo. Cuesta más, pero el programa no depende de que los dos estén en el mismo procesador<Cita f="mit-concurrencia" loc="How should the processes communicate" />.
+
+</Profundizar>
+
+</Formal>

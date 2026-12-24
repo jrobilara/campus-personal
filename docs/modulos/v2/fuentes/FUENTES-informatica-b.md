@@ -48,3 +48,28 @@
 - `free -h`: salida de esta máquina.
 - Simulador: números calculados importando memoria/calculo.ts.
 - AMAT: 1 ns, 5 %, 100 ns son ilustrativos.
+
+## planificacion-y-concurrencia
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Proceso | Intuición | ostep-procesos | cap. 4 | PDF (pdftotext) |
+| 2 | Hilos, sección crítica, carrera, exclusión mutua | Intuición, Formal, práctica | ostep-hilos | cap. 26 | PDF |
+| 3 | Cambio de contexto | Formal | ostep-cambio | §6.3 | PDF |
+| 4 | Retorno, respuesta, FCFS, SJF, SRTF, RR y quantum | Formal, práctica | ostep-plan | cap. 7, §7.6 | PDF |
+| 5 | Políticas de tiempo real, SCHED_DEADLINE | Formal | man-sched | SCHED_FIFO, SCHED_RR, SCHED_DEADLINE | Leída |
+| 6 | R = corriendo o listo | Intuición | man-ps | Process State Codes | man local |
+| 7 | Concurrencia vs paralelismo | Formal, t-concurrencia | oracle-hilos | glosario | Leída |
+| 8 | Carrera de datos en C es indefinida | Formal | c11 | §5.1.2.4 p25 | PDF |
+| 9 | i = i+1 no es atómico; GIL | Formal | python-faq | thread safety | Leída |
+| 10 | Semáforo; variable de condición con while | Formal, práctica | ostep-semaforos, ostep-condicion | §31.1-31.4; §30.2 | PDF |
+| 11 | Cuatro condiciones de deadlock y cómo romperlas | Formal, práctica | ostep-bugs | §32.3 | PDF |
+| 12 | Amdahl | Formal, práctica | dive-amdahl | performance_basics.html | Leída |
+| 13 | Memoria compartida vs mensajes | Profundizar | mit-concurrencia | §19.1 | Leída |
+
+### Mediciones y números propios
+- Carrera en C: con 8 CPU 1003277 / 1094175 / 1035375; en un núcleo 1383801 / 1000000 / 1588613; con mutex 2000000. ThreadSanitizer (con setarch -R) la marca.
+- Stock en Python: forzado vendidos=2 stock=-1; sin forzar 0 de 10000.
+- Hilos vs procesos (5 corridas, carga ~7 en la máquina): serie 3,02-5,31; hilos 5,06-8,12; procesos 1,11-2,37 s.
+- Simulador: valores calculados importando memoria/calculo.ts. Caso de cajeros y ráfagas: ilustrativos.
+- Candidata 3660: omitida (CONTRATO §4.1 lista 3649 y 3658).
+- No se usaron Downey, Silberschatz ni el artículo de Amdahl (no abiertos).
