@@ -20,7 +20,7 @@ fuentes:
     autor: Jeremy Orloff y Jonathan Bloom (MIT OpenCourseWare)
     titulo: 18.05 Introduction to Probability and Statistics, lecturas de clase
     url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/readings/
-    ubicacion: Readings 6b (TCL), 22 y 23a-23b (intervalos de confianza)
+    ubicacion: Readings 6b (TCL), 22 y 23a-23b (intervalos de confianza); Class 24 (bootstrap)
     edicion: Spring 2022
   - id: mendenhall
     tipo: libro
@@ -50,6 +50,13 @@ fuentes:
     url: https://doi.org/10.1214/aos/1176344552
     ubicacion: §1-2, pp. 1-4
     academica: true
+  - id: buhlmann-bootstrap
+    tipo: articulo
+    autor: Peter Bühlmann
+    titulo: Bootstraps for Time Series
+    edicion: Research Report n.º 87, Seminar für Statistik, ETH Zürich, 1999
+    url: https://stat.ethz.ch/Research-Reports/87.pdf
+    ubicacion: §1 y §2.3
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -165,7 +172,9 @@ La receta, con $n$ datos<Cita f="mit1805" loc="Class 24, §6 y §9" />:
 
 La remuestra tiene que ser del mismo tamaño porque la variación de un estadístico depende de cuántos datos entran en él<Cita f="mit1805" loc="Class 24, §6.2" />.
 
-El bootstrap no fabrica información. No mejora la estimación puntual: solo aproxima cuánto podría moverse<Cita f="mit1805" loc="Class 24, §8" />. Parte de que tus datos son una muestra al azar y representativa de la población<Cita f="efron" loc="§2" />. Si la muestra está sesgada, el intervalo hereda el sesgo, y si las observaciones dependen unas de otras (una misma caída que genera veinte tickets), remuestrearlas de a una rompe esa estructura. Con muestras chicas, además, la mediana solo puede tomar unos pocos valores y la aproximación es más tosca<Cita f="mit1805" loc="Class 24, §11" />.
+El bootstrap no fabrica información. No mejora la estimación puntual: solo aproxima cuánto podría moverse<Cita f="mit1805" loc="Class 24, §8" />. Parte de que tus datos son una muestra al azar y representativa de la población<Cita f="efron" loc="§2" />. Y si las observaciones dependen unas de otras (una misma caída que genera veinte tickets), sortearlas de a una ya no sirve sin más: en series de tiempo se remuestrean bloques de observaciones consecutivas<Cita f="buhlmann-bootstrap" loc="§1 y §2.3" />.
+
+Con muestras chicas la distribución bootstrap de la mediana no se parece a la verdadera, porque la remuestra solo puede tomar los valores que ya tenés; aun así, el intervalo percentil suele quedar cerca del exacto<Cita f="mit1805" loc="Class 24, §11" />.
 
 </Profundizar>
 

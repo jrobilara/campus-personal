@@ -53,9 +53,9 @@
 | 2 | Componentes conexas | Profundizar, q-unir-dos-componentes | ocw-6042-grafos | §2.2 | Leí; el efecto de sumar una arista está en la prueba del teorema 2.9 |
 | 3 | Árbol: n-1 aristas | Profundizar, q-aristas-de-un-arbol | ocw-6042-grafos | §3.1, teorema 3.1(6) | Leí |
 | 4 | Definición de MST | Profundizar, q-mst-y-camino-minimo | ocw-6046-mst | p. 1 | Leí el PDF |
-| 5 | Kruskal: ordenar por peso y unir componentes distintas | Profundizar, e-orden-kruskal | ocw-6046-mst | p. 5 | Leí (el pseudocódigo tiene una errata: "=" donde va "distinto"; la prosa y la prueba hablan de unir componentes distintas) |
+| 5 | Kruskal: ordenar por peso y unir componentes distintas | Profundizar, e-orden-kruskal | ocw-6046-mst | p. 5 | Leí el PDF |
 | 6 | Ejemplo A-B 4, B-C 4, A-C 5 | Profundizar | ocw-6046-mst | p. 1 | Cuenta a mano |
-| 7 | Problema → técnica | e-parejas-problema-algoritmo | ocw-6046-mst | p. 1 (MST); resto ya citado en v1 | Cruzado con ocw-6006 |
+| 7 | Problema → técnica (BFS minimiza paradas; topológico; Dijkstra; MST) | e-parejas-problema-algoritmo | erickson | cap. 6, cap. 7, cap. 8 §8.4 y §8.6 | Leí los PDF por capítulo con pdftotext |
 | 8 | Bellman-Ford con pesos negativos | q-pesos-negativos-que-algoritmo | ocw-6006 | p. 1, tabla | Fuente ya verificada en v1 |
 
 ### Fuentes agregadas
@@ -71,8 +71,8 @@
 | 1 | La DFT de N puntos da N/2+1 frecuencias de 0 a fs/2 | Profundizar, q-linea-mas-alta-dft | smith-dsp | cap. 8, §"Notation and Format of the Real DFT" y ch8/5 | Leí las páginas web |
 | 2 | Línea k = k/N de fs: separación fs/N | Profundizar, e-resolucion-dft, q-mejorar-resolucion | smith-dsp | cap. 8, §"The Frequency Domain's Independent Variable" | Leí; cuentas con Python |
 | 3 | Fuga espectral, ventanas y compromiso con la resolución | Profundizar, q-ventana-para-que | smith-dsp | cap. 9, "Spectral Analysis of Signals" | Leí ch9/1 |
-| 4 | Al superar el rango, el conversor satura y recorta | e-parejas-defectos-senal | bhandari-clipping | §I | Leí el PDF |
-| 5 | Cuantización suma ruido; escalón más chico con más bits | e-parejas-defectos-senal, q-bits-y-cuantizacion | smith-dsp | cap. 3, "Quantization" | Leí ch3/1 |
+| 4 | Al superar el rango, el conversor satura y recorta | Profundizar | bhandari-clipping | §I | Leí el PDF |
+| 5 | Cuantización suma ruido; escalón más chico con más bits | e-parejas-defectos-senal, q-bits-y-cuantizacion | smith-dsp | cap. 3, "Quantization" | Leí ch3/1; el ejercicio cita smith-dsp (caps. 3 y 9) |
 | 6 | dB de potencia = 10 log10 | q-db-de-potencia | smith-dsp | cap. 14, ec. 14-1 | Ya verificado en v1 |
 
 ### Fuentes agregadas

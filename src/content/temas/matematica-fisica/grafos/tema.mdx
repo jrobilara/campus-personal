@@ -51,6 +51,13 @@ fuentes:
     url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf
     ubicacion: §1.2, §2.2 y §3
     academica: true
+  - id: erickson
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: Algorithms
+    edicion: 1.ª ed., 2019 (versión libre)
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/
+    ubicacion: cap. 6 (orden topológico), cap. 7 (árbol generador mínimo) y cap. 8, §8.4 y §8.6
 fechaVerificacion: 2026-11-11
 ---
 
@@ -160,7 +167,7 @@ La idea de la demostración de los apuntes es por inducción sobre los nodos que
 
 <Profundizar titulo="Cablear todo no es lo mismo que ir de un lado a otro">
 
-El **grado** (*degree*) de un vértice es cuántas aristas lo tocan. Como cada arista toca dos extremos, la suma de todos los grados es el doble de la cantidad de aristas<Cita f="ocw-6042-grafos" loc="§1.2, teorema 1.1" />. Y un grafo puede venir en pedazos: cada **componente conexa** (*connected component*) es un grupo de vértices que se alcanzan entre sí<Cita f="ocw-6042-grafos" loc="§2.2" />.
+El **grado** (*degree*) de un vértice es cuántas aristas lo tocan. Como cada arista toca dos extremos, la suma de todos los grados es el doble de la cantidad de aristas<Cita f="ocw-6042-grafos" loc="§1.2, teorema 1.1" />. Y un grafo puede venir en pedazos: cada **componente conexa** (*connected component*) es un grupo completo de vértices que se alcanzan entre sí (no queda ninguno afuera que se pueda alcanzar)<Cita f="ocw-6042-grafos" loc="§2.2" />.
 
 Ahora querés tirar fibra para que todos los barrios queden conectados pagando lo menos posible. No buscás un camino, buscás un **árbol**: un grafo conexo sin ciclos, que con $n$ vértices usa $n-1$ aristas<Cita f="ocw-6042-grafos" loc="§3.1, teorema 3.1" />. El que suma menos es el **árbol generador mínimo** (*minimum spanning tree*)<Cita f="ocw-6046-mst" loc="p. 1" />. **Kruskal** lo arma así: ordena las aristas de menor a mayor y agrega cada una si une dos grupos que todavía estaban separados<Cita f="ocw-6046-mst" loc="p. 5" />.
 

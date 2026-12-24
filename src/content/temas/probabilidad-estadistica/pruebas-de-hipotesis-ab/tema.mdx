@@ -67,7 +67,15 @@ fuentes:
     titulo: "Diagnosing Sample Ratio Mismatch in Online Controlled Experiments: A Taxonomy and Rules of Thumb for Practitioners"
     edicion: KDD 2019 (versión de autor)
     url: https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf
-    ubicacion: §1 y §4
+    ubicacion: §1, §2.1 y §4
+    academica: true
+  - id: greenland
+    tipo: articulo
+    autor: Sander Greenland y otros
+    titulo: "Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations"
+    edicion: European Journal of Epidemiology, vol. 31, 2016
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4877414/
+    ubicacion: '"Common misinterpretations of single P values", punto 7'
     academica: true
 fechaVerificacion: 2026-11-11
 ejemplo: false
@@ -182,7 +190,7 @@ Con muchas pruebas hay dos formas de ponerse estricto. **Bonferroni** compara ca
 
 Bonferroni corta en 0,005 y se queda con 2. BH llega hasta $i = 6$ y rechaza 6: detecta más, aceptando que algunas pueden ser falsas.
 
-Antes de mirar resultados, dos chequeos. Primero, **qué unidad asignás**: en la web suele ser el usuario, que además tiene que ver siempre la misma versión<Cita f="kohavi-guia" loc="§3" />. Segundo, **la proporción de la muestra** (*sample ratio mismatch*): si pediste 50/50 y los grupos difieren más de lo que explica el azar, algo se rompió en la asignación o en el registro y no conviene creerle a las métricas. Se detecta con una prueba chi cuadrado, y en Microsoft aparecía en cerca del 6 % de los experimentos<Cita f="fabijan-srm" loc="§4 y §4.1" />.
+Antes de mirar resultados, dos chequeos. Primero, **qué unidad asignás**: en la web suele ser el usuario, que además tiene que ver siempre la misma versión<Cita f="kohavi-guia" loc="§3" />. Segundo, **la proporción de la muestra** (*sample ratio mismatch*): si pediste 50/50 y los grupos difieren más de lo que explica el azar, algo se rompió en la asignación o en el registro y no conviene creerle a las métricas. Se detecta con una prueba chi cuadrado, y en Microsoft aparecía en cerca del 6 % de los experimentos<Cita f="fabijan-srm" loc="§2.1, §4 y §4.1" />.
 
 </Profundizar>
 

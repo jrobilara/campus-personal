@@ -30,9 +30,9 @@
 | 2 | Receta percentil y mediana | Profundizar, e-orden-bootstrap | mit1805 | Class 24, §6, §7 y §9 | Leí el PDF |
 | 3 | Misma cantidad que la muestra; con reposición | Profundizar, q-bootstrap-reposicion | mit1805 | Class 24, §5 y §6.2 | Leí |
 | 4 | No mejora la estimación puntual; más remuestras estabilizan | Profundizar, q-bootstrap-muchas-repeticiones | mit1805 | Class 24, §8-9 | Leí |
-| 5 | Límites con muestra chica para la mediana | Profundizar | mit1805 | Class 24, §11 (cita de Hesterberg) | Leí |
-| 6 | Límites por dependencia y sesgo | Profundizar | efron | §2 (supuesto de muestra al azar) | Deducción a partir del supuesto i.i.d.; mirar |
-| 7 | Margen a un tercio: 9 veces n | e-om-margen-a-un-tercio | mendenhall | §8.9 | Fórmula ya verificada en v1 |
+| 5 | Muestra chica: distribución tosca, pero intervalo percentil cerca del exacto | Profundizar | mit1805 | Class 24, §11 | Leí |
+| 6 | Con dependencia se remuestrean bloques | Profundizar | buhlmann-bootstrap | §1 y §2.3 | Leí el PDF con pdftotext; se sacó la frase sobre sesgo |
+| 7 | Margen a un tercio: 9 veces n (el ancho va con 1/√n) | e-om-margen-a-un-tercio | mit1805 | Reading 22, §4.1 | Leí el PDF con pdftotext; cuenta propia |
 | 8 | 95 % como tasa de acierto | q-cuantos-no-cubren | mit1805 | Reading 22, §3 | Ya verificado en v1 |
 | 9 | TCL sobre promedios | q-tcl-datos-no-se-vuelven-normales | mit1805 | Reading 6b, §5.2 | Ya verificado en v1 |
 | 10 | El sesgo no se arregla con n | q-muestra-sesgada-grande | mit1805 | Reading 6b, §2.1 | Ya verificado en v1 |
@@ -56,7 +56,7 @@
 | 6 | Orden del diseño | e-orden-diseno-ab | kohavi-guia | §3 | Coincide con v1 (tamaño antes del experimento, Reading 17b §4) |
 | 7 | Errores I y II, potencia, p-valor | e-parejas-errores-test | mit1805 | Reading 17b, §4 y §7 | Ya verificado en v1 |
 | 8 | Métodos secuenciales: p-valores siempre válidos | q-mirar-todos-los-dias | johari-peeking | resumen | Fuente de v1; verificar en el resumen |
-| 9 | Significativo no es importante | q-significativo-y-diminuto | mendenhall | §9.5, p. 370 | Ya verificado en v1 |
+| 9 | Significativo no es importante | q-significativo-y-diminuto | greenland | Misinterpretations of single P values, punto 7 | Leí el pasaje literal en PMC |
 
 ### Fuentes agregadas
 - `benjamini-hochberg`, `kohavi-guia`, `fabijan-srm`: PDF leídos con pdftotext (la copia de BH es de un tercero, dcscience.net; se cita el DOI).
@@ -75,7 +75,7 @@
 | 4 | Intervalo creíble | Profundizar, q-creible-vs-confianza | mit1805 | Reading 16b, §2, nota 3 | Leí |
 | 5 | Intervalo 95 % de Beta(4,18): 5,4 % a 36,3 % | Profundizar | mit1805 | cuenta propia | Python (colas iguales) |
 | 6 | 4/22 = 0,182; 301/2002 = 0,150 | e-media-posterior-beta, q-mas-datos-pesa-menos-previa | nist-beta | §1.3.6.6.17 | Python |
-| 7 | Nombres de las probabilidades | e-parejas-terminos-test | mit1805 | Reading 3, §7.1 | Ya verificado en v1 |
+| 7 | Nombres de sensibilidad, especificidad, VPP; prevalencia como probabilidad previa | e-parejas-terminos-test | healthknowledge-screening | definiciones | Pasajes literales vía WebFetch |
 | 8 | Prevalencia alta sube el VPP | q-prevalencia-sube-vpp | mit1805 | Reading 3, §7.1 | Ya verificado en v1 |
 
 ### Fuentes agregadas

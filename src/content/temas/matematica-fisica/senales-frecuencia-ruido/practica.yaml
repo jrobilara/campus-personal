@@ -154,7 +154,7 @@ ejercicios:
       - { izquierda: Ruido de cuantización, derecha: Cada muestra se redondea a un nivel disponible }
     explicacion: |
       Son cuatro problemas distintos y se arreglan distinto: filtro antialias antes del conversor, bajar la ganancia, usar una ventana (o un tramo mejor elegido) y sumar bits.
-    fuente: bhandari-clipping
+    fuente: smith-dsp
 
 casos: []
 
@@ -180,7 +180,7 @@ problemas:
 
 trivia:
   - id: q-linea-mas-alta-dft
-    pregunta: 'Con fs = 8000 Hz, ¿cuál es la frecuencia de la última línea del espectro que entrega la DFT?'
+    pregunta: 'Con fs = 8000 Hz y un número par de muestras, ¿cuál es la frecuencia de la última línea del espectro que entrega la DFT?'
     opciones:
       - { texto: '4000 Hz', correcta: true }
       - { texto: '8000 Hz' }

@@ -23,7 +23,7 @@ fuentes:
     titulo: The Scientist and Engineer's Guide to Digital Signal Processing
     edicion: California Technical Publishing, © 1997-2011 (versión web libre)
     editorial: California Technical Publishing
-    ubicacion: cap. 3, "The Sampling Theorem" y filtros (pp. 39-42 y 48-49); cap. 14, p. 264 (decibeles); cap. 22, pp. 353 y 358-359
+    ubicacion: 'cap. 3, "The Sampling Theorem" y filtros (pp. 39-42 y 48-49); cap. 14, p. 264 (decibeles); cap. 22, pp. 353 y 358-359; cap. 3 "Quantization", cap. 8 (DFT) y cap. 9 (análisis espectral)'
     url: https://www.dspguide.com/pdfbook.htm
   - id: shannon
     tipo: articulo
@@ -170,11 +170,13 @@ Un canal de 20 MHz con SNR de 20 dB tiene $S/N = 100$, y entonces $C = 20 \cdot 
 
 <Profundizar titulo="La DFT: cuánto distingue una grabación">
 
-Con las muestras en la mano, la **transformada discreta de Fourier** (*DFT*) las convierte en un espectro. De $N$ muestras salen $N/2 + 1$ frecuencias repartidas en partes iguales entre 0 y la mitad de la frecuencia de muestreo<Cita f="smith-dsp" loc="cap. 8, «Notation and Format of the Real DFT»" />. La línea número $k$ corresponde a la fracción $k/N$ de la frecuencia de muestreo<Cita f="smith-dsp" loc="cap. 8, «The Frequency Domain's Independent Variable»" />, así que las líneas están separadas por $f_s/N$.
+Con las muestras en la mano, la **transformada discreta de Fourier** (*DFT*) las convierte en un espectro. De $N$ muestras, con $N$ par, salen $N/2 + 1$ frecuencias repartidas en partes iguales entre 0 y la mitad de la frecuencia de muestreo<Cita f="smith-dsp" loc="cap. 8, «Notation and Format of the Real DFT»" />. La línea número $k$ corresponde a la fracción $k/N$ de la frecuencia de muestreo<Cita f="smith-dsp" loc="cap. 8, «The Frequency Domain's Independent Variable»" />, así que las líneas están separadas por $f_s/N$.
 
 Grabá un La de 440 Hz a 8000 muestras por segundo. Si tomás un segundo entero ($N = 8000$), hay una línea cada 1 Hz y 440 cae justo en una. Si tomás solo 1024 muestras (0,128 s), la separación es 7,8125 Hz y 440 queda en la posición 56,32, entre dos líneas. Para separar frecuencias más juntas no sirve muestrear más rápido: hay que grabar más tiempo.
 
-Cuando un tono cae entre dos líneas, su energía se desparrama por las vecinas: es la **fuga espectral** (*spectral leakage*). Se atenúa multiplicando el tramo por una **ventana** (*window*) suave, como la de Hamming o la de Blackman, antes de calcular la DFT. No sale gratis: la ventana que menos fuga deja es la que hace el pico más ancho<Cita f="smith-dsp" loc="cap. 9, «Spectral Analysis of Signals»" />.
+Cuando un tono cae entre dos líneas, su energía se desparrama por las vecinas: es la **fuga espectral** (*spectral leakage*). Se atenúa multiplicando el tramo por una **ventana** (*window*) suave, como la de Hamming o la de Blackman, antes de calcular la DFT. No sale gratis: entre la rectangular, la de Hamming y la de Blackman, la que menos fuga deja es la que hace el pico más ancho<Cita f="smith-dsp" loc="cap. 9, «Spectral Analysis of Signals»" />.
+
+Hay un defecto que ninguna ventana arregla: si la señal se pasa del rango del conversor, este satura y la onda queda **recortada** (*clipping*)<Cita f="bhandari-clipping" loc="§I" />.
 
 </Profundizar>
 
