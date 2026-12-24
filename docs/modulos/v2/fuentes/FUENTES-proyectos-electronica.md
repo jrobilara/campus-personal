@@ -18,3 +18,13 @@
 | 2 | Con millis() el programa no se frena y sigue leyendo entradas | s-programa-1 | blink-millis | página completa | WebFetch (resumen de la página) |
 | 3 | Rebote medido: máximo 6,2 ms en los interruptores normales; 30 ms es margen propio | s-programa-2 | ganssle | Bounce Stats | Texto del PDF (pdftotext) |
 | 4 | Moore/Mealy y estados | s-estados | mit-fsm | FSM abstraction | WebFetch (resumen de la página) |
+
+## termometro-con-registro
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | ±0,5 °C de -10 a 85; VDD 3,0 a 5,5 V; pull-up 4,7 k; conversión 750 ms a 12 bits | s-divisor, s-calibrar | ds18b20 | Features y características | Texto del PDF (pdftotext) (versión preliminar de Dallas) |
+| 2 | Termistor, autocalentamiento, calibrar en N puntos | s-grados | hmc-temp | Thermistors y Calibration | Texto del PDF (pdftotext); la forma con B es la ecuación estándar, no la cité de ahí |
+| 3 | read_u16 0-65535 sobre 0-3,3 V; ds18x20; WLAN | s-programa-1 | micropython | ADC, OneWire, WLAN | WebFetch (resumen de la página) |
+| 4 | Firmas de MQTTClient y publish | s-programa-2 | umqtt | simple.py | WebFetch (resumen de la página) |
+| 5 | Desde 2.0 hay que declarar autenticación; password_file | s-broker | mosquitto | toda la página | WebFetch (resumen de la página) |
+| 6 | Alimentación de entrada 1,8 a 5,5 V | s-graficar, seguir | picow | product brief | Texto del PDF (pdftotext) |
