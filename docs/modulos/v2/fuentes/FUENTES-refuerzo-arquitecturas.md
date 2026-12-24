@@ -35,3 +35,22 @@
 
 ### Números inventados o cuentas propias
 - 300, 200 y 100 mensajes por segundo.
+
+## escalabilidad-balanceo-cache
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Estampida; 10/s × 3 s = 30 | Profundizar, q-estampida-cuantos | vattani-xfetch | §1 | Leí el PDF |
+| 2 | Vencimiento anticipado probabilístico | Profundizar | vattani-xfetch | §1 | Leí |
+| 3 | Leases, 17K/s a 1,3K/s; servir valores viejos | Profundizar, q-lease-para-que | nishtala-memcache | §3.2.1 | Leí el PDF |
+| 4 | LRU, LFU, recomendación de LRU | Profundizar, q-lru-vs-lfu | redis-desalojo | Eviction policies | Leí |
+| 5 | Riesgos de carga perezosa, write-through, TTL | e-parejas-estrategias-riesgo | aws-estrategias-cache | Lazy loading, Write-through, Adding TTL | Leí la página |
+| 6 | Write-behind: la caché es la referencia hasta volcar | e-parejas-estrategias-riesgo, q-write-behind-caida | coherence-write-behind | Write-Behind Caching | Leí |
+| 7 | Fallos 100 a 200 | e-factor-carga-base | azure-cache-aside | cuenta propia | Python |
+| 8 | Escalar lo que no limita | q-escalar-app-limita-base | azure-escalado | Design infrastructure to scale | Leí la página; que más instancias empeoren la base es deducción |
+
+### Fuentes agregadas
+- `nishtala-memcache`, `vattani-xfetch`, `redis-desalojo`, `aws-estrategias-cache`, `coherence-write-behind`. La URL de AWS del whitepaper hoy sirve la página "Caching strategies for Memcached".
+
+### Números inventados o cuentas propias
+- 2000 pedidos/s, 95 % y 90 %; 20 lecturas/s y 2 s.
