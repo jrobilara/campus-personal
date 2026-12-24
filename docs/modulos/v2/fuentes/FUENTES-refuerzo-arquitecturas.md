@@ -66,7 +66,7 @@
 | 5 | Propagar el plazo restante | q-plazo-propagado | sre-cascadas | Latency and Deadlines | Ya verificado en v1 |
 
 ### Fuentes agregadas
-- `abadi-pacelc` (IEEE Computer, marca académica), `azure-bulkhead`. Nygard, *Release It!*: no accesible. El volumen 45(2) lo puse de memoria del DOI 10.1109/MC.2012.33: confirmar.
+- `abadi-pacelc` (IEEE Computer, marca académica), `azure-bulkhead`. Nygard, *Release It!*: no accesible. Volumen y número 45(2) confirmados en Crossref.
 
 ### Números inventados o cuentas propias
 - Los plazos de 10 y 8 s.
