@@ -85,7 +85,7 @@ function Cache(p: De<'cache'>) {
         { clave: 'tasa-aciertos', etiqueta: 'Tasa de aciertos', valor: num(n ? (aciertos / n) * 100 : 0, 1), unidad: '%' },
       ]} />
       <p className="sim-nota">Cada línea guarda {bytes} bytes, o sea {porLinea} números vecinos de una fila. Si el bloque no está, se trae entero.</p>
-      <div className="sim-controles">
+      <div className="sim-controles sim-memoria-controles">
         <Selector clave="recorrido" etiqueta="Recorrido" valor={recorrido} opciones={[{ valor: 'filas', texto: 'Por filas' }, { valor: 'columnas', texto: 'Por columnas' }]} onChange={cambiar(setRecorrido)} />
         <Selector clave="lado" etiqueta="Lado de la matriz" valor={lado} opciones={opciones([8, 16, 32] as const)} onChange={cambiar(setLado)} />
         <Selector clave="lineas" etiqueta="Líneas de la caché" valor={lineas} opciones={opciones([4, 8, 16, 32] as const)} onChange={cambiar(setLineas)} />
@@ -129,7 +129,7 @@ function Paginas(p: De<'paginas'>) {
         { clave: 'tasa-fallos', etiqueta: 'Tasa de fallos', valor: num((r.fallos / n) * 100, 1), unidad: '%' },
       ]} />
       <p className="sim-memoria-resumen" role="status">Con {marcos} {marcos === 1 ? 'marco' : 'marcos'}, fallos en {n} pedidos: {comparar}.</p>
-      <div className="sim-controles">
+      <div className="sim-controles sim-memoria-controles">
         <Selector clave="algoritmo" etiqueta="Algoritmo" valor={algoritmo} opciones={ALGORITMOS_PAGINAS} onChange={setAlgoritmo} />
         <Slider clave="marcos" etiqueta="Marcos de memoria" valor={marcos} min={1} max={7} paso={1} onChange={setMarcos} />
       </div>
@@ -178,7 +178,7 @@ function Planificador(p: De<'planificador'>) {
         { clave: 'cambios', etiqueta: 'Cambios de proceso', valor: r.cambios },
       ]} />
       <p className="sim-memoria-resumen" role="status">En promedio cada proceso espera {num(r.esperaMedia, 2)} unidades, con {r.cambios} cambios de contexto.</p>
-      <div className="sim-controles">
+      <div className="sim-controles sim-memoria-controles">
         <Selector clave="algoritmo" etiqueta="Algoritmo" valor={algoritmo} opciones={PLANIFICADORES} onChange={setAlgoritmo} />
         <Slider clave="quantum" etiqueta="Quantum (solo round-robin)" valor={quantum} min={1} max={10} paso={1} onChange={setQuantum} deshabilitado={algoritmo !== 'round-robin'} />
       </div>
