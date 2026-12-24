@@ -21,6 +21,10 @@ Segundo módulo: 7 áreas nuevas (electrónica, electricidad y energía, inform�
 ### Tramo 4: cultura general y proyectos
 - [ ] F3 Escribir 10 temas y completar los 39 proyectos
 - [ ] F4 Verificar, corregir y publicar
+### Tramo 5: señales, control y comunicaciones, y más electrónica (`SPEC-2.md`)
+- [ ] Sellar `SPEC-2.md`
+- [ ] F3 Escribir 11 temas y sus proyectos
+- [ ] F4 Verificar, corregir y publicar
 ### Cierre
 - [ ] Revisión de código y de UI, prueba en vivo, documentos al día
 
