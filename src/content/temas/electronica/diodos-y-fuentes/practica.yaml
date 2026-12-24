@@ -1,0 +1,259 @@
+tarjetas:
+  - id: t-diodo-sentido
+    frente: ¿En qué sentido deja pasar corriente convencional un diodo?
+    dorso: Del ánodo al cátodo (el extremo marcado con la banda).
+    fuente: fiore-semi
+  - id: t-caida-no-fija
+    frente: ¿Por qué "0,7 V" en un diodo de silicio es solo una aproximación?
+    dorso: La caída real cambia con la corriente y la temperatura; la curva es exponencial, no un escalón.
+    fuente: fiore-semi
+  - id: t-puente-dos-diodos
+    frente: En un puente rectificador, ¿por cuántos diodos pasa la corriente en cada semiciclo?
+    dorso: Por **dos**, así que se pierden dos caídas directas (cerca de 1,4 V en silicio).
+    fuente: fiore-semi
+  - id: t-rizado-frecuencia
+    frente: Red de 50 Hz y puente rectificador. ¿A qué frecuencia es el rizado?
+    dorso: A 100 Hz, porque se aprovechan los dos semiciclos.
+    fuente: uky-rizado
+  - id: t-rizado-corriente
+    frente: Con el mismo capacitor, si el consumo se duplica, ¿qué le pasa al rizado?
+    dorso: Aproximadamente se duplica, porque $\Delta V \approx I/(f_r C)$.
+    fuente: uky-rizado
+  - id: t-calor-lineal
+    frente: ¿Cuánta potencia disipa, aproximadamente, un regulador lineal?
+    dorso: La diferencia entre entrada y salida por la corriente, $(V_{in}-V_{out}) \cdot I$.
+    fuente: ti-lm340
+  - id: t-dropout
+    frente: ¿Qué es la caída mínima (*dropout*) de un regulador?
+    dorso: Lo que la entrada tiene que superar a la salida para que siga regulando.
+    fuente: ti-lm340
+  - id: t-conmutada-frio
+    frente: ¿Por qué una fuente conmutada calienta menos que un regulador lineal?
+    dorso: Su llave está del todo prendida o del todo apagada, y la energía sobrante no se quema sino que se dosifica con bobina y capacitor.
+    fuente: ti-lm2596
+  - id: t-zener-inverso
+    frente: ¿Cómo se conecta un Zener para que fije una tensión?
+    dorso: En inversa, con una resistencia en serie que limite la corriente.
+    fuente: fiore-semi
+  - id: t-schottky
+    frente: ¿Cuál es la ventaja de un Schottky frente a un diodo de silicio común al proteger contra polaridad invertida?
+    dorso: Cae menos tensión, así que desperdicia menos potencia.
+    fuente: ti-polaridad
+
+ejercicios:
+  - id: e-salida-puente
+    tipo: numerico
+    enunciado: |
+      Un puente rectificador recibe 9 V eficaces de alterna. Tomando 0,7 V por diodo, ¿a qué tensión de pico queda la salida? Respondé en volts, con un decimal.
+    respuesta: 11.3
+    tolerancia:
+      absoluta: 0.1
+    unidad: V
+    explicacion: |
+      Pico de entrada: $\sqrt{2}\cdot 9 = 12{,}73$ V. En el puente caen dos diodos: $12{,}73 - 1{,}4 = 11{,}33$ V.
+    erroresComunes:
+      - valor: 12
+        explicacion: Restaste una sola caída. En el puente la corriente atraviesa dos diodos.
+      - valor: 7.6
+        explicacion: Usaste 9 V como pico. Los 9 V son el valor eficaz; el pico es 9 por raíz de 2.
+    fuente: fiore-semi
+  - id: e-capacitor-para-rizado
+    tipo: numerico
+    enunciado: |
+      Fuente con puente en red de 50 Hz, carga de 300 mA. Querés un rizado de como mucho 1,5 V. ¿Qué capacidad mínima necesitás, en µF?
+    respuesta: 2000
+    tolerancia:
+      relativa: 0.02
+    unidad: µF
+    explicacion: |
+      $C = I/(f_r \Delta V) = 0{,}3/(100 \cdot 1{,}5) = 0{,}002$ F, o sea 2000 µF. Después se elige el valor comercial de arriba.
+    erroresComunes:
+      - valor: 4000
+        explicacion: Usaste 50 Hz. Con puente el capacitor se recarga a 100 Hz.
+    fuente: uky-rizado
+  - id: e-calor-regulador
+    tipo: numerico
+    enunciado: |
+      Un 7805 recibe 9 V y entrega 5 V a 400 mA. ¿Cuántos watts disipa (sin contar su consumo propio)?
+    respuesta: 1.6
+    tolerancia:
+      absoluta: 0.05
+    unidad: W
+    explicacion: |
+      $(9-5)\cdot 0{,}4 = 1{,}6$ W. Con 54 °C/W y sin disipador, son unos 86 °C por encima del ambiente: quema al tacto, aunque todavía no corta.
+    erroresComunes:
+      - valor: 2
+        explicacion: Eso es la potencia útil en la salida (5 V por 0,4 A), no la que se pierde.
+      - valor: 3.6
+        explicacion: Esa es la potencia total que toma de la entrada. Restale la que entrega.
+    fuente: ti-lm340
+  - id: e-orden-cadena-fuente
+    tipo: ordenar
+    enunciado: Ordená las etapas de una fuente lineal clásica, desde el enchufe hasta el circuito.
+    pasos:
+      - El transformador baja la tensión alterna.
+      - El puente rectificador da vuelta los semiciclos negativos.
+      - El capacitor de filtro rellena los huecos entre picos.
+      - El regulador fija la tensión de salida.
+    explicacion: Cada etapa trabaja sobre la salida de la anterior. El capacitor antes del puente no filtraría nada útil, y el regulador va al final porque necesita una entrada ya continua.
+    fuente: fiore-semi
+  - id: e-parejas-diodos
+    tipo: emparejar
+    enunciado: Uní cada diodo con el uso en el que se luce.
+    pares:
+      - { izquierda: Zener, derecha: Fijar una tensión trabajando en inversa }
+      - { izquierda: Schottky, derecha: Conducir con poca caída y conmutar rápido }
+      - { izquierda: LED, derecha: Emitir luz al conducir en directa }
+      - { izquierda: Fotodiodo, derecha: Generar corriente al recibir luz }
+    distractores: [Amplificar una señal débil]
+    explicacion: Un diodo no amplifica. Para eso hace falta un transistor o un operacional.
+    fuente: fiore-semi
+  - id: e-vf-lineal-sin-costo
+    tipo: verdadero-falso
+    enunciado: Un regulador lineal que baja de 12 V a 3,3 V desperdicia menos potencia que uno que baja de 5 V a 3,3 V, con la misma corriente.
+    respuesta: false
+    justificacion: Es al revés. La pérdida es la diferencia de tensión por la corriente, 8,7 V contra 1,7 V.
+    fuente: ti-lm340
+
+casos:
+  - id: c-regulador-se-apaga
+    titulo: El sensor se reinicia cada dos minutos
+    rol: Armaste una estación de sensores con una placa de 5 V alimentada por una batería de 12 V y un 7805.
+    contexto: |
+      La placa anda un rato, se apaga sola y vuelve a arrancar. Consume unos 500 mA cuando transmite. El 7805 no tiene disipador.
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: ¿Por dónde empezás?
+        opciones:
+          - texto: Mido entrada y salida del regulador justo cuando se apaga, y me fijo cuánto calienta (sin apoyar el dedo).
+            va: diagnostico
+            consecuencia: La entrada sigue en 12 V y la salida cae a casi cero. El encapsulado está muy caliente.
+          - texto: Le agrego un capacitor enorme a la salida.
+            va: final-capacitor
+            consecuencia: Los cortes siguen igual. Un capacitor no saca calor.
+          - texto: Cambio la batería por una de 24 V para que no le falte tensión.
+            va: final-mal
+            consecuencia: La disipación más que se duplica y ahora corta a los pocos segundos.
+      - id: diagnostico
+        tipo: decision
+        texto: |
+          Hiciste la cuenta: $(12-5)\cdot 0{,}5 = 3{,}5$ W en un TO-220 pelado. ¿Qué hacés?
+        opciones:
+          - texto: Lo reemplazo por un módulo reductor conmutado de 5 V, probado con carga antes de conectar la placa.
+            va: final-bien
+            consecuencia: El módulo queda tibio y la placa no vuelve a reiniciarse.
+          - texto: Le atornillo un disipador chico y lo dejo así.
+            va: final-regular
+            consecuencia: Ya no corta a temperatura ambiente, pero sigue tirando más de la mitad de la batería en calor.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Resolviste la causa y además la batería dura bastante más.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Funciona hoy. En una caja cerrada al sol en verano puede volver a cortar.
+      - id: final-capacitor
+        tipo: desenlace
+        resultado: regular
+        texto: Perdiste la tarde. El síntoma era térmico y no eléctrico.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Empeoraste justo lo que fallaba. Más tensión de entrada es más calor, no más estabilidad.
+    leccion: Antes de cambiar piezas, calculá la potencia que disipa cada una. Un regulador que "se apaga solo" casi siempre se está protegiendo.
+    fuente: ti-lm340
+
+problemas:
+  - id: p-fiore-rizado
+    enunciado: Diseñá en papel un rectificador con filtro para 12 V y 300 mA con menos de 10 % de rizado (transformador, capacidad y tensión nominal), y comprobalo en el simulador o en uno de circuitos. No lo armes conectado a la red.
+    fuente: fiore-semi
+    ubicacion: cap. 3, §3.2, ejemplo 3.1 y ejercicios del capítulo
+    dificultad: intermedio
+  - id: p-recta-de-carga
+    enunciado: Dibujá a mano la curva de un diodo y la recta de carga para 3 V y 220 Ω, marcá el punto de trabajo y compará con el modelo de 0,7 V.
+    fuente: mit6002-nolineal
+    ubicacion: Lecture 6, método gráfico
+    dificultad: intermedio
+  - id: p-termica-7805
+    enunciado: Con la hoja de datos, calculá la corriente máxima de un 7805 sin disipador para 9 V de entrada, 35 °C de ambiente y 125 °C en la juntura. Repetilo con 12 V.
+    fuente: ti-lm340
+    ubicacion: §6.1, nota 3, y §6.4
+    dificultad: avanzado
+
+trivia:
+  - id: q-banda-del-diodo
+    pregunta: ¿Qué terminal marca la banda impresa en el cuerpo de un diodo?
+    opciones:
+      - { texto: El cátodo, correcta: true }
+      - { texto: El ánodo }
+      - { texto: La masa del circuito }
+      - { texto: El terminal de mayor potencia }
+    explicacion: La banda coincide con la barra del símbolo, que es el cátodo. La corriente convencional sale por ahí.
+    dificultad: basico
+    fuente: fiore-semi
+    ubicacion: §2.2
+  - id: q-frecuencia-rizado
+    pregunta: Con puente rectificador en una red de 50 Hz, el rizado es de…
+    opciones:
+      - { texto: 100 Hz, correcta: true }
+      - { texto: 50 Hz }
+      - { texto: 25 Hz }
+      - { texto: 200 Hz }
+    explicacion: El puente entrega un pulso por cada semiciclo, dos por ciclo. Los 50 Hz corresponden a la media onda.
+    dificultad: basico
+    fuente: uky-rizado
+  - id: q-reducir-rizado
+    pregunta: Con el mismo consumo, ¿qué cambio reduce el rizado a la mitad?
+    opciones:
+      - { texto: Duplicar la capacidad del filtro, correcta: true }
+      - { texto: Reducir la capacidad a la mitad }
+      - { texto: Pasar de puente a media onda }
+      - { texto: Poner dos diodos en serie }
+    explicacion: El rizado es inversamente proporcional a la capacidad. La media onda hace lo contrario, lo duplica.
+    dificultad: intermedio
+    fuente: uky-rizado
+  - id: q-zener
+    pregunta: ¿Qué diodo se usa normalmente en inversa para mantener una tensión casi constante?
+    opciones:
+      - { texto: Zener, correcta: true }
+      - { texto: Schottky }
+      - { texto: LED }
+      - { texto: Fotodiodo }
+    explicacion: El Zener está hecho para trabajar en su zona de ruptura de forma controlada. El Schottky se elige por su baja caída en directa.
+    dificultad: basico
+    fuente: fiore-semi
+    ubicacion: §2.5
+  - id: q-eficiencia-lineal
+    pregunta: Un regulador lineal baja de 10 V a 5 V. ¿Qué eficiencia tiene, despreciando su consumo propio?
+    opciones:
+      - { texto: 50 %, correcta: true }
+      - { texto: 100 % }
+      - { texto: 75 % }
+      - { texto: 25 % }
+    explicacion: Entra y sale la misma corriente, así que la eficiencia es 5 sobre 10. La otra mitad es calor.
+    dificultad: intermedio
+    fuente: ti-lm340
+  - id: q-diodo-inversa
+    pregunta: Ponés un diodo al revés en serie con una lámpara y una pila de 9 V. ¿Qué pasa?
+    opciones:
+      - { texto: Casi no circula corriente, correcta: true }
+      - { texto: La lámpara brilla apenas menos }
+      - { texto: El diodo se quema enseguida }
+      - { texto: La corriente circula en sentido contrario }
+    explicacion: En inversa el diodo se comporta casi como un circuito abierto, mientras no se llegue a su tensión de ruptura.
+    dificultad: basico
+    fuente: fiore-semi
+    ubicacion: §2.2
+  - id: q-protege-polaridad
+    pregunta: ¿Por qué se prefiere un Schottky a un diodo común para proteger contra batería invertida?
+    opciones:
+      - { texto: Porque cae menos tensión cuando conduce, correcta: true }
+      - { texto: Porque conduce en los dos sentidos }
+      - { texto: Porque regula la tensión de salida }
+      - { texto: Porque no tiene ninguna caída }
+    explicacion: Cae algo, pero menos que uno de silicio. Esa diferencia es potencia que no se tira.
+    dificultad: intermedio
+    fuente: ti-polaridad
