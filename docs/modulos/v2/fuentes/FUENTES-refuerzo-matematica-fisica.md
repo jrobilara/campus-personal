@@ -63,3 +63,21 @@
 
 ### Números inventados o cuentas propias
 - Los grafos de ejemplo son inventados.
+
+## senales-frecuencia-ruido
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | La DFT de N puntos da N/2+1 frecuencias de 0 a fs/2 | Profundizar, q-linea-mas-alta-dft | smith-dsp | cap. 8, §"Notation and Format of the Real DFT" y ch8/5 | Leí las páginas web |
+| 2 | Línea k = k/N de fs: separación fs/N | Profundizar, e-resolucion-dft, q-mejorar-resolucion | smith-dsp | cap. 8, §"The Frequency Domain's Independent Variable" | Leí; cuentas con Python |
+| 3 | Fuga espectral, ventanas y compromiso con la resolución | Profundizar, q-ventana-para-que | smith-dsp | cap. 9, "Spectral Analysis of Signals" | Leí ch9/1 |
+| 4 | Al superar el rango, el conversor satura y recorta | e-parejas-defectos-senal | bhandari-clipping | §I | Leí el PDF |
+| 5 | Cuantización suma ruido; escalón más chico con más bits | e-parejas-defectos-senal, q-bits-y-cuantizacion | smith-dsp | cap. 3, "Quantization" | Leí ch3/1 |
+| 6 | dB de potencia = 10 log10 | q-db-de-potencia | smith-dsp | cap. 14, ec. 14-1 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `bhandari-clipping`: arXiv:1707.06340, leído con pdftotext.
+- El plan proponía Oppenheim y Schafer (no accesible).
+
+### Números inventados o cuentas propias
+- La nota de 440 Hz y los tramos de 1 s y 1024 muestras son ilustrativos.
