@@ -18,3 +18,20 @@
 
 ### Números inventados o cuentas propias
 - El criterio para frenar es opinión propia y el texto lo dice. La ley de Brooks se menciona de paso en una explicación, sin cita.
+
+## sincrono-vs-asincrono
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Doble escritura sin 2PC; outbox en la misma transacción; publicador aparte | Profundizar, e-orden-outbox, q-doble-escritura-caida | richardson-outbox | Problem, Solution | Leí la página |
+| 2 | El publicador puede duplicar; consumidor idempotente | Profundizar, q-outbox-duplica | richardson-outbox | issues | Leí |
+| 3 | Backpressure y colas acotadas | Profundizar | reactive-streams | introducción | Leí |
+| 4 | 6000 de atraso, 60 s | e-vaciar-atraso | azure-colas | Problems and considerations | Python |
+| 5 | Una partición por consumidor del grupo; clave y orden | q-mas-consumidores-que-particiones, q-misma-clave-mismo-orden | kafka-diseno, kafka-intro | v1 | Ya verificado en v1; el "quedan sin partición" es deducción |
+| 6 | Desequilibrio sostenido | q-cola-esconde-problema | azure-colas | v1 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `richardson-outbox`, `reactive-streams`. El libro *Microservices Patterns*: no accesible.
+
+### Números inventados o cuentas propias
+- 300, 200 y 100 mensajes por segundo.

@@ -100,6 +100,37 @@ ejercicios:
       Kafka retiene los eventos según la configuración de retención, no según quién los leyó. Por eso varios consumidores independientes pueden leer lo mismo, y uno puede retroceder y releer.
     fuente: kafka-intro
 
+  - id: e-orden-outbox
+    tipo: ordenar
+    enunciado: Ordená lo que pasa con la bandeja de salida desde que entra una compra.
+    pasos:
+      - 'Abrir la transacción'
+      - 'Escribir el pedido'
+      - 'Escribir el evento en la tabla outbox'
+      - 'Confirmar la transacción'
+      - 'El proceso aparte lee el evento pendiente'
+      - 'Publicarlo en el broker'
+      - 'Marcarlo como enviado'
+    explicacion: |
+      El pedido y el evento entran juntos o no entra ninguno. Marcar como enviado va después de publicar: al revés, una caída en el medio perdería el mensaje.
+    fuente: richardson-outbox
+  - id: e-vaciar-atraso
+    tipo: numerico
+    enunciado: |
+      Durante 60 segundos llegan 300 mensajes por segundo y los consumidores procesan 200 por segundo. Después la llegada baja a 100 por segundo y el consumo sigue igual. Si la cola no tiene tope y arrancaba vacía, ¿cuántos segundos tarda en vaciarse desde que baja la llegada?
+    respuesta: 60
+    tolerancia:
+      absoluta: 0.5
+    unidad: s
+    explicacion: |
+      Atraso máximo: $(300 - 200) \times 60 = 6000$ mensajes. Después se drena a $200 - 100 = 100$ por segundo: $6000 / 100 = 60$ s.
+    erroresComunes:
+      - valor: 30
+        explicacion: Dividiste 6000 por 200. Mientras drena siguen entrando 100 por segundo.
+      - valor: 20
+        explicacion: Dividiste 6000 por 300. La velocidad de drenado es consumo menos llegada.
+    fuente: azure-colas
+
 casos:
   - id: c-cola-mails-crece
     titulo: La cola de mails crece y nadie recibe confirmaciones
@@ -174,3 +205,60 @@ problemas:
     ubicacion: sección "Problems and considerations" (tasa de producción contra tasa de consumo)
     url: https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling
     dificultad: intermedio
+
+trivia:
+  - id: q-doble-escritura-caida
+    pregunta: 'Guardás el pedido, confirmás, y el proceso se cae antes de publicar el evento. Sin outbox, ¿qué queda?'
+    opciones:
+      - { texto: 'Un pedido guardado del que nadie se entera', correcta: true }
+      - { texto: 'Un evento publicado de un pedido que no existe' }
+      - { texto: 'El pedido se deshace solo' }
+      - { texto: 'El broker le pide el evento a la base cuando vuelve' }
+    explicacion: 'La transacción ya se confirmó y el aviso nunca salió. La outbox evita esto porque el evento queda guardado para publicarlo después.'
+    dificultad: basico
+    fuente: richardson-outbox
+    ubicacion: 'Problem'
+  - id: q-outbox-duplica
+    pregunta: 'El publicador de la outbox envía el evento y se cae antes de marcarlo como enviado. ¿Qué pasa al volver?'
+    opciones:
+      - { texto: 'Lo publica otra vez', correcta: true }
+      - { texto: 'Lo da por perdido' }
+      - { texto: 'El broker le avisa que ya lo tiene y lo borra de la tabla' }
+      - { texto: 'Deshace la transacción del pedido' }
+    explicacion: 'En la tabla sigue pendiente, así que se reenvía. Por eso el consumidor tiene que tolerar repetidos.'
+    dificultad: intermedio
+    fuente: richardson-outbox
+    ubicacion: 'issues'
+  - id: q-mas-consumidores-que-particiones
+    pregunta: 'Un tópico tiene 4 particiones y un grupo clásico de consumidores tiene 6 miembros. ¿Qué pasa?'
+    opciones:
+      - { texto: 'Dos quedan sin partición asignada', correcta: true }
+      - { texto: 'Las 4 particiones se reparten entre los 6 a la vez' }
+      - { texto: 'Kafka crea 2 particiones más' }
+      - { texto: 'Cada mensaje se entrega a los 6' }
+    explicacion: 'Dentro del grupo cada partición la consume un solo consumidor, así que más de 4 no aumenta el paralelismo.'
+    dificultad: intermedio
+    fuente: kafka-diseno
+    ubicacion: 'Consumer Position'
+  - id: q-misma-clave-mismo-orden
+    pregunta: 'Querés que los eventos de una misma orden se lean en el orden en que se escribieron en Kafka. ¿Qué hacés?'
+    opciones:
+      - { texto: 'Usar el id de la orden como clave del evento', correcta: true }
+      - { texto: 'Sumar consumidores al grupo' }
+      - { texto: 'Mandar cada evento a una partición al azar' }
+      - { texto: 'Acortar la retención del tópico' }
+    explicacion: 'La misma clave va a la misma partición, y dentro de una partición el orden se conserva.'
+    dificultad: avanzado
+    fuente: kafka-intro
+    ubicacion: 'Main Concepts and Terminology'
+  - id: q-cola-esconde-problema
+    pregunta: 'La llegada promedio supera al consumo desde hace horas y nadie ve errores. ¿Qué está haciendo la cola?'
+    opciones:
+      - { texto: 'Disimular: el atraso y la demora crecen sin que falle nada todavía', correcta: true }
+      - { texto: 'Arreglarlo: con tiempo suficiente se vacía sola' }
+      - { texto: 'Acelerar a los consumidores' }
+      - { texto: 'Frenar automáticamente a los productores en cualquier broker' }
+    explicacion: 'Una cola absorbe picos, no un desequilibrio permanente. Hay que mirar su profundidad y sumar capacidad o frenar la entrada.'
+    dificultad: basico
+    fuente: azure-colas
+    ubicacion: 'Problems and considerations'
