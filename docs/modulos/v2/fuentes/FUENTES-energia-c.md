@@ -35,7 +35,8 @@ No abiertas: la ficha de Río Grande (no se usó); FAA y NREL respondieron 403 y
 | 5 | AEA 90364-7-770 ed. 2026; 771 ed. 2006 | Formal "La norma" | aea-770, aea-tienda | ficha y tienda |
 | 6 | Ante una descarga: no tocar, cortar si es posible, emergencias, atención médica; agua y llave general; matriculado antes de reponer | Formal | cdc-electricidad | página completa |
 | 7 | Manos secas; no sumar consumos altos en un adaptador | Formal | enre-consejos | consejos |
-| 8 | No usar agua en fuego eléctrico | Formal | osha-matafuegos | Extinguisher basics |
+| 8 | No usar agua en fuego eléctrico | Formal | sinae-incendios | página |
+| 10 | 911 (central de emergencias) y 107 (SAME: Ciudad de Buenos Aires y localidades de la provincia) | Ojo de emergencia | ar-emergencias | lista de números |
 | 9 | A 1,13 In no dispara y a 1,45 In dispara dentro de 1 h | Intuición | se-60898 | FAQ FA369327 |
 
 Oficio: horno, pava y estufas directo a la pared; llamar a la distribuidora si no se llega a la llave. La página oficial de electrocución de argentina.gob.ar respondió 403 y no se usó.
