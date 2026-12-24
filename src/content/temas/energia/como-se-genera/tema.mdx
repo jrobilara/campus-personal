@@ -1,0 +1,218 @@
+---
+titulo: Cómo se genera la electricidad
+area: energia
+orden: 1
+resumen: Represas, nucleares, ciclos combinados, eólicas y paneles. Qué hace cada una para darte corriente, la diferencia entre MW y MWh, y por qué no alcanza con mirar la potencia instalada.
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos:
+  - electronica/ohm-y-kirchhoff
+nivel: basico
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§4.5 (ciclo de Carnot) y cap. 13 (§13.1 ley de Faraday, §13.6 generadores)"
+    url: https://openstax.org/books/university-physics-volume-2/pages/13-1-faradays-law
+  - id: openstax-up1
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 1
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§8.1 (energía potencial gravitatoria)"
+    url: https://openstax.org/books/university-physics-volume-1/pages/8-1-potential-energy-of-a-system
+  - id: openstax-up3
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 3
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§10.5 (fisión y reactores)"
+    url: https://openstax.org/books/university-physics-volume-3/pages/10-5-fission
+  - id: openstax-cp
+    tipo: libro
+    autor: OpenStax (Urone, Hinrichs y otros)
+    titulo: College Physics 2e
+    edicion: 2.ª ed. (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§13.6 (humedad y punto de rocío)"
+    url: https://openstax.org/books/college-physics-2e/pages/13-6-humidity-evaporation-and-boiling
+  - id: mit-16unified
+    tipo: curso-abierto
+    autor: MIT (curso 16.Unified, notas de Spakovszky y otros)
+    titulo: Thermodynamics and Propulsion
+    ubicacion: "§8.5 (ciclo Rankine) y ciclo combinado Brayton-Rankine (node67)"
+    url: https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node67.html
+    academica: true
+  - id: fiore-ac
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "AC Electrical Circuit Analysis: A Practical Approach"
+    edicion: versión 1.1.13, 2025 (libro abierto)
+    ubicacion: "cap. 9, §9.2 (p. 339)"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
+  - id: pveducation
+    tipo: curso-abierto
+    autor: Christiana Honsberg y Stuart Bowden
+    titulo: PVEducation
+    ubicacion: "Solar Cell Operation, Solar Cell Structure"
+    url: https://www.pveducation.org/pvcdrom/solar-cell-operation/solar-cell-structure
+  - id: usbr-hidro
+    tipo: doc-oficial
+    autor: U.S. Bureau of Reclamation
+    titulo: Hydroelectric Power (folleto técnico)
+    ubicacion: "How hydropower works y cálculo de potencia"
+    url: https://www.usbr.gov/power/edu/pamphlet.pdf
+  - id: eia-capacidad
+    tipo: doc-oficial
+    autor: U.S. Energy Information Administration
+    titulo: "What is the difference between electricity generation capacity and electricity generation?"
+    url: https://www.eia.gov/tools/faqs/faq.php?id=101&t=3
+  - id: cammesa-2025
+    tipo: doc-oficial
+    autor: CAMMESA
+    titulo: Informe Anual 2025 (resumen)
+    edicion: "datos de 2025, publicado en 2026"
+    url: https://microfe.cammesa.com/static-content/CammesaWeb/download-manager-files/Informe%20Anual/2026/Resumen%20Anual%202025.pdf
+  - id: se-trim-3t25
+    tipo: doc-oficial
+    autor: Secretaría de Energía de la Nación
+    titulo: "Informe Trimestral de Coyuntura Energética, tercer trimestre de 2025"
+    ubicacion: "Tabla 10, potencia instalada en el SADI"
+    url: https://www.argentina.gob.ar/sites/default/files/trimestral-3q2025.pdf.pdf
+  - id: nrel-lca
+    tipo: doc-oficial
+    autor: National Renewable Energy Laboratory (NREL)
+    titulo: "Life Cycle Greenhouse Gas Emissions from Electricity Generation: Update"
+    edicion: NREL/FS-6A50-80580, septiembre de 2021
+    ubicacion: "Tabla 1"
+    url: https://docs.nlr.gov/docs/fy21osti/80580.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Tres centrales que parecen tres mundos">
+
+Una represa sobre un río, una central nuclear con su cúpula y una planta de gas al lado de un parque industrial. En la primera cae agua, en la segunda se parten átomos y en la tercera se quema combustible. Y las tres terminan haciendo lo mismo: girar algo grande para que un campo magnético se mueva respecto de unas bobinas.
+
+En 2025 las centrales del mercado eléctrico mayorista argentino generaron unos 142 800 GWh, y se sumaron 4 304 GWh importados<Cita f="cammesa-2025" loc="Generación" />. ¿De dónde sale cada parte? ¿Por qué una nuclear chica entrega tanta energía? ¿Y qué máquina puede generar electricidad sin girar nada?
+
+</CasoReal>
+
+<Intuicion>
+
+La idea de fondo es una sola: si **cambia el flujo magnético** que atraviesa una bobina, aparece una tensión en sus extremos. Es la **inducción** (*electromagnetic induction*)<Cita f="openstax-up2" loc="§13.1" />. No importa si movés el imán o la bobina: alcanza con que haya movimiento relativo<Cita f="openstax-up2" loc="§13.1" />.
+
+Casi todas las centrales son entonces tres piezas en fila: algo que mueve (agua, vapor, gases calientes, viento), una **turbina** que convierte ese movimiento en giro y un **generador** que convierte el giro en electricidad. Después viene la red.
+
+<Analogia titulo="La dinamo de la bicicleta">
+
+La dinamo de una bici es un generador en miniatura: la rueda hace girar un imán cerca de una bobina y se prende el foco. Cuanto más rápido pedaleás, más tensión. La central es lo mismo, pero el que "pedalea" es un río, un chorro de vapor o el viento. La analogía deja de valer en un punto: en la red no podés acelerar cuando querés, porque los generadores conectados giran todos sincronizados con la frecuencia de la red.
+
+</Analogia>
+
+Acá conviene separar dos palabras que se confunden siempre. La **potencia** (*power*), en MW, es a qué ritmo una central puede entregar energía en un instante. La **energía** (*energy*), en MWh, es cuánto entregó a lo largo de un tiempo<Cita f="eia-capacidad" />. Una central de 100 MW funcionando 24 horas a fondo entrega 2 400 MWh. Si funciona a la mitad, 1 200 MWh, aunque siga siendo "de 100 MW".
+
+Y hay una regla que no perdona: en la red, lo que se genera tiene que igualar lo que se consume, en cada instante. Sacale generación y mirá qué le pasa a la frecuencia.
+
+<SimRedElectrica modo="balance" consigna="Perdé 1000 MW de generación y anotá la frecuencia mínima. Bajá la inercia a 2 s y repetí: ¿la caída es más rápida o más lenta?" escalonMw={1000} />
+
+<Ojo>
+
+El "humo blanco" que sale de una torre de enfriamiento, esas chimeneas enormes en forma de reloj de arena, no es humo de combustión. Es aire caliente y húmedo que, al enfriarse por debajo del punto de rocío, condensa en gotitas, como la niebla<Cita f="openstax-cp" loc="§13.6" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### El corazón: Faraday
+
+<Formula nombre="Ley de Faraday" tex="\varepsilon = -N\,\frac{d\Phi_B}{dt}">
+
+donde $\varepsilon$ es la tensión inducida (V), $N$ la cantidad de vueltas de la bobina y $\Phi_B$ el flujo magnético que la atraviesa (Wb). El signo menos dice que la tensión se opone al cambio (ley de Lenz).
+
+</Formula>
+
+Si la bobina gira con velocidad angular $\omega$ en un campo $B$ uniforme, con área $A$, la tensión sale senoidal: $\varepsilon = NBA\omega\,\sin(\omega t)$<Cita f="openstax-up2" loc="§13.6" />. Girar más rápido da más tensión y también más frecuencia: por eso la velocidad de la turbina está atada a la frecuencia de la red. Las centrales de la red suelen usar tres juegos de bobinas desfasados 120°, así que entregan **tres** senoidales: la corriente **trifásica**<Cita f="fiore-ac" loc="§9.2" />.
+
+<SimAlterna modo="trifasica" consigna="Mirá las tres senoidales. ¿Alguna vez llegan las tres al máximo al mismo tiempo? ¿Cuánto se desplazan entre sí?" />
+
+### Térmicas: calor que se vuelve giro
+
+En una central de vapor, una bomba sube la presión del agua, la caldera la evapora, el vapor mueve la turbina y un condensador lo devuelve a líquido. Es el **ciclo Rankine**<Cita f="mit-16unified" loc="§8.5" />. Una turbina de gas trabaja distinto, con aire comprimido y combustión: es el **ciclo Brayton**. Como sus gases de escape salen muy calientes, en un **ciclo combinado** ese calor alimenta un Rankine, y el combustible rinde más<Cita f="mit-16unified" loc="node67" />.
+
+$$\eta_{CC} = \eta_B + \eta_R - \eta_B\,\eta_R$$
+
+donde $\eta_B$ y $\eta_R$ son los rendimientos de cada ciclo. Con 40 % para el de gas y 30 % para el de vapor, el conjunto da 58 %<Cita f="mit-16unified" loc="node67" /> (ejemplo de curso, no una planta real).
+
+Hay un techo que ninguna máquina térmica supera: el de **Carnot**, que solo depende de las temperaturas de la fuente caliente y la fría, en kelvin<Cita f="openstax-up2" loc="§4.5" />.
+
+<Formula nombre="Rendimiento de Carnot" tex="\eta_{max} = 1 - \frac{T_c}{T_h}">
+
+con $T_h$ y $T_c$ en kelvin. Vale para máquinas que toman calor de una fuente caliente y ceden a una fría.
+
+</Formula>
+
+Con $T_h = 813$ K (540 °C) y $T_c = 303$ K (30 °C), el techo es 62,7 %. Una planta real queda por debajo. Ojo: Carnot **no** se aplica a la hidráulica ni a la fotovoltaica, porque no son máquinas térmicas.
+
+### Nuclear: otra forma de calentar agua
+
+En un reactor, la fisión libera calor que se lleva el agua. Ese calor produce vapor, el vapor mueve la turbina y la turbina el generador<Cita f="openstax-up3" loc="§10.5" />. De la turbina para adelante es una central térmica más.
+
+### Hidráulica: la altura hace el trabajo
+
+El agua en altura tiene energía potencial $mgH$<Cita f="openstax-up1" loc="§8.1" />. Con un caudal $Q$ (m³/s), pasan $\rho Q$ kilos por segundo, así que la potencia es:
+
+<Formula nombre="Potencia hidráulica" tex="P = \eta\,\rho\,g\,Q\,H">
+
+$\rho \approx 1000$ kg/m³, $g = 9{,}81$ m/s², $Q$ el caudal, $H$ el salto (la altura útil, en m) y $\eta$ el rendimiento de la turbina y el generador.
+
+</Formula>
+
+Los rendimientos de las hidroeléctricas modernas rondan el 90 %<Cita f="usbr-hidro" />. Con $Q = 100$ m³/s, $H = 30$ m y $\eta = 0{,}9$ (números ilustrativos), salen unos 26,5 MW. Doble caudal, doble potencia. Doble salto, lo mismo.
+
+### Las que no giran
+
+Un panel solar convierte la luz directamente en corriente: en una unión p-n los fotones suben electrones a más energía y la unión los separa<Cita f="pveducation" loc="Solar Cell Structure" />. No hay turbina ni generador.
+
+### Factor de planta: por qué la potencia instalada engaña
+
+El **factor de planta** (*capacity factor*) compara lo que una central generó con lo que habría generado a potencia plena todo el período<Cita f="eia-capacidad" />:
+
+$$FP = \frac{E}{P_{inst}\cdot h}$$
+
+Con datos argentinos, la potencia instalada en septiembre de 2025<Cita f="se-trim-3t25" loc="Tabla 10" /> y la energía de todo 2025<Cita f="cammesa-2025" loc="Generación" />:
+
+| Fuente | Potencia (MW) | Energía 2025 (GWh) | FP aproximado |
+|---|---|---|---|
+| Nuclear | 1 755 | 10 761 | 70 % |
+| Eólica | 4 514 | 18 632 | 47 % |
+| Térmica | 25 048 | 75 225 | 34 % |
+| Solar | 2 167 | 5 106 | 27 % |
+
+Es una cuenta aproximada: la potencia es la de un momento y durante el año se fueron sumando máquinas. Aun así, se ve que un MW nuclear entregó más del doble de energía que un MW solar. El total del país en 2025 fue: térmica 75 225 GWh, hidráulica grande 30 144, renovables de la ley 26 663 (eólica, solar, biomasa, biogás e hidro de hasta 50 MW) y nuclear 10 761<Cita f="cammesa-2025" loc="Generación" />.
+
+### Emisiones: contá la vida entera
+
+Para comparar fuentes se usan los gramos de CO₂ equivalente por kWh **de todo el ciclo de vida** (fabricar, operar, desmantelar). Las medianas de un resumen del NREL<Cita f="nrel-lca" loc="Tabla 1" />:
+
+| Fuente | g CO₂e/kWh (mediana) |
+|---|---|
+| Carbón | 1001 |
+| Gas natural | 486 |
+| Solar fotovoltaica | 43 |
+| Hidráulica | 21 |
+| Eólica | 13 |
+| Nuclear | 13 |
+
+Son medianas de muchos estudios, con rangos anchos: sirven para ordenar, no para el número de una planta puntual.
+
+</Formal>

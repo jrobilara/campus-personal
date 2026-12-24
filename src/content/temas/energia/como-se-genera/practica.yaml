@@ -1,0 +1,194 @@
+tarjetas:
+  - id: t-induccion
+    frente: ¿Qué hace falta para que aparezca tensión en una bobina?
+    dorso: Que cambie el flujo magnético que la atraviesa, por ejemplo moviendo un imán respecto de la bobina.
+    fuente: openstax-up2
+  - id: t-turbina-generador
+    frente: "En una central con turbina, ¿qué hace la turbina y qué hace el generador?"
+    dorso: La turbina convierte el movimiento de agua, vapor, gas o viento en giro. El generador convierte el giro en electricidad.
+    fuente: openstax-up2
+  - id: t-mw-mwh
+    frente: ¿Qué diferencia hay entre MW y MWh?
+    dorso: MW es potencia, el ritmo de entrega en un instante. MWh es energía, lo entregado a lo largo del tiempo.
+    fuente: eia-capacidad
+  - id: t-factor-planta
+    frente: ¿Qué es el factor de planta?
+    dorso: La energía generada dividida por la que habría generado la central a potencia plena durante todo el período.
+    fuente: eia-capacidad
+  - id: t-rankine-brayton
+    frente: ¿Qué ciclo usa una turbina de vapor y cuál una turbina de gas?
+    dorso: Vapor, el ciclo Rankine. Gas, el ciclo Brayton.
+    fuente: mit-16unified
+  - id: t-combinado
+    frente: ¿Por qué un ciclo combinado rinde más que cada ciclo por separado?
+    dorso: Los gases calientes del escape de la turbina de gas alimentan un ciclo de vapor, así que se saca más trabajo del mismo calor.
+    fuente: mit-16unified
+  - id: t-carnot
+    frente: ¿De qué depende el rendimiento máximo de una máquina térmica?
+    dorso: "De las temperaturas de las fuentes fría y caliente, en kelvin: 1 − Tc/Th."
+    fuente: openstax-up2
+  - id: t-hidro
+    frente: ¿Qué magnitudes del río determinan la potencia de una represa?
+    dorso: El caudal y el salto de altura, además del rendimiento de las máquinas.
+    fuente: usbr-hidro
+  - id: t-torre
+    frente: ¿Qué es la nube blanca de una torre de enfriamiento húmeda?
+    dorso: Gotitas de agua que condensan cuando el aire húmedo y caliente se enfría. No es humo de combustión.
+    fuente: openstax-cp
+
+ejercicios:
+  - id: e-factor-planta-eolico
+    tipo: numerico
+    enunciado: |
+      Un parque eólico de 50 MW (número ilustrativo) entregó 184 000 MWh en un año de 8760 horas. ¿Cuál fue su factor de planta? Respondé en % con un decimal.
+    respuesta: 42
+    tolerancia:
+      absoluta: 0.3
+    unidad: "%"
+    explicacion: |
+      La energía máxima posible es $50 \cdot 8760 = 438\,000$ MWh. El factor de planta es $184\,000 / 438\,000 = 0{,}420$, o sea 42,0 %.
+    erroresComunes:
+      - valor: 3680
+        explicacion: Dividiste la energía solo por la potencia. Eso da horas equivalentes a plena carga, no un porcentaje.
+      - valor: 0.42
+        explicacion: El número está bien, pero te lo pidieron en porcentaje.
+    fuente: eia-capacidad
+  - id: e-potencia-represa
+    tipo: numerico
+    enunciado: |
+      Una represa (números ilustrativos) turbina 50 m³/s con un salto de 40 m y un rendimiento del 85 %. Usando ρ = 1000 kg/m³ y g = 9,81 m/s², ¿qué potencia eléctrica entrega? Respondé en MW con un decimal.
+    respuesta: 16.7
+    tolerancia:
+      absoluta: 0.2
+    unidad: MW
+    explicacion: |
+      $P = 0{,}85 \cdot 1000 \cdot 9{,}81 \cdot 50 \cdot 40 = 16\,677\,000$ W, unos 16,7 MW.
+    erroresComunes:
+      - valor: 19.6
+        explicacion: Te olvidaste el rendimiento. Eso es la potencia del agua, no la que sale por los cables.
+      - valor: 1.7
+        explicacion: Te faltó la gravedad. Sin $g$ no estás calculando energía.
+    fuente: usbr-hidro
+  - id: e-orden-vapor
+    tipo: ordenar
+    enunciado: Ordená el recorrido de la energía en una central de vapor, desde el combustible hasta la red. Empezá por la combustión.
+    pasos:
+      - El combustible se quema y libera calor.
+      - El agua de la caldera se convierte en vapor a alta presión.
+      - El vapor se expande y hace girar la turbina.
+      - La turbina hace girar el generador, que induce tensión en las bobinas.
+      - La electricidad sale hacia la red.
+    explicacion: El calor primero, después el vapor, el giro y recién al final la inducción. El condensador cierra el circuito del agua por su lado.
+    fuente: mit-16unified
+  - id: e-parejas-centrales
+    tipo: emparejar
+    enunciado: Uní cada central con lo que mueve el generador o lo que la distingue.
+    pares:
+      - { izquierda: Hidroeléctrica, derecha: Agua que cae desde una altura }
+      - { izquierda: Nuclear, derecha: Vapor calentado por fisión }
+      - { izquierda: Ciclo combinado, derecha: Turbina de gas y turbina de vapor }
+      - { izquierda: Fotovoltaica, derecha: Luz que separa cargas sin piezas que giren }
+    distractores: [Calor de la Tierra]
+    explicacion: La fotovoltaica es la única de las cuatro sin generador giratorio.
+    fuente: pveducation
+  - id: e-carnot-alcance
+    tipo: opcion-multiple
+    enunciado: Alguien dice que una represa no puede superar el límite de Carnot. ¿Qué le contestás?
+    opciones:
+      - texto: Que Carnot vale para máquinas térmicas, y una represa no funciona con calor
+        correcta: true
+        explicacion: El límite sale de intercambiar calor entre una fuente caliente y una fría. La represa convierte energía potencial en giro.
+      - texto: Que sí, porque el agua tiene temperatura ambiente y Carnot le da un rendimiento bajísimo
+        explicacion: El giro de la represa no sale del calor del agua, así que esa temperatura no interviene.
+      - texto: Que sí, porque el generador es una máquina térmica
+        explicacion: El generador convierte giro en electricidad. No toma calor de una fuente para dar trabajo.
+    fuente: openstax-up2
+
+trivia:
+  - id: q-unidad-energia
+    pregunta: ¿Cuál de estas unidades mide energía?
+    opciones:
+      - { texto: MWh, correcta: true }
+      - { texto: MW }
+      - { texto: MVA }
+      - { texto: MW por hora }
+    explicacion: MWh es potencia por tiempo, o sea energía. MW es potencia. "MW por hora" no es una unidad de energía.
+    dificultad: basico
+    fuente: eia-capacidad
+  - id: q-sin-giro
+    pregunta: ¿Cuál de estas produce electricidad sin generador giratorio?
+    opciones:
+      - { texto: Panel fotovoltaico, correcta: true }
+      - { texto: Parque eólico }
+      - { texto: Central nuclear }
+      - { texto: Represa hidroeléctrica }
+    explicacion: En el panel la unión p-n separa cargas al recibir luz. Las otras tres usan turbinas que giran.
+    dificultad: basico
+    fuente: pveducation
+  - id: q-carnot-aplica
+    pregunta: ¿A cuál de estas le aplica el límite de Carnot?
+    opciones:
+      - { texto: A una central de carbón, correcta: true }
+      - { texto: A una represa }
+      - { texto: A un molino de viento }
+      - { texto: A un transformador }
+    explicacion: Carnot limita máquinas que convierten calor en trabajo. Las otras no toman calor para producir trabajo.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §4.5
+  - id: q-doble-caudal
+    pregunta: En una represa duplicás el caudal y no cambia el salto ni el rendimiento. ¿Qué pasa con la potencia?
+    opciones:
+      - { texto: Se duplica, correcta: true }
+      - { texto: Se cuadruplica }
+      - { texto: Queda igual }
+      - { texto: Sube un 41 % }
+    explicacion: P = ηρgQH es lineal en el caudal. Que se cuadruplique sería una relación al cuadrado.
+    dificultad: basico
+    fuente: usbr-hidro
+  - id: q-torre-nube
+    pregunta: ¿Qué es la nube que sale de una torre de enfriamiento húmeda?
+    opciones:
+      - { texto: Gotitas de agua condensada, correcta: true }
+      - { texto: Humo de la combustión }
+      - { texto: Vapor radiactivo del reactor }
+      - { texto: CO₂ concentrado }
+    explicacion: Es aire húmedo que al enfriarse condensa, como la niebla.
+    dificultad: basico
+    fuente: openstax-cp
+    ubicacion: §13.6
+  - id: q-combinado-numero
+    pregunta: Un Brayton de 40 % y un Rankine de 30 % en ciclo combinado dan, en teoría
+    opciones:
+      - { texto: 58 %, correcta: true }
+      - { texto: 70 % }
+      - { texto: 35 % }
+      - { texto: 12 % }
+    explicacion: Es 40 + 30 − 0,4·30 = 58. Sumar 70 % supone que el vapor recibe todo el calor de nuevo, y no lo recibe.
+    dificultad: avanzado
+    fuente: mit-16unified
+    ubicacion: node67
+  - id: q-fp-solar
+    pregunta: Con datos argentinos de 2025, ¿quién entregó más energía por cada MW instalado?
+    opciones:
+      - { texto: La nuclear, correcta: true }
+      - { texto: La solar }
+      - { texto: La térmica }
+      - { texto: La eólica }
+    explicacion: Aproximadamente 70 % de factor de planta la nuclear, contra 47 % eólica, 34 % térmica y 27 % solar.
+    dificultad: intermedio
+    fuente: cammesa-2025
+
+problemas:
+  - id: p-emisiones-hogar
+    enunciado: Buscá en tu factura cuántos kWh consumiste en un mes. Calculá las emisiones de ciclo de vida de esa energía si fuera toda de gas natural y si fuera toda eólica, con las medianas de la tabla del tema. Anotá la diferencia en kg de CO₂e.
+    fuente: nrel-lca
+    ubicacion: Tabla 1
+    url: https://docs.nlr.gov/docs/fy21osti/80580.pdf
+    dificultad: basico
+  - id: p-factor-planta-propio
+    enunciado: Abrí el informe anual de CAMMESA, tomá la energía de una fuente y la potencia instalada de esa fuente y calculá el factor de planta. Escribí en dos líneas por qué tu número no puede ser exacto.
+    fuente: cammesa-2025
+    ubicacion: Generación y renovables
+    url: https://microfe.cammesa.com/static-content/CammesaWeb/download-manager-files/Informe%20Anual/2026/Resumen%20Anual%202025.pdf
+    dificultad: intermedio
