@@ -1,0 +1,205 @@
+---
+titulo: "Lógica digital: de Boole a la compuerta"
+area: electronica
+orden: 7
+resumen: Cómo pasar de una frase como "que suene si está armada y se abre algo" a una tabla de verdad, una expresión simplificada y compuertas que anden en la protoboard, con sus niveles de tensión y sus demoras.
+materias:
+  - carrera: ing-informatica
+    codigo: "3631"
+    nombre: Fundamentos de Sistemas Embebidos
+prerrequisitos: []
+nivel: basico
+minutos: 20
+fuentes:
+  - id: mit-abstraccion
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 2: The Digital Abstraction (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c2/c2s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 2, §2.1"
+    academica: true
+  - id: mit-combinacional
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 4: Combinational Logic (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c4/c4s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 4, §4.1"
+    academica: true
+  - id: kuphaldt-compuertas
+    tipo: libro
+    autor: Tony R. Kuphaldt
+    titulo: "Lessons in Electric Circuits, vol. IV (Digital), cap. 3: Logic Gates"
+    edicion: versión web libre en ibiblio
+    ubicacion: "cap. 3"
+    url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_3.html
+  - id: kuphaldt-karnaugh
+    tipo: libro
+    autor: Tony R. Kuphaldt
+    titulo: "Lessons in Electric Circuits, vol. IV (Digital), cap. 8: Karnaugh Mapping"
+    edicion: versión web libre en ibiblio
+    ubicacion: "cap. 8"
+    url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_8.html
+  - id: kuphaldt-combinacional
+    tipo: libro
+    autor: Tony R. Kuphaldt
+    titulo: "Lessons in Electric Circuits, vol. IV (Digital), cap. 9: Combinational Logic Functions"
+    edicion: versión web libre en ibiblio
+    ubicacion: "cap. 9"
+    url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_9.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Tres cables de entrada y una sirena">
+
+Estás armando una alarma casera en la protoboard, alimentada con 5 V. Tenés tres señales: una llave que dice si la alarma está **armada** (A), un sensor en la **puerta** (P) y otro en la **ventana** (V). La sirena tiene que sonar si está armada y se abre la puerta o la ventana. Desarmada, nunca.
+
+Tres entradas que valen 0 o 1 dan 8 combinaciones posibles. ¿Cuántos integrados necesitás? ¿Se puede hacer con menos compuertas de las que te salen de la primera idea? Y lo más molesto: armaste todo, lo probás y a veces suena sola, sin que nadie toque nada.
+
+</CasoReal>
+
+<Intuicion>
+
+La lógica digital trabaja con dos valores, 0 y 1, y con muy pocas operaciones: **Y** (*AND*), **O** (*OR*) y **NO** (*NOT*). Cada operación tiene una **compuerta** (*gate*), un circuito que la hace con tensiones.
+
+<Analogia titulo="Las llaves de luz">
+
+Dos llaves **en serie** con una lámpara: prende solo si cerrás la primera **y** la segunda. Eso es un AND. Dos llaves **en paralelo**: prende si cerrás una **o** la otra, o las dos. Eso es un OR. La compuerta hace lo mismo, pero en vez de tu mano la "llave" la maneja otra señal eléctrica, así que la salida de una puede manejar la entrada de la siguiente.
+
+</Analogia>
+
+La forma de describir una compuerta sin ambigüedad es la **tabla de verdad** (*truth table*): una fila por cada combinación de entradas, con la salida que corresponde.
+
+<SimLogica
+  modo="compuertas"
+  consigna="Elegí XOR y probá las cuatro combinaciones; después cambiá a OR. ¿En qué única fila dan distinto?"
+  titulo="Probá una compuerta"
+  compuerta="xor"
+/>
+
+Fijate que solo difieren con las dos entradas en 1. El OR dice "una, la otra o las dos". El XOR (*o exclusiva*) dice "una o la otra, pero no las dos"<Cita f="kuphaldt-compuertas" loc="compuertas de varias entradas" />. En castellano usamos "o" para las dos cosas, y de ahí sale el error.
+
+Para la alarma, la frase ya es la fórmula: armada **y** (puerta **o** ventana). Con dos integrados (uno de OR, otro de AND) alcanza.
+
+<Ojo titulo="La entrada al aire">
+
+En una compuerta CMOS (la familia más común hoy) una entrada sin conectar no vale 0: puede leerse como 0 o como 1 según el ruido que agarre<Cita f="kuphaldt-compuertas" loc="CMOS gate circuitry" />. Si tu alarma suena sola, lo primero es mirar que cada entrada tenga siempre algo que la fije, por ejemplo una resistencia a masa (*pull-down*) o a la alimentación (*pull-up*).
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Qué es un 0 y qué es un 1
+
+Un "0" no es exactamente 0 V ni un "1" exactamente 5 V. Cada uno es un rango. La entrada lee 0 por debajo de una tensión $V_{IL}$ y lee 1 por encima de $V_{IH}$; en el medio queda una zona prohibida donde no hay garantía de qué hace el circuito<Cita f="mit-abstraccion" loc="Digital Abstraction" />.
+
+A la salida se le exige más que a la entrada: su 0 tiene que quedar por debajo de $V_{OL}$, menor que $V_{IL}$, y su 1 por encima de $V_{OH}$, mayor que $V_{IH}$. La diferencia es el **margen de ruido** (*noise margin*): cuánto se puede ensuciar la señal en el cable y seguir leyéndose bien<Cita f="mit-abstraccion" loc="Noise and Noise Margins" />.
+
+<Formula nombre="Márgenes de ruido" tex="NM_L = V_{IL} - V_{OL} \qquad NM_H = V_{OH} - V_{IH}">
+
+donde las $V_O$ son lo que garantiza la salida y las $V_I$ lo que exige la entrada. El margen que manda es el menor de los dos.
+
+</Formula>
+
+Con 5 V, los números típicos son estos<Cita f="kuphaldt-compuertas" loc="Logic signal voltage levels" />:
+
+| Familia | $V_{OL}$ máx. | $V_{IL}$ máx. | $V_{IH}$ mín. | $V_{OH}$ mín. | $NM_L$ | $NM_H$ |
+|---|---|---|---|---|---|---|
+| TTL | 0,5 V | 0,8 V | 2,0 V | 2,7 V | 0,3 V | 0,7 V |
+| CMOS | 0,05 V | 1,5 V | 3,5 V | 4,95 V | 1,45 V | 1,45 V |
+
+De acá sale un problema muy real: una salida que da 3,3 V como "1" no llega a los 3,5 V que pide una entrada CMOS de 5 V. Puede andar en tu mesa y fallar otro día. Antes de unir dos placas de distinta tensión, mirá estas cuatro cifras en las hojas de datos.
+
+### Álgebra de Boole y De Morgan
+
+Se escribe $A \cdot B$ para AND, $A + B$ para OR y $\overline{A}$ para NOT. Las **leyes de De Morgan** dicen cómo negar una operación entera: se niega cada entrada y se cambia AND por OR (o al revés)<Cita f="mit-combinacional" loc="De Morgan's Law" />:
+
+$$\overline{A \cdot B} = \overline{A} + \overline{B} \qquad \overline{A + B} = \overline{A} \cdot \overline{B}$$
+
+En criollo: "no es cierto que esté armada y abierta" significa "está desarmada **o** está cerrada". El error clásico es negar cada parte y dejar el AND.
+
+### De la tabla al circuito: suma de productos
+
+Siempre hay un método mecánico. Por cada fila de la tabla donde la salida es 1, escribís un producto que vale 1 solo en esa fila (negando las entradas que ahí valen 0). Después sumás los productos: es la **suma de productos** (*sum of products*)<Cita f="mit-combinacional" loc="Sum-of-products" />.
+
+La alarma da 1 en tres de las ocho filas:
+
+| A | P | V | Sirena |
+|---|---|---|---|
+| 0 | cualquiera | cualquiera | 0 |
+| 1 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 1 |
+| 1 | 1 | 0 | 1 |
+| 1 | 1 | 1 | 1 |
+
+$$S = A\overline{P}V + AP\overline{V} + APV$$
+
+Así como está, pide inversores, tres AND de tres entradas y un OR de tres. Funciona, pero es mucho.
+
+### Simplificar con el mapa de Karnaugh
+
+El **mapa de Karnaugh** (*K-map*) reacomoda la tabla para que dos celdas vecinas difieran en una sola entrada. Por eso las columnas van en el orden 00, 01, 11, 10 (código Gray) y no en orden binario<Cita f="kuphaldt-karnaugh" loc="Karnaugh maps, truth tables, and Boolean expressions" />:
+
+| A \ PV | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| **0** | 0 | 0 | 0 | 0 |
+| **1** | 0 | 1 | 1 | 1 |
+
+Las reglas para agrupar los 1<Cita f="mit-combinacional" loc="Karnaugh maps" />:
+
+1. Rectángulos cuyos lados sean potencias de 2 (1, 2, 4, 8 celdas). Nunca 3 ni 6.
+2. Lo más grandes posible; se pueden superponer.
+3. Los bordes se tocan: la columna de la izquierda es vecina de la de la derecha, y la fila de arriba de la de abajo.
+4. En cada grupo, las variables que cambian desaparecen del término.
+
+Acá salen dos grupos de 2: las columnas 01 y 11 (queda $AV$) y las columnas 11 y 10 (queda $AP$). Entonces:
+
+$$S = AP + AV = A \cdot (P + V)$$
+
+Dos compuertas de dos entradas, que es la frase original. El mapa sirve cómodo hasta unas 4 variables; más allá lo hace un programa<Cita f="mit-combinacional" loc="Karnaugh maps" />.
+
+### NAND: con un solo tipo de compuerta alcanza
+
+La **NAND** (un AND negado) es **universal**: con ella sola se arma cualquier función. La NOR también<Cita f="mit-combinacional" loc="NAND universality" />. Para la alarma, negando dos veces y aplicando De Morgan:
+
+$$S = AP + AV = \overline{\;\overline{AP} \cdot \overline{AV}\;}$$
+
+Son tres NAND de dos entradas: una con A y P, otra con A y V, y la tercera junta las dos salidas. Un solo integrado con varias NAND resuelve todo.
+
+### Sumar con compuertas
+
+Sumar dos bits da un bit de suma y un bit que "te llevás", el **acarreo** (*carry*). El **semisumador** (*half adder*) es un XOR para la suma y un AND para el acarreo<Cita f="kuphaldt-combinacional" loc="A Half-Adder" />. El **sumador completo** (*full adder*) agrega el acarreo que viene de la columna anterior<Cita f="kuphaldt-combinacional" loc="A Full-Adder" />:
+
+$$s = a \oplus b \oplus c_{in} \qquad c_{out} = a\,b + c_{in}\,(a \oplus b)$$
+
+Encadenás uno por columna, igual que cuando sumás en papel.
+
+<SimLogica
+  modo="sumador"
+  consigna="Sumá 9 y 8 con 4 bits. El resultado muestra 1: ¿dónde quedaron los 16 que faltan?"
+  titulo="Sumador de 4 bits"
+  bits={4}
+  a={9}
+  b={8}
+/>
+
+### Elegir y decodificar
+
+Un **multiplexor** (*multiplexer*) es un selector: con $k$ líneas de selección elige cuál de $2^k$ entradas pasa a la salida<Cita f="mit-combinacional" loc="Multiplexers" />. Un **decodificador** (*decoder*) hace lo inverso en cierto sentido: recibe $n$ bits y activa una sola de $2^n$ salidas<Cita f="kuphaldt-combinacional" loc="Decoder" />. Así un micro con pocos pines elige entre muchos dispositivos.
+
+### Las compuertas tardan
+
+Entre que cambia la entrada y cambia la salida pasa el **retardo de propagación** (*propagation delay*). El de un circuito sin lazos es el del camino más largo de entrada a salida<Cita f="mit-abstraccion" loc="Composition Rules" />. Mientras los caminos llegan a destiempo, la salida puede dar un pulso falso brevísimo (*glitch*)<Cita f="mit-combinacional" loc="Logic simplification and glitches" />. En una sirena no se nota. Si esa salida cuenta eventos, sí: es el tema que sigue, la lógica secuencial.
+
+<Profundizar titulo="El acarreo que tarda: por qué un sumador largo es lento">
+
+Supongamos (número ilustrativo) que cada sumador completo tarda 8 ns en entregar su acarreo. En un sumador de 4 bits encadenado, el bit más alto tiene que esperar a los anteriores: hasta $4 \times 8 = 32$ ns. Con 32 bits serían $32 \times 8 = 256$ ns, o sea menos de 4 millones de sumas por segundo si no hacés nada más.
+
+La alternativa es calcular todo como una suma de productos plana, donde cada señal pasa por muy pocas compuertas; es más rápida, pero mucho más difícil de diseñar y ocupa mucho más<Cita f="kuphaldt-combinacional" loc="A Full-Adder" />. Los procesadores usan esquemas intermedios que adelantan el acarreo.
+
+</Profundizar>
+
+</Formal>
