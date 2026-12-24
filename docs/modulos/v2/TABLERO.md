@@ -19,7 +19,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | D: SimCircuito, Transitorio, Alterna, Semiconductor, Logica | app/d | a5ce1a1c81edbfb9f | merge a main |
 | F: SimAprendizaje, Cripto, Movimiento, Escala, LineaTiempo | app/f | abb0d93e1499f0cfd | merge a main |
 | Proyectos de electrónica (6), escribiendo | contenido/electronica | a31be1da7f66e775a | verificador nuevo |
-| Energía 7-9, escribiendo | contenido/energia | aeba599bd9d243851 | verificador nuevo |
+| **EN COLA** Energía 7-9, escrito (hasta bebf203) | contenido/energia | autor aeba599bd9d243851 | verificador nuevo. Mirar: W/VA de Schneider desde copia de UCLA (mejor cambiar de fuente), deducciones sin cita de instalación, consejos de baterías y UPS, ENERGY STAR borrador final, informe LBNL con marca EMBARGOED (¿está publicado en su página oficial?), consignas de SimAlterna y SimCircuito |
 | **EN COLA** Energía 4-6, corregido en c866a26 | contenido/energia | autor ac63927836c44402c | ronda 2 con ad20fda51cf8676dd: tabla del reparto 2019 (§4.10), frases de Iberia, fuente Schneider |
 
 ## Aprobados
