@@ -1,0 +1,147 @@
+---
+titulo: "Medir y diagnosticar un circuito"
+area: electronica
+orden: 13
+resumen: Cómo usar el multímetro sin quemar nada, saber cuánto creerle, cuándo hace falta un osciloscopio y encontrar la falla de un circuito a pilas o USB partiendo el problema en mitades.
+materias:
+  - carrera: ing-informatica
+    codigo: "3628"
+    nombre: Física I
+prerrequisitos:
+  - electronica/ohm-y-kirchhoff
+  - electronica/diodos-y-fuentes
+  - soporte/troubleshooting-metodico
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: Samuel J. Ling, Jeff Sanny y William Moebs
+    titulo: University Physics, Volume 2
+    edicion: OpenStax, 2016
+    ubicacion: "§10.4, Electrical Measuring Instruments"
+    url: https://openstax.org/books/university-physics-volume-2/pages/10-4-electrical-measuring-instruments
+  - id: fluke
+    tipo: doc-oficial
+    autor: Fluke
+    titulo: "114, 115 and 117 True-rms Multimeters, Users Manual"
+    url: https://intranet.ee.ucl.ac.uk/facilities/teaching-lab/flukedmm.pdf
+    ubicacion: Safety Information, Making Basic Measurements y General Specifications
+  - id: tek-xyz
+    tipo: doc-oficial
+    autor: Tektronix
+    titulo: XYZs of Oscilloscopes (primer)
+    url: https://www.physics.wisc.edu/courses/home/spring2021/407/407_Lab_Instrument_Manuals/Tektronix3022_oscilloscope_manuals/Tektronix%20scope%20primers/XYZsOfOscilloscopes.pdf
+    ubicacion: Trigger, Probes y Performance Terms (Bandwidth)
+  - id: sre
+    tipo: libro
+    autor: Chris Jones (en Beyer, Jones, Petoff y Murphy, eds.)
+    titulo: Site Reliability Engineering. How Google Runs Production Systems
+    edicion: 1.ª ed., 2016
+    editorial: O'Reilly Media
+    ubicacion: cap. 12, "Effective Troubleshooting"
+    url: https://sre.google/sre-book/effective-troubleshooting/
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="No prende, y tenés un multímetro barato y cero idea de dónde tocar">
+
+Armaste una luz de noche con un sensor, un transistor y un LED, a cuatro pilas AA. En la mesa anduvo. La pusiste en su cajita, la cerraste y ahora no hace nada.
+
+La tentación es cambiar el LED. Si no era, el transistor. Después la placa entera. Con suerte acertás en el cuarto intento, sin saber qué estaba mal, y la próxima vez te pasa lo mismo.
+
+Tenés un multímetro de los baratos en el cajón. ¿Qué medís primero, cómo lo conectás para no romper nada, y cuánto le podés creer al numerito?
+
+</CasoReal>
+
+<Ojo titulo="Solo baja tensión">
+
+Todo este tema es para circuitos a pilas o USB, hasta 12 V. Los equipos y tableros de 220 V no se abren ni se miden: eso es trabajo de un electricista.
+
+</Ojo>
+
+<Intuicion>
+
+Un multímetro hace tres cosas principales, y cada una se conecta distinto:
+
+- **Tensión**: en paralelo. Apoyás las puntas en dos puntos sin cortar nada, como quien mide la diferencia de altura entre dos escalones.
+- **Corriente**: en serie. Hay que abrir el circuito y hacer que la corriente pase **por adentro** del instrumento.
+- **Resistencia y continuidad**: con el circuito **apagado**, porque el instrumento pone su propia señal para medir.
+
+<Analogia titulo="El medidor de agua y el manómetro">
+
+El medidor de agua se intercala en el caño: todo lo que pasa, pasa por él. El manómetro se enchufa al costado y solo "asoma" a ver la presión. Si conectaras el medidor de agua entre el caño de presión y el desagüe, tendrías un chorro libre. Eso es poner el amperímetro en paralelo con la fuente: un cortocircuito.
+
+</Analogia>
+
+Además, medir **cambia** lo que medís. El voltímetro también es una resistencia, muy grande, que se suma al circuito:
+
+<SimCircuito
+  modo="divisor"
+  consigna="Con dos resistencias de 100 kΩ, poné como carga 1 MΩ y después 100 kΩ: esa carga hace de voltímetro. ¿Cuánto se aleja la lectura de los 5 V reales?"
+  tension={10}
+  r1={100000}
+  r2={100000}
+  carga={1000000}
+/>
+
+Y para encontrar la falla, no se prueba al azar: se parte el camino por la mitad.
+
+<SimGrafo
+  consigna="Imaginá que cada salto es una etapa de tu circuito. Encontrá la falla en 3 pruebas o menos, probando siempre en la mitad del tramo que queda."
+  grafo="cadena-red"
+  modo="buscar-falla"
+/>
+
+El dibujo es una red de computadoras, no un circuito. Lo que se traslada es el método: en una cadena donde la señal avanza de etapa en etapa, cada medición en el medio descarta la mitad. Si tu circuito tiene lazos o dos fallas juntas, la cuenta ya no es tan limpia.
+
+</Intuicion>
+
+<Formal>
+
+### Las tres mediciones
+
+El amperímetro va en serie y tiene resistencia muy chica; el voltímetro va en paralelo y tiene resistencia muy grande, del orden de 10 MΩ en los comunes<Cita f="openstax-up2" />. Para medir resistencia, la pieza tiene que estar aislada del circuito, si no medís todo lo que tiene conectado alrededor, y jamás en un circuito alimentado<Cita f="openstax-up2" />.
+
+Antes de medir resistencia, continuidad o diodos: cortá la alimentación y descargá los capacitores<Cita f="fluke" loc="Safety Information" />. Y nunca pongas las puntas en paralelo con algo mientras los cables están en el borne de amperes<Cita f="fluke" loc="Measuring AC or DC Current" />. Después de medir corriente, volvé la punta roja al borne de volts: es el error más caro.
+
+### Cuánto creerle
+
+La exactitud de un multímetro digital se escribe como un porcentaje de la lectura más una cantidad de **dígitos** (*counts*), que son pasos del último dígito que muestra.
+
+<Formula nombre="Margen de error de una lectura" tex="\Delta = \frac{p}{100}\,|L| + n \cdot r">
+
+$L$ es la lectura, $p$ el porcentaje, $n$ los dígitos y $r$ la resolución del rango.
+
+</Formula>
+
+Por ejemplo, un modelo de referencia declara en continua ±(0,5 % + 2 dígitos) en el rango de 6 V, con resolución de 0,001 V<Cita f="fluke" loc="Accuracy Specifications" />. Si lee 5,000 V, el valor está entre 4,973 y 5,027 V. Esa especificación vale un año después de calibrado y entre 18 y 28 °C<Cita f="fluke" loc="General Specifications" />. Un instrumento barato suele tener márgenes más anchos: mirá su manual.
+
+### Cuándo el multímetro no alcanza
+
+El multímetro te da un número promedio o estable. Para ver **cómo cambia en el tiempo** (un PWM, un pulso, un rebote) hace falta un **osciloscopio**. Para ver muchas señales digitales a la vez, un **analizador lógico**: cuando los canales del osciloscopio no alcanzan, es la herramienta indicada<Cita f="tek-xyz" loc="Trigger" />.
+
+Del osciloscopio importan dos cosas:
+
+- **Ancho de banda**: la frecuencia en la que una senoide ya se muestra al 70,7 % de su amplitud (−3 dB). La regla práctica es que sea 5 veces la mayor frecuencia de la señal<Cita f="tek-xyz" loc="Bandwidth" />.
+- **Punta ×10**: carga menos el circuito que la ×1, a cambio de entregar la décima parte de la señal al equipo. Se ajusta (*compensación*) antes de usarla, y el equipo tiene que saber cuál estás usando<Cita f="tek-xyz" loc="Passive Probes" />.
+
+### El método
+
+El mismo que en un servidor: formular una hipótesis, probarla, y anotar qué probaste y qué dio<Cita f="sre" loc="Test and Treat" />. En sistemas largos, partir por la mitad<Cita f="sre" loc="Simplify and reduce" />. En una placa, este orden descarta casi todo:
+
+1. **Mirar** (y oler): polaridad de LEDs, diodos e integrados, puentes de estaño, cables sueltos, algo quemado.
+2. **Alimentación**: ¿llega la tensión correcta a las patas de cada integrado, con el circuito andando?
+3. **Masa**: ¿están todas unidas?
+4. **Reloj o señal de control**: ¿algo se mueve donde debería?
+5. **Señal**, etapa por etapa, partiendo al medio.
+
+Fallas típicas: soldadura fría (opaca y agrietada), componente al revés, falso contacto en la protoboard, pila gastada que da tensión en vacío y se cae con carga.
+
+<Profundizar titulo="La cuenta del efecto de carga">
+
+Dos resistencias de 1 MΩ desde 10 V dan 5,00 V en el medio. Al apoyar un voltímetro de 10 MΩ, la de abajo queda en paralelo con 10 MΩ: $\frac{1 \cdot 10}{11} \approx 0{,}909$ MΩ. La lectura pasa a $10 \cdot \frac{0{,}909}{1{,}909} \approx 4{,}76$ V, casi un 5 % menos, y el circuito no tiene nada roto.
+
+</Profundizar>
+
+</Formal>

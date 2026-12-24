@@ -53,6 +53,21 @@
 - 10 cm × 0,25 mm × 35 µm = 0,192 Ω; 5 cm × 0,5 mm = 48 mΩ (script). 35 µm (1 oz) es el espesor habitual, sin cita.
 - Caso, 0,3 Ω / 0,8 A y valores de los simuladores: inventados.
 
+## medir-y-diagnosticar
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Amperímetro en serie, voltímetro en paralelo (~10 MΩ), óhmetro aislado y sin alimentación | Formal, práctica | openstax-up2 | §10.4 | Leí |
+| 2 | Cortar alimentación y descargar capacitores; no en paralelo con bornes de A | Formal | fluke | Safety Information y Measuring Current | pdftotext |
+| 3 | ±(0,5 % + 2) en 6 V, 0,001 V; 1 año, 18-28 °C | Formal | fluke | Tabla 1 y General Specifications | pdftotext |
+| 4 | Analizador lógico cuando no alcanzan los canales | Formal | tek-xyz | Trigger | pdftotext |
+| 5 | -3 dB = 70,7 %; regla de 5 veces; punta ×10 carga menos, atenúa 10, se compensa | Formal, práctica | tek-xyz | Probes y Bandwidth | pdftotext |
+| 6 | Hipótesis, anotar, bisección | Formal, práctica | sre | cap. 12 | Leí |
+
+### Notas
+- El manual de Fluke está alojado por University College London y el primer de Tektronix por University of Wisconsin: son copias; las de los fabricantes no se abrieron.
+- La lista de 5 pasos y las fallas típicas (soldadura fría, pila gastada) son oficio; las fuentes respaldan el método general, no el orden exacto. El verificador que mire `e-orden-diagnostico` y `q-medir-primero`.
+- 1 MΩ/10 MΩ → 4,76 V; 6 V → 2,86 V; 1 % de 9 V + 0,03 = 0,12 V (calculados). Caso de guardia inventado.
+
 ## Fuentes (tema 10; las de 11 están en su frontmatter)
 - atmega328p: Atmel, hoja de datos 7810D (01/2015), versión automotriz. Acceso libre.
 - um10204: NXP, Rev. 7.0 (2021). Acceso libre.
