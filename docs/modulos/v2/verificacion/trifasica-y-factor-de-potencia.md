@@ -47,3 +47,16 @@ Marcas de lectura: **P** = pasaje leído en el original; **F** = fragmento busca
 **H2 (medio, por oficio): el neutro "cero" vale solo con cargas lineales.** `t-neutro-equilibrado`, "Con las tres cargas iguales..." y el párrafo "equilibradas, da cero". Con tres cargas iguales no lineales (fuentes electrónicas, justo las del apartado de armónicos) los terceros armónicos se suman en el neutro y lo pueden sobrecargar. La fuente MIT habla de impedancias. Proponer: agregar "cargas lineales (senoidales)" en la tarjeta y una frase de advertencia en el apartado de armónicos, con fuente abierta.
 
 **H3 (menor): fuente 76/2025 con URL que no admite acceso automatizado.** Frontmatter. Proponer: usar https://www.argentina.gob.ar/normativa/nacional/norma-408811/texto.
+
+## Cierre de ronda 2 (2026-12-24, `git show c866a26`)
+Solo se revisó lo cambiado. No consulté el Boletín Oficial en esta ronda.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (c866a26) | 85/2024 marcada como derogada (art. 20 de la 628/2024); el 0,95 se cita a la 628/2024, Anexo I; las resistencias de descarga, al Anexo II, punto c), como requisito recomendado para propiedad horizontal. En argentina.gob.ar la 628/2024 solo figura modificada por la 76/2025 (leído en la ronda 1) |
+| H2 | CERRADO (c866a26) | Tarjeta y texto dicen "lineales". Schneider CT 202, §2.1, leído en el PDF: con cargas equilibradas entre fase y neutro, los múltiplos de 3 quedan en fase y se suman en el neutro. Respalda la frase |
+| H3 | CERRADO (c866a26) | La 76/2025 apunta a argentina.gob.ar (norma-408811, leída en la ronda 1) |
+
+Hallazgos nuevos: ninguno.
+
+Estado del tema: APROBADO · 0 abiertos

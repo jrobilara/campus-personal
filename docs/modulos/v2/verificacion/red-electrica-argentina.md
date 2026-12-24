@@ -45,3 +45,21 @@ Marcas de lectura: **P** = pasaje leído en el original; **F** = fragmento busca
 **H3 (menor): "Desde mayo de 2026 funciona" no sale del decreto citado.** El decreto designa el directorio; el ente fue constituido por el Dec. 452/2025. La página oficial https://www.argentina.gob.ar/enre/quienes-somos dice que desde mayo de 2026 asume **progresivamente** las funciones. Proponer esa redacción y esa fuente.
 
 **H4 (menor): contrato citado en su texto original.** El Subanexo 1 que se cita fue modificado (su recargo por cos φ dice 0,85 y 10/20 %, contrario a lo que enseña el tema de trifásica). El cargo por capacidad sigue siendo coherente, pero un lector que abra la fuente verá la norma vieja. Lo mismo falta confirmar para la vigencia del Anexo 16 de 1992. Proponer: aclarar "texto original del contrato" o citar un texto actualizado.
+
+## Cierre de ronda 2 (2026-12-24, `git show c866a26`)
+Solo se revisó lo cambiado.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (c866a26) | Contrastado con `SimRedElectrica.tsx` de main: el control "Generación perdida" va de -5000 a 5000 en pasos de 100; negativo es perder demanda. La consigna se puede seguir y contestar |
+| H2 | CERRADO (c866a26) | "Gran Bretaña" |
+| H3 | CERRADO (c866a26) | "asume progresivamente", citado a argentina.gob.ar/enre/quienes-somos (aviso leído en el original); tarjeta y trivia coinciden |
+| H4 | CERRADO (c866a26) | Contrato rotulado "texto original, modificado después" y Anexo 16 "texto de 1992"; la vigencia de este último sigue sin confirmar y queda declarada |
+
+Hallazgo nuevo:
+
+**H5 (menor): la frase insertada dejó otra sin referente.** En "Energía y potencia", "Es lo que cuesta que la red esté dimensionada para vos." quedó después de "mirá el cuadro tarifario vigente". Reemplazar desde "Esto sale del texto original" hasta "dimensionada para vos." por:
+
+> Ese cargo es lo que cuesta que la red esté dimensionada para vos. La cita es del texto original del contrato, que tuvo modificaciones posteriores (por ejemplo en el recargo por factor de potencia): para los valores mirá el cuadro tarifario vigente.
+
+Estado del tema: OBSERVADO · 1 abierto (H5, menor)

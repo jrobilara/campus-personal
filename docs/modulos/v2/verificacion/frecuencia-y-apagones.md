@@ -54,3 +54,31 @@ Marcas de lectura: **P** = pasaje leído en el original; **F** = fragmento busca
 **H5 (menor): cita que no respalda.** §8.1.2 no dice que esas fallas "se viven seguido y suelen arreglarse solas"; el estudio (§4.3 y §9.3.1) dice que fue transitoria y el recierre resultó exitoso en la línea fallada. Proponer decirlo así: la línea con la falla volvió; lo que se perdió fue la línea en T.
 
 **H6 (menor): sin verificar.** "diferencias en las prácticas de regulación": no hallé el pasaje literal en el informe ENTSO-E. Citar el pasaje exacto o sacar la frase.
+
+## Cierre de ronda 2 (2026-12-24, `git show c866a26`)
+Solo se revisó lo cambiado.
+
+**Tabla del reparto contra el estudio de la FIUBA.** Comparada con §4.10 y con la copia de §18 (texto extraído del PDF): las 18 celdas, los 6 grupos y las 3 etapas coinciden; la escala 0-10 y "relativo dentro de cada etapa" también. Las notas (**) y (***) están; falta la (*): H7. La tabla y el texto se atribuyen al estudio, y el ENRE va aparte con "mayo de 2021" (comunicado del 14/5/2021).
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (c866a26) | Tabla completa, CAMMESA 5 en la etapa 1 |
+| H2 | CERRADO (c866a26) | `loc` §5.1 |
+| H3 | CERRADO (c866a26) | Se quitó "frecuencia perfecta"; §1.4.1 dice que el control de tensión fue un aspecto importante |
+| H4 | CERRADO (c866a26) | "CEST, hora de verano de Europa central" |
+| H5 | CERRADO (c866a26) | Transitoria y recierre exitoso, citado a §4.3 |
+| H6 | CERRADO (c866a26) | La frase se quitó |
+
+Otros cambios: §1.1 (fenómenos simultáneos) y los factores de §1.4.1 (reactancias a mano, reactiva de convencionales) leídos en el original y coinciden. La consigna de balance se puede hacer con el simulador de main. "Generadores sincrónicos al compás" coincide con `como-se-genera`.
+
+Hallazgos nuevos:
+
+**H7 (menor): falta la nota (*) de la tabla.** Después de "...le parece moderada" y su cita, agregar:
+
+> También aclara que la calificación de la etapa 2 considera la incidencia cuantitativa del comportamiento de cada grupo en esa etapa<Cita f="fiuba-2019" loc="§4.10" />.
+
+**H8 (menor): falta que el factor de potencia fijo era la regla.** El informe dice que las renovables lo seguían según los requisitos aplicables ese día; sin eso parece una falta de ellas. En el `Profundizar`, reemplazar "que las renovables trabajaban con factor de potencia fijo y por eso no respondían a la tensión" por:
+
+> que las renovables trabajaban con factor de potencia fijo, como pedían los requisitos vigentes ese día, y por eso no respondían a la tensión
+
+Estado del tema: OBSERVADO · 2 abiertos (H7 y H8, menores)
