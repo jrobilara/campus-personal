@@ -66,3 +66,8 @@ No insistí con los sitios que bloquearon. Los informes previos declaran haber l
    (La `Cita` va sin las comillas de código.)
 
 Con los cinco aplicados no hace falta otra ronda completa: alcanza con releer esos textos y pedir la URL nueva.
+
+## Cierre (2026-12-24, director)
+Aplicados los 5 arreglos con la redacción propuesta (H3 con OK del director: el enlace de v1 estaba caído).
+
+Estado: APROBADO · 0 abiertos
