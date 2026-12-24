@@ -57,4 +57,8 @@ Revisado `git show f05cfd0` contra los originales. SimLogica: **pendiente de ver
 | H6 NOR universal | Retirado | **Me equivoqué:** c4s1, «Universal Building Blocks», dice que las NOR de 2 entradas también son universales. Mi búsqueda no llegó a esa línea. La cita doble queda bien |
 | H7 «ocupa mucho más» | **Abierto (menor)** | No se cambió. kuphaldt cap. 9 dice que la suma de productos plana es rápida y lleva tiempo desarrollarla, nada sobre tamaño. Corrección: borrar «y ocupa mucho más» |
 
-Estado del tema: OBSERVADO · 1 abierto (menor, H7)
+
+## Cierre de H7 (2026-12-24, director)
+Se borró «y ocupa mucho más», la corrección exacta que pidió el verificador en la ronda 2. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos
