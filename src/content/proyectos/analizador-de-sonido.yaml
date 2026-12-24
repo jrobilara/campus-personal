@@ -1,0 +1,161 @@
+titulo: Un analizador de sonido con filtro propio
+resumen: Ver las notas de tu guitarra, encontrar el zumbido de un ventilador y entender qué hace un ecualizador, con un micrófono, tu propio filtro y una FFT.
+area: electronica
+temas:
+  - electronica/amplificadores-operacionales
+  - electronica/alterna-y-rlc
+  - electronica/adc-dac-y-pwm
+  - matematica-fisica/senales-frecuencia-ruido
+tipo: hardware
+magnitud: mediano
+horas: { min: 14, max: 18 }
+costo: { usdMin: 15, usdMax: 35, fecha: "2026-12", nota: "Estimado: Pico, micrófono, MCP6002, pasivos y protoboard; tiendas de EE. UU., sin envío ni impuestos" }
+dificultad: avanzado
+alimentacion: usb
+materiales:
+  - { nombre: "Raspberry Pi Pico con patas soldadas y cable USB de datos" }
+  - { nombre: "Micrófono electret (tipo CMA-4544PF-W)" }
+  - { nombre: Operacional MCP6002 en DIP }
+  - { nombre: "Resistencias: 100 Ω, 2,2 kΩ, 1 kΩ, 8,2 kΩ, 10 kΩ y 100 kΩ", cantidad: "1, 1, 1, 2, 2 y 2" }
+  - { nombre: "Capacitores: 4,7 nF, 10 nF, 100 nF, 1 µF, 10 µF y 100 µF", cantidad: "1, 1, 1, 1, 2 y 1" }
+  - { nombre: Protoboard y cables cortos }
+  - { nombre: "PC con Python 3 y mpremote, y un celular con un generador de tonos" }
+prerrequisitos:
+  - Usar la terminal y correr un script de Python
+  - Cargar MicroPython en la Pico
+pasos:
+  - id: s-microfono
+    titulo: Alimentá el micrófono
+    detalle: >-
+      Con el USB desconectado. De 3V3(OUT), 100 Ω a un punto con 100 µF a AGND (filtra el ruido de la fuente); de ahí 2,2 kΩ a la pata + del micrófono, y su pata − a AGND. Toma como mucho 0,5 mA; la hoja da 3 V típicos y apenas 3 dB menos de sensibilidad bajando a 2 V. Medí entre sus patas: tienen que quedar unos 2 V. Si da 0 o 3,3 V, está al revés o mal conectado.
+    fuente: cma4544
+  - id: s-amplificar
+    titulo: Amplificá alrededor de media tensión
+    detalle: >-
+      MCP6002 a 3V3, con 100 nF pegado. Vref: dos 10 kΩ entre 3V3 y AGND, con 10 µF del medio a AGND (1,65 V). Del micrófono, 1 µF a la entrada +; 100 kΩ de Vref a esa entrada. Realimentación: 100 kΩ de salida a entrada −, y de entrada − a AGND, 1 kΩ en serie con 10 µF. Ganancia 101 en audio y 1 en continua: la salida reposa en 1,65 V. A 94 dB de presión el micrófono da 6,3 mV y salen 0,64 V eficaces.
+    fuente: mcp6002
+  - id: s-rango
+    titulo: Comprobá que nunca salga del rango del conversor
+    detalle: >-
+      El operacional está alimentado con los mismos 3,3 V que la referencia del conversor, así que su salida no puede pasarse de 0 a 3,3 V: con un grito recorta, pero no daña nada. No lo alimentes con 5 V. Medí la salida en reposo: unos 1,65 V. Si está pegada a un extremo, revisá la red de Vref y la realimentación. El conversor de la Pico va en GP26.
+  - id: s-filtro
+    titulo: Calculá y armá el pasabajos antialias
+    detalle: >-
+      Vas a muestrear a 8000 Hz, así que todo lo que esté por encima de 4000 Hz se disfraza de otra frecuencia. Sallen-Key con el segundo operacional: de la salida del primero, 8,2 kΩ y 8,2 kΩ en serie hasta la entrada +; 4,7 nF de esa entrada a AGND; 10 nF desde la unión de las dos resistencias a la salida; salida unida a entrada −, y a GP26. fc = 1/(2π × 8200 × √(10 n × 4,7 n)) ≈ 2,8 kHz y Q ≈ 0,73, casi Butterworth.
+    fuente: sloa024
+  - id: s-captura
+    titulo: Muestreá a frecuencia fija
+    detalle: |-
+      Guardalo como captura.py y corré: mpremote run captura.py > datos.csv (atraso_us negativo o cercano a 0 = llegó a tiempo).
+      import array, gc, time
+      from machine import ADC, Pin
+
+      FS, N = 8000, 4096
+      adc = ADC(Pin(26))
+      datos = array.array("H", [0] * N)
+      periodo = 1_000_000 // FS      # 125 us
+      gc.disable()
+      t = time.ticks_us()
+      for i in range(N):
+          while time.ticks_diff(time.ticks_us(), t) < 0:
+              pass
+          datos[i] = adc.read_u16()
+          t = time.ticks_add(t, periodo)
+      atraso = time.ticks_diff(time.ticks_us(), t)
+      gc.enable()
+      print("min", min(datos), "max", max(datos), "atraso_us", atraso)
+      for v in datos:
+          print(v)
+    fuente: micropython
+  - id: s-fft
+    titulo: Calculá la FFT en la PC
+    detalle: |-
+      fft.py, solo con la biblioteca estándar: python3 fft.py datos.csv. Cada casillero mide 8000/4096 ≈ 2 Hz.
+      import cmath, math, sys
+
+      FS = 8000
+
+      def fft(x):
+          if len(x) == 1:
+              return x
+          pares, impares = fft(x[0::2]), fft(x[1::2])
+          medio = len(x) // 2
+          giro = [cmath.exp(-2j * math.pi * k / len(x)) * impares[k] for k in range(medio)]
+          return [p + g for p, g in zip(pares, giro)] + [p - g for p, g in zip(pares, giro)]
+
+      v = [int(s) for s in open(sys.argv[1]) if s.strip().isdigit()][:4096]
+      media = sum(v) / len(v)
+      n = len(v)
+      x = [(a - media) * (0.5 - 0.5 * math.cos(2 * math.pi * i / n)) for i, a in enumerate(v)]
+      amp = [abs(c) * 4 / n * 3.3 / 65535 for c in fft(x)[: n // 2]]  # volts de pico
+      picos = [k for k in range(2, n // 2 - 1) if amp[k] >= amp[k - 1] and amp[k] > amp[k + 1]]
+      for k in sorted(picos, key=lambda k: -amp[k])[:5]:
+          print("%7.1f Hz  %6.1f mV" % (k * FS / n, amp[k] * 1000))
+      with open("espectro.csv", "w") as f:
+          f.writelines("%.1f,%.6f\n" % (k * FS / n, a) for k, a in enumerate(amp))
+    fuente: dsp9
+  - id: s-la
+    titulo: Tocá un la de 440 Hz
+    detalle: >-
+      Con el generador del celular a 440 Hz, a volumen moderado y a unos 10 cm. El pico mayor tiene que caer en 439 o 441 Hz. Si aparece algo en 880 o 1320, son armónicos (del parlante o de recorte: bajá el volumen). Después probá con la guitarra: vas a ver la nota y varios múltiplos. Graficá espectro.csv en una planilla.
+  - id: s-respuesta
+    titulo: Medí la respuesta de tu filtro
+    detalle: >-
+      El parlante del celular y el micrófono no son planos, así que compará: mismo tono, mismo volumen y lugar, una vez con GP26 en la salida del filtro y otra en la del primer operacional. El cociente de las dos amplitudes es la respuesta del filtro. A 1, 2, 2,8 y 4 kHz la cuenta predice 1,00, 0,92, 0,73 y 0,46. Graficá las dos curvas. Con componentes de 5 a 10 % de tolerancia no van a coincidir al decimal.
+  - id: s-alias
+    titulo: Sacá el filtro y provocá un alias
+    detalle: >-
+      Con GP26 directo en el primer operacional, tocá 7560 Hz: aparece un pico en 440 Hz, porque 8000 − 7560 = 440. Volvé a poner el filtro: el falso 440 queda en 0,14 de su amplitud (−17 dB), atenuado pero no borrado. Un filtro de segundo orden no alcanza para hacerlo desaparecer.
+    fuente: dsp3
+listoCuando:
+  - El pico de un tono de 440 Hz aparece a menos de 4 Hz de 440
+  - Sabés provocar un alias a propósito, predecir dónde cae y mostrar cuánto lo atenúa tu filtro
+seguridad:
+  - Alimentado solo por USB; desconectá antes de cambiar cables
+  - "Operacional y micrófono a 3,3 V, nunca a 5 V: las entradas de la Pico no los toleran"
+  - "Volumen moderado: los tonos agudos y sostenidos molestan y pueden dañar el oído de cerca"
+  - "Electrolíticos con la polaridad correcta, el + del lado de mayor tensión"
+seguir:
+  - Un afinador con tres LED que diga si la nota está baja, justa o alta
+  - Un filtro digital en el script de la PC y compararlo con el analógico
+  - Subir el orden del filtro con otra etapa y medir cuánto mejora el alias
+fuentes:
+  - id: cma4544
+    tipo: doc-oficial
+    autor: CUI (hoy Same Sky)
+    titulo: CMA-4544PF-W, hoja de datos
+    url: https://cdn-shop.adafruit.com/datasheets/CMA-4544PF-W.pdf
+    ubicacion: Specifications
+  - id: mcp6002
+    tipo: doc-oficial
+    autor: Microchip
+    titulo: MCP6001/1R/1U/2/4, hoja de datos (DS20001733L)
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf
+    ubicacion: "Absolute maximum ratings y DC/AC specifications"
+  - id: sloa024
+    tipo: doc-oficial
+    autor: Texas Instruments (James Karki)
+    titulo: "Analysis of the Sallen-Key Architecture (SLOA024B)"
+    url: https://www.ti.com/lit/an/sloa024b/sloa024b.pdf
+    ubicacion: "§1 y §3.2"
+  - id: dsp3
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: "edición web gratuita, dspguide.com"
+    ubicacion: "cap. 3, The Sampling Theorem"
+    url: https://www.dspguide.com/ch3/2.htm
+  - id: dsp9
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: "edición web gratuita, dspguide.com"
+    ubicacion: "cap. 9, Spectral Analysis of Signals"
+    url: https://www.dspguide.com/ch9/1.htm
+  - id: micropython
+    tipo: doc-oficial
+    autor: MicroPython
+    titulo: Quick reference for the RP2
+    url: https://docs.micropython.org/en/latest/rp2/quickref.html
+    ubicacion: ADC
+fechaVerificacion: 2026-12-24

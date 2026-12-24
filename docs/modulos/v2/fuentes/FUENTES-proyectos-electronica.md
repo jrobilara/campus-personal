@@ -35,3 +35,13 @@
 | 1 | 40 mA absoluto por pata; ADC de 10 bits | s-circuito | atmega328p | cap. 23 y §28.1 | Ubicación tomada de los temas de la rama; no reabierta |
 | 2 | 1,8 a 6,0 V (absoluto 7,0); ±2 mA en entradas; offset ±4,5 mV; operacional sin usar | s-seguidor | mcp6002 | Ratings, DC specs, §4.5 | Texto del PDF (pdftotext) |
 | 3 | A un tau la carga está en 63,2 % | s-programa-2 | openstax-rc | §10.5 | WebFetch (resumen de la página) |
+
+## analizador-de-sonido
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | -44 dB (6,3 mV/Pa); 3 V típicos, -3 dB de 3 a 2 V; 0,5 mA; 2,2 k | s-microfono, s-amplificar | cma4544 | Specifications | Texto del PDF (pdftotext) |
+| 2 | GBW 1 MHz; rail to rail; 1,8 a 6 V | s-amplificar, s-rango | mcp6002 | Specs | Texto del PDF (pdftotext) |
+| 3 | Sallen-Key ganancia 1: fc y Q | s-filtro | sloa024 | §3.2 | Texto del PDF (pdftotext) |
+| 4 | Frecuencias sobre fs/2 aparecen como alias | s-alias | dsp3 | cap. 3 | WebFetch (resumen de la página) |
+| 5 | El largo del registro fija la resolución; ventanas | s-fft | dsp9 | cap. 9 | WebFetch (resumen de la página) |
+| 6 | read_u16 | s-captura | micropython | ADC | WebFetch (resumen de la página) |
