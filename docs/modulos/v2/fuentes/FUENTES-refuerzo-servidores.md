@@ -35,3 +35,19 @@
 
 ### Fuentes agregadas
 - El plan proponía Gregg, *Systems Performance*: no lo abrí; usé la doc de Grafana para USE/RED.
+
+## backups-rpo-rto
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Definiciones de completo, incremental y diferencial y qué hace falta para restaurar | Profundizar, e-cadena-incremental, q-restaurar-con-diferencial, q-incremental-faltante | nist-800-34 | §5.1.2, pp. 44-45 | Bajé el PDF por WebFetch y leí el texto con pdftotext |
+| 2 | PostgreSQL no lleva la cuenta de dependencias; restaurar pide los anteriores | Profundizar, e-orden-restaurar-base | postgres-pitr | §25.3.3 y §25.3.5 | Extracto textual por WebFetch |
+| 3 | Almacenamiento inmutable, object lock, delete protection; salvedad normativa | Profundizar, q-inmutable-protege | cisa-ransomware | Parte 1 | Extractos textuales por WebFetch |
+| 4 | GFS y retención 5 días, 7 semanas, indefinida | Profundizar | acronis-gfs | página completa | Extracto textual por WebFetch |
+| 5 | El standby aplica el WAL del principal de forma continua | q-replica-borrado | postgres-standby | §26.2.2 | Extracto textual; que incluye un DROP es consecuencia directa |
+| 6 | Cuentas 115 GB y 8 h | e-cadena-incremental, q-rto-real | nist-800-34 | §3.2.1 | Cuenta propia |
+
+### Fuentes agregadas
+- `acronis-gfs` es doc de fabricante (no hay norma para abuelo-padre-hijo); los plazos son valores por defecto de ese producto, no una regla.
+- Los números de los ejercicios son inventados.
+- El orden de restauración (aislar primero) sigue la guía de CISA ya citada en el tema; el resto del orden es criterio fijado en el enunciado.

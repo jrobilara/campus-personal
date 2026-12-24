@@ -69,6 +69,27 @@ fuentes:
     titulo: "Data Backup Strategies: Why the 3-2-1 Backup Strategy is the Best"
     url: https://www.backblaze.com/blog/the-3-2-1-backup-strategy/
     verMas: true
+  - id: acronis-gfs
+    tipo: doc-oficial
+    autor: Acronis
+    titulo: 'Daily ("Son"), weekly ("Father"), and monthly ("Grandfather") backups'
+    url: https://www.acronis.com/en/support/documentation/ABR11.5/760.html
+    ubicacion: esquema de horarios, tipos de respaldo y retención
+    edicion: Acronis Backup & Recovery 11.5
+  - id: postgres-pitr
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL Documentation, 25.3 Continuous Archiving and Point-in-Time Recovery"
+    url: https://www.postgresql.org/docs/current/continuous-archiving.html
+    ubicacion: "§25.3.3 (Making an Incremental Backup) y §25.3.5 (Recovering Using a Continuous Archive Backup)"
+    edicion: PostgreSQL 18
+  - id: postgres-standby
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL Documentation, 26.2 Log-Shipping Standby Servers"
+    url: https://www.postgresql.org/docs/current/warm-standby.html
+    ubicacion: "§26.2.2 (Standby Server Operation)"
+    edicion: PostgreSQL 18
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -201,5 +222,24 @@ WantedBy=timers.target
 Que `rsync` o `pg_dump` terminen sin error solo significa que la copia se escribió. Lo que querés saber es si en el peor día vas a poder restaurar y cuánto vas a tardar. Por eso la prueba tiene dos salidas: que los datos estén completos (comparación con el origen o una consulta de control) y cuánto tardó (tu RTO real). Anotá las dos.
 
 </Profundizar>
+
+<Profundizar titulo="Completo, diferencial e incremental: cuánto ocupa cada uno y qué necesitás para volver">
+
+Un respaldo **completo** (*full*) copia todo. El **incremental** copia lo creado o cambiado desde el último respaldo, sea del tipo que sea. El **diferencial** copia lo cambiado desde el último completo<Cita f="nist-800-34" loc="§5.1.2, pp. 44-45" />.
+
+| Tipo | Cada corrida pesa | Para restaurar necesitás |
+|---|---|---|
+| Completo | Todo, siempre | Ese archivo |
+| Diferencial | Cada día más, hasta el próximo completo | El completo y el último diferencial |
+| Incremental | Poco | El completo y todos los incrementales desde entonces |
+
+El incremental ahorra espacio y tiempo de respaldo, y lo paga al restaurar: la cadena tiene que estar entera<Cita f="nist-800-34" loc="§5.1.2, p. 44" />. PostgreSQL lo hace explícito: no lleva la cuenta de qué respaldos anteriores necesita cada incremental, así que no podés borrar uno sin saber quién depende de él<Cita f="postgres-pitr" loc="§25.3.3" />.
+
+Dos ideas más. Una copia **inmutable** (almacenamiento inmutable, bloqueo de objetos o protección contra borrado) no se puede pisar ni eliminar mientras dure la protección; CISA la recomienda para los recursos que el ransomware suele atacar, con la salvedad de que no cumple con ciertas normas<Cita f="cisa-ransomware" loc="Parte 1" />.
+
+Y la retención **abuelo-padre-hijo** (*grandfather-father-son*) escalona las copias: diarias (hijo) que duran poco, semanales (padre) que duran más y mensuales (abuelo) que duran más todavía. Un ejemplo de fabricante trae por defecto 5 días, 7 semanas y sin vencimiento<Cita f="acronis-gfs" loc="retención por defecto" />. Sirve para volver a un punto viejo sin guardar todos los días de la historia.
+
+</Profundizar>
+
 
 </Formal>
