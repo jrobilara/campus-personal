@@ -3,7 +3,7 @@
 - **Tema:** `analisis-datos/elegir-el-grafico`
 - **Fecha:** 2026-12-24
 - **Verificador:** agente distinto del autor (refuerzo v2)
-- **Veredicto:** APROBADO (ronda 1)
+- **Veredicto:** APROBADO (ronda 2; el detalle de la ronda 1 queda abajo)
 - **Alcance:** solo lo agregado desde `3fd6e9d`: un Profundizar, 2 ejercicios y 5 trivias. `git diff --numstat` da cero líneas borradas y la comparación por id de `practica.yaml` no muestra ningún ítem de v1 cambiado. Sin builds ni Playwright.
 
 **Método.** Wilke caps. 3, 4, 5, 10, 13, 17 y 19 y el PDF de Few en sus originales. Los originales se bajaron con `curl` y se leyeron como texto (PDF con `pdftotext`). Los números se rehicieron con Python.
@@ -31,5 +31,13 @@ Ninguno.
 ## Notas que no bloquean
 
 - Profundizar: «cuando quien lo lee espera una escala común» se entendería mejor como «espera una escala lineal».
+
+Estado al cierre de la ronda 1: APROBADO · 0 abiertos
+
+## Cierre de ronda 2
+
+Solo lo cambiado en `fbe60ee`. Sin builds ni Playwright.
+
+- Nota de la ronda 1 atendida: «escala lineal». Es el único cambio del tema (diff leído). Sigue bien.
 
 Estado del tema: APROBADO · 0 abiertos

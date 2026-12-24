@@ -3,7 +3,7 @@
 - **Tema:** `analisis-datos/regresion-y-causalidad`
 - **Fecha:** 2026-12-24
 - **Verificador:** agente distinto del autor (refuerzo v2)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** OBSERVADO (ronda 2; el detalle de la ronda 1 queda abajo)
 - **Alcance:** solo lo agregado desde `3fd6e9d`: un Profundizar, 2 ejercicios y 5 trivias. `git diff --numstat` da cero líneas borradas y la comparación por id de `practica.yaml` no muestra ningún ítem de v1 cambiado. Sin builds ni Playwright.
 
 **Método.** PDF de Hernán y Robins (19-08-2026) §6.1-§6.3 y §7.1, resumen de Charig por la API de PubMed, clase de Levin y LibreTexts §8.2. El libro de EMC no está a mi alcance. Los originales se bajaron con `curl` y se leyeron como texto (PDF con `pdftotext`). Los números se rehicieron con Python.
@@ -35,4 +35,19 @@
 
 - «compara dos tratamientos»: el estudio de Charig comparó además la litotricia extracorpórea; «el caso real más citado» lo respalda apenas el «especially famous» de Levin.
 
-Estado del tema: OBSERVADO · 2 abiertos
+Estado al cierre de la ronda 1: OBSERVADO · 2 abiertos
+
+## Cierre de ronda 2
+
+Solo lo cambiado en `fbe60ee`. Sin builds ni Playwright.
+
+- Hallazgo 1, cerrado: la `explicacion` avisa que la clase escribe 0,84 por dividir 289 por 343 (263 + 80). Coincide con el original leído en la ronda 1.
+- Hallazgo 2, cerrado: NIST §4.4.4 (pasaje leído en el original: un R² alto no garantiza que el modelo ajuste) y §4.4.4.1 (pasaje leído: una estructura sistemática en los residuos indica que la forma de la función se puede mejorar) respaldan `q-residuos-con-curva`.
+- La frase nueva del Profundizar sobre residuos queda respaldada por §4.4.4.1.
+- «El ejemplo clásico real sale de un estudio…»: coherente con el resumen de Charig.
+
+### Hallazgo nuevo
+
+1. **[menor]** Fuente `nist-residuos-forma`: el `titulo` dice «Is the functional part of the model adequate?», pero la página se titula «How can I assess the sufficiency of the functional part of the model?» (leído en el original). Arreglo: copiar el título real.
+
+Estado del tema: OBSERVADO · 1 abierto

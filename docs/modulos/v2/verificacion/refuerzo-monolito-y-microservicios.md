@@ -3,7 +3,7 @@
 - **Tema:** `arquitecturas/monolito-y-microservicios`
 - **Fecha:** 2026-12-24
 - **Verificador:** agente distinto del autor (refuerzo v2)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (ronda 2; el detalle de la ronda 1 queda abajo)
 - **Alcance:** solo lo agregado desde `3fd6e9d`: un Profundizar, 2 ejercicios y 5 trivias. `git diff --numstat` da cero líneas borradas y la comparación por id de `practica.yaml` no muestra ningún ítem de v1 cambiado. Sin builds ni Playwright.
 
 **Método.** Conway, Fowler, Azure (strangler y microservicios) y AWS en sus originales. Los originales se bajaron con `curl` y se leyeron como texto (PDF con `pdftotext`). Los números se rehicieron con Python.
@@ -34,4 +34,13 @@
 - `e-orden-extraer-modulo`: azure-strangler no respalda los dos primeros pasos (límite y corte de tablas); arranca por la fachada.
 - `e-parejas-sintomas-cortes`: la fuente citada no menciona a Conway (sí la fuente `conway` del tema).
 
-Estado del tema: OBSERVADO · 1 abierto
+Estado al cierre de la ronda 1: OBSERVADO · 1 abierto
+
+## Cierre de ronda 2
+
+Solo lo cambiado en `fbe60ee`. Sin builds ni Playwright.
+
+- Hallazgo 1, cerrado: la lección y la `explicacion` de `e-orden-extraer-modulo` limitan la vuelta atrás a datos compartidos o sincronizados. Coincide con azure-strangler, Example (pasaje leído en el original).
+- Notas de la ronda 1 atendidas en las dos explicaciones.
+
+Estado del tema: APROBADO · 0 abiertos

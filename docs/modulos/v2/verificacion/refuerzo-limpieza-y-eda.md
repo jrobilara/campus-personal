@@ -3,7 +3,7 @@
 - **Tema:** `analisis-datos/limpieza-y-eda`
 - **Fecha:** 2026-12-24
 - **Verificador:** agente distinto del autor (refuerzo v2)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (ronda 2; el detalle de la ronda 1 queda abajo)
 - **Alcance:** solo lo agregado desde `3fd6e9d`: un Profundizar, 2 ejercicios y 5 trivias. `git diff --numstat` da cero líneas borradas y la comparación por id de `practica.yaml` no muestra ningún ítem de v1 cambiado. Sin builds ni Playwright.
 
 **Método.** Van Buuren §1.2 y §1.3.1, NIST y pandas en sus originales. El libro de EMC no está a mi alcance. Los originales se bajaron con `curl` y se leyeron como texto (PDF con `pdftotext`). Los números se rehicieron con Python.
@@ -33,4 +33,15 @@
 2. **[medio]** Profundizar, viñeta MNAR: «los tickets sin minutos son los que siguen abiertos, o sea los más largos». Que un ticket siga abierto no implica que sea largo (puede haber entrado hace cinco minutos). Además, si hay una columna de estado, es un dato censurado y no el ejemplo limpio de MNAR (esto último es de mi oficio). Arreglo: «los que quedan sin minutos son sobre todo los que se estiran y siguen abiertos», como supuesto del ejemplo.
 3. **[sin verificar]** `q-cero-por-faltante` (emc-ds §3.2.2, pp. 85-86): no llegué al original. El informe de v1 (`docs/modulos/v1/verificacion/limpieza-y-eda.md`, fila 11) registra ese pasaje leído en un PDF local que no encontré; se cierra pasándome la ruta del PDF o con la confirmación de quien lo tenga.
 
-Estado del tema: OBSERVADO · 3 abiertos
+Estado al cierre de la ronda 1: OBSERVADO · 3 abiertos
+
+## Cierre de ronda 2
+
+Solo lo cambiado en `fbe60ee`. Sin builds ni Playwright.
+
+- Hallazgo 1, cerrado: los faltantes y las vallas quedaron en un solo paso. Revisados los cuatro pares vecinos: cada uno lo fija el criterio; hay un solo orden. El paso nuevo tiene 77 caracteres.
+- Hallazgo 2, cerrado: la viñeta MNAR ahora lo presenta como supuesto y ya no dice «o sea los más largos».
+- Hallazgo 3, cerrado: `q-cero-por-faltante` cita R4DS §18.2.2 *Fixed values* (pasaje leído en el original): un valor concreto puede representar un faltante, y el 0 es el caso más común de valor fijo. La cuenta 45/30 es propia y da.
+- Fuente nueva `r4ds-faltantes`: autores, sección y URL correctos.
+
+Estado del tema: APROBADO · 0 abiertos
