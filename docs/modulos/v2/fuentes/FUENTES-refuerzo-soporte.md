@@ -9,7 +9,7 @@
 | 1 | Cinco porqués sobre factores; dos preguntas de control; varias causas raíz | Profundizar, q-prueba-de-causa-raiz | cms-rca | Step 5 | PDF por WebFetch, leído con pdftotext |
 | 2 | Espina de pescado: efecto en la cabeza, categorías, sirve para no olvidar causas | Profundizar, q-cabeza-del-pez | cms-fishbone | Overview y Directions | Idem |
 | 3 | Catástrofe requiere varias fallas; atribuir a una causa raíz es un error | Profundizar, q-una-sola-causa | cook-fallan | puntos 3 y 7 | Extractos textuales por WebFetch |
-| 4 | Definiciones de los cinco registros | e-registro-ejemplo, q-error-conocido-estado, q-login-caido | axelos-glosario | glosario | Ya verificadas en v1 |
+| 4 | Definiciones de los cinco registros | e-registro-ejemplo, q-error-conocido-estado, q-login-caido | atlassian-problemas | definiciones y "Create a known error record" | Leí la página (curl) |
 | 5 | Orden incidente → problema → error conocido → cambio → verificar | e-orden-de-caida-a-arreglo | atlassian-problemas | The problem management process | Ya citado en v1; el orden entre documentar y pedir el cambio lo fija el enunciado |
 
 ### Fuentes agregadas
@@ -37,7 +37,7 @@
 | # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
 |---|---|---|---|---|---|
 | 1 | Hambruna en planificación por prioridades; subir prioridad periódicamente | Profundizar, q-hambruna | ostep-mlfq | cap. 8, §8.2 y §8.3 | PDF leído con pdftotext; el traslado a tickets está dicho como analogía |
-| 2 | L = λW; exacta si el sistema está vacío al inicio y al final | Profundizar, e-little-tickets, q-little-meta | little-2011 | §1 y §2.1 (teorema LL.1) | PDF leído con pdftotext |
+| 2 | L = λW; exacta si el sistema está vacío al inicio y al final, extendida a colas que no se vacían | Profundizar, e-little-tickets, q-little-meta | little-2011 | §1, §2.1 (LL.1) y §2.2 | PDF leído con pdftotext |
 | 3 | Impacto alto puede tener urgencia baja si el daño llega después | q-impacto-alto-lejano | atlassian-impacto-urgencia | definición de urgency | Extracto textual por WebFetch; el caso de sueldos es inventado (e-orden-cinco-tickets usa la matriz de ejemplo del tema, sin fuente) |
 | 4 | SLI, SLO, SLA | q-cual-es-sli | google-sre-slo | cap. 4 | Ya verificado en v1 |
 | 5 | 99 % = 7,2 h/mes | q-caida-99 | google-sre-disponibilidad | Table 1-1 | Ya verificado en v1; 1 % de 720 h |
@@ -60,4 +60,3 @@
 ### Fuentes agregadas
 - El plan proponía Dekker (libro, no lo abrí) y Fischhoff 1975 (la copia en PMC pide verificación humana; no la pasé): usé Cook y PagerDuty.
 - La guía de PagerDuty de v1 ahora redirige a docs.pagerduty.com.
-- El consejo sobre adverbios es criterio de redacción del tema, sin cita.

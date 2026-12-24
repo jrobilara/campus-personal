@@ -123,7 +123,7 @@ fuentes:
     titulo: The Site Reliability Workbook. Practical Ways to Implement SRE
     edicion: 1.ª ed., O'Reilly, 2018
     editorial: O'Reilly Media
-    ubicacion: cap. 5, "Alerting on SLOs" (tablas 5-4 y 5-6)
+    ubicacion: cap. 5, "Alerting on SLOs" (tablas 5-1, 5-4 y 5-6)
     url: https://sre.google/workbook/alerting-on-slos/
   - id: grafana-metodos
     tipo: doc-oficial
@@ -265,7 +265,7 @@ Hay dos recetas cortas para no mirar cualquier cosa. El método **USE** es para 
 
 El **presupuesto de error** (*error budget*) es lo que el objetivo de servicio (*SLO*) te deja fallar. Con 99,9 % en 30 días, es el 0,1 %: unos 43 minutos si todo se cae. La **velocidad de consumo** (*burn rate*) dice qué tan rápido lo gastás respecto de ese ritmo. A velocidad 1 se agota justo al final de los 30 días; con 1 % de errores la velocidad es 10 y se agota en 3 días<Cita f="sre-workbook-slo" loc="Table 5-4" />.
 
-Alertar apenas la tasa de error pasa el 0,1 % durante unos minutos avisa de muchos sucesos que no ponen en riesgo el objetivo. El libro propone como punto de partida alertar según cuánto presupuesto se quemó<Cita f="sre-workbook-slo" loc="Table 5-6" />:
+Alertar apenas la tasa de error pasa el 0,1 % durante unos minutos avisa de muchos sucesos que no ponen en riesgo el objetivo<Cita f="sre-workbook-slo" loc="Table 5-1" />. El libro propone como punto de partida alertar según cuánto presupuesto se quemó<Cita f="sre-workbook-slo" loc="Table 5-6" />:
 
 | Presupuesto consumido | Ventana | Velocidad | Aviso |
 |---|---|---|---|

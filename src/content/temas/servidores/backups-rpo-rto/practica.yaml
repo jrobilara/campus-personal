@@ -147,18 +147,18 @@ ejercicios:
   - id: e-orden-restaurar-base
     tipo: ordenar
     enunciado: |
-      Hay que restaurar una base desde un respaldo completo y sus incrementales, después de un incidente de seguridad. Ordená los pasos. Ningún respaldo se toca hasta que el equipo afectado esté aislado, y el tiempo total se anota cuando los usuarios ya pueden volver a trabajar, porque eso es lo que se compara con el RTO.
+      Hay que restaurar una base desde un respaldo completo y sus incrementales, después de un incidente de seguridad. Ordená los pasos. Primero se frena el daño y se guarda la evidencia: hasta entonces no se hace nada con los respaldos. El tiempo total se anota cuando los usuarios ya pueden volver a trabajar, porque eso es lo que se compara con el RTO.
     pasos:
-      - Aislar el equipo afectado de la red.
-      - Elegir a qué punto del pasado vas a volver.
+      - Aislar el equipo afectado y guardar evidencia de lo que pasó.
+      - Elegir un punto del pasado anterior a la intrusión.
       - Restaurar el respaldo completo en un entorno limpio.
       - Aplicar en orden los incrementales hasta el punto elegido.
-      - Verificar con consultas de control que los datos están completos.
+      - Verificar que los datos están completos y que la puerta de entrada del atacante quedó cerrada.
       - Volver a poner el servicio a disposición de los usuarios.
       - Anotar cuánto llevó desde la caída y compararlo con el RTO.
     explicacion: |
-      Primero se frena el daño, después se decide el punto, porque de eso depende qué archivos usás. El completo va antes que los incrementales porque ellos son cambios sobre él. No se entrega un servicio sin verificar.
-    fuente: nist-800-34
+      Primero se frena el daño, después se decide el punto, porque de eso depende qué archivos usás. El completo va antes que los incrementales porque ellos son cambios sobre él. No se entrega un servicio sin verificar los datos ni con la entrada todavía abierta.
+    fuente: cisa-ransomware
 
 casos:
   - id: c-ransomware-viernes

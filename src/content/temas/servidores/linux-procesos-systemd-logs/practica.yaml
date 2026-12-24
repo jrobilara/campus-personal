@@ -99,7 +99,7 @@ ejercicios:
   - id: e-orden-diagnostico-caido
     tipo: ordenar
     enunciado: |
-      El servicio está en `failed` y sospechás que se quedó sin memoria por su propio tope. Ordená el diagnóstico yendo del dato más resumido al más detallado, y sin limpiar el contador hasta haber corregido la causa.
+      El servicio está en `failed` por el límite de arranques y sospechás que se quedó sin memoria por su propio tope. Ordená el diagnóstico: primero todo lo que dice la unidad (su estado y después su log), recién entonces confirmá en el kernel. No corrijas sin la causa confirmada ni limpies el contador antes de corregirla.
     pasos:
       - Ver el estado de la unidad con `systemctl status`.
       - Leer el log completo de la unidad con `journalctl -u`.

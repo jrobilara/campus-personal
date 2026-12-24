@@ -264,7 +264,7 @@ journalctl -k --since "1 hour ago" | grep -i "out of memory"   # ¿actuó el OOM
 systemctl show facturacion.service -p MemoryMax -p CPUQuotaPerSecUSec   # qué topes tiene
 ```
 
-Para ponerle topes a la unidad, con `systemctl edit facturacion.service` (los valores son ilustrativos):
+Para ponerle topes a la unidad, con `systemctl edit facturacion.service` (los valores son ilustrativos). Antes mirá cuánta memoria consume (`systemctl status`): un tope por debajo de eso puede hacer que el OOM killer actúe apenas se aplica.
 
 ```ini
 [Service]
