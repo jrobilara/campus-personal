@@ -38,3 +38,24 @@ Números propios (ejemplos): 12 V eficaces, 1000 µF, 100 mA, 500 mA, el caso de
 | 11 | CMOS: redes complementarias, sin consumo en reposo ideal | Profundizar | mit6004-cmos | unidad 3 | Página leída |
 
 Números propios: motor de 6 V y 500 mA, relé de 80 mA, tira de 2 A, valores 220 Ω y 100 kΩ. Calculados con script. El P2N2222A es la versión de onsemi del 2N2222: el orden de patas cambia entre fabricantes.
+
+## amplificadores-operacionales
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Ganancia a lazo abierto de decenas de miles (70-140 V/mV típ.) | Intuicion | ds-lm358 | §5.5, AOL | PDF leído |
+| 2 | Ideal: sin corriente de entrada, v+=v−, salida sin resistencia; saturación cerca de los rieles | Formal, q-entradas, q-salida | ti-oafe | §3.1 | PDF leído |
+| 3 | No inversor, inversor, masa virtual, seguidor, sumador, diferencial | Formal, ejercicios | ti-oafe | §3.2 a §3.5 | PDF leído |
+| 4 | Salida: cerca de V+ − 1,4 V (1 mA) | Formal, caso, q-lm358-arriba | ds-lm358 | §5.5, output swing | PDF leído |
+| 5 | Offset máximo 3 mV a 25 °C (versiones A/B) | Formal, t-offset | ds-lm358 | portada | PDF leído |
+| 6 | GBW 1,2 MHz y SR 0,5 V/µs típicos (LM358B) | Formal | ds-lm358 | §5.5 | PDF leído |
+| 7 | GBW constante en realimentación de tensión; definición de slew rate | Formal, t-gbw | ti-oafe | §11.3.15 y §11.3.12 | PDF leído |
+| 8 | Fuente simple y referencia intermedia | Formal | ti-oafe | §4.1 | PDF leído |
+| 9 | Realimentación positiva, comparador, histéresis, umbrales ±Vs·R1/(R1+R2) | Formal, t-histeresis | mit6002-positiva | clase 21 | PDF leído |
+| 10 | Salida de colector abierto con pull-up | Formal, t-colector | ds-lm393 | §6 | PDF leído |
+| 11 | Ganancia a lazo cerrado A/(1+Aβ) | Profundizar | ti-oafe | §5.3 | PDF leído (forma canónica) |
+
+Números propios: sensor de 3 mV, 99 kΩ/1 kΩ (99 kΩ no es valor comercial de una sola resistencia: se arma con serie), ±9 V, ±12 V. Calculados con script.
+
+## Pedidos al director
+- El worktree tiene todavía el esquema v1: exige ≥1 materia y no conoce `trivia`, `ordenar`, `emparejar`, `academica` ni `SimSemiconductor`. Los tres temas están escritos contra CONTRATO-V2 y no validan hasta que entre ese código. No se corrió ningún build.
+- El área `electronica` no está en `areas.yaml` de este worktree.
