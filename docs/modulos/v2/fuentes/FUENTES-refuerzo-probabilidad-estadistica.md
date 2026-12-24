@@ -64,3 +64,24 @@
 
 ### Números inventados o cuentas propias
 - Los diez p-valores, los grupos 50.000/48.500 y la conversión 8,00/8,05 % son inventados.
+
+## bayes-falsos-positivos
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Beta(a,b); Beta(1,1) plana | Profundizar, q-previa-plana | mit1805 | Reading 15, §3 y nota "Flat beta" | Leí el PDF |
+| 2 | Posterior Beta(a+x, b+N−x) | Profundizar, q-actualizar-en-dos-tandas, e-media-posterior-beta | mit1805 | Reading 15, §5.1 | Leí |
+| 3 | Media de la Beta | Profundizar, q-mas-datos-pesa-menos-previa | nist-beta | §1.3.6.6.17 | Leí la página |
+| 4 | Intervalo creíble | Profundizar, q-creible-vs-confianza | mit1805 | Reading 16b, §2, nota 3 | Leí |
+| 5 | Intervalo 95 % de Beta(4,18): 5,4 % a 36,3 % | Profundizar | mit1805 | cuenta propia | Python (colas iguales) |
+| 6 | 4/22 = 0,182; 301/2002 = 0,150 | e-media-posterior-beta, q-mas-datos-pesa-menos-previa | nist-beta | §1.3.6.6.17 | Python |
+| 7 | Nombres de las probabilidades | e-parejas-terminos-test | mit1805 | Reading 3, §7.1 | Ya verificado en v1 |
+| 8 | Prevalencia alta sube el VPP | q-prevalencia-sube-vpp | mit1805 | Reading 3, §7.1 | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `nist-beta`: página web de NIST. Readings 15 y 16b de MIT 18.05, PDF leídos con pdftotext.
+- El plan proponía Gelman BDA3 (el PDF supera el límite de la herramienta).
+- El eje "evidencia dependiente" no lleva pregunta nueva: ya está en la tarjeta t-evidencia-independiente.
+
+### Números inventados o cuentas propias
+- 3 ventas en 20 visitas y las carpetas de malware son ilustrativos.

@@ -147,6 +147,35 @@ ejercicios:
       El VPP depende de la prevalencia. Si solo 1 de cada 1000 casos es real, el VPP es $0{,}001 \cdot 0{,}99 / (0{,}001 \cdot 0{,}99 + 0{,}999 \cdot 0{,}01) \approx 9\ \%$.
     fuente: mit1805
 
+  - id: e-media-posterior-beta
+    tipo: numerico
+    enunciado: |
+      Arrancás con una previa Beta(1, 1) para la tasa de conversión y observás 3 ventas en 20 visitas. ¿Cuál es la media de la distribución posterior? Respondé entre 0 y 1, con tres decimales.
+    respuesta: 0.182
+    tolerancia:
+      absoluta: 0.001
+    unidad: ''
+    explicacion: |
+      La posterior es Beta$(1+3,\ 1+17) = $ Beta$(4, 18)$, con media $4/22 \approx 0{,}182$.
+    erroresComunes:
+      - valor: 0.15
+        explicacion: Ese es $3/20$, la frecuencia observada. No suma la previa.
+      - valor: 0.222
+        explicacion: Calculaste $4/18$. La media divide por la suma de los dos parámetros, $4 + 18 = 22$.
+    fuente: mit1805
+  - id: e-parejas-terminos-test
+    tipo: emparejar
+    enunciado: Uní cada probabilidad con su nombre. $T$ es el resultado del test y $D$, la presencia real del problema.
+    pares:
+      - { izquierda: '$P(T^+ \mid D^+)$', derecha: Sensibilidad }
+      - { izquierda: '$P(T^- \mid D^-)$', derecha: Especificidad }
+      - { izquierda: '$P(D^+ \mid T^+)$', derecha: Valor predictivo positivo }
+      - { izquierda: '$P(D^+)$', derecha: Prevalencia }
+    distractores: [Tasa de falsos positivos]
+    explicacion: |
+      Lo que va después de la barra es lo que ya se sabe. La tasa de falsos positivos sería $P(T^+ \mid D^-)$, que no está en la lista.
+    fuente: mit1805
+
 casos:
   - id: c-alerta-del-edr
     titulo: Alerta en la carpeta de contabilidad
@@ -211,3 +240,60 @@ problemas:
     fuente: mendenhall
     ubicacion: cap. 4 §4.7, ejercicios 4.74 y 4.77, p. 162
     dificultad: intermedio
+
+trivia:
+  - id: q-previa-plana
+    pregunta: '¿Qué expresa una previa Beta(1, 1) sobre una tasa desconocida?'
+    opciones:
+      - { texto: 'Ningún valor entre 0 y 1 se prefiere sobre otro', correcta: true }
+      - { texto: 'La tasa es seguramente 50 %' }
+      - { texto: 'La tasa es 1' }
+      - { texto: 'Ya se observó una venta y una no venta segura' }
+    explicacion: 'Beta(1,1) es la uniforme en [0, 1]. Su media es 0,5, pero eso no significa que se crea que la tasa vale 0,5.'
+    dificultad: basico
+    fuente: mit1805
+    ubicacion: 'Reading 15, §3'
+  - id: q-actualizar-en-dos-tandas
+    pregunta: 'Partís de Beta(1,1). Hoy ves 2 éxitos y 8 fracasos; mañana, 1 éxito y 9 fracasos. ¿Qué posterior queda?'
+    opciones:
+      - { texto: 'Beta(4, 18)', correcta: true }
+      - { texto: 'Beta(2, 10)' }
+      - { texto: 'Beta(3, 17)' }
+      - { texto: 'Beta(5, 19)' }
+    explicacion: 'Se suman éxitos al primer parámetro y fracasos al segundo: 1+2+1 = 4 y 1+8+9 = 18. Da igual hacerlo en una tanda o en dos.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Reading 15, §3.2 y §5.1'
+  - id: q-creible-vs-confianza
+    pregunta: '¿Qué intervalo permite decir «dado el modelo y la previa, θ está acá con 95 % de probabilidad»?'
+    opciones:
+      - { texto: 'El intervalo creíble', correcta: true }
+      - { texto: 'El intervalo de confianza' }
+      - { texto: 'El rango entre el mínimo y el máximo observados' }
+      - { texto: 'El intervalo de un desvío estándar de los datos' }
+    explicacion: 'El creíble sale de la distribución posterior de θ. El de confianza trata a θ como fijo y su 95 % describe al procedimiento de muestreo.'
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: 'Reading 16b, §2'
+  - id: q-mas-datos-pesa-menos-previa
+    pregunta: 'Con previa Beta(1,1), comparás 3 ventas en 20 visitas contra 300 en 2000. ¿Qué pasa con la media posterior en el segundo caso?'
+    opciones:
+      - { texto: 'Queda mucho más cerca de 0,15', correcta: true }
+      - { texto: 'Queda más cerca de 0,5' }
+      - { texto: 'No cambia respecto del primero' }
+      - { texto: 'Se va a 0' }
+    explicacion: 'La media es 4/22 ≈ 0,182 en el primero y 301/2002 ≈ 0,150 en el segundo. Con muchos datos, la previa casi no pesa.'
+    dificultad: avanzado
+    fuente: nist-beta
+    ubicacion: '§1.3.6.6.17, media'
+  - id: q-prevalencia-sube-vpp
+    pregunta: 'Un antivirus se usa en dos carpetas: una con 0,1 % de malware y otra con 20 %. Con el mismo test, ¿dónde vale más una alerta?'
+    opciones:
+      - { texto: 'En la carpeta con 20 % de malware', correcta: true }
+      - { texto: 'En la carpeta con 0,1 % de malware' }
+      - { texto: 'Vale lo mismo en las dos' }
+      - { texto: 'Depende solo de la sensibilidad' }
+    explicacion: 'Con más casos reales, las alertas verdaderas pesan más frente a las falsas. La sensibilidad y la especificidad del test no cambian; el VPP sí.'
+    dificultad: basico
+    fuente: mit1805
+    ubicacion: 'Reading 3, §7.1'
