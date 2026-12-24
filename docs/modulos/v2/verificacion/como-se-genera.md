@@ -47,3 +47,22 @@
 **H6 (menor):** el FP nuclear de 2025 (70 %) es de un año con Atucha I parada por extensión de vida (de oficio, sin verificar): conviene no presentarlo como típico.
 
 **Estado del tema: OBSERVADO · 6 abiertos**
+
+## Cierre de ronda 2 (2026-12-24, `git show aa174fe`)
+
+Solo lo cambiado. ARN y OpenStax: citas cortas de WebFetch; ECE 333: láminas leídas con `pdftotext`.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | ABIERTO (parcial), ver H7 | La analogía y la frase de la fórmula ahora dicen "sincrónicos": correctas y se entienden. La frase nueva sobre aerogeneradores quedó imprecisa |
+| H2 | CERRADO | "ley 27.191 26 663 GWh" |
+| H3 | CERRADO | "En el mercado eléctrico mayorista" |
+| H4 | CERRADO | El problema enlaza la Tabla 10, que trae la potencia instalada |
+| H5 | CERRADO | "potencia" |
+| H6 | CERRADO | ARN: salió de servicio el 29/9/2024, 30 meses estimados. Que seguía parada en 2025 sale de ese plan |
+
+**H7 (medio): "entra a la red a través de electrónica de potencia" no vale para el tipo más difundido.** La propia fuente (ece333 clase 6, lám. 25) dice que en el de doble alimentación los convertidores son del 25 % de la potencia; el resto va del estátor a la red (esto último, de oficio). En `tema.mdx`, reemplazar desde "No todos se conectan igual:" hasta "también entra por electrónica." por:
+
+> No todos se conectan igual: la mayoría de los aerogeneradores modernos gira a velocidad variable gracias a electrónica de potencia, por la que pasa toda la energía o solo una parte (en los de doble alimentación, los convertidores son de alrededor del 25 % de la potencia)<Cita f="ece333" loc="clase 6, láms. 25-28" />. La solar, que ni siquiera gira, entra a la red por un inversor.
+
+**Estado del tema: OBSERVADO · 1 abierto**

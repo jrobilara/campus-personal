@@ -45,3 +45,21 @@
 **H7 (menor):** `p-motor-planilla` pide la potencia máxima en el eje y el tema no da P = E·I.
 
 **Estado del tema: OBSERVADO · 7 abiertos**
+
+## Cierre de ronda 2 (2026-12-24, `git show aa174fe`)
+
+Solo lo cambiado. OpenStax §9.5: cita corta de WebFetch. SimTransitorio: leído, sin ejecutarlo, en los archivos **sin commitear** del worktree `app-d` (en la rama `app/d` commiteada todavía es un esqueleto).
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO | cap. 8 §6.3 y §7; cap. 10 §3; el frontmatter suma el cap. 9 |
+| H2 | CERRADO | La frase habla de elevadores, inductor y capacitor, y rotula la deducción para el transformador |
+| H3 | CERRADO | El control es logarítmico de 1 Ω a 10 kΩ y llega a 1 Ω. Arranca en 10 Ω: 1,2 A y τ = 10 ms; en 1 Ω: 12 A y τ = 100 ms. El cursor inicial (1 τ) muestra 63,2 % y deja la curva punteada de arranque. Ver en pantalla al integrar |
+| H4 | CERRADO | Producto N·A, rectificación previa y "solo como orden de magnitud" |
+| H5 | CERRADO | Sin dedazo. `emparejar`: cada uno de los cuatro pares admite una sola respuesta y el distractor no encaja en ninguno |
+| H6 | CERRADO | "No lo pruebes"; el pico es deducción de Faraday, rotulada en FUENTES |
+| H7 | CERRADO | P = E·I, a partir de P = IV (§9.5) |
+
+Hallazgos nuevos: ninguno.
+
+**Estado del tema: APROBADO · 0 abiertos**

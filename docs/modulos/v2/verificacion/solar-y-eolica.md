@@ -36,3 +36,20 @@
 **H4 (menor): avisos incompletos.** Los dos avisos (grupo electrógeno, cables de paneles) son correctos. Sumaría: no desenchufar conectores de paneles con el sistema generando (arco de continua) y que el grupo nunca va en lugar cerrado (monóxido). De oficio.
 
 **Estado del tema: OBSERVADO · 4 abiertos**
+
+## Cierre de ronda 2 (2026-12-24, `git show aa174fe`)
+
+Solo lo cambiado. Sandia §2.2: pasaje leído con `pdftotext`. CPSC y art. 12 a: citas cortas de WebFetch.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO | "La ley invita a las provincias y a la Ciudad de Buenos Aires" |
+| H2 | CERRADO | Dice "No es un kWh por otro". Art. 12 a: tarifa acorde al precio estacional. La tarjeta `t-balance-neto` tampoco sugiere 1 a 1 |
+| H3 | CERRADO | Sandia §2.2: con almacenamiento se pueden alimentar cargas críticas en un corte. "Inversor para funcionar aislado" es redacción propia, rotulada en FUENTES |
+| H4 | CERRADO | CPSC: gas sin color ni olor, nunca adentro ni en garaje. El arco va sin cita, es correcto y figura en FUENTES como de oficio |
+
+**H5 (menor): el frontmatter de `sandia-pv` quedó viejo.** El texto ya cita §2.2. En `tema.mdx`, reemplazar la línea `ubicacion` de esa fuente por:
+
+> `ubicacion: "§2.1 (conectado a red sin almacenamiento) y §2.2 (con almacenamiento)"`
+
+**Estado del tema: OBSERVADO · 1 abierto**
