@@ -50,12 +50,32 @@ fuentes:
     titulo: Tienda AEA, lista de reglamentaciones
     ubicacion: "90364-7-770 (2026) y 90364-7-771 (2006)"
     url: https://aea.org.ar/tienda-aea/
+  - id: cdc-electricidad
+    tipo: doc-oficial
+    autor: "Centers for Disease Control and Prevention (CDC)"
+    titulo: "Qué hacer para protegerse de peligros eléctricos"
+    url: https://www.cdc.gov/natural-disasters/es/response/que-hacer-para-protegerse-de-peligros-electricos.html
+  - id: enre-consejos
+    tipo: doc-oficial
+    autor: "Ente Nacional Regulador de la Electricidad (ENRE), en argentina.gob.ar"
+    titulo: "Consejos para reducir el riesgo de accidentes eléctricos en casa"
+    url: https://www.argentina.gob.ar/noticias/consejos-para-reducir-el-riesgo-de-accidentes-electricos-en-casa
+  - id: osha-matafuegos
+    tipo: doc-oficial
+    autor: "Occupational Safety and Health Administration (OSHA)"
+    titulo: "Evacuation Plans and Procedures, Portable Fire Extinguishers"
+    url: https://www.osha.gov/etools/evacuation-plans-procedures/emergency-standards/portable-extinguishers/about
+  - id: se-60898
+    tipo: doc-oficial
+    autor: "Schneider Electric"
+    titulo: "FAQ FA369327, corrientes convencionales de IEC 60898-1"
+    url: https://www.se.com/za/en/faqs/FA369327
 fechaVerificacion: 2026-12-24
 ---
 
 <CasoReal titulo="Salta la térmica">
 
-Domingo a la noche. Prendés el horno eléctrico (2 500 W) y, mientras, la pava (2 000 W). A los pocos minutos, **clac**: media cocina sin luz. Tu cuñado propone la solución: "poné una térmica más grande". Números ilustrativos: el circuito tiene una térmica de 16 A.
+Domingo a la noche. Prendés el horno eléctrico (2 500 W) y, mientras, la pava (2 000 W). Al rato, **clac**: media cocina sin luz. Tu cuñado propone la solución: "poné una térmica más grande". Números ilustrativos: el circuito tiene una térmica de 16 A.
 
 Es la peor idea disponible. ¿Por qué?
 
@@ -76,13 +96,13 @@ La térmica es como un límite de caudal: si pedís más agua de la que el caño
 
 Enchufar más cosas pone más caminos en **paralelo**, y en paralelo las corrientes se suman.
 
-<SimCircuito modo="serie-paralelo" consigna="Con 12 V, compará la conexión en paralelo con la conexión en serie: ¿en cuál crece la corriente total al haber más resistencias? El simulador llega a 24 V: es para entender, no para tu pared." tension={12} resistencias={[12, 24, 36]} conexion="paralelo" />
+<SimCircuito modo="serie-paralelo" consigna="Con las mismas tres resistencias, pasá de «En serie» a «En paralelo» y mirá la corriente total: ¿en cuál sale más corriente de la fuente? Es baja tensión: para entender, no para tu pared." tension={12} resistencias={[1200, 2400, 3600]} conexion="paralelo" />
 
 En la casa es lo mismo con 220 V. La corriente de un aparato resistivo es potencia sobre tensión: el horno toma 11,4 A y la pava 9,1 A. Juntos, 20,5 A sobre una térmica de 16 A.
 
 <SimAlterna modo="potencia" consigna="Con factor de potencia 1 y 220 V, mirá la corriente con 2 kW. Subí a 4,5 kW: ¿pasa de los 16 A del caso?" potenciaKw={2} factorPotencia={1} />
 
-La térmica corta porque el cable está por calentarse de más. Una más grande no hace que el cable aguante más: solo deja que se caliente sin que nadie se entere. **El arreglo correcto** es no usar los dos a la vez en ese circuito y pedirle a un electricista matriculado que revise la instalación.
+La térmica corta porque el cable está por calentarse de más. Una más grande no hace que el cable aguante más: solo deja que se caliente sin que nadie se entere. Y ojo al revés: con 20,5 A una térmica de 16 A puede tardar mucho, incluso más de una hora, en saltar. Que no salte no quiere decir que esté todo bien: estas llaves recién garantizan el corte dentro de la hora a 1,45 veces la nominal (23,2 A)<Cita f="se-60898" />. **El arreglo correcto** es no usar los dos a la vez en ese circuito y pedirle a un electricista matriculado que revise la instalación.
 
 </Intuicion>
 
@@ -106,7 +126,7 @@ Una curva C de 16 A tolera un pico de arranque sin cortar al instante, pero la s
 
 Compara la corriente que va por el vivo con la que vuelve por el neutro. Si no son iguales, algo se está yendo por otro lado, quizá una persona, y corta<Cita f="openstax-sistemas" loc="ground fault interrupter" />. Una guía oficial argentina de 2015, que citaba la versión 2006 de la AEA, repite su regla: los circuitos de iluminación y tomas de hasta 32 A llevan además un diferencial de **30 mA o menos**<Cita f="srt-900" loc="diferenciales IΔn ≤ 30 mA" />. A 30 mA tiene que abrir en 300 ms como máximo, y con 150 mA en 40 ms<Cita f="srt-900" loc="ensayos del diferencial" />.
 
-Lo que **no** hace: cortar por sobrecarga, ni protegerte si tocás a la vez el vivo y el neutro sin fuga a tierra (las dos corrientes se ven iguales). Y la térmica no te protege de una descarga: necesita amperes, y una persona se daña con miliamperes.
+Lo que **no** hace: cortar por sobrecarga, ni protegerte si tocás a la vez el vivo y el neutro sin fuga a tierra (las dos corrientes se ven iguales). Y la térmica no te protege de una descarga: necesita amperes, y una persona se daña con miliamperes. (Esto sale de cómo funciona el circuito; no es una cita.)
 
 ### Qué le hace al cuerpo
 
@@ -118,25 +138,26 @@ Valores de un libro para corriente de 60 Hz, 1 segundo, a través del tronco, en
 | 10 a 20 mA | los músculos se contraen y no podés soltar |
 | 100 a 300 mA | posible fibrilación ventricular, a menudo fatal |
 
-Los 30 mA del diferencial están **arriba** del umbral de no poder soltar. No evita que sientas la descarga: la corta rápido. Y lo que importa es la corriente y el tiempo, no solo la tensión: la piel seca opone mucha resistencia, la mojada mucho menos<Cita f="openstax-riesgo" loc="resistencia de la piel" />. Por eso "12 V no hace nada y 220 V siempre mata" es una simplificación.
+Los 30 mA del diferencial están **arriba** del umbral de no poder soltar. No evita que sientas la descarga: la corta rápido. Tampoco limita la corriente: hasta que abre, por el cuerpo pasa la que deje pasar la resistencia de tu piel, que puede ser mucho más que 30 mA. (Deducción, no cita.) Y lo que importa es la corriente y el tiempo, no solo la tensión: la piel seca opone mucha resistencia, la mojada mucho menos<Cita f="openstax-riesgo" loc="resistencia de la piel" />. Por eso "12 V no hace nada y 220 V siempre mata" es una simplificación.
 
 ### La puesta a tierra
 
-El conductor de protección (verde y amarillo<Cita f="srt-900" loc="conductor de protección" />) une las carcasas metálicas con una tierra propia de la instalación. Si un cable vivo toca la carcasa de un lavarropas, la corriente tiene un camino a tierra y el diferencial corta **antes** de que alguien la toque. Sin tierra, la carcasa queda con tensión hasta que la tocás vos, y el diferencial corta recién cuando la corriente ya pasa por tu cuerpo.
+El conductor de protección (verde y amarillo<Cita f="srt-900" loc="conductor de protección" />) une las carcasas metálicas con una tierra propia de la instalación. Si un cable vivo toca la carcasa de un lavarropas, la corriente tiene un camino a tierra y el diferencial corta **antes** de que alguien la toque. Sin tierra, la carcasa queda con tensión hasta que la tocás vos, y el diferencial corta recién cuando la corriente ya pasa por tu cuerpo. (Esto sale de cómo funciona el circuito; no es una cita.)
 
 En el esquema habitual de la guía (llamado **TT**), la corriente de falla es chica, típicamente unos 20 A en su ejemplo, y una térmica de 20 A no alcanza a disparar al instante: ahí la protección es el diferencial<Cita f="srt-900" loc="esquema TT" />. Tierra y diferencial trabajan juntos; ninguno reemplaza al otro.
 
 ### La norma y el electricista
 
-La reglamentación argentina es la **AEA 90364**. La AEA vende la sección 770 (viviendas unifamiliares hasta 63 A) en **edición 2026**<Cita f="aea-770" /> y la 771 (viviendas, oficinas y locales) en edición 2006<Cita f="aea-tienda" />. No pude confirmar desde cuándo rige la edición 2026 ni leer su texto, que es pago: por eso acá no se le atribuye ningún valor. Preguntale al matriculado qué edición exige tu municipio o provincia.
+La reglamentación argentina es la **AEA 90364**. La AEA vende la sección 770 (viviendas unifamiliares hasta 63 A) en **edición 2026**<Cita f="aea-770" /> y la 771 (instalaciones eléctricas en inmuebles) en edición 2006<Cita f="aea-tienda" />. No pude confirmar desde cuándo rige la edición 2026 ni leer su texto, que es pago: por eso acá no se le atribuye ningún valor. Preguntale al matriculado qué edición exige tu municipio o provincia.
 
 Lo que **sí** hacés vos:
 
 - **Mirar desde afuera:** si hay diferencial y térmicas, si la tapa del tablero está cerrada, si hay enchufes quemados u olor a plástico.
 - **Botón de prueba** (T) del diferencial: una vez por mes<Cita f="srt-900" loc="prueba mensual" />. Corta la luz de lo que cuelga de él, así que antes apagá bien lo sensible (un servidor, una PC). Tiene que saltar; después subís la palanca. Prueba que el aparato dispara, **no** que la tierra esté bien.
-- **Llamar** si el diferencial no salta con el botón, no se puede volver a subir o salta seguido; si la térmica salta seguido; si hay olor, calor, chispas, o sentís un cosquilleo al tocar un aparato; o si entró agua.
+- **Cortar y llamar:** si sentís un cosquilleo al tocar un aparato, hay olor a quemado, calor o chispas, o entró agua, no lo toques más; si podés llegar seco y sin pisar agua, bajá la llave general<Cita f="cdc-electricidad" />; y no vuelvas a conectar hasta que lo revise un matriculado<Cita f="cdc-electricidad" />. Si hay fuego, salí y llamá a los bomberos; no le tires agua<Cita f="osha-matafuegos" />.
+- **Llamar** si el diferencial no salta con el botón, no se puede volver a subir o salta seguido, o si la térmica salta seguido.
 
-Si alguien está recibiendo una descarga, **no lo toques** y llamá al 911.
+Si alguien está recibiendo una descarga, **no lo toques**<Cita f="cdc-electricidad" />. Cortá la corriente si podés hacerlo sin riesgo: bajá la llave general (solo la palanca, sin abrir nada) o desenchufá el aparato, con las manos secas y sin pisar agua<Cita f="enre-consejos" />. Si no llegás sin riesgo, llamá a la distribuidora. En cualquier caso, llamá al 911 o a emergencias médicas. La tiene que ver un médico aunque parezca estar bien<Cita f="cdc-electricidad" />.
 
 <Ojo>
 
@@ -146,6 +167,6 @@ No se abre el tablero, no se mide en 220 V y no se cambia ninguna protección. T
 
 ### Zapatillas y alargues
 
-Una zapatilla no crea tomas: reparte la misma corriente del circuito. Mirá la potencia máxima impresa y sumá lo que enchufás. Un alargue fino puede calentarse **antes** de que la térmica corte, porque la térmica está elegida para el cable de la pared.
+Una zapatilla suma enchufes, no capacidad: reparte la misma corriente del circuito. No enchufes varios aparatos de alto consumo en un mismo adaptador<Cita f="enre-consejos" />. Mirá la potencia máxima impresa y sumá lo que enchufás. Un alargue fino puede calentarse **antes** de que la térmica corte, porque la térmica está elegida para el cable de la pared. Horno, pava y estufas van directo a la pared, no a una zapatilla ni a un alargue (oficio). (Lo del alargue que se calienta sale de cómo funciona el circuito; no es una cita.)
 
 </Formal>
