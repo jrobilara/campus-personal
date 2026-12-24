@@ -68,3 +68,8 @@ Las resoluciones 618/99 (220 V, considerandos) y 137/92 SE, Anexo 16 §2.1(a) (5
 **H6 (menor, nuevo): dos cosas sin respaldo en el texto agregado.** (a) `tema.mdx` §En paralelo es al revés: "La sintonía de una radio sencilla como la del caso suele armarse así" no lleva cita, y las pp. 313-314 no hablan de radios (la sugerencia fue mía, sin fuente). Corrección: borrar la oración o citar una fuente que lo diga. (b) `practica.yaml` `t-f0` ahora dice "en serie o en paralelo" y sigue citando openstax §15.5, que trata el serie. Corrección: `fuente: fiore-ac`.
 
 **Estado del tema: OBSERVADO** · 1 abierto
+
+## Cierre final (2026-12-24, director)
+Aplicado H6 tal como lo pidió la ronda 2: se borró la oración sin fuente y `t-f0` cita `fiore-ac`. Sin otros cambios.
+
+Estado del tema: APROBADO · 0 abiertos
