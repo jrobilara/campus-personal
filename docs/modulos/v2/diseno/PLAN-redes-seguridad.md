@@ -3,6 +3,8 @@
 > Lo escribió el planificador de contenido (2026-12-24). Slugs, orden y materias los fija `CONTRATO-V2.md` §4.1; la forma de los campos, sus §2, §3 y §9. Reglas comunes: `BRIEF-ESCRITORES-V2.md`.
 > **Todo es propuesta a contrastar.** Los números de los casos son ilustrativos y las fuentes son candidatas: el escritor las abre, confirma capítulo y sección, y corrige lo que no coincida.
 
+> **Director (24/12):** SimLineaTiempo solo se recorre; no deja ordenar eventos. La consigna no pide "armar" la secuencia: para eso, un ejercicio `ordenar`.
+
 **Ángulo.** El que administra la red de una oficina y tiene que explicar por qué algo no llega o quién entró. Las prácticas de seguridad son solo en laboratorio propio (máquinas virtuales o equipos tuyos), con el alcance escrito. Las explicaciones de ataques llegan hasta entender y defender: sin recetas de explotación. Se recomienda caso de guardia en todos los temas.
 
 | Orden | Slug | Título | Materias |

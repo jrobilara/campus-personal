@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adc, aliasing, pwm, ondaPwm } from '../src/simuladores/muestreo/calculo';
+import { redondearLog } from '../src/simuladores/muestreo/comun';
 import { num } from '../src/simuladores/formato';
 
 describe('SimMuestreo · adc', () => {
@@ -59,5 +60,27 @@ describe('SimMuestreo · pwm', () => {
     expect(new Set(ondaPwm(25, 5, 3).map((p) => p[1]))).toEqual(new Set([0, 5]));
     expect(new Set(ondaPwm(0, 5, 3).map((p) => p[1]))).toEqual(new Set([0]));
     expect(new Set(ondaPwm(100, 5, 3).map((p) => p[1]))).toEqual(new Set([5]));
+  });
+});
+
+describe('sliders logarítmicos con redondeo', () => {
+  // recorre el slider como lo hace el teclado: una posición por flecha, de un extremo al otro
+  it.each([[1, 20000, 1], [100, 50000, 100], [1, 2000, 1], [0.1, 100, 0.1], [1, 1000, 1], [1, 200, 1]])('de %s a %s, de a %s, no se traba', (min, max, u) => {
+    const pos = (v: number) => Math.round((Math.log(v / min) / Math.log(max / min)) * 1000);
+    const valor = (p: number) => min * (max / min) ** (p / 1000);
+    for (const dir of [1, -1]) {
+      const fin = dir > 0 ? max : min;
+      let v = dir > 0 ? min : max;
+      for (let i = 0; i < 1100 && v !== fin; i++) {
+        const sig = redondearLog(v, valor(pos(v) + dir), min, max, u);
+        expect((pos(sig) - pos(v)) * dir > 0 || sig === fin).toBe(true);
+        v = sig;
+      }
+      expect(v).toBe(fin);
+    }
+  });
+  it('el aviso repetido con la posición ya dibujada no mueve nada', () => {
+    const dibujado = 1000 ** (Math.round((Math.log(60) / Math.log(1000)) * 1000) / 1000);
+    expect(redondearLog(60, dibujado, 1, 1000)).toBe(60);
   });
 });
