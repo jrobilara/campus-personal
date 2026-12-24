@@ -1,0 +1,205 @@
+tarjetas:
+  - id: t-analogico-vs-digital
+    frente: ¿Qué te entrega un sensor **analógico** y qué un sensor **digital**?
+    dorso: El analógico, una tensión o resistencia que tenés que convertir; el digital, el número ya armado por un bus.
+  - id: t-resolucion-exactitud
+    frente: Un sensor muestra décimas de grado. ¿Eso garantiza que acierta a la décima?
+    dorso: No. Eso es **resolución**; la exactitud puede ser de varios grados de diferencia con la verdad.
+    fuente: hmc-temp
+  - id: t-self-heating
+    frente: ¿Por qué no conviene hacer pasar mucha corriente por un termistor?
+    dorso: Porque se calienta a sí mismo y mide una temperatura que no es la del ambiente.
+    fuente: hmc-temp
+  - id: t-dos-puntos
+    frente: ¿Por qué se calibra con dos puntos y no con uno?
+    dorso: Porque un punto corrige solo el corrimiento; con dos también corregís la pendiente.
+    fuente: hmc-temp
+  - id: t-retained
+    frente: Tu tablero se abre y quiere saber ya el último nivel del tanque. ¿Qué opción de MQTT lo resuelve?
+    dorso: Publicar el nivel con **retained**, así el broker se lo entrega al que se suscribe después.
+    fuente: mqtt5
+  - id: t-will
+    frente: ¿Cómo se entera el tablero de que un nodo se quedó sin pila?
+    dorso: Con el mensaje **Will**, que el broker publica cuando la conexión se corta sin despedida.
+    fuente: mqtt5
+  - id: t-corriente-media
+    frente: ¿Qué número decide cuánto dura la pila de un nodo que duerme?
+    dorso: La corriente **media** del ciclo completo, no la corriente mientras está despierto.
+  - id: t-clave-fabrica
+    frente: ¿Cuál es el primer cambio de seguridad en un dispositivo IoT nuevo?
+    dorso: Sacar las credenciales de fábrica y poner propias.
+    fuente: nist8259a
+
+ejercicios:
+  - id: e-calibracion-dos-puntos
+    tipo: numerico
+    enunciado: |
+      Tu sensor lee 1,5 en agua con hielo (0 °C) y 96,5 en agua hirviendo (supongamos 100 °C). Ahora lee 39,5. ¿Qué temperatura corregida es, en °C?
+    respuesta: 40
+    tolerancia:
+      absoluta: 0.2
+    unidad: °C
+    explicacion: |
+      $x = 0 + (39{,}5 - 1{,}5)\cdot\frac{100}{95} = 38 \cdot 1{,}0526 = 40$ °C.
+    erroresComunes:
+      - valor: 38
+        explicacion: Corregiste el corrimiento (restaste 1,5) pero no la pendiente.
+    fuente: hmc-temp
+  - id: e-autonomia-pila
+    tipo: numerico
+    enunciado: |
+      Un nodo consume 60 mA durante 3 s y 0,1 mA durante los 297 s restantes de cada ciclo de 5 minutos. ¿Cuál es la corriente media, en mA? Respondé con dos decimales.
+    respuesta: 0.70
+    tolerancia:
+      absoluta: 0.01
+    unidad: mA
+    explicacion: |
+      $(60\cdot 3 + 0{,}1 \cdot 297)/300 = (180 + 29{,}7)/300 = 0{,}699$ mA.
+    erroresComunes:
+      - valor: 60
+        explicacion: Esa es la corriente despierto. El nodo pasa el 99 % del tiempo dormido.
+      - valor: 30.05
+        explicacion: Promediaste 60 y 0,1 sin pesar por el tiempo que dura cada uno.
+  - id: e-comodines
+    tipo: opcion-multiple
+    enunciado: Los nodos publican en `patio/maceta3/humedad`, `patio/maceta4/humedad`, etc. ¿Con qué filtro recibís la humedad de todas las macetas y nada más?
+    opciones:
+      - texto: patio/+/humedad
+        correcta: true
+        explicacion: El `+` reemplaza exactamente un nivel, el de la maceta.
+      - texto: patio/#
+        explicacion: El `#` trae todo lo que cuelgue de patio, incluido el tanque o la batería.
+      - texto: patio/#/humedad
+        explicacion: El `#` solo puede ir al final del filtro.
+      - texto: patio/maceta+/humedad
+        explicacion: El comodín tiene que ocupar un nivel entero, no parte de él.
+    fuente: mqtt5
+  - id: e-emparejar-radio
+    tipo: emparejar
+    enunciado: Uní cada necesidad con la tecnología que mejor la cubre.
+    pares:
+      - { izquierda: Sensores en un campo a varios kilómetros con muy pocos datos, derecha: LoRa }
+      - { izquierda: Una cámara que manda video desde el living, derecha: Wi-Fi }
+      - { izquierda: Una pulsera que habla con el celular, derecha: Bluetooth LE }
+    distractores: [Cable serie de un metro]
+    explicacion: Alcance, cantidad de datos y consumo tiran para lados distintos; se elige según cuál aprieta.
+    fuente: ding-iot
+  - id: e-vf-qos2
+    tipo: verdadero-falso
+    enunciado: Publicar con QoS 2 garantiza que la bomba de riego se activa exactamente una vez.
+    respuesta: false
+    justificacion: QoS 2 cubre la entrega del mensaje entre un emisor y un receptor de MQTT. Lo que haga el programa con él, y si la bomba arrancó, queda fuera; conviene mandar órdenes que se puedan repetir sin daño.
+    fuente: mqtt5
+
+casos:
+  - id: c-riego-loco
+    titulo: El riego se prendió solo de madrugada
+    rol: Sos el dueño del sistema de riego del patio y te despierta el ruido de la bomba a las 4:00.
+    contexto: |
+      El broker corre en una placa en tu casa. Dejaste abierto el puerto 1883 en el router para verlo desde afuera, sin usuario ni clave.
+    inicio: primer-paso
+    nodos:
+      - id: primer-paso
+        tipo: decision
+        texto: La bomba sigue andando. ¿Qué hacés primero?
+        opciones:
+          - texto: Corto la alimentación de la bomba y después reviso el registro del broker.
+            va: investigar
+            consecuencia: El agua para. En el registro aparece una conexión desde una IP que no conocés.
+          - texto: Mando un mensaje de apagado y me vuelvo a dormir.
+            va: final-mal
+            consecuencia: A los veinte minutos se prende otra vez. El que la maneja sigue conectado.
+      - id: investigar
+        tipo: decision
+        texto: Alguien de afuera pudo publicar en tu broker. ¿Cómo lo arreglás?
+        opciones:
+          - texto: Cierro el puerto, pongo usuario y clave, activo TLS y agrego un corte automático por tiempo en el nodo.
+            va: final-bien
+            consecuencia: Desde afuera ya no se llega, y si algo vuelve a fallar la bomba se apaga sola.
+          - texto: Le cambio el nombre al tópico por uno difícil de adivinar.
+            va: final-regular
+            consecuencia: Funciona un tiempo, pero cualquiera que se suscriba con `#` ve el nombre nuevo.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Para mirar desde afuera armás una VPN en vez de exponer el broker. Dormís tranquilo.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Ganaste unas semanas escondiendo el problema. La puerta sigue abierta.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Se vació el tanque, se inundaron las macetas y la bomba quedó trabajando en seco.
+    leccion: |
+      Un actuador tiene que fallar hacia lo seguro (apagarse solo) y nadie sin credenciales tiene que poder darle órdenes. Esconder el nombre del tópico no es seguridad.
+    fuente: nist8259a
+
+problemas:
+  - id: p-calibrar-termistor
+    enunciado: Armá un divisor con un termistor, tomá lecturas en agua con hielo y en agua tibia medida con un termómetro, ajustá la recta y después comprobá un tercer punto. Anotá cuánto se aparta.
+    fuente: hmc-temp
+    ubicacion: secciones Thermistors y Calibration
+    dificultad: intermedio
+  - id: p-mosquitto-qos
+    enunciado: Instalá un broker en tu PC, suscribite con `patio/+/humedad` y publicá con `retained`. Cerrá el suscriptor, volvelo a abrir y explicá qué recibiste y por qué.
+    fuente: mqtt5
+    ubicacion: §3.3.1.3 y §4.7.1
+    dificultad: basico
+
+trivia:
+  - id: q-sensor-resolucion
+    pregunta: ¿Cómo se llama cuánto se aparta una medición del valor verdadero?
+    opciones:
+      - { texto: Exactitud, correcta: true }
+      - { texto: Resolución }
+      - { texto: Rango }
+      - { texto: Sensibilidad }
+    explicacion: La resolución es el escalón más chico; la sensibilidad, cuánto cambia la salida por unidad medida.
+    dificultad: basico
+    fuente: hmc-temp
+    ubicacion: Integrated Silicon Linear Sensors
+  - id: q-ntc
+    pregunta: ¿Qué le pasa a la resistencia de un termistor NTC cuando sube la temperatura?
+    opciones:
+      - { texto: Baja, correcta: true }
+      - { texto: Sube }
+      - { texto: No cambia }
+      - { texto: Se vuelve cero a los 25 °C }
+    explicacion: NTC significa coeficiente de temperatura negativo.
+    dificultad: basico
+    fuente: hmc-temp
+    ubicacion: Thermistors
+  - id: q-qos1
+    pregunta: ¿Qué puede pasar con un mensaje MQTT publicado con QoS 1?
+    opciones:
+      - { texto: Puede llegar duplicado, correcta: true }
+      - { texto: Puede perderse sin reintento }
+      - { texto: Llega exactamente una vez }
+      - { texto: Queda guardado para nuevos suscriptores }
+    explicacion: QoS 1 es "al menos una vez". Perderse sin reintento es QoS 0 y guardarse es retained.
+    dificultad: intermedio
+    fuente: mqtt5
+    ubicacion: §4.3
+  - id: q-retained
+    pregunta: ¿Para qué sirve publicar un mensaje MQTT como retained?
+    opciones:
+      - { texto: Para que quien se suscriba después lo reciba, correcta: true }
+      - { texto: Para cifrar el contenido del mensaje }
+      - { texto: Para que se entregue exactamente una vez }
+      - { texto: Para avisar que el nodo se desconectó }
+    explicacion: El broker guarda el último retained de cada tópico. El aviso de desconexión es el Will.
+    dificultad: intermedio
+    fuente: mqtt5
+    ubicacion: §3.3.1.3
+  - id: q-zigbee-velocidad
+    pregunta: ¿Cuál es, aproximadamente, la velocidad máxima de datos de Zigbee?
+    opciones:
+      - { texto: 250 kbit/s, correcta: true }
+      - { texto: 100 bit/s }
+      - { texto: 54 Mbit/s }
+      - { texto: 7 Gbit/s }
+    explicacion: Está pensado para poco dato y poco consumo. 54 Mbit/s y 7 Gbit/s son cifras de Wi-Fi.
+    dificultad: avanzado
+    fuente: ding-iot
+    ubicacion: Tabla II

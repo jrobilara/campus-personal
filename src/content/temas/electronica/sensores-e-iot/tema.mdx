@@ -1,0 +1,186 @@
+---
+titulo: "Sensores e Internet de las cosas"
+area: electronica
+orden: 11
+resumen: Del sensor que mide humedad al aviso en el celular, con calibración, mensajería MQTT, cuentas de batería y la seguridad mínima para que el riego no lo maneje cualquiera.
+materias:
+  - carrera: ing-informatica
+    codigo: "3660"
+    nombre: Sistemas Operativos Avanzados
+  - carrera: ing-informatica
+    codigo: "3631"
+    nombre: Fundamentos de Sistemas Embebidos
+prerrequisitos:
+  - electronica/adc-dac-y-pwm
+  - electronica/microcontroladores-y-buses
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: hmc-temp
+    tipo: curso-abierto
+    autor: Harvey Mudd College, curso E80
+    titulo: Temperature Measurements (notas de clase)
+    url: https://pages.hmc.edu/spjut/NewE80/PDFs/TemperatureMeasurementLecNotes.pdf
+    edicion: Spring 2012
+    ubicacion: secciones Thermistors, Integrated Silicon Linear Sensors y Calibration
+    academica: true
+  - id: ding-iot
+    tipo: articulo
+    autor: Jie Ding, Mahyar Nemati, Chathurika Ranaweera y Jinho Choi
+    titulo: "IoT Connectivity Technologies and Applications: A Survey"
+    edicion: IEEE Access, vol. 8, 2020
+    ubicacion: sección II (tecnologías de corto y largo alcance)
+    url: https://arxiv.org/pdf/2002.12646
+    academica: true
+  - id: mqtt5
+    tipo: doc-oficial
+    autor: OASIS
+    titulo: MQTT Version 5.0, OASIS Standard
+    url: https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html
+    edicion: marzo 2019
+    ubicacion: "§3.1.2.5, §3.3.1.3, §4.3 y §4.7"
+  - id: nist8259a
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "NISTIR 8259A, IoT Device Cybersecurity Capability Core Baseline"
+    url: https://nvlpubs.nist.gov/nistpubs/ir/2020/NIST.IR.8259A.pdf
+    edicion: mayo 2020
+    ubicacion: Tabla 1
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 01/2015
+    ubicacion: cap. 9, Power Management and Sleep Modes
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Diez macetas, un tanque y una pila que tiene que durar meses">
+
+Volvés de diez días de vacaciones y la mitad de las plantas del patio están secas. Decidís que no pasa más: un sensor de humedad en cada maceta, uno de nivel en el tanque, y que el celular te avise antes del desastre.
+
+Armás el primer nodo en la protoboard con tres pilas AA y anda perfecto... un día y pico. Después se apaga. Y cuando lo enchufás de nuevo, el número de humedad no te dice nada: ¿1830 es seco o mojado?
+
+Además, tu hermano te pregunta, medio en broma, si desde el wifi de al lado se podría prender la bomba. ¿Qué medís, cómo viaja el dato, cuánto aguanta la pila y quién puede dar órdenes?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **sensor** es un traductor: convierte algo físico (temperatura, luz, humedad, distancia) en algo eléctrico que tu micro puede leer. Hay dos grandes familias: los **analógicos**, que entregan una tensión o una resistencia que pasás por el conversor, y los **digitales**, que ya traen la cuenta hecha y te la pasan por I2C o SPI.
+
+El número crudo no significa nada hasta que lo **calibrás**: lo comparás contra algo conocido.
+
+<Analogia titulo="La balanza del verdulero">
+
+Antes de pesar, pone el plato vacío en cero y prueba con una pesa de un kilo. Con esos dos puntos ya sabe traducir cualquier lectura. Si la balanza marca siempre 30 g de más, un solo punto alcanza para corregir; si además exagera más cuanto más peso ponés, necesita los dos.
+
+</Analogia>
+
+Mirá lo que ve el micro cuando lee un sensor analógico:
+
+<SimMuestreo
+  modo="adc"
+  consigna="Poné la entrada en 1,65 V y bajá los bits de 10 a 4. ¿Cuánto tiene que cambiar el sensor para que el código se mueva?"
+  bits={10}
+  referencia={3.3}
+  entrada={1.65}
+/>
+
+Después el dato viaja. En IoT lo habitual es un camino de cuatro tramos: **nodo** (sensor y micro) → **red** (radio) → **broker** (un cartero central) → **aplicación** (el tablero o el aviso al celular). El nodo publica en un tema (*topic*) como `patio/maceta3/humedad` y no sabe quién lo lee.
+
+<SimFlujo
+  modo="cola"
+  consigna="Tirá el consumidor y mirá la cola. ¿Qué pasa cuando vuelve? ¿Y si la capacidad es chica y llegan muchos mensajes?"
+  tasaLlegada={4}
+  consumidores={2}
+  tiempoProceso={0.4}
+  capacidadCola={20}
+  etiquetas="mensajes"
+/>
+
+<Ojo titulo="Hasta dónde llega el dibujo">
+
+El simulador es una cola de trabajo, donde cada mensaje lo procesa uno solo. Un broker MQTT reparte distinto: cada suscriptor recibe su copia. Sirve para ver qué pasa cuando el que consume no está, no para describir MQTT entero.
+
+</Ojo>
+
+Lo tercero es la energía. Un micro despierto gasta mucho; dormido, casi nada. El truco es despertarse, medir, mandar y volver a dormir.
+
+</Intuicion>
+
+<Formal>
+
+### Cómo se compara un sensor
+
+- **Rango**: entre qué valores mide.
+- **Sensibilidad**: cuánto cambia la salida por cada unidad de lo que medís.
+- **Resolución**: el escalón más chico que distinguís.
+- **Exactitud** (*accuracy*): cuánto se aparta de la verdad.
+
+Resolución no es exactitud. Un sensor de temperatura integrado como el MCP9701A entrega 19,5 mV por grado, pero su exactitud es de ±2 °C entre 0 y 70 °C<Cita f="hmc-temp" loc="Integrated Silicon Linear Sensors" />.
+
+### El termistor en un divisor
+
+Un **termistor** NTC baja su resistencia al subir la temperatura, y no en línea recta<Cita f="hmc-temp" loc="Thermistors" />. Se lee poniéndolo en un divisor de tensión con una resistencia fija<Cita f="hmc-temp" loc="Thermistors" />. Si la corriente es grande, el propio sensor se calienta y miente (*self-heating*)<Cita f="hmc-temp" loc="Thermistors" />.
+
+### Calibración de dos puntos
+
+Si el sensor es aproximadamente lineal, leés el crudo en dos valores conocidos y trazás la recta. Un modelo con N parámetros necesita calibrarse en N puntos<Cita f="hmc-temp" loc="Calibration" />.
+
+<Formula nombre="Corrección con dos puntos" tex="x = x_1 + (r - r_1)\,\frac{x_2 - x_1}{r_2 - r_1}">
+
+$r$ es la lectura cruda; $r_1, r_2$ las lecturas en los patrones; $x_1, x_2$ los valores verdaderos de esos patrones.
+
+</Formula>
+
+Para suavizar el ruido, tomá varias muestras seguidas y promedialas. Eso no arregla un sensor mal calibrado.
+
+### MQTT
+
+- **Tópicos** jerárquicos con `/`. Al suscribirte, `+` vale por un nivel y `#` por todos los que siguen<Cita f="mqtt5" loc="§4.7.1" />.
+- **QoS 0**: como mucho una vez, sin reintento. **QoS 1**: al menos una vez, puede duplicar. **QoS 2**: exactamente una vez, con un intercambio de cuatro pasos<Cita f="mqtt5" loc="§4.3" />.
+- Esa garantía es entre **un emisor y un receptor** (nodo y broker, broker y suscriptor), cada tramo por separado<Cita f="mqtt5" loc="§4.3" />. No dice nada de lo que hagas después con el mensaje.
+- **Retained**: el broker guarda el último mensaje del tópico y se lo entrega al que se suscribe después<Cita f="mqtt5" loc="§3.3.1.3" />.
+- **Will**: un mensaje que el nodo deja cargado y el broker publica si la conexión se corta sin despedida<Cita f="mqtt5" loc="§3.1.2.5" />. Sirve para saber que una maceta "se murió".
+
+Por eso al riego no le mandás "cambiá de estado", sino "quedate abierto 60 segundos": si el mensaje llega repetido, no pasa nada raro. Y la bomba se apaga sola aunque se caiga la red.
+
+### Con qué radio
+
+| Tecnología | Alcance orientativo | Datos | Cuándo |
+|---|---|---|---|
+| Wi-Fi | unos 100 m | muchos | Hay enchufe cerca |
+| Bluetooth LE | decenas a cientos de metros | pocos | Celular al lado |
+| Zigbee | hasta 100 m, con malla | hasta 250 kbit/s | Muchos nodos en casa |
+| LoRa | kilómetros | de bits a cientos de kbit/s | Campo, pocos datos |
+
+Los alcances y velocidades salen de un relevamiento académico<Cita f="ding-iot" loc="Tablas II y IV" /> y bajan mucho con paredes. Para sensores a pila, el dato que decide es cuánto consume la radio mientras está prendida.
+
+### La cuenta de la pila
+
+El micro tiene modos de sueño; en el más profundo (*power-down*) se frenan los relojes y lo despiertan una interrupción externa o el watchdog<Cita f="atmega328p" loc="§9.5" />. Lo que importa es la **corriente media**:
+
+$$
+I_{media} = \frac{I_{activo}\,t_{activo} + I_{sueño}\,t_{sueño}}{t_{activo}+t_{sueño}}
+$$
+
+Con números de ejemplo (80 mA durante 2 s cada 10 minutos y 20 µA dormido) da 0,29 mA. Una pila de 2500 mAh aguantaría unas 8700 horas en el papel, cerca de un año, contra 31 horas sin dormir. En la práctica es bastante menos: las placas de desarrollo tienen reguladores y LED que siguen gastando, y la pila no entrega toda su capacidad.
+
+### Seguridad mínima
+
+La línea de base del NIST para dispositivos IoT pide, entre otras cosas, que el equipo se pueda identificar, que su configuración la cambien solo los autorizados, que proteja los datos que guarda y transmite, que controle quién entra a sus interfaces y que se pueda actualizar de forma segura<Cita f="nist8259a" loc="Tabla 1" />. En tu patio se traduce en:
+
+1. Usuario y clave propios en el broker, nunca los de fábrica.
+2. Conexión cifrada con TLS (MQTT suele usar el puerto 8883)<Cita f="mqtt5" loc="§4.2" />.
+3. El broker sin puertos abiertos a Internet.
+4. Una forma de actualizar el firmware.
+
+<Profundizar titulo="¿Qué lee el conversor con un termistor de 10 k?">
+
+Con el NTC abajo y 10 kΩ arriba, a 3,3 V: a 25 °C los dos valen 10 kΩ y hay 1,65 V. Con un NTC de constante B = 3950 K (valor de ejemplo), a 50 °C baja a unos 3,6 kΩ y la tensión cae a 0,87 V. La disipación en el termistor a 25 °C es $1{,}65^2/10000 \approx 0{,}27$ mW.
+
+</Profundizar>
+
+</Formal>
