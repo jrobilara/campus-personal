@@ -1,0 +1,23 @@
+---
+// Simuladores del paquete E, una instancia por modo: la usan sus e2e. Solo se arma en /ejemplo/simuladores-e/.
+import { componentesMdx as C } from '../mdx';
+---
+<div>
+    <C.SimMuestreo titulo="Muestreo: adc" modo="adc" consigna="Mové un control y mirá qué cambia." />
+    <C.SimMuestreo titulo="Muestreo: aliasing" modo="aliasing" consigna="Subí el muestreo hasta que la señal aparente coincida con la real." frecuencia={10} frecuenciaMuestreo={12} />
+    <C.SimMuestreo titulo="Muestreo: pwm" modo="pwm" consigna="Mové un control y mirá qué cambia." />
+    <C.SimRedElectrica titulo="RedElectrica: balance" modo="balance" consigna="Bajá la inercia a 2 s y mirá cuánto más rápido se cae la frecuencia." escalonMw={1000} />
+    <C.SimRedElectrica titulo="RedElectrica: transporte" modo="transporte" consigna="Mové un control y mirá qué cambia." />
+    <C.SimRedElectrica titulo="RedElectrica: solar-bateria" modo="solar-bateria" consigna="Mové un control y mirá qué cambia." />
+    <C.SimBits titulo="Bits: entero" modo="entero" consigna="Mové un control y mirá qué cambia." />
+    <C.SimBits titulo="Bits: flotante" modo="flotante" consigna="Mové un control y mirá qué cambia." />
+    <C.SimBits titulo="Bits: subred" modo="subred" consigna="Pasá de /26 a /27 y contá cuántos hosts perdiste." ip="192.168.10.77" prefijo={26} />
+    <C.SimBits titulo="Bits: trama" modo="trama" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAlgoritmo titulo="Algoritmo: ordenar" modo="ordenar" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAlgoritmo titulo="Algoritmo: buscar" modo="buscar" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAlgoritmo titulo="Algoritmo: crecimiento" modo="crecimiento" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAlgoritmo titulo="Algoritmo: estructura" modo="estructura" consigna="Cargá los mismos números ordenados y compará la altura del árbol." estructura="arbol-binario" datos={[10, 20, 30, 40, 50, 60, 70]} />
+    <C.SimMemoria titulo="Memoria: cache" modo="cache" consigna="Mové un control y mirá qué cambia." />
+    <C.SimMemoria titulo="Memoria: paginas" modo="paginas" consigna="Pasá de 3 a 4 marcos con FIFO. ¿Esperabas más fallos teniendo más memoria?" algoritmo="fifo" marcos={3} />
+    <C.SimMemoria titulo="Memoria: planificador" modo="planificador" consigna="Mové un control y mirá qué cambia." />
+</div>

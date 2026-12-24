@@ -10,10 +10,14 @@ export async function getStaticPaths() {
   const campus = await cargarCampus();
   return campus.areas.filter((a) => a.id !== 'ejemplo').map((area) => ({
     params: { area: area.id },
-    props: { area, temas: campus.temas.filter((t) => t.area === area.id).sort((a, b) => a.data.orden - b.data.orden) },
+    props: {
+      area,
+      temas: campus.temas.filter((t) => t.area === area.id).sort((a, b) => a.data.orden - b.data.orden),
+      proyectos: campus.proyectos.filter((p) => p.data.area === area.id).length,
+    },
   }));
 }
-const { area, temas } = Astro.props;
+const { area, temas, proyectos } = Astro.props;
 const NIVELES = ['basico', 'intermedio', 'avanzado'] as const;
 const NIVEL_TEXTO = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' } as const;
 const tituloDe = (id: string) => temas.find((t) => t.id === id)?.data.titulo ?? id.split('/')[1]!.replace(/-/g, ' ');
@@ -26,6 +30,7 @@ const tituloDe = (id: string) => temas.find((t) => t.id === id)?.data.titulo ?? 
       <p>{area.descripcion}</p>
       <div class="area-cab-acciones">
         <a class="btn btn-marca" href={url(`repaso/?area=${area.id}`)}>Repasar esta área</a>
+        {proyectos > 0 && <a class="btn" href={url(`proyectos/?area=${area.id}`)}>{proyectos === 1 ? 'Ver el proyecto' : `Ver los ${proyectos} proyectos`}</a>}
         <div style="flex:1;min-width:10rem;display:flex;align-items:center;gap:.7rem" class="meta">
           <span>Dominio</span><DominioArea client:visible areaId={area.id} />
         </div>

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { url } from '../lib/url';
-import { useCatalogo } from '../progreso/catalogo-cliente';
+import { useCatalogo, useTarjetas } from '../progreso/catalogo-cliente';
 import { calificarTarjeta, useProgreso } from '../progreso/store';
+import AvisoGuardado from './AvisoGuardado';
 import { construirCola } from '../progreso/repaso';
 import { crearPlanificador, intervalosPrevistos, type Nota, type Planificador } from '../progreso/fsrs';
 import { leerAjustes } from '../progreso/ajustes';
@@ -16,6 +17,7 @@ const BOTONES: { nota: Nota; texto: string; clase: string }[] = [
 
 export default function Repaso() {
   const cat = useCatalogo();
+  const html = useTarjetas();
   const p = useProgreso();
   const ahora = useAhora(15_000);
   const [plan, setPlan] = useState<Planificador | null>(null);
@@ -71,8 +73,8 @@ export default function Repaso() {
     return () => window.removeEventListener('keydown', f);
   });
 
-  if (cat === undefined) return <div className="aviso mal" role="alert"><p>No pude cargar el catálogo de tarjetas. Si estás sin conexión, abrí el sitio una vez con internet para que quede guardado.</p></div>;
-  if (!cat || !p || !cola) return <p className="meta" aria-busy="true">Cargando tus tarjetas…</p>;
+  if (cat === undefined || html === undefined) return <div className="aviso mal" role="alert"><p>No pude cargar el catálogo de tarjetas. Si estás sin conexión, abrí el sitio una vez con internet para que quede guardado.</p></div>;
+  if (!cat || !html || !p || !cola) return <p className="meta" aria-busy="true">Cargando tus tarjetas…</p>;
 
   const area = actual ? cat.areas.find((a) => a.id === actual.area) : undefined;
   const tema = actual ? cat.temas.find((t) => t.id === actual.tema) : undefined;
@@ -82,6 +84,7 @@ export default function Repaso() {
 
   return (
     <div className="repaso">
+      <AvisoGuardado />
       {(filtroTema || filtroArea) && (
         <p className="meta">Repasando solo: <strong>{filtroTema?.titulo ?? filtroArea?.nombre}</strong> · <a href={url('repaso/')}>Ver todo lo de hoy</a></p>
       )}
@@ -93,10 +96,10 @@ export default function Repaso() {
       {actual ? (
         <article className="tarjeta-repaso" style={{ ['--area-claro' as string]: area?.color, ['--area-oscuro' as string]: area?.colorOscuro }} data-testid="tarjeta-repaso" data-id={actual.id}>
           <p className="tarjeta-origen">{area?.nombre} · {tema?.titulo}</p>
-          <div className="tarjeta-frente" dangerouslySetInnerHTML={{ __html: actual.frenteHtml }} />
+          <div className="tarjeta-frente" dangerouslySetInnerHTML={{ __html: html[actual.id]?.[0] ?? '' }} />
           {mostrada ? (
             <>
-              <div ref={dorsoRef} tabIndex={-1} className="tarjeta-dorso" data-testid="dorso" dangerouslySetInnerHTML={{ __html: actual.dorsoHtml }} />
+              <div ref={dorsoRef} tabIndex={-1} className="tarjeta-dorso" data-testid="dorso" dangerouslySetInnerHTML={{ __html: html[actual.id]?.[1] ?? '' }} />
               {errorGuardar && <p className="error-campo" role="alert">No pude guardar tu calificación en este navegador. Probá de nuevo.</p>}
               <p className="meta" style={{ margin: '1.2rem 0 0.5rem' }}>¿Qué tan bien te salió?</p>
               <div className="notas">

@@ -1,6 +1,6 @@
 // Métricas del panel (PROGRESO-JSON.md §5). `ahora` inyectable; sin temas de ejemplo ni huérfanos (el catálogo ya no los trae).
 import type { Catalogo } from './tipos';
-import type { ProgresoV1 } from './esquema';
+import type { Progreso } from './esquema';
 import { crearPlanificador, deserializarCard } from './fsrs';
 import { construirCola } from './repaso';
 import { diaLocal, finDelDia, sumarDias } from './fechas';
@@ -39,7 +39,7 @@ export function calcularRacha(dias: Record<string, number>, ahora: Date): number
   return n;
 }
 
-export async function calcularPanel(cat: Catalogo, p: ProgresoV1, ahora: Date, nuevasPorDia = 10): Promise<Panel> {
+export async function calcularPanel(cat: Catalogo, p: Progreso, ahora: Date, nuevasPorDia = 10): Promise<Panel> {
   const plan = await crearPlanificador();
   const fin = finDelDia(ahora).getTime();
 

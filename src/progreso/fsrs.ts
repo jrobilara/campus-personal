@@ -1,6 +1,6 @@
 // FSRS con ts-fsrs 6 (PROGRESO-JSON.md §3). API nueva: DefaultScheduler / newCard / preview / review.
 import { DefaultScheduler } from 'ts-fsrs';
-import type { CardSerializado, ProgresoV1, RevlogSerializado } from './esquema';
+import type { CardSerializado, Progreso, RevlogSerializado } from './esquema';
 import { diaLocal, finDelDia } from './fechas';
 
 export const CONFIG_FSRS = {
@@ -44,7 +44,7 @@ export function serializarRevlog(l: RevlogFsrs): RevlogSerializado {
 }
 
 /** Califica (versión síncrona, para usar dentro de `update` de idb-keyval). Devuelve el progreso nuevo, sin mutar el anterior. */
-export function calificarSync(plan: Planificador, p: ProgresoV1, idTarjeta: string, nota: Nota, ahora: Date): ProgresoV1 {
+export function calificarSync(plan: Planificador, p: Progreso, idTarjeta: string, nota: Nota, ahora: Date): Progreso {
   const previo = p.tarjetas[idTarjeta];
   const card = previo ? deserializarCard(previo.card) : plan.newCard({ now: ahora });
   const r = plan.review({ card: card as never, grade: nota, now: ahora });
@@ -57,7 +57,7 @@ export function calificarSync(plan: Planificador, p: ProgresoV1, idTarjeta: stri
   };
 }
 
-export async function calificar(p: ProgresoV1, idTarjeta: string, nota: Nota, ahora: Date): Promise<ProgresoV1> {
+export async function calificar(p: Progreso, idTarjeta: string, nota: Nota, ahora: Date): Promise<Progreso> {
   return calificarSync(await crearPlanificador(), p, idTarjeta, nota, ahora);
 }
 
@@ -80,7 +80,7 @@ export function textoIntervalo(desde: Date, hasta: Date): string {
 }
 
 /** Intervalos que resultarían de cada botón (otra vez, difícil, bien, fácil). */
-export function intervalosPrevistos(plan: Planificador, p: ProgresoV1, idTarjeta: string, ahora: Date): Record<Nota, string> {
+export function intervalosPrevistos(plan: Planificador, p: Progreso, idTarjeta: string, ahora: Date): Record<Nota, string> {
   const previo = p.tarjetas[idTarjeta];
   const card = previo ? deserializarCard(previo.card) : plan.newCard({ now: ahora });
   const out = {} as Record<Nota, string>;

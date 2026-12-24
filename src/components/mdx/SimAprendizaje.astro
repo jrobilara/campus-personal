@@ -1,0 +1,10 @@
+---
+import SimMarco from './SimMarco.astro';
+import Isla from '../../simuladores/SimAprendizaje';
+import { validarPropsSimulador } from '../../simuladores/props';
+import { archivoDeTemaDesdeRuta } from '../../lib/errores';
+const props = validarPropsSimulador('SimAprendizaje', Astro.props, archivoDeTemaDesdeRuta(Astro.url.pathname));
+---
+<SimMarco nombre="SimAprendizaje" titulo={props.titulo as string | undefined} consigna={props.consigna as string}>
+  <Isla client:visible {...(props as any)} />
+</SimMarco>

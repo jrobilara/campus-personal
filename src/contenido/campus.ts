@@ -1,8 +1,10 @@
-// src/contenido/campus.ts — cargarCampus(): lee las colecciones y corre la integridad (CONTRATO §4).
+// src/contenido/campus.ts — cargarCampus(): lee las colecciones y corre la integridad (CONTRATO §4 y CONTRATO-V2 §6).
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { formatearProblema, verificarIntegridad, type Problema } from './integridad';
+import { formatearProblema, proyectosQueSeVen, verificarMundo, type Problema } from './integridad';
+import { conBorrador, leerCobertura } from './cobertura';
+import temasV1 from './temas-v1.json';
 import { NOMBRES_SIMULADORES } from '../simuladores/props';
-import type { Area, Practica, TemaFrontmatter } from './esquemas';
+import type { Area, Cobertura, MateriaPlan, Practica, Proyecto, TemaFrontmatter } from './esquemas';
 
 export interface TemaCargado {
   /** `<area>/<slug>` (también la ruta de la página) */
@@ -16,13 +18,20 @@ export interface TemaCargado {
   practica: Practica;
   archivoPractica: string;
 }
+export interface ProyectoCargado { id: string; archivo: string; data: Proyecto }
 export interface Campus {
+  /** solo las visibles (cobertura.yaml) */
   areas: Area[];
-  /** todos los temas, ejemplo incluido */
+  todasLasAreas: Area[];
+  /** todos los temas, ocultos y ejemplo incluidos */
   todosLosTemas: TemaCargado[];
-  /** temas reales (sin ejemplo), salvo CAMPUS_INCLUIR_EJEMPLO=1 que suma el ejemplo (regla I14) */
+  /** temas de áreas visibles; sin ejemplo, salvo CAMPUS_INCLUIR_EJEMPLO=1 (regla I14) */
   temas: TemaCargado[];
   ejemplo: TemaCargado | undefined;
+  /** proyectos visibles, con `data.temas` reducido a los que se ven; el de ejemplo, como los temas */
+  proyectos: ProyectoCargado[];
+  materias: MateriaPlan[];
+  cobertura: Cobertura;
   avisos: Problema[];
   estricto: boolean;
 }
@@ -35,15 +44,23 @@ export function cargarCampus(): Promise<Campus> {
 }
 
 async function construir(): Promise<Campus> {
-  const [areasRaw, temasRaw, practicasRaw] = await Promise.all([
+  const [areasRaw, temasRaw, practicasRaw, materiasRaw, proyectosRaw] = await Promise.all([
     getCollection('areas'),
     getCollection('temas'),
     getCollection('practicas'),
+    getCollection('materias'),
+    getCollection('proyectos'),
   ]);
   const estricto = process.env.CAMPUS_ESTRICTO === '1';
   const incluirEjemplo = process.env.CAMPUS_INCLUIR_EJEMPLO === '1';
 
-  const areas = areasRaw.map((a) => a.data).sort((a, b) => a.orden - b.orden);
+  const todasLasAreas = areasRaw.map((a) => a.data).sort((a, b) => a.orden - b.orden);
+  const cobertura = conBorrador(leerCobertura(), process.env, todasLasAreas.map((a) => a.id));
+  const visibles = new Set(cobertura.visibles);
+  const materias = materiasRaw.map((m) => m.data);
+  const proyectos: ProyectoCargado[] = proyectosRaw
+    .map((p) => ({ id: p.id, archivo: p.filePath ?? `src/content/proyectos/${p.id}.yaml`, data: p.data }))
+    .sort((a, b) => a.id.localeCompare(b.id));
   const entradasTema = temasRaw.map((t) => ({
     id: t.id,
     archivo: t.filePath ?? `src/content/temas/${t.id}/tema.mdx`,
@@ -56,10 +73,10 @@ async function construir(): Promise<Campus> {
     data: p.data,
   }));
 
-  const problemas = verificarIntegridad(areas, entradasTema, entradasPractica, {
-    estricto,
-    simuladores: NOMBRES_SIMULADORES,
-  });
+  const problemas = verificarMundo(
+    { areas: todasLasAreas, temas: entradasTema, practicas: entradasPractica, materias, proyectos, cobertura, temasV1 },
+    { estricto, simuladores: NOMBRES_SIMULADORES },
+  );
   const avisos = problemas.filter((p) => p.severidad === 'aviso');
   const errores = problemas.filter((p) => p.severidad === 'error');
   avisos.forEach((p) => console.warn(formatearProblema(p)));
@@ -88,11 +105,16 @@ async function construir(): Promise<Campus> {
     })
     .sort((a, b) => a.data.orden - b.data.orden);
 
+  const temas = todosLosTemas.filter((t) => visibles.has(t.area) && (incluirEjemplo || !t.data.ejemplo));
   return {
-    areas,
+    areas: todasLasAreas.filter((a) => visibles.has(a.id)),
+    todasLasAreas,
     todosLosTemas,
-    temas: todosLosTemas.filter((t) => incluirEjemplo || !t.data.ejemplo),
+    temas,
     ejemplo: todosLosTemas.find((t) => t.data.ejemplo),
+    proyectos: proyectosQueSeVen(proyectos.filter((p) => incluirEjemplo || !p.data.ejemplo), visibles, new Set(temas.map((t) => t.id))),
+    materias,
+    cobertura,
     avisos,
     estricto,
   };

@@ -4,8 +4,18 @@ import { resolve } from 'node:path';
 import { parse } from 'yaml';
 
 export interface AreaYaml { id: string; nombre: string; orden: number; descripcion: string }
-export const areasDelContrato = (): AreaYaml[] =>
-  (parse(readFileSync(resolve(import.meta.dirname, '../src/content/areas.yaml'), 'utf8')) as AreaYaml[]).sort((a, b) => a.orden - b.orden);
+const yamlDeContenido = (archivo: string) => parse(readFileSync(resolve(import.meta.dirname, '../src/content', archivo), 'utf8'));
+/** Ids de las áreas publicadas (cobertura.yaml), sumando las de CAMPUS_BORRADOR si la corrida lo usa. */
+export function areasVisibles(): Set<string> {
+  const pedido = process.env.CAMPUS_BORRADOR?.trim();
+  if (pedido === 'todas') return new Set((yamlDeContenido('areas.yaml') as AreaYaml[]).map((a) => a.id));
+  return new Set([...(yamlDeContenido('cobertura.yaml') as { visibles: string[] }).visibles, ...(pedido?.split(',').map((x) => x.trim()) ?? [])]);
+}
+/** Las áreas que se ven en el sitio, en orden. */
+export const areasDelContrato = (): AreaYaml[] => {
+  const visibles = areasVisibles();
+  return (yamlDeContenido('areas.yaml') as AreaYaml[]).filter((a) => visibles.has(a.id)).sort((a, b) => a.orden - b.orden);
+};
 
 /** Día fijo para que el reloj de los tests no dependa de la fecha real (13:00 en Buenos Aires). */
 export const DIA_FIJO = new Date('2026-03-10T13:00:00-03:00');

@@ -1,0 +1,24 @@
+---
+// Simuladores del paquete D, una instancia por modo: la usan sus e2e. Solo se arma en /ejemplo/simuladores-d/.
+import { componentesMdx as C } from '../mdx';
+---
+<div>
+    <C.SimCircuito titulo="Circuito: ohm" modo="ohm" consigna="Mové un control y mirá qué cambia." />
+    <C.SimCircuito titulo="Circuito: divisor" modo="divisor" consigna="Mové un control y mirá qué cambia." />
+    <C.SimCircuito titulo="Circuito: serie-paralelo" modo="serie-paralelo" consigna="Mové un control y mirá qué cambia." />
+    <C.SimCircuito titulo="Circuito: led" modo="led" consigna="Bajá la resistencia hasta que el LED se pase de corriente. ¿Con cuántos ohms pasó?" tension={5} caida={2} resistencia={330} />
+    <C.SimTransitorio titulo="Transitorio: rc" modo="rc" consigna="Duplicá la capacidad y mirá qué le pasa a τ." resistencia={10000} capacidadUf={100} />
+    <C.SimTransitorio titulo="Transitorio: rl" modo="rl" consigna="Mové un control y mirá qué cambia." />
+    <C.SimTransitorio titulo="Transitorio: filtro" modo="filtro" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAlterna titulo="Alterna: rlc" modo="rlc" consigna="Mové un control y mirá qué cambia." />
+    <C.SimAlterna titulo="Alterna: potencia" modo="potencia" consigna="Sumá capacitor hasta que la corriente deje de bajar. ¿Qué pasa si te pasás?" potenciaKw={2} factorPotencia={0.7} />
+    <C.SimAlterna titulo="Alterna: trifasica" modo="trifasica" consigna="Mové un control y mirá qué cambia." />
+    <C.SimSemiconductor titulo="Semiconductor: diodo" modo="diodo" consigna="Mové un control y mirá qué cambia." />
+    <C.SimSemiconductor titulo="Semiconductor: rectificador" modo="rectificador" consigna="Mové un control y mirá qué cambia." />
+    <C.SimSemiconductor titulo="Semiconductor: mosfet" modo="mosfet" consigna="Subí la tensión de puerta despacio: ¿en qué momento el MOSFET disipa más?" tensionPuerta={2.5} />
+    <C.SimSemiconductor titulo="Semiconductor: opamp" modo="opamp" consigna="Mové un control y mirá qué cambia." />
+    <C.SimLogica titulo="Logica: compuertas" modo="compuertas" consigna="Mové un control y mirá qué cambia." />
+    <C.SimLogica titulo="Logica: sumador" modo="sumador" consigna="Sumá 9 y 8 con 4 bits. ¿Dónde quedó el 16 que falta?" bits={4} a={9} b={8} />
+    <C.SimLogica titulo="Logica: flip-flop" modo="flip-flop" consigna="Mové un control y mirá qué cambia." />
+    <C.SimLogica titulo="Logica: contador" modo="contador" consigna="Mové un control y mirá qué cambia." />
+</div>

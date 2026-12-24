@@ -1,0 +1,57 @@
+/* /proyectos/, cada proyecto y /materias/. */
+:root:not(.js) .filtros { display: none; }
+.filtros { margin-bottom: 1.2rem; }
+.filtros-campos { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); margin-bottom: 0.7rem; }
+.filtros label { display: grid; gap: 0.2rem; min-width: 0; font: 600 0.9rem var(--f-titulo); }
+.filtros select { font: 500 1rem var(--f-texto); width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.3rem 0.5rem; border: 2px solid var(--linea-fuerte); border-radius: 10px; background: var(--superficie); color: inherit; }
+
+.proy-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.proy-lista > li { min-width: 0; }
+.proy-lista > li[hidden] { display: none; }
+.proy-tarjeta { height: 100%; background: var(--superficie); border: 1px solid var(--linea); border-left: 0.6rem solid var(--color-area); border-radius: 4px 14px 14px 4px; padding: 1rem 1.1rem; overflow-wrap: anywhere; }
+.proy-tarjeta h2 { font-size: 1.3rem; margin-bottom: 0.4rem; }
+.proy-tarjeta h2 a { display: inline-block; min-height: 2.5rem; }
+.proy-area { font: 650 0.85rem var(--f-titulo); color: var(--color-area); margin-bottom: 0.3rem; }
+
+.proy-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.6rem 1rem; margin: 0.8rem 0; }
+.proy-datos > div { min-width: 0; }
+.proy-datos dt { color: var(--suave); font-size: 0.8rem; }
+.proy-datos dd { margin: 0; font: 650 0.98rem/1.35 var(--f-titulo); }
+.proy-datos small { display: block; font: 400 0.8rem/1.35 var(--f-texto); color: var(--suave); }
+
+.proy-seguridad { background: var(--aviso-fondo); border-left: 5px solid var(--aviso); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.95rem; }
+.proy-seguridad.hardware { border: 2px solid var(--aviso); border-left-width: 8px; }
+.proy-tarjeta p.proy-seguridad { margin: 0; }
+
+.proyecto { overflow-wrap: anywhere; }
+.ficha-proyecto { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1rem 1.15rem; margin: 0 0 1.5rem; }
+.proy-bloque { margin-block: 2rem; }
+.proy-bloque h2 { margin-bottom: 0.8rem; }
+.proy-bloque h3 { margin: 1.2rem 0 0.5rem; }
+.proy-bloque li { margin-bottom: 0.35rem; }
+section.proy-seguridad { padding: 1rem 1.15rem; font-size: 1rem; }
+section.proy-seguridad h2 { font-size: 1.3rem; }
+section.proy-seguridad > :last-child { margin-bottom: 0; }
+
+.pasos-avance { font: 700 1.05rem var(--f-titulo); margin-bottom: 0.4rem; font-variant-numeric: tabular-nums; }
+.pasos .medidor { display: block; margin-bottom: 1rem; }
+.pasos ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; counter-reset: paso; }
+.pasos li { counter-increment: paso; background: var(--superficie); border: 2px solid var(--linea); border-radius: 12px; padding: 0.5rem 0.9rem; margin: 0; min-width: 0; }
+.pasos li.hecho { border-color: var(--ok); background: var(--ok-fondo); }
+.pasos label { display: flex; gap: 0.7rem; align-items: center; min-height: 2.75rem; cursor: pointer; font: 700 1rem/1.3 var(--f-titulo); }
+.pasos label > span::before { content: counter(paso) '. '; }
+.pasos input { flex: none; width: 1.4rem; height: 1.4rem; accent-color: var(--ok); }
+.paso-detalle > :last-child { margin-bottom: 0.3rem; }
+
+.carreras { list-style: none; margin: 0.8rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.carreras .btn { min-height: 2.5rem; height: auto; padding-block: 0.4rem; line-height: 1.2; text-align: center; }
+.carrera { margin-bottom: 3rem; }
+.carrera > h3 { margin: 1.8rem 0 0.7rem; border-bottom: 2px solid var(--tinta); padding-bottom: 0.3rem; }
+.materias { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.materia { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 0.8rem 1rem; min-width: 0; overflow-wrap: anywhere; }
+.materia:target { border: 3px solid var(--marca); }
+.materia h4 { margin-bottom: 0.3rem; }
+.materia p { margin: 0.3rem 0 0; }
+.materia-temas { margin: 0; padding-left: 1.2rem; }
+.materia-temas a { display: inline-block; padding-block: 0.45rem; }
+.materia-nota { color: var(--suave); font-size: 0.95rem; }

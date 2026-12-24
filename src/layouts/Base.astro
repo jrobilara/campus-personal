@@ -10,7 +10,7 @@ import Icono from '../components/Icono.astro';
 import ContadorHoy from '../islas/ContadorHoy';
 import { url } from '../lib/url';
 
-export type ItemNav = 'inicio' | 'repaso' | 'progreso' | 'buscar' | 'ajustes';
+export type ItemNav = 'inicio' | 'repaso' | 'desafio' | 'proyectos' | 'materias' | 'progreso' | 'buscar' | 'ajustes';
 interface Props {
   titulo: string;
   descripcion?: string;
@@ -23,9 +23,16 @@ interface Props {
   sinBuscador?: boolean;
 }
 const { titulo, descripcion, noindex = false, colorArea, colorAreaOscuro, activo, sinBuscador = false } = Astro.props;
-const items: { id: ItemNav; texto: string; ruta: string }[] = [
+interface Item { id: ItemNav; texto: string; ruta: string }
+// En el celular los cuatro primeros van en la barra y el resto adentro de "Más".
+const principales: Item[] = [
   { id: 'inicio', texto: 'Inicio', ruta: '' },
   { id: 'repaso', texto: 'Repaso', ruta: 'repaso/' },
+  { id: 'desafio', texto: 'Desafío', ruta: 'desafio/' },
+  { id: 'proyectos', texto: 'Proyectos', ruta: 'proyectos/' },
+];
+const resto: Item[] = [
+  { id: 'materias', texto: 'Materias', ruta: 'materias/' },
   { id: 'progreso', texto: 'Progreso', ruta: 'progreso/' },
   { id: 'buscar', texto: 'Buscar', ruta: 'buscar/' },
   { id: 'ajustes', texto: 'Ajustes', ruta: 'ajustes/' },
@@ -52,6 +59,7 @@ const estiloArea = colorArea
       // Tema claro/oscuro/sistema antes de pintar (sin parpadeo). Lee campus:ajustes de localStorage.
       (function () {
         var r = document.documentElement;
+        r.classList.add('js');
         function aplicar() {
           var t = 'sistema';
           try { var a = JSON.parse(localStorage.getItem('campus:ajustes') || '{}'); if (a && a.tema) t = a.tema; } catch (e) {}
@@ -76,13 +84,25 @@ const estiloArea = colorArea
           Campus
         </a>
         <nav class="nav" aria-label="Principal">
-          {items.map((i) => (
+          {principales.map((i) => (
             <a href={url(i.ruta)} aria-current={activo === i.id ? 'page' : undefined}>
               <Icono nombre={i.id} class="nav-icono" />
-              <span>{i.texto}</span>
+              <span class="nav-texto">{i.texto}</span>
               {i.id === 'repaso' && <ContadorHoy client:load />}
             </a>
           ))}
+          <button type="button" class:list={['nav-mas', { actual: resto.some((i) => i.id === activo) }]} aria-expanded="false" aria-controls="nav-resto">
+            <Icono nombre="mas" class="nav-icono" />
+            <span class="nav-texto">Más</span>
+          </button>
+          <div class="nav-resto" id="nav-resto">
+            {resto.map((i) => (
+              <a href={url(i.ruta)} aria-current={activo === i.id ? 'page' : undefined} aria-label={i.texto} title={i.texto}>
+                <Icono nombre={i.id} class="nav-icono" />
+                <span class="nav-texto">{i.texto}</span>
+              </a>
+            ))}
+          </div>
         </nav>
       </div>
     </header>
@@ -91,6 +111,16 @@ const estiloArea = colorArea
       // La integración PWA no registra el service worker sola (trampa 3): se hace acá.
       import { registerSW } from 'virtual:pwa-register';
       registerSW({ immediate: true });
+
+      // El botón "Más" del celular.
+      const nav = document.querySelector('.nav')!;
+      const mas = nav.querySelector<HTMLButtonElement>('.nav-mas')!;
+      const abrir = (si: boolean) => mas.setAttribute('aria-expanded', String(si));
+      const abierto = () => mas.getAttribute('aria-expanded') === 'true';
+      mas.addEventListener('click', () => abrir(!abierto()));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto()) { abrir(false); mas.focus(); } });
+      document.addEventListener('click', (e) => { if (!nav.contains(e.target as Node)) abrir(false); });
+      nav.addEventListener('focusout', (e) => { const a = (e as FocusEvent).relatedTarget as Node | null; if (a && !nav.contains(a)) abrir(false); });
     </script>
   </body>
 </html>

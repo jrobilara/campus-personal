@@ -1,0 +1,21 @@
+---
+// Pruebas de los simuladores de v2, una página por paquete: /ejemplo/simuladores-{d,e,f}/.
+// Igual que [pagina].astro: solo en `npm run dev` o con CAMPUS_INCLUIR_EJEMPLO=1, noindex y fuera del buscador.
+import Base from '../../layouts/Base.astro';
+import SimuladoresD from '../../components/ejemplo/SimuladoresD.astro';
+import SimuladoresE from '../../components/ejemplo/SimuladoresE.astro';
+import SimuladoresF from '../../components/ejemplo/SimuladoresF.astro';
+
+export function getStaticPaths() {
+  const permitido = import.meta.env.DEV || process.env.CAMPUS_INCLUIR_EJEMPLO === '1';
+  return permitido ? ['d', 'e', 'f'].map((letra) => ({ params: { letra } })) : [];
+}
+const { letra } = Astro.params;
+const Grupo = { d: SimuladoresD, e: SimuladoresE, f: SimuladoresF }[letra as 'd' | 'e' | 'f'];
+---
+<Base titulo={`Simuladores de prueba ${letra!.toUpperCase()} · Campus personal`} noindex sinBuscador>
+  <main id="contenido" class="angosto" data-pagefind-ignore>
+    <h1>Simuladores de prueba {letra!.toUpperCase()}</h1>
+    <Grupo />
+  </main>
+</Base>

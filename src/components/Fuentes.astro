@@ -1,0 +1,35 @@
+---
+// Lista de fuentes (tema y proyecto): las principales y, aparte, "Para ver más".
+import type { Fuente } from '../contenido/esquemas';
+
+interface Props { fuentes: Fuente[]; fecha: Date }
+const { fuentes } = Astro.props;
+const principales = fuentes.filter((f) => !f.verMas);
+const verMas = fuentes.filter((f) => f.verMas);
+const fecha = new Intl.DateTimeFormat('es-AR', { dateStyle: 'long', timeZone: 'UTC' }).format(Astro.props.fecha);
+const describir = (f: Fuente) => [f.autor, f.titulo, f.edicion, f.ubicacion].filter(Boolean).join(', ');
+const TIPO_FUENTE = { libro: 'Libro', 'doc-oficial': 'Documentación oficial', 'curso-abierto': 'Curso abierto', articulo: 'Artículo', video: 'Video', blog: 'Blog' } as const;
+---
+<ul class="lista-fuentes">
+  {principales.map((f) => (
+    <li class="fuente" id={`fuente-${f.id}`}>
+      <span class="tipo">{TIPO_FUENTE[f.tipo]}</span><span class="clave">{f.id}</span><br />
+      {describir(f)}
+      {f.url && <> · <a href={f.url} rel="noopener noreferrer">{f.url}</a></>}
+    </li>
+  ))}
+</ul>
+{verMas.length > 0 && (
+  <>
+    <h3>Para ver más</h3>
+    <ul class="lista-fuentes">
+      {verMas.map((f) => (
+        <li class="fuente" id={`fuente-${f.id}`}>
+          <span class="tipo">{TIPO_FUENTE[f.tipo]}</span><br />
+          {describir(f)} · <a href={f.url} rel="noopener noreferrer">{f.url}</a>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+<p class="meta verificado">Fuentes verificadas el {fecha}.</p>

@@ -1005,3 +1005,5 @@ Los dos muestran **datos del escritor**, no del constructor: cada ítem lleva `f
 2. `alimentacion` suma `manual`.
 3. Un proyecto se ve con su área principal visible y ≥1 tema visible; los temas ocultos se omiten de su página.
 4. §4.1 suma, solo por nombre: 3629 → `paradigmas-de-programacion`, 3637 → `requisitos`, 3669 → `plata-normas-y-leyes`, 3631 → `sensores-e-iot`. Sin tema: 3623, 3624, 3635, 3652, 3676.
+5. `SimLogica` modo `flip-flop`, tipo `sr`: con S=R=1 muestra Q=0 y /Q=0 con el rótulo "no válido" (NOR), y al volver a 00 dice "impredecible" (no elige un valor). Reemplaza lo que dice §9 para ese caso.
+6. Los simuladores `SimSenal` y `SimControl` siguen los esquemas de `PLAN-spec2.md`, parte (d); `SimSenal` lleva el cuarto modo `linea`.

@@ -6,6 +6,10 @@ import { useTemaActual } from '../lib/tema';
 import { usePanel } from '../progreso/hooks';
 import { useProgreso } from '../progreso/store';
 import type { Panel } from '../progreso/metricas';
+import type { Progreso } from '../progreso/esquema';
+import type { Catalogo } from '../progreso/tipos';
+import { resumenJuego } from '../desafio/resumen';
+import AvisoGuardado from './AvisoGuardado';
 
 const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 const fmtDia = (iso: string) => {
@@ -22,13 +26,14 @@ export default function PanelProgreso() {
   if (catalogo === undefined) return <div className="aviso mal" role="alert"><p>No pude cargar el catálogo. Abrí el sitio una vez con conexión para que quede guardado.</p></div>;
   if (!catalogo || !panel || !p) return <p className="meta" aria-busy="true">Calculando tu progreso…</p>;
 
-  const sinNada = Object.keys(p.tarjetas).length === 0 && Object.keys(p.ejercicios).length === 0 && Object.keys(p.casos).length === 0;
+  const sinNada = [p.tarjetas, p.ejercicios, p.casos, p.trivia.preguntas, p.proyectos].every((x) => Object.keys(x).length === 0);
   const porId = new Map(catalogo.areas.map((a) => [a.id, a]));
   const colorDe = (id: string) => (tema === 'dark' ? porId.get(id)!.colorOscuro : porId.get(id)!.color);
   const maxProx = Math.max(1, ...panel.proximos7.map((x) => x.cantidad));
 
   return (
     <div className="panel" data-testid="panel-progreso">
+      <div className="ancho"><AvisoGuardado /></div>
       {sinNada && (
         <div className="vacio ancho">
           <h2>Todavía no empezaste</h2>
@@ -106,7 +111,65 @@ export default function PanelProgreso() {
         </p>
         <Calendario panel={panel} />
       </section>
+
+      <Juego cat={catalogo} p={p} />
     </div>
+  );
+}
+
+const MODOS = { '10-reloj': '10 con reloj', '10-libre': '10 sin reloj', '20-reloj': '20 con reloj', '20-libre': '20 sin reloj' } as const;
+const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Trivia, simulacros y proyectos: va aparte y no cambia el dominio por área. */
+function Juego({ cat, p }: { cat: Catalogo; p: Progreso }) {
+  const { porArea, proyectos } = resumenJuego(cat, p);
+  const records = Object.entries(MODOS).flatMap(([m, texto]) => {
+    const r = p.trivia.records[m as keyof typeof MODOS];
+    return r ? [{ texto, ...r }] : [];
+  });
+  const simulacros = p.simulacros.slice(-5).reverse();
+  const nombre = (id: string) => cat.areas.find((a) => a.id === id)?.nombre ?? id;
+  const nada = porArea.length === 0 && records.length === 0 && simulacros.length === 0 && proyectos.length === 0;
+  return (
+    <section className="bloque ancho des-juego" aria-labelledby="juego-t" data-testid="panel-juego">
+      <h2 id="juego-t">Ponete a prueba y proyectos</h2>
+      {nada ? (
+        <p className="meta">Cuando juegues una trivia, hagas un simulacro o empieces un proyecto, aparece acá. <a href={url('desafio/')}>Ponete a prueba</a></p>
+      ) : (
+        <p className="meta">Mejor racha: <strong>{p.trivia.mejorRacha}</strong> · Rondas de trivia terminadas: <strong>{p.trivia.rondas}</strong></p>
+      )}
+      {porArea.length > 0 && (
+        <>
+          <h3>Preguntas acertadas la última vez</h3>
+          <ul>{porArea.map((a) => <li key={a.id} data-testid={`juego-${a.id}`}>{a.nombre}: {a.bien} de {a.vistas} {a.vistas === 1 ? 'vista' : 'vistas'}</li>)}</ul>
+        </>
+      )}
+      {records.length > 0 && (
+        <>
+          <h3>Récords de trivia</h3>
+          <ul>{records.map((r) => <li key={r.texto}>{r.texto}: {r.aciertos} de {r.total}, el {fecha(r.en)}</li>)}</ul>
+        </>
+      )}
+      {simulacros.length > 0 && (
+        <>
+          <h3>Últimos simulacros</h3>
+          <ul data-testid="juego-simulacros">
+            {simulacros.map((s) => (
+              <li key={s.en}>
+                {fecha(s.en)}: {Math.round((s.aciertos / s.total) * 100)} % ({s.aciertos} de {s.total}){s.entrega === 'tiempo' ? ', se terminó el tiempo' : ''}
+                {Object.keys(s.porArea).length > 0 && <span className="meta"> · {Object.entries(s.porArea).map(([a, x]) => `${nombre(a)} ${x.aciertos}/${x.total}`).join(', ')}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {proyectos.length > 0 && (
+        <>
+          <h3>Proyectos empezados</h3>
+          <ul>{proyectos.map((x) => <li key={x.id}><a href={url(`proyectos/${x.id}/`)}>{x.titulo}</a>: {x.hechos} de {x.total} pasos{x.hechos === x.total ? ' · terminado' : ''}</li>)}</ul>
+        </>
+      )}
+    </section>
   );
 }
 

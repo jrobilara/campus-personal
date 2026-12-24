@@ -4,8 +4,11 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Ejercicio from '../islas/Ejercicio';
 import CasoGuardia from '../islas/CasoGuardia';
+import Fuentes from './Fuentes.astro';
 import { componentesMdx } from './mdx';
-import { textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
+import { cargarCampus } from '../contenido/campus';
+import { MAGNITUD, textoHoras } from '../lib/proyectos';
+import { sinFormato, textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
 import { url } from '../lib/url';
 import type { Area } from '../contenido/esquemas';
 import type { TemaCargado } from '../contenido/campus';
@@ -18,13 +21,8 @@ interface Props {
 const { tema, area, ejemplo = false } = Astro.props;
 const { Content } = await render(tema.entry);
 const { data, practica } = tema;
-const principales = data.fuentes.filter((f) => !f.verMas);
-const verMas = data.fuentes.filter((f) => f.verMas);
-const fecha = new Intl.DateTimeFormat('es-AR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.fechaVerificacion);
-
-const describir = (f: (typeof data.fuentes)[number]) =>
-  [f.autor, f.titulo, f.edicion, f.ubicacion].filter(Boolean).join(', ');
-const TIPO_FUENTE = { libro: 'Libro', 'doc-oficial': 'Documentación oficial', 'curso-abierto': 'Curso abierto', articulo: 'Artículo', video: 'Video', blog: 'Blog' } as const;
+const proyectos = (await cargarCampus()).proyectos.filter((p) => p.data.temas.includes(tema.id));
+const preguntas = practica.trivia.length;
 const NIVELES = ['basico', 'intermedio', 'avanzado'] as const;
 const NIVEL_TEXTO = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' } as const;
 const nivelIdx = NIVELES.indexOf(data.nivel);
@@ -40,6 +38,7 @@ const indice = [
 ---
 <Base titulo={`${data.titulo} · Campus personal`} descripcion={data.resumen} noindex={ejemplo} sinBuscador={ejemplo} colorArea={area.color} colorAreaOscuro={area.colorOscuro}>
   <main {...(ejemplo ? { 'data-pagefind-ignore': '' } : { 'data-pagefind-body': '', 'data-pagefind-meta': `area:${area.nombre}`, 'data-pagefind-filter': `area:${area.nombre}` })} id="contenido">
+    {!ejemplo && <span data-pagefind-filter="clase:Temas"></span>}
     <div class="tema-grid">
       <nav class="indice-tema" aria-label="En esta página">
         <ol>
@@ -98,9 +97,16 @@ const indice = [
                 ) : e.tipo === 'opcion-multiple' ? (
                   <Ejercicio client:visible id={global(e.id)} tipo="opcion-multiple" enunciadoHtml={textoCorto(e.enunciado)}
                     opciones={e.opciones.map((o) => ({ textoHtml: textoCortoEnLinea(o.texto), correcta: o.correcta, explicacionHtml: textoCorto(o.explicacion) }))} />
-                ) : (
+                ) : e.tipo === 'verdadero-falso' ? (
                   <Ejercicio client:visible id={global(e.id)} tipo="verdadero-falso" enunciadoHtml={textoCorto(e.enunciado)}
                     respuesta={e.respuesta} justificacionHtml={textoCorto(e.justificacion)} />
+                ) : e.tipo === 'ordenar' ? (
+                  <Ejercicio client:visible id={global(e.id)} tipo="ordenar" enunciadoHtml={textoCorto(e.enunciado)}
+                    pasos={e.pasos.map((x) => ({ html: textoCortoEnLinea(x), texto: sinFormato(x) }))} explicacionHtml={textoCorto(e.explicacion)} />
+                ) : (
+                  <Ejercicio client:visible id={global(e.id)} tipo="emparejar" enunciadoHtml={textoCorto(e.enunciado)}
+                    pares={e.pares.map((x) => ({ izquierdaHtml: textoCortoEnLinea(x.izquierda), derecha: x.derecha }))}
+                    distractores={e.distractores} explicacionHtml={textoCorto(e.explicacion)} />
                 ),
               )}
             </div>
@@ -136,33 +142,30 @@ const indice = [
                 })}
               </ul>
             </div>
+
+            {(preguntas > 0 || proyectos.length > 0) && (
+              <div class="practica-bloque">
+                <h3>Para seguir <small>ponete a prueba y aplicalo</small></h3>
+                {preguntas > 0 && (
+                  <p><a class="btn" href={url(`desafio/?tema=${tema.id}`)}>Jugá la trivia de este tema ({preguntas})</a></p>
+                )}
+                {proyectos.length > 0 && (
+                  <>
+                    <h4>Proyectos que usan este tema</h4>
+                    <ul>
+                      {proyectos.map((p) => (
+                        <li><a href={url(`proyectos/${p.id}/`)}>{p.data.titulo}</a> <span class="meta">{MAGNITUD[p.data.magnitud]} · {textoHoras(p.data.horas)}</span></li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
           </section>
 
           <section id="fuentes" class="seccion">
             <h2>Fuentes</h2>
-            <ul class="lista-fuentes">
-              {principales.map((f) => (
-                <li class="fuente" id={`fuente-${f.id}`}>
-                  <span class="tipo">{TIPO_FUENTE[f.tipo]}</span><span class="clave">{f.id}</span><br />
-                  {describir(f)}
-                  {f.url && <> · <a href={f.url} rel="noopener noreferrer">{f.url}</a></>}
-                </li>
-              ))}
-            </ul>
-            {verMas.length > 0 && (
-              <>
-                <h3>Para ver más</h3>
-                <ul class="lista-fuentes">
-                  {verMas.map((f) => (
-                    <li class="fuente" id={`fuente-${f.id}`}>
-                      <span class="tipo">{TIPO_FUENTE[f.tipo]}</span><br />
-                      {describir(f)} · <a href={f.url} rel="noopener noreferrer">{f.url}</a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <p class="meta verificado">Fuentes verificadas el {fecha}.</p>
+            <Fuentes fuentes={data.fuentes} fecha={data.fechaVerificacion} />
           </section>
         </div>
       </div>

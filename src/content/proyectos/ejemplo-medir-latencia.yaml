@@ -1,0 +1,37 @@
+titulo: Medir la latencia de tu propia conexión
+resumen: Juntar mediciones reales de red y ver con tus datos por qué el promedio solo no alcanza.
+area: analisis-datos
+temas: [ejemplo/media-y-mediana]
+tipo: datos
+magnitud: chico
+horas: { min: 2, max: 4 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12" }
+dificultad: basico
+materiales:
+  - { nombre: Una PC con Python 3 }
+prerrequisitos: [Saber abrir una terminal]
+pasos:
+  - id: s-juntar
+    titulo: Juntá 200 mediciones
+    detalle: Medí el tiempo de respuesta de tu router cada 5 segundos y guardá cada valor en un CSV.
+  - id: s-resumir
+    titulo: Calculá media, mediana y p95
+    detalle: Hacelo a mano con 10 valores y después con el archivo entero. Tienen que coincidir.
+    fuente: ross
+  - id: s-graficar
+    titulo: Dibujá el histograma
+    detalle: Marcá las tres medidas con una línea vertical.
+  - id: s-explicar
+    titulo: Escribí la conclusión
+    detalle: Tres renglones que diga alguien que no vio el gráfico y los entienda.
+listoCuando: [Podés decir qué medida mostrarías en un tablero y por qué]
+seguir: [Repetí la medición con una descarga grande en curso y compará]
+fuentes:
+  - id: ross
+    tipo: libro
+    autor: Sheldon M. Ross
+    titulo: Introduction to Probability and Statistics for Engineers and Scientists
+    edicion: 6.ª ed., 2021
+    ubicacion: cap. 2, §2.3
+fechaVerificacion: 2026-12-24
+ejemplo: true
