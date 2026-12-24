@@ -1,0 +1,147 @@
+---
+titulo: "Almacenar energía: baterías, bombeo y lo demás"
+area: energia
+orden: 7
+resumen: "Por qué una batería al 100 % puede durar la mitad, cómo se pasa de mAh a Wh, cuánto se pierde en cada ida y vuelta y qué tecnología sirve para qué."
+materias: []
+prerrequisitos:
+  - energia/solar-y-eolica
+  - electronica/ohm-y-kirchhoff
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-quim
+    tipo: libro
+    autor: OpenStax (Flowers, Theopold, Langley, Robinson)
+    titulo: Chemistry 2e
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§17.5, Batteries and Fuel Cells"
+    url: https://openstax.org/books/chemistry-2e/pages/17-5-batteries-and-fuel-cells
+  - id: mit-evt
+    tipo: doc-oficial
+    autor: MIT Electric Vehicle Team
+    titulo: A Guide to Understanding Battery Specifications
+    edicion: diciembre de 2008
+    url: https://web.mit.edu/evt/summary_battery_specifications.pdf
+  - id: sandia-litio
+    tipo: doc-oficial
+    autor: Yuliya Preger y otros (Sandia National Laboratories)
+    titulo: "DOE Energy Storage Handbook, cap. 3, Lithium-Ion Batteries"
+    ubicacion: "§2 (materiales), §3.3 (envejecimiento), §3.5 (seguridad)"
+    url: https://www.sandia.gov/app/uploads/sites/163/2021/09/ESHB-Ch3_Lithium-Batteries_Preger.pdf
+  - id: pnnl-2022
+    tipo: doc-oficial
+    autor: Pacific Northwest National Laboratory (Viswanathan, Mongird, Franks y otros), Departamento de Energía de EE.UU.
+    titulo: 2022 Grid Energy Storage Technology Cost and Performance Assessment
+    edicion: agosto de 2022, con costos de 2021
+    ubicacion: "resumen ejecutivo y §4.1, §4.2, §4.6 y §4.9"
+    url: https://www.energy.gov/sites/default/files/2022-09/2022%20Grid%20Energy%20Storage%20Technology%20Cost%20and%20Performance%20Assessment.pdf
+  - id: iea-baterias
+    tipo: doc-oficial
+    autor: International Energy Agency (IEA)
+    titulo: Batteries and Secure Energy Transitions, resumen ejecutivo
+    edicion: "2024, con datos hasta 2023"
+    url: https://www.iea.org/reports/batteries-and-secure-energy-transitions/executive-summary
+  - id: mackay
+    tipo: libro
+    autor: David J. C. MacKay
+    titulo: Sustainable Energy, Without the Hot Air
+    edicion: 1.ª ed., 2008 (versión web libre)
+    editorial: UIT Cambridge
+    ubicacion: "cap. 26, Fluctuations and storage"
+    url: https://www.withouthotair.com/c26/page_186.shtml
+  - id: kernel-bateria
+    tipo: doc-oficial
+    autor: Documentación del kernel de Linux
+    titulo: Linux power supply class
+    url: https://docs.kernel.org/power/power_supply_class.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="100 % y dura la mitad">
+
+Tu notebook de hace tres años dice **100 %**. Antes aguantaba 4 horas lejos del enchufe y hoy se apaga a las 2 horas y 24 minutos haciendo lo mismo (números ilustrativos). No mintió: está llena. ¿Llena de qué?
+
+</CasoReal>
+
+<Intuicion>
+
+Una batería tiene dos medidas que se confunden todo el tiempo: la **energía** que guarda (Wh, watt hora) y la **potencia** a la que la entrega o la recibe (W).
+
+<Analogia titulo="El balde y la canilla">
+
+La energía es el balde y la potencia es la canilla. Un balde grande con canilla chica dura mucho pero no alcanza para una pava; uno chico con canilla grande la calienta un rato y se termina. La analogía deja de valer en un punto: a diferencia del balde, a la batería, si le sacás muy rápido, se le puede sacar **menos** en total<Cita f="mit-evt" loc="Capacity y Energy" />.
+
+</Analogia>
+
+El porcentaje de tu pantalla es "cuánto queda de lo que hoy entra". Si el balde se achicó, 100 % del balde chico son menos Wh. Con el uso y con los años, las baterías de litio pierden capacidad<Cita f="sandia-litio" loc="§3.3" />.
+
+Y ojo: guardar **no es generar**. De una batería sale menos de lo que entró, porque en cada ida y vuelta se pierde una parte<Cita f="pnnl-2022" loc="RTE Losses" />.
+
+<SimRedElectrica modo="solar-bateria" consigna="Arrancás con 2 kWp y 5 kWh. Bajá la batería a 0, subila a 10 y después a 20 kWh: ¿qué pasa con la autonomía? Volvé a 5 kWh y bajá la eficiencia a 60 %." panelesKwp={2} bateriaKwh={5} />
+
+Fijate en tres cosas. Sin batería la casa cubre sola un 35 % y con 5 kWh un 73 %. De 10 a 20 kWh no cambia nada: ya no sobra sol para guardar. Y con peor eficiencia se compra más a la red con el mismo techo.
+
+</Intuicion>
+
+<Formal>
+
+### Del mAh al Wh
+
+<Formula nombre="Energía de una batería" tex="E\,[\text{Wh}] = V\,[\text{V}] \times Q\,[\text{Ah}]">
+
+$V$ es la tensión nominal (la de referencia del fabricante) y $Q$ la capacidad. La energía nominal es la que sale en una descarga completa a una velocidad dada<Cita f="mit-evt" loc="Nominal Voltage y Energy" />.
+
+</Formula>
+
+Los **mAh solos no comparan nada**: un banco de energía de 10 000 mAh a 3,7 V guarda 37 Wh, y uno de 8 000 mAh a 7,4 V guarda 59 Wh. Además, para darte 5 V por USB hay un conversor que pierde algo: con 85 % de rendimiento (supuesto), de esos 37 Wh salen 31 Wh, unos 6 300 mAh a 5 V.
+
+La **tasa C** mide la velocidad relativa a la capacidad: a 1C se descarga todo en una hora. Para 100 Ah, 1C son 100 A y C/2 son 50 A<Cita f="mit-evt" loc="C- and E-rates" />. Cuanto más rápido, menos capacidad se obtiene<Cita f="mit-evt" loc="Capacity" />.
+
+### Cuánto dura
+
+La **profundidad de descarga** (*depth of discharge*, DoD) es el porcentaje de la capacidad que sacaste. Más DoD, menos ciclos<Cita f="mit-evt" loc="Cycle Life" />. Un informe de laboratorio estima, descargando 80 % cada vez y hasta que quede el 80 % de la capacidad, unos **2 400 ciclos para LFP y 1 520 para NMC**<Cita f="pnnl-2022" loc="Tabla 4.3" />. Son estimaciones para sistemas de red, no la garantía de tu celular.
+
+Aunque no la uses, la batería envejece (envejecimiento de calendario), y más rápido con calor y según el nivel de carga a la que queda<Cita f="sandia-litio" loc="§3.3" />. El envejecimiento por uso depende de la profundidad, la velocidad y la temperatura<Cita f="sandia-litio" loc="§3.3" />.
+
+Para saber cuánto le queda a tu notebook, Linux expone la carga plena actual y la de diseño<Cita f="kernel-bateria" />. Según la máquina los archivos se llaman `energy_full` o `charge_full`:
+
+```bash
+grep -H . /sys/class/power_supply/BAT*/*_full*
+```
+
+Dividiendo el valor actual por el de diseño (`_design`) tenés la salud aproximada. En el caso real, 30 Wh sobre 50 Wh de diseño es 60 %.
+
+### Por qué el litio lleva un guardián
+
+El litio tiene mucha energía en poco lugar. Fuera de sus condiciones puede entrar en **fuga térmica** (*thermal runaway*): genera calor más rápido del que puede disipar, con fuego y humo<Cita f="sandia-litio" loc="§3.5" />. Por eso los paquetes llevan un **sistema de gestión** (BMS) que mide la tensión de las celdas, las equilibra, vigila temperaturas y puede desconectar<Cita f="sandia-litio" loc="§2" />.
+
+<Ojo>
+
+**No se abren paquetes, no se puentean celdas y no se usa litio suelto** (celdas sin BMS ni carcasa). Una batería hinchada, golpeada o caliente no se carga ni se pincha: dejá de usar el equipo y llevalo a un servicio técnico o a un punto de reciclado.
+
+</Ojo>
+
+### Cuál para qué
+
+La **eficiencia de ida y vuelta** (*round-trip efficiency*, RTE) es la energía que devuelve dividida por la que tomó<Cita f="pnnl-2022" loc="RTE" />.
+
+| Tecnología | RTE de referencia | Para qué |
+|---|---|---|
+| Ion-litio LFP o NMC | 83 a 86 % (alterna a alterna)<Cita f="pnnl-2022" loc="Tabla 4.4" /> | celulares, autos, respaldo, red |
+| Plomo-ácido (4 h) | 73 a 76 %<Cita f="pnnl-2022" loc="Tabla 4.6" /> | autos, UPS |
+| Bombeo hidráulico | 80 %<Cita f="pnnl-2022" loc="§4.6" /> | muchos MWh, donde hay desnivel |
+| Hidrógeno | 31 a 32 %<Cita f="pnnl-2022" loc="Tabla 4.53" /> | guardar muy largo plazo |
+
+El plomo-ácido es la batería de los autos: pesada, con electrolito corrosivo, y con celdas de 2 V<Cita f="openstax-quim" loc="Lead acid" />. El ion-litio se recarga porque la reacción es reversible y da unos 3,7 V por celda<Cita f="openstax-quim" loc="Lithium ion" />. **LFP** (fosfato de hierro) es térmicamente más estable y **NMC** (níquel, manganeso y cobalto) guarda más energía por kilo<Cita f="sandia-litio" loc="§2 y §3.4" />. El hidrógeno se guarda y se convierte en electricidad en una **celda de combustible**<Cita f="openstax-quim" loc="Fuel cells" />.
+
+El **bombeo** sube agua cuando sobra energía y la turbina cuando falta. La central británica de Dinorwig, con unos 500 m de desnivel, guarda unos 9 GWh y devuelve 75 % de lo que gasta<Cita f="mackay" loc="cap. 26, página 191" />. La cuenta $E = \rho V g h$ con 7 millones de m³ da 9,5 GWh. El almacenamiento **térmico** guarda calor o frío para después.
+
+¿Para qué se usa? **Arbitraje** (comprar barato, usar o vender cuando está caro), **reserva** para sostener la frecuencia (lo viste en el tema de apagones) y **respaldo**: la **UPS** del rack. La red casi no almacena por sí sola: generación y consumo tienen que coincidir a cada instante<Cita f="mackay" loc="cap. 26" />.
+
+### Precios, con fecha
+
+El precio del ion-litio pasó de unos US$ 1 400 por kWh en 2010 a menos de US$ 140 en 2023<Cita f="iea-baterias" />. Un sistema grande **instalado** (100 MW, 4 horas, LFP) se estimó en US$ 385 por kWh con datos de 2021<Cita f="pnnl-2022" loc="resumen ejecutivo" />. No son comparables: uno es la batería, el otro incluye inversores, obra y conexión. Y ninguno es el precio de una batería hogareña en Argentina.
+
+</Formal>
