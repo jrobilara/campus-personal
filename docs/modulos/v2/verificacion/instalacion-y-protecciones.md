@@ -64,3 +64,44 @@ Fuente: https://www.se.com/za/en/faqs/FA369327. En el caso real, cambiar "A los 
 **H8 (menor): título de la 771.** La tienda dice "Reglamentación para la ejecución de instalaciones eléctricas en inmuebles". Cambiar "(viviendas, oficinas y locales)" por "(instalaciones eléctricas en inmuebles)".
 
 **Cruce con el área:** no vi contradicciones con almacenamiento ni con centro de datos en "no abrir".
+
+## Cierre de ronda 2 (2026-12-24, `git diff c190868..928fdd2`)
+
+**Lectura.** CDC, ENRE (hoy ENReGE) y la guía de emergencias de gub.uy: HTML bajado y leído. **OSHA no lo pude leer (403)** y no insistí. SimCircuito: código de `app/d`, sin pantalla. Sin build.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 cortar la corriente | PARCIAL | El orden "no tocar → cortar si es seguro → si no, distribuidora → emergencias" no manda a acercarse ni a pisar agua (CDC: "No se meta en agua estancada o acumulada para llegar al interruptor principal"). Faltan cosas: H9. La cita a OSHA: H10 |
+| H2 térmica 20,5 A | CERRADO (8ea6728) | Texto y fuente se-60898; 23,2 A ✓ |
+| H3 rótulos y límite de corriente | CERRADO (8ea6728) | Cuatro rótulos presentes |
+| H4, H5 SimCircuito | CERRADO (8ea6728) | Opciones "En serie"/"En paralelo" existen; 1,7 y 18,3 mA; máximo 0,12 W. Pendiente de ver en pantalla |
+| H6 caso | CERRADO (8ea6728) | Va a `final-mal`; no quedan referencias a `final-regular` |
+| H7, H8 | CERRADO (8ea6728) | ENRE respalda no juntar consumos altos en un adaptador |
+
+**H9 (medio): el párrafo de la descarga está escondido e incompleto.** Queda al final de "La norma y el electricista", sin título. No dice qué hacer si la persona no respira (CDC: empezar RCP; **lo omití en mi corrección de la ronda 1**), manda a llamar al 911 al final, y "La tiene que ver" no tiene antecedente. Borrar el párrafo "Si alguien está recibiendo una descarga…" y poner esto como primera sección de `<Formal>`, antes de "### La térmica":
+> ### Si alguien recibe una descarga
+>
+> 1. **No toques a la persona**: puede seguir en contacto y pasarte la corriente<Cita f="cdc-electricidad" />.
+> 2. Que alguien llame **ya** al 911 o a emergencias médicas; si no hay nadie más, llamá vos<Cita f="cdc-electricidad" />.
+> 3. Cortá la corriente **solo si llegás sin riesgo**, seco, calzado y sin pisar agua: bajá la llave general, solo la palanca, sin abrir nada<Cita f="cdc-electricidad" />. Desenchufá el aparato solo si la ficha y el cable están sanos, secos y lejos de la persona (oficio).
+> 4. Si no llegás así, no te acerques: avisá a emergencias y a la distribuidora.
+> 5. Cuando ya no esté en contacto con la corriente, fijate si respira y tiene pulso; si no, empezá reanimación (RCP) y seguí lo que te indiquen por teléfono<Cita f="cdc-electricidad" />.
+> 6. A la persona la tiene que ver un médico aunque parezca estar bien<Cita f="cdc-electricidad" />.
+>
+> Si el cable caído está en la calle, no te acerques: llamá a la distribuidora y a emergencias<Cita f="cdc-electricidad" />.
+
+**H10 (medio): "no le tires agua" cita una fuente que no pude abrir.** Reemplazar `osha-matafuegos` por (pasaje leído: "si el fuego es de origen eléctrico (…) no se debe intentar apagar con agua"):
+```yaml
+  - id: sinae-incendios
+    tipo: doc-oficial
+    autor: "Sistema Nacional de Emergencias (Uruguay)"
+    titulo: "Incendios en estructura"
+    url: https://www.gub.uy/sistema-nacional-emergencias/politicas-y-gestion/incendios-estructura
+```
+y en la viñeta, `<Cita f="sinae-incendios" />`.
+
+**H11 (menor): la viñeta "Cortar y llamar" no dice qué hacer si no se llega seco.** Después de "bajá la llave general<Cita f="cdc-electricidad" />" agregar: "; si no llegás así, no te acerques y llamá a un electricista o a la distribuidora".
+
+**H12 (menor): nombre del organismo.** La página dice "ENReGE - Sector Electricidad (ex ENRE)". `autor: "ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar"`.
+
+**Estado del tema: OBSERVADO** (4 abiertos).

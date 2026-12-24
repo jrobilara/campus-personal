@@ -69,3 +69,24 @@ Frontmatter: título "…, Version 2.0" y URL `https://energystar.gov/sites/defa
 > Si A y B pasan por un mismo tablero **de salida** (después de las UPS), ese tablero queda en serie: 0,999999 × 0,999 ≈ 99,9 %. Si lo compartido está antes de las UPS, la falla no apaga nada al instante, pero si no se repone antes de que se agoten las baterías, caen los dos lados.
 
 **H8 (menor): fuente de W/VA y medición.** No encontré un original abierto mejor: las FAQ de se.com (FA157485) dieron 404, blog.se.com y Vertiv 403, y el white paper de Tripp Lite no afirma los dos límites. La copia UCLA sirve si se declara como copia (ya lo hace). En `p-inventario-ups`, cambiar "de placa o medidos" por "de placa o los que informe la UPS o la PDU (no midas en 220 V)".
+
+## Cierre de ronda 2 (2026-12-24, `git diff c190868..928fdd2`)
+
+**Lectura.** Actualización 2025 de LBNL en energy.gov (PDF), ASHRAE TC 9.9 y el caso de estudio alojado por ENERGY STAR (PDF): `pdftotext`. Microsoft Learn y NUT: HTML bajado, pasajes buscados. Sin build ni pantalla.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 red en serie | CERRADO (928fdd2) | Cinco eslabones sin la red: 99,50 %, 43,7 h; el texto aclara que la red tiene respaldo |
+| H2 LBNL | CERRADO (928fdd2) | energy.gov: PUE 1,55 (2018) → 1,45 (2024); ocioso 20 % IA y piso 30 %; 8 GPU "surpassing 4 kW" hacia 2026, dicho como proyección. Las cifras no verificadas se sacaron |
+| H3 ENERGY STAR | CERRADO (928fdd2) | Versión 2.0 y 10 CFR 430 |
+| H4 NUT | CERRADO (928fdd2) | La doc dice que `upsdrvctl shutdown` probablemente apaga lo que cuelga y que `upsmon -c fsd` ejecuta el apagado completo y fuerza el corte; el enunciado avisa ambas y lo limita al laboratorio |
+| H5 orden | CERRADO (928fdd2) | Arranque: Microsoft; el inverso, rotulado oficio en texto y lección |
+| H6 refrigeración | CERRADO con H10 | Caso de estudio: "UPS backup is provided only to ICT equipment" |
+| H7 tablero | CERRADO (928fdd2) | 0,999999 × 0,999 ✓ |
+| H8 W/VA y medición | CERRADO (928fdd2) | |
+
+**H9 (menor): "el modelo de ese informe" quedó sin antecedente.** Poner "el modelo de LBNL".
+
+**H10 (menor): los 30 °C pierden la condición.** La fuente es ASHRAE TC 9.9, *Data Center Power Equipment Thermal Guidelines and Best Practices* (rev. junio 2016): ante falla de chiller o aire, una suba de 30 °C **en el aire del pasillo frío** en tan solo 5 minutos no es rara. Texto: "cuando falla la refrigeración de una sala de datos, que el aire del pasillo frío suba 30 °C en apenas 5 minutos no es raro". Además, el documento `energystar-sala` es de The Green Grid: `autor: "The Green Grid, alojado por ENERGY STAR"`.
+
+**Estado del tema: OBSERVADO** (2 abiertos).

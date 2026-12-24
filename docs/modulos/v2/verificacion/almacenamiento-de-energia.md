@@ -39,3 +39,18 @@
 **H2 (menor): la pareja de RTE.** "Cuánto de lo guardado vuelve" no coincide con la definición del texto (sobre lo que tomó). Poner `derecha: "Cuánto de lo que tomó devuelve"`.
 
 **H3 (menor): `e-vf-bateria-genera` no tiene `fuente`,** a diferencia del resto de la práctica. Agregar `fuente: pnnl-2022` o rotularlo como resultado del simulador.
+
+## Cierre de ronda 2 (2026-12-24, `git diff c190868..928fdd2`)
+
+**Lectura.** Páginas de NY DHSES y EPA: HTML bajado y leído.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 humo o fuego | CERRADO con H4 pendiente | DHSES: salir, llamar y no intentar apagar. EPA: ni basura ni reciclado común. Lo del silbido está rotulado |
+| H2 pareja RTE | CERRADO (6e11ecb) | "Cuánto de lo que tomó devuelve" |
+| H3 sin fuente en V/F | CERRADO (6e11ecb) | Rotulado como resultado del simulador |
+
+**H4 (menor): el rótulo de oficio habla de algo que no está en el texto** ("no respirar el humo"). Reemplazar desde "Si silba" hasta antes de "No la tires" por:
+> Si silba, humea o se prende: salí del lugar, avisá a los demás y llamá a los bomberos; no la agarres, no respires el humo ni intentes apagarla<Cita f="ny-dhses" /> (lo del silbido, el humo sin llama y no respirarlo es de oficio).
+
+**Estado del tema: OBSERVADO** (1 abierto).
