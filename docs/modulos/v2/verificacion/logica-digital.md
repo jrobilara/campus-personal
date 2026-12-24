@@ -3,7 +3,7 @@
 - **Tema:** `electronica/logica-digital`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** OBSERVADO (rondas 1 y 2; 1 menor abierto)
 
 **Método.** Bajé con `curl` el HTML original de las 5 fuentes (ibiblio cap. 3, 8 y 9; MIT 6.004 c2s1 y c4s1) y leí el texto, sin resúmenes. Recalculé ejercicios, trivia y números con Python (alarma, suma de productos y NAND en las 8 filas; cuatro esquinas del mapa; márgenes, retardos, sumador). Contrasté las props con `props.ts` y `CONTRATO-V2.md` §9.6. El simulador todavía es un `EnConstruccion`: su comportamiento real queda sin verificar.
 
@@ -43,3 +43,18 @@
 **H6 (medio): la cita no respalda la NOR.** Agregar la cita a kuphaldt-compuertas «Gate universality».
 
 **H7 (menor):** «ocupa mucho más» (Profundizar) no sale de la fuente citada.
+
+## Cierre de ronda 2
+Revisado `git show f05cfd0` contra los originales. SimLogica: **pendiente de ver en pantalla**.
+
+| Hallazgo | Estado | Nota |
+|---|---|---|
+| H1 máximo de entrada | Cerrado | El párrafo nuevo y §28.1 (VCC + 0,5 V) coinciden |
+| H2 resistencia del LED | Cerrado | 330 Ω |
+| H3 pilas | Cerrado | 5 V de USB |
+| H4 salidas sin carga, otras familias | Cerrado | |
+| H5 ubicaciones | Cerrado | «Noise Margins», «composition rules», «Logic simplification with Karnaugh maps», «Logic Simplification» |
+| H6 NOR universal | Retirado | **Me equivoqué:** c4s1, «Universal Building Blocks», dice que las NOR de 2 entradas también son universales. Mi búsqueda no llegó a esa línea. La cita doble queda bien |
+| H7 «ocupa mucho más» | **Abierto (menor)** | No se cambió. kuphaldt cap. 9 dice que la suma de productos plana es rápida y lleva tiempo desarrollarla, nada sobre tamaño. Corrección: borrar «y ocupa mucho más» |
+
+Estado del tema: OBSERVADO · 1 abierto (menor, H7)

@@ -3,7 +3,7 @@
 - **Tema:** `electronica/logica-secuencial`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (rondas 1 y 2)
 
 **Método.** Bajé con `curl` el original de ibiblio cap. 10 y 11, MIT 6.004 c5s1 y c6s1 y el PDF de UF (pasado con `pdftotext`). Recalculé con Python los ejercicios, el contador módulo 6 y el fragmento de código (la salida coincide). Rehíce a mano las transiciones del semáforo. Props contra `props.ts` y `CONTRATO-V2.md` §9.6; el simulador es todavía un `EnConstruccion`, así que su comportamiento real queda sin verificar.
 
@@ -38,3 +38,19 @@
 **H5 (medio): cita que no respalda** (fila 4). Citar kuphaldt-latch «The D latch». También en este punto, `p-semaforo` pide tres LED sin mencionar sus resistencias: agregarlas.
 
 **H6 (menor):** respaldo flojo de 3638. El plan la asigna; el director decide si queda así.
+
+## Cierre de ronda 2
+Revisado `git show f05cfd0`. SimLogica: **pendiente de ver en pantalla**.
+
+| Hallazgo | Estado | Nota |
+|---|---|---|
+| H1 dos luces | Cerrado | Rehíce la deducción nueva: desde 01, con D1 y D0 viendo T distinto, sale 00 o 11; en 11 la tabla prende solo la roja y vuelve a 00. El atajo de colgar verde de Q0 y amarillo de Q1 sí prende dos en 11. Está rotulada como propia |
+| H2 rebote | Cerrado | El antirrebote (monoestable) está en kuphaldt cap. 10 y «un solo pulso por apretón» en el ejemplo del cap. 11 |
+| H3 orden | Cerrado | «con esos códigos» fija el orden |
+| H4 SR | Cerrado | Coincide con el ajuste 5 del contrato (Q=0, /Q=0, «no válido») |
+| H5 cita y resistencias | Cerrado | |
+| H6 materia 3638 | Cerrado | Por decisión del director saqué el bloque `materias` del frontmatter. 3638 sigue en `microcontroladores-y-buses`. Ojo: el esquema de este worktree todavía exige `min(1)`; el de `main` (sin commitear) admite la lista vacía |
+
+Observación, no abierta: la tarjeta `t-sincronizador` cita mit-fsm, que respalda el sincronizador; el antirrebote lo respalda el tema.
+
+Estado del tema: APROBADO · 0 abiertos

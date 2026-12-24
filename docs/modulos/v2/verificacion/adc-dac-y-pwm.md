@@ -3,7 +3,7 @@
 - **Tema:** `electronica/adc-dac-y-pwm`
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (rondas 1 y 2)
 
 **Método.** Bajé con `curl` la hoja del ATmega328P (7810D, 294 pp.), SLAA116A, ibiblio cap. 13 y dspguide ch3/1 a 3/4, y leí el texto original (`pdftotext`). Recalculé con Python los códigos, escalones, el rizado (solución exponencial exacta: 12,80 mV), el corte y las respuestas. Props contra `props.ts` y `CONTRATO-V2.md` §9.7; el simulador es todavía un `EnConstruccion`, así que su comportamiento real queda sin verificar.
 
@@ -40,3 +40,17 @@
 **H5 (medio): el centro del escalón en este chip.** §23.6.3 pone la primera transición ideal en 0,5 LSB: en el ATmega328P real, `código × LSB` ya es el centro y el error es ±½ LSB. El texto presenta como fórmula del chip una con ⌊⌋ y el lector concluye que su termómetro tiene error de 0 a 1 LSB. Corrección: decir que el simulador usa un conversor ideal que trunca, y que el ATmega328P transiciona a mitad de escalón. Las cifras 22,9 y 23,4 no cambian.
 
 **H6 (menor):** «Un micro solo guarda enteros» es falso tal como está (guarda también flotantes; lo que entrega el ADC es un entero). El cuerpo dice «redondea» y la fórmula trunca. `p-pwm-rc`: con multímetro en continua el cambio de capacitor no se ve (el promedio es el mismo; el rizado pide osciloscopio) y falta avisar la polaridad del electrolítico. La página de dspguide dice © 1997-2026, no 2011.
+
+## Cierre de ronda 2
+Revisado `git show f05cfd0` contra la hoja de datos. SimMuestreo: **pendiente de ver en pantalla**.
+
+| Hallazgo | Estado | Nota |
+|---|---|---|
+| H1 motor al pin | Cerrado | 40 mA es máximo absoluto (§28.1); transistor, diodo y fuente propia |
+| H2 máximo de entrada | Cerrado | −0,5 V a VCC + 0,5 V |
+| H3 exactitud | Cerrado | 2,2 típ. y 3,5 máx. a 4 V (tabla 28-8); 17,1 mV a 5 V, rotulado como extrapolación |
+| H4 cita del 5RC | Cerrado | Ahora enlaza el tema de RC |
+| H5 centro del escalón | Cerrado | Coincide con §23.6.3; el ejercicio aclara «que trunca» y sigue dando 307 |
+| H6 menores | Cerrado | |
+
+Estado del tema: APROBADO · 0 abiertos
