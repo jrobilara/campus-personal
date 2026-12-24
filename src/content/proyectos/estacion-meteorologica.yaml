@@ -1,0 +1,153 @@
+titulo: Estación meteorológica en tu propia placa
+resumen: Datos del clima de tu cuadra durante meses, con una placa diseñada por vos, sensores afuera y el cargador adentro de casa.
+area: electronica
+temas:
+  - electronica/del-esquema-a-la-placa
+  - electronica/sensores-e-iot
+  - electronica/microcontroladores-y-buses
+  - electronica/diodos-y-fuentes
+  - electronica/medir-y-diagnosticar
+tipo: hardware
+magnitud: grande
+horas: { min: 40, max: 60 }
+costo: { usdMin: 50, usdMax: 100, fecha: "2026-12", nota: "ESP32 (8), BME280 (15), pluviómetro (15), placas y envío, cable, caja y varios. Sin soldador; envío e impuestos cambian mucho" }
+dificultad: avanzado
+alimentacion: usb
+materiales:
+  - { nombre: "Placa ESP32-DevKitC o compatible con módulo WROOM-32" }
+  - { nombre: "Módulo BME280 para 3,3 V (I2C)" }
+  - { nombre: "Pluviómetro de balancín comercial (0,2794 mm por vuelco)" }
+  - { nombre: "PC con KiCad, Arduino IDE y Mosquitto, encendida durante el mes" }
+  - { nombre: "Fabricación de 5 placas de 2 capas de hasta 10 × 10 cm" }
+  - { nombre: "Tiras de pines, borneras, resistencias de 1 kΩ y 10 kΩ, capacitores de 100 nF y 470 µF / 10 V" }
+  - { nombre: "Cable USB o bipolar de cobre, sección 24 AWG o mayor" }
+  - { nombre: "Caja estanca para la placa y abrigo ventilado para el sensor" }
+  - { nombre: "Soldador con soporte, estaño sin plomo, anteojos" }
+  - { nombre: Cargador USB comercial de 5 V y 1 A o más }
+  - { nombre: Multímetro }
+prerrequisitos:
+  - Haber hecho un proyecto con microcontrolador en protoboard
+  - Soldar componentes de patas pasantes
+pasos:
+  - id: s-protoboard
+    titulo: Probá todo en protoboard una semana
+    detalle: >-
+      BME280: VCC a 3V3, GND, SDA a GPIO21 y SCL a GPIO22; cargá el ejemplo bme280test de Adafruit (suele ser dirección 0x76 o 0x77). Pluviómetro: sus dos hilos útiles entre GPIO27 y GND; son un contacto que se cierra en cada vuelco. Volcá agua de a poco y comprobá que cuente. No sigas hasta tener una semana sin reinicios.
+    fuente: bme280
+  - id: s-lluvia
+    titulo: Contá los vuelcos sin contar rebotes
+    detalle: |-
+      Sumá esto al sketch (100 ms de espera es un criterio de diseño). Cada 10 minutos leé temperatura, humedad, presión y lluvia y mandalos en una línea.
+      const byte LLUVIA = 27;
+      volatile unsigned long vuelcos = 0, ultimo = 0;
+
+      void IRAM_ATTR vuelco() {
+        unsigned long t = millis();
+        if (t - ultimo > 100) { vuelcos++; ultimo = t; }
+      }
+
+      /* en setup() */
+      void iniciarLluvia() {
+        pinMode(LLUVIA, INPUT_PULLUP);
+        attachInterrupt(digitalPinToInterrupt(LLUVIA), vuelco, FALLING);
+      }
+
+      /* cada 10 minutos */
+      float leerLluviaMm() {
+        noInterrupts();
+        unsigned long n = vuelcos; vuelcos = 0;
+        interrupts();
+        return n * 0.2794;
+      }
+    fuente: rain
+  - id: s-enviar
+    titulo: Mandá y guardá los datos
+    detalle: >-
+      Publicá la línea por MQTT a patio/clima con la librería PubSubClient, a un broker con usuario y clave en tu PC, sin puertos abiertos al router. En la PC, agregá la hora al guardar: mosquitto_sub -u estacion -P tu-clave -t patio/clima | while read -r l; do echo "$(date -u +'%F %T'),$l"; done >> clima.csv. Probá apagando el wifi: el programa tiene que reconectar solo.
+    fuente: mqtt5
+  - id: s-consumo
+    titulo: Medí consumo y caída en el cable
+    detalle: >-
+      Con un cable de 5 m ida y vuelta de 24 AWG (unos 0,8 Ω) y picos de 500 mA (la hoja del módulo pide una fuente de al menos 0,5 A) se pierden 0,4 V; con 28 AWG, cerca de 1 V, y el micro se reinicia. Medí los 5 V en el extremo lejano con el wifi trabajando: apuntá a 4,75 V o más. El multímetro promedia y no ve los picos: por eso el margen y el capacitor de 470 µF en la placa.
+    fuente: wroom
+  - id: s-esquema
+    titulo: Dibujá el esquema y pasá ERC
+    detalle: >-
+      En KiCad: la placa lleva dos tiras donde se enchufa el DevKitC, bornera de 5 V con su polaridad escrita, 470 µF entre 5V y GND, 100 nF junto al BME280, y para el pluviómetro 1 kΩ en serie entre su hilo y GPIO27, con 10 kΩ a 3V3 y 100 nF a GND del lado de GPIO27. Con el contacto cerrado quedan 0,3 V en la entrada, un 0 claro. Corré el Electrical Rules Check y resolvé cada aviso.
+    fuente: kicad
+  - id: s-placa
+    titulo: Diseñá la placa y pasá DRC
+    detalle: >-
+      Imprimí el diseño en papel 1:1 y apoyá el DevKitC encima antes de fabricar: la separación entre tiras cambia entre modelos. Pistas de alimentación anchas, plano de masa, sin cobre bajo la antena del módulo, agujeros de montaje y puntos de prueba en 5V, 3V3, GND, SDA, SCL y lluvia. Corré el Design Rules Check y recién después exportá Gerber y perforaciones.
+    fuente: kicad
+  - id: s-fabricar
+    titulo: Mandá a fabricar y soldá por etapas
+    detalle: >-
+      Soldá primero bornera, capacitor y puntos de prueba. Sin el ESP32 puesto, medí continuidad (no debe haber corto entre 5V y GND), conectá el cargador y medí 5 V con la polaridad correcta. Desconectá, soldá el resto, enchufá el DevKitC y medí 3V3. Nunca alimentes por la bornera y por el USB del DevKitC a la vez: Espressif lo presenta como opciones excluyentes.
+    fuente: devkitc
+  - id: s-montar
+    titulo: Montala a la sombra y ventilada
+    detalle: >-
+      Sensor en un abrigo ventilado, a la sombra, entre 1,25 y 2 m del suelo, separado de la placa (que calienta) con un cable de I2C corto, de menos de 30 cm. Pluviómetro nivelado, a una distancia de paredes y árboles de al menos dos veces su altura por encima de la boca. La placa en caja estanca con los cables entrando por abajo; el cargador, adentro de casa.
+    fuente: omm8
+  - id: s-comparar
+    titulo: Comparalo un mes con la estación oficial
+    detalle: >-
+      Conseguí los datos de la estación del Servicio Meteorológico Nacional más cercana y graficá las dos series de temperatura y lluvia acumulada por día. Contá huecos sobre las 4320 líneas que da un mes a una cada 10 minutos. Explicá las diferencias: distancia, altura, sol sobre tu abrigo, lluvia que cayó en un barrio y no en otro. No la ajustes hasta saber por qué difiere.
+listoCuando:
+  - Un mes de datos con menos de 5 % de huecos (menos de 216 de 4320 líneas)
+  - Un gráfico de tus datos contra la estación oficial, con cada diferencia grande explicada
+seguridad:
+  - "Afuera van solo 5 V: el cargador y toda conexión a 220 V quedan adentro, sin alargues ni enchufes a la intemperie"
+  - "No subas a techos ni escaleras altas, y no pongas nada en un mástil: tampoco trabajes afuera con tormenta"
+  - "Soldar quema: soporte, lugar ventilado, anteojos, y manos lavadas antes de comer"
+  - "Cortá las patas sobrantes con anteojos, apuntando hacia abajo"
+  - "Desconectá antes de tocar cables y revisá la polaridad de la bornera y del capacitor electrolítico"
+seguir:
+  - Sumarla a una red abierta de estaciones ciudadanas
+  - Agregar anemómetro y veleta, o alimentarla con panel solar y pilas NiMH con un circuito comercial
+  - Segunda versión de la placa con los errores que anotaste en la primera
+fuentes:
+  - id: kicad
+    tipo: doc-oficial
+    autor: KiCad
+    titulo: Getting Started in KiCad
+    url: https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html
+    edicion: "9.0"
+    ubicacion: Electrical Rules Check, Design Rule Checking y Fabrication Outputs
+  - id: bme280
+    tipo: doc-oficial
+    autor: Bosch Sensortec
+    titulo: BME280, hoja de datos (BST-BME280-DS001-24)
+    url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf
+    ubicacion: "Operating conditions y sensor specifications"
+  - id: wroom
+    tipo: doc-oficial
+    autor: Espressif
+    titulo: ESP32-WROOM-32E y 32UE, hoja de datos
+    url: https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf
+    ubicacion: Recommended operating conditions
+  - id: devkitc
+    tipo: doc-oficial
+    autor: Espressif
+    titulo: ESP32-DevKitC, guía de usuario
+    url: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html
+    ubicacion: Power supply options
+  - id: rain
+    tipo: doc-oficial
+    autor: SparkFun
+    titulo: Rain Gauge (SEN-28867)
+    url: https://www.sparkfun.com/rain-gauge.html
+  - id: mqtt5
+    tipo: doc-oficial
+    autor: OASIS
+    titulo: MQTT Version 5.0, OASIS Standard
+    url: https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html
+  - id: omm8
+    tipo: doc-oficial
+    autor: Organización Meteorológica Mundial
+    titulo: "Guide to Instruments and Methods of Observation (WMO-No. 8), vol. I, cap. 1"
+    url: https://old.wmo.int/extranet/pages/prog/www/IMOP/publications/CIMO-Guide/Prelim_2018_ed/8_I_1_en_MR_clean.pdf
+    edicion: "versión preliminar de la edición 2018"
+    ubicacion: "cap. 1, exposición del pluviómetro y anexo de clasificación de sitios"
+fechaVerificacion: 2026-12-24

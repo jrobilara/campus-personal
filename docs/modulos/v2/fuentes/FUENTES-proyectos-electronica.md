@@ -45,3 +45,26 @@
 | 4 | Frecuencias sobre fs/2 aparecen como alias | s-alias | dsp3 | cap. 3 | WebFetch (resumen de la página) |
 | 5 | El largo del registro fija la resolución; ventanas | s-fft | dsp9 | cap. 9 | WebFetch (resumen de la página) |
 | 6 | read_u16 | s-captura | micropython | ADC | WebFetch (resumen de la página) |
+
+## estacion-meteorologica
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | ERC, DRC, salidas de fabricación | s-esquema, s-placa | kicad | Getting Started 9.0 | WebFetch (resumen de la página) |
+| 2 | BME280: 1,71 a 3,6 V; ±3 %HR | s-protoboard | bme280 | Specs | Texto del PDF (pdftotext) |
+| 3 | La fuente externa tiene que dar al menos 0,5 A | s-consumo | wroom | Recommended operating conditions | Texto del PDF (pdftotext) |
+| 4 | Opciones de alimentación del DevKitC mutuamente excluyentes | s-fabricar | devkitc | power supply | WebFetch (resumen de la página) |
+| 5 | 0,2794 mm por cierre de contacto | s-lluvia | rain | página del producto | WebFetch (resumen de la página) |
+| 6 | MQTT como protocolo de publicación | s-enviar | mqtt5 | estándar | No reabierto; citado por el tema sensores-e-iot |
+| 7 | Sensor entre 1,25 y 2 m; obstáculos a ≥2 veces su altura sobre la boca del pluviómetro | s-montar | omm8 | cap. 1 (texto y anexo de clasificación) | Texto del PDF (pdftotext) |
+
+## Código: qué se probó
+- Semáforo y probador (C++): compilados con g++ contra un Arduino.h de mentira y simulados en la PC. No compilados con avr-gcc ni cargados en una placa. Contador de lluvia: solo compilado igual.
+- term.py: corrido en la PC con módulos falsos (48 h simuladas). huecos.py y fft.py: corridos con datos sintéticos. captura.py: solo chequeo de sintaxis.
+
+## Precios (2026-12, por buscador; no se abrió cada tienda salvo el pluviómetro)
+- Pico W USD 6; Pico 2 W 7; Uno original 23,90 (lista); compatible ~9; BME280 Adafruit 14,95; DS18B20 sumergible ~10; ESP32-DevKitC-32E ~8 (DigiKey); pluviómetro SparkFun 14,95 (página abierta); 5 placas JLCPCB desde 2 más envío.
+
+## Pedidos al director
+- La página de proyecto tiene que mostrar `detalle` con `white-space: pre-wrap` y fuente monoespaciada en los bloques de código (Python depende de la sangría). Mejor todavía: un campo de código en el esquema.
+- Enlazar cuando existan: termometro → analisis-datos/series-de-tiempo, informatica/sistemas-de-numeracion; analizador → cultura-general/matematica-que-cambio-el-mundo; estación → analisis-datos/series-de-tiempo.
+- No pude abrir la página de descarga del SMN (402): el proyecto de la estación no la enlaza.
