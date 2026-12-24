@@ -207,7 +207,7 @@ Un `sleep` cambia los turnos, no la carrera: la hace más rara o más frecuente.
 
 ### Las herramientas
 
-- **Mutex** (cerrojo): lo toma un hilo, los demás esperan hasta que lo suelta<Cita f="ostep-hilos" />.
+- **Mutex** (cerrojo): la forma habitual de lograr la exclusión mutua<Cita f="ostep-hilos" />: lo toma un hilo y los demás esperan hasta que lo suelta.
 - **Semáforo**: un entero con dos operaciones, esperar (resta y bloquea si no hay) y avisar (suma y despierta). Con valor inicial 1 hace de cerrojo; con N deja entrar a N<Cita f="ostep-semaforos" />.
 - **Variable de condición**: dormir hasta que algo sea cierto, soltando el cerrojo mientras tanto. Al despertar se vuelve a comprobar, con `while` y no con `if`<Cita f="ostep-condicion" />.
 

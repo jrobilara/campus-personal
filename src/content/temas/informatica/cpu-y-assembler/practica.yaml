@@ -92,7 +92,7 @@ problemas:
     ubicacion: "§7.4, lazos"
     dificultad: intermedio
   - id: p-medir-cadenas
-    enunciado: Reproducí el caso del principio en tu máquina. Guardá el arreglo como global, medí con `clock_gettime`, compilá con `-O1` y corré tres veces cada versión. Probá también con 2 y 8 acumuladores y anotá dónde deja de mejorar.
+    enunciado: "Reproducí el caso del principio en tu máquina. Guardá el arreglo como global, poné `__attribute__((noipa))` delante de cada función de suma (sin eso GCC la calcula una sola vez y el lazo de repeticiones da casi 0 s), acumulá e imprimí el total, medí con `clock_gettime`, compilá con `-O1` y corré tres veces cada versión. Probá también con 2 y 8 acumuladores y anotá dónde deja de mejorar."
     fuente: dive-arq
     ubicacion: "§5.8 y §5.9.1"
     dificultad: avanzado
