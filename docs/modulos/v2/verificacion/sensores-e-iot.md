@@ -29,3 +29,20 @@
 - **H7 (menor).** Se cita «IEEE Access 8» y el enlace es el preprint de arXiv: decirlo en la ficha de la fuente.
 
 Estado del tema: OBSERVADO · 7 abiertos
+
+## Cierre de ronda 2 (commit 80c8f5e)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 Will | DISCONNECT normal borra el Will (§3.1.2.5); corte a 1,5 × keep alive (§3.1.2.10). Vigilar del lado que recibe es correcto | pasaje leído en el original | cerrado lo grave; queda H8 |
+| H2 LoRa | 50 kbit/s en tabla IV; 50 bit/s a 300 kbit/s en el texto del artículo, y el tema lo aclara | tabla: pasaje leído; frase del texto: fragmento buscado | cerrado |
+| H3 caso de riego | Se quitó la cita al NIST y se marca como criterio | pasaje leído en el tema | cerrado |
+| H4 definiciones | VIM §2.13, §4.7, §4.12 y §4.14 dicen lo que dice el tema (el PDF del BIPM está en inglés y francés) | pasaje leído en el original | cerrado |
+| H5 consigna | Se contesta con los controles que hay | `VistaCola.tsx` leído; pendiente de ver en pantalla | cerrado |
+| H6 bomba | Aviso de baja tensión y bomba de 12 V en el caso | criterio de oficio | cerrado |
+| H7 preprint | Dicho en la ficha de la fuente | pasaje leído en el tema | cerrado |
+
+## Hallazgo nuevo
+- **H8 (medio).** «Con un nodo a pila que duerme, el Will no alcanza… lo publica en cada ciclo» y `t-will` («no para uno que duerme») son demasiado absolutos. MQTT 5, la versión que el tema cita, tiene **Will Delay Interval** (§3.1.3.2.2, pasaje leído): el broker espera ese plazo, o hasta que venza la sesión, y no publica el Will si el nodo vuelve antes. Con plazo y sesión de varios ciclos, sirve para un nodo que duerme. No lo vi en la ronda 1 y la corrección que propuse ahí lo heredó. Arreglo: aclarar «sin configurar nada más» y sumar una frase sobre Will Delay, dejando la vigilancia del receptor como lo más simple; ajustar el dorso de `t-will` igual.
+
+Estado del tema: OBSERVADO · 1 abierto

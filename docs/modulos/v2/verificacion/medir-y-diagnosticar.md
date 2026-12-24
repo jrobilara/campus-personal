@@ -28,3 +28,21 @@ El aviso de solo baja tensión está y es claro; nada manda a medir dentro de eq
 - **H5 (menor).** No se nombran las categorías CAT del multímetro: un renglón que diga que existen y que no habilitan a medir 220 V sin formación.
 
 Estado del tema: OBSERVADO · 5 abiertos
+
+## Cierre de ronda 2 (commit 80c8f5e)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 pinza de masa | Osciloscopio a tierra y pinza a masa conocida (Tektronix): sostienen el texto | pasaje leído en el original | cerrado |
+| H1 cortocircuito | La deducción es correcta y alcanza para circuitos de hasta 12 V: «siempre a la masa» cubre también las dos pinzas | no verificado en fuente: deducción eléctrica | cerrado |
+| H2 y `e-orden-corriente` | Fluke: revisar fusible; cortar, abrir, intercalar en serie y dar tensión. El orden es único y seguro; el paso final (cortar antes de sacar) es buena práctica, no está en el manual | pasaje leído en el original | cerrado |
+| H3 orden en placa | Alimentación y masa en un paso, marcado como criterio; el ejercicio dudoso ya no está | pasaje leído en el tema | cerrado |
+| H4 soldadura fría | Redacción corregida | no verificado en fuente: criterio de oficio | cerrado |
+| H5 CAT | El manual define las categorías CAT | pasaje leído en el original | contenido bien; queda H6 |
+
+Simulador `SimCircuito`: pendiente de ver en pantalla.
+
+## Hallazgo nuevo
+- **H6 (medio).** El renglón de CAT III cita `fluke`, «Safety Information», y el pasaje de las categorías está en «Introduction» (página anterior a «Safety Information»). Cambiar el `loc` a «Introduction».
+
+Estado del tema: OBSERVADO · 1 abierto

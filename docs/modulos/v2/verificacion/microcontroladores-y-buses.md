@@ -29,3 +29,17 @@
 - **H5 (menor).** Falta el sentido 3,3 V → 5 V (la hoja da VIH = 0,6·VCC = 3,0 V: pasa con poco margen).
 
 Estado del tema: OBSERVADO · 5 abiertos
+
+## Cierre de ronda 2 (commit 80c8f5e)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 divisor | 1 kΩ en serie y 2 kΩ a masa: 5 × 2/3 = 3,33 V; al revés 1,67 V | cálculo propio | cerrado |
+| H2 doble velocidad | ±1,5 % en tabla 19-3 y +2,1 % en tabla 19-12 | pasaje leído en el original | cerrado |
+| H3 CTC | Existe §14.7.2, modo CTC; 250 cuentas = comparar con 249 | fragmento buscado (título de la sección) | cerrado |
+| H4 40 mA | El texto ya no lo presenta como valor de diseño | no verificado en fuente: criterio de oficio | cerrado |
+| H5 3,3 → 5 V | VIH = 0,6·VCC en §28.2 | pasaje leído en el original | cerrado |
+
+Simuladores: pendiente de ver en pantalla.
+
+Estado del tema: APROBADO · 0 abiertos

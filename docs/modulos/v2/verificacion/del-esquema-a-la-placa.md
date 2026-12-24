@@ -30,3 +30,15 @@
 - **H5 (menor).** Al soldar faltan quemaduras (punta del soldador, soporte) y protección de ojos.
 
 Estado del tema: OBSERVADO · 5 abiertos
+
+## Cierre de ronda 2 (commit 80c8f5e)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 orden | Huellas y ERC quedan en un paso; después trazado, DRC y Gerber: un solo orden, el del tutorial | fragmento buscado (orden de secciones y texto de ERC, DRC y salidas) | cerrado |
+| H2 ubicaciones | Las tres secciones de la clase 04 existen | pasaje leído en el original | cerrado |
+| H3 simulador | La consigna ya no pide mover la pista; a mano, 6 × 12/15 = 4,80 V | cálculo propio; pendiente de ver en pantalla | cerrado |
+| H4 capas | MIT clase 03 (IAP 2023), «Trace Location»: corrientes grandes en capas externas por disipación | pasaje leído en el original | cerrado |
+| H5 soldadura | Anteojos, punta y resistencia, pinzas y soporte en EHS §3.3 | pasaje leído en el original | cerrado |
+
+Estado del tema: APROBADO · 0 abiertos
