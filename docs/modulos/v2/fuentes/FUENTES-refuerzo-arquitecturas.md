@@ -54,3 +54,19 @@
 
 ### Números inventados o cuentas propias
 - 2000 pedidos/s, 95 % y 90 %; 20 lecturas/s y 2 s.
+
+## resiliencia-y-cap
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | PACELC y clasificación PA/EL, PC/EC | Profundizar, q-pacelc-sin-particion, q-pa-el-significado | abadi-pacelc | sección PACELC | Leí el PDF del autor |
+| 2 | Mamparos por dependencia o consumidor | Profundizar, e-parejas-patrones-fallas, q-bulkhead-pool-unico | azure-bulkhead | Context and problem, Solution | Leí la página |
+| 3 | Descarte de carga | Profundizar, q-descarte-temprano | sre-cascadas | Load Shedding | Ya verificado en v1 |
+| 4 | Ciclo del breaker | e-orden-ciclo-breaker | azure-circuit-breaker | Solution | Ya verificado en v1 |
+| 5 | Propagar el plazo restante | q-plazo-propagado | sre-cascadas | Latency and Deadlines | Ya verificado en v1 |
+
+### Fuentes agregadas
+- `abadi-pacelc` (IEEE Computer, marca académica), `azure-bulkhead`. Nygard, *Release It!*: no accesible. El volumen 45(2) lo puse de memoria del DOI 10.1109/MC.2012.33: confirmar.
+
+### Números inventados o cuentas propias
+- Los plazos de 10 y 8 s.
