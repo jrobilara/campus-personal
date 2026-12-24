@@ -1,0 +1,289 @@
+---
+titulo: "Paradigmas: estructurado, objetos, funcional y lógico"
+area: informatica
+orden: 7
+resumen: El mismo cálculo de descuentos escrito en varios estilos, para elegir cuál te conviene según lo que va a cambiar, y por qué los lenguajes reales los mezclan.
+materias:
+  - carrera: ing-informatica
+    codigo: "3646"
+    nombre: Paradigmas de Programación
+  - carrera: ing-informatica
+    codigo: "3629"
+    nombre: Programación Estructurada Básica
+prerrequisitos: [informatica/estructuras-de-datos]
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: vanroy
+    tipo: libro
+    autor: Peter Van Roy
+    titulo: "Programming Paradigms for Dummies: What Every Programmer Should Know"
+    edicion: "capítulo de libro, IRCAM/Delatour, 2009 (versión libre del autor)"
+    ubicacion: "§1, §2, §4.4 y §5"
+    url: https://webperso.info.ucl.ac.be/~pvr/VanRoyChapter.pdf
+  - id: mit-mutabilidad
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 9: Mutability and Immutability"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/09-immutability/
+    edicion: Spring 2016
+    academica: true
+  - id: mit-mfr
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 25: Map, Filter, Reduce"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/25-map-filter-reduce/
+    edicion: Spring 2016
+    academica: true
+  - id: nyu-oop
+    tipo: curso-abierto
+    autor: Thomas Wies (New York University)
+    titulo: "Object-Oriented Programming, apuntes de clase"
+    url: https://cs.nyu.edu/~wies/teaching/oop-13/notes1003.html
+    edicion: Fall 2013
+    academica: true
+  - id: python-funcional
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: Functional Programming HOWTO
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/howto/functional.html
+  - id: python-typing
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "typing: Support for type hints"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/typing.html
+  - id: dijkstra
+    tipo: articulo
+    autor: Edsger W. Dijkstra
+    titulo: "A Case against the GO TO Statement (manuscrito EWD215)"
+    edicion: "Archivo E. W. Dijkstra, University of Texas at Austin; publicado en 1968 en Communications of the ACM como carta"
+    url: https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD215.html
+  - id: kernel-estilo
+    tipo: doc-oficial
+    autor: Comunidad del kernel Linux
+    titulo: Linux kernel coding style
+    ubicacion: "§7, Centralized exiting of functions"
+    url: https://www.kernel.org/doc/html/latest/process/coding-style.html
+  - id: lpn
+    tipo: libro
+    autor: Patrick Blackburn, Johan Bos y Kristina Striegnitz
+    titulo: Learn Prolog Now!
+    edicion: "versión web libre"
+    ubicacion: "§2.2, Proof Search"
+    url: https://www.let.rug.nl/bos/lpn//lpnpage.php?pagetype=html&pageid=lpn-htmlse6
+  - id: swi-corte
+    tipo: doc-oficial
+    autor: SWI-Prolog
+    titulo: "Predicate !/0 (cut)"
+    url: "https://www.swi-prolog.org/pldoc/man?predicate=!/0"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Un `if` por cada cliente especial">
+
+El sistema de la distribuidora calcula descuentos con una función que empezó chica. Hoy tiene 40 líneas y un `if` por cada caso: si es socio, si la compra pasa de \$100.000, si es "el de la ferretería", si es socio **y** pasa de \$100.000. Te piden sumar una promo para mayoristas y no sabés cuál de los `if` la va a pisar.
+
+Un compañero propone reescribirlo "con objetos". Otra dice "esto es una tabla de reglas". Un tercero quiere funciones puras para poder testearlas. ¿Quién tiene razón?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **paradigma** es una forma de armar programas apoyada en un conjunto coherente de principios. Cada uno ofrece conceptos que le quedan bien a cierto tipo de problema, y la mayoría de los programas tiene partes de tipos distintos<Cita f="vanroy" loc="§1" />. No compiten por un podio: son herramientas.
+
+<Analogia titulo="Cuatro maneras de explicar una mudanza">
+
+Podés dar los pasos en orden ("primero las cajas, después la cama"). Podés repartir responsabilidades ("vos sos el de la cocina y sabés cómo se embala"). Podés describir transformaciones ("de cada cuarto salen cajas etiquetadas, sin revolver el cuarto"). O podés decir las reglas ("nada frágil abajo") y dejar que otro encuentre un orden que las cumpla. La mudanza es la misma; cambia qué tenés que detallar vos.
+
+</Analogia>
+
+La pregunta útil para elegir no es cuál es más moderno, sino **qué va a cambiar**: ¿aparecen reglas nuevas?, ¿tipos de cosas nuevos?, ¿operaciones nuevas sobre los mismos datos?
+
+Mirá la versión declarativa: en SQL decís qué resultado querés y el motor decide cómo calcularlo<Cita f="python-funcional" />.
+
+<SimTablaSQL
+  consigna="Cambiá la columna del GROUP BY de region a vendedor y mirá cuántas filas salen. ¿Tuviste que escribir algún bucle o variable acumuladora?"
+  titulo="Decir qué, no cómo"
+  tabla="ventas"
+  operacion="group-by"
+  funcion="sum"
+/>
+
+Lo que tenés que notar: cambiaste el pedido, no un procedimiento. El precio es que el "cómo" queda fuera de tu vista.
+
+</Intuicion>
+
+<Formal>
+
+Los cuatro programas de abajo usan los mismos datos inventados (Ana, socia, \$120.000; Beto, \$80.000; Caro, \$150.000; Dani, socio, \$40.000) y la misma regla: 10 % para socios, 5 % desde \$100.000, y se aplica el mayor. Los montos son enteros en pesos. Los cuatro imprimieron lo mismo en Python 3.12.3 (SQLite 3.45.1): descuentos de 12000, 0, 7500 y 4000, total 23500.
+
+### Estructurado
+
+Todo se arma con secuencia, decisión y repetición, y bloques con una entrada clara.
+
+```python
+total = 0
+for nombre, tipo, monto in PEDIDOS:
+    porcentaje = 0
+    if tipo == "socio":
+        porcentaje = 10
+    if monto >= 100000 and porcentaje < 5:
+        porcentaje = 5
+    total += monto * porcentaje // 100
+```
+
+Se lee de arriba abajo. Cada regla nueva toca este mismo bloque.
+
+Dijkstra argumentó contra el `goto` sin restricciones: el texto del programa es estático, la ejecución es un proceso en el tiempo, y con saltos libres cuesta saber en qué punto del proceso estás cuando mirás una línea<Cita f="dijkstra" />. No quiere decir que todo salto esté prohibido: la guía de estilo del kernel Linux usa `goto` hacia adelante para juntar la limpieza cuando una función en C sale por varios lados<Cita f="kernel-estilo" />.
+
+### Objetos
+
+**Orientado a objetos** no es "tener clases". Las ideas centrales son juntar datos con las operaciones que los cuidan, y el **polimorfismo**: el que llama usa una interfaz y cada objeto responde a su manera<Cita f="vanroy" loc="§5.2" />.
+
+```python
+class SinBeneficio:
+    def porcentaje(self, monto): return 0
+
+class Socio:
+    def porcentaje(self, monto): return 10
+
+class CompraGrande:
+    def porcentaje(self, monto): return 5 if monto >= 100000 else 0
+
+class Caja:
+    def __init__(self, reglas):
+        self._reglas = reglas          # tiene reglas, no hereda de ellas
+        self._total = 0
+
+    def cobrar(self, monto, extra=SinBeneficio()):
+        porcentaje = max(r.porcentaje(monto) for r in [extra, *self._reglas])
+        descuento = monto * porcentaje // 100
+        self._total += descuento
+        return porcentaje, descuento
+
+    @property
+    def total(self): return self._total
+```
+
+`Caja` no pregunta de qué clase es cada regla: les pide `porcentaje`. Una promo nueva es una clase nueva. `_total` se toca solo desde adentro (en Python el guion bajo es una convención, no un candado).
+
+La **herencia** define una clase a partir de otra. Sirve cuando hay una relación "es un" y la hija puede usarse donde esperan a la madre; para reutilizar código suele convenir la **composición**, un objeto que tiene a otro<Cita f="nyu-oop" />. Van Roy recomienda usar herencia lo menos posible: poder extender una clase es una interfaz más de esa clase, que hay que sostener mientras viva y que trae errores<Cita f="vanroy" loc="§5.3" />.
+
+<Profundizar titulo="Cómo la herencia te muerde: el contador que cuenta doble">
+
+En Java 17.0.21, una clase que extiende `HashSet` suma 1 en `add` y suma el tamaño de la colección en `addAll`, llamando en los dos casos a `super`. Después de `addAll(List.of("a", "b", "c"))` imprimió `elementos=3 agregados=6`. El `addAll` heredado llama por dentro a `add`, que está redefinido, y cada elemento se cuenta dos veces. Envolver el conjunto en otra clase (composición) evita depender de ese detalle<Cita f="nyu-oop" />.
+
+</Profundizar>
+
+### Funcional
+
+No es "usar lambdas". La idea es trabajar con **funciones puras** (la salida depende solo de la entrada y no hay efectos como modificar datos de afuera) y con datos que no cambian<Cita f="python-funcional" />. **map** transforma cada elemento, **filter** se queda con los que cumplen y **reduce** los combina en un valor<Cita f="mit-mfr" />.
+
+```python
+from functools import reduce
+
+REGLAS = (
+    lambda tipo, monto: 10 if tipo == "socio" else 0,
+    lambda tipo, monto: 5 if monto >= 100000 else 0,
+)
+
+def liquidar(pedido):
+    nombre, tipo, monto = pedido
+    porcentaje = max(regla(tipo, monto) for regla in REGLAS)
+    return nombre, porcentaje, monto * porcentaje // 100
+
+filas = tuple(map(liquidar, PEDIDOS))
+total = reduce(lambda acumulado, fila: acumulado + fila[2], filas, 0)
+```
+
+`liquidar` se prueba sola: le das una tupla y mirás lo que vuelve. En Python `map` es perezoso: no calcula hasta que alguien pide el resultado<Cita f="python-funcional" />.
+
+El problema que evita la inmutabilidad es el **alias**, dos nombres para el mismo objeto que cambia<Cita f="mit-mutabilidad" />:
+
+```python
+def aplicar_iva(precios):
+    for i in range(len(precios)):
+        precios[i] = precios[i] * 121 // 100
+    return precios
+
+lista = [1000, 2000]
+con_iva = aplicar_iva(lista)
+print(lista, con_iva)    # [1210, 2420] [1210, 2420]
+```
+
+Perdiste los precios originales. Devolviendo una tupla nueva quedan `(1000, 2000)` y `(1210, 2420)`.
+
+Los **tipos** ayudan a razonar, pero mirá quién los controla. En Python las anotaciones no se verifican al ejecutar; las usa una herramienta aparte<Cita f="python-typing" />. Con `def doble(x: int) -> int: return x * 2`, la llamada `doble("21")` no falla: imprime `2121`.
+
+### Declarativo y lógico
+
+La versión SQL guarda las reglas como **datos**:
+
+```sql
+CREATE TABLE regla(tipo TEXT, desde INTEGER, porcentaje INTEGER);
+INSERT INTO regla VALUES ('socio', 0, 10), (NULL, 100000, 5);
+
+SELECT p.cliente,
+       COALESCE(MAX(r.porcentaje), 0) AS porcentaje,
+       p.monto * COALESCE(MAX(r.porcentaje), 0) / 100 AS descuento
+FROM pedido p
+LEFT JOIN regla r ON (r.tipo IS NULL OR r.tipo = p.tipo)
+                 AND p.monto >= r.desde
+GROUP BY p.id, p.cliente, p.monto
+ORDER BY p.cliente;
+```
+
+Sumar una promo que dependa de tipo y monto es un `INSERT`. Una que dependa de otra cosa (el día, la zona) ya pide cambiar la tabla y la consulta.
+
+En **programación lógica** escribís hechos y reglas, y hacés consultas. Prolog busca respuestas probando las cláusulas de arriba hacia abajo y, si un camino falla, vuelve atrás (*backtracking*)<Cita f="lpn" loc="§2.2" />. **Este fragmento no se ejecutó** (no había Prolog en la máquina):
+
+```prolog
+socio(ana).
+socio(dani).
+monto(ana, 120000).
+monto(beto, 80000).
+
+beneficio(C, 10) :- socio(C).
+beneficio(C, 5)  :- monto(C, M), M >= 100000.
+```
+
+La consulta `?- beneficio(ana, P).` está pensada para dar dos soluciones, `P = 10` y `P = 5`: quedarse con el mayor es una regla aparte. No describiste cómo recorrer nada.
+
+### Cómo elegir
+
+| Si lo que cambia es… | Probá |
+|---|---|
+| Aparecen **variantes** nuevas de una cosa (otro tipo de beneficio) | objetos, con una interfaz |
+| Aparecen **operaciones** nuevas sobre los mismos datos | funciones sobre datos simples |
+| Cambian **valores** de las reglas y los toca gente que no programa | reglas como datos (tabla, SQL) |
+| Hay que **buscar** combinaciones que cumplan relaciones | lógico o un motor de restricciones |
+| Es un script corto y lineal | estructurado, sin más |
+
+Es una guía de criterio, no una ley. Python, por ejemplo, permite escribir en estilo procedural, con objetos o funcional, y mezclarlos<Cita f="python-funcional" />. Una combinación que Van Roy propone: la mayor parte del programa sin estado, y el estado concentrado en un lugar chico que llama a las funciones puras<Cita f="vanroy" loc="§4.4" />.
+
+<SimAlgoritmo
+  modo="estructura"
+  consigna="Pensá cada número como una llamada pendiente de suma(n): entraron 3, 2 y 1. Tocá Sacar tres veces: ¿cuál vuelve primero?"
+  titulo="La pila de llamadas de una recursión"
+  estructura="pila"
+  datos={[3, 2, 1]}
+/>
+
+El estilo funcional suele reemplazar bucles por recursión. Cada llamada queda apilada hasta que vuelve la siguiente, y Python limita esa profundidad, así que para listas largas usá `map`, `sum` o un bucle.
+
+<Profundizar titulo="El corte de Prolog y su trampa">
+
+El **corte** (`!`) descarta las alternativas pendientes desde que se entró al predicado<Cita f="swi-corte" />. Sin ejecutar, por la definición:
+
+```prolog
+nivel(C, alto) :- monto(C, M), M >= 100000, !.
+nivel(_, bajo).
+```
+
+`?- nivel(ana, N).` se queda con `alto`. Pero `?- nivel(ana, bajo).` **daría verdadero**: la primera cláusula no unifica con `bajo`, así que el corte nunca llega a ejecutarse. El programa solo es correcto si consultás con la variable libre.
+
+</Profundizar>
+
+</Formal>
