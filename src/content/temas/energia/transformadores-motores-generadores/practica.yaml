@@ -1,0 +1,198 @@
+tarjetas:
+  - id: t-induccion-mutua
+    frente: ¿Cómo pasa energía de una bobina a otra en un transformador sin que se toquen?
+    dorso: La primera genera un flujo que cambia, ese flujo atraviesa la segunda e induce tensión en ella.
+    fuente: openstax-up2
+  - id: t-relacion-vueltas
+    frente: ¿Qué relación hay entre tensiones y vueltas en un transformador ideal?
+    dorso: V2/V1 = N2/N1. Las corrientes van al revés, I2/I1 = N1/N2.
+    fuente: openstax-up2
+  - id: t-continua
+    frente: ¿Por qué un transformador no entrega tensión sostenida conectado a una batería?
+    dorso: Porque con corriente constante el flujo no cambia, y sin cambio no hay inducción.
+    fuente: openstax-up2
+  - id: t-laminado
+    frente: ¿Para qué se arma el núcleo con chapas finas aisladas?
+    dorso: Para reducir las corrientes parásitas que induce el flujo en el hierro y las pérdidas que provocan.
+    fuente: mit-6061
+  - id: t-alta-tension
+    frente: ¿Por qué la red transporta en alta tensión?
+    dorso: Porque para la misma potencia circula menos corriente, y las pérdidas en el cable van con la corriente al cuadrado.
+    fuente: openstax-up2
+  - id: t-fcem
+    frente: ¿Qué es la fuerza contraelectromotriz de un motor?
+    dorso: La tensión que el motor genera al girar y que se opone a la que lo alimenta. Es cero con el rotor quieto.
+    fuente: openstax-up2
+  - id: t-deslizamiento
+    frente: ¿Qué es el deslizamiento en un motor de inducción?
+    dorso: La diferencia relativa entre la velocidad del campo giratorio y la del rotor.
+    fuente: mit-6061
+  - id: t-arranque
+    frente: ¿Por qué un motor toma mucha corriente al arrancar?
+    dorso: Porque quieto no hay fcem que se oponga, y solo la resistencia y la inductancia limitan la corriente.
+    fuente: openstax-up2
+  - id: t-generador
+    frente: ¿Qué pasa si hacés girar un motor de inducción más rápido que su velocidad sincrónica?
+    dorso: El deslizamiento es negativo y la máquina entrega potencia, funciona como generador.
+    fuente: mit-6061
+
+ejercicios:
+  - id: e-vueltas-secundario
+    tipo: numerico
+    enunciado: |
+      Un transformador ideal baja 220 V a 11 V. El primario tiene 1 000 vueltas. ¿Cuántas vueltas tiene el secundario? Respondé con un número entero.
+    respuesta: 50
+    tolerancia:
+      absoluta: 0
+    unidad: vueltas
+    explicacion: |
+      $N_2 = N_1 \cdot V_2 / V_1 = 1000 \cdot 11 / 220 = 50$.
+    erroresComunes:
+      - valor: 20000
+        explicacion: Diste vuelta la relación. El secundario de baja tensión tiene menos vueltas.
+    fuente: openstax-up2
+  - id: e-perdidas-linea
+    tipo: numerico
+    enunciado: |
+      Un cable con resistencia total de 2 Ω lleva 10 kW a 2 200 V. Tomá la corriente como I = P/V y despreciá la caída de tensión. ¿Cuántos watts se pierden en el cable? Respondé con un decimal.
+    respuesta: 41.3
+    tolerancia:
+      absoluta: 0.5
+    unidad: W
+    explicacion: |
+      $I = 10\,000/2\,200 = 4{,}545$ A y $P = I^2 R = 4{,}545^2 \cdot 2 = 41{,}3$ W. A 220 V, la misma cuenta daría 4 132 W.
+    erroresComunes:
+      - valor: 4132.2
+        explicacion: Usaste 220 V. Al subir la tensión 10 veces las pérdidas caen 100 veces.
+      - valor: 9.1
+        explicacion: Multiplicaste corriente por resistencia. Eso da volts de caída, no potencia.
+    fuente: openstax-up2
+  - id: e-fcem-corriente
+    tipo: numerico
+    enunciado: |
+      Un motor de continua de 24 V tiene 0,5 Ω de bobinado. En marcha su fcem es de 20 V. ¿Qué corriente toma? Respondé en amperes.
+    respuesta: 8
+    tolerancia:
+      absoluta: 0.1
+    unidad: A
+    explicacion: |
+      $I = (24 - 20)/0{,}5 = 8$ A. Con el rotor quieto tomaría $24/0{,}5 = 48$ A.
+    erroresComunes:
+      - valor: 48
+        explicacion: Ignoraste la fcem. Ese es el valor de arranque, con el rotor quieto.
+    fuente: openstax-up2
+  - id: e-orden-induccion
+    tipo: ordenar
+    enunciado: Ordená lo que pasa en un motor de inducción desde que lo alimentás con trifásica.
+    pasos:
+      - Las tres corrientes del estátor crean un campo magnético que gira.
+      - El campo giratorio corta los conductores del rotor, todavía quieto.
+      - Se inducen corrientes en el rotor.
+      - Esas corrientes, dentro del campo, producen un par que arrastra al rotor.
+      - El rotor acelera hasta girar un poco más lento que el campo.
+    explicacion: Primero el campo, después la inducción, la corriente, la fuerza y recién el régimen con deslizamiento.
+    fuente: mit-6061
+  - id: e-parejas-maquinas
+    tipo: emparejar
+    enunciado: Uní cada máquina con su rasgo.
+    pares:
+      - { izquierda: Continua con escobillas, derecha: Un conmutador mecánico cambia la corriente }
+      - { izquierda: Sin escobillas (BLDC), derecha: La electrónica conmuta las bobinas }
+      - { izquierda: Inducción, derecha: El rotor va más lento que el campo }
+      - { izquierda: Sincrónica, derecha: El rotor gira a la velocidad del campo }
+    distractores: [Funciona solo con continua sin conmutar]
+    explicacion: La que conmuta con electrónica y la de escobillas hacen la misma tarea, cambiar la corriente a tiempo, con medios distintos.
+    fuente: mit-6061
+  - id: e-bateria-transformador
+    tipo: opcion-multiple
+    enunciado: Conectás el primario de un transformador a una batería y dejás el secundario con una lámpara. ¿Qué pasa en régimen, una vez estabilizada la corriente?
+    opciones:
+      - texto: La lámpara no prende y el primario toma una corriente limitada casi solo por su resistencia
+        correcta: true
+        explicacion: Sin flujo que cambie no hay inducción en el secundario, y el cobre del primario se calienta.
+      - texto: La lámpara prende con la tensión multiplicada por la relación de vueltas
+        explicacion: La relación vale para alterna. Con continua no hay flujo cambiante.
+      - texto: La lámpara prende más débil porque se pierde energía en el hierro
+        explicacion: En régimen no se induce nada en el secundario, no es una cuestión de pérdidas.
+    fuente: openstax-up2
+
+trivia:
+  - id: q-corriente-inversa
+    pregunta: Un transformador ideal baja la tensión a la décima parte. La corriente del secundario respecto de la del primario es
+    opciones:
+      - { texto: Diez veces mayor, correcta: true }
+      - { texto: Diez veces menor }
+      - { texto: Igual }
+      - { texto: Cien veces mayor }
+    explicacion: La potencia se conserva, así que si la tensión baja diez veces la corriente sube diez veces.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §15.6
+  - id: q-perdidas-cuadrado
+    pregunta: Para la misma potencia, triplicás la tensión de transporte. Las pérdidas en el cable quedan en
+    opciones:
+      - { texto: La novena parte, correcta: true }
+      - { texto: La tercera parte }
+      - { texto: Igual }
+      - { texto: El triple }
+    explicacion: La corriente baja a un tercio y las pérdidas van con su cuadrado.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §15.6
+  - id: q-quieto
+    pregunta: La fcem de un motor con el rotor detenido es
+    opciones:
+      - { texto: Cero, correcta: true }
+      - { texto: Igual a la tensión de alimentación }
+      - { texto: El doble de la tensión }
+      - { texto: Máxima }
+    explicacion: La fcem es proporcional a la velocidad, y la velocidad es cero.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §13.6
+  - id: q-sincronica
+    pregunta: Con 50 Hz y 2 pares de polos, el campo giratorio va a
+    opciones:
+      - { texto: 1500 rpm, correcta: true }
+      - { texto: 3000 rpm }
+      - { texto: 750 rpm }
+      - { texto: 100 rpm }
+    explicacion: n = 60·50/2 = 1500 rpm. 3000 sería con un solo par de polos.
+    dificultad: avanzado
+    fuente: mit-6061
+  - id: q-inducir-continua
+    pregunta: ¿Qué necesita un transformador para inducir tensión en el secundario?
+    opciones:
+      - { texto: Un flujo magnético que cambie, correcta: true }
+      - { texto: Un núcleo de cobre }
+      - { texto: Que las bobinas se toquen }
+      - { texto: Una corriente continua constante }
+    explicacion: Sin variación de flujo no hay inducción. Las bobinas están aisladas entre sí.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §13.1
+  - id: q-cargador-frecuencia
+    pregunta: ¿Por qué un transformador a 100 kHz puede ser mucho más chico que uno a 50 Hz para la misma tensión?
+    opciones:
+      - { texto: Necesita muchas menos vueltas o menos núcleo, correcta: true }
+      - { texto: Crea más energía }
+      - { texto: No tiene pérdidas }
+      - { texto: La corriente va más rápido por el cobre }
+    explicacion: La tensión inducida es proporcional a la frecuencia, así que cada vuelta rinde más.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §13.6
+
+problemas:
+  - id: p-disenar-transformador
+    enunciado: Con la fórmula V = 4,44 f N B A, calculá las vueltas por volt de un núcleo de 4 cm² a 50 Hz con B = 1,2 T. Repetí a 50 kHz con B = 0,1 T y compará. Aclará qué supuestos estás haciendo.
+    fuente: openstax-up2
+    ubicacion: §13.6
+    url: https://openstax.org/books/university-physics-volume-2/pages/13-6-electric-generators-and-back-emf
+    dificultad: intermedio
+  - id: p-motor-planilla
+    enunciado: En una planilla, para un motor de 12 V con 1 Ω de bobinado, tabulá la corriente para fcem de 0 a 11 V y graficá. Marcá en qué punto la potencia entregada al eje es máxima.
+    fuente: openstax-up2
+    ubicacion: §13.6
+    url: https://openstax.org/books/university-physics-volume-2/pages/13-6-electric-generators-and-back-emf
+    dificultad: avanzado

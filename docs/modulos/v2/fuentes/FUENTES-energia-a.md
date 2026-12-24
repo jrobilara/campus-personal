@@ -47,3 +47,23 @@
 
 **Números propios:** el caso (8 paneles de 500 Wp, 600 W); 200 W/m² y rendimiento 0,75 supuestos; 3,37 kW; viento con rotor de 100 m y 80 m; ejemplo 4/12 m/s.
 **Cambios respecto del plan:** MacKay no se usó (las fórmulas son imágenes en la web); se usó la ECE 333 de Illinois como académica. La edición de los datos del atlas es 1.7.
+
+## transformadores-motores-generadores
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Inducción mutua, V2/V1 = N2/N1, I inversa, potencia conservada, 1 % de pérdidas, alta tensión | Intuición, Formal | openstax-up2 | §15.6 | Abierta |
+| 2 | Inducción solo con flujo que cambia | Formal | openstax-up2 | §13.1 | Abierta |
+| 3 | Fcem proporcional a la velocidad; ejemplo 48 V, 0,4 Ω, 120 A y 20 A | Formal | openstax-up2 | §13.6 | Abierta |
+| 4 | Histéresis, parásitas, chapas, acero al silicio | Formal | mit-6061 | cap. 6, §6.3 y §7 | PDF leído |
+| 5 | Conmutador, BLDC, inducción, sincrónica; deslizamiento; generador con s negativo | Formal | mit-6061 | cap. 9, 10 (ec. 33-34), 11, 12 | PDF leído |
+| 6 | Reguladores conmutados: 100 kHz o más achican inductor y capacitor | Formal | fiore-semi | cap. 15 (resumen de IGBT, p. 397-398) | PDF leído. La fuente habla de inductor y capacitor; extenderlo al transformador es inferencia apoyada en la fórmula |
+| 7 | Arranque directo: 6 a 8 veces la corriente normal | Formal | doe-motores | Soft-Starting Devices | PDF leído |
+
+**Números propios:** cargadores (500 g, 50 g, 5 W, 20 W); 220/11 V con 1 000 y 50 vueltas; V = 4,44·f·N·B·A (derivada, solo senoidal) con B y secciones supuestas; 1 500/1 440 rpm; línea de 2 Ω y 10 kW; motor de 24 V.
+**Cambios respecto del plan:** Chapman y MIT 6.685 no se abrieron; alcanzó con 6.061 y OpenStax. Prerrequisito `electronica/alterna-y-rlc` vive en otra rama.
+
+## Pedidos al director
+
+- Los prerrequisitos `electronica/ohm-y-kirchhoff` y `electronica/alterna-y-rlc` no existen en `contenido/energia`: hasta integrar, el build con `CAMPUS_ESTRICTO=1` los marcará.
+- SimRedElectrica, SimAlterna y SimTransitorio figuran "en construcción" acá; las consignas siguen CONTRATO-V2 §9 y conviene releerlas cuando estén.
