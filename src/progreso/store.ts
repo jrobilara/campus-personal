@@ -13,10 +13,14 @@ export const almacenIdb: Almacen = {
   borrar: (c) => del(c),
 };
 
-/** Cómo está lo guardado: con `futuro` no se escribe; con `danado` se avisa en Ajustes. */
-export type EstadoGuardado = 'ok' | 'futuro' | 'danado';
+/**
+ * Cómo está lo guardado: con `futuro` no se escribe; `danado` dura mientras exista la copia del dato dañado;
+ * `ilegible` es que IndexedDB no se dejó leer y lo que se ve vacío no es el progreso real.
+ */
+export type EstadoGuardado = 'ok' | 'futuro' | 'danado' | 'ilegible';
 let cache: Progreso | null = null;
 let estado: EstadoGuardado = 'ok';
+export const estadoGuardado = (): EstadoGuardado => estado;
 let cargando: Promise<void> | null = null;
 const oyentes = new Set<() => void>();
 const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('campus-progreso') : null;
@@ -42,11 +46,13 @@ export async function recargar(): Promise<Progreso> {
   const g = generacion;
   try {
     const r = interpretarProgreso(await leerCrudo(almacenIdb));
-    if (g === generacion) { cache = comoProgreso(r); estado = estadoDe(r); }
+    const conCopia = await hayCopiaDanada();
+    if (g === generacion) { cache = comoProgreso(r); estado = conCopia && estadoDe(r) === 'ok' ? 'danado' : estadoDe(r); }
   } catch (e) {
     // IndexedDB bloqueado o sin espacio: sin esto la promesa queda rechazada para siempre y las islas se quedan en "Cargando…".
     console.warn('[progreso] no pude leer el progreso guardado', e);
     cache ??= progresoVacio();
+    estado = 'ilegible';
   }
   notificar();
   return cache!;
@@ -63,6 +69,7 @@ export async function leerProgreso(): Promise<Progreso> {
 /** Escritura atómica (transacción de idb-keyval): dos pestañas no se pisan a mitad de una escritura. */
 export async function mutar(fn: (p: Progreso) => Progreso): Promise<Progreso> {
   await resguardarSiEstaDanado();
+  const conCopia = await hayCopiaDanada();
   // sin v2 todavía, la base es el v1: se lee antes de abrir la transacción. Si otra pestaña migra en el medio, gana `viejo`.
   const base = (await get(CLAVE_PROGRESO)) === undefined ? await get(CLAVE_PROGRESO_V1) : undefined;
   let nuevo = progresoVacio();
@@ -74,11 +81,13 @@ export async function mutar(fn: (p: Progreso) => Progreso): Promise<Progreso> {
   }
   generacion++;
   cache = nuevo;
-  estado = 'ok';
+  estado = conCopia ? 'danado' : 'ok';
   notificar();
   canal?.postMessage('cambio');
   return nuevo;
 }
+
+const hayCopiaDanada = async () => (await get(CLAVE_PROGRESO_DANADO)) !== undefined;
 
 /** Si lo guardado no pasa el esquema, se trata como vacío y la próxima escritura lo borraría: antes se guarda una copia aparte. */
 async function resguardarSiEstaDanado() {
