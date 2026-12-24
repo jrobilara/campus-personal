@@ -1,0 +1,202 @@
+tarjetas:
+  - id: t-huella
+    frente: ¿Qué es la **huella** (*footprint*) de un componente?
+    dorso: El dibujo de cobre y agujeros donde se suelda en la placa; tiene que coincidir con la pieza real.
+    fuente: kicad
+  - id: t-erc-vs-drc
+    frente: ¿Qué revisa el ERC y qué revisa el DRC?
+    dorso: El ERC, las conexiones del esquema; el DRC, las reglas geométricas y eléctricas de la placa.
+    fuente: kicad
+  - id: t-desacople-donde
+    frente: ¿Dónde va el capacitor de desacople de un integrado?
+    dorso: Pegado a sus pines de alimentación, con un camino corto a masa.
+    fuente: mit-pcb4
+  - id: t-plano-de-masa
+    frente: ¿Para qué sirve un plano de masa?
+    dorso: Para que la corriente vuelva por un camino corto y de baja impedancia.
+    fuente: mit-pcb4
+  - id: t-pista-resistencia
+    frente: Si duplicás el largo de una pista y no tocás lo demás, ¿qué pasa con su resistencia?
+    dorso: Se duplica; para compensar podés duplicar el ancho.
+    fuente: openstax-up2
+  - id: t-gerber
+    frente: ¿Qué archivos le mandás a la fábrica de placas?
+    dorso: Los **Gerber** de cada capa y el archivo de perforaciones.
+    fuente: kicad
+  - id: t-brownout
+    frente: ¿Qué es un reset por **brown-out**?
+    dorso: El reinicio que dispara el micro cuando su alimentación cae por debajo de un umbral.
+    fuente: atmega328p
+  - id: t-huella-verificar
+    frente: Bajaste una huella de Internet para un conector. ¿Qué hacés antes de usarla?
+    dorso: La comparás medida por medida con la hoja de datos de la pieza.
+    fuente: mit-rec10
+
+ejercicios:
+  - id: e-caida-pista
+    tipo: numerico
+    enunciado: |
+      Una pista de masa tiene 0,3 Ω entre el motor y la fuente. El motor pide 0,8 A al arrancar. ¿Cuántos milivoltios sube la masa del lado del motor?
+    respuesta: 240
+    tolerancia:
+      absoluta: 1
+    unidad: mV
+    explicacion: |
+      Ley de Ohm: $0{,}8 \times 0{,}3 = 0{,}24$ V, o sea 240 mV. Si el micro comparte ese tramo, su referencia se mueve eso.
+    erroresComunes:
+      - valor: 0.24
+        explicacion: El valor está en volts; te pedían milivoltios.
+    fuente: openstax-up2
+  - id: e-resistencia-pista
+    tipo: numerico
+    enunciado: |
+      Calculá la resistencia de una pista de cobre de 5 cm de largo, 0,5 mm de ancho y 35 µm de espesor, con ρ = 1,68 × 10⁻⁸ Ω·m. Respondé en miliohms.
+    respuesta: 48
+    tolerancia:
+      absoluta: 0.5
+    unidad: mΩ
+    explicacion: |
+      $A = 0{,}5\cdot10^{-3} \times 35\cdot10^{-6} = 1{,}75\cdot10^{-8}\ \text{m}^2$. $R = 1{,}68\cdot10^{-8}\times 0{,}05 / 1{,}75\cdot10^{-8} = 0{,}048\ \Omega = 48$ mΩ.
+    erroresComunes:
+      - valor: 0.048
+        explicacion: Te quedó en ohms; son 48 mΩ.
+    fuente: openstax-up2
+  - id: e-orden-flujo
+    tipo: ordenar
+    enunciado: Ordená los pasos para pasar de una idea a una placa pedida al fabricante.
+    pasos:
+      - Dibujar el esquema con cada componente y sus conexiones.
+      - Correr el ERC y corregir lo que marque.
+      - Asignar huellas verificadas contra las hojas de datos.
+      - Ubicar las piezas y trazar las pistas.
+      - Correr el DRC hasta que no queden errores.
+      - Generar los Gerber y las perforaciones.
+    explicacion: Revisar antes de fabricar cuesta minutos; descubrirlo en la placa cuesta semanas y plata.
+    fuente: kicad
+  - id: e-reinicio-motor
+    tipo: opcion-multiple
+    enunciado: El micro se reinicia al arrancar el motor. ¿Qué cambio de diseño ataca la causa más probable?
+    opciones:
+      - texto: Separar el retorno del motor, ensanchar sus pistas y poner capacitores cerca del micro.
+        correcta: true
+        explicacion: Así el pico de corriente no hunde la alimentación ni mueve la referencia del micro.
+      - texto: Desactivar el detector de brown-out por software.
+        explicacion: Escondés el síntoma y el micro puede ejecutar mal con poca tensión.
+      - texto: Poner el texto de la serigrafía más grande.
+        explicacion: La serigrafía es solo dibujo; no conduce corriente.
+      - texto: Usar pistas más finas para que circule menos corriente.
+        explicacion: La corriente la define el motor; una pista fina solo cae más tensión y calienta.
+    fuente: mit-pcb6
+
+casos:
+  - id: c-placa-reinicia
+    titulo: La placa nueva se reinicia
+    rol: Diseñaste la placa de un autito a pilas con un micro y un motor, y acaban de llegar las cinco.
+    contexto: |
+      En la protoboard andaba. En la placa, cada vez que el motor arranca, el micro vuelve a empezar.
+    inicio: primer-paso
+    nodos:
+      - id: primer-paso
+        tipo: decision
+        texto: ¿Cómo empezás a investigar?
+        opciones:
+          - texto: Mido la tensión de alimentación del micro mientras arranca el motor, y reviso por dónde vuelve la corriente.
+            va: medir
+            consecuencia: Se hunde justo en el arranque. La masa del motor pasa por una pista fina que también usa el micro.
+          - texto: Pido otras cinco placas iguales por si esta salió fallada.
+            va: final-mal
+            consecuencia: Dos semanas después, las nuevas hacen exactamente lo mismo.
+      - id: medir
+        tipo: decision
+        texto: Ya sabés que es la alimentación. ¿Qué hacés con la placa que tenés en la mano?
+        opciones:
+          - texto: Agrego un cable grueso de retorno para el motor y un capacitor junto al micro, y corrijo el diseño.
+            va: final-bien
+            consecuencia: No se reinicia más. La versión 2 ya sale con plano de masa y el motor separado.
+          - texto: Le pongo un capacitor enorme donde encuentro lugar, lejos del micro.
+            va: final-regular
+            consecuencia: Se reinicia menos, pero con las pilas un poco gastadas vuelve.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Arreglaste la placa, anotaste la causa y la siguiente versión no repite el error.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Anda casi siempre. El problema de fondo, el camino compartido, sigue en el diseño.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Gastaste plata y tiempo en fabricar el mismo error dos veces.
+    leccion: |
+      El esquema puede estar bien y la placa mal. Pensá por dónde va y por dónde vuelve cada corriente grande antes de mandar a fabricar.
+    fuente: mit-pcb6
+
+problemas:
+  - id: p-kicad-tutorial
+    enunciado: Seguí el tutorial de KiCad hasta generar los Gerber de la plaquita de ejemplo. Entregate a vos mismo el proyecto con ERC y DRC sin errores.
+    fuente: kicad
+    ubicacion: tutorial partes 2 y 3
+    dificultad: basico
+  - id: p-ancho-motor
+    enunciado: Con el calculador de KiCad, buscá el ancho de pista para 1 A y para 3 A con 10 °C de aumento, y calculá a mano la caída de tensión de cada una en 10 cm. Comparalo con la regla del curso.
+    fuente: kicad-calc
+    ubicacion: Track Width
+    url: https://docs.kicad.org/9.0/en/pcb_calculator/pcb_calculator.html
+    dificultad: intermedio
+
+trivia:
+  - id: q-erc
+    pregunta: ¿Sobre qué trabaja el ERC?
+    opciones:
+      - { texto: Sobre el esquema, correcta: true }
+      - { texto: Sobre los archivos Gerber }
+      - { texto: Sobre la placa ya soldada }
+      - { texto: Sobre el programa del micro }
+    explicacion: El ERC revisa conexiones del esquema. El control de la placa es el DRC.
+    dificultad: basico
+    fuente: kicad
+    ubicacion: Electrical Rules Check
+  - id: q-desacople
+    pregunta: ¿Dónde conviene poner el capacitor de desacople?
+    opciones:
+      - { texto: Pegado a los pines de alimentación del chip, correcta: true }
+      - { texto: En el borde de la placa junto al conector }
+      - { texto: En el extremo de la pista de señal más larga }
+      - { texto: En paralelo con un LED indicador }
+    explicacion: Cuanto más corto el camino, menos inductancia y mejor responde al pico.
+    dificultad: basico
+    fuente: mit-pcb4
+    ubicacion: Decoupling Capacitors
+  - id: q-rosin
+    pregunta: ¿Qué riesgo tiene respirar repetidamente el humo del flux de colofonia al soldar?
+    opciones:
+      - { texto: Puede causar asma, correcta: true }
+      - { texto: Daña la audición }
+      - { texto: Magnetiza las herramientas }
+      - { texto: Ninguno si el estaño es sin plomo }
+    explicacion: El problema del humo es el flux, así que sacar el plomo no lo elimina.
+    dificultad: intermedio
+    fuente: mit-ehs
+    ubicacion: §3.1
+  - id: q-resistencia-ancho
+    pregunta: Duplicás el ancho de una pista, con el mismo largo y espesor. ¿Su resistencia?
+    opciones:
+      - { texto: Baja a la mitad, correcta: true }
+      - { texto: Se duplica }
+      - { texto: Baja a la cuarta parte }
+      - { texto: No cambia }
+    explicacion: La sección es ancho por espesor, y R es inversa a la sección.
+    dificultad: intermedio
+    fuente: openstax-up2
+  - id: q-gerber
+    pregunta: ¿Qué archivo usa la fábrica para hacer las capas de cobre?
+    opciones:
+      - { texto: Gerber, correcta: true }
+      - { texto: La lista de materiales }
+      - { texto: El esquema en PDF }
+      - { texto: El binario del firmware }
+    explicacion: La BOM sirve para comprar piezas; las capas salen de los Gerber.
+    dificultad: basico
+    fuente: kicad
+    ubicacion: Fabrication Outputs

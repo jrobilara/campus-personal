@@ -37,6 +37,22 @@
 - Ejercicios de calibración y de corriente media: datos inventados.
 - Las consignas de órdenes idempotentes y "no exponer el broker" son buena práctica (criterio propio).
 
+## del-esquema-a-la-placa
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Etiquetas y símbolos homónimos conectados; huella; ERC; DRC; Gerber, drill, BOM | Formal, práctica | kicad | tutorial partes 2 y 3 | Leí la página (resumen por sección) |
+| 2 | Verificar huella contra hoja de datos | Formal, tarjeta | mit-rec10 | recitación 10 | Leí |
+| 3 | R = ρL/A; ρ Cu 1,68e-8 | Formal, ejercicios | openstax-up2 | §9.3 | Leí |
+| 4 | 10 mil ≈ 1 A, menos de 10 °C; mínimos del fabricante; desacople cerca; plano de masa | Formal | mit-pcb4 | Lecture 04 | Leí |
+| 5 | Pistas cortas en alta corriente, separar secciones, puntos de prueba, 100 nF, lazos | Formal, Profundizar | mit-pcb6 | diapositivas de trazado | pdftotext |
+| 6 | Calculador de pistas usa IPC-2221 | Formal | kicad-calc | Track Width | Leí |
+| 7 | Brown-out | Formal, tarjeta | atmega328p | §10.5 | Leí |
+| 8 | Colofonia y asma; ventilación; plomo mano-boca | Formal, trivia | mit-ehs | §3.1 y §3.2 | pdftotext. El lavado de manos y preferir sin plomo son consejo derivado |
+
+### Números / cálculos
+- 10 cm × 0,25 mm × 35 µm = 0,192 Ω; 5 cm × 0,5 mm = 48 mΩ (script). 35 µm (1 oz) es el espesor habitual, sin cita.
+- Caso, 0,3 Ω / 0,8 A y valores de los simuladores: inventados.
+
 ## Fuentes (tema 10; las de 11 están en su frontmatter)
 - atmega328p: Atmel, hoja de datos 7810D (01/2015), versión automotriz. Acceso libre.
 - um10204: NXP, Rev. 7.0 (2021). Acceso libre.
