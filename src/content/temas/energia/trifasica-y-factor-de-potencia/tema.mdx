@@ -35,24 +35,31 @@ fuentes:
   - id: enre-85-2024
     tipo: doc-oficial
     autor: Ente Nacional Regulador de la Electricidad (ENRE)
-    titulo: Resolución 85/2024, Programa para la mejora del factor de potencia
+    titulo: "Resolución 85/2024, Programa para la mejora del factor de potencia (derogada y reemplazada por la 628/2024)"
     edicion: 2 de febrero de 2024
     url: https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-85-2024-396410/texto
-    ubicacion: considerandos y Anexo II
+    ubicacion: considerandos
   - id: enre-628-2024
     tipo: doc-oficial
     autor: Ente Nacional Regulador de la Electricidad (ENRE)
     titulo: Resolución 628/2024
     edicion: 9 de septiembre de 2024
     url: https://www.argentina.gob.ar/normativa/nacional/norma-403933/actualizacion
-    ubicacion: considerandos, artículo 4 y Anexo I
+    ubicacion: considerandos, artículo 4 y Anexos I y II
   - id: enre-76-2025
     tipo: doc-oficial
     autor: Ente Nacional Regulador de la Electricidad (ENRE)
     titulo: Resolución 76/2025
     edicion: 27 de enero de 2025
-    url: https://www.boletinoficial.gob.ar/detalleAviso/primera/320244/20250129
+    url: https://www.argentina.gob.ar/normativa/nacional/norma-408811/texto
     ubicacion: artículos 2 y 3
+  - id: schneider-ct202
+    tipo: articulo
+    autor: J. Schonek (Schneider Electric)
+    titulo: "Cahier Technique 202, The singularities of the third harmonic"
+    editorial: Schneider Electric
+    url: https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/techniques/3309/3309-ect202.pdf
+    ubicacion: "§2.1"
 fechaVerificacion: 2026-12-24
 ---
 
@@ -78,7 +85,7 @@ Con una sola fase es como pedalear con una pierna: un empujón fuerte y después
 
 <SimAlterna modo="trifasica" consigna="Con las tres cargas iguales, mirá la corriente del neutro. Después cortá la tercera: ¿cuánto pasa ahora por el neutro y qué pasó con la potencia total?" tensionFase={220} />
 
-Con las tres cargas iguales las tres corrientes se cancelan en el retorno común, el **neutro** (*neutral*). Si una carga es distinta, lo que no se cancela vuelve por ahí.
+Con las tres cargas iguales y lineales (como las resistencias del simulador) las tres corrientes se cancelan en el retorno común, el **neutro** (*neutral*). Si una carga es distinta, lo que no se cancela vuelve por ahí.
 
 El segundo misterio es la corriente del taller. Un motor necesita crear un campo magnético en cada ciclo: toma energía de la red y la devuelve un rato después. Esa ida y vuelta no hace trabajo, pero es corriente que sí recorre los cables.
 
@@ -102,7 +109,7 @@ Las tres tensiones de fase son $v_a = V\cos\omega t$, $v_b = V\cos(\omega t - 2\
 
 $$p = p_a + p_b + p_c = 3\,V_F I_F\cos\varphi$$
 
-donde $V_F$ e $I_F$ son los valores eficaces por fase. Para un motor, eso es un empuje parejo. La otra ventaja es el ahorro de conductor<Cita f="mit-6061-polifasica" loc="§1" />: la corriente del neutro es la suma de las tres y, equilibradas, da cero<Cita f="mit-6061-polifasica" loc="§3, ec. 20" />.
+donde $V_F$ e $I_F$ son los valores eficaces por fase. Para un motor, eso es un empuje parejo. La otra ventaja es el ahorro de conductor<Cita f="mit-6061-polifasica" loc="§1" />: la corriente del neutro es la suma de las tres y, con cargas equilibradas y lineales (corriente senoidal), da cero<Cita f="mit-6061-polifasica" loc="§3, ec. 20" />.
 
 ### Estrella y triángulo
 
@@ -148,7 +155,7 @@ El banco de capacitores tiene que aportar la diferencia, $13{,}2 - 4{,}9 = 8{,}3
 
 $$C = \frac{Q_C/3}{2\pi f V_L^2} = \frac{2767}{2\pi \cdot 50 \cdot 380^2} \approx 61\ \mu\text{F}$$
 
-En estrella cada capacitor vería 220 V y haría falta el triple (unos 182 µF). Es una cuenta de diseño, no una instrucción: un banco se dimensiona, instala y protege por un matriculado, y los capacitores pueden quedar cargados después de cortar la energía: la norma pide resistencias de descarga<Cita f="enre-85-2024" loc="Anexo II" />.
+En estrella cada capacitor vería 220 V y haría falta el triple (unos 182 µF). Es una cuenta de diseño, no una instrucción: un banco se dimensiona, instala y protege por un matriculado, y los capacitores pueden quedar cargados después de cortar la energía: entre los requisitos recomendados para equipos de edificios en propiedad horizontal figuran las resistencias de descarga<Cita f="enre-628-2024" loc="Anexo II, punto c)" />.
 
 ### Cuando el fp no es cos φ
 
@@ -156,13 +163,13 @@ Una fuente electrónica (cargador, variador, servidor viejo sin corrección) no 
 
 $$\mathrm{fp} = \underbrace{\frac{I_{1}}{I_{ef}}}_{\text{distorsión}} \cdot \underbrace{\cos\varphi_1}_{\text{desplazamiento}}$$
 
-donde $I_1$ es la corriente eficaz de la componente de 50 Hz. Con distorsión armónica total (*THD*, la raíz de la suma de cuadrados de los armónicos sobre $I_1$), el primer factor vale $1/\sqrt{1+\mathrm{THD}^2}$<Cita f="mit-6334-fp" loc="ec. 3.15" />. Con THD del 100 % y $\cos\varphi_1 = 1$, el fp es 0,71 aunque no haya ningún desfasaje. Un capacitor corrige el desplazamiento, no la distorsión<Cita f="mit-6334-fp" loc="cap. 3, compensación pasiva" />, y puede resonar con los armónicos. Por eso el ENRE exige reactores antirresonantes en las baterías de capacitores de edificios cuando la distorsión de tensión llega a un umbral<Cita f="enre-628-2024" loc="art. 4" />.
+donde $I_1$ es la corriente eficaz de la componente de 50 Hz. Con distorsión armónica total (*THD*, la raíz de la suma de cuadrados de los armónicos sobre $I_1$), el primer factor vale $1/\sqrt{1+\mathrm{THD}^2}$<Cita f="mit-6334-fp" loc="ec. 3.15" />. Con THD del 100 % y $\cos\varphi_1 = 1$, el fp es 0,71 aunque no haya ningún desfasaje. En el neutro el efecto es peor: los armónicos múltiplos de 3 de las tres fases quedan en fase y se suman en lugar de cancelarse, así que aun con cargas no lineales iguales el neutro puede sobrecargarse<Cita f="schneider-ct202" loc="§2.1" />. Un capacitor corrige el desplazamiento, no la distorsión<Cita f="mit-6334-fp" loc="cap. 3, compensación pasiva" />, y puede resonar con los armónicos. Por eso el ENRE exige reactores antirresonantes en las baterías de capacitores de edificios cuando la distorsión de tensión llega a un umbral<Cita f="enre-628-2024" loc="art. 4" />.
 
 ### Lo que dice la norma en Argentina (área de EDENOR y EDESUR)
 
 Las distribuidoras cobran o no según normas que cambian seguido. Lo que sigue vale para las dos concesionarias del área metropolitana, con las fechas indicadas; el resto del país tiene sus propias reglas.
 
-- En febrero de 2024 el ENRE subió el factor de referencia de 0,85 a **0,95** para todas las categorías. La resolución estima que pasar de 0,85 a 0,95 baja la corriente cerca de un 10 % y las pérdidas en la red cerca de un 20 %<Cita f="enre-85-2024" loc="considerandos" />.
+- En febrero de 2024 el ENRE subió el factor de referencia de 0,85 a **0,95** para todas las categorías con la Resolución 85/2024, que después fue derogada y reemplazada por la 628/2024, que mantiene el 0,95<Cita f="enre-628-2024" loc="Anexo I" />. La 85/2024 estimaba que pasar de 0,85 a 0,95 baja la corriente cerca de un 10 % y las pérdidas en la red cerca de un 20 %<Cita f="enre-85-2024" loc="considerandos" />.
 - Para pequeñas y medianas demandas (T1 y T2) se avisa al usuario y tiene 60 días para corregir; por debajo de 0,60 puede haber suspensión del servicio<Cita f="enre-628-2024" loc="Anexo I" />.
 - En grandes demandas (T3) el criterio es $\tan\varphi = Q/P$ mayor que 0,33, que equivale a fp de 0,95<Cita f="enre-628-2024" loc="Anexo I" />.
 - En septiembre de 2024 el ENRE exceptuó del recargo a los usuarios residenciales **monofásicos** de pequeña demanda: temía capacitores caseros de origen dudoso que, conectados de noche, subieran la tensión de la red<Cita f="enre-628-2024" loc="considerandos" />.

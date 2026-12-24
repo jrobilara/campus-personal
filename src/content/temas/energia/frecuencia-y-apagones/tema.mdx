@@ -14,7 +14,7 @@ fuentes:
     titulo: "Estudio del evento del 16 de junio de 2019 en el SADI, informe final 2019-DE-FIUBA-IN-001_1"
     edicion: 20 de julio de 2020
     url: http://www.enre.gov.ar/web/bibliotd.nsf/203df3042bad9c40032578f6004ed613/d50f985c66ad65cd032586d9004ccbd1/$FILE/INFORME_FIUBA-version2%20rev26.pdf
-    ubicacion: "§4, §8, §9 y §15"
+    ubicacion: "§4, §5, §9 y §15"
   - id: enre-nota-2021
     tipo: doc-oficial
     autor: ENRE
@@ -43,11 +43,11 @@ fuentes:
     titulo: Final Report on the Grid Incident in Spain and Portugal on 28 April 2025
     edicion: 20 de marzo de 2026
     url: https://eepublicdownloads.blob.core.windows.net/public-cdn-container/clean-documents/Publications/2025/iberian-blackout/Final%20Report%20on%20the%20Grid%20Incident%20in%20Spain%20and%20Portugal%20on%2028%20April%202025.pdf
-    ubicacion: Management summary, §1
+    ubicacion: Management summary, §1.1 y §1.4
   - id: res-137-92
     tipo: doc-oficial
     autor: Secretaría de Energía (Argentina)
-    titulo: Resolución 137/1992, Anexo 16, Reglamento de Diseño y Calidad del Sistema de Transporte en Alta Tensión
+    titulo: "Resolución 137/1992, Anexo 16, Reglamento de Diseño y Calidad del Sistema de Transporte en Alta Tensión (texto de 1992)"
     edicion: "1992"
     url: https://www.argentina.gob.ar/normativa/recurso/74669/res137-92ANEXO16-g/htm
     ubicacion: §1.2 y §2.1
@@ -56,9 +56,9 @@ fechaVerificacion: 2026-12-24
 
 <CasoReal titulo="Domingo 16 de junio de 2019, 07:06">
 
-Invierno, domingo, siete de la mañana. El país consume 13 200 MW, más o menos la mitad del máximo del sistema<Cita f="fiuba-2019" loc="§9.1" />. Sobraba capacidad de generación.
+Invierno, domingo, siete de la mañana. El país consume 13 200 MW, más o menos la mitad del máximo del sistema<Cita f="fiuba-2019" loc="§5.1" />. Sobraba capacidad de generación.
 
-A las 07:06:22 una línea de 500 kV en Entre Ríos tuvo un cortocircuito en una fase, algo que las redes viven seguido y suele arreglarse solo<Cita f="fiuba-2019" loc="§8.1.2" />. Unos 30 segundos después, el sistema había colapsado<Cita f="fiuba-2019" loc="§9" />.
+A las 07:06:22 una línea de 500 kV en Entre Ríos tuvo un cortocircuito en una fase. Según el estudio de la UBA era transitorio y el reenganche automático de esa línea funcionó; lo que se perdió fue otra línea, la que tenía una conexión en T<Cita f="fiuba-2019" loc="§4.3" />. Unos 30 segundos después, el sistema había colapsado<Cita f="fiuba-2019" loc="§9" />.
 
 Si no faltaba generación, ¿por qué se quedó sin luz casi todo el país?
 
@@ -66,17 +66,17 @@ Si no faltaba generación, ¿por qué se quedó sin luz casi todo el país?
 
 <Intuicion>
 
-La red no tiene un tanque. En cada instante, lo que generan las máquinas tiene que ser igual a lo que se consume más las pérdidas. Si no, algo absorbe la diferencia: la energía guardada en los rotores que giran.
+La red no tiene un tanque. En cada instante, lo que se genera tiene que ser igual a lo que se consume más las pérdidas. Si no, algo absorbe la diferencia: la energía guardada en los rotores de las máquinas sincronizadas.
 
 <Analogia titulo="La bicicleta en subida">
 
-Los pedales son las centrales y la pendiente es la demanda. Si aparece una subida y no pedaleás más, la bicicleta pierde velocidad: la **frecuencia** baja. Una bici pesada (más **inercia**, *inertia*) frena más despacio y te da tiempo. La analogía se queda corta en que acá hay miles de ciclistas atados a la misma cadena: todos tienen que ir a la misma velocidad.
+Los pedales son las centrales y la pendiente es la demanda. Si aparece una subida y no pedaleás más, la bicicleta pierde velocidad: la **frecuencia** baja. Una bici pesada (más **inercia**, *inertia*) frena más despacio y te da tiempo. La analogía se queda corta en que acá hay muchos ciclistas atados a la misma cadena: los generadores sincrónicos tienen que ir al mismo compás (otros equipos entran por electrónica).
 
 </Analogia>
 
 La frecuencia es el termómetro: 50 Hz quiere decir que hay equilibrio. Si cae, falta generación; si sube, sobra. En Argentina el transporte se diseña para mantenerla entre 49,8 y 50,2 Hz en condiciones normales<Cita f="res-137-92" loc="§2.1(a)" />.
 
-<SimRedElectrica modo="balance" consigna="Sacá 1000 MW y mirá la curva. Bajá la inercia a 2 s: ¿la caída es más rápida o más honda? Después perdé 2000 MW y activá el corte automático." escalonMw={1000} />
+<SimRedElectrica modo="balance" consigna="Mirá la curva con 1000 MW de generación perdidos. Bajá la inercia a 2 s: ¿la caída es más rápida o más honda? Después perdé 2000 MW y activá el corte automático." escalonMw={1000} />
 
 El simulador usa un modelo de una sola máquina equivalente, con valores que no son los del SADI. Aun así se ve el patrón: con menos inercia la caída es más brusca, y el corte automático evita que siga.
 
@@ -102,7 +102,7 @@ Lo que sigue se llama así en el documento de referencia de NERC, con tiempos or
 
 | Capa | Quién actúa | Tiempo |
 |---|---|---|
-| Inercia | Los rotores, solos | 0 a 12 s |
+| Inercia | Los rotores sincrónicos, solos | 0 a 12 s |
 | Primaria | Reguladores de cada máquina | 10 a 60 s |
 | Secundaria | Control central (AGC) | 1 a 10 min |
 | Terciaria | Reservas y redespacho | 10 min a horas |
@@ -113,7 +113,7 @@ Cuando no alcanza, el último recurso es el **corte automático de carga por sub
 
 ### Frecuencia no es tensión
 
-La frecuencia es casi la misma en toda la red. La **tensión** es local y se maneja con potencia reactiva. Se puede tener la frecuencia perfecta y un problema de tensión, como mostró España y Portugal en 2025.
+La frecuencia responde al balance de potencia activa<Cita f="nerc-balancing" loc="cap. 1" />. La **tensión** se controla sobre todo con potencia reactiva, y el panel del apagón ibérico de 2025 marca ese control como un aspecto importante de lo que pasó<Cita f="entsoe-iberia" loc="§1.4.1" />. Son dos controles distintos.
 
 ### 16/6/2019, paso a paso
 
@@ -121,12 +121,27 @@ Según el estudio de la Facultad de Ingeniería de la UBA para el ENRE<Cita f="f
 
 1. **Antes.** La línea Colonia Elía–Manuel Belgrano tenía una conexión provisoria "en T" hacia Campana desde hacía más de 70 días. Con esa configuración, el corredor tenía un respaldo menos que el normal.
 2. **07:06:22.** Falla monofásica en la línea Colonia Elía–Mercedes. La línea de la T se abre en sus tres extremos.
-3. **La DAG no actuó.** Tenía que sacar 1200 MW de generación en Yacyretá. Las protecciones generaron un evento sin generación asignada y quedó bloqueada.
+3. **La DAG no actuó.** Según el estudio, tenía que sacar 1200 MW de generación en Yacyretá. Las protecciones generaron un evento sin generación asignada y quedó bloqueada.
 4. **Separación.** Yacyretá y Salto Grande perdieron sincronismo con el resto. Quedó una isla con el noreste y Uruguay con exceso de generación (terminó cayendo), y el resto perdió unos 3200 MW sobre una demanda de 12 800 MW.
-5. **Cascada.** Varios generadores salieron antes de lo que exige la norma. Los cortes por subfrecuencia fueron menos de los previstos (los grandes usuarios cortaron unos 1300 MW de 4840 comprometidos).
+5. **Cascada.** Según el estudio, algunos generadores salieron antes de lo que exige la norma y los cortes por subfrecuencia fueron menos de los previstos (según el mismo estudio, los grandes usuarios cortaron unos 1300 MW de 4840 comprometidos).
 6. **Colapso** por inestabilidad de frecuencia.
 
-El informe reparte responsabilidades entre varios agentes: el transportista en la primera etapa, y generadores, distribuidoras y grandes usuarios en la segunda, además del despacho adoptado<Cita f="fiuba-2019" loc="§4.10" />. En 2021 el ENRE determinó que Transener fue la principal responsable de llevar el sistema al colapso<Cita f="enre-nota-2021" />.
+### Cómo reparte la participación el estudio
+
+El estudio de la FIUBA califica de 0 (nula) a 10 (máxima) el **grado de participación** de cada grupo de agentes en tres etapas, y aclara que los puntajes son relativos dentro de cada etapa: no se suman ni se comparan entre etapas<Cita f="fiuba-2019" loc="§4.10" />.
+
+| Grupo de agentes, según el estudio de la FIUBA | 1: hasta el teledisparo fallido de la DAG | 2: después de la DAG, hasta el apagón | 3: recomposición |
+|---|---|---|---|
+| CAMMESA | 5 (por el despacho adoptado) | 0 | 3 |
+| Generadores | 0 | 5 | 5 |
+| Transportista de extra alta tensión | 10 | 0 | 2 |
+| Distribuidores | 0 | 6 | 0 |
+| Grandes usuarios | 0 | 7 | 0 |
+| Transportistas por distribución troncal | 0 | 0 | 2 |
+
+El estudio aclara que el 7 de los grandes usuarios mide su desempeño contra lo esperado, aunque la incidencia de ese faltante de corte en el evento le parece moderada<Cita f="fiuba-2019" loc="§4.10" />.
+
+Aparte del estudio, el ENRE informó en mayo de 2021 que consideraba a Transener la principal responsable de llevar el sistema al colapso<Cita f="enre-nota-2021" />.
 
 En los ensayos del modelo, si las protecciones de la T hubieran actuado como se esperaba, el sistema se habría mantenido estable; con la DAG funcionando, también, aunque con sobrecargas y sin certeza de que no actuara alguna protección<Cita f="fiuba-2019" loc="§4.5" />.
 
@@ -136,7 +151,7 @@ Hay que arrancar centrales sin red (**arranque en negro**, *black start*) y arma
 
 <Profundizar titulo="Iberia 2025: otro mecanismo">
 
-El 28 de abril de 2025 a las 12:33 (hora de Europa central) España y Portugal se quedaron sin luz. El panel de expertos no encontró una causa única: combinó oscilaciones, falencias en el control de tensión y reactiva, diferencias en las prácticas de regulación y desconexiones en cascada. Lo que se ve es una **suba rápida de tensión** y pérdida de control, no un faltante de generación. Portugal recompuso su sistema a las 00:22 del 29 y España terminó la transmisión a las 04:00<Cita f="entsoe-iberia" loc="§1" />.
+El 28 de abril de 2025 a las 12:33 (CEST, hora de verano de Europa central) España y Portugal se quedaron sin luz. El panel de expertos describe una combinación de fenómenos simultáneos, no una causa única<Cita f="entsoe-iberia" loc="§1.1" />. Entre los factores de control de tensión señala que las renovables trabajaban con factor de potencia fijo y por eso no respondían a la tensión, que las reactancias se conectaban a mano y que la reactiva de varias centrales convencionales no se ajustó a lo esperado<Cita f="entsoe-iberia" loc="§1.4.1" />. También hubo oscilaciones y desconexiones en cascada. Lo que se ve es una **suba rápida de tensión** y pérdida de control, no un faltante de generación. Portugal recompuso su sistema a las 00:22 del 29 y España terminó la transmisión a las 04:00<Cita f="entsoe-iberia" loc="§1" />.
 
 </Profundizar>
 

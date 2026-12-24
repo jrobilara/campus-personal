@@ -37,13 +37,12 @@ fuentes:
     edicion: mayo de 2026
     url: https://www.argentina.gob.ar/normativa/nacional/norma-425440/texto
     ubicacion: considerandos
-  - id: decreto-318-2026
+  - id: enre-quienes-somos
     tipo: doc-oficial
-    autor: Poder Ejecutivo Nacional
-    titulo: Decreto 318/2026, directorio del Ente Nacional Regulador del Gas y la Electricidad
-    edicion: 4 de mayo de 2026
-    url: https://www.argentina.gob.ar/normativa/nacional/norma-425474/texto
-    ubicacion: considerandos
+    autor: ENRE / ENReGE
+    titulo: "Quiénes somos (aviso sobre el traspaso de funciones al ENReGE)"
+    url: https://www.argentina.gob.ar/enre/quienes-somos
+    ubicacion: aviso inicial
   - id: transener-2025
     tipo: doc-oficial
     autor: Transener S.A.
@@ -54,14 +53,14 @@ fuentes:
   - id: res-137-92
     tipo: doc-oficial
     autor: Secretaría de Energía (Argentina)
-    titulo: Resolución 137/1992, Anexo 16, Reglamento de Diseño y Calidad del Sistema de Transporte en Alta Tensión
+    titulo: "Resolución 137/1992, Anexo 16, Reglamento de Diseño y Calidad del Sistema de Transporte en Alta Tensión (texto de 1992)"
     edicion: "1992"
     url: https://www.argentina.gob.ar/normativa/recurso/74669/res137-92ANEXO16-g/htm
     ubicacion: §1.1, §1.2 y §2.1
   - id: enre-contrato
     tipo: doc-oficial
     autor: Ente Nacional Regulador de la Electricidad (ENRE)
-    titulo: Contrato de concesión de EDENOR, Subanexo 1, Régimen Tarifario
+    titulo: "Contrato de concesión de EDENOR, Subanexo 1, Régimen Tarifario (texto original, modificado después)"
     url: https://www.enre.gov.ar/web/bibliotd.nsf/58d19f48e1cdebd503256759004e862f/31946eb113aaecdd0325684d005ef5a7
     ubicacion: Tarifas 1 y 2
   - id: ley-27191
@@ -116,7 +115,7 @@ Las líneas de 500 kV son las autopistas entre regiones, las de 132 kV las rutas
 
 La otra diferencia es que la red casi no almacena: la oferta tiene que seguir a la demanda todo el tiempo<Cita f="mackay-sustainable" loc="cap. 26" />.
 
-<SimRedElectrica modo="balance" consigna="Sumá 1000 MW de generación y después sacalos. Si la red no almacena, ¿qué le pasa a la frecuencia en cada caso? Es un modelo simplificado, no el sistema argentino." />
+<SimRedElectrica modo="balance" consigna="Perdé 1000 MW de generación y después probá con -1000 (se pierde demanda). Si la red no almacena, ¿qué le pasa a la frecuencia en cada caso? Es un modelo simplificado, no el sistema argentino." escalonMw={1000} />
 
 <SimRedElectrica modo="transporte" consigna="Mandá 100 MW por una línea y compará 13,2, 132 y 500 kV. ¿Por qué a 13,2 kV no es viable y a 500 kV casi no pierde?" potenciaMw={100} tensionKv={132} />
 
@@ -140,7 +139,7 @@ Vas a ver que subir la tensión baja la corriente, y que las pérdidas por calor
 
 La ley reconoce como agentes del mercado a generadores, transportistas, distribuidores y grandes usuarios<Cita f="ley-24065" loc="art. 4" />. El despacho del **SADI** (Sistema Argentino de Interconexión, la red interconectada) está a cargo del Organismo Encargado del Despacho<Cita f="ley-24065" loc="art. 35" />, y esa función la tiene **CAMMESA** (Compañía Administradora del Mercado Mayorista Eléctrico S.A.)<Cita f="se-109-2026" loc="considerandos" />. Los transportistas no pueden comprar ni vender energía<Cita f="ley-24065" loc="art. 30" />: CAMMESA no es dueña de las líneas y Transener no "vende luz".
 
-Desde mayo de 2026 funciona el **ENReGE** (Ente Nacional Regulador del Gas y la Electricidad), que asume las funciones del viejo ENRE y del ENARGAS<Cita f="decreto-318-2026" loc="considerandos" />. Si leés una norma vieja que dice "ENRE", es el antecesor.
+Desde mayo de 2026 el **ENReGE** (Ente Nacional Regulador del Gas y la Electricidad) asume progresivamente las funciones que tenían el ENRE y el ENARGAS<Cita f="enre-quienes-somos" loc="aviso inicial" />. Si leés una norma vieja que dice "ENRE", es el antecesor.
 
 Las distribuidoras tienen que contratar a término al menos el 75 % de la energía de sus usuarios que no pueden contratar por sí mismos<Cita f="ley-24065" loc="art. 9" />.
 
@@ -160,11 +159,11 @@ Con 100 MW, $R = 10$ Ω y fp 1 (valores del simulador): a 132 kV son 437 A y 5,7
 
 ### Energía y potencia: dos cosas que se pagan distinto
 
-La **energía** (kWh) es cuánto consumiste en el período. La **potencia** (kW) es la velocidad a la que la pedís. A una casa (Tarifa 1) se le cobra un cargo fijo y la energía; a una mediana demanda (Tarifa 2) además un cargo por cada kW de **capacidad de suministro contratada**, haya consumido o no<Cita f="enre-contrato" loc="Tarifa 2, inciso 4" />. Es lo que cuesta que la red esté dimensionada para vos.
+La **energía** (kWh) es cuánto consumiste en el período. La **potencia** (kW) es la velocidad a la que la pedís. A una casa (Tarifa 1) se le cobra un cargo fijo y la energía; a una mediana demanda (Tarifa 2) además un cargo por cada kW de **capacidad de suministro contratada**, haya consumido o no<Cita f="enre-contrato" loc="Tarifa 2, inciso 4" />. Esto sale del texto original del contrato, que tuvo modificaciones posteriores (por ejemplo en el recargo por factor de potencia): para los valores mirá el cuadro tarifario vigente. Es lo que cuesta que la red esté dimensionada para vos.
 
 ### Demanda y despacho
 
-La demanda cambia con la hora y la estación: en el Reino Unido, por ejemplo, los picos de enero caen cerca de las 18 h<Cita f="mackay-sustainable" loc="cap. 26, figura 26.1" />. En Argentina el récord que abre el tema fue de verano y de siesta. El despacho tiene que cubrirla respetando las restricciones de la red: la norma manda un despacho económico basado en el costo del sistema<Cita f="ley-24065" loc="art. 36" />.
+La demanda cambia con la hora y la estación: en Gran Bretaña, por ejemplo, los picos de enero caen cerca de las 18 h<Cita f="mackay-sustainable" loc="cap. 26, figura 26.1" />. En Argentina el récord que abre el tema fue de verano y de siesta. El despacho tiene que cubrirla respetando las restricciones de la red: la norma manda un despacho económico basado en el costo del sistema<Cita f="ley-24065" loc="art. 36" />.
 
 ### La matriz de 2025 y la trampa del "renovable"
 
