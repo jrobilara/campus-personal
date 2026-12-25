@@ -21,7 +21,7 @@ pasos:
   - id: s-diseno
     titulo: "Inventá tu lenguaje en una sola página"
     detalle: |-
-      Antes de programar, escribí `MANUAL.md`, la única página que va a leer quien use tu lenguaje (acá, Chispa), con cinco programas cortos. Uno es `adivina.chispa`:
+      Primero escribí `MANUAL.md`, la única página que leerá quien use tu lenguaje (acá, Chispa), con cinco programas cortos. Uno, `adivina.chispa`:
 
       ```
       # Adiviná el número
@@ -44,7 +44,7 @@ pasos:
       mostrar "¡Era " + secreto + "! Lo sacaste en " + veces + " intentos"
       ```
 
-      Debajo, las reglas: enteros, textos y `verdadero`/`falso`; `+ - * / %` (`/` redondea hacia abajo; `+` también une textos), `== != < <= > >=`, `y o no`; `sea` crea una variable y `=` la cambia; llaves obligatorias, que no abren variables nuevas; `si` y `mientras` exigen verdadero o falso; `funcion` va fuera de todo bloque; internas `preguntar(texto)`, `numero(texto)`, `azar(a, b)`; `#` comenta. Sin punto y coma.
+      Reglas: enteros, textos, `verdadero`/`falso`; `+ - * / %` (`/` redondea hacia abajo; `+` también une textos), `== != < <= > >=`, `y o no`; `sea` crea una variable y `=` la cambia; las llaves son obligatorias y no abren variables; `si` y `mientras` exigen verdadero o falso; `funcion` va fuera de todo bloque y siempre termina en `devolver`; adentro ve sus variables y las de afuera (no las de quien la llamó); `=` cambia la propia o, si no hay, la de afuera; internas `preguntar(texto)`, `numero(texto)`, `azar(a, b)`; `#` comenta. Sin punto y coma. Las horas suponen intentar antes de copiar.
     fuente: ci-scan
   - id: s-gramatica
     titulo: "Escribí la gramática"
@@ -120,7 +120,7 @@ pasos:
   - id: s-sint-base
     titulo: "Empezá el analizador sintáctico"
     detalle: |-
-      Cada regla de la gramática va a ser un método (se llama descenso recursivo). `sintactico.py`; probá antes el léxico con `python -c "from lexico import separar; print(separar('sea x = 2'))"`.
+      Cada regla de la gramática va a ser un método (se llama descenso recursivo). `sintactico.py`; probá antes el léxico con `python3 -c "from lexico import separar; print(separar('sea x = 2'))"` (en Windows, `py` en vez de `python3`, acá y en adelante).
 
       ```python
       from errores import ErrorChispa
@@ -187,7 +187,10 @@ pasos:
           self.exige("(")
           parametros = []
           while not self.acepta(")"):
-            parametros.append(self.nombre())
+            p = self.nombre()
+            if p in parametros:
+              raise ErrorChispa(linea, f"el parámetro '{p}' está repetido")
+            parametros.append(p)
             if not self.acepta(","):
               self.exige(")")
               break
@@ -288,7 +291,7 @@ pasos:
         return Analizador(fuente).programa()
       ```
 
-      Mirá tu primer árbol: `python -c "from pprint import pprint; from sintactico import analizar; pprint(analizar('sea x = 2 + 3 * 4'))"`. El `'*'` tiene que quedar adentro del `'+'`. Si sale un error de sangría, todos los métodos van con 2 espacios dentro de la clase.
+      Mirá tu primer árbol: `python3 -c "from pprint import pprint; from sintactico import analizar; pprint(analizar('sea x = 2 + 3 * 4'))"`. El `'*'` tiene que quedar adentro del `'+'`. Si sale un error de sangría, todos los métodos van con 2 espacios dentro de la clase.
     fuente: ci-parse
   - id: s-valores
     titulo: "Empezá el intérprete: valores y errores"
@@ -432,7 +435,7 @@ pasos:
   - id: s-funciones
     titulo: "Sumá funciones y recursión"
     detalle: |-
-      Cada llamada tiene sus propias variables. Final:
+      Final:
 
       ```python
         def llamar(self, nombre, valores, linea):
@@ -442,7 +445,7 @@ pasos:
             raise desconocido(nombre, [*self.funciones, *INTERNAS], linea)
           cuantos = INTERNAS[nombre] if nombre in INTERNAS else len(parametros)
           if len(valores) != cuantos:
-            raise ErrorChispa(linea, f"'{nombre}' recibe {cuantos} datos y le pasaste {len(valores)}")
+            raise ErrorChispa(linea, f"'{nombre}' recibe {cuantos} {'dato' if cuantos == 1 else 'datos'} y le pasaste {len(valores)}")
           if nombre == "preguntar":
             return self.entrada(texto(valores[0]) + " ")
           if nombre == "numero":
@@ -466,7 +469,7 @@ pasos:
   - id: s-arrancar
     titulo: "Hacelo correr y jugá"
     detalle: |-
-      `chispa.py` une las piezas y convierte cualquier falla en un mensaje:
+      `chispa.py` une las piezas y traduce las fallas:
 
       ```python
       import sys
@@ -481,13 +484,17 @@ pasos:
           sys.exit("Uso: python chispa.py PROGRAMA.chispa")
         sys.setrecursionlimit(10_000)        # para que tu recursión llegue más hondo
         try:
-          with open(sys.argv[1], encoding="utf-8") as f:
+          with open(sys.argv[1], encoding="utf-8-sig") as f:
             fuente = f.read()
           Interprete().correr(analizar(fuente))
         except ErrorChispa as e:
           sys.exit(f"Error en la {e}")
         except OSError as e:
           sys.exit(f"No pude leer el archivo: {e}")
+        except UnicodeDecodeError:
+          sys.exit("El archivo no está en UTF-8: guardalo de nuevo con esa codificación")
+        except (ValueError, OverflowError, MemoryError):
+          sys.exit("Error: un número demasiado grande (más de unas 4300 cifras) o falta memoria")
         except RecursionError:
           sys.exit("Error: demasiadas llamadas o paréntesis anidados (¿una función sin fin?)")
         except (KeyboardInterrupt, EOFError):
@@ -498,12 +505,12 @@ pasos:
         main()
       ```
 
-      Corré `python chispa.py adivina.chispa` (en Windows, `py`). Probá una función que se llame a sí misma sin fin: tiene que avisar, no volcar una pantalla de Python.
+      Corré `python3 chispa.py adivina.chispa`. Una función que se llama sin fin tiene que avisar.
     fuente: recursion
   - id: s-pruebas
     titulo: "Fijá el comportamiento con pruebas"
     detalle: |-
-      `pruebas.py`; agregá un caso por cada error que encuentres. Corré `python pruebas.py`:
+      `pruebas.py`; agregá un caso por cada error que encuentres. Corré `python3 pruebas.py`:
 
       ```python
       import unittest
@@ -545,7 +552,7 @@ pasos:
     fuente: unittest
 listoCuando:
   - Otra persona, leyendo solo tu MANUAL.md, escribe un programa de 20 líneas que corre
-  - python pruebas.py termina con OK
+  - python3 pruebas.py termina con OK
   - Ante un nombre mal escrito, el error dice la línea y sugiere el nombre correcto
 seguridad:
   - "Chispa no tiene funciones para leer archivos ni usar la red: si las sumás, un programa ajeno puede usarlas sobre tus cosas"

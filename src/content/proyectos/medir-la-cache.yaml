@@ -22,7 +22,7 @@ pasos:
   - id: s-sistema
     titulo: "Preguntale a tu sistema qué cachés tiene"
     detalle: |-
-      Antes de medir, anotá lo que dice el sistema. En Linux corré `lscpu -C`. En la PC de la prueba (un procesador AMD de 4 núcleos y 8 hilos) las tres primeras columnas fueron:
+      Antes de medir, anotá lo que dice el sistema. En Linux corré `lscpu -C`. (En los comandos de esta guía, Python es `python3`; con el entorno virtual activado también vale `python`.) En la PC de la prueba (un procesador AMD de 4 núcleos y 8 hilos) las tres primeras columnas fueron:
 
       ```
       NAME ONE-SIZE ALL-SIZE
@@ -74,7 +74,7 @@ pasos:
       }
       ```
 
-    fuente: csapp
+    fuente: drepper
   - id: s-medir
     titulo: "Medí nanosegundos por acceso"
     detalle: |-
@@ -178,7 +178,7 @@ pasos:
       plt.savefig("escalera.png", dpi=130)
       ```
 
-      Corré `python graficar.py` y abrí `escalera.png`.
+      Corré `python3 graficar.py` y abrí `escalera.png`.
     fuente: matplotlib
   - id: s-leer
     titulo: "Leé los escalones"
@@ -193,7 +193,7 @@ pasos:
       ```
 
       El primer salto cae pegado a L1. El segundo empieza antes de los 512 KiB y el tercero es una rampa que arranca antes de los 4 MiB: L3 la comparten los núcleos, y con arreglos grandes se suma otro costo, traducir direcciones (la TLB). Además la PC tenía otros programas corriendo, que ocupan caché. Está bien si ves al menos dos escalones cerca de tus tamaños, aunque tus nanosegundos sean otros. Si es una línea casi plana y baja, no estás recorriendo al azar. Si hay mucho serrucho, cerrá programas, enchufá la notebook y repetí; en Linux podés fijar un núcleo con `taskset -c 2 ./escalera`.
-    fuente: csapp
+    fuente: drepper
   - id: s-matriz
     titulo: "Sumá una matriz por filas y por columnas"
     detalle: |-
@@ -229,7 +229,7 @@ pasos:
       }
       ```
 
-    fuente: csapp
+    fuente: dive
   - id: s-matriz-medir
     titulo: "Medí los dos órdenes"
     detalle: |-
@@ -274,7 +274,7 @@ pasos:
 
       ```
       gcc -O2 -fno-tree-vectorize -std=c17 matriz.c -o matriz
-      ./matriz > matriz.csv && python resumen.py matriz.csv
+      ./matriz > matriz.csv && python3 resumen.py matriz.csv
       gcc -O2 -fno-tree-vectorize -std=c17 -S -masm=intel matriz.c
       ```
 
@@ -353,13 +353,13 @@ pasos:
       }
       ```
 
-    fuente: csapp
+    fuente: drepper
   - id: s-resultados
     titulo: "Corré la lista y explicá la diferencia"
     detalle: |-
       ```
       gcc -O2 -fno-tree-vectorize -std=c17 lista.c -o lista
-      ./lista > lista.csv && python resumen.py lista.csv
+      ./lista > lista.csv && python3 resumen.py lista.csv
       ```
 
       En la prueba:
@@ -374,7 +374,7 @@ pasos:
 listoCuando:
   - Tu escalera.png muestra al menos dos escalones cerca de los tamaños que informa lscpu
   - Podés decir, con tus números, cuántas veces más lento fue sumar por columnas y por qué
-  - Las tres versiones (filas, columnas y lista) dan la misma suma y el programa no corta con error
+  - "matriz y lista terminan sin el aviso «las sumas no coinciden»: en cada programa las formas de recorrer dan lo mismo"
 seguridad:
   - "Los programas piden hasta 256 MiB: en una máquina con poca memoria libre bajá los tamaños antes de correrlos"
 seguir:
@@ -382,13 +382,27 @@ seguir:
   - Contar fallos de caché con perf stat y comparar los dos órdenes de la matriz
   - Cambiar el tamaño del nodo a 16 o 128 bytes y explicar cómo cambia la escalera
 fuentes:
-  - id: csapp
+  - id: drepper
+    tipo: articulo
+    autor: Ulrich Drepper
+    titulo: "What Every Programmer Should Know About Memory"
+    edicion: "versión 1.0, 2007"
+    url: https://www.akkadia.org/drepper/cpumemory.pdf
+    ubicacion: "§3.2 y §3.3.2"
+  - id: dive
     tipo: libro
-    autor: Randal E. Bryant y David R. O'Hallaron
-    titulo: "Computer Systems: A Programmer's Perspective"
-    edicion: "3.ª ed., 2015"
-    ubicacion: "cap. 6, The Memory Hierarchy, y cap. 9, Virtual Memory (TLB)"
-    url: https://csapp.cs.cmu.edu/
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, cap. 11: Storage and the Memory Hierarchy"
+    edicion: "versión web"
+    url: https://diveintosystems.org/book/C11-MemHierarchy/locality.html
+    ubicacion: "§11.1 (L3 compartida entre núcleos) y §11.3 (localidad)"
+  - id: ostep-tlb
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 19: Paging, Faster Translations (TLBs)"
+    edicion: "versión 1.10"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf
+    ubicacion: "cap. 19"
   - id: lscpu
     tipo: doc-oficial
     autor: util-linux

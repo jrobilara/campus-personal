@@ -27,8 +27,8 @@ pasos:
       pip install Pillow cryptography
       ```
 
-      En Windows, con PowerShell: `py -m venv venv`, `venv\Scripts\Activate.ps1` y el mismo pip. Si PowerShell no te deja activar: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`. En Ubuntu o Debian, si el primer comando dice que falta ensurepip, instalá el paquete python3-venv y repetilo. Se probó en Linux con Python 3.12.3, Pillow 13.0.0 y cryptography 51.0.1; en Windows no se probó. Hace falta Python 3.10 o posterior. Sabés que anda si `python -c "import PIL, cryptography"` no muestra nada.
-    fuente: venv
+      En Windows, con PowerShell: `py -m venv venv`, `venv\Scripts\Activate.ps1` y el mismo pip. Si PowerShell no te deja activar: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process`, que vale solo para esa ventana. Con el entorno activado el comando es `python`; fuera de él, en Ubuntu es `python3`. En Ubuntu o Debian, si el primer comando dice que falta ensurepip, instalá el paquete python3-venv y repetilo. Probado en Linux (Python 3.12.3, Pillow 13.0.0, cryptography 51.0.1), no en Windows. Hace falta Python 3.10 o posterior. Anda si `python -c "import PIL, cryptography"` no muestra nada.
+    fuente: ps-scope
   - id: s-foto
     titulo: "Prepará una foto tuya en PNG"
     detalle: |-
@@ -42,10 +42,10 @@ pasos:
       img = ImageOps.exif_transpose(Image.open(origen)).convert("RGB")
       limpia = Image.frombytes("RGB", img.size, img.tobytes())  # solo píxeles, sin metadatos
       limpia.save(destino, "PNG")
-      print(f"{destino}: {img.width}×{img.height}, entran {img.width * img.height * 3 // 8 - 4} bytes")
+      print(f"{destino}: {img.width}×{img.height}, entran {img.width * img.height * 3 // 8 - 48} bytes de texto")
       ```
 
-      Corré `python preparar.py mi-foto.jpg foto.png`. PNG comprime sin perder nada: los píxeles que guardás son los que vas a leer. Además deja afuera los metadatos de la foto del celular, que pueden incluir dónde la sacaste. Con una imagen de 800×600 la salida fue `foto.png: 800×600, entran 179996 bytes`; con la tuya cambian los tres números. Si dice que no puede identificar la imagen (pasa con HEIC), exportala antes como JPEG.
+      Corré `python preparar.py mi-foto.jpg foto.png`. PNG comprime sin perder nada: los píxeles que guardás son los que vas a leer. Usá una foto común: el programa quita la transparencia y no sirve para imágenes de 16 bits. También quita el perfil de color, así que los tonos pueden cambiar apenas. Además deja afuera los metadatos, que pueden incluir dónde la sacaste. Con una imagen de 800×600 la salida fue `foto.png: 800×600, entran 179952 bytes de texto` (48 menos que la capacidad: el largo, la sal, el nonce y la etiqueta que vas a ver). Si dice que no puede identificar la imagen (pasa con HEIC), exportala antes como JPEG.
     fuente: png
   - id: s-bytes
     titulo: "Pasá texto a bytes y calculá cuánto entra"
@@ -132,7 +132,7 @@ pasos:
   - id: s-leer
     titulo: "Leelos de vuelta"
     detalle: |-
-      Agregá esto al final de `esconder.py`:
+      Al final, agregá:
 
       ```python
       def leer_bytes(canales, desde, cuantos):
@@ -153,11 +153,18 @@ pasos:
           return descifrar(leer_bytes(canales, 4, largo), clave).decode("utf-8")
 
 
+      def clave_nueva():
+          clave = getpass("Clave: ")
+          if not clave or getpass("Repetila: ") != clave:
+              sys.exit("Clave vacía o no coincide")
+          return clave
+
+
       if __name__ == "__main__":
           match sys.argv[1:]:
               case ["esconder", foto, mensaje, salida]:
                   with open(mensaje, encoding="utf-8") as f:
-                      esconder(foto, f.read(), salida, getpass("Clave: "))
+                      esconder(foto, f.read(), salida, clave_nueva())
               case ["leer", foto]:
                   print(leer(foto, getpass("Clave: ")), end="")
               case _:
@@ -174,7 +181,7 @@ pasos:
       python esconder.py leer secreta.png
       ```
 
-      Pide la clave sin mostrarla. La salida de la prueba, con una carta de 97 bytes:
+      Pide la clave sin mostrarla (dos veces al esconder). La salida de la prueba, con una carta de 97 bytes:
 
       ```
       Escondidos 145 bytes en secreta.png (entraban 180000)
@@ -182,7 +189,7 @@ pasos:
       Llevá el cuaderno: ¡no te olvides!
       ```
 
-      Los 145 son 97 de la carta, 4 del largo, 16 de sal, 12 de nonce y 16 que agrega AES-GCM para detectar cambios. Con otra clave tiene que decir `Clave equivocada, o los datos se modificaron`. Si tu consola de Windows no dibuja el emoji, el problema puede ser la tipografía: probá en Windows Terminal.
+      Los 145 son 97 de la carta, 4 del largo, 16 de sal, 12 de nonce y 16 que agrega AES-GCM para detectar cambios. Con otra clave tiene que decir `Clave equivocada, o los datos se modificaron`. Si sale `UnicodeDecodeError`, la carta no quedó en UTF-8: guardala de nuevo con esa codificación; `FileNotFoundError` es un nombre mal escrito. Si Windows no dibuja el emoji, probá en Windows Terminal.
   - id: s-diferencia
     titulo: "Mirá qué cambió"
     detalle: |-
@@ -268,10 +275,16 @@ fuentes:
     titulo: "cryptography: Key derivation functions (Scrypt)"
     url: https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/
     ubicacion: Scrypt
+  - id: ps-scope
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Set-ExecutionPolicy
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy
+    ubicacion: "-Scope Process"
   - id: venv
     tipo: doc-oficial
     autor: Python Software Foundation
     titulo: "venv: Creation of virtual environments"
     url: https://docs.python.org/3/library/venv.html
-    ubicacion: "How venvs work (activación y política de ejecución)"
+    ubicacion: "How venvs work (activación)"
 fechaVerificacion: 2026-12-24

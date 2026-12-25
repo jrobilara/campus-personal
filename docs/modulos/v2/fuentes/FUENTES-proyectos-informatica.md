@@ -16,11 +16,14 @@ Probado con Python 3.12.3, Pillow 13.0.0 y cryptography 51.0.1, sobre una imagen
 | 4 | Calidad de JPEG de 0 a 95, por defecto 75 | s-jpeg (usa 95) | pillow | JPEG, quality | WebFetch |
 | 5 | No repetir nonce; InvalidTag si cambian datos o clave; nonce de 96 bits | s-cifrar | aead | AESGCM | WebFetch |
 | 6 | n, r, p de scrypt | s-cifrar | kdf | Scrypt | WebFetch; los 128 MiB son 128·r·n, cuenta propia |
-| 7 | Activar el entorno en bash y PowerShell; política de ejecución | s-entorno | venv | How venvs work | WebFetch |
+| 7 | Activar el entorno en bash y PowerShell | s-entorno | venv | How venvs work | WebFetch |
+| 8 | `-Scope Process` afecta solo a esa sesión de PowerShell (una directiva de grupo puede imponerse) | s-entorno | ps-scope | -Scope y Example 6 | WebFetch; no probado en Windows |
 
 - Magnitudes: 2 a 4 h es la estimación del plan, para unas 100 líneas ya escritas en la guía; costo 0 (todo libre).
 - Números propios: la carta de 97 bytes es inventada; 145, 180000, 591, 338349 y la máxima 1 y 4 son salida de la corrida.
 - Sin fuente: que muchas aplicaciones de mensajería recomprimen las fotos (conocimiento general; el paso propone comprobarlo por el tamaño).
+
+Ronda 1 de correcciones (2026-12-25): se aplicaron los hallazgos de `verificacion/proyecto-*.md`. El código se volvió a extraer de los YAML a carpetas vacías y se corrió todo.
 
 ## medir-la-cache
 
@@ -28,7 +31,9 @@ Probado con gcc 13.3.0, Python 3.12.3 y matplotlib 3.11.2, en un Ryzen 5 3450U (
 
 | # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
 |---|---|---|---|---|---|
-| 1 | Jerarquía de memoria y localidad | s-ciclo, s-matriz, s-lista-medir | csapp | cap. 6 | **Solo el prefacio del libro** (descripción del cap. 6); el capítulo no es de acceso libre y no se leyó. TLB en cap. 9: tampoco leído |
+| 1 | Línea de 64 bytes; prefetch en recorrido secuencial y no al azar; escalones con bordes poco netos; costo de la TLB | s-ciclo, s-leer, s-lista-medir | drepper | §3.2 y §3.3.2 | Texto del PDF (pdftotext) |
+| 1b | Recorrer una matriz por filas o por columnas; L3 compartida entre núcleos | s-matriz | dive | §11.3 y §11.1 | WebFetch (citas) |
+| 1c | La TLB guarda traducciones de direcciones | s-leer (respaldo) | ostep-tlb | cap. 19 | Texto del PDF (pdftotext) |
 | 2 | lscpu informa las cachés; en máquinas virtuales refleja lo que ve el sistema invitado | s-sistema | lscpu | -C, --caches | WebFetch; las columnas ONE-SIZE y ALL-SIZE salen de la corrida |
 | 3 | -O2 de gcc 13.3 incluye la vectorización de bucles | s-assembler | gcc | Optimize Options | WebFetch (resumen de la página); comprobado en el assembler generado |
 | 4 | Ejes logarítmicos | s-ejes | matplotlib | Axis scales | No releída: el código se corrió y el gráfico se miró |
@@ -48,7 +53,7 @@ Probado con OpenJDK 17.0.21 y Python 3.12.3 en un Ryzen 5 3450U (4 núcleos, 8 h
 | 3 | Contador compartido sin protección pierde sumas | s-carrera | ostep-hilos | cap. 26, §26.3 | pdftotext del capítulo (se ubicó la sección y el ejemplo del contador) |
 | 4 | Aceleración = tiempo en serie / tiempo en paralelo; ley de Amdahl | s-medir, s-amdahl | dive | §14.4 | WebFetch; la fórmula en la página es una imagen, se usó la forma estándar que ya cita el tema planificacion-y-concurrencia |
 | 5 | GIL: un solo hilo ejecuta Python; build free-threaded desde 3.13; `sys._is_gil_enabled()` | s-python | freethreading, threading | howto y "GIL and CPU-bound work" | WebFetch |
-| 6 | En 3.14 el build sin GIL tiene soporte oficial | s-python | py314 | What's New, PEP 779 | **Solo el título de la sección** en el índice; el cuerpo no entró en la lectura |
+| 6 | En 3.14 el build sin GIL tiene soporte oficial y es opcional | s-python | pep779, py314 | PEP 779 | WebFetch (estado y fases); el verificador leyó también What's New |
 
 - Cuentas propias: s = 0,20; 1,66 y 3,29 (Karp-Flatt / Amdahl sobre la salida mostrada).
 - Sin probar: Windows, Python sin GIL, instalación del JDK.
