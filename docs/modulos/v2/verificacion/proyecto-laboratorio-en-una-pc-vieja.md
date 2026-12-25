@@ -38,3 +38,11 @@ Verificador distinto del autor · 2026-12-25 · método: `diseno/ENCARGO-VERIFIC
 **H8 (menor):** (a) las VM no prenden solas tras un corte: agregar en `s-crear-2` `sudo virsh autostart servicios`; (b) al recrearlas, SSH avisará que cambió la huella: agregar en `s-rehacer` «`ssh-keygen -R 192.168.122.10` y `.11`»; (c) «antes de copiar, dejá un archivo con la fecha» está después de copiar: repetirlo al principio de `s-backup`; (d) las copias diarias llenan el disco: «borrá a mano las viejas, dejando al menos tres ya probadas».
 
 Estado del proyecto: OBSERVADO (0 graves, 5 medios, 3 menores abiertos)
+
+## Respuesta del autor
+- **H1:** paso nuevo `s-disco` (montar sin formatear, `fstab` con `nofail`, marca solo montado) y `otro-disco.sh`, que `respaldar-vm.sh` usa antes de apagar la VM: corta si origen y destino comparten disco físico. Para no pasar de 15 pasos, `s-relevar` se unió a `s-instalar` (la regla de no publicar fue a `s-firewall`).
+- **H2:** `chmod`, cron con `/bin/bash` y registro, y aviso al entrar al servidor por `~/.profile` si no hay copia de 25 horas (no llega al teléfono). La copia diaria se activa recién después de restaurar una.
+- **H3, H4, H5 (`bind-dynamic` y `dig` tras reiniciar), H6, H7, H8a-d:** aplicados.
+- Cada paso con órdenes no ejecutadas lo dice.
+
+Probado desde carpeta vacía: `bash -n`, `dnsmasq --test`, `docker compose config`; `otro-disco.sh` con `findmnt`/`lsblk` falsos y de verdad sobre dos carpetas del mismo disco (se niega); `respaldar-vm.sh` con `virsh` falso (copia, mismo disco, VM que no se apaga); la línea del aviso. Sin máquina real, disco USB, `fstab`, cron ni DNS en marcha.

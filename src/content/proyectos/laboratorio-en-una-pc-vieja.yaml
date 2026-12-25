@@ -25,28 +25,23 @@ prerrequisitos:
   - Instalar Linux y manejarte en la terminal
   - Saber qué son una dirección IP, un puerto y el DNS
 pasos:
-  - id: s-relevar
-    titulo: "Antes de borrar: copiá, anotá y poné límites"
-    detalle: |-
-      Instalar **borra todo el disco** de la PC vieja. Primero prendela con su sistema actual y copiá fotos, documentos, claves guardadas del navegador y licencias a otro equipo; abrí algunos archivos allá para ver que llegaron. Preguntá si alguien más la usó.
-      Anotá modelo, memoria, disco (marca, modelo y tamaño) y si el BIOS tiene activada la virtualización (VT-x o AMD-V). Dibujá la red: router, PC vieja por cable, tu notebook.
-      Reglas del laboratorio: **no se publica a internet** (nada de redirigir puertos en el router), se entra solo desde la red de tu casa y lo que necesite verse se mira por un túnel SSH. No pongas datos reales que no tengas en otro lado. No la abras: ni la fuente ni el gabinete; que las rejillas queden libres.
-      Todo lo que sigue se hace en la PC vieja o desde tu notebook. **Escrito sin máquina dedicada**: no se ejecutaron la instalación, las órdenes con `sudo` ni VM reales (los scripts, con `virsh` de mentira).
   - id: s-instalar
-    titulo: "Instalá Ubuntu Server en el disco correcto"
+    titulo: "Copiá lo que haya e instalá en el disco correcto"
     detalle: |-
-      Bajá la imagen de Ubuntu Server 24.04 de `releases.ubuntu.com`, con `SHA256SUMS` y `SHA256SUMS.gpg`. Desde Linux, en una carpeta con los tres:
+      Instalar **borra todo el disco** de la PC vieja. Antes copiá a otro equipo lo que tenga (fotos, documentos, claves del navegador, licencias) y abrí algo allá. Anotá marca, modelo y tamaño del disco, y activá la virtualización (VT-x o AMD-V) en el BIOS. No abras la fuente ni el gabinete.
+      De `releases.ubuntu.com` bajá Ubuntu Server 24.04 con `SHA256SUMS` y `SHA256SUMS.gpg`:
       ```
       gpgv --keyring /usr/share/keyrings/ubuntu-archive-keyring.gpg SHA256SUMS.gpg SHA256SUMS
       sha256sum -c SHA256SUMS --ignore-missing
       ```
-      Tiene que decir `Good signature` (en castellano, «Firma correcta») y que la suma coincide; si no, no la uses. El pendrive de arranque se graba como en el proyecto `pendrive-de-rescate`.
-      En la PC vieja, **desconectá cualquier otro disco externo**. En la pantalla de almacenamiento elegí el disco por modelo y tamaño, comparando con tu anotación, no por el orden. Hasta la confirmación final podés volver atrás o apagar; al confirmar, lo que había se pierde. En la pantalla de SSH, marcá instalar el servidor OpenSSH. Elegí una contraseña larga para tu usuario y dejá actualizado con `sudo apt update && sudo apt upgrade`.
+      Tiene que decir «Firma correcta» (`Good signature`) y que la suma coincide. Grabá el pendrive como en `pendrive-de-rescate`.
+      **Desconectá otros discos.** Elegí por modelo y tamaño; hasta la confirmación final podés apagar sin perder nada. Marcá OpenSSH, poné una contraseña larga y después `sudo apt update && sudo apt upgrade`.
+      **No probado en una máquina real**, ni nada de lo que acá lleva `sudo`.
     fuente: ubuntu-inst
   - id: s-ssh
     titulo: "Entrá con clave, sin quedarte afuera"
     detalle: |-
-      El orden importa. En tu notebook: `ssh-keygen -t ed25519`, con frase de paso (si pregunta si sobrescribe, `n`). En la PC vieja, por su teclado, mirá la huella con `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`, y compará con la que muestra la notebook al conectarse por primera vez.
+      Sin probar en máquina real: el orden importa. En tu notebook: `ssh-keygen -t ed25519`, con frase de paso (si pregunta si sobrescribe, `n`). En la PC vieja, por su teclado, mirá la huella con `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`, y compará con la que muestra la notebook al conectarse por primera vez.
       1. `ssh-copy-id USUARIO@IP` y entrá con la clave **desde una segunda terminal**: tiene que pedir la frase de paso, no la contraseña. Probá `sudo true`.
       2. Dejá abierta la primera sesión hasta el final, y el teclado de la PC a mano.
       3. Creá `/etc/ssh/sshd_config.d/00-lab.conf` (vale el primer valor que se lee, por eso `00`):
@@ -63,7 +58,7 @@ pasos:
   - id: s-firewall
     titulo: "Dejá entrar solo a tu casa"
     detalle: |-
-      Con `ip -4 addr` mirá la red de tu casa (en el ejemplo, `192.168.1.0/24`; poné la tuya) y reservale en el router una dirección fija a la PC vieja. La regla que permite SSH va **antes** de encender el cortafuegos, con una sesión abierta y el teclado a mano:
+      El laboratorio **no se publica a internet** (nada de redirigir puertos) y se entra solo desde tu casa. Con `ip -4 addr` mirá su red (en el ejemplo, `192.168.1.0/24`; poné la tuya) y reservale en el router una dirección fija a la PC vieja. La regla que permite SSH va **antes** de encender el cortafuegos, con una sesión abierta y el teclado a mano:
       ```
       sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
       sudo ufw allow in on virbr0 to any port 9100 proto tcp
@@ -71,12 +66,12 @@ pasos:
       sudo ufw status
       ```
       Abrí otra conexión nueva. Si no entra, desde la que quedó: `sudo ufw disable`. La segunda regla deja que las máquinas virtuales lean las métricas del equipo.
-      Ojo para después: los puertos que Docker publica **esquivan `ufw`**. Por eso acá Docker vive dentro de una máquina virtual y sus puertos escuchan solo en `127.0.0.1`.
+      Los puertos que Docker publica **esquivan `ufw`**: por eso vive dentro de una VM y escucha solo en `127.0.0.1`. No probado en máquina real, tampoco que `ufw` conviva con `libvirt`.
     fuente: docker-fw
   - id: s-libvirt
     titulo: "Instalá el hipervisor y reservá direcciones"
     detalle: |-
-      KVM convierte a Linux en hipervisor; `libvirt` lo maneja.
+      KVM convierte a Linux en hipervisor; `libvirt` lo maneja (sin probar en máquina real).
       ```
       sudo apt install cpu-checker qemu-kvm libvirt-daemon-system virtinst
       sudo kvm-ok
@@ -111,7 +106,7 @@ pasos:
   - id: s-crear-2
     titulo: "Terminá el script y creá dos máquinas"
     detalle: |-
-      Sigue el mismo archivo. La configuración del primer arranque (cloud-init) crea el usuario `lab`, sin contraseña, con tus claves; puede usar `sudo` sin que le pidan nada.
+      Sigue. Cloud-init crea el usuario `lab`, sin contraseña, con tus claves y `sudo` libre.
       ```
       tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
       claves=$(awk '/^(ssh|ecdsa)-/ {printf "      - \"%s\"\n", $0}' "$CLAVES")
@@ -127,7 +122,7 @@ pasos:
         --cloud-init "user-data=$tmp/user-data,meta-data=$tmp/meta-data" ||
         fallar "virt-install falló; quedó $disco: miralo antes de borrarlo"
       ```
-      Creá `servicios` (MAC terminada en `10`, 3072 MB) y `pruebas` (`11`, 1536). Entrás desde tu notebook con `ssh -J USUARIO@IP lab@192.168.122.10`.
+      Sin VM real: `chmod +x ~/lab/*.sh` y creá `servicios` (MAC terminada en `10`, 3072 MB) y `pruebas` (`11`, 1536). Con `sudo virsh autostart servicios` (y `pruebas`) prenden solas tras un corte. Entrás: `ssh -J USUARIO@IP lab@192.168.122.10`.
     fuente: virt-install
   - id: s-servicios
     titulo: "Contenedores: Prometheus y Grafana en una VM"
@@ -182,7 +177,7 @@ pasos:
               expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
               for: 10m
       ```
-      `sudo docker compose up -d` y, desde la notebook, el túnel:
+      Sin probar en marcha. `sudo docker compose up -d` y, desde la notebook, el túnel:
       ```
       ssh -J USUARIO@IP -L 3000:localhost:3000 -L 9090:localhost:9090 lab@192.168.122.10
       ```
@@ -194,7 +189,7 @@ pasos:
       Un DNS para las máquinas del laboratorio, no para toda la casa: si tu router apuntara acá, con el servidor apagado nadie navegaría. En `servicios`, creá `/etc/dnsmasq.d/lab.conf`:
       ```
       listen-address=192.168.122.10
-      bind-interfaces
+      bind-dynamic
       no-resolv
       server=192.168.122.1
       domain-needed
@@ -206,31 +201,52 @@ pasos:
       ```
       ```
       sudo apt install dnsmasq dnsutils
-      sudo dnsmasq --test
+      sudo dnsmasq --test --conf-file=/etc/dnsmasq.d/lab.conf
       sudo systemctl restart dnsmasq
       dig @192.168.122.10 pruebas.casa.test +short
       ```
-      Si la instalación no logra arrancarlo porque el puerto 53 está ocupado, se arregla al reiniciarlo con ese archivo. Probá desde `pruebas`: tiene que contestar `192.168.122.11`; un nombre de `casa.test` que no existe no debe salir a internet. `.test` está reservado para pruebas.
+      Si la instalación no logra arrancarlo porque el puerto 53 está ocupado, se arregla al reiniciarlo con ese archivo. Probá desde `pruebas`: tiene que contestar `192.168.122.11`; un nombre de `casa.test` que no existe no debe salir a internet. Reiniciá `servicios` (`sudo reboot`) y repetí el `dig`: tiene que seguir contestando. Sin probar en máquina real.
     fuente: dnsmasq
+  - id: s-disco
+    titulo: "Prepará el disco de las copias y comprobá que es otro"
+    detalle: |-
+      Ubuntu Server no monta solo un USB: sin montar, la «copia» quedaría en el mismo disco. Con un disco **ya formateado** (acá no se formatea), reconocé la partición por tamaño y etiqueta:
+      ```
+      lsblk -o NAME,SIZE,FSTYPE,LABEL,TRAN,UUID
+      sudo mkdir /mnt/copias
+      sudo mount /dev/sdXN /mnt/copias
+      findmnt /mnt/copias && sudo touch /mnt/copias/.destino-backup
+      ```
+      La marca se crea solo con el disco montado. Para que monte al reiniciar: `sudo cp -n /etc/fstab /etc/fstab.antes`, sumá `UUID=EL_TUYO /mnt/copias auto nofail 0 0` y probá con `sudo findmnt --verify`. `~/lab/otro-disco.sh` compara discos físicos:
+      ```
+      #!/usr/bin/env bash
+      # otro-disco.sh DESTINO ARCHIVO : sale bien solo si son discos distintos
+      set -euo pipefail
+      discos() { lsblk -snlo NAME,TYPE "$(findmnt -nvo SOURCE -T "$1")" | awk '$2=="disk"{print $1}'; }
+      a=$(discos "$1"); b=$(discos "$2")
+      [[ -n $a && -n $b ]] && ! grep -qxF -f <(printf '%s\n' "$a") <<<"$b"
+      ```
+      No probado con discos reales.
+    fuente: mount
   - id: s-backup
     titulo: "Copia de una máquina, apagada"
     detalle: |-
-      Copiar el disco de una VM encendida puede dar una copia rota: `respaldar-vm.sh` apaga, copia y prende. Destino: un disco externo con la marca `.destino-backup`.
+      Antes, dejá en `servicios` un archivo con la fecha. Se apaga, copia y prende. Sin VM real.
       ```
       #!/usr/bin/env bash
-      # sudo ./respaldar-vm.sh NOMBRE DESTINO
       set -euo pipefail
       export LC_ALL=C LIBVIRT_DEFAULT_URI=${LIBVIRT_DEFAULT_URI:-qemu:///system}
       fallar() { echo "NO SE HIZO: $*" >&2; exit 1; }
-      [[ $# -eq 2 && -f $2/.destino-backup ]] || fallar "uso: NOMBRE DESTINO (con la marca)"
+      [[ $# -eq 2 && -f $2/.destino-backup ]] || fallar "NOMBRE DESTINO (con marca)"
       estado=$(virsh domstate "$1") || fallar "no existe la VM $1"
+      disco=$(virsh domblklist "$1" --details | awk '$2=="disk"{print $4; exit}')
+      bash "$(dirname "$0")/otro-disco.sh" "$2" "$disco" || fallar "$2 no es otro disco"
       if [[ $estado != "shut off" ]]; then
-        trap 'virsh start "$1" >/dev/null || echo "no pude prender $1" >&2' EXIT
+        vm=$1; trap 'virsh start "$vm" >/dev/null || echo "no pude prender $vm" >&2' EXIT
         virsh shutdown "$1" >/dev/null
         for ((i = 0; i < 60; i++)); do [[ $(virsh domstate "$1") == "shut off" ]] && break; sleep 2; done
-        [[ $(virsh domstate "$1") == "shut off" ]] || fallar "$1 no se apagó"
+        [[ $(virsh domstate "$1") == "shut off" ]] || fallar "$1 no se apagó: mirá virsh list --all"
       fi
-      disco=$(virsh domblklist "$1" --details | awk '$2=="disk"{print $4; exit}')
       final=$2/$1-$(date +%F_%H%M%S)
       mkdir -- "$final.parcial"
       qemu-img convert -O qcow2 "$disco" "$final.parcial/disco.qcow2"
@@ -241,7 +257,7 @@ pasos:
   - id: s-restaurar
     titulo: "Restaurá en una máquina de prueba"
     detalle: |-
-      Para que la copia sea diaria: `sudo crontab -e`, línea `0 4 * * * /home/USUARIO/lab/respaldar-vm.sh servicios /RUTA` (no avisa si falla: mirá las carpetas). Apagá la original y restaurá con:
+      Sacá una copia (`sudo bash respaldar-vm.sh servicios /mnt/copias`), apagá la original (`sudo virsh shutdown servicios`) y restaurá con:
       ```
       #!/usr/bin/env bash
       # sudo ./probar-restauracion.sh COPIA
@@ -264,24 +280,30 @@ pasos:
         --graphics none --noautoconsole
       ```
   - id: s-limpiar
-    titulo: "Comprobá, medí el tiempo y sacá la prueba"
+    titulo: "Comprobá, sacá la prueba y dejá la copia diaria"
     detalle: |-
-      Entrá por SSH a la restaurada (misma dirección que la original) y comprobá que tu cambio está: antes de copiar, dejá un archivo con la fecha. Anotá minutos desde que corriste el script hasta que entraste: es tu RTO. Lo creado después de la copia no está: eso es tu RPO.
-      Para sacar la prueba, mirá primero qué disco usa:
-      ```
-      sudo virsh domblklist prueba-restauracion
-      ```
-      Tiene que terminar en `prueba-restauracion.qcow2`. Si dice otra cosa, frená. Si es ese:
+      Entrá por SSH a la restaurada y buscá tu archivo con la fecha. Minutos hasta entrar: tu RTO; lo creado después de la copia es tu RPO.
+      `sudo virsh domblklist prueba-restauracion` tiene que terminar en `prueba-restauracion.qcow2`; si no, frená. Después:
       ```
       sudo virsh destroy prueba-restauracion
       sudo virsh undefine prueba-restauracion
       sudo rm -i /var/lib/libvirt/images/prueba-restauracion.qcow2
+      sudo virsh start servicios
       ```
-      `destroy` corta la energía de la VM, no la borra; `undefine` quita su definición; `rm -i` pregunta antes de borrar el disco: contestá `n` si dudás. Volvé a prender la original con `sudo virsh start servicios`.
+      `rm -i` pregunta antes: ante la duda, `n`. Recién ahora, la copia diaria (`sudo crontab -e`):
+      ```
+      0 4 * * * /bin/bash /home/USUARIO/lab/respaldar-vm.sh servicios /mnt/copias >>/var/log/copia-lab.log 2>&1
+      ```
+      Para que avise, agregá al final de tu `~/.profile`; lo ves al entrar al servidor (no llega al teléfono):
+      ```
+      find /mnt/copias -maxdepth 1 -name 'servicios-2*' ! -name '*.parcial' -mmin -1500 2>/dev/null |
+        grep -q . || echo "OJO: no hay copia de servicios de las últimas 25 horas"
+      ```
+      Borrá a mano las copias viejas, dejando al menos tres probadas. Sin probar en máquina real.
   - id: s-medir
     titulo: "Medí cuánto gasta y cuánto cuesta por mes"
     detalle: |-
-      Con un medidor comercial entre la pared y la PC, sin abrir nada ni tocar cables de 220 V, y sin pasar el máximo que dice su etiqueta. Medí watts en reposo y con carga (`timeout 600 sh -c 'yes >/dev/null & yes >/dev/null & wait'` en una VM, o uno por núcleo), y mejor: dejalo 48 horas y leé los kWh acumulados, que ya promedian. Sacá el precio del kWh de tu factura, con impuestos. `costo.py`:
+      **Primero `sudo poweroff`** y esperá que se detenga; recién entonces desenchufá de la ficha, con manos y piso secos. Poné un medidor comercial entre la pared y la PC (sin zapatillas ni alargues), sin abrir nada ni tocar cables, sin pasar su máximo. Medí watts en reposo y con carga (`timeout 600 sh -c 'yes >/dev/null & yes >/dev/null & wait'` en una VM, o uno por núcleo), y mejor: dejalo 48 horas y leé los kWh acumulados, que ya promedian. Sacá el precio del kWh de tu factura, con impuestos. `costo.py`:
       ```
       # costo.py VATIOS_PROMEDIO PRECIO_DEL_KWH
       import sys
@@ -299,7 +321,7 @@ pasos:
     titulo: "Rehacelo desde tus archivos"
     detalle: |-
       Juntá en una carpeta con Git los scripts, `compose.yaml`, `prometheus.yml`, `alertas.yml`, `lab.conf` y un `README.md` con el orden exacto, incluidas las órdenes que tipeaste a mano. Ni claves privadas ni contraseñas. Guardá una copia fuera del servidor.
-      La prueba final: borrá las dos VM (mirando cada disco como en el paso de limpiar) y volvé a armarlas solo leyendo tus archivos, con un reloj al lado. Cada vez que tengas que recordar algo que no está escrito, agregalo. Los datos de Grafana no salen de los archivos: salen de la copia, y por eso se prueban las dos cosas.
+      La prueba final: primero sacá una copia **nueva** de `servicios`, restaurala en la VM de prueba, comprobá que está lo tuyo y sacá la prueba. Recién entonces borrá las dos VM (mirando cada disco antes) y armalas solo leyendo tus archivos, con reloj. SSH avisará que cambió la huella: `ssh-keygen -R 192.168.122.10` y `.11`. Cada vez que tengas que recordar algo que no está escrito, agregalo. Los datos de Grafana no salen de los archivos: salen de la copia, y por eso se prueban las dos cosas.
       Reinstalar el equipo entero desde cero vuelve a borrar el disco: hacelo solo cuando las copias estén fuera de él y las hayas restaurado.
 listoCuando:
   - Rehiciste las dos máquinas siguiendo tus archivos en menos de una tarde
@@ -350,10 +372,15 @@ fuentes:
     autor: Prometheus
     titulo: Alerting rules
     url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+  - id: mount
+    tipo: doc-oficial
+    autor: util-linux (Linux man-pages)
+    titulo: mount(8)
+    url: https://man7.org/linux/man-pages/man8/mount.8.html
   - id: dnsmasq
     tipo: doc-oficial
     autor: Simon Kelley
     titulo: "dnsmasq(8), página de manual"
     url: https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html
-    ubicacion: "--listen-address, --bind-interfaces, --no-resolv, --local, --host-record y --test"
+    ubicacion: "--listen-address, --bind-dynamic, --no-resolv, --local, --host-record y --test"
 fechaVerificacion: 2026-12-25
