@@ -1,0 +1,163 @@
+tarjetas:
+  - id: t-regla-aprendida
+    frente: ¿Qué diferencia una regla aprendida de una escrita?
+    dorso: La escrita la pone una persona; la aprendida sale de ajustar una función a ejemplos ya resueltos.
+    fuente: cornell-intro
+  - id: t-clasificar-o-regresar
+    frente: Querés estimar cuántos días va a tardar un ticket. ¿Es clasificación o regresión?
+    dorso: Regresión, porque la respuesta es un número y no una categoría.
+    fuente: cornell-intro
+  - id: t-linea-de-base
+    frente: En un problema de clasificación, ¿cuál es la línea de base más simple?
+    dorso: Contestar siempre la categoría más común del entrenamiento.
+    fuente: cornell-knn
+  - id: t-logit
+    frente: ¿Qué es el logit en regresión logística?
+    dorso: "El logaritmo de las chances, ln(p / (1 − p)), que el modelo calcula como suma ponderada de las variables."
+    fuente: cornell-logistica
+  - id: t-escalar-knn
+    frente: ¿Por qué escalás las variables antes de usar kNN?
+    dorso: Porque la distancia la domina la variable con los números más grandes, importe o no.
+    fuente: skl-escalado
+  - id: t-calibrado
+    frente: Un clasificador calibrado marca 100 casos con 0,8. ¿Cuántos esperás que sean positivos?
+    dorso: Alrededor de 80.
+    fuente: skl-calibracion
+  - id: t-coeficiente-causa
+    frente: El peso de "reclamos" es positivo. ¿Prueba que los reclamos causan bajas?
+    dorso: No; es una asociación con las demás variables fijas, y puede haber un factor que no mediste.
+    fuente: skl-coeficientes
+  - id: t-kmeans-arranque
+    frente: ¿Por qué se corre k-medias varias veces con distintos centros iniciales?
+    dorso: Porque puede quedar en un mínimo local que depende de dónde arrancó.
+    fuente: skl-clusters
+
+ejercicios:
+  - id: e-probabilidad-baja
+    tipo: numerico
+    enunciado: Un modelo logístico de bajas usa z = −1 + 0,8 · reclamos − 0,05 · meses. ¿Qué probabilidad de baja le da a un cliente con 3 reclamos y 10 meses? Contestá en porcentaje, con un decimal.
+    respuesta: 71.1
+    tolerancia: { absoluta: 0.2 }
+    unidad: "%"
+    explicacion: |
+      $z = -1 + 0{,}8 \cdot 3 - 0{,}05 \cdot 10 = 0{,}9$. Después $p = 1/(1 + e^{-0{,}9}) \approx 0{,}711$.
+    erroresComunes:
+      - valor: 90
+        explicacion: Ese 0,9 es el logit, no la probabilidad. Falta pasarlo por la curva logística.
+      - valor: 28.9
+        explicacion: Calculaste 1 − p, la probabilidad de que se quede. Fijate el signo del exponente.
+    fuente: cornell-logistica
+  - id: e-kmeans-paso
+    tipo: numerico
+    enunciado: "k-medias en una dimensión, con k = 2. Puntos (minutos de llamada): 1, 2, 3, 10, 11 y 15. Centros iniciales: 2 y 10. Hacé una vuelta completa (asignar y mover). ¿Dónde queda el segundo centro?"
+    respuesta: 12
+    tolerancia: { absoluta: 0.01 }
+    unidad: min
+    explicacion: |
+      Van al centro 2 los puntos 1, 2 y 3; al centro 10, los puntos 10, 11 y 15. El segundo se mueve a $(10 + 11 + 15)/3 = 12$.
+    erroresComunes:
+      - valor: 11
+        explicacion: Esa es la mediana del grupo. k-medias mueve el centro al promedio.
+      - valor: 10
+        explicacion: Ese es el centro inicial. Después de asignar, el centro se mueve.
+    fuente: skl-clusters
+  - id: e-orden-knn
+    tipo: ordenar
+    enunciado: Vas a evaluar un kNN con variables escaladas sobre un cliente de prueba. Ordená los pasos.
+    pasos:
+      - Separar los clientes en entrenamiento y prueba.
+      - Calcular media y desvío de cada variable usando solo el entrenamiento.
+      - Escalar el cliente de prueba y los de entrenamiento con esos valores.
+      - Medir la distancia del cliente de prueba a cada cliente de entrenamiento.
+      - Tomar los k más cercanos y votar.
+    explicacion: La media y el desvío se aprenden del entrenamiento, así que primero hay que separarlo. Las distancias se miden sobre los valores ya escalados.
+    fuente: skl-escalado
+  - id: e-parejas-familias
+    tipo: emparejar
+    enunciado: Uní cada pedido con el tipo de problema.
+    pares:
+      - { izquierda: Marcar si un correo es spam con correos ya rotulados, derecha: Clasificación supervisada }
+      - { izquierda: Estimar el consumo del mes que viene con meses anteriores, derecha: Regresión supervisada }
+      - { izquierda: Armar grupos de clientes parecidos sin rótulos, derecha: Agrupamiento no supervisado }
+      - { izquierda: Un robot que mejora probando acciones y recibiendo premios, derecha: Aprendizaje por refuerzo }
+    distractores: [Regla escrita a mano]
+    explicacion: Lo que cambia es qué señal recibe el algoritmo, respuestas, nada o premios.
+    fuente: google-ml-intro
+  - id: e-exactitud-contra-base
+    tipo: opcion-multiple
+    enunciado: De 1000 clientes, 80 se van. Tu modelo acierta el 90 % en datos que no vio. ¿Qué podés decir?
+    opciones:
+      - texto: Está por debajo de decir siempre "se queda"
+        correcta: true
+        explicacion: La línea de base acierta 920 de 1000, o sea 92 %.
+      - texto: Es muy bueno porque supera el 50 %
+        explicacion: El 50 % no es la referencia cuando las clases están desbalanceadas.
+      - texto: Falta escalar las variables para saberlo
+        explicacion: La comparación con la línea de base no depende de cómo entrenaste.
+      - texto: Detecta 9 de cada 10 bajas
+        explicacion: La exactitud no dice cuántas bajas detecta; mezcla los dos grupos.
+    fuente: cornell-knn
+
+problemas:
+  - id: p-knn-k
+    enunciado: Corré el código de la lección y cambiá k (1, 5, 15, 51 y 600). Anotá la exactitud escalada de cada uno y explicá qué pasa en los extremos. Es para ver los extremos; para elegir k se usa validación (tema siguiente).
+    fuente: cornell-knn
+    ubicacion: "secciones sobre k y el clasificador constante"
+    dificultad: intermedio
+  - id: p-baja-propia
+    enunciado: "En el generador de la lección, dejá la línea que sortea el gasto pero sacalo de la lista de variables (quedan antigüedad y reclamos) y anotá kNN con y sin escalar. Después agregá a la lista rng.uniform(0, 1000000), puro azar, y repetí. Hacé las dos versiones con las semillas 1 a 10. ¿Cuál se rompe y contra qué línea de base lo medís?"
+    fuente: skl-escalado
+    ubicacion: Standardization
+    dificultad: intermedio
+
+trivia:
+  - id: q-base-mayoria
+    pregunta: El 95 % de las transacciones son legítimas. ¿Cuánto acierta decir siempre "legítima"?
+    opciones:
+      - { texto: "95 %", correcta: true }
+      - { texto: "50 %" }
+      - { texto: "5 %" }
+      - { texto: "0 %" }
+    explicacion: Acierta todas las legítimas, que son 95 de cada 100. Por eso es la línea de base.
+    dificultad: basico
+    fuente: cornell-knn
+  - id: q-logistica-rango
+    pregunta: ¿Qué devuelve la curva logística cuando el logit vale 0?
+    opciones:
+      - { texto: "0,5", correcta: true }
+      - { texto: "0" }
+      - { texto: "1" }
+      - { texto: "0,25" }
+    explicacion: e elevado a 0 es 1, así que 1 / (1 + 1) = 0,5. El 0,25 es la pendiente de la curva en ese punto.
+    dificultad: basico
+    fuente: cornell-logistica
+  - id: q-sin-etiquetas
+    pregunta: ¿Cuál de estos algoritmos trabaja sin etiquetas?
+    opciones:
+      - { texto: "k-medias", correcta: true }
+      - { texto: "k vecinos más cercanos" }
+      - { texto: "Regresión logística" }
+      - { texto: "Regresión lineal múltiple" }
+    explicacion: k-medias agrupa puntos sin respuesta conocida. kNN suena parecido, pero vota con etiquetas.
+    dificultad: basico
+    fuente: skl-clusters
+  - id: q-knn-todos
+    pregunta: ¿Qué contesta un kNN de clasificación cuando k es igual al total de ejemplos?
+    opciones:
+      - { texto: "Siempre la clase más común", correcta: true }
+      - { texto: "La clase del ejemplo más cercano" }
+      - { texto: "La clase menos frecuente" }
+      - { texto: "Una clase al azar en cada caso" }
+    explicacion: Todos los ejemplos votan siempre, así que el resultado no depende de la entrada.
+    dificultad: intermedio
+    fuente: cornell-knn
+  - id: q-escala-estandar
+    pregunta: ¿Qué hace la estandarización a una variable?
+    opciones:
+      - { texto: "Le resta la media y la divide por el desvío", correcta: true }
+      - { texto: "Le resta la mediana y la divide por el máximo" }
+      - { texto: "La divide por la suma de sus valores" }
+      - { texto: "Reemplaza cada valor por su logaritmo" }
+    explicacion: El resultado queda con media 0 y desvío 1. La media y el desvío se calculan en entrenamiento.
+    dificultad: intermedio
+    fuente: skl-escalado

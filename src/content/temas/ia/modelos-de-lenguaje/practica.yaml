@@ -1,0 +1,169 @@
+tarjetas:
+  - id: t-que-predice
+    frente: ¿Qué calcula un modelo de lenguaje en cada paso de la generación?
+    dorso: Una distribución de probabilidad sobre el próximo token.
+    fuente: jm-intro
+  - id: t-token-palabra
+    frente: ¿Es lo mismo un token que una palabra?
+    dorso: No; puede ser una palabra, parte de una, un signo o bytes.
+    fuente: jm-tokens
+  - id: t-embedding
+    frente: ¿Qué es el embedding de un token?
+    dorso: El vector de números aprendidos que lo representa dentro de la red.
+    fuente: jm-transformers
+  - id: t-atencion
+    frente: ¿Qué es la salida de la atención para un token?
+    dorso: Un promedio ponderado de vectores de valor, con pesos que salen de comparar consulta y claves.
+    fuente: vaswani-2017
+  - id: t-temperatura-baja
+    frente: ¿Qué le pasa a la distribución cuando bajás la temperatura?
+    dorso: La opción de mayor puntaje se lleva más probabilidad.
+    fuente: jm-transformers
+  - id: t-top-p
+    frente: ¿Qué opciones conserva top-p?
+    dorso: El grupo más chico de las más probables cuya suma llega al menos a p.
+    fuente: holtzman-2020
+  - id: t-contexto
+    frente: ¿Qué es la ventana de contexto?
+    dorso: La cantidad de texto que el modelo puede tener en cuenta al generar.
+    fuente: anthropic-glosario
+  - id: t-rag
+    frente: ¿Qué hace un sistema RAG antes de generar la respuesta?
+    dorso: Busca pasajes en una colección de documentos y los pone en el contexto.
+    fuente: lewis-2020
+  - id: t-inyeccion
+    frente: ¿Qué es la inyección de instrucciones?
+    dorso: Meter órdenes maliciosas en el texto que el modelo procesa para que las siga.
+    fuente: jm-intro
+
+ejercicios:
+  - id: e-softmax-dos
+    tipo: numerico
+    enunciado: Dos tokens tienen puntajes 2 y 0. Con temperatura 1, ¿qué probabilidad tiene el primero? En %, con un decimal.
+    respuesta: 88.1
+    tolerancia: { absoluta: 0.15 }
+    unidad: "%"
+    explicacion: |
+      $e^2 / (e^2 + e^0) = 7{,}389 / 8{,}389 = 0{,}881$.
+    erroresComunes:
+      - valor: 100
+        explicacion: Repartiste en proporción a los puntajes (2 de 2). Softmax exponencia primero, y e a la 0 es 1.
+      - valor: 73.1
+        explicacion: Esa es la cuenta con temperatura 2.
+    fuente: jm-transformers
+  - id: e-bigrama
+    tipo: numerico
+    enunciado: En el corpus «el gato come pescado. el gato duerme. el perro come carne.», según un modelo de bigramas sin suavizado, ¿qué probabilidad hay de que después de «gato» venga «duerme»? Respondé en %.
+    respuesta: 50
+    tolerancia: { absoluta: 0.5 }
+    unidad: "%"
+    explicacion: |
+      «gato» aparece 2 veces: una sigue «come» y otra «duerme». $1/2 = 50$ %.
+    erroresComunes:
+      - valor: 33.3
+        explicacion: Dividiste por las 3 oraciones. El denominador son las apariciones de «gato».
+    fuente: jm-ngramas
+  - id: e-orden-generacion
+    tipo: ordenar
+    enunciado: El texto de entrada ya está escrito. Ordená lo que pasa para generar el primer token nuevo, muestreando.
+    pasos:
+      - Partir el texto en tokens.
+      - Reemplazar cada token por su vector.
+      - Pasar los vectores por las capas de atención y densas.
+      - Obtener un puntaje para cada token del vocabulario.
+      - Convertir los puntajes en probabilidades con softmax.
+      - Sortear un token según esas probabilidades.
+    explicacion: Sin tokens no hay vectores, sin capas no hay puntajes, y no se puede sortear antes de tener probabilidades.
+    fuente: jm-intro
+  - id: e-parejas-conceptos
+    tipo: emparejar
+    enunciado: Uní cada concepto con lo que hace.
+    pares:
+      - { izquierda: Preentrenamiento, derecha: Enseña a predecir el token siguiente en mucho texto }
+      - { izquierda: Ajuste con instrucciones, derecha: Entrena a responder pedidos a partir de ejemplos }
+      - { izquierda: Temperatura, derecha: Aplana o acentúa la distribución antes de sortear }
+      - { izquierda: Top-p, derecha: Descarta la cola de opciones poco probables }
+      - { izquierda: RAG, derecha: Trae documentos al contexto antes de responder }
+    distractores: [Garantiza que la respuesta sea cierta]
+    explicacion: Ninguna de estas técnicas garantiza que lo generado sea verdadero.
+    fuente: jm-intro
+  - id: e-rag-invencion
+    tipo: verdadero-falso
+    enunciado: Si el sistema usa RAG con documentos confiables, ya no hace falta verificar las citas que devuelve.
+    respuesta: false
+    justificacion: RAG puede reducir las invenciones, pero la búsqueda puede fallar y el texto generado puede apartarse del pasaje.
+    fuente: jm-rag
+
+problemas:
+  - id: p-bigrama
+    enunciado: Armá un modelo de bigramas con un texto tuyo (tus mensajes de commit, por ejemplo, sin datos privados), generá veinte frases y anotá en qué se rompen y cuántas son copia textual de tu texto. Repetí con trigramas y compará las dos cosas.
+    fuente: jm-ngramas
+    ubicacion: "§3.1 y §3.4"
+    dificultad: intermedio
+  - id: p-evaluar
+    enunciado: "Juntá 30 preguntas inventadas o públicas, parecidas a las que te tocan resolver, con respuesta que puedas comprobar (no mandes datos del trabajo ni de personas: ni nombres, ni claves, ni nada interno); pasalas por un asistente dos veces cada una y anotá aciertos, inventos y cambios entre corridas. Decidí para cuáles lo usarías sin revisar."
+    fuente: jm-intro
+    ubicacion: "§1.9"
+    dificultad: avanzado
+
+trivia:
+  - id: q-salida
+    pregunta: ¿Qué entrega un modelo de lenguaje en cada paso?
+    opciones:
+      - { texto: "Probabilidades para el próximo token", correcta: true }
+      - { texto: "La respuesta completa de una sola vez" }
+      - { texto: "Un valor de verdad por cada frase" }
+      - { texto: "La página web de donde sacó el dato" }
+    explicacion: La respuesta se arma token por token. La probabilidad no mide verdad ni apunta a una fuente.
+    dificultad: basico
+    fuente: jm-intro
+  - id: q-softmax-suma
+    pregunta: ¿Cuánto suman las probabilidades que salen de una softmax?
+    opciones:
+      - { texto: "1", correcta: true }
+      - { texto: "La temperatura" }
+      - { texto: "El total de los puntajes" }
+      - { texto: "La cantidad de opciones" }
+    explicacion: Cada exponencial se divide por la suma de todas.
+    dificultad: basico
+    fuente: vaswani-2017
+  - id: q-temperatura-alta
+    pregunta: Subís la temperatura de 1 a 2. ¿Qué pasa con la opción favorita?
+    opciones:
+      - { texto: "Pierde probabilidad", correcta: true }
+      - { texto: "Gana probabilidad" }
+      - { texto: "Queda igual" }
+      - { texto: "Pasa a ser la menos probable" }
+    explicacion: Las probabilidades se emparejan, pero el orden entre opciones no cambia.
+    dificultad: intermedio
+    fuente: jm-transformers
+  - id: q-rag-efecto
+    pregunta: ¿Qué se puede esperar de agregar RAG a un asistente?
+    opciones:
+      - { texto: "Menos inventos, aunque no cero", correcta: true }
+      - { texto: "Cero inventos si el corpus es bueno" }
+      - { texto: "Que el modelo se reentrene solo" }
+      - { texto: "Respuestas idénticas en cada intento" }
+    explicacion: El modelo sigue generando texto; los documentos ayudan pero no lo obligan.
+    dificultad: intermedio
+    fuente: jm-rag
+  - id: q-temp-cero
+    pregunta: Usás un servicio por internet que te deja poner la temperatura en 0. ¿Qué afirmación es prudente?
+    opciones:
+      - { texto: "Puede cambiar entre una llamada y otra", correcta: true }
+      - { texto: "La salida es siempre idéntica" }
+      - { texto: "La salida es siempre correcta" }
+      - { texto: "La salida se vuelve aleatoria" }
+    explicacion: Según la documentación de Anthropic, ni con temperatura 0 el resultado es del todo determinista.
+    dificultad: avanzado
+    fuente: anthropic-glosario
+  - id: q-raiz-dk
+    pregunta: En la atención por producto escalado, ¿para qué se divide por la raíz de d_k?
+    opciones:
+      - { texto: "Para que la softmax no se sature", correcta: true }
+      - { texto: "Para que los pesos sumen 1" }
+      - { texto: "Para bajar la temperatura" }
+      - { texto: "Para mirar solo tokens cercanos" }
+    explicacion: Con vectores largos el producto crece. De que sumen 1 ya se ocupa la softmax.
+    dificultad: avanzado
+    fuente: vaswani-2017

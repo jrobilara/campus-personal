@@ -17,14 +17,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
-| Ampliación: 25 temas + rótulos de diagramas, SUBIDO (f0d801f), e2e 354/354; prueba en vivo corriendo | main | director | mirar resultado; traer main a contenido/ia, contenido/cultura y contenido/ampliacion |
-| Proyectos de datos y probabilidad (6), escribiéndose | contenido/ampliacion | ad9c1fa4a9dc62a31 | verificar |
+| Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
+| Proyectos de datos y probabilidad (6), en contraste | contenido/ampliacion | verif. a010e0f588f3a963d · autor ad9c1fa4a9dc62a31 | corregir |
 | Proyectos de servidores y soporte (6), ESCRITOS, sin contraste | contenido/ampliacion | autor a31bf6d740006b267 | lanzar verificador (mirar: laboratorio sin máquina real, frase del backup, `grabar.sh`) |
-| IA: 6 temas validados; 4 proyectos en contraste | contenido/ia | autor a46516bccb9e770dc | corregir, Opus de proyectos, cobertura, publicar |
-| Cultura general 1, 2, 3 y 8: APROBADOS | contenido/cultura | — | validación Opus con los otros 4 |
-| Cultura general 4 a 7, en ronda 2 | contenido/cultura | verif. a234ac2f8b2c03429 · autor a988fad823064fad5 | cerrar |
+| IA: 6 temas y 4 proyectos validados por Opus, área encendida; check, build, unitarias y enlaces en verde; e2e corriendo (`scratchpad/e2e.sh`, dos mitades) | contenido/ia | director | unir a main, publicar, vivo.mjs |
+| Cultura general 1 a 8: APROBADOS, área armada en borrador, capturas y enlaces bien, main traído | contenido/cultura | — | validación Opus |
 
-EN COLA: contraste de proyectos de servidores y soporte · proyectos de arquitecturas, matemática y software (9) · cultura general 9 y 10 · proyectos de cultura · validación Opus de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
+EL DUEÑO AUTORIZÓ (25/12, ~03:06) SEGUIR DE A UN SUBAGENTE POR VEZ aunque el cupo pase el 80 %; los frenos de 88 y 92 % siguen. A las 4:10 se renueva y vuelve el tope de 5. En este orden (1 terminado, 2 corriendo): 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
+DESPUÉS: proyectos de arquitecturas, matemática y software (9) · proyectos de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
+En contenido/ia hay arreglos chicos de la app (flechas en lugar de emoji) que salen con el área.
 Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos) y build con CAMPUS_ESTRICTO=1.
 
 Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).

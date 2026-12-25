@@ -113,7 +113,7 @@ function Arbol(p: De<'arbol'>) {
         <table>
           <thead><tr><th scope="col">Atributo</th><th scope="col">Ganancia en la raíz</th></tr></thead>
           <tbody>
-            {ATRIBUTOS.map((a, i) => <tr key={a}><th scope="row">{a}{a === mejor.atributo ? ' ◀ el mejor' : ''}</th><td>{num(g[i]!.ganancia, 3)}</td></tr>)}
+            {ATRIBUTOS.map((a, i) => <tr key={a}><th scope="row">{a}{a === mejor.atributo ? ' ← el mejor' : ''}</th><td>{num(g[i]!.ganancia, 3)}</td></tr>)}
           </tbody>
         </table>
       </div>
@@ -124,7 +124,7 @@ function Arbol(p: De<'arbol'>) {
         { clave: 'aciertos', etiqueta: 'Días bien clasificados (de 14)', valor: r.aciertos },
       ]} />
       <p className="sim-aprendizaje-resumen">
-        {prof === 0 ? 'Sin ninguna pregunta, lo mejor es decir siempre la respuesta más común.' : `Con hasta ${prof} ${prof === 1 ? 'pregunta' : 'preguntas'} seguidas acierta ${r.aciertos} de 14 días.`}
+        {prof === 0 ? 'Sin ninguna pregunta, lo mejor es decir siempre la respuesta más común.' : `Con ${prof === 1 ? 'una sola pregunta' : `hasta ${prof} preguntas seguidas`} acierta ${r.aciertos} de 14 días.`}
       </p>
       <p className="sim-nota">Datos: tabla 1 de Quinlan, “Induction of Decision Trees” (1986).</p>
       <div className="sim-controles">
@@ -153,7 +153,7 @@ function Neuronal(p: De<'red'>) {
   return (
     <div className="sim-cuerpo">
       <div>
-        <p className="sim-muestreo-titulo">La red: azul continuo suma, rojo cortado resta; más grueso, más peso</p>
+        <p className="sim-muestreo-titulo">La red: línea continua suma, línea cortada resta; más grueso, más peso</p>
         <svg className="sim-aprendizaje-red" viewBox="0 0 240 140" role="img" aria-label={`Red con 2 entradas, ${neuronas} neuronas ocultas y 1 salida, época ${e.epoca}.`}>
           {e.red.oculta.map((f, i) => [
             linea(f[0]!, 30, 45, 120, yOculta(i), `a${i}`), linea(f[1]!, 30, 95, 120, yOculta(i), `b${i}`),

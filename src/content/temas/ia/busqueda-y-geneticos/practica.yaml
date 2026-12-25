@@ -1,0 +1,178 @@
+tarjetas:
+  - id: t-ciega-vs-informada
+    frente: ¿Qué tiene una búsqueda informada que no tiene una ciega?
+    dorso: Una estimación de cuánto falta para el objetivo (heurística) para decidir qué mirar primero.
+    fuente: cs188-informada
+  - id: t-f-de-a-estrella
+    frente: En A*, ¿qué suma la función f(n)?
+    dorso: El costo ya recorrido hasta n más la estimación de lo que falta.
+    fuente: hart-1968
+  - id: t-admisible
+    frente: ¿Qué significa que una heurística sea admisible?
+    dorso: Que nunca estima más que el costo real que falta.
+    fuente: hart-1968
+  - id: t-consistente
+    frente: Con una heurística consistente, ¿qué operación de A* deja de hacer falta?
+    dorso: Reabrir nodos ya cerrados.
+    fuente: hart-1968
+  - id: t-optimo-local
+    frente: ¿Por qué la escalada puede quedarse con una mala solución?
+    dorso: Porque llega a un punto donde ningún cambio chico mejora, aunque lejos haya algo mejor.
+    fuente: luke
+  - id: t-temperatura-recocido
+    frente: En recocido simulado, ¿qué pasa con los cambios que empeoran cuando baja la temperatura?
+    dorso: Se aceptan cada vez menos.
+    fuente: luke
+  - id: t-mutacion
+    frente: ¿Qué aporta la mutación que la cruza sola no puede?
+    dorso: Valores que ya no están en ningún individuo de la población en esa posición.
+    fuente: luke
+  - id: t-elitismo
+    frente: ¿Qué hace el elitismo en un algoritmo genético?
+    dorso: Copia a la mejor solución a la generación siguiente sin cambiarla.
+    fuente: luke
+  - id: t-encadenamiento
+    frente: ¿Desde dónde arranca un sistema de reglas que encadena hacia atrás?
+    dorso: Desde una hipótesis, buscando los hechos que la probarían.
+    fuente: mit-reglas
+
+ejercicios:
+  - id: e-f-a-estrella
+    tipo: numerico
+    enunciado: A* llegó a un nodo por un camino de costo 14 y su heurística dice que faltan 7. ¿Cuánto vale f en ese nodo?
+    respuesta: 21
+    tolerancia: { absoluta: 0.1 }
+    unidad: puntos
+    explicacion: |
+      $f = g + h = 14 + 7 = 21$.
+    erroresComunes:
+      - valor: 7
+        explicacion: Ese es solo h, lo que se estima que falta.
+      - valor: 14
+        explicacion: Ese es solo g, lo ya recorrido.
+    fuente: hart-1968
+  - id: e-recocido
+    tipo: numerico
+    enunciado: En un recocido simulado la solución nueva es 3 puntos peor y la temperatura es 2. ¿Con qué probabilidad se acepta? Respondé en %, con un decimal.
+    respuesta: 22.3
+    tolerancia: { absoluta: 0.2 }
+    unidad: "%"
+    explicacion: |
+      $e^{\Delta/t} = e^{-3/2} = e^{-1{,}5} \approx 0{,}223$, o sea 22,3 %.
+    erroresComunes:
+      - valor: 51.3
+        explicacion: Dividiste al revés. El exponente es el cambio de calidad sobre la temperatura, −3/2, no −2/3.
+      - valor: 5
+        explicacion: Usaste temperatura 1. Con t = 2 la exigencia es menor.
+    fuente: luke
+  - id: e-orden-generacion
+    tipo: ordenar
+    enunciado: Ordená los pasos de un algoritmo genético, desde que no hay nada hasta que queda lista la segunda generación.
+    pasos:
+      - Generar al azar la población inicial.
+      - Calcular la aptitud de cada individuo de esa población.
+      - Elegir a los padres según la aptitud calculada.
+      - Cruzar a los padres elegidos para obtener hijos.
+      - Mutar los hijos que salieron de la cruza.
+      - Reemplazar a la población anterior por los hijos ya mutados.
+    explicacion: No se puede elegir por aptitud sin haberla medido, ni mutar hijos que todavía no existen.
+    fuente: luke
+  - id: e-parejas-metodos
+    tipo: emparejar
+    enunciado: Uní cada método con su idea central.
+    pares:
+      - { izquierda: A*, derecha: Abre primero lo que menos costo total promete }
+      - { izquierda: Escalada, derecha: Acepta un cambio solo si mejora }
+      - { izquierda: Recocido simulado, derecha: A veces acepta empeorar y cada vez menos }
+      - { izquierda: Algoritmo genético, derecha: Combina y muta una población de soluciones }
+      - { izquierda: Minimax, derecha: Supone que el rival elige lo peor para vos }
+    distractores: [Aplica reglas si-entonces sobre hechos]
+    explicacion: Aplicar reglas a hechos es lo que hace un sistema experto, que no estaba en la lista.
+  - id: e-sobreestima
+    tipo: opcion-multiple
+    enunciado: Tu heurística a veces estima el doble de lo que realmente falta. ¿Qué podés prometer sobre A*?
+    opciones:
+      - texto: No se puede garantizar que el camino sea el óptimo.
+        correcta: true
+        explicacion: La garantía pide no sobreestimar; un camino bueno puede parecer caro y quedar sin abrir.
+      - texto: El camino sigue siendo óptimo, solo que tarda más.
+        explicacion: Es al revés del riesgo real. Sobreestimar suele apurar la búsqueda y puede costar calidad.
+      - texto: El camino es óptimo si no se reabren nodos.
+        explicacion: No reabrir quita garantías, no las agrega.
+      - texto: A* deja de encontrar cualquier camino.
+        explicacion: En un grafo finito sigue encontrando alguno; lo que se pierde es la garantía de que sea el mejor.
+    fuente: hart-1968
+
+problemas:
+  - id: p-a-estrella-a-mano
+    enunciado: Hacé A* a mano en el grafo de cinco aristas de la lección, anotando abiertos, cerrados, g y f en cada paso, primero sin reabrir y después reabriendo. Cambiá h(A) a 2 y repetí. Anotá qué cambió y por qué.
+    fuente: hart-1968
+    ubicacion: "§II, algoritmo A* y ejemplo"
+    dificultad: intermedio
+  - id: p-genetico-turnos
+    enunciado: "Programá un genético para una versión chica de los turnos (4 personas, 7 días) con tres reglas (mañana, tarde y noche cubiertas cada día; franco después de una noche; a lo sumo un franco de diferencia entre personas) y una aptitud que reste un punto por cada incumplimiento: cada turno sin cubrir en cada día, cada noche sin franco al día siguiente y cada franco de diferencia que sobre. Comparalo con probar al azar la misma cantidad de soluciones (por ejemplo, 5000), con varias semillas, y anotá cuál gana y por cuánto."
+    fuente: luke
+    ubicacion: "§3.2 y §3.3"
+    dificultad: avanzado
+
+trivia:
+  - id: q-h-cero
+    pregunta: En A*, ¿qué algoritmo queda si la heurística vale siempre 0?
+    opciones:
+      - { texto: "Búsqueda de costo uniforme (Dijkstra)", correcta: true }
+      - { texto: "Búsqueda en profundidad" }
+      - { texto: "Búsqueda voraz por heurística" }
+      - { texto: "Escalada con reinicios" }
+    explicacion: Sin estimación, f es solo el costo recorrido, así que se abre siempre lo más barato desde el origen.
+    dificultad: basico
+    fuente: cs188-informada
+  - id: q-admisible
+    pregunta: ¿Cuál de estas heurísticas para llegar manejando es seguro admisible si el costo es la distancia?
+    opciones:
+      - { texto: "La distancia en línea recta", correcta: true }
+      - { texto: "El doble de la línea recta" }
+      - { texto: "La distancia del último viaje parecido" }
+      - { texto: "La línea recta más 1 km por cada semáforo" }
+    explicacion: Ningún recorrido por calles puede ser más corto que la línea recta, así que nunca se pasa.
+    dificultad: basico
+    fuente: hart-1968
+  - id: q-genetico-garantia
+    pregunta: Un algoritmo genético corrió una noche entera. ¿Qué podés afirmar de su mejor solución?
+    opciones:
+      - { texto: "Es la mejor que vio, quizá no la óptima", correcta: true }
+      - { texto: "Es la óptima si la población era grande" }
+      - { texto: "Es la óptima si hubo elitismo" }
+      - { texto: "Es la óptima si dejó de mejorar" }
+    explicacion: Ni el tamaño, ni el elitismo, ni el estancamiento prueban que no haya algo mejor sin visitar.
+    dificultad: intermedio
+    fuente: luke
+  - id: q-mutacion-alta
+    pregunta: Si la mutación invierte cada bit con probabilidad 50 %, ¿cómo quedan los hijos?
+    opciones:
+      - { texto: "Al azar, sin rastro de sus padres", correcta: true }
+      - { texto: "Iguales a sus padres en la mitad útil" }
+      - { texto: "Siempre opuestos a sus padres" }
+      - { texto: "Mejores, porque exploran más" }
+    explicacion: Invertir con probabilidad 0,5 deja cada bit en 0 o 1 con igual chance, sin importar lo heredado.
+    dificultad: intermedio
+    fuente: luke
+  - id: q-hill-climbing
+    pregunta: ¿Qué le falta a la escalada simple para salir de un óptimo local?
+    opciones:
+      - { texto: "Poder aceptar cambios malos o saltar lejos", correcta: true }
+      - { texto: "Probar retoques todavía más chicos" }
+      - { texto: "Correr más tiempo desde el mismo punto" }
+      - { texto: "Guardar la mejor solución vista" }
+    explicacion: Desde la cima local todo paso chico baja. Hay que aceptar bajar, saltar o reiniciar.
+    dificultad: intermedio
+    fuente: luke
+  - id: q-reabrir
+    pregunta: A* con heurística admisible pero no consistente, y sin reabrir nodos cerrados. ¿Garantiza el óptimo?
+    opciones:
+      - { texto: "No, puede cerrar un nodo por un camino peor", correcta: true }
+      - { texto: "Sí, con admisible alcanza siempre" }
+      - { texto: "Sí, si los costos son positivos" }
+      - { texto: "Sí, si el grafo es finito" }
+    explicacion: Sin reabrir hace falta consistencia; con solo admisibilidad hay que poder mejorar un nodo cerrado.
+    dificultad: avanzado
+    fuente: hart-1968

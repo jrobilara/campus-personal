@@ -1,0 +1,159 @@
+tarjetas:
+  - id: t-nodo-puro
+    frente: ¿Cuánto vale la impureza de un grupo con todos los casos de la misma clase?
+    dorso: Cero, tanto en Gini como en entropía.
+    fuente: cornell-arboles
+  - id: t-ganancia
+    frente: ¿Cómo se calcula la ganancia de una pregunta?
+    dorso: Impureza antes de preguntar menos el promedio ponderado de las impurezas de las ramas.
+    fuente: quinlan
+  - id: t-voraz
+    frente: ¿Qué quiere decir que el árbol se arma de forma voraz?
+    dorso: Elige la mejor partición del momento y no vuelve atrás, así que no garantiza el mejor árbol.
+    fuente: quinlan
+  - id: t-inestable
+    frente: ¿Por qué se dice que un árbol es inestable?
+    dorso: Porque un cambio chico en los datos puede producir un árbol muy distinto.
+    fuente: skl-arbol
+  - id: t-bootstrap
+    frente: ¿Cómo se arma cada muestra en bagging?
+    dorso: Sorteando casos del entrenamiento con reposición.
+    fuente: cornell-bagging
+  - id: t-azar-variables
+    frente: ¿Qué agrega un bosque aleatorio al bagging de árboles?
+    dorso: En cada partición se mira solo un subconjunto de variables elegido al azar.
+    fuente: breiman
+  - id: t-boosting
+    frente: ¿Qué intenta hacer cada árbol nuevo en boosting?
+    dorso: Corregir lo que el conjunto armado hasta ahí todavía hace mal.
+    fuente: cornell-boosting
+  - id: t-permutacion
+    frente: ¿Cómo mide la importancia por permutación?
+    dorso: Mezcla los valores de una variable y mira cuánto cae el rendimiento del modelo.
+    fuente: skl-permutacion
+
+ejercicios:
+  - id: e-gini-ganancia
+    tipo: numerico
+    enunciado: Un nodo tiene 10 casos, 5 positivos y 5 negativos. Una pregunta lo parte en A (4 casos, 4 positivos) y B (6 casos, 1 positivo). ¿Cuál es la ganancia en Gini? Tres decimales.
+    respuesta: 0.333
+    tolerancia: { absoluta: 0.002 }
+    unidad: ""
+    explicacion: |
+      Antes: $2 \cdot 0{,}5 \cdot 0{,}5 = 0{,}5$. A es puro: 0. B: $2 \cdot \frac16 \cdot \frac56 = 0{,}2778$. Promedio: $0{,}4 \cdot 0 + 0{,}6 \cdot 0{,}2778 = 0{,}1667$. Ganancia: $0{,}333$.
+    erroresComunes:
+      - valor: 0.361
+        explicacion: Promediaste las dos ramas sin ponderar por la cantidad de casos.
+      - valor: 0.167
+        explicacion: Ese es el promedio de las ramas. Falta restarlo de la impureza inicial.
+    fuente: cornell-arboles
+  - id: e-boosting-paso
+    tipo: numerico
+    enunciado: "Boosting para regresión. Los valores reales son 2, 4 y 9 y el modelo inicial predice la media, 5, para todos. El árbol nuevo predice −2 para los dos primeros y 4 para el tercero. Con paso 0,5, ¿qué predice el modelo para el tercero?"
+    respuesta: 7
+    tolerancia: { absoluta: 0.01 }
+    unidad: ""
+    explicacion: |
+      $5 + 0{,}5 \cdot 4 = 7$. Todavía le faltan 2 para llegar a 9, que es el residuo de la ronda siguiente.
+    erroresComunes:
+      - valor: 9
+        explicacion: Sumaste el árbol completo. El paso 0,5 solo suma la mitad.
+      - valor: 2
+        explicacion: Ese es el residuo que queda, no la predicción.
+    fuente: cornell-boosting
+  - id: e-orden-boosting
+    tipo: ordenar
+    enunciado: Ordená una ronda de boosting para regresión, desde el principio.
+    pasos:
+      - Predecir para todos un mismo valor inicial, como la media.
+      - Calcular el residuo de cada caso con esa predicción.
+      - Entrenar un árbol chico que prediga esos residuos.
+      - Sumar al modelo ese árbol multiplicado por el paso.
+      - Recalcular los residuos con el modelo ya actualizado, para la ronda siguiente.
+    explicacion: Sin una predicción no hay residuo, y el árbol se entrena contra los residuos, no contra el valor original.
+    fuente: cornell-boosting
+  - id: e-bosque-explica
+    tipo: opcion-multiple
+    enunciado: Un bosque marca como riesgosa una solicitud, y la variable "ingresos" encabeza la importancia global por permutación, medida en datos que el modelo no usó. ¿Qué se puede afirmar?
+    opciones:
+      - texto: En general, y según esa medida, el modelo se apoya en los ingresos más que en cada una de las otras variables
+        correcta: true
+        explicacion: La importancia global describe al modelo en el conjunto de datos, no a este caso ni a la causa.
+      - texto: Los ingresos fueron la razón de este rechazo
+        explicacion: Es una medida global; en este caso pudo pesar otra variable.
+      - texto: Subir los ingresos hace que la persona pague
+        explicacion: La importancia no es un efecto causal.
+      - texto: Las demás variables no influyen
+        explicacion: Que una encabece no vuelve nulas a las otras.
+    fuente: skl-permutacion
+  - id: e-mas-arboles
+    tipo: verdadero-falso
+    enunciado: Como el error de un bosque converge al agregar árboles, un bosque grande no puede sobreajustar.
+    respuesta: false
+    justificacion: "Lo que demostró Breiman es que sumar árboles no empeora: el error tiende a un límite. No promete que ese límite sea bueno: el bosque entero puede estar ajustando ruido, y eso lo decide cómo crece cada árbol y qué datos hay. En la corrida de la tabla acierta 100 % en entrenamiento y menos de 85 % en prueba, y la regresión logística, mucho más simple, le gana en la recta."
+    fuente: breiman
+
+problemas:
+  - id: p-quinlan-mano
+    enunciado: Con la tabla de 14 días del artículo, calculá a mano la ganancia de humedad y de viento en la raíz. Compará con 0,151 y 0,048.
+    fuente: quinlan
+    ubicacion: "tabla 1 y pp. 90-91"
+    dificultad: intermedio
+  - id: p-experimento-ruido
+    enunciado: "Con el código completo de la lección, poné TAMANOS = [1000] y SEMILLAS = range(1, 9), y corrélo tres veces con RUIDO en 0.0, 0.1 y 0.3 (cerca de un minuto cada una). Contá cuántas veces gana cada modelo en las seis combinaciones. ¿En cuál el árbol de profundidad 4 queda por encima del bosque en promedio? Explicá por qué no alcanza con una semilla."
+    fuente: cornell-bagging
+    ubicacion: "Bagging y Random Forest"
+    dificultad: avanzado
+
+trivia:
+  - id: q-gini-mitad
+    pregunta: ¿Cuánto vale la impureza de Gini de un nodo con mitad positivos y mitad negativos?
+    opciones:
+      - { texto: "0,5", correcta: true }
+      - { texto: "1" }
+      - { texto: "0" }
+      - { texto: "0,25" }
+    explicacion: 2 · 0,5 · 0,5 = 0,5. El 1 es la entropía en bits de ese mismo nodo.
+    dificultad: basico
+    fuente: cornell-arboles
+  - id: q-id3-primera
+    pregunta: En los 14 días de Quinlan, ¿qué atributo queda en la raíz?
+    opciones:
+      - { texto: "El estado del cielo", correcta: true }
+      - { texto: "La humedad" }
+      - { texto: "El viento" }
+      - { texto: "La temperatura" }
+    explicacion: Tiene la mayor ganancia, unos 0,247 bits (Quinlan redondea 0,246).
+    dificultad: basico
+    fuente: quinlan
+    ubicacion: pp. 90-91
+  - id: q-promedio-correlacion
+    pregunta: ¿Qué busca elegir variables al azar en cada partición de un bosque?
+    opciones:
+      - { texto: "Que los árboles se parezcan menos entre sí", correcta: true }
+      - { texto: "Que cada árbol sea más preciso por sí solo" }
+      - { texto: "Que el árbol sea óptimo" }
+      - { texto: "Que haga falta menos datos etiquetados" }
+    explicacion: Promediar predictores muy parecidos casi no baja la varianza.
+    dificultad: intermedio
+    fuente: breiman
+  - id: q-oob
+    pregunta: ¿Con qué se estima el error "out-of-bag" de un punto?
+    opciones:
+      - { texto: "Con los árboles cuya muestra no lo incluyó", correcta: true }
+      - { texto: "Con los árboles cuya muestra lo incluyó" }
+      - { texto: "Con un solo árbol elegido al azar" }
+      - { texto: "Con el conjunto de prueba final" }
+    explicacion: Para esos árboles el punto es un dato nuevo, así que sirve como prueba sin apartar datos extra.
+    dificultad: avanzado
+    fuente: cornell-bagging
+  - id: q-boosting-blanco
+    pregunta: ¿Qué parte del error apunta sobre todo a reducir el boosting con árboles bajitos?
+    opciones:
+      - { texto: "El sesgo", correcta: true }
+      - { texto: "El ruido irreducible" }
+      - { texto: "El error de las etiquetas" }
+      - { texto: "El costo de predecir" }
+    explicacion: Un árbol bajito es muy rígido; la cadena le va sumando capacidad.
+    dificultad: intermedio
+    fuente: cornell-boosting
