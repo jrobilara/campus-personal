@@ -46,3 +46,16 @@ Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 2 medios, 2 menores)
 - **H2, aceptado:** la pantalla entra en «Está listo cuando».
 - **H3, aceptado**, código propuesto. Corrido desde el YAML: 3 pruebas en verde; `anular 999`, `abc` y repetido avisan; `ver ayer` da error.
 - **H4, aceptado.**
+
+## Cierre de ronda 2
+Sobre `03e8fe0` (2026-12-25), extraído de nuevo a una carpeta vacía.
+Las 3 pruebas pasan; `anular` de un número inexistente, `abc` o repetido avisa; `ver ayer` da error. La pantalla está en «Está listo cuando». H2, H3 y H4: **cerrados**.
+Arts. 4.7, 5.1, 5.2 d y 6 a–e en argentina.gob.ar (texto actualizado, fragmentos): consentimiento, forma, excepción contractual o profesional e información previa están respaldados. H1: **cerrado**.
+
+**H5 (menor, de la corrección): se cayeron los plazos para contestar** (la `ubicacion` sigue citando 14 y 16), y falta informar que existe el archivo (art. 6 b). En `s-datos-personales` (865 → unos 940 caracteres):
+- actual: «para qué, quién los recibe, quién es el responsable y su domicilio,»
+- nuevo: «para qué, quién los recibe, que existe el registro, quién es el responsable y su domicilio,»
+- actual: «y que se pueden ver, corregir y borrar.»
+- nuevo: «y que se pueden ver, corregir y borrar. Si lo piden, hay plazos cortos para contestar (arts. 14 y 16).»
+
+Estado del tema: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
