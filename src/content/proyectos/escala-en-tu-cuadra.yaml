@@ -82,7 +82,7 @@ pasos:
   - id: s-chica
     titulo: "Segunda pasada: que entre todo"
     detalle: |-
-      El programa te dice hasta qué tamaño puede tener el Sol para que Neptuno quede en tu cuadra. Con 100 m son 3,0 cm: una bolita o una nuez. Corré `python3 escala.py 3 100` con tu cuadra y marcá los ocho: Neptuno queda a 97,3 m.
+      El programa te dice hasta qué tamaño puede tener el Sol para que Neptuno quede en tu cuadra. Con 100 m son 3,0 cm: una bolita o una nuez. Corré de nuevo el programa con el Sol que te dio y el largo de tu cuadra (con 100 m, `python3 escala.py 3 100`) y marcá los ocho: con esas medidas Neptuno queda a 97,3 m.
 
       El precio se ve en la columna de tamaños: la Tierra ahora mide 0,28 mm, un punto de birome fina, y Júpiter 3 mm. No hay una escala en la que los planetas se vean cómodos **y** las distancias entren en la vereda: casi todo es espacio vacío. Anotá esa frase con tus palabras.
   - id: s-estrella
@@ -131,15 +131,47 @@ pasos:
       Marcá la tira en la vereda con un papel por hecho. La última marca, el iPhone, queda a 20,6 m, y 2026 a 22,5 m. Mirala desde la punta: entre el telar y el censo hay casi 9 m con solo tres marcas; entre la ENIAC y hoy se amontonan siete en 8,1 m.
 
       Ojo al contarlo: la tira muestra **cuándo** pasó cada cosa, no cuánto cambió. Y los huecos son de tu lista de diez, no años en que no pasó nada.
+  - id: s-numeros
+    titulo: "Entendé el número que te contestan"
+    detalle: |-
+      Acá «6.000» suele querer decir seis mil, y `float("6.000")` da 6. `numero.py`:
+
+      ```python
+      import re
+
+
+      def leer_numero(texto):
+          """'6000' y '6.000' son seis mil; '6,5' es seis y medio. None si hay duda."""
+          t = texto.strip()
+          miles = r"[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]+)?"
+          if not re.fullmatch(miles + r"|[0-9]+(,[0-9]+)?", t):
+              return None
+          return float(t.replace(".", "").replace(",", "."))
+
+
+      def preguntar(texto):
+          """Insiste hasta tener un número mayor que cero y sin dudas."""
+          while True:
+              dicho = input(texto + " ").strip()
+              valor = leer_numero(dicho)
+              if not valor:
+                  print("No me queda claro: 6000 o 6.000 es seis mil; decimales con coma")
+              elif "." not in dicho or not input(f"Entiendo {valor:.10g}. Enter si está bien, n si no: "):
+                  return valor, dicho
+      ```
+
+      Los puntos solo valen como separadores de miles, de a tres cifras, y los decimales van con coma. «6.5», «6 000» o «mil» dan `None`: ante la duda, el programa vuelve a preguntar en vez de adivinar.
+
   - id: s-adivinar
     titulo: "Hacé adivinar antes de mostrar"
     detalle: |-
-      `adivinar.py`, al lado de `escala.py`. Usalo antes de que la persona vea las marcas:
+      `adivinar.py`, al lado de `escala.py` y `numero.py`. Usalo antes de que la persona vea las marcas:
 
       ```python
       import sys
 
       from escala import calcular
+      from numero import preguntar
 
       filas, proxima = calcular(22)
       PREGUNTAS = [("La Tierra, si el Sol es una pelota de 22 cm: ¿cuántos mm?", filas[2][1]),
@@ -154,15 +186,10 @@ pasos:
           sys.exit("Ese archivo ya existe: elegí otro nombre")
       with salida:
           for texto, real in PREGUNTAS:
-              valor = 0.0
-              while not valor > 0:
-                  try:
-                      valor = float(input(texto + " ").replace(",", "."))
-                  except ValueError:
-                      print("Un número, sin unidades ni puntos de miles")
-              error = max(valor / real, real / valor)
-              linea = f"{texto} dijo {valor:g}, es {real:.4g}: {error:.1f} veces de diferencia"
-              print(linea, file=salida)
+              valor, dicho = preguntar(texto)
+              error = f"{max(valor / real, real / valor):.1f}".replace(".", ",")
+              es = f"{real:.4g}".replace(".", ",")
+              print(f"{texto} dijo {dicho}, es {es}: {error} veces de diferencia", file=salida)
           print("Listo: abrí el archivo recién ahora")
       ```
   - id: s-contar
@@ -176,7 +203,7 @@ pasos:
 listoCuando:
   - "Los ocho planetas están marcados en tu cuadra con la escala chica, medidos desde el mismo Sol"
   - "La tira tiene diez hechos en su lugar y abriste la fuente de cada uno"
-  - "Alguien contestó antes de ver las marcas, erró al menos una por más de 10 veces y te explicó por qué con sus palabras"
+  - "Alguien contestó las tres preguntas antes de ver las marcas, hizo el recorrido y te explicó con sus palabras la que peor le salió"
 seguridad:
   - "Solo en la vereda: no cruces midiendo ni estires la cinta a través de la calle o de una entrada de autos, y no la dejes tendida donde alguien tropiece"
   - "Con chicos, un adulto al lado todo el recorrido"

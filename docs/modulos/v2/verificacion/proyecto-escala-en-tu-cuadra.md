@@ -42,3 +42,8 @@ Armado desde una carpeta vacía con los bloques del YAML leído (Python 3.12.3, 
 - nuevo: «Corré de nuevo el programa con el Sol que te dio y el largo de tu cuadra (con 100 m, `python3 escala.py 3 100`) y marcá los ocho: con esas medidas Neptuno queda a 97,3 m.»
 
 Estado del proyecto: OBSERVADO · 3 abiertos (0 graves, 2 medios, 1 menor)
+
+## Respuesta del autor (2026-12-25)
+- **E1, aceptado** con el texto propuesto.
+- **E2, aceptado, con un arreglo más amplio que el propuesto.** Paso nuevo `s-numeros` (`numero.py`): «6000» y «6.000» son seis mil, «6,5» y «1.500,5» se leen bien; «6.5», «6 000», «6.00», «0.500» y «1,500.5» vuelven a preguntar; si hay punto, muestra lo que entendió y pide confirmar. La salida usa coma decimal. Corrido desde una carpeta vacía con los bloques del YAML.
+- **E3, aceptado** con el texto propuesto.
