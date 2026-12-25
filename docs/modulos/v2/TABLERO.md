@@ -23,11 +23,11 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
 | TANDA FINAL de proyectos (13: cultura 4, matemática 3, software 6): todos VALIDADOS y unidos, cobertura `proyectos` completa en las 13 áreas; chequeo corriendo | publica/proyectos-finales (worktree contenido-electronica) | director | build, enlaces, capturas, e2e, publicar (47 proyectos) |
 | TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
-| TRAMO 5: fuentes listas (a07751c, con 7 correcciones que MANDAN sobre PLAN-spec2). Temas 1 a 4 ESCRITOS (ebbd292), en contraste | contenido/senales (worktree contenido-refuerzo) | autor a7b96785b19eb623e · verificador (05:18) | corregir, ronda 2, Opus |
+| TRAMO 5: fuentes listas (a07751c, con 7 correcciones que MANDAN sobre PLAN-spec2). Temas 1 a 4 ESCRITOS (ebbd292), en contraste | contenido/senales (worktree contenido-refuerzo) | autor a7b96785b19eb623e · verificador af6a65f521e7e9470 | corregir, ronda 2, Opus |
 | TRAMO 5: temas modulación, líneas y antenas, química | contenido/senales | escritor ae4fce1e363ec2cc2 | contraste |
 | TRAMO 5: temas semiconductores, amplificar, potencia, FPGA | contenido/senales | escritor a2984b265cb1926d3 | contraste |
-| TRAMO 5: los 7 proyectos de PLAN-spec2 (b), EN COLA (parlante con capacitor de acople o LM386; el reductor lleva capacitor) | — | — | escribir |
-| TRAMO 5: carrera Ingeniería Electrónica y área senales-control en la app | app/ing-electronica (worktree contenido-ampliacion) | constructor a3b04702d3ce247e0 | revisar, integrar |
+| TRAMO 5: los 7 proyectos de PLAN-spec2 (b) | contenido/proyectos-senales (worktree contenido-ampliacion) | escritor adf57326a4f3b01cc | contraste |
+| TRAMO 5: carrera Ingeniería Electrónica y área senales-control: HECHA, unida a la tanda final | publica/proyectos-finales | — | falta encender el área y sumar los códigos E de los 11 temas nuevos |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: materias y cierre del tramo 4 · tramo 5 (SPEC-2).
