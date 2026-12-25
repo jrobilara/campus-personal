@@ -1,0 +1,39 @@
+# Proyecto: mesa-profesional-simulada
+Verificador distinto del autor · 2026-12-25 · método: `diseno/ENCARGO-VERIFICADOR.md`. Sobre `e242336`.
+Armado desde una carpeta vacía con los bloques del YAML, Python 3.12.3. No se probó Windows ni macOS.
+
+## Lo que hice y dio
+- `generar.py`, `copia.py`, `informe.py`, `registrar.py`: corren; no pisan la base ni la copia; el ticket repetido se rechaza.
+- Prioridad `impacto + urgencia - 1`: 1 a 5. Plazos de 240 a 2880 min (4 h a 5,3 días de 9 h). 200 × 81 = 16 200 min = 6 semanas de 2700. 81 / 1,3 = 62. Con 62, la espera media pasa de 138 a 373 min.
+- `EQ-12 no imprime`: 19 veces, 5 reabiertos. Síntomas: 57, 35, 31, 30, 26, 21. Quince tickets con `id % 13 = 0`.
+
+## Fuentes
+| Afirmación | Qué leí | Resultado |
+|---|---|---|
+| Incident y Problem de ITIL | glosario del PDF de PeopleCert, texto extraído | ✅ |
+| `lag` y agregados como ventana | sqlite.org, cita | ✅ |
+| Post-mortem sin culpas | SRE cap. 15, cita | ✅ |
+| `mode=ro`, `backup`; KCS | se probó corriendo / no abierta | sin verificar en la fuente |
+
+## Hallazgos
+**H1 (medio): «Garantías por vencer» no muestra ninguna por vencer.** Con `<= +60 días`, orden ascendente y `LIMIT 10`, a la fecha salen diez ya vencidas y quedan afuera las seis que vencen (hay 15 vencidas). En `s-informe-2`, actual
+```
+tabla("Garantías por vencer", """SELECT id, sector, garantia FROM equipos
+  WHERE garantia <= date('now', '+60 days') ORDER BY garantia LIMIT 10""")
+```
+nuevo (las dos consultas probadas)
+```
+tabla("Garantías por vencer", """SELECT id, sector, garantia FROM equipos
+  WHERE garantia BETWEEN date('now') AND date('now', '+60 days') ORDER BY garantia""")
+tabla("Garantías vencidas por sector", """SELECT sector, count(*) AS vencidas FROM equipos
+  WHERE garantia < date('now') GROUP BY sector ORDER BY vencidas DESC""")
+```
+
+**H2 (medio): «Está listo cuando» se cumple solo.** El primer criterio pasa con copiar el código y cobertura 0; el tercero solo pide que existan archivos. En `listoCuando`:
+- actual «El informe corre sobre la base y muestra plazos, espera, reaperturas y cobertura de artículos» → nuevo «El informe dice que los artículos cubren al menos 150 de los 200 tickets»
+- actual «Atendiste quince tickets y corregiste al menos un artículo que no alcanzó» → nuevo «La tabla `atencion` tiene quince tickets (la suma de `usos` da 15) y cada `no` terminó en un cambio escrito en su artículo»
+- actual «Tenés el problema, el cambio con vuelta atrás y el post-mortem escritos» → nuevo «Otra persona leyó el cambio y el post-mortem y pudo decir cómo se vuelve atrás, y quién hace cada acción, cuándo y cómo se comprueba»
+
+**H3 (menor): el ejemplo de `registrar.py` falla.** El ticket 13 es `correo no sincroniza` y el `KB-01` de ejemplo es `no imprime` (probado). Actual `python3 registrar.py mesa.db 13 KB-01 no "faltaba revisar la cola"` → nuevo `python3 registrar.py mesa.db 26 KB-01 no "faltaba revisar la cola"` (26 es `no imprime`).
+
+Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
