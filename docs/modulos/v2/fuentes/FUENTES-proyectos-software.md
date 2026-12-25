@@ -46,3 +46,15 @@
 - Números de s-conclusion: corridas de `ensayo.py` (CORTE 5 y 1 s, LENTO 0 y 0.3). El gancho se probó en un repositorio descartable: el commit roto se rechaza.
 - No probado: caídas de una hora, RabbitMQ, Docker, Windows. Newman, *Monolith to Microservices* y Richardson cap. 3 (candidatos, libros pagos) no se abrieron.
 - El plan pedía RabbitMQ/Kafka y PostgreSQL: se hizo una cola propia sobre SQLite.
+
+## la-vaquita
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | 0,1 no se representa exacto en binario | s-ejemplos | py-float | tutorial | WebFetch, cita literal |
+| 2 | `.gitignore` antes de empezar; commit por estado | s-git | progit | §2.2 | WebFetch |
+| 3 | `subTest`, `python -m unittest` | s-prueba-plata | py-unittest | subtests y CLI | WebFetch |
+| 4 | Técnicas de caja negra | s-mil | istqb | §4.2 | misma cita del tema pruebas-y-calidad, no reabierto |
+
+- Contraejemplo de s-minimo (4 pagos contra 3) corrido. Salidas pegadas: corridas. Cada paso se corrió en orden: rojo donde el texto lo dice.
+- No probado: Windows, y el uso en una juntada real.

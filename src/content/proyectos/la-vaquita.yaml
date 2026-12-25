@@ -1,0 +1,330 @@
+titulo: "La vaquita: dividir gastos sin pelear"
+resumen: "Quién le pasa cuánto a quién después del asado, en centavos enteros, sin perder ni inventar plata y con pruebas para los casos feos. Las horas suponen que intentás cada paso antes de mirar el código."
+area: software-gestion
+temas:
+  - software-gestion/pruebas-y-calidad
+  - software-gestion/git-e-integracion-continua
+  - informatica/sistemas-de-numeracion
+tipo: software
+magnitud: chico
+horas: { min: 3, max: 6 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Python, Git y un editor" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Linux o Windows, Python 3.10 o posterior y Git", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+prerrequisitos:
+  - "Escribir funciones, listas y diccionarios en Python"
+  - "Usar la terminal y haber hecho un commit"
+pasos:
+  - id: s-ejemplos
+    titulo: "Cinco cuentas en papel, antes del código"
+    detalle: |-
+      Resolvé a mano y anotá el resultado de cada una: (1) 10 pesos entre tres; (2) alguien que no tomó vino no lo paga; (3) pagaron dos personas distintas; (4) alguien puso de más y no le deben nada a nadie; (5) montos con centavos. En la primera aparece el problema: 3,33 por tres da 9,99. Decidí quién pone el centavo suelto. Esos cinco casos son tus primeros requisitos.
+
+      La regla del proyecto: la plata va en centavos enteros. Probá en Python `0.1 + 0.2` y `int(19.99 * 100)`: dan `0.30000000000000004` y `1998`.
+    fuente: py-float
+  - id: s-git
+    titulo: "Abrí el repositorio"
+    detalle: |-
+      En una carpeta nueva:
+
+      ```
+      git init
+      ```
+
+      Creá `.gitignore` con dos líneas: `__pycache__/` y `gastos.txt`. Ese archivo va a tener nombres y plata de tus amigos: no se sube. Después de cada paso en verde:
+
+      ```
+      git add .gitignore *.py
+      git commit -m "lo que hiciste, en una línea"
+      ```
+    fuente: progit
+  - id: s-prueba-plata
+    titulo: "Primero la prueba: de texto a centavos"
+    detalle: |-
+      Guardalo como `test_vaquita.py`.
+
+      ```python
+      import random, unittest
+      import vaquita
+
+      class Plata(unittest.TestCase):
+          def test_texto_a_centavos(self):
+              for texto, esperado in [("1500", 150000), ("0,1", 10), ("19.99", 1999), (" 7,05 ", 705)]:
+                  with self.subTest(texto=texto):
+                      self.assertEqual(vaquita.a_centavos(texto), esperado)
+
+          def test_rechaza_lo_ambiguo(self):
+              for texto in ("1.500", "1.500,00", "-3", "1,234", "diez", ""):
+                  with self.subTest(texto=texto), self.assertRaises(ValueError):
+                      vaquita.a_centavos(texto)
+
+      ```
+
+      Creá un `vaquita.py` vacío y corré `python3 -m unittest test_vaquita` (en Windows, `py`). Tiene que fallar porque falta la función. Si fallara por otra cosa, la prueba no está probando lo que creés.
+    fuente: py-unittest
+  - id: s-plata
+    titulo: "Leé montos sin flotantes"
+    detalle: |-
+      En el archivo `vaquita.py`. «1.500» se rechaza a propósito: puede ser mil quinientos o uno con cincuenta, y adivinar con plata no.
+
+      ```python
+      import re, sys
+
+      def a_centavos(texto):
+          """'1500', '1500,5' o '1500.50' -> centavos enteros. Sin flotantes."""
+          partes = re.fullmatch(r"([0-9]+)(?:[.,]([0-9]{1,2}))?", texto.strip())
+          if not partes:
+              raise ValueError(f"monto raro: '{texto}' (va sin puntos de miles ni signo)")
+          pesos, centavos = partes.groups()
+          return int(pesos) * 100 + int((centavos or "").ljust(2, "0"))
+
+      def pesos(centavos):
+          signo = "-" if centavos < 0 else ""
+          entero, resto = divmod(abs(centavos), 100)
+          return f"{signo}{entero},{resto:02}"
+
+      ```
+
+      Corré las pruebas: en verde. Commit.
+  - id: s-prueba-reparto
+    titulo: "Prueba del reparto"
+    detalle: |-
+      Sumá al final del archivo `test_vaquita.py` y miralo fallar.
+
+      ```python
+      class Reparto(unittest.TestCase):
+          def test_diez_pesos_entre_tres(self):
+              partes = vaquita.repartir(1000, ["Ana", "Beto", "Caro"])
+              self.assertEqual(sorted(partes.values()), [333, 333, 334])
+
+          def test_el_suelto_rota(self):
+              gente = ["Ana", "Beto", "Caro"]
+              self.assertEqual(vaquita.repartir(1000, gente, turno=1)["Beto"], 334)
+
+          def test_nadie_repetido(self):
+              with self.assertRaises(ValueError):
+                  vaquita.repartir(100, ["Ana", "Ana"])
+
+      ```
+  - id: s-repartir
+    titulo: "Repartí sin perder un centavo"
+    detalle: |-
+      En el archivo `vaquita.py`, a continuación. `divmod` da la parte pareja y cuántos centavos sobran; los sueltos van de a uno, empezando cada vez por alguien distinto, para que no los ponga siempre el mismo.
+
+      ```python
+      def repartir(total, quienes, turno=0):
+          """Parte 'total' centavos sin perder ninguno. 'turno' rota quién carga los sueltos."""
+          if not quienes or len(set(quienes)) != len(quienes):
+              raise ValueError("falta entre quiénes, o hay alguien repetido")
+          base, sueltos = divmod(total, len(quienes))
+          partes = {nombre: base for nombre in quienes}
+          for i in range(sueltos):
+              partes[quienes[(turno + i) % len(quienes)]] += 1
+          return partes
+
+      ```
+  - id: s-prueba-cuentas
+    titulo: "Pruebas de saldos y de lectura"
+    detalle: |-
+      Sumá al final del archivo `test_vaquita.py`.
+
+      ```python
+      class Cuentas(unittest.TestCase):
+          def test_el_que_no_comio_no_paga(self):
+              gastos = [("Ana", 3000, ["Ana", "Beto", "Caro"]), ("Beto", 500, ["Caro"])]
+              saldo = vaquita.saldos(["Ana", "Beto", "Caro"], gastos)
+              self.assertEqual(saldo, {"Ana": 2000, "Beto": -500, "Caro": -1500})
+              self.assertEqual(vaquita.transferencias(saldo),
+                               [("Caro", "Ana", 1500), ("Beto", "Ana", 500)])
+
+          def test_alguien_que_no_esta(self):
+              with self.assertRaises(ValueError):
+                  vaquita.saldos(["Ana"], [("Beto", 100, ["Ana"])])
+
+          def test_leer_el_archivo(self):
+              lineas = ["# asado", "gente: Ana, Beto", "Ana ; 10,5 ; carbón ;"]
+              self.assertEqual(vaquita.leer(lineas), (["Ana", "Beto"], [("Ana", 1050, ["Ana", "Beto"])]))
+
+      ```
+  - id: s-saldos
+    titulo: "Saldos"
+    detalle: |-
+      En el archivo `vaquita.py`, a continuación. Saldo positivo: le deben. Todos suman cero.
+
+      ```python
+      def saldos(gente, gastos):
+          """gastos: (quién pagó, centavos, entre quiénes). Positivo: le deben."""
+          saldo = {nombre: 0 for nombre in gente}
+          for turno, (pago, total, entre) in enumerate(gastos):
+              for nombre in (pago, *entre):
+                  if nombre not in saldo:
+                      raise ValueError(f"'{nombre}' no está en la lista de gente")
+              saldo[pago] += total
+              for nombre, parte in repartir(total, entre, turno).items():
+                  saldo[nombre] -= parte
+          return saldo
+
+      ```
+  - id: s-pagos
+    titulo: "Quién le pasa a quién"
+    detalle: |-
+      A continuación. Corré las pruebas: solo queda en rojo la de lectura.
+
+      ```python
+      def transferencias(saldo):
+          """El que más debe le paga al que más le deben, hasta que no queda nada."""
+          if sum(saldo.values()) != 0:
+              raise ValueError("los saldos no suman cero")
+          quedan, pagos = dict(saldo), []
+          while any(quedan.values()):
+              debe = min(quedan, key=lambda n: (quedan[n], n))
+              cobra = max(quedan, key=lambda n: (quedan[n], n))
+              monto = min(-quedan[debe], quedan[cobra])
+              quedan[debe] += monto
+              quedan[cobra] -= monto
+              pagos.append((debe, cobra, monto))
+          return pagos
+
+      ```
+  - id: s-minimo
+    titulo: "¿Son las menos transferencias posibles?"
+    detalle: |-
+      Con n personas nunca hacen falta más de n menos 1 pagos, porque cada uno deja en cero a alguien. Pero no siempre son las mínimas. Con saldos 6, 4, −4, −3 y −3 el programa hace 4 pagos; a mano se hace en 3: un grupo (4 con −4) se cierra solo y el otro (6 con −3 y −3) también. Buscar el mínimo exacto es buscar la mayor cantidad de grupos que sumen cero, y se vuelve carísimo al crecer la gente. Para un asado, alcanza. Escribí ese caso y comprobalo.
+  - id: s-archivo
+    titulo: "Leé los gastos de un archivo"
+    detalle: |-
+      En el archivo `vaquita.py`, a continuación. Los errores dicen en qué línea. Ahora pasan todas.
+
+      ```python
+      def leer(lineas):
+          gente, gastos = [], []
+          for numero, linea in enumerate(lineas, 1):
+              linea = linea.strip()
+              if not linea or linea.startswith("#"):
+                  continue
+              try:
+                  if linea.startswith("gente:"):
+                      gente = [n.strip() for n in linea[6:].split(",") if n.strip()]
+                      continue
+                  pago, monto, _, entre = [c.strip() for c in linea.split(";")]
+                  entre = [n.strip() for n in entre.split(",") if n.strip()]
+                  gastos.append((pago, a_centavos(monto), entre or gente))
+              except ValueError as e:
+                  raise ValueError(f"línea {numero}: {e}") from None
+          return gente, gastos
+
+      ```
+  - id: s-main
+    titulo: "El programa que se corre"
+    detalle: |-
+      Fin de `vaquita.py`.
+
+      ```python
+      def main():
+          if len(sys.argv) != 2:
+              sys.exit("uso: vaquita.py gastos.txt")
+          try:
+              with open(sys.argv[1], encoding="utf-8-sig") as archivo:
+                  gente, gastos = leer(archivo)
+              saldo = saldos(gente, gastos)
+          except (OSError, ValueError) as e:
+              sys.exit(f"no puedo: {e}")
+          for nombre, valor in saldo.items():
+              print(f"{nombre:10} {pesos(valor):>12}")
+          for debe, cobra, monto in transferencias(saldo):
+              print(f"{debe} le pasa {pesos(monto)} a {cobra}")
+
+      if __name__ == "__main__":
+          main()
+      ```
+  - id: s-mil
+    titulo: "Mil casos al azar"
+    detalle: |-
+      Al final del archivo `test_vaquita.py`. Revisa lo que tiene que valer siempre; la semilla fija repite los mismos casos.
+
+      ```python
+      class MilCasos(unittest.TestCase):
+          def test_no_se_pierde_ni_se_inventa_plata(self):
+              azar = random.Random(2026)
+              for caso in range(1000):
+                  gente = [f"p{i}" for i in range(azar.randint(1, 9))]
+                  gastos = [(azar.choice(gente), azar.randint(0, 10**7),
+                             azar.sample(gente, azar.randint(1, len(gente))))
+                            for _ in range(azar.randint(1, 12))]
+                  with self.subTest(caso=caso):
+                      saldo = vaquita.saldos(gente, gastos)
+                      self.assertEqual(sum(saldo.values()), 0)
+                      pagos = vaquita.transferencias(saldo)
+                      self.assertLessEqual(len(pagos), len(gente) - 1)
+                      for debe, cobra, monto in pagos:
+                          self.assertGreater(monto, 0)
+                          saldo[debe] += monto
+                          saldo[cobra] -= monto
+                      self.assertFalse(any(saldo.values()))
+      ```
+
+      Tienen que pasar 9 pruebas. Cambiá en `repartir` el `range(sueltos)` por `range(sueltos - 1)`: tienen que fallar. Volvé atrás.
+    fuente: istqb
+  - id: s-usar
+    titulo: "Usalo en una juntada"
+    detalle: |-
+      Guardalo como `gastos.txt`: quién pagó, cuánto, qué y entre quiénes (vacío: todos).
+
+      ```
+      gente: Ana, Beto, Caro, Dani
+      Ana  ; 18500    ; carne   ;
+      Beto ; 6200,50  ; bebidas ; Beto, Caro, Dani
+      Caro ; 1000     ; carbón  ;
+      ```
+
+      `python3 vaquita.py gastos.txt` imprimió:
+
+      ```
+      Ana            13625,00
+      Beto            -741,33
+      Caro           -5941,84
+      Dani           -6941,83
+      Dani le pasa 6941,83 a Ana
+      Caro le pasa 5941,84 a Ana
+      Beto le pasa 741,33 a Ana
+      ```
+
+      Mandá el resultado con la lista de gastos, así cada uno puede revisar. El programa no paga nada ni pide alias ni cuentas. Anotá qué te discutieron: eso es la próxima prueba.
+listoCuando:
+  - "Las 9 pruebas pasan, incluida la de mil casos al azar donde los saldos suman cero, y fallan si rompés el reparto"
+  - "`git log --oneline` muestra un commit por paso y `gastos.txt` no está en el repositorio"
+  - "Tus amigos revisaron las cuentas de una juntada real y las aceptaron"
+seguridad:
+  - "No anotes cuentas bancarias, alias de pago ni teléfonos: para la cuenta alcanzan los nombres de pila"
+  - "Los gastos de otras personas no van a un repositorio ni a una página pública"
+seguir:
+  - "Que sea una página que corre en el navegador, sin mandar los gastos a ningún servidor"
+  - "Buscar el mínimo exacto de transferencias para grupos chicos y comparar contra el método actual en los mil casos"
+fuentes:
+  - id: py-float
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "Floating-Point Arithmetic: Issues and Limitations"
+    url: https://docs.python.org/3/tutorial/floatingpoint.html
+  - id: progit
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (libre en git-scm.com)"
+    editorial: Apress
+    ubicacion: '§2.2, "Recording Changes to the Repository"'
+    url: https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository
+  - id: py-unittest
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: unittest, unit testing framework
+    url: https://docs.python.org/3/library/unittest.html
+  - id: istqb
+    tipo: doc-oficial
+    autor: ISTQB
+    titulo: Certified Tester Foundation Level Syllabus
+    edicion: "v4.0.1, 2024"
+    url: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+    ubicacion: "§4.2, técnicas de caja negra"
+fechaVerificacion: 2026-12-25
