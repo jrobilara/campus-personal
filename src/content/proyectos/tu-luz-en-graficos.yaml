@@ -72,7 +72,7 @@ pasos:
       from pathlib import Path
 
       def leer(ruta):
-          texto = Path(ruta).read_text(encoding="utf-8-sig")
+          texto = abrir(ruta)
           sep = ";" if ";" in texto.splitlines()[0] else ","
           filas = []
           for n, f in enumerate(csv.DictReader(texto.splitlines(), delimiter=sep), 2):
@@ -205,8 +205,18 @@ pasos:
   - id: s-main
     titulo: "Parte 7: no pisar nada y escribir los gráficos"
     detalle: |-
-      Si la carpeta de salida ya existe, el programa corta.
+      `abrir` acepta UTF-8 o el ANSI de Excel. Si la carpeta de salida ya existe, el programa corta.
       ```
+      def abrir(ruta):
+          crudo = Path(ruta).read_bytes()
+          try:
+              texto = crudo.decode("utf-8-sig")
+          except UnicodeDecodeError:  # CSV de Excel en ANSI
+              texto = crudo.decode("cp1252")
+          if not texto.strip():
+              sys.exit("El archivo está vacío")
+          return texto
+
       def main():
           if len(sys.argv) != 3:
               sys.exit("uso: python3 luz.py facturas.csv carpeta_de_salida")
@@ -245,7 +255,7 @@ pasos:
           cara = max(filas, key=lambda f: f["kwh"] / f["dias"])
           lineas.append(f"\nPeríodo de mayor consumo diario: el que cierra el {cara['hasta']}")
           comunes = [k for k in meses if (k[0] - 1, k[1]) in meses][-12:]
-          if comunes:
+          if comunes and sum(meses[a - 1, m] for a, m in comunes):
               ahora = sum(meses[k] for k in comunes)
               antes = sum(meses[a - 1, m] for a, m in comunes)
               lineas.append(f"Los mismos {len(comunes)} meses, contra el año anterior: "
@@ -269,7 +279,7 @@ pasos:
   - id: s-conclusiones
     titulo: Escribí tres conclusiones, cada una con su gráfico
     detalle: |-
-      Una oración por gráfico, con número y unidad: «en julio usamos 11,5 kWh por día, 0,8 más que el julio anterior». Separá lo que **ves** (subió) de lo que **suponés** (fue la estufa): una nota al lado de un salto es una pista, no una prueba. Para ponerla a prueba, medí ese aparato con el medidor enchufable o compará otro año.
+      Una oración por gráfico, con número y unidad: «en julio usamos 11,5 kWh por día, 0,8 más que el julio anterior». Separá lo que **ves** (subió) de lo que **suponés** (fue el televisor nuevo): una nota al lado de un salto es una pista, no una prueba. Para ponerla a prueba, compará otro año. Con el medidor enchufable medí solo aparatos de enchufe, con los límites de «Radiografía eléctrica de tu casa»: estufas de más de 1.500 W, aires, hornos, termotanques y motores grandes no se miden, se calculan con la chapa.
 
       Compará kWh, no pesos: entre un año y otro cambian las tarifas y la inflación.
     fuente: fpp-estacional
@@ -284,7 +294,8 @@ listoCuando:
 seguridad:
   - "La factura tiene datos personales: el CSV, los gráficos y las copias quedan en tu máquina, fuera de repositorios públicos."
   - "Los gráficos también cuentan cosas: un consumo que se desploma puede mostrar cuándo la casa estuvo vacía. No publiques las fechas."
-  - "No abras tableros ni toques la instalación de 220 V: los datos salen de la factura o de un medidor enchufable comercial."
+  - "No abras tableros ni toques los 220 V. El medidor enchufable va directo al toma, sin zapatillas ni alargues. No midas estufas de más de 1.500 W, aires, hornos, termotanques ni motores grandes."
+  - "Lavarropas y microondas, solo si la chapa declara 2.000 W o menos. Si algo se calienta, apagalo y desenchufalo; con humo, chispas u olor a quemado no toques la ficha: bajá la llave general y llamá a un matriculado."
 seguir:
   - "Para saber qué aparato explica el consumo, hacé «Radiografía eléctrica de tu casa»"
   - "Sumá la temperatura media de cada período y seguí con «¿Cuánto pide la red cuando aprieta el calor?»"

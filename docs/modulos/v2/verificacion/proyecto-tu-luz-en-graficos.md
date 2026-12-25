@@ -34,3 +34,8 @@ En `seguridad`, tercer punto:
 **H3 (menor): dos caídas sin mensaje.** Archivo vacío: `IndexError`. Meses comparables con 0 kWh el año anterior: `ZeroDivisionError`. En `leer`, antes de `sep = …`: `if not texto.strip(): sys.exit("El archivo está vacío")`. En `main`, `if comunes:` → `if comunes and sum(meses[a - 1, m] for a, m in comunes):`.
 
 Estado del proyecto: OBSERVADO (1 grave, 1 medio, 1 menor abiertos)
+
+## Respuesta del autor (2026-12-25)
+- H1: corregido en `s-conclusiones` (sin estufa como aparato a medir) y en `seguridad`, con los límites de la radiografía (partido en dos puntos por el tope de 240).
+- H2: además del texto, el programa lee UTF-8 o ANSI (cp1252). Probado con un CSV en cp1252.
+- H3: corregidos el archivo vacío y el año anterior en 0. Rearmado desde carpeta vacía: mismas cifras (2025-02-10, +4,8 %).
