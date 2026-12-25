@@ -1,0 +1,298 @@
+titulo: "Medir la gravedad con un hilo y el celular"
+resumen: "Sacar g con un péndulo casero y saber cuánto confiar en el número: incertidumbre, error por el ángulo y comparación con tu latitud. Las horas suponen que intentás cada paso antes de mirar el código."
+area: matematica-fisica
+temas:
+  - matematica-fisica/mecanica
+  - matematica-fisica/integrales-y-edo
+  - cultura-general/ordenes-de-magnitud
+tipo: datos
+magnitud: chico
+horas: { min: 3, max: 5 }
+costo: { usdMin: 0, usdMax: 3, fecha: "2026-12", nota: "Hilo, tuercas y cinta. Se supone que ya tenés PC y celular" }
+dificultad: basico
+materiales:
+  - { nombre: "Hilo de coser resistente, no elástico", cantidad: "1,2 m" }
+  - { nombre: "Tuerca grande, o varias atadas juntas, de 20 g en total o más" }
+  - { nombre: "Cinta métrica con milímetros" }
+  - { nombre: "Celular con cronómetro" }
+  - { nombre: "Algo firme que apriete el hilo arriba", nota: "Una morsa, o dos maderas sujetas al borde de una mesa o un marco" }
+  - { nombre: "PC con Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+prerrequisitos:
+  - "Despejar una fórmula y leer una recta: pendiente y ordenada al origen"
+  - "Programar funciones y listas en Python"
+pasos:
+  - id: s-colgar
+    titulo: "Colgá la tuerca de un punto fijo"
+    detalle: |-
+      Apretá el hilo entre dos superficies, de modo que abajo de ellas quede libre: el punto donde sale es el apoyo. Un nudo flojo en un clavo no sirve, porque el punto de giro se mueve.
+
+      El péndulo simple supone hilo sin peso y todo el peso en un punto. Lo segundo casi no molesta: una tuerca de 1 cm de radio a 40 cm cambia g en 0,03 %. El hilo molesta más: por mi cuenta, g te sale alto en masa del hilo / (6 × masa de la tuerca). Con 0,2 g de hilo y 10 g de tuerca es 0,33 %; con 0,05 g y 20 g, 0,04 %. Por eso hilo fino y tuerca pesada.
+    fuente: openstax
+  - id: s-largo
+    titulo: "Medí el largo hasta el centro de la tuerca"
+    detalle: |-
+      El largo L va desde el apoyo hasta el centro de la tuerca (de todo el racimo, si son varias), con ella colgando quieta. No hasta el nudo ni hasta el borde de abajo.
+
+      Vas a usar cuatro largos, cerca de 40, 60, 80 y 100 cm. No hace falta que sean redondos: hace falta que anotes el que quedó, en metros y con milímetros. Apostá a errarle 2 mm o menos y anotalo como tu incertidumbre; si sospechás que le errás 4 mm, decilo después en el programa. Probé con experimentos simulados: si el error real es el doble del declarado, el intervalo que debería acertar 95 de cada 100 veces acierta 88.
+  - id: s-cronometrar
+    titulo: "Cronometrá 20 oscilaciones, cinco veces"
+    detalle: |-
+      Apartá la tuerca unos 10° (17 cm de costado con 1 m de largo) y soltala sin empujar. Tiene que ir y volver en un plano, sin hacer círculos.
+
+      Dejá pasar dos o tres vaivenes. Arrancá el cronómetro cuando cruza el punto más bajo diciendo «cero», y contá uno cada vez que vuelve a cruzarlo en el mismo sentido. Parás en «veinte». El punto más bajo es el mejor para disparar: ahí pasa rápido y se ve el instante. Marcalo con una raya en la pared o una pata de silla.
+
+      Cinco tandas por largo. No descartes la que «salió rara» salvo que hayas contado mal, y entonces repetila. Anotá en `mediciones.csv`, con punto decimal, una fila por largo: `largo_m,t1,t2,t3,t4,t5`, donde cada t son los segundos de las 20.
+  - id: s-angulo
+    titulo: "Contá el error por el ángulo y escribí g local"
+    detalle: |-
+      La fórmula T = 2π√(L/g) vale para ángulos chicos. Con amplitud θ (en radianes) el período real es más largo, en primer orden (1 + θ²/16) veces. Si lo ignorás, g te sale bajo: 0,10 % a 5°, 0,38 % a 10° (unos 0,04 m/s²), 0,85 % a 15°.
+
+      `pendulo.py`, que también calcula g para tu latitud:
+
+      ```python
+      import math
+
+
+      def alargue(grados):
+          """Cuántas veces más dura el período con esa amplitud que con una muy chica."""
+          a, b = 1.0, math.cos(math.radians(grados) / 2)
+          for _ in range(8):                      # media aritmético-geométrica
+              a, b = (a + b) / 2, math.sqrt(a * b)
+          return 1 / a
+
+
+      def g_local(latitud, altura=0):
+          """Gravedad normal (GRS80) al nivel del mar, corregida por altura en metros."""
+          s = math.sin(math.radians(latitud)) ** 2
+          g0 = 9.7803267715 * (1 + 0.001931851353 * s) / math.sqrt(1 - 0.0066943800229 * s)
+          return g0 - 3.086e-6 * altura
+      ```
+
+      La primera función da el factor exacto, que a estos ángulos coincide con θ²/16.
+    fuente: mit
+  - id: s-leer
+    titulo: "Leé los datos y desconfiá de ellos"
+    detalle: |-
+      `analisis.py` empieza así. `ANGULO` es la amplitud media: si soltás a 10°, al final de las 20 habrá bajado algo; mirala y poné el promedio.
+
+      ```python
+      import math
+      import statistics as est
+      import sys
+      from pathlib import Path
+
+      from pendulo import alargue, g_local
+
+      N = 20            # oscilaciones en cada tanda
+      ANGULO = 8        # amplitud media, en grados
+      U_ANGULO = 2      # cuánto podés errarle a ese ángulo, en grados
+      U_LARGO = 0.002   # incertidumbre de cada largo, en metros
+      U_CINTA = 0.001   # error relativo de la cinta (0,1 %)
+
+
+      def leer(ruta):
+          datos = []
+          for linea in Path(ruta).read_text(encoding="utf-8-sig").splitlines():
+              if not linea.strip() or linea.startswith(("#", "largo")):
+                  continue
+              largo, *tiempos = [float(x) for x in linea.split(",")]
+              if largo <= 0 or len(tiempos) < 3 or not all(30 * largo ** 0.5 < t * 20 / N < 55 * largo ** 0.5 for t in tiempos):
+                  sys.exit(f"fila sospechosa (¿coma decimal?, ¿contaste {N}?): {linea}")
+              datos.append((largo, tiempos))
+          if len({largo for largo, _ in datos}) < 4:
+              sys.exit("hacen falta al menos 4 largos distintos")
+          return datos
+      ```
+  - id: s-puntos
+    titulo: "De cada largo, un punto con su barra"
+    detalle: |-
+      De T = 2π√(L/g) sale T² = (4π²/g) L: una recta. De cada largo se toma el promedio y el desvío de las cinco tandas (evaluación «tipo A»), se divide por 20 y por el factor del ángulo, y se propaga al cuadrado: u(T²) = 2 T u(T).
+
+      Seguí `analisis.py`:
+
+      ```python
+      def puntos(datos):
+          """De cada largo: x = L, y = T0 al cuadrado, y la incertidumbre de y."""
+          res = []
+          for largo, tiempos in datos:
+              c = alargue(ANGULO)
+              T = est.mean(tiempos) / N / c
+              uT = est.stdev(tiempos) / math.sqrt(len(tiempos)) / N / c
+              res.append((largo, T * T, 2 * T * uT))
+          return res
+      ```
+    fuente: gum
+  - id: s-recta
+    titulo: "Ajustá la recta, con pesos"
+    detalle: |-
+      Pesan más los puntos con menos incertidumbre; el largo suma m × u(L). Si se dispersan más de lo esperado (chi²), la incertidumbre se agranda: es una elección mía.
+
+      Dejá la ordenada al origen libre: un largo corrido igual en todos se va ahí y no toca la pendiente.
+
+      ```python
+      def ajustar(pts):
+          """Recta y = b + m x con pesos 1/u². Devuelve m, b, u(m), u(b), chi²."""
+          m = 4 * math.pi ** 2 / 9.8
+          for _ in range(3):                              # el peso depende de m
+              w = [1 / (uy ** 2 + (m * U_LARGO) ** 2) for _, _, uy in pts]
+              S = sum(w)
+              Sx = sum(wi * x for wi, (x, _, _) in zip(w, pts))
+              Sy = sum(wi * y for wi, (_, y, _) in zip(w, pts))
+              Sxx = sum(wi * x * x for wi, (x, _, _) in zip(w, pts))
+              Sxy = sum(wi * x * y for wi, (x, y, _) in zip(w, pts))
+              D = S * Sxx - Sx ** 2
+              m, b = (S * Sxy - Sx * Sy) / D, (Sxx * Sy - Sx * Sxy) / D
+          chi2 = sum(wi * (y - b - m * x) ** 2 for wi, (x, y, _) in zip(w, pts))
+          # si los puntos se apartan más de lo esperado, agrandar la incertidumbre
+          f = max(1.0, math.sqrt(chi2 / (len(pts) - 2)))
+          return m, b, f * math.sqrt(S / D), f * math.sqrt(Sxx / D), chi2
+      ```
+    fuente: gum
+  - id: s-resultado
+    titulo: "g, su incertidumbre y el gráfico"
+    detalle: |-
+      g = 4π²/m: el error relativo de m pasa a g. En cuadratura van la cinta y el ángulo (g cambia como θ²/8, así que u = θ u(θ)/4). Se informa U = 2u, cerca del 95 %.
+
+      ```python
+      def resultado(datos):
+          m, b, um, ub, chi2 = ajustar(puntos(datos))
+          g = 4 * math.pi ** 2 / m
+          u_ang = math.radians(ANGULO) * math.radians(U_ANGULO) / 4
+          ug = g * math.sqrt((um / m) ** 2 + U_CINTA ** 2 + u_ang ** 2)
+          return g, 2 * ug, b / m, ub / m, chi2
+
+
+      def grafico(pts, m, b):
+          tope_x = max(x for x, _, _ in pts) * 1.1
+          tope_y = max(y for _, y, _ in pts) * 1.1
+          px = lambda x: 50 + 500 * x / tope_x
+          py = lambda y: 350 - 320 * y / tope_y
+          s = ['<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">',
+               '<path d="M50 20V350H570" fill="none" stroke="black"/>',
+               f'<line x1="{px(0)}" y1="{py(b)}" x2="{px(tope_x)}" y2="{py(b + m * tope_x)}" stroke="gray"/>']
+          for x, y, _ in pts:
+              s.append(f'<circle cx="{px(x)}" cy="{py(y)}" r="4"/>')
+              s.append(f'<text x="{px(x) - 40}" y="{py(y) - 8}" font-size="12">{x} m; {y:.2f} s²</text>')
+          s.append('<text x="300" y="385">largo (m)</text><text x="5" y="14">T² (s²)</text></svg>')
+          return "\n".join(s)
+      ```
+    fuente: nist
+  - id: s-programa
+    titulo: "Armá el programa principal"
+    detalle: |-
+      El final de `analisis.py`:
+
+      ```python
+      if __name__ == "__main__":
+          if len(sys.argv) != 4:
+              sys.exit("uso: python3 analisis.py mediciones.csv LATITUD ALTURA_en_metros")
+          entrada, latitud, altura = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
+          salida = Path(entrada).with_suffix(".svg")
+          if salida.exists():
+              sys.exit(f"ya existe {salida}: renombralo antes")
+          datos = leer(entrada)
+          pts = puntos(datos)
+          for (largo, t2, u), (_, tiempos) in zip(pts, datos):
+              print(f"L = {largo:.3f} m   T² = {t2:.4f} ± {u:.4f} s²   ({len(tiempos)} tandas)")
+          g, U, delta, u_delta, chi2 = resultado(datos)
+          local = g_local(latitud, altura)
+          print(f"g = {g:.3f} ± {U:.3f} m/s²  (intervalo {g - U:.3f} a {g + U:.3f})")
+          print(f"g esperado acá: {local:.3f}   diferencia: {g - local:+.3f} = {abs(g - local) / U:.1f} veces U")
+          print(f"corrimiento del largo: {1000 * delta:+.1f} ± {2000 * u_delta:.1f} mm   chi² = {chi2:.1f}")
+          m, b, *_ = ajustar(pts)
+          with open(salida, "x", encoding="utf-8") as f:
+              f.write(grafico(pts, m, b))
+          print("gráfico en", salida)
+      ```
+  - id: s-simulados
+    titulo: "Probalo con datos simulados"
+    detalle: |-
+      Estos datos son **SIMULADOS**: los generé por computadora con g = 9,797 y ruido; nadie colgó nada. Sirven para saber si tu programa anda. `simulado.csv`:
+
+      ```csv
+      largo_m,t1,t2,t3,t4,t5
+      0.400,25.47,25.38,25.37,25.30,25.38
+      0.600,31.23,31.30,31.21,31.23,31.20
+      0.800,36.00,35.96,35.96,35.69,35.69
+      1.000,40.11,40.21,40.16,40.23,40.09
+      ```
+
+      `python3 analisis.py simulado.csv -34.6 25` (en Windows, `py`) me dio g = 9,831 ± 0,166, contra 9,797, y un corrimiento del largo de 2 ± 12 mm, o sea compatible con cero.
+  - id: s-tuyos
+    titulo: "Corré tus datos y comparalos con tu latitud"
+    detalle: |-
+      `python3 analisis.py mediciones.csv LATITUD ALTURA`, con la latitud en grados (negativa en el sur; con redondear a 1° alcanza, y no hace falta publicarla) y la altura en metros.
+
+      g no es igual en todos lados: la Tierra gira y es achatada. La fórmula del sistema geodésico GRS80 da al nivel del mar 9,780 en el ecuador, 9,797 a 34,6° y 9,815 a 54,8°. Subir 1000 m le resta unos 0,003. Es una gravedad de referencia: la real del lugar se aparta un poco por lo que hay bajo tierra.
+
+      Con este experimento vas a tener U del orden de 0,15: no alcanza para distinguir latitudes. Si el valor queda lejos (más de una U), no retoques números: revisá en este orden largo hasta el centro, cuenta de oscilaciones, comas decimales, apoyo que se mueve. Un corrimiento del largo incompatible con cero apunta a lo primero.
+    fuente: grs80
+  - id: s-grande
+    titulo: "Predecí y medí un ángulo grande"
+    detalle: |-
+      Con el largo de 1 m, antes de medir, calculá en `grande.py` cuánto tardan 10 oscilaciones a 8° y a 45°:
+
+      ```python
+      import math
+
+      from pendulo import alargue, g_local
+
+      for angulo in (8, 45):
+          T = 2 * math.pi * math.sqrt(1.0 / g_local(-34.6)) * alargue(angulo)
+          print(angulo, "grados:", round(10 * T, 2), "s")
+      ```
+
+      Poné tu largo y tu latitud y anotá la predicción. A 34,6° da 20,10 y 20,88 s: casi 0,8 s de diferencia, que el cronómetro ve. Después medilo cinco veces. La amplitud se achica durante las 10, así que mirá con cuánto termina y predecí con el promedio.
+    fuente: mit
+  - id: s-concluir
+    titulo: "Escribí el resultado como se escribe"
+    detalle: |-
+      Media carilla: g ± U con sus unidades y no más cifras que las que la U justifica (9,83 ± 0,17), cuántos datos, qué corregiste, qué aportó cada incertidumbre y la comparación con tu valor local. Para saber cuál pesa más, cambiá `U_LARGO`, `U_CINTA` y `U_ANGULO` de a uno y mirá cuánto se mueve U; el archivo `.svg` del gráfico hay que renombrarlo antes de cada corrida.
+
+      Si el intervalo no contiene el valor local, el informe tiene que decirlo. Esperá que pase cerca de 1 de cada 20 veces aun haciendo todo bien.
+listoCuando:
+  - "mediciones.csv tiene tus 20 tandas (4 largos por 5) y analisis.py imprime g ± U y el corrimiento del largo"
+  - "Comparaste con g local; si quedó fuera del intervalo, anotaste una causa, cambiaste una sola cosa, mediste de nuevo y guardaste las dos corridas"
+  - "Escribiste el tiempo previsto a 45° antes de medirlo y anotaste la diferencia con lo medido"
+  - "Podés decir cuál de tus incertidumbres pesa más, con los números de la prueba de cambiarlas"
+seguridad:
+  - "Atá bien la tuerca y dejá libre el recorrido: que no haya cabezas, pantallas ni vidrios cerca"
+  - "Si sujetás el hilo de un estante o un mueble, que esté firme y no se pueda volcar"
+seguir:
+  - "Medir cómo se achica la amplitud con el tiempo y ver si el decaimiento es exponencial"
+  - "Filmar en cámara lenta y sacar los tiempos cuadro por cuadro, sin tu reacción en el medio"
+fuentes:
+  - id: openstax
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 1"
+    edicion: "OpenStax (versión web libre)"
+    url: https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums
+    ubicacion: "§15.4 y §13.2"
+  - id: mit
+    tipo: curso-abierto
+    autor: "MIT OpenCourseWare, 8.01 Classical Mechanics"
+    titulo: "Chapter 24: Physical Pendulum"
+    url: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter24.pdf
+    ubicacion: "§24.1.1 y apéndice 24A, ec. 24.C.59"
+    academica: true
+  - id: gum
+    tipo: doc-oficial
+    autor: "JCGM (BIPM)"
+    titulo: "JCGM 100:2008, Guide to the expression of uncertainty in measurement"
+    url: https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
+    ubicacion: "§4.2, §5.1.2, G.3 y H.3"
+  - id: nist
+    tipo: doc-oficial
+    autor: "NIST"
+    titulo: "Constants, Units and Uncertainty: combining uncertainty components"
+    url: https://physics.nist.gov/cuu/Uncertainty/combination.html
+    ubicacion: "Law of propagation y Simplified forms"
+  - id: grs80
+    tipo: articulo
+    autor: "H. Moritz"
+    titulo: "Geodetic Reference System 1980"
+    edicion: "Reimpresión con la errata corregida, The Geodesist's Handbook"
+    url: https://ciencias.ulisboa.pt/sites/default/files/fcul/dep/dqb/doc/GRS80_Moritz.pdf
+    ubicacion: "Gravity Formula 1980"
+fechaVerificacion: 2026-12-25
