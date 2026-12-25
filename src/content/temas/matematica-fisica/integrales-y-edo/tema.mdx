@@ -38,6 +38,14 @@ fuentes:
     editorial: OpenStax
     ubicacion: "§5.1"
     url: https://openstax.org/books/calculus-volume-3/pages/5-1-double-integrals-over-rectangular-regions
+  - id: openstax-stats
+    tipo: libro
+    autor: Barbara Illowsky, Susan Dean y otros
+    titulo: Introductory Statistics 2e
+    edicion: OpenStax, 2023 (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§5.1"
+    url: https://openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions
 fechaVerificacion: 2026-12-24
 ---
 
@@ -61,7 +69,7 @@ El velocímetro dice a qué ritmo avanzás; el cuentakilómetros acumula. Deriva
 
 </Analogia>
 
-En un gráfico, esa suma es el área bajo la curva, con signo. En una distribución de probabilidad, el área entre dos valores es la probabilidad de caer ahí.
+En un gráfico, esa suma es el área bajo la curva, con signo. En una distribución de probabilidad continua, el área bajo la densidad entre dos valores es la probabilidad de caer ahí<Cita f="openstax-stats" loc="§5.1" />.
 
 <SimDistribucion
   consigna="Arranca entre -1 y 1. Llevá los bordes a -2 y 2 y compará las dos áreas: ¿se duplicó?"
@@ -105,7 +113,7 @@ Vale si $f$ es continua en $[a, b]$. $F$ es cualquier **primitiva**<Cita f="open
 
 La integral **indefinida** es la familia entera de primitivas: $\int f\,dx = F(x) + C$, en un intervalo. Por ejemplo, $\int \frac{dx}{x} = \ln\lvert x \rvert + C$, con $x \neq 0$<Cita f="openstax-calc1" loc="§4.10" />.
 
-Dos técnicas cubren casi todo lo de parcial:
+Las dos técnicas de base (quedan afuera otras, como las fracciones simples):
 
 - **Sustitución:** si adentro aparece una función y afuera su derivada. Con $u = x^2$: $\int 2x\,e^{x^2} dx = \int e^u du = e^{x^2} + C$. En una definida, los límites cambian con la variable<Cita f="openstax-calc1" loc="§5.5" />.
 - **Partes:** $\int u\,dv = uv - \int v\,du$<Cita f="openstax-calc2" loc="§3.1" />. Con $u = x$ y $dv = e^x dx$: $\int x e^x dx = (x - 1)e^x + C$.
@@ -118,7 +126,7 @@ Se comprueba siempre igual: derivás el resultado y tiene que volver lo de adent
 
 **Volumen de revolución** (discos): si $f \ge 0$ gira alrededor del eje $x$, $V = \int_a^b \pi f(x)^2 dx$<Cita f="openstax-calc1" loc="§6.2" />. Con $f = \sqrt{x}$ de 0 a 4, da $8\pi$.
 
-**Impropia:** $\int_a^{\infty} f$ es el límite de $\int_a^{t} f$ cuando $t \to \infty$, si existe<Cita f="openstax-calc2" loc="§3.7" />. $\int_1^\infty x^{-2} dx = 1$ converge; $\int_1^\infty x^{-1} dx$ diverge. La cola de una exponencial, $\int_{10}^{\infty} 0{,}2\,e^{-0{,}2t} dt = e^{-2} \approx 0{,}135$, es la probabilidad de esperar más de 10.
+**Impropia:** $\int_a^{\infty} f$ es el límite de $\int_a^{t} f$ cuando $t \to \infty$, si existe<Cita f="openstax-calc2" loc="§3.7" />. $\int_1^\infty x^{-2} dx = 1$ converge; $\int_1^\infty x^{-1} dx$ diverge. La cola de una exponencial, $\int_{10}^{\infty} 0{,}2\,e^{-0{,}2t} dt = e^{-2} \approx 0{,}135$, es la probabilidad de esperar más de 10 minutos si la tasa es 0,2 por minuto<Cita f="openstax-calc2" loc="§3.7" />.
 
 **Doble:** si $f \ge 0$, $\iint_R f\,dA$ es el volumen bajo la superficie. En un rectángulo y con $f$ continua se integra de a una variable, en cualquier orden<Cita f="openstax-calc3" loc="§5.1" />: $\int_0^2\!\int_0^1 (x + 2y)\,dy\,dx = 4$.
 

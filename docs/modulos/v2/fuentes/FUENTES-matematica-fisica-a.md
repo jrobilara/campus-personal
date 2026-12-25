@@ -11,19 +11,19 @@
 | 5 | Cuantificadores, negación y orden. | Formal, e-negar-backups, t-negar-para-todo, q-negacion-existe | mcs | §1.3.3, §1.3.4, §1.3.6, §1.3.8 | PDF. |
 | 6 | Unión, intersección, diferencia; propiedades de relaciones; equivalencia y orden parcial; "divide a" no compara 3 y 5. | Formal, tarjetas, q-divide-orden | mcs | §2.6, §7.3, §7.4, §7.5 | PDF. |
 | 7 | Directa, contrarrecíproca, absurdo, inducción, invariante. | Formal | mcs | §2.3, §2.5, §3.2, §3.3 | PDF. |
-| 8 | Falsa prueba de los caballos: falla de 1 a 2 (contada con números). | Profundizar, p-caballos, q-caballos-eslabon | mcs | §3.2.6 (pp. 54-56) | PDF. |
+| 8 | Falsa prueba de los caballos: falla de 1 a 2. | Profundizar, p-caballos, q-caballos-eslabon | mcs | §3.2.6 (pp. 54-56) | PDF. |
 | 9 | Divisibilidad, congruencia, Euclides. | Formal, e-mcd-euclides, q-congruencia | mcs | §4.1, §4.2.3, §4.5 | PDF; mcd con script. |
 
-Fuentes: `mcs`, PDF de OCW 6.042J Fall 2010 (abierto y leído). `openstax-cm`, páginas 2.4 y 2.5.
-Inventado: el caso del panel de acceso y sus tests; los conjuntos X e Y. Las leyes de De Morgan y la negación de la implicación salen de las tablas generadas con script.
+Fuentes: `mcs`, PDF de OCW 6.042J Fall 2010 (abierto y leído). `openstax-cm`, páginas 2.4 a 2.6.
+Inventado: el caso del panel de acceso y sus tests; los conjuntos X e Y. Las leyes de De Morgan y la negación de la implicación: openstax-cm §2.6 (leída), y tablas con script.
 Ejecutado: `suma_impares` (imprime 100).
 
 ## mecanica
 | # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
 |---|---|---|---|---|---|
-| 1 | Incertidumbre por rango o desvío. | Medir, p-medir-g | openstax-up1 | §1.6 | Página leída; cuenta con script. |
+| 1 | Incertidumbre por rango o desvío; péndulo: T = 2π√(L/g), ángulo chico. | Medir, p-medir-g | openstax-up1 | §1.6 y §15.4 | Página leída; cuenta con script. |
 | 2 | g estándar 9,80665 m/s². | Medir | nist-g | página gn | Leída. |
-| 3 | Ecuaciones de aceleración constante; ejemplo de −7 m/s² en asfalto seco. | Caso, Formal, e-frenada-noventa | openstax-up1 | §3.4 | Página leída; script. |
+| 3 | Ecuaciones de aceleración constante; ejemplo de −7 m/s² en hormigón seco. | Caso, Formal, e-frenada-noventa | openstax-up1 | §3.4 | Página leída; script. |
 | 4 | Velocidad cero con aceleración no nula. | Ojo, t-punto-mas-alto | openstax-up1 | §3.3 y §3.5 | Leída. |
 | 5 | Proyectil: ejes independientes, alcance, ángulos complementarios. | Formal, q-proyectil-angulos | openstax-up1 | §4.3 | Leída. |
 | 6 | Primera y tercera ley; peso y normal no son par; centrífuga como fuerza ficticia; diagrama de cuerpo libre. | Formal, tarjetas | openstax-up1 | §5.2, §5.5, §5.7, §6.3 | Leídas. |
@@ -50,7 +50,7 @@ Para el verificador: §9.4 dice "se conserva en todo sistema cerrado"; el texto 
 
 Fuentes: OpenStax Calculus vol. 1, 2 y 3 (versión web, leída por página).
 Inventado: el caso de la sala de bombas, el tanque (pérdida proporcional: hipótesis del modelo, declarada) y los caudales.
-Para el verificador: la frase de la probabilidad como área (normal y exponencial) se apoya en el tema variables-y-distribuciones, sin cita propia.
+Probabilidad como área: `openstax-stats` §5.1 (normal y continuas; autores y año en el prefacio) y `openstax-calc2` §3.7, ejemplo 3.49 (exponencial).
 
 ## Pedidos al director
 - Sin pedidos. Sin sympy ni pip en la PC: las cuentas se verificaron con Simpson, RK4 y derivada numérica en Python puro.

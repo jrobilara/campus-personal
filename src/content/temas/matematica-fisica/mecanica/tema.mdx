@@ -17,7 +17,7 @@ fuentes:
     titulo: University Physics Volume 1
     edicion: OpenStax (versión web libre)
     editorial: OpenStax
-    ubicacion: "§1.6, §3.3 a §3.5, §4.3, caps. 5 a 9 (§5.2, §5.5, §5.7, §6.2, §6.3, §7.3, §7.4, §8.1, §8.3, §9.3, §9.4), §10.6, §10.7, §11.1, §15.1 y §15.5"
+    ubicacion: "§1.6, §3.3 a §3.5, §4.3, caps. 5 a 9 (§5.2, §5.5, §5.7, §6.2, §6.3, §7.3, §7.4, §8.1, §8.3, §9.3, §9.4), §10.6, §10.7, §11.1, §15.1, §15.4 y §15.5"
     url: https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall
   - id: nist-g
     tipo: doc-oficial
@@ -31,7 +31,7 @@ fechaVerificacion: 2026-12-24
 
 Vas a 60 km/h, pisás el freno a fondo y el auto recorre unos 20 metros hasta parar. La tentación es pensar que a 120 km/h van a ser 40.
 
-Son casi 80. El cálculo supone que los frenos quitan 7 m/s cada segundo (un valor de libro para asfalto seco) en los dos casos<Cita f="openstax-up1" loc="§3.4" />, y no cuenta lo que avanzás antes de reaccionar.
+Son casi 80. El cálculo supone que los frenos quitan 7 m/s cada segundo (el ejemplo de un libro para hormigón seco, no un dato de tu auto; mojado, el mismo ejemplo usa 5) en los dos casos<Cita f="openstax-up1" loc="§3.4" />, y no cuenta lo que avanzás antes de reaccionar.
 
 La misma cuenta está detrás de una velocidad máxima frente a una escuela. ¿De dónde sale ese "cuatro veces"?
 
@@ -73,7 +73,7 @@ La masa no cambia la aceleración: pesa más, pero también cuesta más acelerar
 
 <Ojo titulo="Velocidad cero no es aceleración cero">
 
-Una piedra tirada hacia arriba, en el punto más alto, tiene velocidad cero por un instante y sigue acelerando hacia abajo. La aceleración mide cómo **cambia** la velocidad, no cuánto vale<Cita f="openstax-up1" loc="§3.3" />.
+Una piedra tirada hacia arriba, en el punto más alto, tiene velocidad cero por un instante y sigue acelerando hacia abajo. La aceleración mide cómo **cambia** la velocidad, no cuánto vale<Cita f="openstax-up1" loc="§3.5" />.
 
 </Ojo>
 
@@ -83,9 +83,9 @@ Una piedra tirada hacia arriba, en el punto más alto, tiene velocidad cero por 
 
 ### Medir
 
-Toda medición tiene **incertidumbre**, que se puede estimar con el rango o el desvío de medidas repetidas<Cita f="openstax-up1" loc="§1.6" />. Cinco caídas cronometradas de 2,02; 1,98; 2,05; 1,99 y 2,01 s se informan como $(2{,}01 \pm 0{,}04)$ s: promedio y medio rango, un error del 1,7 %.
+Toda medición tiene **incertidumbre**, que se puede estimar con el rango o el desvío de medidas repetidas<Cita f="openstax-up1" loc="§1.6" />. Cinco caídas cronometradas de 2,02; 1,98; 2,05; 1,99 y 2,01 s se informan como $(2{,}01 \pm 0{,}04)$ s: promedio y medio rango (0,035 s, redondeado a 0,04), o sea cerca del 2 %.
 
-El valor estándar de la gravedad es 9,80665 m/s²<Cita f="nist-g" />; el real varía un poco según el lugar. Acá usamos $g = 9{,}81$ m/s², como el simulador.
+El valor estándar de la gravedad es 9,80665 m/s²<Cita f="nist-g" />; el real varía un poco según el lugar. Acá usamos $g = 9{,}81$ m/s², como el simulador; el libro citado redondea a 9,8, así que sus resultados pueden diferir en la última cifra.
 
 ### Movimiento con aceleración constante
 
@@ -131,7 +131,7 @@ En un **oscilador** (masa y resorte, sin rozamiento) la fuerza es $F = -kx$ y el
 
 <SimMovimiento
   modo="oscilador"
-  consigna="Poné el amortiguamiento en 0 y anotá el período; pasá la masa de 1 a 4 kg. Volvé a 1 kg y subí el amortiguamiento hasta 10."
+  consigna="Con amortiguamiento 0 anotá el período y pasá la masa de 1 a 4 kg: ¿cuánto cambia? Volvé a 1 kg y subí el amortiguamiento hasta 10: ¿sigue oscilando?"
   masa={1}
   rigidez={25}
   amortiguamiento={1}
