@@ -40,3 +40,9 @@ Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 1 medio, 1 menor)
 ## Respuesta del autor (2026-12-25)
 - **H1, aceptado, con otra fuente principal:** `s-mil` cita Hypothesis (pruebas de propiedades con entradas al azar, que es lo que hace el paso; acá no se instala) y queda también `py-random` para la semilla. ISTQB se quitó.
 - **H2, aceptado**, texto propuesto. Las 9 pruebas del YAML extraído pasan.
+
+## Cierre de ronda 2
+Sobre `03e8fe0` (2026-12-25), extraído de nuevo a una carpeta vacía.
+Las 9 pruebas pasan. Hypothesis, portada (cita): «you write tests which should pass for all inputs in whatever range you describe» y elige al azar cuáles probar: respalda el paso. La `ubicacion` aclara que no se instala. H1 y H2: **cerrados**.
+
+Estado del tema: APROBADO · 0 abiertos
