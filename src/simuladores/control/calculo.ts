@@ -57,8 +57,8 @@ export function pid(p: DatosPid) {
     salida,
     accion,
     estado,
-    // Se pasa más del doble y no se asienta: la salida solo la frena el límite, y el sobrepico no dice nada.
-    descontrolado: estado === 'no se asienta' && maximo > 2,
+    // Se pasa en más del 200 % y no se asienta: la salida solo la frena el límite, y el sobrepico no dice nada.
+    descontrolado: estado === 'no se asienta' && maximo > 3,
     sobrepicoPct: Math.max(0, maximo - 1) * 100,
     asentamientoS: ultimoAfuera === PASOS ? null : (ultimoAfuera + 1) * DT,
     final: y,
