@@ -134,3 +134,8 @@ Releí solo lo cambiado. Abrí en esta ronda la reproducción de Skeel en la Uni
 - Nuevo: `    url: https://w3.ual.es/~plopez/docencia/itis/patriot.htm` (borrar la línea `    academica: true` de esa fuente; `leveson` y `billah` conservan la marca)
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-25, director)
+N1: aplicado.
+
+Estado del tema: APROBADO · 0 abiertos
