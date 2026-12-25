@@ -17,7 +17,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Proyectos de electrónica (6): APROBADOS y validados, 19 arreglos aplicados | contenido/electronica | (cerrado) | salen en el tramo 1 |
 | Informática 1-6: APROBADOS por contraste | contenido/informatica | verif. a3a2a9be00531edf5 | validación Opus junto con 7-9 |
 | Informática 7-9, escribiendo | contenido/informatica | a185a6ebd99bdce0e | verificador; después validación Opus del área |
-| Proyectos de energía (4), escribiendo | contenido/energia | ac43a8ddaed3aafbd | verificador nuevo |
+| Proyectos de energía (4), escritos, SIN verificar (9f82daf, e5d7023, 90db0fb, 5284cfa) | contenido/energia | autor ac43a8ddaed3aafbd | verificador nuevo (Sonnet) y después seguridad (Opus). Mirar: generador (Φ=50 µWb supuesto, ¿prenden los LED?), tablero (0,466 t/MWh propio, licencia de la API de CAMMESA, puntos leídos a ojo), precios flojos (uno visto solo en un buscador). Enlaces omitidos: ohm-y-kirchhoff, diodos-y-fuentes, campos-electromagneticos, scripting |
 | Retoques visuales, teclado de los simuladores de D y 2 pruebas inestables | app/d | a5ce1a1c81edbfb9f | mergear a main antes del chequeo completo del tramo 1 |
 
 ## Salida del tramo 1 (lo más urgente), desde contenido/electronica
