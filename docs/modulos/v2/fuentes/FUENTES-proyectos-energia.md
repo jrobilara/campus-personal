@@ -13,3 +13,18 @@
 Precios (24/12/2026): ARS 47.200,75 (gamaleds; visto en el título de un buscador, el sitio falló el certificado y no se abrió) y ARS 68.569,04 (resultado de buscador). Dólar BNA billete venta 1.655 (bna.com.ar, abierto ese día).
 No usada: standby.lbl.gov (HTTP 403).
 Inventado o supuesto: nada de números de medición; 2.000 W y 2.450 W son ejemplos. Los consejos de no medir motores grandes y de la heladera son de oficio. No se probó con un medidor.
+
+## generador-a-mano
+
+| id | Qué se leyó | Qué respalda | Notas |
+|---|---|---|---|
+| openstax-faraday | UP2 §13.1 (abierta; la usa también el tema) | inducción y signo | |
+| openstax-generador | UP2 §13.6, ec. 13.16 | ε = NBAω sen ωt | |
+| openstax-resistividad | UP2 §9.3 (pasaje sobre resistividad y cobre) | R de la bobina | cuenta con 1,72e-8 Ω·m, valor de oficio |
+| tlhr5400 | hoja TLH.54 (copia de RS): máximos y características | VR 6 V, IF 30 mA, VF 2 V típ., 3 V máx. | |
+| 1n5817 | hoja Vishay 88525 | VRRM 20 V, IF(AV) 1 A, banda = cátodo | |
+| cpsc-imanes | centro de seguridad | ingestión de imanes | |
+
+Supuestos: Φ = 50 µWb (no medido; la tensión real puede ser la mitad o el doble), caída de 0,2 a 0,3 V por Schottky a mA. Calculado con script: 62,8 m y 34 Ω (0,2 mm), 0,503 V de pico por vuelta/s, 5,5 y 27,5 mA en los LED a 4 y 12 V, 0,25 W en 330 Ω a 12 V, 0,59 W en 220 Ω, 53 mW a 3,4 V, 0,12 A en corto.
+Precios (12/2026): imán Adafruit 9 (12 mm) USD 2,50; LED Adafruit 299 (25) USD 4; multímetro Adafruit 2034 USD 17,50; alambre 0,18 mm 22 m ARS 6.470 (resultado de buscador). Diodos, capacitor, taladro e imanes de 20 mm: estimados, sin relevar.
+**El circuito no se armó.**

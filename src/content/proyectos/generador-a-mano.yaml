@@ -1,0 +1,155 @@
+titulo: Un generador que prende LED a mano
+resumen: "Tener en la mano la ley que alumbra al planeta: un rotor con imanes, dos bobinas, cuatro diodos y un gráfico que muestra que la tensión crece con la velocidad."
+area: energia
+temas:
+  - energia/como-se-genera
+  - energia/transformadores-motores-generadores
+tipo: hardware
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 20, usdMax: 40, fecha: "2026-12", nota: "Alambre, imanes, LED y componentes; sin multímetro (desde USD 17,50) ni taladro de mano. Precios de tiendas, sin envío" }
+dificultad: intermedio
+alimentacion: manual
+materiales:
+  - { nombre: "Alambre de cobre esmaltado de 0,2 mm (0,18 a 0,25 sirve)", cantidad: "70 m o más" }
+  - { nombre: "Imanes de neodimio en disco, de unos 20 × 3 a 5 mm, iguales", cantidad: "4" }
+  - { nombre: "Disco de madera o MDF de 70 mm de diámetro y 6 mm, y un bulón M6 con tuercas y arandelas como eje" }
+  - { nombre: "Taladro de mano a manivela (no eléctrico) y algo para fijarlo, como una prensa" }
+  - { nombre: "Madera para la base y los soportes de las bobinas, cinta, adhesivo epoxi y lija fina" }
+  - { nombre: "LED rojos de 5 mm tipo Vishay TLHR5400 (máx. 30 mA)", cantidad: "2" }
+  - { nombre: "Diodos Schottky 1N5817", cantidad: "4" }
+  - { nombre: "Capacitor electrolítico de 1.000 µF, 16 V o más" }
+  - { nombre: "Resistencias: 330 Ω de 1/2 W y 220 Ω de 1 W", cantidad: "1 y 1" }
+  - { nombre: "Protoboard, cables y multímetro a pilas" }
+prerrequisitos:
+  - Distinguir las patas de un LED y de un diodo
+  - Medir tensión y resistencia con un multímetro
+pasos:
+  - id: s-cuenta
+    titulo: Entendé cuánto podés esperar
+    detalle: |-
+      Cada imán que pasa frente a una bobina cambia el flujo que la atraviesa y aparece una tensión. Con 4 imanes alternados, cada vuelta del rotor son 2 ciclos. El pico ideal es N × Φ × 2π × f, con f = 2 × vueltas por segundo.
+
+      Con N = 800 vueltas (dos bobinas de 400) y Φ = 50 µWb (un **supuesto**: depende de tus imanes y de la separación), da 0,5 V por cada vuelta por segundo: a 8 vueltas, unos 4 V; para llegar a 12 V harían falta 24. Un LED rojo pide cerca de 2 V: girando el eje directo con los dedos no alcanza, por eso va el taladro de mano, que multiplica las vueltas. Vas a medir tu Φ.
+    fuente: openstax-generador
+  - id: s-bobinas
+    titulo: Bobiná dos bobinas de 400 vueltas
+    detalle: |-
+      Armá un carrete provisorio: un tarugo de 15 mm entre dos cartones separados 3 mm. Enrollá 400 vueltas parejas, todas para el mismo lado, dejando 15 cm libres en cada punta. Queda de unos 35 mm de diámetro exterior. Atá la bobina con cinta antes de sacarla. Hacé otra igual y marcá en las dos cuál es la cara de arriba y cuál la punta de inicio.
+
+      El alambre fino corta la piel si tira: no lo enrolles en el dedo. Pelá el esmalte de las cuatro puntas con lija, apoyando sobre madera. Medí cada bobina en la escala de ohms: unos 17 Ω con alambre de 0,2 mm (cerca de 21 Ω con 0,18 y 11 Ω con 0,25). Si marca abierto, está cortada o la punta sigue esmaltada.
+    fuente: openstax-resistividad
+  - id: s-senal
+    titulo: Pasá un imán y mirá el signo
+    detalle: |-
+      Conectá una bobina al multímetro en tensión continua (mV), punta roja en el borne de V y negra en COM. Acercá un imán rápido y mirá el signo; alejalo y cambia. Dalo vuelta y se invierte.
+
+      El multímetro digital refresca pocas veces por segundo, así que los números saltan: te sirve para ver signo y «más rápido, más», no para medir el pico. Mantené los imanes separados entre sí y lejos de tarjetas, relojes y discos.
+    fuente: openstax-faraday
+  - id: s-rotor
+    titulo: Armá el rotor con los polos alternados
+    detalle: |-
+      Juntá los imanes en una pila y marcá con fibra, al separar cada uno, la cara que quedaba hacia arriba: todas las marcadas son el mismo polo. En el disco, a 22 mm del centro y cada 90°, pegalos con la marca hacia arriba, abajo, arriba, abajo. Separalos deslizándolos; si se juntan de golpe pellizcan y se astillan: usá anteojos.
+
+      Pegá con epoxi, dejá curar lo que diga el envase y asegurá con cinta fuerte alrededor. Pasá el bulón por el centro, apretalo con tuercas y tomalo con el taladro de mano. Girá primero despacio y con la cara lejos del plano del disco.
+    fuente: cpsc-imanes
+  - id: s-estator
+    titulo: Fijá las bobinas y conectalas en serie
+    detalle: |-
+      Montá las dos bobinas enfrentadas a los imanes, en lugares opuestos (a 180°), a 2 o 3 mm, del mismo lado del disco y con la cara marcada hacia los imanes. Con el taladro fijo, verificá a mano que nada roce.
+
+      Con esa distribución, las dos ven el mismo polo a la vez: uní el final de la primera con el inicio de la segunda; las puntas libres son A y B. Entre A y B tiene que medir la suma de las dos resistencias. Comprobación: girando parejo, en tensión alterna el conjunto tiene que marcar cerca del doble que una sola bobina (lectura orientativa). Si marca casi cero, invertí las dos puntas de una.
+  - id: s-antiparalelo
+    titulo: Poné dos LED en antiparalelo y miralos alternar
+    detalle: |-
+      De A, una resistencia de 330 Ω. Entre el otro extremo de la resistencia y B, los dos LED en paralelo pero **invertidos**: la pata larga (ánodo) de uno junto a la corta del otro. Así cada uno conduce en un sentido y protege al otro de la tensión inversa (aguantan 6 V). No pongas uno solo.
+
+      Girá la manivela cada vez más rápido. Despacio se ve el parpadeo alternado; rápido parecen encendidos a la vez (filmalos en cámara lenta). Con 4 V de pico pasan unos 5 mA; con 12 V serían 27 mA, debajo del máximo de 30 mA.
+    fuente: tlhr5400
+  - id: s-puente
+    titulo: Rectificá con un puente y un capacitor
+    detalle: |-
+      Sacá los LED. En la protoboard usá dos rieles, + y −. En los diodos, la franja marca el **cátodo**:
+
+      D1: ánodo en A, cátodo en +. D2: ánodo en B, cátodo en +.
+
+      D3: ánodo en −, cátodo en A. D4: ánodo en −, cátodo en B.
+
+      El capacitor va entre los rieles: la pata larga a +, la franja del cuerpo a **−**. Al revés puede calentarse y reventar. Después, con el eje quieto y mirando dos veces la polaridad, del riel + a la resistencia de 330 Ω, de ahí a la pata larga de un LED, y la corta al riel −. Girá: el LED prende parejo y sigue un instante al frenar. Si no prende, medí entre los rieles: si hay más de 3 V, el LED está al revés: frená, porque invertido aguanta 6 V.
+    fuente: 1n5817
+  - id: s-grafico
+    titulo: Medí tensión contra velocidad
+    detalle: |-
+      Sacá el LED y su resistencia. Contá cuántas vueltas da el eje por una de la manivela (marcá el disco y girá despacio). Poné un metrónomo del teléfono y girá a 1, 2 y 3 vueltas de manivela por segundo.
+
+      Medí en tensión continua entre los rieles. Antes de cada velocidad descargá el capacitor tocando sus dos patas con la resistencia de 220 Ω unos segundos. Sin carga, la lectura es casi el pico menos dos caídas de diodo (unos 0,2 V cada una). Graficá V contra vueltas por segundo del rotor, con al menos cinco puntos. La pendiente m en V por vuelta/s te da Φ ≈ m / 10.000 (con 800 vueltas). No pases de 12 V.
+    fuente: openstax-generador
+  - id: s-carga
+    titulo: Estimá los watts que hacés con la mano
+    detalle: |-
+      Poné la resistencia de 220 Ω de 1 W entre los rieles, girá a velocidad pareja y medí la tensión. Potencia: P = V² / 220. Con 3,4 V son unos 53 mW; el cargador de un teléfono entrega alrededor de 5 W, casi cien veces más. La resistencia se entibia; a 11 V disiparía 0,55 W, por eso es de 1 W.
+
+      Compará la tensión con y sin carga: baja porque las bobinas tienen resistencia propia y el capacitor se vacía entre picos.
+  - id: s-freno
+    titulo: Sentí (o medí) el freno de Lenz
+    detalle: |-
+      Desarmá el puente de las bobinas y sacá el eje del taladro, dejándolo girar libre sobre dos apoyos. Dale un impulso con las puntas A y B separadas y cronometrá cuánto tarda en parar. Repetí con A y B unidas. Hacelo cinco veces cada uno.
+
+      En corto circula corriente (unos 0,1 A de pico a 4 V, sin peligro) y esa corriente se opone al movimiento: el rotor debería frenar antes. La diferencia puede ser chica frente al roce del eje; si no la medís, decilo así.
+    fuente: openstax-faraday
+listoCuando:
+  - "Girando a mano prenden los dos LED en antiparalelo y también el LED después del puente"
+  - "Tenés un gráfico de tensión contra vueltas por segundo con al menos cinco puntos y tu valor de Φ"
+seguridad:
+  - "Imanes de neodimio lejos de chicos y de personas con marcapasos: tragar dos o más es una urgencia médica. Pellizcan y se astillan al chocar."
+  - "Rotor: anteojos, pelo y mangas recogidos, y la cara fuera del plano del disco por si se despega un imán. No lo gires hasta que el adhesivo haya curado."
+  - "Usá solo el taladro de mano: uno eléctrico gira tan rápido que puede pasar los 12 V, romper el capacitor y despedir un imán."
+  - "El electrolítico tiene polaridad: la franja va al negativo. Puede reventar si va al revés o supera su tensión."
+  - "El multímetro se usa solo en V y en Ω: no muevas la punta roja al borne de A. Nunca conectes este circuito a un enchufe."
+seguir:
+  - "Movelo con agua o con una hélice de cartón y anotá qué velocidad conseguís"
+  - "Poné tres bobinas a 120° eléctricos (60° mecánicos con 4 imanes) y mirá las tres fases"
+  - "Agregá un imán a cada pila para acercar el flujo y medí cuánto cambia Φ"
+fuentes:
+  - id: openstax-faraday
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§13.1, Faraday's Law"
+    url: https://openstax.org/books/university-physics-volume-2/pages/13-1-faradays-law
+  - id: openstax-generador
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§13.6, Electric Generators and Back EMF (ecuación 13.16)"
+    url: https://openstax.org/books/university-physics-volume-2/pages/13-6-electric-generators-and-back-emf
+  - id: openstax-resistividad
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§9.3, Resistivity and Resistance"
+    url: https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance
+  - id: tlhr5400
+    tipo: doc-oficial
+    autor: Vishay Semiconductors
+    titulo: "TLHG/R/Y540. High Efficiency LED, hoja de datos"
+    ubicacion: "Absolute maximum ratings y características (VR 6 V, IF 30 mA, VF 2 V típ.)"
+    url: https://assets.rs-online.com/v1698761100/Datasheets/4ef57de11096db791301f3b8fdcbd7a5.pdf
+  - id: 1n5817
+    tipo: doc-oficial
+    autor: Vishay General Semiconductor
+    titulo: "1N5817, 1N5818, 1N5819, hoja de datos"
+    edicion: "revisión del 1 de julio de 2020"
+    url: https://www.vishay.com/docs/88525/1n5817.pdf
+  - id: cpsc-imanes
+    tipo: doc-oficial
+    autor: U.S. Consumer Product Safety Commission
+    titulo: Magnets (centro de seguridad)
+    url: https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Magnets
+fechaVerificacion: 2026-12-24
