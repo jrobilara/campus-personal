@@ -24,3 +24,6 @@ En `s-breaker-2`:
 - nuevo: «si no, todos harían fila. Cuenta cualquier excepción, también un 404; uno de verdad distingue cuáles hablan mal del proveedor.»
 
 Estado del proyecto: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado**, texto propuesto en `s-breaker-2`. `test_cliente.py` extraído del YAML: pasa.

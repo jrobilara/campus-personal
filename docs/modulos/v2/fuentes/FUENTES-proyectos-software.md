@@ -17,6 +17,7 @@
 
 - Números de s-leer: salida de `medir.py` (varían en décimas entre corridas). La prueba falla con `umbral=1000` (corrido).
 - Nygard, *Release It!* (candidata del plan) no se usó: no se abrió.
+- Ronda de verificación: 1 frase sobre qué excepciones cuenta el breaker.
 
 ## acortador-de-links
 

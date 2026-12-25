@@ -157,7 +157,7 @@ pasos:
   - id: s-breaker-2
     titulo: "Parte 2: llamar a través del breaker"
     detalle: |-
-      A continuación, dentro de la clase. El candado protege el estado porque varios hilos lo tocan a la vez, y se suelta mientras dura la llamada: si no, todos harían fila.
+      A continuación, dentro de la clase. El candado protege el estado porque varios hilos lo tocan a la vez, y se suelta mientras dura la llamada: si no, todos harían fila. Cuenta cualquier excepción, también un 404; uno de verdad distingue cuáles hablan mal del proveedor.
 
       ```python
           def llamar(self, funcion, *args):
