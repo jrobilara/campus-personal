@@ -25,23 +25,25 @@ materiales:
   - { nombre: "Diodo Schottky 1N5822 (3 A, 40 V)" }
   - { nombre: "Resistencias de 220 Ω y 10 kΩ, potenciómetro de 10 kΩ, protoboard y cables" }
   - { nombre: "Multímetro" }
+  - { nombre: "Soldador, estaño y soporte", nota: "Si el MOSFET y el sensor no vienen ya soldados" }
 prerrequisitos:
   - "Cargar un programa en una placa con Arduino IDE y leer el monitor serie"
   - "Armar un circuito en protoboard sin confundir masa con positivo"
   - "Compilar un programa C++ en la PC con `g++` (en Windows, con WSL o MinGW)"
+  - "Soldar pines y un componente SOT-23 en su adaptador, o comprarlos ya soldados"
 pasos:
   - id: s-mecanica
     titulo: "Que el aire levante la pelota"
     detalle: |-
       Armá el ventilador abajo, soplando hacia arriba, con la rejilla puesta; encima el embudo y el tubo vertical. Dejá libre la entrada de aire y la salida de arriba. Con la fuente **desenchufada**, conectá el ventilador directo a los 12 V respetando la polaridad, meté la pelota y enchufá, con la cara apartada de la boca del tubo.
 
-      La pelota tiene que subir con ganas, aunque salga del tubo (tapá la punta con una rejilla o un trozo de tul). Si apenas vibra: sellá las juntas con cinta, probá un tubo más ajustado o un ventilador con más presión. No sigas hasta lograrlo.
+      La pelota tiene que subir con ganas, aunque salga del tubo (poné un tope que no cruce el centro, un aro o dos alambres pegados a la pared, porque ahí arriba va a mirar el sensor). Si apenas vibra: sellá las juntas con cinta, probá un tubo más ajustado o un ventilador con más presión. No sigas hasta lograrlo.
   - id: s-circuito
     titulo: "El ventilador manejado por una llave"
     detalle: |-
       Todo desenchufado. El MOSFET conmuta el cable negativo del ventilador:
 
-      +12 V de la fuente al positivo del ventilador. Negativo del ventilador al **drenador**. **Fuente** del MOSFET al negativo de la fuente y también a GND del ESP32. GPIO25 a 220 Ω y de ahí a la **compuerta**. 10 kΩ de compuerta a fuente, para que quede apagado mientras la placa arranca.
+      +12 V de la fuente al positivo del ventilador. Negativo del ventilador al **drenador**. **Fuente** del MOSFET al negativo de la fuente y también a GND del ESP32. GPIO25 a 220 Ω y de ahí a la **compuerta**. 10 kΩ de compuerta a fuente, para que quede apagado mientras la placa arranca. En el AO3400A, la pata 1 es compuerta, la 2 fuente y la 3 drenador (confirmalo en la hoja antes de enchufar).
 
       El diodo 1N5822 va en paralelo con el ventilador, con la franja (cátodo) hacia +12 V: se come el pico de tensión que genera el motor al cortar.
 
@@ -50,7 +52,7 @@ pasos:
   - id: s-sensor
     titulo: "Medí la distancia a la pelota"
     detalle: |-
-      El sensor mira hacia abajo desde la punta del tubo, sin tapar la salida del aire. VIN a 3V3, GND a GND, SDA a GPIO21 y SCL a GPIO22. Instalá en Arduino IDE la biblioteca **VL53L0X** de Pololu y cargá este programa.
+      El sensor mira hacia abajo desde la punta del tubo, sin tapar la salida del aire. Entre el sensor y la pelota no puede haber rejilla ni tul. VIN a 3V3, GND a GND, SDA a GPIO21 y SCL a GPIO22. Instalá en Arduino IDE la biblioteca **VL53L0X** de Pololu y cargá este programa.
 
       `medir/medir.ino`:
 
@@ -213,6 +215,10 @@ pasos:
         printf("solo P: %.1f cm. PID: %.1f y tras el empujón %.1f cm\n", p.antes, pid.antes, pid.despues);
         assert(pid.antes < 2 && pid.despues < 2);
 
+        Pid sat; sat.kp = 0.1f;
+        assert(sat.paso(80, 0, 0.033f) <= sat.maximo);
+        assert(sat.paso(0, 80, 0.033f) >= sat.minimo);
+
         Pid tope; tope.ki = 0.01f;
         for (int i = 0; i < 600; i++) tope.paso(80, 0, 0.033f);
         assert(tope.integral <= 0.16f);
@@ -221,11 +227,11 @@ pasos:
       }
       ```
 
-      Corré `g++ -std=c++17 prueba.cpp -o prueba && ./prueba`. Después cambiá `-kd * derivada` por `+kd * derivada` en `control.h` y corré otra vez: tiene que fallar. Volvé atrás.
+      Corré `g++ -std=c++17 prueba.cpp -o prueba && ./prueba`. Después cambiá en `control.h` `-kd * derivada` por `+kd * derivada`, o el último `return acotar(...)` por `return sinI + integral;`: tiene que fallar. Volvé atrás.
   - id: s-sketch
     titulo: "El programa de la placa: arranque y comandos"
     detalle: |-
-      Creá `pelota.ino` junto a `control.h`. Poné tu `CERO_MM`. `ledcAttach` prepara un PWM de 25 kHz y 10 bits. `comando` permite cambiar ganancias por el monitor serie sin recompilar: `p 0.002`, `i 0.0008`, `d 0.001`, `b 0.47` (base), `a 0.5` (ciclo fijo), `c` (volver a cerrar el lazo), `r 20` (altura fija; `r -1`, perilla). Potenciómetro: extremos a 3V3 y GND, cursor a GPIO34.
+      Creá `pelota.ino` junto a `control.h`. Usá el paquete «esp32 by Espressif Systems» 3.0 o posterior. Poné tu `CERO_MM`. `ledcAttach` prepara un PWM de 25 kHz y 10 bits. `comando` permite cambiar ganancias por el monitor serie sin recompilar: `p 0.002`, `i 0.0008`, `d 0.001`, `b 0.47` (base), `a 0.5` (ciclo fijo), `c` (volver a cerrar el lazo), `r 20` (altura fija; `r -1`, perilla). Potenciómetro: extremos a 3V3 y GND, cursor a GPIO34.
 
       `pelota/pelota.ino`:
 
@@ -309,7 +315,7 @@ pasos:
   - id: s-abierto
     titulo: "Lazo abierto: mirá cómo se escapa"
     detalle: |-
-      Cargá `pelota.ino`, abrí el monitor serie a 115200 y probá `a 0.3`, `a 0.4`, `a 0.5`… hasta encontrar el ciclo con el que la pelota flota más o menos quieta. Ese es tu **base**. Anotá cuánto aguanta sin ir al piso o al techo, y cuánto hay que moverlo para cambiar de altura: casi nada.
+      Cargá `pelota.ino`, abrí el monitor serie a 115200 con «Nueva línea» (sin fin de línea, cada comando frena el lazo un segundo) y probá `a 0.3`, `a 0.4`, `a 0.5`… hasta encontrar el ciclo con el que la pelota flota más o menos quieta. Ese es tu **base**. Anotá cuánto aguanta sin ir al piso o al techo, y cuánto hay que moverlo para cambiar de altura: casi nada.
 
       Si el ventilador zumba o no responde parejo con 25 kHz, probá 100 Hz en `ledcAttach` (algunos no toleran que se les corte la alimentación tan rápido). Si no arranca por debajo de cierto ciclo, anotalo: la base menos 0,15 tiene que quedar por encima.
   - id: s-ajuste
@@ -328,11 +334,12 @@ pasos:
 
       Terminá mostrándola: girá la perilla y que la pelota la siga.
 listoCuando:
-  - "`prueba.cpp` pasa, y falla si invertís el signo de la derivada"
+  - "`prueba.cpp` pasa, y falla si invertís el signo de la derivada o sacás el tope de salida"
   - "La pelota sigue una altura entre 5 y 35 cm que cambiás con la perilla, sin tocar el piso ni el techo del tubo"
   - "Tras un soplido vuelve sola a menos de 2 cm en menos de 5 segundos, tres veces seguidas"
   - "Tenés la tabla de tres ajustes con su tiempo de vuelta"
 seguridad:
+  - "Al soldar: ventilá, usá anteojos y apoyá el soldador en su soporte; la punta quema aunque no se note"
   - "Ventilador siempre con rejilla y dedos, pelo y cables afuera; si la turbina es potente, usá anteojos y no mires por la boca del tubo"
   - "Fuente comercial cerrada: no se abre ni se modifica. Nada de baterías de litio sueltas"
   - "Desenchufá los 12 V antes de tocar cables. Un diodo al revés es un cortocircuito: mirá la franja dos veces"

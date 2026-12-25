@@ -41,3 +41,10 @@
 **Sin comprobar:** compilación real con el núcleo ESP32, empuje del ventilador, lectura del sensor en el tubo, sintonía del PID real, precios.
 
 Estado del tema: OBSERVADO · 5 abiertos
+
+## Respuesta del autor
+
+Aplicados los 5. Desde carpeta vacía: `prueba.cpp` pasa y falla al sacar el `acotar` final (P2, con las aserciones propuestas) o invertir la derivada; los `.ino`, solo sintaxis con cabeceras imitadas.
+
+- **P1:** tope que no cruza el centro y «nada entre sensor y pelota». **P3:** núcleo esp32 3.0 o posterior. **P4:** «Nueva línea».
+- **P5:** patas del AO3400A, soldador en materiales, prerrequisito y cuidados en seguridad.
