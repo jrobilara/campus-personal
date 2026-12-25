@@ -139,7 +139,7 @@ Un club tiene tres carteleras con el horario de la cancha. Si el encargado cambi
   consigna="Leé A como la base principal y B como la réplica. Encendé 'Servicio B caído', apretá Adelantar 10 s dos veces y compará errores, espera y pendientes en los dos carriles."
 />
 
-Arriba (replicación síncrona) cada escritura espera a B: con B caído hay errores y esperas largas. Abajo (asíncrona) se contesta en unos 160 ms y lo que falta copiar se acumula. La analogía termina en la cola: acá es una pieza aparte, y en una base asíncrona lo pendiente está **solo en la principal**. Si esa máquina se pierde, se pierde con ella.
+Arriba (replicación síncrona) cada escritura espera a B: con B caído hay errores y esperas largas (PostgreSQL no daría error: el commit quedaría esperando). Abajo (asíncrona) se contesta en unos 160 ms y lo que falta copiar se acumula. La analogía termina en la cola: acá es una pieza aparte, y en una base asíncrona lo pendiente está **solo en la principal**. Si esa máquina se pierde, se pierde con ella.
 
 </Intuicion>
 
@@ -162,7 +162,7 @@ Con más de un nodo que acepta escrituras, dos pueden cambiar lo mismo a la vez.
   t=12.0s 'foto B' con marca 12.0: queda 'foto A'     <- se escribió después y se perdió
 ```
 
-Lamport mostró que entre máquinas solo hay un orden parcial de "pasó antes", dado por la causalidad (los mensajes); los relojes lógicos lo respetan sin mirar la hora<Cita f="lamport-relojes" />.
+Lamport mostró que entre máquinas solo hay un orden parcial de "pasó antes", dado por la causalidad (los mensajes); los relojes lógicos lo respetan sin mirar la hora<Cita f="lamport-relojes" />. La inversa no vale: que un suceso tenga un número de Lamport menor no dice que haya causado al otro, ni permite saber si son concurrentes. Para eso hacen falta relojes vectoriales<Cita f="dynamo" loc="§4.4" />.
 
 ### Quórum
 
@@ -188,7 +188,7 @@ W=3 R=1 reparar=no: [1038, 1034, 1036, 1136, 1021] [0, 0, 0, 0, 0]
 W=3 R=1 reparar=sí: [0, 0, 0, 0, 0] [0, 0, 0, 0, 0]
 ```
 
-Con `W=2 R=2` nunca se lee viejo después del "listo", y sin embargo cientos de veces la segunda lectura ve **menos** que la primera. "Reparar" es escribir la versión nueva en `W` réplicas antes de contestar la lectura; Cassandra lo hace para que dos lecturas de quórum no retrocedan<Cita f="cass-repair" />. Un cero en una simulación no demuestra nada en general, y con varios escritores hace falta más que esto.
+Con `W=2 R=2` nunca se lee viejo después del "listo", y sin embargo cientos de veces la segunda lectura ve **menos** que la primera. En el programa, "reparar" es escribir la versión nueva en `W` réplicas antes de contestar la lectura. Cassandra hace algo parecido, pero completa hasta el nivel de la lectura, y así dos lecturas de quórum no retroceden<Cita f="cass-repair" />. Con `R=1` no tiene con qué comparar: la fila `W=3 R=1 reparar=sí` vale solo para el modelo. También son del modelo las cantidades de la salida, que dependen de cómo el programa simula las demoras. Un cero en una simulación no demuestra nada en general, y con varios escritores hace falta más que esto.
 
 Otra letra chica: la escritura se manda a todas y `W` solo dice cuántas respuestas se esperan<Cita f="cass-dynamo" loc="Tunable Consistency" />. Una escritura que "falló" por no llegar a `W` puede haber quedado en alguna réplica.
 
@@ -260,6 +260,6 @@ La **saga** parte el trabajo en transacciones locales, cada una con una compensa
 
 Sirve para que un grupo acuerde una misma secuencia de operaciones. Sus hipótesis: los nodos fallan deteniéndose y pueden volver con lo guardado en disco, **no mienten** (no son bizantinos); la red puede demorar, perder, duplicar o reordenar. La seguridad no depende de los tiempos; para **avanzar** hace falta una mayoría viva y comunicada: con 5 nodos, 3<Cita f="raft" loc="§2" />. Hay como mucho un líder por mandato, se elige por mayoría con temporizadores al azar, y solo gana quien tiene las entradas confirmadas<Cita f="raft" loc="§5.2 y §5.4" />.
 
-Para leer sin datos viejos, el líder primero comprueba con una mayoría que sigue siéndolo. Y si cae después de confirmar y antes de contestar, el cliente reintenta: hace falta un número de serie por pedido para no ejecutarlo dos veces<Cita f="raft" loc="§8" />. Es la clave de idempotencia del tema anterior.
+Para leer sin datos viejos, el líder necesita dos cosas: haber confirmado una entrada de su propio mandato (aunque sea vacía), para saber qué está confirmado, y comprobar con una mayoría que sigue siendo líder. Y si cae después de confirmar y antes de contestar, el cliente reintenta: hace falta un número de serie por pedido para no ejecutarlo dos veces<Cita f="raft" loc="§8" />. Es la clave de idempotencia del tema anterior.
 
 </Formal>

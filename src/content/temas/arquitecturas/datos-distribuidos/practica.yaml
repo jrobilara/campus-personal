@@ -83,7 +83,7 @@ ejercicios:
       - { izquierda: 'Deshacer un pago cuando falla la reserva de otro servicio', derecha: 'Saga con compensación' }
       - { izquierda: 'Agregar un nodo sin mover casi todas las claves', derecha: 'Hash consistente' }
       - { izquierda: 'Que varios nodos acuerden un único orden de operaciones', derecha: 'Consenso (Raft)' }
-      - { izquierda: 'Saber qué evento pudo causar a otro sin mirar la hora', derecha: 'Reloj lógico' }
+      - { izquierda: 'Numerar eventos para que un efecto nunca quede antes que su causa, sin mirar la hora', derecha: 'Reloj lógico' }
     distractores: ['Replicación asíncrona']
     explicacion: |
       La replicación asíncrona mejora la latencia, pero no resuelve ninguno de estos problemas.
@@ -144,7 +144,7 @@ casos:
       - id: final-regular
         tipo: desenlace
         resultado: regular
-        texto: No se perdió la información, a costa de tiempo sin servicio o de arreglo a mano.
+        texto: Se evitó o se reparó casi toda la pérdida, a costa de tiempo sin servicio o de arreglo a mano.
       - id: final-mal
         tipo: desenlace
         resultado: mal
