@@ -15,6 +15,7 @@ import Ronda, { type Partida } from './Ronda';
 import Simulacro from './Simulacro';
 import { deposito } from './deposito';
 import { nombreTema, Titulo, type Datos } from './comun';
+import { useAhora } from '../../progreso/hooks';
 
 type Pantalla = { tipo: 'menu' } | { tipo: 'ronda'; partida: Partida } | { tipo: 'simulacro'; estado: EstadoSimulacro };
 
@@ -117,7 +118,7 @@ function Menu({ datos, vez, abrir }: { datos: Datos; vez: number; abrir: (p: Pan
   const [minutos, setMinutos] = useState('30');
   const trivia = useRef<HTMLElement>(null);
   const simulacro = useRef<HTMLElement>(null);
-  const dia = diaLocal(new Date());
+  const dia = diaLocal(useAhora()); // cambia solo al pasar la medianoche y al volver a la pestaña
   const hecho = progreso?.trivia.desafios[dia];
 
   useEffect(() => {
