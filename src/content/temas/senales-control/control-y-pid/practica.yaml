@@ -1,0 +1,192 @@
+tarjetas:
+  - id: t-lazo-cerrado
+    frente: ¿Qué hace un lazo cerrado que un lazo abierto no hace?
+    dorso: Mide el resultado y corrige la orden según el error.
+    fuente: astrom
+  - id: t-error
+    frente: En control, ¿cómo se define el error?
+    dorso: Referencia menos salida medida.
+    fuente: astrom
+  - id: t-p-deja-error
+    frente: ¿Por qué un control solo proporcional suele dejar error permanente?
+    dorso: Porque para sostener una orden distinta de cero necesita que haya error.
+    fuente: astrom
+  - id: t-integral
+    frente: ¿Qué arregla la acción integral?
+    dorso: Elimina el error permanente, si el sistema se asienta.
+    fuente: astrom
+  - id: t-derivativa-ruido
+    frente: ¿Qué problema trae derivar la señal de un sensor?
+    dorso: Amplifica el ruido de alta frecuencia y sacude la orden.
+    fuente: astrom
+  - id: t-retardo-fase
+    frente: ¿Qué le hace un retardo de L segundos a la fase de una frecuencia ω?
+    dorso: "La atrasa en ωL radianes."
+    fuente: astrom
+  - id: t-windup
+    frente: ¿Qué es el windup de un integrador?
+    dorso: El integral sigue acumulando mientras el actuador está en su tope, y después cuesta descargarlo.
+    fuente: astrom
+  - id: t-periodo-fijo
+    frente: ¿Por qué un PID en un microcontrolador se calcula a intervalos iguales?
+    dorso: Porque la integral y la derivada dependen de cuánto tiempo pasó entre muestras.
+    fuente: microchip-pid
+  - id: t-zn-kc
+    frente: En el método de frecuencia de Ziegler y Nichols, ¿qué es la ganancia crítica?
+    dorso: La ganancia proporcional con la que el lazo queda oscilando sin parar.
+    fuente: astrom
+  - id: t-pendulo
+    frente: ¿Cómo es un péndulo invertido a lazo abierto?
+    dorso: Inestable, un empujoncito lo hace caer.
+    fuente: mit-6007
+  - id: t-autoajuste
+    frente: ¿Con qué comando se calibra el PID de un extrusor en Klipper?
+    dorso: "PID_CALIBRATE, indicando el calefactor y la temperatura objetivo."
+    fuente: klipper-pid
+
+ejercicios:
+  - id: e-error-con-perturbacion
+    tipo: numerico
+    enunciado: |
+      Una planta de ganancia 1 se controla con proporcional k_p = 9, con referencia 50 y una perturbación de −10 sumada a la salida. Si se asienta, ¿cuánto vale el error final? La cuenta del valor final es y = (G·r + d)/(1 + G), con G = k_p por la ganancia de la planta.
+    respuesta: 6
+    tolerancia:
+      absoluta: 0.05
+    unidad: ""
+    explicacion: |
+      $G = 9$, así que $y = (9 \cdot 50 - 10)/10 = 44$ y el error es $50 - 44 = 6$.
+    erroresComunes:
+      - valor: 5
+        explicacion: Ese sería el error sin perturbación.
+      - valor: 44
+        explicacion: Esa es la salida. El error es la referencia menos la salida.
+    fuente: astrom
+  - id: e-salida-pi
+    tipo: numerico
+    enunciado: |
+      Un controlador PI con k_p = 2 y k_i = 0,5 por segundo recibe un error constante de 3 durante 4 segundos, con el integral en cero al empezar. ¿Qué orden entrega al final de ese tramo, sin saturar?
+    respuesta: 12
+    tolerancia:
+      absoluta: 0.05
+    unidad: ""
+    explicacion: |
+      $u = k_p e + k_i \int e\,dt = 2 \cdot 3 + 0{,}5 \cdot 3 \cdot 4 = 12$.
+    erroresComunes:
+      - valor: 6
+        explicacion: Calculaste solo la parte proporcional, o solo la integral. Se suman las dos.
+      - valor: 8
+        explicacion: Integraste el tiempo sin multiplicar por el error.
+    fuente: astrom
+  - id: e-zn-kp
+    tipo: numerico
+    enunciado: |
+      En un lazo medís ganancia crítica 8 y período crítico 6 s. Con la regla de frecuencia de Ziegler y Nichols para PID, ¿qué k_p usás? Con un decimal.
+    respuesta: 4.8
+    tolerancia:
+      absoluta: 0.05
+    unidad: ""
+    explicacion: |
+      $k_p = 0{,}6 \cdot k_c = 0{,}6 \cdot 8 = 4{,}8$.
+    erroresComunes:
+      - valor: 3.2
+        explicacion: Esa es la regla del PI, que usa 0,4.
+      - valor: 4
+        explicacion: Esa es la del control solo proporcional, 0,5.
+    fuente: astrom
+  - id: e-orden-paso-pid
+    tipo: ordenar
+    enunciado: Ordená lo que hace un PID digital en cada período.
+    pasos:
+      - Leer el sensor.
+      - Calcular el error contra la referencia.
+      - Actualizar las tres partes con ese error y sumarlas.
+      - Recortar la suma a los límites del actuador.
+      - Mandar la orden recortada y esperar al próximo período.
+    explicacion: Cada paso usa el resultado del anterior.
+    fuente: microchip-pid
+  - id: e-parejas-partes
+    tipo: emparejar
+    enunciado: Uní cada elemento del controlador con lo que aporta.
+    pares:
+      - { izquierda: Proporcional, derecha: Reacciona al error presente }
+      - { izquierda: Integral, derecha: Borra el error permanente }
+      - { izquierda: Derivativa, derecha: Frena según cuán rápido cambia el error }
+      - { izquierda: Anti-windup, derecha: Evita que se infle el acumulador }
+    distractores: [Elimina el retardo del sensor]
+    explicacion: Ninguna parte elimina un retardo físico; se lo tolera con ganancias moderadas.
+    fuente: astrom
+  - id: e-p-cero-error
+    tipo: verdadero-falso
+    enunciado: En la planta de primer orden del simulador de lazo, subiendo mucho la ganancia proporcional el error llega exactamente a cero.
+    respuesta: false
+    justificacion: Con proporcional sola el valor final es siempre algo menor que el buscado; se achica con la ganancia, sin anularse.
+    fuente: astrom
+
+problemas:
+  - id: p-retardo-ducha
+    enunciado: "Medí con un cronómetro cuántos segundos tarda tu ducha en cambiar después de mover la canilla (sin llegar a temperaturas que quemen). Modelala con el programa del tema, cambiando el retardo, y buscá el k_p con el que empieza a oscilar."
+    fuente: astrom
+    ubicacion: §10.3, experimentos de sintonía
+    dificultad: basico
+  - id: p-derivada-filtrada
+    enunciado: "Agregale al programa la acción derivativa sobre la medición, sumale ruido al sensor y compará la orden con y sin filtro de primer orden sobre la derivada."
+    fuente: astrom
+    ubicacion: §10.5, filtrado de la derivada
+    dificultad: avanzado
+
+trivia:
+  - id: q-lazo-abierto
+    pregunta: ¿Cuál de estos es un control a lazo abierto?
+    opciones:
+      - { texto: "Un tostador que corta por tiempo fijo", correcta: true }
+      - { texto: "Un aire acondicionado con termostato" }
+      - { texto: "Un control de velocidad crucero" }
+      - { texto: "Una heladera que arranca según su temperatura" }
+    explicacion: No mide el resultado, solo cuenta tiempo. Los otros tres miden y corrigen.
+    dificultad: basico
+    fuente: astrom
+    ubicacion: §1.4
+  - id: q-integral-para-que
+    pregunta: ¿Qué parte del PID se agrega para eliminar el error que deja el proporcional?
+    opciones:
+      - { texto: La integral, correcta: true }
+      - { texto: La derivativa }
+      - { texto: Una segunda proporcional }
+      - { texto: El filtro del sensor }
+    explicacion: El integral sigue acumulando mientras haya error, así que solo se detiene cuando es cero.
+    dificultad: basico
+    fuente: astrom
+    ubicacion: §1.5
+  - id: q-retardo-oscila
+    pregunta: ¿Por qué un retardo grande puede hacer oscilar un lazo?
+    opciones:
+      - { texto: Porque la corrección llega con la fase atrasada, correcta: true }
+      - { texto: Porque aumenta la ganancia del sensor }
+      - { texto: Porque satura la referencia }
+      - { texto: Porque elimina la acción integral }
+    explicacion: El retardo suma desfase sin bajar la ganancia, y al llegar a media vuelta la corrección empuja al revés.
+    dificultad: intermedio
+    fuente: astrom
+    ubicacion: §9.4
+  - id: q-anti-windup
+    pregunta: ¿Cuándo aparece el windup?
+    opciones:
+      - { texto: "Cuando el actuador está en su tope y el integral sigue sumando", correcta: true }
+      - { texto: "Cuando se anula la ganancia proporcional" }
+      - { texto: "Cuando el sensor tiene ruido" }
+      - { texto: "Cuando la planta no tiene retardo" }
+    explicacion: Saturado el actuador, el lazo no puede corregir y el acumulador crece.
+    dificultad: intermedio
+    fuente: astrom
+    ubicacion: §10.4
+  - id: q-zn-limite
+    pregunta: ¿Qué se le critica a las reglas de Ziegler y Nichols?
+    opciones:
+      - { texto: "Usan poca información de la planta y dejan poca robustez", correcta: true }
+      - { texto: "Solo sirven para control sin parte integral" }
+      - { texto: "Necesitan conocer las ecuaciones exactas de la planta" }
+      - { texto: "Dan siempre ganancias demasiado chicas" }
+    explicacion: Surgen de un experimento simple y sirven como punto de partida.
+    dificultad: avanzado
+    fuente: astrom
+    ubicacion: §10.3
