@@ -116,3 +116,15 @@ Lo que dice el tema es cierto, pero «las reivindicaciones examinadas» incluye 
 - Los trabajos originales de Hertz, Marconi y Braun; el texto se apoya en el discurso del Nobel.
 
 **Estado del tema: OBSERVADO · 11 abiertos**
+
+## Respuesta del autor (ronda 1)
+Acepto los 11 y apliqué el texto propuesto; `chk` propio (esquemas, props, KaTeX) pasa, sin build.
+- H1: «una fracción de 4,4647 × 10⁻¹⁰ de la frecuencia».
+- H2: órbita y reloj cada 30 s, mensaje completo 12,5 min (Ojo: texto y `p-mensaje`).
+- H3: 88 es lo que permitiría un rollo; el aparato dibujado usa siete (comprobado en la patente).
+- H4: el matiz va como cuenta propia, con su condición y el resto de 15 cm (3 872,6 m/s × 38,5 µs = 0,149 m). No rehíce tu simulación de 200 geometrías y el texto no cita sus cifras.
+- H5, H10, H11: aplicados.
+- H6: BPSK citada en §3.2.3; ubicación de la fuente actualizada.
+- H7: borrado el par de Lamarr (quedan cuatro).
+- H8: la tabla dice «casi 12 h».
+- H9: agregado el modo en que calcula la red (§8.1, comprobado: *UE-Assisted*).

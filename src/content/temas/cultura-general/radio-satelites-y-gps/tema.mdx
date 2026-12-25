@@ -39,7 +39,7 @@ fuentes:
     autor: "Gobierno de Estados Unidos, Global Positioning System"
     titulo: "IS-GPS-200N, interfaz entre el segmento espacial y el usuario"
     edicion: "agosto de 2022"
-    ubicacion: "§3.3.1.1, Frequency Plan"
+    ubicacion: "§3.2.3 y §3.3.1.1"
     url: https://www.gps.gov/sites/default/files/2025-07/IS-GPS-200N.pdf
   - id: gps-orbitas
     tipo: doc-oficial
@@ -148,7 +148,7 @@ Una onda pareja y eterna no dice nada. Para mandar información hay que **modula
 
 Con las tres, la altura de la onda dibuja una subida y bajada por segundo: ese dibujo es el mensaje, y la de 10 Hz es la **portadora** (*carrier*). Con una sola queda una onda de altura fija. O sea: una señal en AM no ocupa una frecuencia sola, ocupa una franja angosta alrededor de la portadora<Cita f="openstax-em" loc="§16.5" />. Acá son 10 Hz para que se vea; una radio AM real usa entre 540 y 1600 kHz<Cita f="openstax-em" loc="§16.5" />.
 
-**Digital** es la misma idea con una cantidad fija de cambios posibles. GPS, por ejemplo, da vuelta la fase de la portadora según el bit (o *chip*) que toca mandar<Cita f="is-gps" />.
+**Digital** es la misma idea con una cantidad fija de cambios posibles. GPS, por ejemplo, da vuelta la fase de la portadora según el bit (o *chip*) que toca mandar<Cita f="is-gps" loc="§3.2.3" />.
 
 <Analogia titulo="Faros que cantan la hora">
 
@@ -180,7 +180,7 @@ En órbita circular la gravedad hace de fuerza centrípeta, y la masa del satél
 | Órbita | Altura | Velocidad | Vuelta | Ida de la señal (mínimo) |
 |---|---|---|---|---|
 | Baja (estación espacial) | 400 km | 7,7 km/s | 93 min | 1,3 ms |
-| Media (GPS) | 20 200 km | 3,9 km/s | 11 h 58 min | 67 ms |
+| Media (GPS) | 20 200 km | 3,9 km/s | casi 12 h | 67 ms |
 | Geoestacionaria | 35 786 km | 3,1 km/s | 23 h 56 min | 119 ms |
 
 Las velocidades y los tiempos salen de esas fórmulas; la altura de GPS es la publicada<Cita f="gps-orbitas" />. La **geoestacionaria** está sobre el ecuador y tarda lo mismo que la Tierra en girar, por eso una antena fija puede apuntarle siempre<Cita f="openstax-orb" />. El precio es el retardo: una pregunta y su respuesta pasando por ese satélite hacen cuatro tramos, unos **477 ms** como piso. A 400 km serían unos 5 ms. Son mínimos, con el satélite justo encima y sin contar equipos.
@@ -204,11 +204,11 @@ Comparado con uno en el suelo, el reloj de un satélite GPS sufre dos efectos op
 - **Relatividad especial:** como se mueve rápido, **atrasa** unos 7 µs por día.
 - **Relatividad general:** como está donde la gravedad pesa menos, **adelanta** unos 46 µs por día.
 
-Neto: **adelanta unos 38,5 µs por día** (una parte en 4,4647 × 10⁻¹⁰). Por eso el reloj, visto desde el satélite, se hace andar un poco más lento: la frecuencia base de 10,23 MHz se baja a 10,229999995433 MHz, y desde el suelo se la ve en 10,23<Cita f="is-gps" />. Ashby cuenta que en los relojes de rubidio se solía mandar la corrección como dato en vez de fijarla antes del lanzamiento<Cita f="ashby" />. Queda además un término chico porque la órbita no es un círculo perfecto, que calcula el receptor<Cita f="ashby" />.
+Las dos cifras salen de hacer esas cuentas por separado; el artículo publica el total. Neto: **adelanta unos 38,5 µs por día** (una fracción de 4,4647 × 10⁻¹⁰ de la frecuencia). Por eso el reloj, visto desde el satélite, se hace andar un poco más lento: la frecuencia base de 10,23 MHz se baja a 10,229999995433 MHz, y desde el suelo se la ve en 10,23<Cita f="is-gps" />. Ashby contaba en 2003 que a los relojes de rubidio ya no se les solía fijar ese corrimiento antes del lanzamiento, porque pueden saltar de frecuencia al despegar: se los mide en órbita y la corrección viaja como dato<Cita f="ashby" />. Queda además un término chico porque la órbita no es un círculo perfecto, que calcula el receptor<Cita f="ashby" />.
 
 <Ojo titulo="«Sin relatividad erraría 11 km por día», con matiz">
 
-La cuenta $38{,}5\ \mu s \times c \approx 11{,}5$ km es correcta como distancia que recorre la luz. Pero no es, sin más, el error de tu punto en el mapa: el desvío es casi el mismo en todos los satélites, y un error común de reloj se cancela al restar pseudodistancias, igual que el de tu receptor<Cita f="esa-posicion" />. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite. Sin modelar estos efectos, el GPS no serviría como está diseñado<Cita f="ashby" />.
+La cuenta $38{,}5\ \mu s \times c \approx 11{,}5$ km es correcta como distancia que recorre la luz. Pero no es, sin más, el error de tu punto en el mapa. Esta cuenta es mía, suponiendo que todos los relojes de arriba se pusieron en hora a la vez y se adelantan igual: ese desvío se suma por igual a todas las pseudodistancias, y el receptor lo absorbe al resolver la incógnita de su propio reloj. Lo que queda es que ubica cada satélite 38,5 µs corrido en su órbita, unos 15 cm (3,9 km/s × 38,5 µs) tras un día. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite. Sin modelar estos efectos, el GPS no serviría como está diseñado<Cita f="ashby" />.
 
 </Ojo>
 
@@ -218,11 +218,11 @@ La cuenta $38{,}5\ \mu s \times c \approx 11{,}5$ km es correcta como distancia 
 - **Rebotes** (*multipath*): la señal llega también reflejada en paredes, por un camino más largo<Cita f="esa-multi" />.
 - **Edificios y árboles** tapan satélites. A cielo abierto, un teléfono suele acertar dentro de unos 4,9 m<Cita f="gps-precision" />.
 
-El satélite manda sus datos despacio, a 50 bits por segundo; el paquete completo tarda 12,5 minutos<Cita f="esa-mensaje" />. Un teléfono puede pedir los datos de órbita a la red móvil y arrancar mucho antes (**GNSS asistido**)<Cita f="etsi" loc="§8.1" />.
+El satélite manda sus datos despacio, a 50 bits por segundo: su órbita y el estado de su reloj se repiten cada 30 segundos, y el mensaje completo, con el almanaque de toda la constelación, tarda 12,5 minutos<Cita f="esa-mensaje" />. Un teléfono puede pedir los datos de órbita a la red móvil y arrancar mucho antes (**GNSS asistido**)<Cita f="etsi" loc="§8.1" />.
 
 <Ojo titulo="Quién puede saber dónde estás">
 
-El GPS no te rastrea: el receptor solo escucha<Cita f="gps-faq" />. El que sí puede ubicar el equipo es el teléfono como emisor: la red móvil sabe a qué antena está conectado y puede medir sus señales<Cita f="etsi" loc="§4.3.3" />. Y una aplicación con permiso puede leer la posición y enviarla. Son cosas distintas del GPS.
+El GPS no te rastrea: el receptor solo escucha<Cita f="gps-faq" />. El que sí puede ubicar el equipo es el teléfono como emisor: la red móvil sabe a qué antena está conectado y puede medir sus señales<Cita f="etsi" loc="§4.3.3" />. Además, en un modo del GNSS asistido el teléfono manda sus mediciones de satélites y la cuenta la hace la red<Cita f="etsi" loc="§8.1" />. Y una aplicación con permiso puede leer la posición y enviarla. Son cosas distintas del GPS.
 
 </Ojo>
 
@@ -230,11 +230,11 @@ El GPS no te rastrea: el receptor solo escucha<Cita f="gps-faq" />. El que sí p
 
 No hay un nombre solo. **Maxwell** escribió la teoría que predice las ondas<Cita f="openstax-em" loc="§16.1" />. **Hertz**, hacia 1888, demostró en el laboratorio que se propagan a la velocidad de la luz<Cita f="nobel-1909" />. **Marconi** empezó sus ensayos en 1895 y armó un sistema práctico de telegrafía sin hilos; **Braun** mejoró los circuitos para llegar lejos y sintonizar. Los dos compartieron el Nobel de 1909<Cita f="nobel-1909" />.
 
-En 1943 la Corte Suprema de Estados Unidos dejó firme que eran inválidas casi todas las reivindicaciones examinadas de una patente de Marconi sobre sintonía con cuatro circuitos: **Lodge, Tesla y Stone** ya habían mostrado sus partes<Cita f="corte-1943" />. Fue un fallo sobre una patente, no un decreto sobre quién inventó la radio.
+En 1943 la Corte Suprema de Estados Unidos confirmó que en la patente 763.772 de Marconi, sobre sintonía con cuatro circuitos, eran inválidas las reivindicaciones amplias, porque **Stone** se le había anticipado; **Lodge** y **Tesla** también habían mostrado partes. La reivindicación 16 volvió al tribunal inferior, y la patente original de Marconi no estaba en discusión<Cita f="corte-1943" />. Fue un fallo sobre una patente, no un decreto sobre quién inventó la radio.
 
 <Profundizar titulo="Hedy Lamarr, sin el cuento del wifi">
 
-La actriz **Hedy Lamarr** y el compositor **George Antheil** patentaron en 1942 un control por radio para torpedos que saltaba entre frecuencias, sincronizado en las dos puntas con rollos como los de una pianola; el ejemplo usa 88. La idea era que el enemigo no pudiera interferirlo<Cita f="patente-lamarr" />. Se reconoce como un aporte importante a las comunicaciones inalámbricas, y sus autores no ganaron plata con él<Cita f="nihf-lamarr" />. Lo que la patente describe es el manejo de un arma, no una red de computadoras: decir que «inventó el wifi» es estirarla.
+La actriz **Hedy Lamarr** y el compositor **George Antheil** patentaron en 1942 un control por radio para torpedos que saltaba entre frecuencias, sincronizado en las dos puntas con rollos como los de una pianola, que según la patente permitirían 88 frecuencias; el aparato dibujado usa siete. La idea era que el enemigo no pudiera interferirlo<Cita f="patente-lamarr" />. Se reconoce como un aporte importante a las comunicaciones inalámbricas, y sus autores no ganaron plata con él<Cita f="nihf-lamarr" />. Lo que la patente describe es el manejo de un arma, no una red de computadoras: decir que «inventó el wifi» es estirarla.
 
 </Profundizar>
 
