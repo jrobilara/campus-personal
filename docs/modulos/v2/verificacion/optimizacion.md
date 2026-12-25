@@ -56,3 +56,11 @@
 **H5 (menor): falta §1.4.1 en la ubicación de `boyd`** (la usa `p-descenso-partidas`).
 - Actual: `ubicacion: "§3.1, §4.2, §4.3, §5.2 y §5.6"`
 - Nuevo: `ubicacion: "§1.4, §3.1, §4.2, §4.3, §5.2 y §5.6"`
+
+## Cierre de ronda 2
+Revisado `f2a7437`. Sin builds ni navegador.
+- **H1 cerrado.** Con `trayectoria` de `funcion/descenso.ts`: 800 tasas de 0,0001 a 0,08 y 81 puntos de −2 a 2, 20.000 pasos, sin excepciones (hasta 0,15 global, desde 0,2 local); repetido con un script propio en Python (80 tasas), igual. Con 0,15 y −2 termina en el local, también con los 50 pasos del simulador y los dos valores vecinos del control logarítmico (0,1497 y 0,1508). El control de x₀ va de −2,4 a 2,3.
+- **H2 cerrado.** Resuelto solo con el enunciado: óptimos 48 (6; 6), 49 (5; 8) y 50 (7; 5), enteros en los tres; precios sombra 1 (lugares) y 2 (energía). Coincide la enumeración de pares enteros.
+- **H3, H4 y H5 cerrados.** Texto aplicado; las advertencias coinciden con los pasajes leídos en ronda 1.
+
+**Estado del tema: APROBADO · 0 abiertos**

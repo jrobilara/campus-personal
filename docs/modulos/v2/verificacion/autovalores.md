@@ -38,3 +38,8 @@
 **H1 (menor): "Acá supone" se lee como un dedazo.** `tema.mdx`, "PageRank: el autovector de autovalor 1".
 - Actual: `Acá supone que ninguna página se queda sin enlaces salientes.`
 - Nuevo: `El artículo supone además que ninguna página se queda sin enlaces salientes.`
+
+## Cierre de ronda 2
+Revisado `f2a7437` (una línea en `tema.mdx`). H1 cerrado: la oración nueva coincide con Bryan y Leise §3.1 (pasaje leído en ronda 1: solo consideran webs sin páginas sin salida). Nada más depende de ese cambio.
+
+**Estado del tema: APROBADO · 0 abiertos**

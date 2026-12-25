@@ -65,3 +65,19 @@
 - Nuevo: `ubicacion: "§3.1 a §3.4"`
 - Actual (`moler`): `ubicacion: "cap. 2 (§2.9), cap. 3 (§3.1), cap. 4 (§4.1 a §4.4) y cap. 7 (§7.4)"`
 - Nuevo: `ubicacion: "cap. 2 (§2.9), cap. 3 (§3.1), cap. 4 (§4.1 a §4.4) y cap. 7 (§7.4); un PDF por capítulo, el enlace abre el cap. 4"`
+
+## Cierre de ronda 2
+Revisado `f2a7437`. Sin builds. H2 a H6 cerrados (texto aplicado; y(0) = 1 da −32 y 4,9; las ubicaciones coinciden con lo citado).
+
+**H1: el segundo orden ya no vale, pero la frase delata la respuesta.** Cambios de pares vecinos con la redacción nueva: 1↔2 queda descartado solo por "Ya confirmado el cambio de signo", que señala al paso 1 sin saber nada de bisección; 2↔3, 3↔4 y 4↔5 no se pueden hacer (usan m, f(m) o el intervalo nuevo). Propuesta (menor): sacar la comprobación de los pasos y ponerla en el enunciado. Quedan 4 pasos (el esquema pide de 3 a 7).
+- Actual (`enunciado`): `El intervalo inicial mide más que la tolerancia y ya sabés que $f$ es continua. Ordená lo que hace la bisección desde el principio hasta decidir si sigue.`
+- Nuevo: `El intervalo inicial mide más que la tolerancia, $f$ es continua y ya comprobaste que $f(a)$ y $f(b)$ tienen signos opuestos. Ordená una vuelta de bisección, hasta decidir si sigue.`
+- Actual (`pasos`, borrar la línea): `- Comprobar que f(a) y f(b) tienen signos opuestos.`
+- Actual: `- "Ya confirmado el cambio de signo, calcular el punto medio m del intervalo."`
+- Nuevo: `- Calcular el punto medio m del intervalo.`
+- Actual: `- Medir el intervalo nuevo y, si todavía no es más corto que la tolerancia, repetir desde el punto medio.`
+- Nuevo: `- Medir el intervalo nuevo y, si todavía no es más corto que la tolerancia, hacer otra vuelta.`
+- Actual (`explicacion`): `Sin cambio de signo no hay nada que partir, y no se puede elegir extremo antes de evaluar en m. (Si f(m) fuera exactamente 0, ya tenés la raíz y se corta.)`
+- Nuevo: `No se puede elegir qué extremo reemplazar antes de evaluar en m, ni medir el intervalo nuevo antes de reemplazar. (Si f(m) fuera exactamente 0, ya tenés la raíz y se corta.)`
+
+**Estado del tema: OBSERVADO** (1 abierto: 0 graves, 0 medios, 1 menor).
