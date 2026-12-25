@@ -1,0 +1,312 @@
+titulo: Tu consumo eléctrico en tres gráficos
+resumen: "Saber con tus facturas si gastás más que el año pasado, en qué meses y qué conviene mirar. Las horas suponen que intentás cada paso antes de mirar el código."
+area: analisis-datos
+temas:
+  - analisis-datos/limpieza-y-eda
+  - analisis-datos/elegir-el-grafico
+  - analisis-datos/series-de-tiempo
+tipo: datos
+magnitud: chico
+horas: { min: 3, max: 4 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Python y una planilla libre; se supone que ya tenés PC y tus facturas" }
+dificultad: basico
+materiales:
+  - { nombre: "Facturas de luz de 12 a 24 meses, o el historial de consumo de la web de tu distribuidora", nota: "Con menos de 13 meses no hay comparación año contra año" }
+  - { nombre: "PC con Python 3 (no hace falta instalar ninguna biblioteca)" }
+  - { nombre: "Editor de texto o planilla de cálculo" }
+  - { nombre: "Medidor enchufable comercial, para mirar un aparato", opcional: true }
+prerrequisitos:
+  - Correr un script de Python en la terminal
+pasos:
+  - id: s-tabla
+    titulo: Pasá las facturas a una tabla
+    detalle: |-
+      Creá una carpeta y adentro `facturas.csv`, con una fila por factura y estas columnas: `hasta` (fecha de la lectura que cierra el período, 2025-02-10 o 10/02/2025), `dias` facturados, `kwh` del período, `estimada` (si o no) y `nota` (viaje, ola de calor, aparato nuevo).
+
+      Copiá solo eso. Nombre, domicilio y número de cliente no hacen falta: si no entran a la tabla, no se pueden filtrar después. Si la factura dice que la lectura fue **estimada**, anotalo: la siguiente suele compensar la diferencia, y por separado las dos mienten.
+  - id: s-tapar
+    titulo: Antes de mostrar una factura, tapá lo que te identifica
+    detalle: |-
+      Si vas a pedir ayuda o mostrar el original, trabajá sobre una copia y tapá: nombre, domicilio, números de cliente, cuenta, suministro y medidor, DNI o CUIT, códigos de barras, QR y códigos de pago.
+
+      Un recuadro dibujado encima de un PDF puede dejar el texto copiable debajo. Más seguro: sacá una captura de pantalla, pintá la captura con color opaco y compartí esa imagen. Mejor todavía: compartí solo tus gráficos.
+  - id: s-inventadas
+    titulo: Probá primero con datos inventados
+    detalle: |-
+      Para probar sin tus facturas, guardá esto como `facturas-inventadas.csv`. **Es inventado**: dos años de una casa que no existe, con una lectura estimada puesta a propósito.
+
+      ```
+      hasta;dias;kwh;estimada;nota
+      2024-01-10;31;310;no;
+      2024-02-09;30;342;no;ola de calor
+      2024-03-11;31;298;no;
+      2024-04-10;30;231;no;
+      2024-05-10;30;228;no;
+      2024-06-11;32;272;no;
+      2024-07-11;30;327;no;estufa nueva
+      2024-08-09;29;311;no;
+      2024-09-10;32;262;no;
+      2024-10-10;30;222;no;
+      2024-11-08;29;215;no;
+      2024-12-10;32;268;no;
+      2025-01-10;31;352;no;aire nuevo
+      2025-02-10;31;398;no;ola de calor
+      2025-03-11;29;305;no;
+      2025-04-10;30;236;no;
+      2025-05-12;32;205;si;
+      2025-06-10;29;289;no;
+      2025-07-11;31;369;no;
+      2025-08-11;31;352;no;
+      2025-09-10;30;251;no;
+      2025-10-10;30;196;no;viaje de dos semanas
+      2025-11-10;31;234;no;
+      2025-12-10;30;262;no;
+      ```
+  - id: s-leer
+    titulo: "Código, parte 1: leer y rechazar lo imposible"
+    detalle: |-
+      Guardá como `luz.py`. Las partes van en orden, una debajo de la otra.
+      ```
+      import csv, sys
+      from datetime import date, timedelta
+      from pathlib import Path
+
+      def leer(ruta):
+          texto = Path(ruta).read_text(encoding="utf-8-sig")
+          sep = ";" if ";" in texto.splitlines()[0] else ","
+          filas = []
+          for n, f in enumerate(csv.DictReader(texto.splitlines(), delimiter=sep), 2):
+              try:
+                  t = f["hasta"].strip()
+                  if "/" in t:  # 09/02/2024
+                      d, m, a = t.split("/")
+                      t = f"{a}-{int(m):02}-{int(d):02}"
+                  hasta = date.fromisoformat(t)
+                  dias = int(f["dias"])
+                  kwh = float(f["kwh"].replace(",", "."))
+              except (KeyError, ValueError, AttributeError) as e:
+                  sys.exit(f"Fila {n}: no la entiendo ({e})")
+              if not 1 <= dias <= 100 or kwh < 0:
+                  sys.exit(f"Fila {n}: días o kWh fuera de lo posible")
+              est = (f.get("estimada") or "").strip().lower() in ("si", "sí", "s")
+              filas.append({"hasta": hasta, "dias": dias, "kwh": kwh,
+                            "est": est, "nota": (f.get("nota") or "").strip()})
+          return filas
+      ```
+  - id: s-limpiar
+    titulo: "Parte 2: repetidas y huecos"
+    detalle: |-
+      Una fecha repetida o un período que falta cambian el resultado: el programa avisa, no inventa.
+      ```
+      def limpiar(filas):
+          avisos, limpias, resto = [], [], None
+          for f in sorted(filas, key=lambda f: f["hasta"]):
+              previa = resto or (limpias[-1] if limpias else None)
+              if previa and f["hasta"] == previa["hasta"]:
+                  avisos.append(f"{f['hasta']}: fecha repetida, uso la primera")
+                  continue
+              if previa:
+                  hueco = (f["hasta"] - previa["hasta"]).days - f["dias"]
+                  if hueco > 3:
+                      avisos.append(f"{f['hasta']}: faltan unos {hueco} días antes")
+                  elif hueco < -3:
+                      avisos.append(f"{f['hasta']}: se pisa {-hueco} días con la anterior")
+      ```
+  - id: s-estimadas
+    titulo: "Parte 3: juntar las lecturas estimadas"
+    detalle: |-
+      Sigue dentro del `for` anterior: respetá la sangría.
+      ```
+              if resto:  # una lectura estimada se junta con la que sigue
+                  f = dict(f, dias=f["dias"] + resto["dias"], kwh=f["kwh"] + resto["kwh"],
+                           nota=" ".join(x for x in (resto["nota"], f["nota"]) if x))
+                  resto = None
+              if f["est"]:
+                  avisos.append(f"{f['hasta']}: estimada, la junto con la siguiente")
+                  resto = f
+              else:
+                  limpias.append(f)
+          if resto:
+              avisos.append(f"{resto['hasta']}: estimada sin lectura posterior, queda afuera")
+          return limpias, avisos
+      ```
+  - id: s-meses
+    titulo: "Parte 4: repartir cada factura en días"
+    detalle: |-
+      Un período de 10 de enero a 10 de febrero no es un mes. Se reparte el consumo parejo entre sus días (una suposición) y se promedia por mes calendario; un mes con menos de 25 días cubiertos no se muestra.
+      ```
+      def por_mes(filas):
+          suma = {}
+          for f in filas:
+              for i in range(f["dias"]):
+                  d = f["hasta"] - timedelta(days=i)
+                  m = suma.setdefault((d.year, d.month), {})
+                  m[d] = f["kwh"] / f["dias"]
+          return {k: sum(v.values()) / len(v) for k, v in sorted(suma.items()) if len(v) >= 25}
+
+      MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split()
+
+      def svg(titulo, cuerpo):
+          return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" '
+                  'font-family="sans-serif" font-size="12">'
+                  f'<rect width="800" height="400" fill="white"/>'
+                  f'<text x="50" y="24" font-size="16">{titulo}</text>{cuerpo}</svg>')
+      ```
+    fuente: fpp-calendario
+  - id: s-barras
+    titulo: "Parte 5: gráfico de barras"
+    detalle: |-
+      El programa escribe los gráficos como SVG, que se abre con cualquier navegador. Las barras arrancan en cero, porque su largo es el dato.
+      ```
+      def escala(valores):
+          tope = max(valores) * 1.1 or 1
+          bajo = min(0, min(valores) * 1.1)
+          y = lambda v: 350 - (v - bajo) / (tope - bajo) * 300
+          guias = "".join(
+              f'<line x1="50" x2="780" y1="{y(v):.0f}" y2="{y(v):.0f}" stroke="#ddd"/>'
+              f'<text x="6" y="{y(v) + 4:.0f}">{v:.1f}</text>'
+              for v in (bajo + (tope - bajo) * i / 5 for i in range(6)))
+          return y, guias + f'<line x1="50" x2="780" y1="{y(0):.0f}" y2="{y(0):.0f}" stroke="black"/>'
+
+      def barras(titulo, etiquetas, valores):
+          y, c = escala(valores)
+          paso = 730 / len(valores)
+          for i, (e, v) in enumerate(zip(etiquetas, valores)):
+              x = 50 + i * paso
+              c += (f'<rect x="{x + 2:.1f}" y="{min(y(v), y(0)):.1f}" width="{paso - 4:.1f}" '
+                    f'height="{abs(y(v) - y(0)):.1f}" fill="{"#c0504d" if v < 0 else "#4472c4"}"/>'
+                    f'<text transform="translate({x + paso / 2:.1f},362) rotate(60)">{e}</text>')
+          return svg(titulo, c)
+      ```
+    fuente: wilke-barras
+  - id: s-anios
+    titulo: "Parte 6: el mismo mes, año contra año"
+    detalle: |-
+      Un gráfico estacional superpone los años sobre los mismos doce meses: así julio se compara con julio. Muestra como mucho los tres últimos.
+      ```
+      def por_anio(meses):
+          y, c = escala(list(meses.values()))
+          anios = sorted({a for a, _ in meses})
+          for i, e in enumerate(MESES):
+              c += f'<text x="{60 + i * 62}" y="370">{e}</text>'
+          for n, a in enumerate(anios[-3:]):
+              color = ["#999999", "#ed7d31", "#4472c4"][-len(anios[-3:]):][n]
+              for m in range(1, 13):
+                  if (a, m) in meses:
+                      x = 70 + (m - 1) * 62
+                      c += f'<circle cx="{x}" cy="{y(meses[a, m]):.1f}" r="4" fill="{color}"/>'
+                      if (a, m - 1) in meses:
+                          c += (f'<line x1="{x - 62}" y1="{y(meses[a, m - 1]):.1f}" x2="{x}" '
+                                f'y2="{y(meses[a, m]):.1f}" stroke="{color}" stroke-width="2"/>')
+              c += f'<text x="{560 + n * 70}" y="24" fill="{color}">{a}</text>'
+          return svg("kWh por día: el mismo mes, año contra año", c)
+      ```
+    fuente: fpp-estacional
+  - id: s-main
+    titulo: "Parte 7: no pisar nada y escribir los gráficos"
+    detalle: |-
+      Si la carpeta de salida ya existe, el programa corta.
+      ```
+      def main():
+          if len(sys.argv) != 3:
+              sys.exit("uso: python3 luz.py facturas.csv carpeta_de_salida")
+          salida = Path(sys.argv[2])
+          if salida.exists():
+              sys.exit(f"Ya existe {salida}: elegí otro nombre")
+          filas, avisos = limpiar(leer(sys.argv[1]))
+          if not filas:
+              sys.exit("No quedó ninguna factura utilizable")
+          meses = por_mes(filas)
+          cambios = {(a, m): v - meses[a - 1, m] for (a, m), v in meses.items() if (a - 1, m) in meses}
+          salida.mkdir()
+      ```
+  - id: s-graficos
+    titulo: "Parte 8: escribir los tres gráficos"
+    detalle: |-
+      Sigue dentro de `main`, con la misma sangría.
+      ```
+          ejes = [f"{f['hasta']:%m/%y}" + (" *" if f["nota"] else "") for f in filas]
+          (salida / "1-serie.svg").write_text(barras(
+              "kWh por día de cada factura (* tiene nota)", ejes,
+              [f["kwh"] / f["dias"] for f in filas]), encoding="utf-8")
+          (salida / "2-anios.svg").write_text(por_anio(meses), encoding="utf-8")
+          if cambios:
+              (salida / "3-cambio.svg").write_text(barras(
+                  "Cambio en kWh por día contra el mismo mes del año anterior",
+                  [f"{MESES[m - 1]} {a % 100}" for a, m in cambios], list(cambios.values())),
+                  encoding="utf-8")
+          lineas = avisos + ["", "Factura que cierra en | kWh/día | nota"]
+          lineas += [f"{f['hasta']} | {f['kwh'] / f['dias']:.2f} | {f['nota']}" for f in filas]
+      ```
+  - id: s-resumen
+    titulo: "Parte 9: el resumen y la llamada final"
+    detalle: |-
+      ```
+          cara = max(filas, key=lambda f: f["kwh"] / f["dias"])
+          lineas.append(f"\nPeríodo de mayor consumo diario: el que cierra el {cara['hasta']}")
+          comunes = [k for k in meses if (k[0] - 1, k[1]) in meses][-12:]
+          if comunes:
+              ahora = sum(meses[k] for k in comunes)
+              antes = sum(meses[a - 1, m] for a, m in comunes)
+              lineas.append(f"Los mismos {len(comunes)} meses, contra el año anterior: "
+                            f"{(ahora / antes - 1) * 100:+.1f} %")
+          (salida / "resumen.txt").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+          print("\n".join(lineas))
+
+      main()
+      ```
+  - id: s-correr
+    titulo: Corré y controlá
+    detalle: |-
+      ```
+      python3 luz.py facturas-inventadas.csv salida-prueba
+      ```
+      En Windows, `python` en lugar de `python3`. Con los datos inventados avisa que junta la lectura estimada de mayo de 2025, dice que el período de mayor consumo diario cierra el 2025-02-10 y que los mismos 11 meses subieron 4,8 %. Deja `1-serie.svg`, `2-anios.svg`, `3-cambio.svg` y `resumen.txt`.
+
+      Después corré con `facturas.csv` y otra carpeta. Controlá dos facturas a mano (kWh / días) y revisá cada aviso contra el papel. Si es por un hueco, conseguí la factura que falta.
+  - id: s-conclusiones
+    titulo: Escribí tres conclusiones, cada una con su gráfico
+    detalle: |-
+      Una oración por gráfico, con número y unidad: «en julio usamos 11,5 kWh por día, 0,8 más que el julio anterior». Separá lo que **ves** (subió) de lo que **suponés** (fue la estufa): una nota al lado de un salto es una pista, no una prueba. Para ponerla a prueba, medí ese aparato con el medidor enchufable o compará otro año.
+
+      Compará kWh, no pesos: entre un año y otro cambian las tarifas y la inflación.
+    fuente: fpp-estacional
+  - id: s-mostrar
+    titulo: Mostráselo a alguien
+    detalle: |-
+      Sin explicar nada, preguntale cuál fue el período de mayor consumo y qué cree que pasó. Si no lo puede leer, el problema es del gráfico: cambiá el título para que diga lo que se ve, agrandá las letras o sacá lo que sobra, y probá de nuevo.
+listoCuando:
+  - "El programa corre con tus facturas y dos filas elegidas al azar coinciden con la cuenta hecha a mano"
+  - "Alguien de tu casa mira los gráficos y dice sin ayuda cuál fue el período de mayor consumo por día"
+  - "Tenés tres conclusiones de una oración que separan lo visto de lo supuesto"
+seguridad:
+  - "La factura tiene datos personales: el CSV, los gráficos y las copias quedan en tu máquina, fuera de repositorios públicos."
+  - "Los gráficos también cuentan cosas: un consumo que se desploma puede mostrar cuándo la casa estuvo vacía. No publiques las fechas."
+  - "No abras tableros ni toques la instalación de 220 V: los datos salen de la factura o de un medidor enchufable comercial."
+seguir:
+  - "Para saber qué aparato explica el consumo, hacé «Radiografía eléctrica de tu casa»"
+  - "Sumá la temperatura media de cada período y seguí con «¿Cuánto pide la red cuando aprieta el calor?»"
+  - "Repetilo dentro de un año y fijate si el cambio que elegiste se nota"
+fuentes:
+  - id: fpp-estacional
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§2.4, Seasonal plots"
+    url: https://otexts.com/fpp3/seasonal-plots.html
+  - id: fpp-calendario
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§3.1, Calendar adjustments"
+    url: https://otexts.com/fpp3/transformations.html
+  - id: wilke-barras
+    tipo: libro
+    autor: Claus O. Wilke
+    titulo: "Fundamentals of Data Visualization"
+    edicion: "versión web"
+    ubicacion: "§17.1, Visualizations along linear axes"
+    url: https://clauswilke.com/dataviz/proportional-ink.html
+fechaVerificacion: 2026-12-25
