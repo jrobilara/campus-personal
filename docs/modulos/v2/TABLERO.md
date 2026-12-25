@@ -14,14 +14,14 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 20:45; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Proyectos de electrónica (6): APROBADOS y validados, 19 arreglos aplicados | contenido/electronica | (cerrado) | salen en el tramo 1 |
 | Informática 1-6: APROBADOS por contraste | contenido/informatica | verif. a3a2a9be00531edf5 | validación Opus junto con 7-9 |
 | Informática 7-9, escritos, SIN verificar | contenido/informatica | autor a185a6ebd99bdce0e | que los verifique a3a2a9be00531edf5 (tabla de paradigmas, Van Roy §5.3, `([01]*)\\1`, el `;` y -O0/-O2); después validación Opus del área. Sumar el prerrequisito logica-e-induccion con el tramo 3 |
 | Proyectos de energía (4), escritos, SIN verificar (9f82daf, e5d7023, 90db0fb, 5284cfa) | contenido/energia | autor ac43a8ddaed3aafbd | verificador nuevo (Sonnet) y después seguridad (Opus). Mirar: generador (Φ=50 µWb supuesto, ¿prenden los LED?), tablero (0,466 t/MWh propio, licencia de la API de CAMMESA, puntos leídos a ojo), precios flojos (uno visto solo en un buscador). Enlaces omitidos: ohm-y-kirchhoff, diodos-y-fuentes, campos-electromagneticos, scripting |
-| Retoques visuales, teclado de los simuladores de D y 2 pruebas inestables | app/d | a5ce1a1c81edbfb9f | mergear a main antes del chequeo completo del tramo 1 |
 
-## Salida del tramo 1 (lo más urgente), desde contenido/electronica
-Ya tiene main (A a F) y los 24 refuerzos, y compila en estricto. Falta: 1) (hecho) validación de seguridad de los 6 proyectos; 2) (capturas miradas, 66) mergear los retoques de app/d; 3) mergear a main; 4) (hecho en la rama) `cobertura.yaml`; 5) mirar las dos pruebas inestables; 6) chequeo completo, partido en tandas que no compitan (un proceso pesado por vez); 7) push, seguir el deploy y probar en vivo con Playwright (también sin conexión; peso: 14 MB contra 11 de v1).
+## Tramo 1: PUBLICADO (24/12, 21:39, 5c0c89c)
+Electrónica (13 temas, 6 proyectos), 24 refuerzos, desafíos, materias, 15 simuladores. Chequeo: astro check 0, 603 unit, 304 e2e.
+
+## Salida del tramo 2
 Energía va en la salida siguiente: necesita electronica en main (prerrequisitos I4).
 
 ## Aprobados
