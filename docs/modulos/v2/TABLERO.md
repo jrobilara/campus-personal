@@ -16,11 +16,11 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 |---|---|---|---|
 | Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
 | Informática: 9 temas y 4 proyectos APROBADOS; chequeo completo corriendo (`scratchpad/t3/`) | contenido/informatica | director | mirar resultado, merge a main, push, prueba en vivo |
-| Redes: 7 temas validados; proyectos escribiéndose (van 3 de 4) | contenido/redes | a5fea390c15934862 | verificar, Opus de proyectos, publicar |
-| IA 4-6 APROBADOS; 1-3 corregidos (c65cf0f), acortando los experimentos | contenido/ia | autor a97c39030f8bcbc3d · verif. a99766c795ffe40eb | ronda 2 de 1-3; validación Opus del área; proyectos |
+| Redes: 7 temas validados; 4 proyectos escritos, en contraste | contenido/redes | verif. a299ccc1bd10f723b · autor a5fea390c15934862 | corregir, Opus de proyectos (red de oficina y bóveda), cobertura, publicar. Sumar informatica/sistemas-de-numeracion al pendrive |
+| IA 4-6 APROBADOS; 1-3 en ronda 2 | contenido/ia | verif. a99766c795ffe40eb · autor a97c39030f8bcbc3d | cerrar; validación Opus del área; proyectos |
 | Mate-física: 6 de 7 APROBADOS | contenido/ampliacion | — | — |
 | Campos, combinatoria, muestreo y ANOVA, en contraste | contenido/ampliacion | verif. aa49641ef8d700dd3 · autor a0ea0450359709f76 | corregir |
-| Análisis de datos: series, modelo relacional, warehouse, escribiéndose | contenido/ampliacion | a1640e65b879c2a96 | verificar |
+| Análisis de datos: series, modelo relacional, warehouse, en contraste | contenido/ampliacion | verif. a6d8c303708ba65b9 · autor a1640e65b879c2a96 | corregir |
 | Software: diseño, pruebas, Git, escribiéndose | contenido/ampliacion | a4495014dc9fc994f | verificar |
 
 EN COLA (tramo 3): monte-carlo-markov-y-colas + soporte (2) · arquitecturas (2) + servidores (2) · software: requisitos, gestión, plata-normas (cortos). Después: tramo 4 (cultura general) y tramo 5 (SPEC-2).
