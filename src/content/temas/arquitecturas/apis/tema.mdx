@@ -201,7 +201,7 @@ Para el cuerpo del error no inventes: `application/problem+json`, con `type` (un
 
 ### Cobrar una sola vez
 
-El cliente genera una clave única por intención de compra (un UUID) y la repite en cada reintento. El servidor guarda la clave con el resultado. El encabezado `Idempotency-Key` está descripto en un borrador del IETF que todavía no es norma: propone contestar el resultado guardado si el pedido original ya terminó, `409` si sigue en curso y `422` si la clave llega con otro contenido<Cita f="idem-draft" loc="§2.6 y §2.7" />.
+El cliente genera una clave única por intención de compra (un UUID) y la repite en cada reintento. El servidor guarda la clave con el resultado. El encabezado `Idempotency-Key` está descripto en un borrador del IETF que todavía no es norma: propone contestar el resultado guardado si el pedido original ya terminó, `409` si sigue en curso y `422` si la clave llega con otro contenido<Cita f="idem-draft" loc="§2.6 y §2.7" />. Ojo: el servidor puede borrar las claves viejas, y debería publicar cada cuánto<Cita f="idem-draft" loc="§2.3" />. Pasado ese plazo, la misma clave ya no protege: antes de reintentar, consultá si el cobro existe.
 
 Esta es la salida de `python3 cobros.py demo` (Python 3.12.3), con el programa de más abajo:
 

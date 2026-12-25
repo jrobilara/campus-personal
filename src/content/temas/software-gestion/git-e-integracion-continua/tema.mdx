@@ -9,7 +9,7 @@ materias:
     nombre: Gestión Aplicada al Desarrollo de Software II
 prerrequisitos: [software-gestion/pruebas-y-calidad]
 nivel: basico
-minutos: 20
+minutos: 10
 fuentes:
   - id: progit-objetos
     tipo: libro
@@ -245,7 +245,7 @@ Leé la segunda columna **antes** de copiar la orden. Y antes de `git restore ar
 
 **Perdés para siempre lo no commiteado que pise** si usás `reset` con `--hard`, que además de mover la rama reescribe tus archivos<Cita f="progit-reset" />. Lo que sí estaba commiteado suele aparecer en `git reflog`, el registro **local** de dónde estuvo `HEAD`: rescatalo con `git branch rescate 'HEAD@{1}'` (el número, según lo que muestre)<Cita f="progit-datos" />. No es eterno: por defecto lo inalcanzable vence a los 30 días<Cita f="git-gc" />.
 
-Si el envío se rechaza porque otro subió antes, traé lo suyo con `git pull --rebase` (reescribe tus commits locales sin enviar; los viejos quedan en el reflog) y volvé a enviar. **Antes de forzar un envío:** puede borrar del remoto commits ajenos, que vuelven solo si alguien conserva una copia. Para una rama tuya que rebasaste existe `--force-with-lease`, que se niega si el remoto no está como lo viste; un `fetch` automático de fondo debilita esa protección<Cita f="git-push" />.
+Si el envío se rechaza porque otro subió antes, traé lo suyo con `git pull --rebase` (reescribe tus commits locales sin enviar; los viejos quedan en el reflog) y volvé a enviar. Si entre esos commits hay una unión, usá `git pull --no-rebase`: el rebase descarta los commits de unión y puede pedirte otra vez el conflicto que ya resolviste<Cita f="git-rebase" loc="--rebase-merges" />. **Antes de forzar un envío:** puede borrar del remoto commits ajenos, que vuelven solo si alguien conserva una copia. Para una rama tuya que rebasaste existe `--force-with-lease`, que se niega si el remoto no está como lo viste; un `fetch` automático de fondo debilita esa protección<Cita f="git-push" />.
 
 ### La clave que «ya borraste»
 

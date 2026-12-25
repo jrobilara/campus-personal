@@ -30,6 +30,12 @@ fuentes:
     titulo: flock(1)
     url: https://man7.org/linux/man-pages/man1/flock.1.html
     edicion: probado con util-linux 2.39.3
+  - id: man-systemctl
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: systemctl(1)
+    url: https://man7.org/linux/man-pages/man1/systemctl.1.html
+    ubicacion: enable, daemon-reload y list-timers
   - id: man-loginctl
     tipo: doc-oficial
     autor: systemd (Linux man-pages)
@@ -180,7 +186,7 @@ Y termina con código 1, sin llegar al final. La trampa del caso real es la 3: *
 - **Limpieza con `trap`:** borra el temporal al salir<Cita f="man-bash" loc="trap" />. Con `kill -9` no corre; el resto lo limpia la corrida siguiente.
 - **Repetible:** si el `.gz` ya existe, borra el original solo si el contenido es idéntico.
 
-Lo probé con nombres con espacios y uno que empieza con guion, carpeta vacía, ruta vacía, dos corridas a la vez y cortes con `TERM` y `KILL`. Límite: no lo uses sobre un log que alguien está escribiendo, porque lo que entre entre la copia y el borrado se pierde.
+Lo probé con nombres con espacios y uno que empieza con guion, carpeta vacía, ruta vacía, dos corridas a la vez y cortes con `TERM` y `KILL`. Límite: no lo uses sobre un log que alguien está escribiendo, porque lo que entre entre la copia y el borrado se pierde. Tampoco probé un corte de luz: el script no espera a que la copia baje al disco antes de borrar el original.
 
 <Profundizar titulo="archivar.sh y preparar.sh completos">
 
@@ -295,7 +301,7 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-Son unidades de usuario (van en `~/.config/systemd/user/`); en un servidor sin sesión abierta hace falta además `loginctl enable-linger`<Cita f="man-loginctl" />.
+Son unidades de usuario (van en `~/.config/systemd/user/`). Guardar los archivos no alcanza: corré `systemctl --user daemon-reload` y `systemctl --user enable --now archivar.timer`, y comprobá la próxima hora con `systemctl --user list-timers`<Cita f="man-systemctl" />. En un servidor sin sesión abierta hace falta además `loginctl enable-linger`<Cita f="man-loginctl" />.
 
 Con `cron` alcanza una línea, pero el entorno es mínimo y el intérprete por defecto es `/bin/sh`<Cita f="man-crontab" />: usá rutas completas. Las claves no van escritas en el script ni en la línea de cron: van en un archivo aparte que solo pueda leer el usuario de la tarea. Y la primera corrida real nunca es en producción.
 

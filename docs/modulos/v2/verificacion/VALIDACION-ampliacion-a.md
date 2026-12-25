@@ -133,3 +133,9 @@ El contraste fue bueno: ninguna cita, cuenta ni salida de la muestra se cayó. S
 **Cierre:** aplicados A1 a A8 con esta redacción, la tanda queda aprobada sin otra vuelta. Si se cambia el texto de A1 a A3, que lo mire otro agente.
 
 Estado: APROBADA CON ARREGLOS · 8 abiertos (0 graves, 3 medios, 5 menores)
+
+## Cierre (2026-12-25, director)
+
+A1 a A8: aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
