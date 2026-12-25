@@ -102,3 +102,12 @@
 ### Ejemplos ilustrativos (no son datos)
 1000 pedidos/s, 500 B por pedido, pedido de 500 TB; 75 años de vida como supuesto de la estimación.
 
+
+## Correcciones de la ronda 1 de verificación
+| Tema | Fuente | Sostiene | Ubicación | Cómo se verificó |
+|---|---|---|---|---|
+| computación | chm-alto | Alto, «1973 ca.» | ficha | Leída |
+| computación | apple-2008 | App Store, julio de 2008 | comunicado | Leída |
+| chip | nobel-2000 | Coinvención por separado; Noyce conocía el trabajo de Kilby | texto de divulgación | Leída |
+| chip | horowitz | Freno de la tensión y potencia por área | §I y §II | PDF leído |
+| internet | lemelson | Correo entre máquinas en 1971 | ficha | Leída |

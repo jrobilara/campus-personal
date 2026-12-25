@@ -26,7 +26,7 @@ tarjetas:
   - id: t-anio-segundos
     frente: ¿Cuántos segundos tiene un año, redondeado a una cifra?
     dorso: "Unos $3 \\times 10^7$."
-    fuente: openstax
+    fuente: bipm
   - id: t-cotas
     frente: Sabés que un valor está entre 100 y 1000, sin más. ¿Qué número tomás?
     dorso: "La media geométrica, unos 300."
@@ -80,18 +80,18 @@ ejercicios:
       - { izquierda: nano, derecha: Una milmillonésima }
       - { izquierda: kibi, derecha: "1024" }
     distractores: [Mil]
-    explicacion: Kilo es mil; kibi es 1024 y se usa para tamaños en binario.
+    explicacion: "Kilo es mil; kibi es 1024, se usa para tamaños en binario y no es del SI (ver NIST, prefijos binarios)."
     fuente: bipm
   - id: e-cifras-om
     tipo: opcion-multiple
     enunciado: Tu estimación con factores de una cifra da 15.768.000.000.000 bytes por año. ¿Cómo lo informás?
     opciones:
-      - texto: "Del orden de 16 TB por año, o entre 10 y 20 TB."
+      - texto: "Unos 20 TB por año."
         correcta: true
         explicacion: Dice la magnitud sin fingir más precisión que la de los datos.
       - texto: "15.768.000.000.000 bytes exactos por año."
         explicacion: Los supuestos no dan para tantas cifras.
-      - texto: "Unos 16 PB por año."
+      - texto: "Unos 20 PB por año."
         explicacion: Te pasaste por un factor 1000, porque PB es mil veces TB.
       - texto: "No se puede informar hasta medirlo."
         explicacion: La estimación sirve para decidir ahora; medir la corrige después.
@@ -99,7 +99,7 @@ ejercicios:
 
 problemas:
   - id: p-df
-    enunciado: "En una terminal Linux corré `df -h /` y después `df -H /`. Anotá el tamaño que muestra cada una y dividí el segundo por el primero. Compará con 1,074, que es 1024 al cubo dividido 1000 al cubo. Como los dos salen redondeados, puede haber una diferencia chica."
+    enunciado: "En una terminal Linux corré `df -BGB /` y después `df -BG /`. El primero cuenta en GB (potencias de 1000) y el segundo en GiB (potencias de 1024), aunque lo marque con una G. Dividí el tamaño del primero por el del segundo y compará con 1,074, que es 1024 al cubo dividido 1000 al cubo. Como df redondea para arriba, puede haber una diferencia chica."
     fuente: nist-binarios
     ubicacion: tabla de prefijos
     dificultad: basico
@@ -150,7 +150,7 @@ trivia:
       - { texto: "Miles de millones" }
     explicacion: Son 365 por 86.400, unos 31,5 millones.
     dificultad: basico
-    fuente: openstax
+    fuente: bipm
   - id: q-sonido
     pregunta: Ves un rayo y oís el trueno 3 segundos después. ¿A qué distancia cayó, más o menos?
     opciones:

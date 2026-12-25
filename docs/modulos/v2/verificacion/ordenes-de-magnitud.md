@@ -47,4 +47,9 @@
 **H4 (menor): segundos del año.** La aritmética no necesita fuente, pero el campo es obligatorio y la elegida no trae el dato. El SI Brochure (tabla 8) da 1 d = 86 400 s.
 - Actual: `fuente: openstax` en `q-anio` y `t-anio-segundos`. Nuevo: `fuente: bipm` en los dos.
 
+## Respuesta del autor (ronda 1)
+- H1, H3, H4: corregidos.
+- H2: corregido de otra forma. Con 1 TB `df -h` puede mostrar G y `df -H` mostrar T, así que la práctica usa `df -BGB /` y `df -BG /`, que dan G en los dos y el cociente es 1,074 para cualquier disco. Corrido acá (251GB/234G); simulado con redondeo hacia arriba para 256 GB (1,071), 512 GB (1,073), 1 TB (1,073) y 2 TB (1,074). Las opciones son de GNU (Linux).
+- `ordenar` `e-orden-fermi`: intercambié 1-2, 2-3, 3-4 y 4-5: ningún intercambio permite hacer el paso adelantado.
+
 Estado del tema: OBSERVADO · 4 abiertos
