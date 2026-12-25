@@ -17,3 +17,18 @@
 
 - Números de s-leer: salida de `medir.py` (varían en décimas entre corridas). La prueba falla con `umbral=1000` (corrido).
 - Nygard, *Release It!* (candidata del plan) no se usó: no se abrió.
+
+## acortador-de-links
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | OpenAPI describe APIs HTTP; vigente 3.2.0 | s-contrato | openapi | portada | WebFetch |
+| 2 | Rechazar userinfo y entradas ambiguas; las redirecciones sirven para phishing | s-validar, seguridad | owasp-redir | validación y riesgo | WebFetch |
+| 3 | Un solo escritor a la vez con WAL | s-crear | sqlite-wal | §2.2 | WebFetch, cita literal |
+| 4 | `secrets.choice`, `compare_digest` | s-limite, s-post | secrets | módulo | WebFetch |
+| 5 | 301 es cacheable por heurística; 302 no se declara así | s-get | rfc9110 | §15.4.2 y §15.4.3 | WebFetch del tramo, frase literal |
+| 6 | La caché local es privada de cada instancia | s-cache | azure-cache | Problems and considerations | WebFetch |
+
+- Números: corridas en una PC de 8 hilos con poca carga. Con la máquina ocupada todo empeoró varias veces y la diferencia se volvió ruidosa. Las microsegundos de leer la fila salieron de un `timeit` aparte, no publicado.
+- No probado: `HOST` con IP de red, QR, celular, Windows, PowerShell, nginx. El contrato OpenAPI lo escribe el lector: no hay archivo publicado.
+- El plan pedía PostgreSQL/Redis/Docker como opciones: se hizo con SQLite y un diccionario.
