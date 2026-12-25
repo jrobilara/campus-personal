@@ -263,6 +263,7 @@ pasos:
       set -e
       cd "$(dirname "$(readlink -f "$0")")"
       . ./freno.sh && solo_laboratorio || exit 1
+      ip netns exec of-fw nft flush ruleset
       ip netns exec of-fw nft -D WAN=wan -f firewall.nft
       # grupo 1: lo que se descartó; grupo 2: entradas por la VPN
       for g in 1:fw-drop 2:fw-vpn; do
@@ -356,7 +357,7 @@ pasos:
   - id: s-aislar
     titulo: "Juntá evidencia y recién después aislá"
     detalle: |-
-      `sudo bash aislar.sh`, con el ruido andando. Si ya hay evidencia se niega: para repetir, renombrá la carpeta `evidencia`.
+      `sudo bash aislar.sh`, con el ruido andando. Si ya hay evidencia se niega: para repetir, `bajar`, renombrá `evidencia` y volvé desde `subir`.
       ```
       #!/bin/bash
       # primero la evidencia, después el corte

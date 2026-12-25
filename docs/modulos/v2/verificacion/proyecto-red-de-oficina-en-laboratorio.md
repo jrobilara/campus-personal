@@ -64,3 +64,8 @@ H1 a H7: **cerrados**. Sin `\n` literales (quedan solo los dos de código); todo
 **H9 (menor, nuevo): «para repetir, renombrá la carpeta `evidencia`» falla** (corrido: `cd: evidencia: No existe el archivo o el directorio`, y el puerto sigue abajo). En `s-aislar`, actual: «Si ya hay evidencia se niega: para repetir, renombrá la carpeta `evidencia`.» → nuevo: «Si ya hay evidencia se niega: para repetir, `bajar`, renombrá `evidencia` y volvé desde `subir`.»
 
 Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 1 medio, 1 menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba de la ronda 2: aplicado con el texto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

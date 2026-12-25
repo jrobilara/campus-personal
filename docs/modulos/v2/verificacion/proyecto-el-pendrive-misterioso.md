@@ -31,3 +31,8 @@ Sobre `58abf48`, bloques sacados con `textoCorto`, carpeta vacía: armado, `cmp`
 **H4 (menor, nuevo): con `s-fat` solo no se puede ubicar nada** en la imagen: no dice dónde empiezan la tabla, el directorio ni los datos. Con esos tres números resolví el caso a mano (NOTA borrado en el cluster 7; RECETA es un PNG desde el 3). En `s-fat`, debajo de «Los **datos**, los clusters.» agregar: «En el sector de arranque, los bytes 11, 13, 14, 16, 17 y 22 dicen el tamaño de todo; acá, la tabla empieza en el byte 2048, el directorio en 34816 y el cluster 2 en 51200.» (queda en 1178).
 
 Estado del proyecto: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba de la ronda 2: aplicado con el texto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

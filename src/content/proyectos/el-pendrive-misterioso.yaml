@@ -4,6 +4,7 @@ area: redes-seguridad
 temas:
   - redes-seguridad/forensia-digital
   - redes-seguridad/criptografia
+  - informatica/sistemas-de-numeracion
   - servidores/linux-procesos-systemd-logs
 tipo: software
 magnitud: mediano
@@ -61,6 +62,8 @@ pasos:
       La **tabla FAT** (dos copias iguales). Los datos se parten en bloques fijos, los **clusters** (acá de 2 KiB), numerados desde 2. La tabla tiene un número de 2 bytes por cluster: 0 es libre; otro número dice cuál sigue en el mismo archivo; 0xFFFF, que es el último. Un archivo de 5000 bytes ocupa tres: la casilla 2 dice 3, la 3 dice 4 y la 4 dice 0xFFFF.
       El **directorio raíz**: una entrada de 32 bytes por archivo, con el nombre (8 letras y 3 de extensión, sin el punto) en los bytes 0 a 10, el atributo en el 11, hora y fecha de creación en 14 y 16, de modificación en 22 y 24, el primer cluster en 26 y el tamaño en 28. Los números van con el byte menos significativo primero.
       Los **datos**, los clusters.
+
+      En el sector de arranque, los bytes 11, 13, 14, 16, 17 y 22 dicen el tamaño de todo; acá, la tabla empieza en el byte 2048, el directorio en 34816 y el cluster 2 en 51200.
       **Borrar** es poner 0xE5 en la primera letra del nombre y 0 en las casillas de la tabla: se pierde la cadena, pero los datos quedan hasta que algo los pise. Por eso recuperar supone clusters seguidos.
     fuente: fatspec
   - id: s-caso-1
