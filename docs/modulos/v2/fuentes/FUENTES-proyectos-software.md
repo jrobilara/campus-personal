@@ -84,7 +84,7 @@
 
 | # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
 |---|---|---|---|---|---|
-| 1 | No excesivos, destrucción, informar, seguridad, acceso y supresión | s-datos-personales | ley-25326 | arts. 4, 6, 9, 14, 16 | WebFetch, frases literales |
+| 1 | No excesivos, destrucción, consentimiento, informar, seguridad, acceso y supresión | s-datos-personales | ley-25326 | arts. 4, 5, 6, 9, 14, 16 | WebFetch, frases literales |
 | 2 | Registro de archivos que no son de uso exclusivamente personal | s-datos-personales | ley-25326 | art. 24 | WebFetch, resumen |
 | 3 | Programas como obra protegida; relación de dependencia; licencia | s-acordar | ley-11723 | arts. 1, 4, 55 bis | cita del tema, no reabierta |
 | 4 | Estimación de tres puntos | s-estimar | istqb | §5.1.4 | cita del tema, no reabierta |
@@ -94,6 +94,7 @@
 - Probado: las 3 pruebas, reservar/ver/respaldar/restaurar/exportar/uso desde el código extraído; olvidar, anular y depurar en la corrida previa al extraerlo.
 - **La pantalla no se publica:** la escribe el lector (no entraba en 15 pasos). Sommerville cap. 4 (candidata) no se abrió.
 - El máximo de 40 USD es una estimación de alojamiento sin relevar en un proveedor.
+- Ronda de verificación: arts. 5 y 6 releídos en el texto actualizado de argentina.gob.ar (normativa, ley 25.326), por fragmentos. InfoLEG respondió 403 a un pedido directo y no se insistió.
 
 ## Cobertura de temas
 

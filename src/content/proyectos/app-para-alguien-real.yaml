@@ -44,9 +44,11 @@ pasos:
   - id: s-datos-personales
     titulo: "Acordá qué datos se guardan, para qué y hasta cuándo"
     detalle: |-
-      Nombres de clientes son datos personales (ley 25.326). Anotá con esa persona: el mínimo que hace falta (para turnos, un nombre; ni documento ni salud), para qué, quién los ve, cuándo se borran, y cómo se les avisa a sus clientes. La ley pide datos no excesivos y borrarlos cuando ya no sirven, informar para qué se juntan y protegerlos. El titular puede pedir verlos, corregirlos o que se borren, y hay plazos cortos para contestar.
+      Nombres de clientes son datos personales (ley 25.326). Anotá el mínimo que hace falta (un nombre; ni documento ni salud), para qué, quién lo ve y cuándo se borra: la ley pide datos no excesivos, borrarlos cuando no sirven y protegerlos.
 
-      Ojo: un registro que no es solo para uso personal tiene que inscribirse ante el organismo de control (art. 24). Que lo consulte con un profesional antes de usarlo con datos reales. Mientras desarrollás, todos los nombres son inventados. No guardes tarjetas ni cuentas.
+      Pide además consentimiento libre, expreso e informado, por escrito o equivalente (art. 5), salvo excepciones, como lo que nace de una relación contractual o profesional y hace falta para ella: cuál vale acá, preguntalo. Y antes de anotarlos hay que informar (art. 6): para qué, quién los recibe, quién es el responsable y su domicilio, si es obligatorio darlos, qué pasa si no, y que se pueden ver, corregir y borrar.
+
+      Un registro que no es de uso solo personal se inscribe ante el organismo de control (art. 24). Que lo vea un profesional antes de usar datos reales. Al desarrollar, nombres inventados. Ni tarjetas ni cuentas.
     fuente: ley-25326
   - id: s-modelo
     titulo: "El ejemplo: el modelo de datos"
@@ -110,10 +112,12 @@ pasos:
       ```python
       def anular(con, numero):
           with con:                      # no se borra: queda cuándo se anuló
-              con.execute("UPDATE turnos SET anulado = datetime('now', 'localtime') "
-                          "WHERE id = ? AND anulado IS NULL", (numero,))
+              hecho = con.execute("UPDATE turnos SET anulado = datetime('now', 'localtime') "
+                                  "WHERE id = ? AND anulado IS NULL", (numero,))
+          return hecho.rowcount == 1
 
       def del_dia(con, dia):
+          datetime.date.fromisoformat(dia)      # una fecha mal escrita no es un día libre
           return con.execute("SELECT t.id, t.hora, c.nombre FROM turnos t JOIN clientes c "
                              "ON c.id = t.cliente_id WHERE t.dia = ? AND t.anulado IS NULL "
                              "ORDER BY t.hora", (dia,)).fetchall()
@@ -225,7 +229,7 @@ pasos:
               for numero, hora, nombre in datos.del_dia(con, resto[0]):
                   print(f"{hora}:00  {nombre}  (turno {numero})")
           elif orden == "anular":
-              datos.anular(con, resto[0])
+              print("anulado" if datos.anular(con, resto[0]) else "no hay un turno vigente con ese número")
           elif orden == "respaldar":
               respaldar(con, resto[0])
           elif orden == "exportar":
@@ -263,7 +267,7 @@ pasos:
     detalle: |-
       Este paso es tuyo, sin código publicado: nadie anota turnos en una terminal. Hacé una pantalla que solo llame a `reservar`, `anular` y `del_dia`. Si la usa una persona en una PC, que escuche solo en 127.0.0.1. Aun así: escapá todo lo que muestres, y que cada formulario que cambia algo lleve una ficha secreta y verifique el origen, porque otra página abierta en ese navegador puede mandarle pedidos.
 
-      Si la van a usar desde varios equipos o desde internet, necesitás usuarios, contraseñas, HTTPS y alguien que actualice el servidor: usá un framework web mantenido y no `http.server`. Probala con su celular o su PC, no solo con la tuya, y medí si anota un turno en el tiempo que acordaron.
+      Si la van a usar desde varios equipos o desde internet, necesitás usuarios, contraseñas, HTTPS y alguien que actualice el servidor: usá un framework web mantenido y no `http.server`. Probala en su PC, no solo en la tuya, y medí si anota un turno en el tiempo que acordaron.
     fuente: owasp-csrf
   - id: s-usar
     titulo: "Ponelo en uso, con respaldo y plan B"
@@ -278,6 +282,7 @@ pasos:
 
       Después, una página aprobada por las dos partes: qué quedó andando, quién lo mantiene y hasta cuándo, qué hacés si falla y qué no, dónde están código y respaldos, cuánto cuesta por mes y cómo se apaga (exportar, entregar, borrar tus copias). No prometas soporte que no vas a dar. Si decide dejarlo, ayudale a volver con su exportación. Para vos: compará `tiempo.csv` con lo estimado y anotá dónde te equivocaste.
 listoCuando:
+  - "La persona anota, mira y anula un turno sola, en tu pantalla y en su equipo, en el tiempo que acordaron"
   - "La persona aprobó por escrito la página del problema y la de cierre"
   - "Las 3 pruebas pasan y restauraste un respaldo delante de quien lo usa"
   - "Un mes después lo sigue usando sin que se lo recuerdes, con los días de uso contados; o dejó de usarlo y está escrito por qué y devueltos sus datos"
@@ -295,7 +300,7 @@ fuentes:
     autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)
     titulo: "Ley 25.326, Protección de los Datos Personales"
     url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/60000-64999/64790/texact.htm
-    ubicacion: "arts. 4, 6, 9, 14, 16 y 24"
+    ubicacion: "arts. 4, 5, 6, 9, 14, 16 y 24"
   - id: ley-11723
     tipo: doc-oficial
     autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)

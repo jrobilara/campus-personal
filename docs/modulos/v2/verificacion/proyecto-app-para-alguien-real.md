@@ -40,3 +40,9 @@ En `fuentes`, `ley-25326`: `ubicacion: "arts. 4, 6, 9, 14, 16 y 24"` → `"arts.
 - nuevo: «Probala en su PC, no solo en la tuya,»
 
 Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 2 medios, 2 menores)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado y ampliado:** `s-datos-personales` dice el consentimiento libre, expreso e informado del art. 5 con su excepción contractual o profesional, y lo que hay que informar según el art. 6. Leídos en argentina.gob.ar (InfoLEG dio 403 a un pedido directo).
+- **H2, aceptado:** la pantalla entra en «Está listo cuando».
+- **H3, aceptado**, código propuesto. Corrido desde el YAML: 3 pruebas en verde; `anular 999`, `abc` y repetido avisan; `ver ayer` da error.
+- **H4, aceptado.**
