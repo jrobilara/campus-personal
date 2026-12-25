@@ -1,0 +1,193 @@
+tarjetas:
+  - id: t-lineal-dos-condiciones
+    frente: ¿Qué dos condiciones tiene que cumplir un sistema para ser lineal?
+    dorso: "Homogeneidad (escalar la entrada escala igual la salida) y aditividad (la respuesta a una suma es la suma de las respuestas)."
+    fuente: smith-dsp
+  - id: t-recta-no-lineal
+    frente: ¿Por qué el sistema y = 2x + 1 no es lineal?
+    dorso: Porque al duplicar la entrada la salida no se duplica.
+    fuente: smith-dsp
+  - id: t-invariante-prueba
+    frente: ¿Cómo comprobás que un sistema es invariante en el tiempo?
+    dorso: Corrés la entrada y mirás que la salida sea la misma de antes, corrida lo mismo.
+    fuente: mit-6007
+  - id: t-respuesta-impulso
+    frente: ¿Qué es la respuesta al impulso de un sistema?
+    dorso: La salida que da cuando la entrada es un impulso.
+    fuente: smith-dsp
+  - id: t-largo-convolucion
+    frente: Convolucionás una señal de 8 muestras con otra de 5. ¿Cuántas muestras puede tener la salida?
+    dorso: "12, porque es 8 + 5 − 1."
+    fuente: mit-6003
+  - id: t-estable-h
+    frente: En un sistema LTI, ¿qué condición de h garantiza la estabilidad?
+    dorso: Que la suma de los valores absolutos de h sea finita.
+    fuente: mit-6007
+  - id: t-causal-h
+    frente: En un sistema LTI, ¿cómo es h si el sistema es causal?
+    dorso: Vale cero para todos los instantes negativos.
+    fuente: mit-6007
+  - id: t-escalon-vs-impulso
+    frente: Tenés la respuesta al escalón s[n]. ¿Cómo sacás la respuesta al impulso?
+    dorso: "Restando muestras vecinas, h[n] = s[n] − s[n−1]."
+    fuente: mit-6007
+  - id: t-senoide-misma-frecuencia
+    frente: A un sistema LTI estable le entra una senoide eterna. ¿Qué puede cambiar en la salida?
+    dorso: La amplitud y la fase; la frecuencia es la misma.
+    fuente: mit-6003
+  - id: t-cascada
+    frente: Dos sistemas LTI en cascada equivalen a uno solo. ¿Cuál es su respuesta al impulso?
+    dorso: La convolución de las dos respuestas al impulso.
+    fuente: smith-dsp
+
+ejercicios:
+  - id: e-convolucion-a-mano
+    tipo: numerico
+    enunciado: |
+      Un sistema LTI tiene respuesta al impulso h = (1; 0,5; 0,25), desde la muestra 0. Le entra x = (4; 2), también desde la muestra 0. ¿Cuánto vale la salida en la muestra 2?
+    respuesta: 2
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      $y[2] = x[0]\,h[2] + x[1]\,h[1] = 4 \times 0{,}25 + 2 \times 0{,}5 = 2$.
+    erroresComunes:
+      - valor: 4
+        explicacion: Ese es el valor de la muestra 1. Fijate en qué posición empieza cada secuencia.
+      - valor: 5
+        explicacion: Multiplicaste posición con posición sin dar vuelta h. La muestra 0 de la entrada va con h de 2, no con h de 0.
+    fuente: smith-dsp
+  - id: e-largo-salida
+    tipo: numerico
+    enunciado: |
+      A un promedio móvil de 8 muestras le entra un pulso de 20 muestras. ¿Cuántas muestras distintas de cero tiene la salida?
+    respuesta: 27
+    tolerancia:
+      absoluta: 0.1
+    unidad: muestras
+    explicacion: |
+      Es $L + M - 1 = 20 + 8 - 1 = 27$.
+    erroresComunes:
+      - valor: 28
+        explicacion: Sumaste los largos sin restar 1.
+      - valor: 20
+        explicacion: El sistema tiene memoria, así que la salida sigue un rato después de que la entrada se apaga.
+    fuente: mit-6003
+  - id: e-recta-lineal
+    tipo: verdadero-falso
+    enunciado: El sistema que calcula y = 2x + 1 es lineal porque su gráfico es una recta.
+    respuesta: false
+    justificacion: Lineal pide que escalar y sumar entradas escale y sume salidas. Con el término constante, duplicar la entrada no duplica la salida.
+    fuente: smith-dsp
+  - id: e-parejas-propiedad-falla
+    tipo: emparejar
+    enunciado: Cada sistema falla en una sola de las cuatro propiedades. Uní cada uno con la que falla.
+    pares:
+      - { izquierda: "y[n] = x[n] + 3", derecha: No es lineal }
+      - { izquierda: "y[n] = cos(n) por x[n]", derecha: No es invariante en el tiempo }
+      - { izquierda: "y[n] = x[n+1]", derecha: No es causal }
+      - { izquierda: "y[n] = y[n-1] + x[n], arrancando en cero", derecha: No es estable }
+    explicacion: El primero agrega una constante, el segundo cambia de ganancia según el momento, el tercero mira el futuro y el cuarto acumula sin techo ante una entrada constante.
+    fuente: mit-6007
+  - id: e-orden-reverb
+    tipo: ordenar
+    enunciado: Querés oír tu canción, grabada sin ecos, como sonaría en el baño. Ordená el trabajo.
+    pasos:
+      - Grabás la cola que deja un aplauso dentro del baño.
+      - Tomás esa grabación como la lista h de ecos.
+      - Por cada muestra de la canción armás una copia de h escalada y corrida.
+      - Sumás todas esas copias, posición por posición.
+      - Reproducís la señal que resultó y escuchás.
+    explicacion: Cada paso usa lo que produjo el anterior. Es la convolución de la canción con la respuesta al impulso de la habitación.
+    fuente: mit-6003
+
+problemas:
+  - id: p-convolucion-papel
+    enunciado: "Inventá dos secuencias de 4 y 3 muestras, convolucionalas a mano con la tabla de copias corridas y verificá con el programa del tema. Después invertí cuál es la entrada y cuál la respuesta y compará."
+    fuente: smith-dsp
+    ubicacion: cap. 6 y 7
+    dificultad: basico
+  - id: p-clasificar-sistemas
+    enunciado: "Para y[n] = x[n]², y[n] = x[n] − x[n−1], y[n] = n·x[n] y el promedio de 3 centrado (usa x[n+1]), decidí linealidad, invariancia, causalidad y estabilidad, con un contraejemplo cada vez que la respuesta sea no."
+    fuente: mit-6007
+    ubicacion: Lecture 3, propiedades de los sistemas
+    dificultad: intermedio
+
+trivia:
+  - id: q-salida-con-h
+    pregunta: De un sistema LTI conocés su respuesta al impulso. ¿Con qué operación sacás la salida ante una entrada cualquiera?
+    opciones:
+      - { texto: Convolución de la entrada con la respuesta, correcta: true }
+      - { texto: Producto muestra por muestra de las dos }
+      - { texto: Suma muestra por muestra de las dos }
+      - { texto: División de la entrada por la respuesta }
+    explicacion: Cada muestra de la entrada dispara una copia escalada y corrida de h, y se suman. El producto muestra por muestra no tiene memoria.
+    dificultad: basico
+    fuente: mit-6003
+    ubicacion: Lecture 8
+  - id: q-no-lineal
+    pregunta: ¿Cuál de estos sistemas NO es lineal?
+    opciones:
+      - { texto: "y[n] = x[n]²", correcta: true }
+      - { texto: "y[n] = 5 x[n]" }
+      - { texto: "y[n] = x[n] − x[n−1]" }
+      - { texto: "y[n] = n x[n]" }
+    explicacion: El cuadrado de una suma no es la suma de los cuadrados. n·x[n] es lineal, aunque no sea invariante en el tiempo.
+    dificultad: intermedio
+    fuente: smith-dsp
+    ubicacion: cap. 5
+  - id: q-causal
+    pregunta: ¿Cuál de estos sistemas no es causal?
+    opciones:
+      - { texto: "y[n] = x[n+1] − x[n]", correcta: true }
+      - { texto: "y[n] = x[n] − x[n−1]" }
+      - { texto: "y[n] = 0,5 y[n−1] + x[n]" }
+      - { texto: "y[n] = x[n−3]" }
+    explicacion: Para calcular la muestra n usa la muestra n+1, que todavía no llegó.
+    dificultad: basico
+    fuente: mit-6007
+    ubicacion: Lecture 3
+  - id: q-inestable
+    pregunta: ¿Cuál de estas respuestas al impulso corresponde a un sistema inestable?
+    opciones:
+      - { texto: "El escalón u[n]", correcta: true }
+      - { texto: "0,9 a la n, desde n = 0" }
+      - { texto: "El impulso δ[n]" }
+      - { texto: "Cinco muestras de 0,2" }
+    explicacion: La suma de los valores absolutos del escalón crece sin límite. Las otras tres suman algo finito.
+    dificultad: intermedio
+    fuente: mit-6007
+    ubicacion: Lecture 5
+  - id: q-senoide-sale
+    pregunta: A un sistema LTI estable le entra desde siempre una senoide de 200 Hz. ¿Qué sale en régimen?
+    opciones:
+      - { texto: "Una senoide de 200 Hz con otra amplitud y fase, o nada", correcta: true }
+      - { texto: "Una senoide de 400 Hz" }
+      - { texto: "Una onda cuadrada de 200 Hz" }
+      - { texto: "Varias senoides múltiplos de 200 Hz" }
+    explicacion: Un sistema LTI no crea frecuencias nuevas. Los armónicos aparecen cuando hay algo no lineal.
+    dificultad: intermedio
+    fuente: mit-6003
+    ubicacion: Lecture 9
+  - id: q-cascada-orden
+    pregunta: Intercambiás el orden de dos sistemas LTI en cascada. ¿Qué le pasa a la salida total?
+    opciones:
+      - { texto: No cambia, correcta: true }
+      - { texto: Cambia de signo }
+      - { texto: Queda corrida una muestra }
+      - { texto: Se duplica }
+    explicacion: La convolución es conmutativa y asociativa. Con un bloque no lineal en la fila esto deja de valer.
+    dificultad: avanzado
+    fuente: smith-dsp
+    ubicacion: cap. 7
+  - id: q-energia-pulso
+    pregunta: Un pulso discreto de altura 2 dura 3 muestras. ¿Cuánta energía tiene?
+    opciones:
+      - { texto: "12", correcta: true }
+      - { texto: "6" }
+      - { texto: "4" }
+      - { texto: "36" }
+    explicacion: Es la suma de los cuadrados, 4 + 4 + 4. El 6 es la suma sin elevar al cuadrado.
+    dificultad: basico
+    fuente: staelin
+    ubicacion: Lecture 1

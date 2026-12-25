@@ -1,0 +1,187 @@
+---
+titulo: "Señales y sistemas: qué le hace una caja a lo que entra"
+area: senales-control
+orden: 1
+resumen: Con saber cómo responde una caja a un golpecito podés calcular qué hace con cualquier entrada, siempre que sea lineal y no cambie con el tiempo. Eso es la convolución, y sale de sumar ecos.
+materias:
+  - carrera: ing-electronica
+    codigo: "E09"
+    nombre: Análisis de Señales y Sistemas
+prerrequisitos: [matematica-fisica/senales-frecuencia-ruido, matematica-fisica/integrales-y-edo]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: smith-dsp
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: California Technical Publishing, © 1997-2026 (versión web libre)
+    editorial: California Technical Publishing
+    ubicacion: 'cap. 5 "Requirements for Linearity"; cap. 6 "The Delta Function and Impulse Response"; cap. 7 "Common Impulse Responses" y "Mathematical Properties"'
+    url: https://www.dspguide.com/ch5/2.htm
+  - id: mit-6007
+    tipo: curso-abierto
+    autor: Alan V. Oppenheim (MIT OpenCourseWare)
+    titulo: "Signals and Systems, RES.6-007"
+    edicion: Spring 2011
+    ubicacion: Lecture 3 (señales básicas y propiedades de los sistemas) y Lecture 5 (propiedades de los sistemas LTI)
+    url: https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/pages/lecture-notes/
+    academica: true
+  - id: mit-6003
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.003 Signals and Systems"
+    edicion: Fall 2011
+    ubicacion: Lecture 8 "Convolution" y Lecture 9 "Frequency Response"
+    url: https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/pages/lecture-notes/
+    academica: true
+  - id: staelin
+    tipo: curso-abierto
+    autor: David H. Staelin (MIT OpenCourseWare)
+    titulo: "6.661 Receivers, Antennas, and Signals"
+    edicion: "2001"
+    ubicacion: Lecture 1, láminas sobre clases de señales
+    url: https://ocw.mit.edu/courses/6-661-receivers-antennas-and-signals-spring-2003/c76d2051feba4049b450af7b439794c4_lecture01.pdf
+    academica: true
+  - id: ccrma-medir
+    tipo: articulo
+    autor: Edgar J. Berdahl y Julius O. Smith III
+    titulo: Transfer Function Measurement Toolbox
+    edicion: REALSIMPLE Project, CCRMA, Universidad de Stanford
+    ubicacion: resumen e introducción
+    url: https://ccrma.stanford.edu/realsimple/imp_meas/imp_meas.pdf
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="El mismo aplauso, dos habitaciones">
+
+Sábado a la tarde. Aplaudís una vez en el baño azulejado y queda una cola larga y brillante. Aplaudís en tu pieza, con la cama sin hacer y la ropa colgada, y el golpe muere enseguida. El aplauso fue el mismo. Lo que cambió es la **caja** por la que pasó: la habitación.
+
+Grabás las dos colas. Un amigo te asegura que con esas dos grabaciones, de medio segundo cada una, podés calcular cómo sonaría cualquier canción en cada lugar, sin cantarla ahí.
+
+¿Cómo puede ser que un golpecito alcance para saber qué hace la habitación con todo lo demás? ¿Y cuándo deja de alcanzar?
+
+</CasoReal>
+
+<Intuicion>
+
+Una **señal** (*signal*) es algo que cambia: la tensión de un micrófono, la temperatura de cada hora, las muestras de un audio. Un **sistema** (*system*) es una caja que recibe una señal y devuelve otra: un parlante, un filtro, la habitación.
+
+<Analogia titulo="La piedra en el estanque">
+
+Tirás una piedra y salen ondas que se van apagando. Tirás dos, con un rato de diferencia, y en la superficie ves las dos familias de ondas sumadas: cada una igual a como habría sido sola, solo que empezando en otro momento. Si la piedra pesa poco más, las ondas son un poco más altas. La analogía falla con piedras enormes: las olas rompen y ya no se suman prolijas.
+
+</Analogia>
+
+Eso es lo que pide una caja para que el truco del aplauso funcione:
+
+- **Proporcional:** si la entrada se duplica, la salida se duplica.
+- **Se suma:** la respuesta a dos entradas juntas es la suma de las respuestas por separado.
+- **No cambia con el tiempo:** el mismo golpe mañana da la misma cola, corrida.
+
+Las dos primeras juntas se llaman **lineal** (*linear*); con la tercera tenés un sistema **LTI** (*linear time-invariant*).
+
+Ahora la cuenta a mano. Supongamos una habitación que, ante un golpe de altura 1, devuelve tres muestras: 1, 0,5 y 0,25. Esa es su **respuesta al impulso** (*impulse response*), $h$. Le mandamos dos golpes seguidos: primero de altura 2, después de altura 1. Cada golpe dispara su propia copia de la cola, escalada y corrida:
+
+| Muestra | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Copia del golpe de altura 2 | 2 | 1 | 0,5 | |
+| Copia del golpe de altura 1 (corrida un lugar) | | 1 | 0,5 | 0,25 |
+| Salida (se suman) | **2** | **2** | **1** | **0,25** |
+
+Cualquier entrada es una fila de golpecitos. Si conocés la cola de uno, sumás las copias y tenés la salida. A esa operación se la llama **convolución** (*convolution*).
+
+<Analogia titulo="La receta de ecos">
+
+La respuesta al impulso es una receta: "a cada cosa que entra, repetila ahora entera, un instante después a la mitad, dos después a un cuarto". La salida es aplicar la receta a cada muestra y sumar. Falla donde falla la receta: si la caja satura, la mitad del doble ya no es la mitad.
+
+</Analogia>
+
+<SimSenal modo="convolucion" consigna="Movés el cursor de 0 a 9: ¿en qué muestra la salida llega al máximo y por qué dura más que la entrada?" entrada="pulso" largoPulso={5} respuesta="promedio" largoRespuesta={5} />
+
+Con un pulso de 5 muestras y un promedio de 5, la salida sube de a 0,2, toca 1,000 en la muestra 4 y baja igual. Dura 9 muestras: las 5 de la entrada más las 5 de la respuesta, menos 1. Cambiá la respuesta a exponencial con $a = 0{,}8$: en la muestra 4 vale 0,672, en la 9 todavía 0,220 y en teoría no termina nunca.
+
+<Ojo titulo="Lineal no quiere decir recta">
+
+El gráfico de $y = 2x + 1$ es una recta, pero ese sistema **no** es lineal en este sentido. Con entrada 1 sale 3. Con entrada 2 (el doble) sale 5, y no 6.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Señales: continuas, discretas, energía y potencia
+
+Una señal **continua** $x(t)$ existe en todo instante. Una **discreta** $x[n]$ solo en posiciones enteras, como las muestras de un audio (cómo se muestrea, y qué se pierde, está en [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/)).
+
+Su **energía** es la suma de los cuadrados, $E = \sum_n |x[n]|^2$ (una integral en continuo), y su **potencia** es la energía promedio por muestra. Un pulso tiene energía finita. Una señal periódica que no sea nula tiene energía infinita pero potencia finita, y con las señales aleatorias suele pasar lo mismo<Cita f="staelin" loc="Lecture 1" />. Un pulso de altura 1 y 5 muestras tiene energía 5. Una senoide de amplitud $A$ tiene potencia $A^2/2$.
+
+Las dos señales de prueba son el **impulso** $\delta[n]$ (vale 1 en $n = 0$ y 0 en el resto) y el **escalón** $u[n]$ (0 antes de $n = 0$ y 1 desde ahí). El escalón es la suma acumulada del impulso, y el impulso es la resta de dos escalones vecinos: $\delta[n] = u[n] - u[n-1]$<Cita f="mit-6007" loc="Lecture 3" />.
+
+### Las cuatro preguntas que se le hacen a una caja
+
+Para cada propiedad, alcanza **un** contraejemplo para decir que no. Para decir que sí hay que demostrarlo para toda entrada.
+
+| Propiedad | La prueba | Un sistema que la falla |
+|---|---|---|
+| Lineal: la entrada $\alpha x_1 + \beta x_2$ da $\alpha y_1 + \beta y_2$<Cita f="smith-dsp" loc="cap. 5" /> | Probá escalar y sumar | $y[n] = x[n] + 3$ |
+| Invariante: entrada corrida $d$ da salida corrida $d$ | Corré antes de la caja y después de la caja, y compará | $y[n] = \cos(n)\,x[n]$ |
+| Causal: la salida usa solo el presente y el pasado<Cita f="mit-6007" loc="Lecture 3" /> | Buscá índices futuros | $y[n] = x[n+1]$ |
+| Estable: entrada acotada da salida acotada<Cita f="mit-6007" loc="Lecture 3" /> | Buscá una entrada chica que haga crecer la salida sin techo | suma acumulada: $y[n] = y[n-1] + x[n]$ |
+
+La invariancia es una propiedad aparte de la linealidad<Cita f="smith-dsp" loc="cap. 5" />: una caja puede tener una y no la otra.
+
+### La convolución
+
+<Formula nombre="Convolución discreta" tex="y[n] = \sum_{k} x[k]\, h[n-k]">
+
+$x$ es la entrada, $h$ la respuesta al impulso y $k$ recorre las muestras de la entrada. $h[n-k]$ es la cola que disparó la muestra $k$, mirada en el instante $n$<Cita f="mit-6003" loc="Lecture 8" />.
+
+</Formula>
+
+Vale **solo** para sistemas LTI: la salida es la superposición de las respuestas a cada golpe<Cita f="mit-6003" loc="Lecture 8" />. Con una caja que satura, la cuenta da un número que la caja no va a devolver.
+
+Para un $n$ fijo, mirada como función de $k$, $h[n-k]$ es $h$ **dada vuelta** y corrida hasta $n$. Se da vuelta la respuesta o la entrada, da igual cuál: la convolución es conmutativa<Cita f="smith-dsp" loc="cap. 7" />. Lo que no se puede es dar vuelta las dos o ninguna.
+
+```python
+def convolucion(x, h):
+    y = [0] * (len(x) + len(h) - 1)
+    for k, xk in enumerate(x):
+        for m, hm in enumerate(h):
+            y[k + m] += xk * hm
+    return y
+
+print(convolucion([2, 1], [1, 0.5, 0.25]))  # [2, 2.0, 1.0, 0.25]
+```
+
+### Lo que se lee en la respuesta al impulso
+
+En un sistema LTI, $h$ lo dice todo<Cita f="mit-6007" loc="Lecture 5" />:
+
+- Es **causal** si $h[n] = 0$ para $n$ negativo.
+- Es **estable** si la suma de $|h[n]|$ es finita. El promedio de 5 suma 1. La suma acumulada tiene $h = u[n]$, que suma sin parar: inestable.
+
+La **respuesta al escalón** $s[n]$ es otra señal: la suma acumulada de $h$, y $h[n] = s[n] - s[n-1]$. Con $h$ exponencial de $a = 0{,}8$, $h[0] = 0{,}2$ y $h[4] = 0{,}082$, mientras que $s[4] = 0{,}672$ y $s[9] = 0{,}893$. Si medís con un escalón (encender algo) y lo usás como $h$, calculás mal todo lo demás.
+
+El mismo dibujo aparece en un [circuito RC](/campus-personal/electronica/capacitores-rc-y-rl/): al escalón responde subiendo con $1 - e^{-t/\tau}$ y al impulso, con una exponencial que decae.
+
+### Cajas en fila y en paralelo
+
+Si la salida de una entra a la otra (**cascada**), el conjunto es un solo sistema con $h = h_1 * h_2$, donde $*$ es convolución, y el orden no importa. Si las dos reciben lo mismo y se suman (**paralelo**), $h = h_1 + h_2$<Cita f="smith-dsp" loc="cap. 7" />. Recordá que esto es de sistemas LTI: con un recortador en la fila, el orden sí cambia el resultado.
+
+### Por qué una senoide sale senoide
+
+Si a un sistema LTI estable le entra una senoide que viene desde siempre, sale una senoide **de la misma frecuencia**, con otra amplitud y otra fase<Cita f="mit-6003" loc="Lecture 9" />. La razón está en la suma: son copias corridas de la misma senoide, y sumarlas da otra de igual frecuencia.
+
+Probalo con un promedio de 2 muestras, $y[n] = (x[n] + x[n-1])/2$. Con la entrada 1, 0, −1, 0, 1… (cuatro muestras por ciclo) sale 0,5, −0,5, −0,5, 0,5…: mismo período, amplitud 0,71 y corrida media muestra. Con 1, −1, 1, −1… sale cero: esa frecuencia la borra. Cuánto deja pasar de cada frecuencia es la **respuesta en frecuencia**, la puerta a [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/). Al encender la senoide, en cambio, hay un rato de transitorio.
+
+<Profundizar titulo="Volviendo al aplauso">
+
+Un aplauso solo **aproxima** un impulso: dura algo y no suena igual en todas las frecuencias. Para medir una respuesta al impulso se usan, por ejemplo, barridos de senoides o códigos de Golay; los segundos aguantan bien el ruido agregado y los primeros, una no linealidad débil del que excita<Cita f="ccrma-medir" loc="resumen" />.
+
+Y lo de "cualquier canción" vale mientras la habitación sea LTI: nada se mueve ni se abre una puerta, y nada satura. En continuo la suma es una integral, $y(t) = \int x(\tau)\,h(t-\tau)\,d\tau$<Cita f="mit-6003" loc="Lecture 8" />.
+
+</Profundizar>
+
+</Formal>
