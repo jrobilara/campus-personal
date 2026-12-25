@@ -5,7 +5,7 @@ tarjetas:
     fuente: pd-redes
   - id: t-hosts-27
     frente: ¿Cuántos hosts utilizables tiene un /27 de IPv4?
-    dorso: 30 (32 direcciones menos la de red y la de difusión).
+    dorso: "30: son 32 direcciones y, por la regla de la subred, no se asignan la de red ni la de difusión."
     fuente: rfc4632
   - id: t-slash31
     frente: ¿Cuántos hosts tiene un /31 en un enlace punto a punto?
@@ -44,7 +44,7 @@ ejercicios:
     tolerancia: { absoluta: 0 }
     unidad: ""
     explicacion: |
-      Un /23 deja 9 bits de equipo: $2^9 - 2 = 510$ hosts. Un /24 da 254, no alcanza.
+      Un /23 deja 9 bits de equipo: $2^9 - 2 = 510$ hosts (se restan la dirección de red y la de difusión, la regla de toda subred común). Un /24 da 254, no alcanza.
     erroresComunes:
       - valor: 24
         explicacion: Un /24 solo tiene 254 hosts.
@@ -170,7 +170,7 @@ trivia:
       - { texto: "64" }
       - { texto: "30" }
       - { texto: "126" }
-    explicacion: Quedan 6 bits de equipo, 64 direcciones, menos la de red y la de difusión.
+    explicacion: Quedan 6 bits de equipo, 64 direcciones. La regla de la subred resta dos, la de red y la de difusión.
     dificultad: basico
     fuente: rfc4632
   - id: q-privada

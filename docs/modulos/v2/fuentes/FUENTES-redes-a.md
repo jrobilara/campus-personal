@@ -72,6 +72,16 @@ Para revisar con cuidado: el diagnóstico de la impresora (supone que responde A
 Números y casos (oficina, router intruso, TTL 3600/600) inventados; la salida de dig es real con la dirección reemplazada por 192.0.2.10. El `ping -c 3 1.1.1.1` y sus 12 ms son ilustrativos.
 Para revisar: el caso c-dhcp-intruso; la consigna del balanceador (30/s contra 2×10/s).
 
+## Correcciones tras la verificación (ronda 1)
+| Afirmación nueva | Dónde | Fuente · ubicación |
+|---|---|---|
+| UDP: la aplicación regula su envío | tcp-ip Formal | rfc8085 §3.1 |
+| Conexión ociosa no detecta al otro caído | tcp-ip Formal | rfc9293 §2.2 |
+| MSS clamping (solo TCP) como arreglo en el túnel | c-vpn-cuelga-grande | RFC 4459 §3.2 (el caso conserva su fuente rfc2923) |
+| Estados de `ip neigh` | subredes Intuición | man-ip-neigh |
+| Costo OSPF configurado, no según la carga | subredes Intuición | pd-redes §3.4.4 |
+| Marcas pvid/untagged | subredes Formal | man-bridge (que la nativa coincida en las dos puntas es oficio) |
+
 ## Pedidos al director
 - `redes-seguridad/subredes-vlan-y-ruteo` tiene de prerrequisito `informatica/sistemas-de-numeracion`, que no está en esta rama: resolver al integrar (ambas áreas son del tramo 2).
 - SimBits no tiene modo Ethernet: en `tcp-ip` se usa la trama UART como analogía.

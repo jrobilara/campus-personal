@@ -91,7 +91,7 @@ ejercicios:
       - { izquierda: MX, derecha: "Quién recibe el correo" }
       - { izquierda: NS, derecha: "Servidor autoritativo de la zona" }
     distractores: ["Clave para cifrar la web"]
-    explicacion: El cifrado de la web lo hace TLS con certificados, no estos registros.
+    explicacion: El cifrado de la web lo hace TLS con certificados, no estos registros. El AAAA lo define el RFC 3596; los otros cuatro, el RFC 1035.
     fuente: rfc1035
 
 casos:
@@ -119,9 +119,9 @@ casos:
         tipo: decision
         texto: Hay un segundo servidor DHCP. ¿Qué hacés?
         opciones:
-          - texto: Ubico el router por su MAC en la tabla del switch, desconecto ese puerto y hago renovar las concesiones.
+          - texto: Ubico el router (por su MAC, si el switch es administrable), lo desconecto y en cada PC afectada libero y pido de nuevo la concesión.
             va: final-bien
-            consecuencia: Las PC renuevan y vuelven a 192.168.1.x.
+            consecuencia: Las PC vuelven a 192.168.1.x. Liberar (o desconectar y reconectar la red) evita que conserven la concesión del router.
           - texto: Bajo el tiempo de concesión de tu servidor para que ganes la próxima vez.
             va: final-carrera
             consecuencia: Siguen compitiendo dos servidores; cada renovación es una lotería.

@@ -68,7 +68,7 @@ ejercicios:
       - valor: 1440
         explicacion: Restaste un solo encabezado o usaste 20 bytes para IP. IPv6 ocupa 40 y TCP otros 20.
       - valor: 1460
-        explicacion: Solo restaste 20 bytes. Faltan los dos encabezados completos.
+        explicacion: "Restaste solo 20 bytes. Falta el encabezado IPv6, que ocupa 40: son 60 en total."
     fuente: rfc9293
   - id: e-bdp-enlace
     tipo: numerico
@@ -95,7 +95,7 @@ ejercicios:
       - { izquierda: ARP, derecha: Averigua la MAC que corresponde a una IPv4 }
     distractores: [Traduce nombres a direcciones IP]
     explicacion: Traducir nombres es trabajo de DNS, que es un protocolo de aplicación.
-    fuente: rfc768
+    fuente: pd-redes
 
 casos:
   - id: c-vpn-cuelga-grande
@@ -122,20 +122,20 @@ casos:
         tipo: decision
         texto: Bajando el tamaño, el ping pasa hasta -s 1372 y con -s 1373 no. ¿Qué hacés?
         opciones:
-          - texto: Reviso la regla de anoche y dejo pasar los ICMP de "fragmentation needed" (y en IPv6, "packet too big").
+          - texto: Reviso la regla de anoche, dejo pasar "fragmentation needed" y dejo en la VPN la MTU real (o ajusto el MSS en el concentrador).
             va: final-bien
-            consecuencia: El origen recibe el aviso, achica los paquetes y la copia avanza.
+            consecuencia: Los paquetes salen del tamaño que entra en el camino y la copia avanza.
           - texto: Bajo la MTU a mano en cada notebook hasta que ande.
             va: final-parche
             consecuencia: Las que tocaste andan. Las nuevas y las que se reinstalen vuelven a fallar.
       - id: final-bien
         tipo: desenlace
         resultado: bien
-        texto: El firewall estaba descartando todo ICMP. Con los avisos permitidos, el camino se ajusta solo. Anotás la regla y por qué.
+        texto: "El firewall dejaba pasar el eco (por eso el ping chico andaba) pero descartaba el aviso ICMP de \"fragmentation needed\". Lo permitís, y además ponés en la VPN la MTU correcta (1400 acá) o ajustás el MSS en el concentrador (MSS clamping, que solo sirve para TCP), así no dependés únicamente de que llegue el aviso. Anotás la regla y por qué."
       - id: final-parche
         tipo: desenlace
         resultado: regular
-        texto: El síntoma desaparece en algunos equipos, pero la causa sigue en el firewall.
+        texto: Bajar la MTU no está mal; lo malo es hacerlo a mano en cada equipo. Los que no tocaste siguen fallando y el firewall sigue descartando el aviso.
       - id: final-reinicio
         tipo: desenlace
         resultado: mal
@@ -154,7 +154,7 @@ problemas:
     ubicacion: opciones -M y -s
     dificultad: basico
   - id: p-observar-conexiones
-    enunciado: Bajá un archivo grande de un servidor tuyo y, mientras tanto, mirá cada segundo ss -tin. Anotá cómo cambia cwnd y compará mss, pmtu y rtt entre una máquina de la LAN y una remota.
+    enunciado: Bajá un archivo grande de un servidor tuyo y, mientras tanto, mirá cada segundo ss -tin en el servidor, que es quien envía (o hacé la prueba subiendo el archivo y mirá en tu equipo). Anotá cómo cambia cwnd y compará mss, pmtu y rtt entre una máquina de la LAN y una remota.
     fuente: man-ss
     ubicacion: opción -i
     dificultad: intermedio

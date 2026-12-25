@@ -79,6 +79,18 @@ fuentes:
     titulo: "ip-route(8), página de manual"
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
     ubicacion: "ip route get e ip route add"
+  - id: man-ip-neigh
+    tipo: doc-oficial
+    autor: Proyecto iproute2
+    titulo: "ip-neighbour(8), página de manual"
+    url: https://man7.org/linux/man-pages/man8/ip-neighbour.8.html
+    ubicacion: "estados incomplete y failed"
+  - id: man-bridge
+    tipo: doc-oficial
+    autor: Proyecto iproute2
+    titulo: "bridge(8), página de manual"
+    url: https://man7.org/linux/man-pages/man8/bridge.8.html
+    ubicacion: "bridge vlan add: pvid y untagged"
 fechaVerificacion: 2026-12-24
 ---
 
@@ -112,6 +124,11 @@ Si el número empieza como el tuyo, marcás directo; si no, pasás por la centra
 
 Para la impresora en /25, su red es `.128` a `.255`: la `.50` es "de afuera". El pedido le llega porque las dos están en el mismo enlace y la PC, con /24, le habla directo. La respuesta necesita una puerta de enlace que la impresora no tiene.
 
+Eso es lo que hace un equipo que contesta el ARP y decide la vuelta con su tabla de rutas. No todos se comportan igual: depende del sistema, y alguno puede no contestar ni el ARP de una dirección que considera ajena. Se distingue desde la PC, con `ip neigh` después del `ping`<Cita f="man-ip-neigh" />:
+
+- **Aparece la MAC** de la impresora: el ARP se contestó y lo que se pierde es la respuesta. Mirá la máscara y la puerta de enlace de la impresora.
+- **`INCOMPLETE` o `FAILED`**: nadie contestó el ARP. Puede ser la impresora por esa misma máscara, o que esté apagada, en otra VLAN o con otra dirección. Revisá su configuración en el propio equipo.
+
 Un switch junta equipos en un mismo enlace. Una **VLAN** parte ese switch en varios enlaces lógicos separados. Para pasar de uno a otro, o de tu red a cualquier otra, hace falta un equipo que **rutee**.
 
 <SimGrafo
@@ -121,7 +138,7 @@ Un switch junta equipos en un mismo enlace. Una **VLAN** parte ese switch en var
   titulo="Ruteo por costo"
 />
 
-Gana el camino de menor costo total, no el de menos saltos.
+Gana el camino de menor costo total, no el de menos saltos. Acá se corta la analogía: OSPF no cambia de camino porque un enlace esté cargado; el costo es un número que configura quien administra la red<Cita f="pd-redes" loc="§3.4.4" />.
 
 </Intuicion>
 
@@ -155,7 +172,7 @@ Con un `/56` del proveedor tenés $2^{8} = 256$ subredes `/64`. No se cuentan ho
 
 ### Switch y VLAN
 
-El switch aprende en qué puerto está cada MAC mirando las direcciones de origen. Si no conoce el destino, inunda todos los demás puertos, y las difusiones van a todos<Cita f="pd-redes" loc="§3.2" />. Una **VLAN** limita ese alcance. Entre switches, un solo enlace (**troncal**, *trunk*) lleva varias VLAN agregando a la trama una etiqueta **802.1Q** con un identificador de 12 bits; el switch no entrega una trama por un puerto que no está en su VLAN<Cita f="pd-redes" loc="§3.2.5" />. Los nombres de la configuración ("puerto de acceso", "VLAN permitidas en el troncal") cambian según el fabricante.
+El switch aprende en qué puerto está cada MAC mirando las direcciones de origen. Si no conoce el destino, inunda todos los demás puertos, y las difusiones van a todos<Cita f="pd-redes" loc="§3.2" />. Una **VLAN** limita ese alcance. Entre switches, un solo enlace (**troncal**, *trunk*) lleva varias VLAN agregando a la trama una etiqueta **802.1Q** con un identificador de 12 bits; el switch no entrega una trama por un puerto que no está en su VLAN<Cita f="pd-redes" loc="§3.2.5" />. Muchos equipos mandan una VLAN (la **nativa**) sin etiqueta por el troncal: tiene que ser la misma en las dos puntas. En Linux, eso se configura con las marcas `pvid` y `untagged`<Cita f="man-bridge" />. Los nombres de la configuración ("puerto de acceso", "VLAN permitidas en el troncal") cambian según el fabricante.
 
 ### La tabla de rutas
 
@@ -184,6 +201,8 @@ ip neigh                     # MAC de los vecinos
 <Profundizar titulo="Cómo se arregla el caso">
 
 La solución es que todos compartan la máscara: la impresora en `/24`. Ponerle puerta de enlace a la impresora en `/25` no alcanza si esa dirección (la `.1`, por ejemplo) queda fuera de su subred: la puerta de enlace tiene que estar en una red conectada.
+
+Además, `.130` cae donde se reparten direcciones: cargale una reserva en el servidor DHCP o elegí una dirección fuera del rango, para que no la reciba otro equipo.
 
 </Profundizar>
 
