@@ -7,9 +7,6 @@ materias:
   - carrera: ing-informatica
     codigo: "3654"
     nombre: Virtualización de Hardware
-  - carrera: ing-informatica
-    codigo: "3660"
-    nombre: Sistemas Operativos Avanzados
 prerrequisitos:
   - servidores/contenedores-docker
 nivel: intermedio
@@ -77,12 +74,13 @@ fuentes:
     titulo: md(4)
     url: https://man7.org/linux/man-pages/man4/md.4.html
     ubicacion: secciones RAID6 y RAID10
-  - id: proxmox-storage
+  - id: snia-dic
     tipo: doc-oficial
-    autor: Proxmox
-    titulo: Proxmox VE Storage
-    url: https://pve.proxmox.com/pve-docs/chapter-pvesm.html
-    ubicacion: tipos de almacenamiento
+    autor: SNIA
+    titulo: "Online Dictionary: Network Attached Storage y Storage Area Network"
+    url: https://www.snia.org/education/online-dictionary/term/network-attached-storage
+    edicion: consultado el 2026-12-25
+    ubicacion: "entradas Network Attached Storage y Storage Area Network (esta, en https://www.snia.org/education/online-dictionary/term/storage-area-network)"
   - id: nist-800-145
     tipo: doc-oficial
     autor: Peter Mell y Timothy Grance (NIST)
@@ -171,10 +169,10 @@ Y se puede crecer agregando máquinas, que se pagan:
   servidores={2}
   tasaLlegada={30}
   titulo="Escalar y pagar"
-  consigna="Apretá Adelantar 10 s cuatro veces y mirá p95 y rechazados. Poné 4 servidores, reiniciá, repetí y compará. Después probá 6."
+  consigna="Apretá Pausar y Reiniciar, después Adelantar 10 s seis veces, y mirá p95 y rechazados. Poné 4 servidores, reiniciá, repetí y compará. Después hacé lo mismo con 6."
 />
 
-Con 2 servidores entra más de lo que sale y se rechazan pedidos. Con 4 el p95 baja a cerca de medio segundo. Con 6 mejora poco y pagás dos máquinas más.
+Con 2 servidores entra más de lo que sale y se rechazan pedidos. Con 4 el p95 queda en unos 500 ms. Con 6 baja a unos 320 ms: mucho menos que lo que ganaste de 2 a 4, y pagás dos máquinas más.
 
 </Intuicion>
 
@@ -202,15 +200,17 @@ echo "adentro:"
 unshare --user --map-root-user --pid --fork --mount-proc sh -c "$mirar"
 ```
 
+Salida, sin los datos propios de la máquina:
+
 ```text
 afuera:
   usuario (uid): 1000
-  procesos visibles: 348
-  kernel: 7.0.0-44-generic
+  procesos visibles: (cientos)
+  kernel: (tu versión)
 adentro:
   usuario (uid): 0
   procesos visibles: 4
-  kernel: 7.0.0-44-generic
+  kernel: (la misma)
 ```
 
 Adentro se ve "root" y casi ningún proceso, pero el kernel es el de afuera: una falla del núcleo alcanza a todos. Y el tope de memoria se puede probar con systemd 255:
@@ -219,6 +219,8 @@ Adentro se ve "root" y casi ningún proceso, pero el kernel es el de afuera: una
 systemd-run --user --scope -q -p MemoryMax=50M -p MemorySwapMax=0 python3 -c 'x = bytearray(200*1024*1024); print("entró")'
 echo $?     # 137: el kernel mató al proceso; no imprime "entró"
 ```
+
+Una máquina virtual aísla más, pero no del todo: depende del hipervisor y del mismo equipo físico. Una falla del hipervisor puede permitir que un invitado se escape, y si se rompe el equipo caen todas<Cita f="nist-800-125" loc="§3.1" />.
 
 ### Instantáneas y capas
 
@@ -255,7 +257,7 @@ Sin la base, la capa no abre. Una instantánea sirve para volver atrás en un ca
 | RAID 6 | doble paridad | dos<Cita f="md-man" loc="RAID6" /> |
 | RAID 10 | franjas de espejos | una seguro; más, si no caen las dos copias<Cita f="ostep-raid" loc="§38.5" /> |
 
-El RAID sirve para seguir funcionando cuando muere un disco. Un borrado o un cifrado malicioso se escribe en todos. Un **NAS** ofrece archivos por la red; una **SAN**, bloques que el servidor usa como discos<Cita f="proxmox-storage" />.
+El RAID sirve para seguir funcionando cuando muere un disco. Un borrado o un cifrado malicioso se escribe en todos. Un **NAS** ofrece archivos por la red<Cita f="snia-dic" />; una **SAN** es una red dedicada al almacenamiento, que por lo general entrega bloques que el servidor usa como discos<Cita f="snia-dic" />.
 
 <Profundizar titulo="Paridad y combinaciones, con código">
 
@@ -300,7 +302,7 @@ NIST pide cinco características: autoservicio a demanda, acceso por red, recurs
 
 **Responsabilidad compartida:** el proveedor cuida las instalaciones y la infraestructura; en una máquina IaaS, el sistema invitado, sus parches y el cortafuegos son tuyos<Cita f="aws-responsabilidad" />. En cualquier modelo seguís respondiendo por tus datos, cuentas y accesos<Cita f="azure-responsabilidad" />. Una **región** agrupa **zonas de disponibilidad**, ubicaciones aisladas entre sí<Cita f="aws-zonas" />; repartir en zonas es decisión y costo tuyos.
 
-Con **infraestructura como código** describís el estado deseado en archivos que se versionan<Cita f="terraform" />.
+Con **infraestructura como código** describís el estado deseado en archivos que se versionan<Cita f="terraform" />. Acá no se corrió ningún ejemplo de Terraform.
 
 ### La factura
 
@@ -308,7 +310,7 @@ Instancia por tiempo, disco reservado y datos que salen<Cita f="aws-precios" />.
 
 | Elegí | Cuando |
 |---|---|
-| Máquina virtual | necesitás otro sistema operativo o núcleo, software heredado, o aislar de verdad |
+| Máquina virtual | necesitás otro sistema operativo o núcleo, software heredado, o un aislamiento más fuerte que el de un contenedor |
 | Contenedor | es tu aplicación sobre Linux y querés desplegar igual en todos lados |
 | Servicio administrado | no querés operar la pieza (base, cola) y aceptás sus límites, costo y dependencia |
 
