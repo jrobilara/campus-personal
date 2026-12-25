@@ -157,23 +157,23 @@ En el servidor, estas opciones de `sshd_config` achican la superficie<Cita f="op
 | Opción | Efecto | Valor por defecto |
 |---|---|---|
 | `PasswordAuthentication no` | No acepta contraseñas | `yes` |
-| `KbdInteractiveAuthentication no` | Cierra el otro camino que suele terminar pidiendo contraseña | `yes` |
+| `KbdInteractiveAuthentication no` | Cierra el otro camino que suele terminar pidiendo contraseña. Si tu servidor pide un segundo factor por PAM, suele ir por acá: revisalo antes de apagarla | `yes` |
 | `PermitRootLogin no` | `root` no entra por SSH | `prohibit-password` |
 | `AllowUsers ana beto` | Solo esas cuentas | todas |
 | `ClientAliveInterval 300` | Cada 300 s sin datos comprueba que el cliente siga ahí; no corta a quien está inactivo pero responde | `0` (no comprueba) |
 
 Orden para no quedarte afuera:
 
-1. Copiá la clave pública y entrá **con ella desde una segunda terminal**.
+1. Copiá la clave pública a tu cuenta común (no `root`) y entrá **con ella desde una segunda terminal**. Si te pide la contraseña de la cuenta, y no la frase de paso, la clave no está funcionando. Comprobá ahí que `sudo` te anda, y averiguá cómo entrar por consola (física o la del proveedor) por si algo sale mal.
 2. Dejá abierta la primera sesión hasta el final.
-3. Cambiá las opciones. Si usás `AllowUsers`, incluí tu cuenta, que no sea `root`. De cada opción vale **el primer valor que se lee**<Cita f="openssh-sshd" />, así que un archivo incluido antes puede ganarle a tu cambio.
+3. Cambiá las opciones. Si usás `AllowUsers`, incluí tu cuenta, que no sea `root`, y las de todos los que deban seguir entrando (personas y procesos, como los backups). De cada opción vale **el primer valor que se lee**<Cita f="openssh-sshd" />, así que un archivo incluido antes puede ganarle a tu cambio.
 4. Validá con `sudo sshd -t` y mirá con `sudo sshd -T` qué quedó vigente<Cita f="openssh-sshd8" loc="opciones -t y -T" />.
 5. Recargá el servicio para que relea la configuración (lo hace al recibir `SIGHUP`)<Cita f="openssh-sshd8" loc="Descripción" />.
-6. Probá una conexión **nueva** desde otra terminal. Recién si entra, cerrá la que tenías.
+6. Probá una conexión **nueva** desde otra terminal. Recién si entra y `sudo` funciona, cerrá la que tenías.
 
 ### La sesión de asistencia, paso a paso
 
-Con Asistencia rápida (*Quick Assist*) de Windows: quien ayuda inicia sesión y obtiene un código de tiempo limitado; la persona lo escribe y autoriza **ver** la pantalla; el control se pide aparte y la persona puede negarlo<Cita f="ms-quick-assist" loc="Working with Quick Assist" />. Ese código va de la mesa a la persona, nunca al revés. **Ojo: el código no prueba quién llama.** Un estafador puede generar uno, leértelo en voz alta, y funciona igual. La defensa es cortar y llamar vos a la mesa, a un número que ya conocías; el código se escribe solo si la ayuda la pediste vos<Cita f="ms-quick-assist" loc="Report Abuse" />. La herramienta no deja registro en ninguna de las dos PC<Cita f="ms-quick-assist" loc="Data and privacy" />, así que **el ticket es tu registro**: quién, cuándo, a qué equipo, qué se hizo y cómo se cerró.
+Con Asistencia rápida (*Quick Assist*) de Windows: quien ayuda inicia sesión y obtiene un código de tiempo limitado; la persona lo escribe y autoriza **ver** la pantalla; el control se pide aparte y la persona puede negarlo<Cita f="ms-quick-assist" loc="Working with Quick Assist" />. Ese código va de la mesa a la persona, nunca al revés. **Ojo: el código no prueba quién llama.** Un estafador puede generar uno, leértelo en voz alta, y funciona igual. La defensa es cortar y llamar vos a la mesa, a un número que ya conocías; el código se escribe solo si la ayuda la pediste vos **a ese número conocido**. Haber llamado vos no alcanza si el teléfono salió de un cartel en la pantalla, un mensaje o un aviso<Cita f="ms-quick-assist" loc="Report Abuse" />. La herramienta no deja registro en ninguna de las dos PC<Cita f="ms-quick-assist" loc="Data and privacy" />, así que **el ticket es tu registro**: quién, cuándo, a qué equipo, qué se hizo y cómo se cerró.
 
 Sobre permisos, la regla es el **mínimo privilegio** (*least privilege*): cada persona y programa opera con lo justo para la tarea<Cita f="saltzer-schroeder" loc="§I.A.3" />. En la práctica, y esto ya es consejo nuestro: cuentas con nombre (nada de un "admin" compartido, que no dice quién fue), cuenta común para el día a día, elevar solo para la acción que lo exige y volver.
 
@@ -192,7 +192,7 @@ Un estudio académico llamó a 60 de estas estafas con máquinas de laboratorio<
 3. "Prueba" el problema con cosas normales: el Visor de eventos o la salida de `netstat` presentados como ataques.
 4. Cobra. El promedio pedido fue de 290,9 dólares.
 
-Señales: urgencia, contacto que no iniciaste, pedido de instalar algo, de un código o de un pago. Microsoft aclara que no contacta sin que lo pidas para entrar a tu equipo<Cita f="ms-quick-assist" loc="Report Abuse" />.
+Señales: urgencia, contacto que no iniciaste, un teléfono que apareció en la pantalla (aunque hayas llamado vos), pedido de instalar algo, de un código o de un pago. Microsoft aclara que no contacta sin que lo pidas para entrar a tu equipo<Cita f="ms-quick-assist" loc="Report Abuse" />.
 
 **Si alguien ya cayó:** cortar la sesión y avisar a seguridad sin demora<Cita f="ms-quick-assist" loc="Report Abuse" />; desconectar el equipo de la red; desde **otro equipo**, cambiar las contraseñas y cerrar las sesiones abiertas; si hubo un pago, llamar al banco; anotar hora, número y programas instalados. El equipo no vuelve a la red hasta que lo revisen. Es un incidente, no una vergüenza.
 

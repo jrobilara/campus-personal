@@ -105,3 +105,9 @@ Quien viene de autovalores vio PageRank como $A\mathbf{x} = \mathbf{x}$, con col
 - Materias y texto copiado.
 
 Estado: APROBADA CON ARREGLOS · 7 abiertos (1 grave, 3 medios, 3 menores)
+
+## Cierre (2026-12-25, director)
+
+B1 a B7: aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos

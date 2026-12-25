@@ -144,7 +144,7 @@ La **semilla** (*seed*) fija la secuencia: con la misma semilla `random()` repit
 
 ### Cadenas de Markov
 
-Una **cadena de Markov** salta entre estados, y la probabilidad del próximo salto depende solo del estado actual, no del camino por el que llegaste<Cita f="grinstead-snell" loc="§11.1" />. Se escribe como una **matriz de transición** $P$: la fila $i$ dice a dónde se va desde $i$. Si $v$ es el vector de probabilidades de hoy, el de mañana es $vP$<Cita f="grinstead-snell" loc="§11.1" />.
+Una **cadena de Markov** salta entre estados, y la probabilidad del próximo salto depende solo del estado actual, no del camino por el que llegaste<Cita f="grinstead-snell" loc="§11.1" />. Se escribe como una **matriz de transición** $P$: la fila $i$ dice a dónde se va desde $i$. Si $v$ es el vector de probabilidades de hoy, el de mañana es $vP$<Cita f="grinstead-snell" loc="§11.1" />. (En [PageRank](/campus-personal/matematica-fisica/autovalores/) es la misma idea con la matriz traspuesta: ahí suman 1 las columnas y el vector va a la derecha.)
 
 Una **distribución estacionaria** $\pi$ es la que no cambia: $\pi P = \pi$ y sus componentes suman 1<Cita f="mit6041-l17" />. Dos preguntas distintas, para cadenas con finitos estados:
 
