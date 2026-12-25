@@ -60,3 +60,26 @@
 - Riordan y Hoddeson, *Crystal Fire*, y el discurso de Kilby (PDF sin texto): no leídos.
 - National Academies (texto por JavaScript) y TSMC (rechazó el acceso).
 
+## historia-de-internet
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | 29/10/1969 22:30, «lo», login una hora después | Caso, línea, q-primer-mensaje | ucla | toda la página | Leída |
+| 2 | Kleinrock 1961, RAND 1962-65, NPL 1964-67 en paralelo; palabra «packet» | Formal, línea, q-paquete-palabra | leiner | Origins | Leída |
+| 3 | El rumor nuclear sale del estudio de RAND; motivo: compartir recursos | Ojo, q-nuclear, p-leer-rumor | leiner | nota 5 e «initial motivation» | Leída |
+| 4 | Correo 1972, Tomlinson; gran aplicación más de una década; NSFNET, AUP, abril 1995 | línea, Formal | leiner | Proving the Ideas; Commercialization | Leída |
+| 5 | Gateways, unir redes distintas | Formal, línea, t-gateway | cerf-kahn | introducción | PDF leído (copia de un curso de Princeton) |
+| 6 | Cambio a TCP/IP el 1/1/1983 | Formal, línea, q-1983 | rfc801 | The General Plan | Leída |
+| 7 | IPv4 desplegado 1/1/1983; 32 bits; cinco registros, LACNIC | Formal, e-direcciones-ipv4 | iana | Number Resources | Leída; 2^32 con script |
+| 8 | DNS, árbol y administración repartida, 1983 | Formal, línea, t-dns | rfc882 | introducción y elementos | Leída |
+| 9 | Propuesta de marzo de 1989, rotación de personal | Formal, línea | propuesta | inicio | Leída |
+| 10 | Dominio público 30/4/1993 | Formal, línea | cern | texto | Leída |
+| 11 | IETF 1986, voluntario, abierta | Formal, línea, t-ietf | ietf | About | Leída |
+| 12 | ICANN coordina raíz y nombres | Formal, q-icann | icann | texto de bienvenida | Leída |
+| 13 | NIC Argentina 1987, Cancillería | Formal, línea | nic-ar | recuadro de patrocinador | Leída; es relato de la propia institución |
+| 14 | Hoy depende de Secretaría Legal y Técnica | Formal | nic-hoy | Acerca de nosotros | Leída |
+| 15 | Cables: más del 99 % | Formal, t-cables, q-cables | itu-cables | primer párrafo | Leída (NOAA dice «más de 95 %») |
+| 16 | Simulador: sin tramos puente; Colinas a 3 tramos de Puerto | consigna | — | grafos.ts | Comprobado con script |
+
+### No usadas
+- Abbate, *Inventing the Internet*: no lo abrí. RAND rechazó el acceso; info.cern.ch tiene el certificado vencido (se usó la copia de w3.org).
+

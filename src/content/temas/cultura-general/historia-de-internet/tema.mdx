@@ -1,0 +1,185 @@
+---
+titulo: "Cómo nació Internet"
+area: cultura-general
+orden: 3
+resumen: "De dos letras entre dos universidades a la red que usás hoy: paquetes, TCP/IP, nombres de dominio, la web, los cables bajo el mar, quién coordina qué y cómo entró la Argentina."
+materias: []
+prerrequisitos: []
+nivel: basico
+minutos: 15
+fuentes:
+  - id: ucla
+    tipo: doc-oficial
+    autor: Leonard Kleinrock, UCLA
+    titulo: "The Day the Infant Internet Uttered its First Words (registro del IMP de UCLA)"
+    url: https://www.lk.cs.ucla.edu/internet_first_words.html
+  - id: leiner
+    tipo: articulo
+    autor: Barry M. Leiner, Vinton G. Cerf, David D. Clark, Robert E. Kahn, Leonard Kleinrock y otros
+    titulo: "A Brief History of the Internet"
+    edicion: "Internet Society, 1997"
+    url: https://www.internetsociety.org/internet/history-internet/brief-history-internet/
+  - id: cerf-kahn
+    tipo: articulo
+    autor: Vinton G. Cerf y Robert E. Kahn
+    titulo: "A Protocol for Packet Network Intercommunication"
+    edicion: "IEEE Transactions on Communications COM-22(5), 1974"
+    ubicacion: "introducción y The Gateway Notion"
+    url: https://doi.org/10.1109/TCOM.1974.1092259
+    academica: true
+  - id: rfc801
+    tipo: doc-oficial
+    autor: Jon Postel (IETF)
+    titulo: "RFC 801, NCP/TCP Transition Plan"
+    url: https://www.rfc-editor.org/rfc/rfc801.txt
+    edicion: "noviembre de 1981"
+    ubicacion: "The General Plan"
+  - id: rfc882
+    tipo: doc-oficial
+    autor: Paul Mockapetris (IETF)
+    titulo: "RFC 882, Domain Names: Concepts and Facilities"
+    url: https://www.rfc-editor.org/rfc/rfc882.txt
+    edicion: "noviembre de 1983"
+  - id: propuesta
+    tipo: doc-oficial
+    autor: Tim Berners-Lee (CERN)
+    titulo: "Information Management: A Proposal"
+    url: https://www.w3.org/History/1989/proposal.html
+    edicion: "marzo de 1989"
+  - id: cern
+    tipo: doc-oficial
+    autor: CERN
+    titulo: "The birth of the Web"
+    url: https://home.cern/science/computing/the-birth-of-the-web
+  - id: ietf
+    tipo: doc-oficial
+    autor: Internet Engineering Task Force
+    titulo: "About the IETF"
+    url: https://www.ietf.org/about/introduction/
+  - id: icann
+    tipo: doc-oficial
+    autor: ICANN
+    titulo: "Welcome to ICANN"
+    url: https://www.icann.org/resources/pages/welcome-2012-02-25-en
+  - id: iana
+    tipo: doc-oficial
+    autor: Internet Assigned Numbers Authority
+    titulo: "Number Resources"
+    url: https://www.iana.org/numbers
+  - id: nic-ar
+    tipo: doc-oficial
+    autor: "ICANN 48 Buenos Aires (presentación de NIC Argentina como anfitrión)"
+    titulo: "Patrocinadores Platino: NIC Argentina"
+    url: https://archive.icann.org/meetings/buenosaires2013/es/sponsor/platinum.html
+  - id: nic-hoy
+    tipo: doc-oficial
+    autor: NIC Argentina
+    titulo: "Acerca de nosotros"
+    url: https://nic.ar/es/nic-argentina/acerca_de_nosotros
+  - id: itu-cables
+    tipo: doc-oficial
+    autor: Unión Internacional de Telecomunicaciones (ITU)
+    titulo: "Submarine Cable Resilience"
+    url: https://www.itu.int/en/digital-resilience/submarine-cables/Pages/default.aspx
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Dos letras y se cayó">
+
+29 de octubre de 1969, 22:30, Los Ángeles. Desde una computadora de UCLA intentan conectarse a otra en el instituto SRI, en el norte de California. Hay que escribir `login`. Llegan la `l` y la `o`, y el sistema se cae. Una hora después lo logran<Cita f="ucla" />.
+
+De ese arranque a la red que usás para ver esto hay una cadena de decisiones. Ninguna la tomó una sola persona. ¿Qué tenía de distinto esa red de una línea telefónica?
+
+</CasoReal>
+
+<Intuicion>
+
+Una llamada telefónica clásica reserva un camino entero para vos mientras dura. Las computadoras hablan a ráfagas: mucho silencio y de golpe un montón de datos. La idea fue **partir el mensaje en paquetes** (*packet switching*), cada uno con su dirección, y que compartan los cables con los paquetes de todos<Cita f="leiner" />.
+
+<Analogia titulo="Postales en vez de un tubo propio">
+
+En lugar de tender un tubo entre tu casa y la de otra persona, mandás postales numeradas por el correo de siempre. Cada una puede tomar un recorrido distinto y al final se ordenan. La analogía se queda corta en el tiempo: acá las «postales» viajan en milisegundos, y si una se pierde se vuelve a mandar.
+
+</Analogia>
+
+Con varios caminos posibles, la red no depende de un único cable. Probalo con este mapa: pensá cada barrio como un equipo que reenvía paquetes.
+
+<SimGrafo
+  grafo="red-ciudad"
+  modo="recorrido"
+  consigna="Mirá el mapa: ¿hay algún tramo que, cortado solo, deje un barrio incomunicado? Después elegí Puerto como inicio, recorré en anchura y mirá cuál es el último barrio que descubre."
+  titulo="Una red mallada"
+/>
+
+No hay ninguno: cada barrio tiene al menos dos salidas. Colinas es el último porque es el único a tres tramos de Puerto.
+
+<SimLineaTiempo
+  consigna="Avanzá hasta 1983 y leé «Se apoya en». ¿Cuántos años pasaron entre el primer mensaje y el cambio a TCP/IP?"
+  titulo="De los paquetes a la web"
+  eventos={[
+    { id: "kleinrock", anio: 1961, fecha: "julio de 1961", titulo: "Kleinrock publica sobre paquetes", detalle: "En el MIT, primer artículo sobre la teoría de la conmutación de paquetes, según la historia que firman los protagonistas.", f: "leiner" },
+    { id: "baran", anio: 1964, titulo: "Baran, en RAND", detalle: "Redes de paquetes para comunicar voz de forma segura en el ámbito militar. Un estudio aparte de ARPANET.", f: "leiner" },
+    { id: "davies", anio: 1967, titulo: "Davies y Scantlebury, en el NPL británico", detalle: "Presentan su idea de red de paquetes. De su trabajo se tomó la palabra «paquete».", f: "leiner" },
+    { id: "arpanet", anio: 1969, fecha: "29 de octubre de 1969", titulo: "Primer mensaje en ARPANET", detalle: "De UCLA a SRI: llegan la «l» y la «o» de «login» y el sistema se cae.", conecta: ["kleinrock", "davies"], f: "ucla" },
+    { id: "correo", anio: 1972, titulo: "Correo electrónico", detalle: "Ray Tomlinson, en BBN, escribe el programa básico para mandar y leer mensajes. Pasa a ser la gran aplicación de la red.", conecta: ["arpanet"], f: "leiner" },
+    { id: "tcp", anio: 1974, titulo: "Cerf y Kahn publican TCP", detalle: "Un protocolo para unir redes distintas, con equipos intermedios llamados gateways.", conecta: ["arpanet"], f: "cerf-kahn" },
+    { id: "corte", anio: 1983, fecha: "1 de enero de 1983", titulo: "ARPANET cambia a TCP/IP", detalle: "Todas las computadoras de la red dejan el protocolo anterior, NCP, en una fecha fijada de antemano.", conecta: ["tcp"], f: "rfc801" },
+    { id: "dns", anio: 1983, fecha: "noviembre de 1983", titulo: "Nombres de dominio (DNS)", detalle: "Paul Mockapetris define un sistema de nombres repartido, en lugar de una sola tabla con todas las computadoras.", f: "rfc882" },
+    { id: "ietf", anio: 1986, titulo: "Nace la IETF", detalle: "El grupo abierto donde se escriben los estándares de Internet.", f: "ietf" },
+    { id: "nicar", anio: 1987, titulo: "NIC Argentina", detalle: "Nace con el proyecto de informatización de la Cancillería, que entabla la primera comunicación en red del país, según su presentación.", f: "nic-ar" },
+    { id: "web", anio: 1989, fecha: "marzo de 1989", titulo: "Propuesta de la web", detalle: "Tim Berners-Lee propone en el CERN un sistema de documentos enlazados para no perder información.", conecta: ["corte"], f: "propuesta" },
+    { id: "publico", anio: 1993, fecha: "30 de abril de 1993", titulo: "La web pasa al dominio público", detalle: "El CERN libera el software de la World Wide Web.", conecta: ["web"], f: "cern" },
+    { id: "comercial", anio: 1995, fecha: "abril de 1995", titulo: "Red troncal privada", detalle: "Estados Unidos deja de financiar la troncal académica NSFNET; el tránsito nacional queda en empresas privadas.", conecta: ["corte"], f: "leiner" }
+  ]}
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Quién pensó los paquetes
+
+Hubo tres trabajos en paralelo, sin conocerse entre sí: en el MIT, Leonard Kleinrock (1961-1967); en RAND, Paul Baran y su grupo (1962-1965); en el NPL británico, Donald Davies y Roger Scantlebury (1964-1967)<Cita f="leiner" />. Cuidado al leer quién fue «el primero»: esa historia la firman protagonistas, Kleinrock entre ellos.
+
+<Ojo titulo="Internet no se hizo para resistir una guerra nuclear">
+
+El estudio de Baran en RAND sí pensaba en comunicaciones que sobrevivieran a un ataque. ARPANET no: los mismos autores de su historia dicen que ese rumor salió de confundir ambos, y que la motivación fue **compartir recursos**, como usar a distancia computadoras caras. La robustez sí pesó después, al diseñar cómo interconectar redes<Cita f="leiner" />.
+
+</Ojo>
+
+### Una red de redes
+
+ARPANET era **una** red. El problema siguiente fue unir redes con reglas distintas, como radio y satélite. Cerf y Kahn propusieron un protocolo común y *gateways*, hoy diríamos routers, entre una red y otra<Cita f="cerf-kahn" />. El plan de transición puso la fecha: el 1 de enero de 1983 se cambiaba de NCP a TCP/IP<Cita f="rfc801" />. Los números IPv4 que usás se desplegaron ese día<Cita f="iana" />.
+
+Escribir números era incómodo y una sola tabla de nombres no escalaba. El **DNS** reparte la tarea en un árbol: cada rama la administra alguien distinto<Cita f="rfc882" />.
+
+### Internet no es la web
+
+**Internet** es la red que transporta paquetes. La **web** es una de las cosas que corren encima: documentos enlazados. Berners-Lee la propuso en 1989 para que el CERN no perdiera información cuando la gente cambiaba de puesto<Cita f="propuesta" />. En 1993 el CERN puso el software en el dominio público<Cita f="cern" />. El correo es anterior a la web por más de quince años<Cita f="leiner" />.
+
+### De la universidad a la calle
+
+El correo fue durante más de diez años el uso más grande de la red<Cita f="leiner" />. La salida al mundo comercial no fue un interruptor. La troncal académica de Estados Unidos, NSFNET, prohibía el uso que no fuera de investigación y educación, y eso empujó a que crecieran redes privadas. En abril de 1995 dejó de financiarse y ese dinero pasó a redes regionales, que compraron la conexión a empresas<Cita f="leiner" />.
+
+En la Argentina, la presentación de NIC Argentina cuenta que nació en 1987 con el proyecto de informatización de la Cancillería, que entabló la primera comunicación en red del país<Cita f="nic-ar" />. Es la palabra de la propia institución: tomala como su relato.
+
+### Por dónde viaja
+
+Más del 99 % del intercambio internacional de datos va por **cables submarinos**<Cita f="itu-cables" />. La idea de que casi todo pasa por satélites es un error muy difundido. Un mensaje tuyo a otro continente casi seguro cruza el fondo del mar.
+
+### Quién coordina qué
+
+Nadie es dueño de Internet. Se reparte:
+
+- **Estándares:** la IETF, abierta a quien quiera participar, publica normas de adopción voluntaria<Cita f="ietf" />.
+- **Nombres:** ICANN coordina la zona raíz del DNS y los identificadores únicos<Cita f="icann" />.
+- **Números:** IANA entrega bloques de direcciones a cinco registros regionales; el de América Latina es LACNIC<Cita f="iana" />.
+- **Dominios `.ar`:** NIC Argentina, que hoy depende de la Secretaría Legal y Técnica de la Presidencia<Cita f="nic-hoy" />.
+
+<Profundizar titulo="Por qué «gateway» y no una red única">
+
+Cerf y Kahn no pidieron que todas las redes se volvieran iguales. Cada una sigue como es por dentro, y el equipo del medio traduce y reenvía<Cita f="cerf-kahn" />. Es la razón de que puedas pasar del wifi de casa a fibra y a un cable submarino sin que tu programa se entere.
+
+</Profundizar>
+
+</Formal>
