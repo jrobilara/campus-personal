@@ -1,0 +1,227 @@
+titulo: La mesa de ayuda de tu familia
+resumen: "Dejar de contestar veinte veces lo mismo y que a los tuyos les cueste más caer en una estafa, con su permiso y sin guardar ninguna clave. Las horas suponen que intentás cada paso antes de mirar el código."
+area: soporte
+temas:
+  - soporte/itil-incidente-problema-cambio
+  - soporte/prioridad-y-sla
+  - soporte/comunicacion-kb-postmortem
+  - soporte/soporte-remoto-seguro
+  - soporte/activos-y-capacidad
+tipo: datos
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Planilla y herramientas que ya traen los equipos" }
+dificultad: basico
+materiales:
+  - { nombre: "Planilla o editor de texto que guarde CSV" }
+  - { nombre: "Python 3 para el resumen", opcional: true }
+  - { nombre: "Asistencia rápida de Windows, si ayudás a alguien con Windows" }
+  - { nombre: "Una carpeta compartida o instructivos impresos" }
+prerrequisitos:
+  - Ganas de explicar con paciencia
+  - Manejar una planilla
+pasos:
+  - id: s-permiso
+    titulo: "Preguntá antes: cada persona decide"
+    detalle: |-
+      Esto es un ofrecimiento, no un control. Hablá con cada persona por separado y contale: qué vas a anotar (qué equipo usa, qué pidió, cuánto tardó), para qué, quién lo ve (solo vos), cuánto lo guardás y que puede decir que no, o arrepentirse y pedir que borres lo suyo. Un «sí» de otro no vale por ella.
+      Anotá el permiso con fecha («Persona A: sí, inventario y pedidos; asistencia remota solo cuando ella la pida»). Con chicos, hablalo con quien los cuida.
+      Si alguien no quiere, la ayudás igual como siempre: no entra en la planilla.
+    fuente: ms-quick-assist
+  - id: s-reglas
+    titulo: "Escribí qué no se anota nunca"
+    detalle: |-
+      Pegá estas reglas arriba de tu planilla:
+      - Ninguna contraseña, PIN, código que llega por mensaje ni código de recuperación.
+      - Nada de números de documento, de cuenta o de tarjeta, ni fotos de ellos.
+      - Ni el contenido de mensajes, correos o fotos que hayas visto al ayudar.
+      - Las personas van con un alias (A, B, C), no con nombre y apellido.
+
+      La mesa de ayuda nunca pide una contraseña ni un código: tampoco vos, aunque sean tu familia. Cuando haya que escribir una clave, la escribe la persona y vos mirás para otro lado. Para recordarlas, que usen un gestor de contraseñas suyo; el acceso de emergencia lo deciden ellas.
+    fuente: nist-63b
+  - id: s-inventario
+    titulo: "Hacé el inventario de equipos"
+    detalle: |-
+      Guardá `equipos.csv`, con coma como separador. `vence` es la fecha de fin de soporte, garantía o licencia que te importe, con forma año-mes-día, o vacía. Ejemplo inventado:
+      ```
+      persona,equipo,sistema,vence,respaldo,doble_factor
+      A,notebook,Windows 11,2027-01-10,no,si
+      A,celular,Android,,si,no
+      B,impresora,,2026-12-30,no,no
+      ```
+      `respaldo`: ¿hay copia de lo que le importa? `doble_factor`: ¿la cuenta de correo lo tiene? Completalo sentado al lado de la persona, mirando juntos; no hace falta número de serie. Un activo del que nadie sabe quién lo cuida termina sin actualizar.
+  - id: s-pedidos
+    titulo: "Anotá los pedidos de dos semanas"
+    detalle: |-
+      No cambies nada todavía: medí cómo es hoy. En `pedidos.csv`, un renglón por pedido, apenas termina:
+      ```
+      fecha,persona,sintoma,tipo,prioridad,resolvio,minutos
+      2026-12-20,A,no imprime,incidente,3,yo,25
+      2026-12-22,B,quiere mandar fotos,solicitud,4,yo,10
+      2026-12-24,A,no imprime,incidente,3,instructivo,0
+      ```
+      `sintoma` con las palabras de la persona y siempre igual para lo mismo. `resolvio`: `yo`, `solo` o `instructivo` (lo arregló leyendo, sin llamarte; te enterás preguntando en la semana).
+    fuente: kcs
+  - id: s-clasificar
+    titulo: "Incidente, solicitud o problema, y qué es urgente"
+    detalle: |-
+      Algo que andaba y dejó de andar es un **incidente**. Algo que piden (una app, un alta) es una **solicitud**. La causa detrás de varios incidentes iguales es un **problema**: ahí no alcanza con arreglarlo otra vez.
+      Prioridad según impacto y urgencia; una escala de ejemplo para tu casa:
+      - 1: plata, cuenta tomada o estafa en curso. Ya.
+      - 2: no puede trabajar, estudiar o comunicarse. En el día.
+      - 3: algo importante anda mal, pero hay otra forma. En la semana.
+      - 4: comodidades y pedidos. Cuando puedas.
+
+      Acordalo con ellos y prometé solo lo que puedas cumplir, diciendo cuándo volvés a escribir. Antes de un cambio (actualizar, reinstalar), pensá cómo volvés atrás y comprobá que hay copia.
+    fuente: kcs
+  - id: s-falso
+    titulo: "La defensa contra el falso soporte"
+    detalle: |-
+      Enseñá una sola regla y dejala escrita al lado del teléfono: **si alguien te contacta por un problema de tu equipo o de tu cuenta, cortá y llamá vos a un número que ya conocías** (el mío, el del banco de la tarjeta). El código de asistencia remota se escribe solo si la ayuda la pediste vos **a ese número conocido**. Haber llamado vos no alcanza si el teléfono salió de un cartel en la pantalla, un mensaje o un aviso.
+      Señales: apuro, contacto que no iniciaste, un pedido de instalar algo, de un código o de un pago.
+      Anotá en la tarjeta tu número, y el del banco copiado de la tarjeta. Una palabra convenida en persona puede sumar, pero no reemplaza cortar y llamar: la voz y el número que aparece se pueden falsificar. Ensayalo: que te «llamen» de broma, con aviso previo de que habrá un ensayo, y sin retar a nadie.
+    fuente: dial
+  - id: s-cayo
+    titulo: "Escribí qué hacer si alguien cayó"
+    detalle: |-
+      Antes de que pase, y sin culpas: quien avisa rápido te hace un favor. En la misma tarjeta:
+      1. Cortar la llamada y la sesión remota.
+      2. Desconectar el equipo de internet (wifi y cable) y no volver a conectarlo hasta revisarlo.
+      3. Llamar al banco **ya** si hubo pago o dio datos de la cuenta.
+      4. Desde **otro equipo**, cambiar las contraseñas (empezando por el correo) y cerrar las sesiones abiertas.
+      5. Avisarme, y anotar hora, número que llamó y qué instalaron.
+
+      Qué se puede recuperar de lo pagado depende del banco y de la ley; no lo prometas. La denuncia la decide la persona.
+    fuente: ms-quick-assist
+  - id: s-remota
+    titulo: "Asistencia remota: con aprobación cada vez"
+    detalle: |-
+      En Windows, Asistencia rápida: vos iniciás sesión y obtenés un código de tiempo limitado; la persona lo escribe y autoriza **ver**; el control se pide aparte y puede negarlo. El código va de vos a la persona, nunca al revés.
+      No dejes instalado un programa de acceso permanente ni una clave para entrar «cuando haga falta». Al terminar: cerrá la sesión, que la persona confirme que ya no ves su pantalla y contale en dos frases qué tocaste. La herramienta no guarda registro: anotalo vos en `pedidos.csv`.
+      Antes de compartir, que cierre el correo, el banco y las fotos. En otros sistemas o en celulares, usá lo que pida aprobación en cada sesión; acá no se probó ninguno.
+    fuente: ms-quick-assist
+  - id: s-doble
+    titulo: "Activá el doble factor con ellos"
+    detalle: |-
+      Empezá por la cuenta de correo, porque desde ahí se recuperan las demás. La persona entra, activa la verificación en dos pasos y la hace ella; vos guiás. Los códigos de recuperación van en un papel suyo, en un lugar que ella elija: no en tu planilla ni en una foto tuya.
+      Antes de cerrar, comprobá que puede volver a entrar. Si depende de un solo celular, anotá qué pasa si lo pierde y sumá un segundo método. Un código que llega por mensaje es mejor que nada, pero se puede dictar a un estafador: repetí la regla de cortar y llamar. Marcá `doble_factor` en el inventario.
+    fuente: nist-63b
+  - id: s-instructivos
+    titulo: "Escribí cinco instructivos de una página"
+    detalle: |-
+      Elegí los cinco síntomas que más se repiten en tus dos semanas. Cada uno en una página, con letra grande y capturas sin datos personales:
+      ```
+      Síntoma: no imprime
+      Con qué: impresora de la sala, desde la notebook
+      Pasos: 1. ¿Está prendida y sin luz roja? 2. ...
+      Si no anda: llamame y decime en qué paso quedaste
+      Causa (si se sabe):
+      Revisado: fecha
+      ```
+      Probalo con la persona **sin ayudarla**: donde se trabe, el instructivo está mal, no ella. Corregilo ahí. Cada vez que lo uses, revisalo.
+    fuente: kcs
+  - id: s-script-1
+    titulo: "Un resumen que lee tus planillas"
+    detalle: |-
+      `mesa.py` solo lee: no escribe ni cambia nada, y se niega si ve algo que parece una clave o un número privado.
+      ```
+      # mesa.py pedidos.csv equipos.csv : solo lee
+      import csv, re, sys
+      from collections import Counter
+      from datetime import date
+
+      PRIVADO = re.compile(r"(clave|contrase[ñn]a|password|pin|c[óo]digo)\s*[:=]\s*\S|\d{7,}", re.I)
+
+      def leer(ruta, columnas):
+          with open(ruta, encoding="utf-8-sig", newline="") as f:
+              lector = csv.DictReader(f)
+              if not columnas <= set(lector.fieldnames or []):
+                  sys.exit(f"{ruta}: faltan columnas; usá coma y los nombres del ejemplo")
+              filas = list(lector)
+          for n, fila in enumerate(filas, 2):
+              if None in fila.values():
+                  sys.exit(f"{ruta}, línea {n}: le faltan datos")
+              for columna, valor in fila.items():
+                  if PRIVADO.search(str(valor)):
+                      sys.exit(f"{ruta}, línea {n}, {columna}: parece privado; borralo")
+          return filas
+
+      if len(sys.argv) != 3:
+          sys.exit("uso: python3 mesa.py pedidos.csv equipos.csv")
+      pedidos = leer(sys.argv[1], {"sintoma", "tipo", "resolvio", "minutos"})
+      equipos = leer(sys.argv[2], {"persona", "equipo", "vence", "respaldo", "doble_factor"})
+      ```
+  - id: s-script-2
+    titulo: "Los números que importan"
+    detalle: |-
+      A continuación, en el mismo archivo:
+      ```
+      total = len(pedidos)
+      print(f"pedidos: {total}")
+      for tipo, n in Counter(p["tipo"] for p in pedidos).most_common():
+          print(f"  {tipo}: {n}")
+      leyendo = sum(p["resolvio"] == "instructivo" for p in pedidos)
+      print(f"resueltos con un instructivo: {leyendo} ({leyendo * 100 // max(total, 1)} %)")
+      print(f"minutos tuyos: {sum(int(p['minutos'] or 0) for p in pedidos)}")
+      for sintoma, n in Counter(p["sintoma"] for p in pedidos).most_common():
+          if n >= 3:
+              print(f"posible problema: «{sintoma}», {n} veces")
+      for e in equipos:
+          quien = f"{e['persona']}, {e['equipo']}"
+          if e["vence"]:
+              dias = (date.fromisoformat(e["vence"]) - date.today()).days
+              if dias <= 60:
+                  print(f"vence: {quien}, en {dias} días" if dias >= 0 else f"vencido: {quien}")
+          for columna, falta in (("respaldo", "sin copia"), ("doble_factor", "sin doble factor")):
+              if e[columna].strip().lower() != "si":
+                  print(f"{falta}: {quien}")
+      ```
+      `python3 mesa.py pedidos.csv equipos.csv`. Probado con los ejemplos de arriba. El control de datos privados no detecta todo (un teléfono con espacios pasa): la regla la cuidás vos.
+  - id: s-medir
+    titulo: "Medí otra vez y podá"
+    detalle: |-
+      Dejá pasar dos o cuatro semanas con los instructivos en su lugar y corré el resumen otra vez. Compará con la primera medición: cuántos pedidos, cuántos resueltos leyendo y cuántos minutos tuyos. Con tan pocos datos, una semana rara cambia todo: no saques porcentajes de tres casos como si fueran una tendencia.
+      Elegí una cosa del listado para arreglar de raíz (el síntoma que vuelve, la copia que falta) y hacela. Preguntale a cada persona qué le sirvió. Cada tres meses, borrá los pedidos viejos y lo de quien ya no quiera estar.
+    fuente: kcs
+listoCuando:
+  - Cada persona que figura dijo que sí y quedó anotado con fecha
+  - Al menos un familiar resolvió algo leyendo un instructivo, sin llamarte
+  - La tarjeta de «cortá y llamá» está junto al teléfono de quien la quiso
+  - El resumen corre sobre tus dos planillas y ninguna tiene claves ni números privados
+seguridad:
+  - "Nunca anotes ni pidas contraseñas o códigos: que cada persona use su gestor"
+  - "Asistencia remota solo con aprobación en cada sesión, sin acceso permanente"
+  - Pedí permiso a cada persona y borrá lo suyo si lo pide
+  - No mires archivos ni mensajes que no hagan falta para el pedido
+seguir:
+  - Ofrecerlo en un club o centro de jubilados, con las mismas reglas y alguien responsable de los datos
+  - Armar con cada persona una copia de sus cosas y probar recuperarla, como en backup-probado
+fuentes:
+  - id: kcs
+    tipo: doc-oficial
+    autor: Consortium for Service Innovation
+    titulo: KCS v6 Practices Guide
+    url: https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide
+    ubicacion: "Solve Loop: Capture, Structure, Reuse, Improve"
+  - id: ms-quick-assist
+    tipo: doc-oficial
+    autor: Microsoft Learn
+    titulo: Use Quick Assist to help users
+    url: https://learn.microsoft.com/en-us/windows/client-management/client-tools/quick-assist
+    ubicacion: "Working with Quick Assist, Data and privacy y Report Abuse"
+  - id: nist-63b
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-63B-4, Authentication and Authenticator Management"
+    edicion: "julio de 2025"
+    url: https://pages.nist.gov/800-63-4/sp800-63b.html
+    ubicacion: "§1 (secretos propios), §3.2.5 (Phishing Resistance) y red telefónica como método restringido"
+  - id: dial
+    tipo: articulo
+    autor: Miramirkhani, Starov y Nikiforakis
+    titulo: "Dial One for Scam: A Large-Scale Analysis of Technical Support Scams"
+    edicion: "NDSS 2017"
+    ubicacion: "Resumen (60 estafadores) y §II"
+    url: https://arxiv.org/pdf/1607.06891
+    academica: true
+fechaVerificacion: 2026-12-25

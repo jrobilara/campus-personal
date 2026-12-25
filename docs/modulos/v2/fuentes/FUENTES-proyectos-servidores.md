@@ -52,3 +52,13 @@ Probado: `bash -n`, `docker compose config`, YAML, `dnsmasq --test`, `costo.py`,
 `Get-FileHash` (Microsoft Learn): SHA-256 por defecto. La huella de la clave de imágenes coincide con la del llavero `ubuntu-archive-keyring` de Ubuntu 24.04.
 
 Probado: `copiar.py` (enlaces, FIFO, sin permiso, destino existente o dentro del origen) y `grabar.sh` con `lsblk` y `dd` falsos; `gpgv` + `sha256sum` con firma propia. No probado: imagen real, pendrive real, Rufus, Discos, balenaEtcher, arranque, `mount`, Windows, macOS.
+
+## mesa-de-ayuda-familiar
+| id | Qué se leyó |
+|---|---|
+| kcs | KCS v6 Practices Guide: Solve Loop (la plantilla simple se toma del tema de comunicación) |
+| ms-quick-assist | Quick Assist: código de tiempo limitado, permiso de ver y de controlar, sin registro en los equipos, Report Abuse |
+| nist-63b | SP 800-63B-4 web (primeros 100.000 caracteres): códigos tipeados no resisten phishing; SMS y voz restringidos |
+| dial | arXiv 1607.06891, resumen (§II según el tema aprobado, no releído) |
+
+Probado: `mesa.py` con los CSV del texto, dato privado, separador `;`, fila corta, sin filas. No probado: Asistencia rápida, doble factor, los instructivos con personas.
