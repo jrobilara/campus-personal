@@ -95,7 +95,7 @@ pasos:
   - id: s-varas
     titulo: "Varas: un largo que no cambia"
     detalle: |-
-      Seguí `fisica.js`. SHAKE corrige las posiciones; la soga será una cadena de varas, que no se afloja.
+      Seguí `fisica.js`. SHAKE corrige posiciones. La soga es una cadena de varas, que no se afloja. Con latigazos o `h` grande pierde energía o no converge.
 
       ```js
       function vara(m, a, b, largo = distancia(a, b)) {
@@ -161,7 +161,7 @@ pasos:
   - id: s-choques
     titulo: "Choques por impulsos"
     detalle: |-
-      Un impulso igual y opuesto conserva la cantidad de movimiento.
+      Separar contra algo fijo cambia la altura: se ajusta la rapidez, o la pelota rebota cada vez más.
 
       ```js
       function chocarCirculos(m, a, b) {
@@ -170,17 +170,28 @@ pasos:
         if (solape <= 0 || d === 0 || w === 0) return;
         const nx = dx / d, ny = dy / d;
         const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-        if (vn < 0) {                                      // solo si se acercan
-          const e = -vn < m.quieto ? 0 : m.rebote;
-          const j = -(1 + e) * vn / w;                     // impulso
-          a.vx -= j * a.w * nx; a.vy -= j * a.w * ny;
-          b.vx += j * b.w * nx; b.vy += j * b.w * ny;
+        const e = -vn < m.quieto ? 0 : m.rebote;
+        let dv = vn < 0 ? -(1 + e) * vn : 0;               // solo si se acercan
+        if (!a.w || !b.w) {                                // contra algo clavado
+          const sube = (a.w ? -ny : ny) * solape;          // separar cambia la altura
+          const alTocar = Math.sqrt(Math.max(0, vn * vn - 2 * m.g * sube));
+          dv = (vn < 0 ? e : 1) * alTocar - vn;
         }
+        const j = dv / w;                                  // impulso
+        a.vx -= j * a.w * nx; a.vy -= j * a.w * ny;
+        b.vx += j * b.w * nx; b.vy += j * b.w * ny;
         const s = solape / w;                              // separar lo superpuesto
         a.x -= s * a.w * nx; a.y -= s * a.w * ny;
         b.x += s * b.w * nx; b.y += s * b.w * ny;
       }
+      ```
+    fuente: openstax-choques
+  - id: s-energia
+    titulo: "Paredes, pares y energía"
+    detalle: |-
+      Terminá `fisica.js`. Sin giros ni fricción; las pilas tiemblan. Con vara, chocar una pared quita energía.
 
+      ```js
       // una pared es un punto clavado, sin radio, en el lugar del tramo más cercano
       function chocarPared(m, p, { x1, y1, x2, y2 }) {
         const sx = x2 - x1, sy = y2 - y1;
@@ -188,14 +199,7 @@ pasos:
         t = Math.max(0, Math.min(1, t));
         chocarCirculos(m, { x: x1 + t * sx, y: y1 + t * sy, vx: 0, vy: 0, r: 0, w: 0 }, p);
       }
-      ```
-    fuente: openstax-choques
-  - id: s-energia
-    titulo: "Recorré los pares y medí"
-    detalle: |-
-      Terminá `fisica.js`. Este motor no hace girar los cuerpos, no tiene rozamiento entre superficies, choca de a pares (las pilas tiemblan) y separar lo superpuesto altera un poco la energía.
 
-      ```js
       function chocar(m) {
         const c = m.cuerpos;
         for (let i = 0; i < c.length; i++) {
@@ -214,16 +218,81 @@ pasos:
         return { cinetica, potencial, total: cinetica + potencial };
       }
 
-      function cantidadDeMovimiento(m) {
-        return m.cuerpos.reduce(([x, y], p) => [x + p.masa * p.vx, y + p.masa * p.vy], [0, 0]);
-      }
-
       if (typeof module !== "undefined") {
-        module.exports = { crearMundo, agregar, resorte, vara, distancia, paso, energia, cantidadDeMovimiento };
+        module.exports = { crearMundo, agregar, resorte, vara, distancia, paso, energia };
       }
       ```
+  - id: s-nivel
+    titulo: "Armá la primera escena"
+    detalle: |-
+      `nivel.js`:
+
+      ```js
+      const H = 1 / 240;                                   // paso fijo de la física
+
+      function crearNivel() {
+        const m = crearMundo({ roce: 0.05, rebote: 0.7, quieto: 0.3 });
+        for (const [x1, y1, x2, y2] of [[0, 0, 16, 0], [0, 0, 0, 9], [16, 0, 16, 9],
+             [9.5, 3, 11.5, 3], [13, 0, 13, 1]]) {         // piso, lados, repisa, canasto
+          m.paredes.push({ x1, y1, x2, y2 });
+        }
+        const objetivo = agregar(m, 11, 3.3, 0.5, 0.3);
+        let antes = agregar(m, 8, 7, 0, 0.05);             // soga con un peso
+        for (let i = 1; i <= 5; i++) {
+          const nudo = agregar(m, 8, 7 - 0.6 * i, i < 5 ? 0.4 : 2, i < 5 ? 0.08 : 0.35);
+          vara(m, antes, nudo);
+          antes = nudo;
+        }
+        const techo = agregar(m, 4.5, 8, 0, 0.05);         // bola colgada de un resorte
+        resorte(m, techo, agregar(m, 4.5, 6, 1, 0.3), 30, 1, 2 - m.g / 30);
+        return { m, objetivo, tiros: 3 };
+      }
+      ```
+
+      `index.html`:
+
+      ```html
+      <!doctype html>
+      <meta charset="utf-8">
+      <canvas id="lienzo" width="960" height="540" style="border:1px solid;touch-action:none"></canvas>
+      <script src="fisica.js"></script><script src="nivel.js"></script><script src="pantalla.js"></script>
+      ```
+  - id: s-verlo
+    titulo: "Miralo moverse"
+    detalle: |-
+      Abrí `index.html`: la amarilla sale rodando. `pantalla.js`:
+
+      ```js
+      const lienzo = document.getElementById("lienzo"), ctx = lienzo.getContext("2d");
+      const S = 60, extras = [];                           // píxeles por metro
+      const X = (x) => x * S, Y = (y) => lienzo.height - y * S;
+      let nivel = crearNivel(), antes = null, resto = 0;
+      nivel.objetivo.vx = -3;                    // un empujón de prueba
+
+      function linea(x1, y1, x2, y2) {
+        ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke();
+      }
+
+      function cuadro(t) {             // milisegundos
+        resto += antes === null ? 0 : Math.min(0.1, (t - antes) / 1000);
+        antes = t;
+        for (; resto >= H; resto -= H) paso(nivel.m, H);
+        const { m, objetivo } = nivel;
+        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+        for (const p of m.paredes) linea(p.x1, p.y1, p.x2, p.y2);
+        for (const { a, b } of [...m.varas, ...m.resortes]) linea(a.x, a.y, b.x, b.y);
+        for (const p of m.cuerpos) {
+          ctx.fillStyle = p === objetivo ? "#f9a825" : "#1565c0";
+          ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r * S, 0, 7); ctx.fill();
+        }
+        for (const f of extras) f();
+        requestAnimationFrame(cuadro);
+      }
+      requestAnimationFrame(cuadro);
+      ```
+    fuente: mdn
   - id: s-exactos
-    titulo: "Primero, casos con respuesta conocida"
+    titulo: "Casos con respuesta conocida"
     detalle: |-
       `pruebas.js`. Caída libre y resorte; después de cada paso corré `node pruebas.js`.
 
@@ -300,7 +369,7 @@ pasos:
         const a = F.agregar(m, -1, desvio, 1, 0.2), b = F.agregar(m, 0, 0, 3, 0.2);
         a.vx = 2;                                          // antes: p = (2, 0), K = 2 J
         correr(m, 1);
-        const [px, py] = F.cantidadDeMovimiento(m), k = F.energia(m).cinetica;
+        const px = a.vx + 3 * b.vx, py = a.vy + 3 * b.vy, k = F.energia(m).cinetica;
         console.log(`rebote ${rebote}, desvío ${desvio}: vx ${a.vx.toFixed(3)} y ${b.vx.toFixed(3)}, K ${k.toFixed(3)}`);
         assert(Math.hypot(px - 2, py) < 1e-9 && (rebote === 1 ? Math.abs(k - 2) < 1e-9 : k < 2));
         if (!desvio) assert(Math.abs(a.vx + 1) < 1e-9 && Math.abs(b.vx - 1) < 1e-9);   // teoría: -1 y 1
@@ -340,40 +409,44 @@ pasos:
       });
       ```
     fuente: modos
-  - id: s-nivel
-    titulo: "Armá el nivel"
+  - id: s-rebotes
+    titulo: "Cinco minutos de rebotes"
     detalle: |-
-      `nivel.js`. Una repisa, una soga con peso, una bola con resorte y un canasto.
+      `rebotes.js` (acá, 20 s). Con 12 bolas a 60 pasos/s se desvía 0,06 %.
 
       ```js
-      if (typeof require === "function") Object.assign(globalThis, require("./fisica.js"));
-      const H = 1 / 240;                                   // paso fijo de la física
+      const assert = require("node:assert");
+      const F = require("./fisica.js");
 
-      function crearNivel() {
-        const m = crearMundo({ roce: 0.05, rebote: 0.7, quieto: 0.3 });
-        for (const [x1, y1, x2, y2] of [[0, 0, 16, 0], [0, 0, 0, 9], [16, 0, 16, 9],
-             [9.5, 3, 11.5, 3], [13, 0, 13, 1]]) {         // piso, lados, repisa, canasto
-          m.paredes.push({ x1, y1, x2, y2 });
+      for (const pasos of [60, 240, 1000]) {
+        for (const bolas of [1, 12]) {
+          let peor = 0;
+          for (let semilla = 1; semilla <= 2; semilla++) { // cambian alturas y velocidades
+            const m = F.crearMundo();                      // rebote 1, con gravedad
+            m.paredes.push({ x1: 0, y1: 0, x2: 4, y2: 0 }, { x1: 0, y1: 0, x2: 0, y2: 30 },
+                           { x1: 4, y1: 0, x2: 4, y2: 30 });
+            for (let i = 0; i < bolas; i++) {
+              const alto = 1 + Math.floor(i / 6) + (semilla * (i + 1) * 0.73) % 3;
+              F.agregar(m, 0.4 + (i % 6) * 0.62, alto, 1 + (i % 3) / 2, 0.2).vx = ((i * semilla) % 5) - 2;
+            }
+            const e0 = F.energia(m).total;
+            for (let i = 0; i < 300 * pasos; i++) {        // 5 minutos simulados
+              F.paso(m, 1 / pasos);
+              peor = Math.max(peor, Math.abs(F.energia(m).total / e0 - 1));
+            }
+          }
+          console.log(`${pasos} pasos/s, ${bolas} bolas: peor cambio ${(100 * peor).toPrecision(2)} %`);
+          assert(peor < 0.01);
         }
-        const objetivo = agregar(m, 11, 3.3, 0.5, 0.3);
-        let antes = agregar(m, 8, 7, 0, 0.05);             // soga con un peso
-        for (let i = 1; i <= 5; i++) {
-          const nudo = agregar(m, 8, 7 - 0.6 * i, i < 5 ? 0.4 : 2, i < 5 ? 0.08 : 0.35);
-          vara(m, antes, nudo);
-          antes = nudo;
-        }
-        const techo = agregar(m, 4.5, 8, 0, 0.05);         // bola colgada de un resorte
-        const colgada = agregar(m, 4.5, 6, 1, 0.3);
-        resorte(m, techo, colgada, 30, 1, 2 - m.g / 30);   // ya en equilibrio
-        return { m, objetivo, tiros: 3 };
       }
       ```
   - id: s-tirar
-    titulo: "Las reglas del juego y la página"
+    titulo: "Apuntar y tirar"
     detalle: |-
-      Terminá `nivel.js`. Con tope de 12 m/s la bola sale avanzando 0,05 m por paso, menos que su radio.
+      Al final de `nivel.js`:
 
       ```js
+
       function tirar(nivel, vx, vy) {
         const v = Math.hypot(vx, vy);
         if (nivel.tiros === 0 || v < 1) return;
@@ -384,42 +457,22 @@ pasos:
       }
 
       const gano = ({ objetivo }) => objetivo.x > 13 && objetivo.y < 1;
-
-      if (typeof module !== "undefined") module.exports = { H, crearNivel, tirar, gano };
       ```
 
-      `index.html`:
-
-      ```html
-      <!doctype html>
-      <meta charset="utf-8">
-      <title>Al canasto</title>
-      <p>Arrastrá hacia atrás y soltá. Meté la bola amarilla en el canasto. R reinicia.</p>
-      <canvas id="lienzo" width="960" height="540" style="max-width:100%;border:1px solid;touch-action:none"></canvas>
-      <script src="fisica.js"></script>
-      <script src="nivel.js"></script>
-      <script src="pantalla.js"></script>
-      ```
-  - id: s-entrada
-    titulo: "Apuntar con el mouse o el dedo"
-    detalle: |-
-      `pantalla.js`:
+      Y de `pantalla.js`:
 
       ```js
-      const lienzo = document.getElementById("lienzo"), ctx = lienzo.getContext("2d");
-      const S = 60;                                        // píxeles por metro
-      const X = (x) => x * S, Y = (y) => lienzo.height - y * S;
-      let nivel, desde, hasta, ganado, resto = 0, antes = null;
+
+      let desde = null, hasta, ganado = false;
       const historia = [];
 
-      const reiniciar = () => {
+      function reiniciar() {
         nivel = crearNivel(); desde = null; ganado = false; historia.length = 0;
-      };
+      }
 
       function enMetros(e) {
         const r = lienzo.getBoundingClientRect();
-        return [(e.clientX - r.left) * lienzo.width / r.width / S,
-                (r.bottom - e.clientY) * lienzo.height / r.height / S];
+        return [(e.clientX - r.left) / S, (r.bottom - e.clientY) / S];
       }
 
       lienzo.onpointerdown = (e) => { desde = hasta = enMetros(e); };
@@ -429,73 +482,38 @@ pasos:
         desde = null;
       };
       addEventListener("keydown", (e) => { if (e.key.toLowerCase() === "r") reiniciar(); });
-      ```
-  - id: s-dibujar
-    titulo: "Dibujá el mundo"
-    detalle: |-
-      Seguí `pantalla.js`. En el canvas la y baja; en el mundo sube.
-
-      ```js
-      function linea(x1, y1, x2, y2, color, ancho = 2) {
-        ctx.strokeStyle = color; ctx.lineWidth = ancho;
-        ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke();
-      }
-
-      function dibujar() {
-        const { m, objetivo, tiros } = nivel;
-        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-        ctx.fillStyle = "#c8e6c9";
-        ctx.fillRect(X(13), Y(1), X(3), X(1));             // el canasto
-        for (const p of m.paredes) linea(p.x1, p.y1, p.x2, p.y2, "#000", 4);
-        for (const { a, b } of [...m.varas, ...m.resortes]) linea(a.x, a.y, b.x, b.y, "#888");
-        for (const p of m.cuerpos) {
-          ctx.fillStyle = p === objetivo ? "#f9a825" : p.w ? "#1565c0" : "#000";
-          ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r * S, 0, 2 * Math.PI); ctx.fill();
-        }
-        if (desde) linea(desde[0], desde[1], hasta[0], hasta[1], "#c62828");
-        ctx.strokeStyle = "#000"; ctx.strokeRect(X(1.2), Y(1.8), 36, 36);    // de acá salen
-        ctx.fillStyle = "#000"; ctx.font = "20px sans-serif";
-        ctx.fillText(ganado ? "¡Adentro! Ganaste" : `Tiros: ${tiros}`, 20, 30);
-        graficarEnergia();
-      }
+      reiniciar();                       // saca el empujón
       ```
   - id: s-jugar
-    titulo: "Gráfico de energía, reloj fijo y a jugar"
+    titulo: "Marcador, gráfico de energía y a jugar"
     detalle: |-
-      Terminá `pantalla.js`:
+      Sumá a `pantalla.js`, y dale el juego a alguien sin explicarle nada.
 
       ```js
-      function graficarEnergia() {
-        historia.push(energia(nivel.m));
-        if (historia.length > 300) historia.shift();       // unos 5 segundos
-        const tope = Math.max(...historia.map((e) => Math.max(e.total, e.cinetica, e.potencial)));
-        const colores = { cinetica: "#c62828", potencial: "#1565c0", total: "#000" };
-        Object.entries(colores).forEach(([clave, color], n) => {
-          ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
-          historia.forEach((e, i) => ctx.lineTo(640 + i, 130 - 110 * e[clave] / tope));
-          ctx.stroke();
-          ctx.fillStyle = color; ctx.font = "14px sans-serif";
-          ctx.fillText(`${clave} ${historia.at(-1)[clave].toFixed(1)} J`, 500, 40 + 20 * n);
-        });
-      }
 
-      function cuadro(t) {                                 // t en milisegundos
-        resto += antes === null ? 0 : Math.min(0.1, (t - antes) / 1000);
-        antes = t;
-        while (resto >= H) { paso(nivel.m, H); resto -= H; }
+      extras.push(() => {
         ganado ||= gano(nivel);
-        dibujar();
-        requestAnimationFrame(cuadro);
-      }
+        ctx.fillStyle = "#000"; ctx.font = "16px sans-serif";
+        ctx.fillText(ganado ? "¡Adentro! Ganaste (R)" : `Tiros: ${nivel.tiros}. Arrastrá y soltá; R reinicia`, 20, 30);
+        ctx.strokeRect(X(1.2), Y(1.8), 36, 36);            // de acá salen
+        ctx.fillText("canasto", X(14.2), Y(0.3));
+        if (desde) linea(...desde, ...hasta);
 
-      reiniciar();
-      requestAnimationFrame(cuadro);
+        historia.push(energia(nivel.m));                   // el gráfico, abajo a la derecha
+        if (historia.length > 300) historia.shift();
+        const tope = Math.max(...historia.flatMap((e) => Object.values(e)));
+        Object.entries({ cinetica: "#c62828", potencial: "#1565c0", total: "#000" })
+          .forEach(([clave, color], n) => {
+            ctx.strokeStyle = ctx.fillStyle = color; ctx.beginPath();
+            historia.forEach((e, i) => ctx.lineTo(640 + i, 130 - 110 * e[clave] / tope));
+            ctx.stroke();
+            ctx.fillText(`${clave} ${historia.at(-1)[clave].toFixed(1)} J`, 500, 40 + 20 * n);
+          });
+        ctx.strokeStyle = "#000";
+      });
       ```
-
-      Abrí `index.html` y dáselo a alguien sin explicarle nada.
-    fuente: mdn
 listoCuando:
-  - "node pruebas.js termina sin errores, con el péndulo sin rozamiento variando menos de 1 % de energía en un minuto"
+  - "node pruebas.js y node rebotes.js terminan sin errores, con el péndulo sin rozamiento variando menos de 1 % de energía en un minuto"
   - "Cambiaste un número de fisica.js a propósito (un signo del impulso), viste fallar una prueba y lo deshiciste"
   - "index.html abre con doble clic y ganaste el nivel al menos una vez"
   - "Otra persona jugó 10 minutos; anotaste qué intentó, qué no entendió o se rompió y si pidió otra partida, y arreglaste una cosa"

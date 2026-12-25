@@ -47,4 +47,5 @@
 - unige.ch (Hairer, Lubich y Wanner sobre Störmer-Verlet) respondió 403 y farside.ph.utexas.edu falló el certificado: se usaron Cotter y Reich, y Caltech.
 - Las medias aritmético-geométricas del período exacto son matemática estándar; se comprobaron contra la simulación (10° y 90°).
 - La pantalla se probó en el navegador integrado de la herramienta con los guiones unidos en un solo HTML (ese visor no carga archivos vecinos) y, por separado, en Node con un lienzo simulado. No se probó con doble clic en un navegador común ni en pantalla táctil.
-- Un tiro de cada 41 gana el nivel a la primera (13 de 533 combinaciones de ángulo y fuerza).
+- El nivel lo ganan a la primera 12 de 533 combinaciones de ángulo y fuerza.
+- La corrección de rapidez al separar de algo fijo es cuenta propia (energía potencial mgΔy); se comprueba con `rebotes.js`.

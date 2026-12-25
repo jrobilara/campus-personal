@@ -60,3 +60,10 @@ Probado solo con documento simulado (30 s, nada fuera del lienzo). Aclarar que e
 Las horas (35 a 50) no las pude comprobar.
 
 Estado del proyecto: OBSERVADO (1 grave, 0 medios, 2 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado y arreglado en el código.** Al separar un cuerpo de algo clavado (pared o punto fijo), `chocarCirculos` ahora recalcula la rapidez con la altura que ganó: `alTocar = √(vn² − 2 g Δy)`. Entre dos cuerpos libres no hacía falta: separarlos en proporción a 1/m no cambia la energía potencial. El rebote 1 sigue siendo el valor por defecto. Paso nuevo `s-rebotes` (`rebotes.js`, 5 min simulados, 1 y 12 bolas, 2 semillas, 60, 240 y 1000 pasos/s): peor 0,062 % (12 bolas a 60), el resto menor que 1e-10 %. Con el código de `55c520f` la misma prueba falla (300 % con una bola). Aparte, sin publicar: 24 bolas, 0,13 % a 60; columnas de 2 a 5 bolas, caída de 40 m y resorte contra el piso, sin ganancia. Deriva que queda: a 60 pasos/s con muchas bolas, hacia arriba y de décimas de %.
+- **H2, aceptado**, más corto por el tope. Además medí que un cuerpo con vara que pega contra una pared pierde hasta 61 % de la energía (no gana): dicho en `s-energia`. Con el arreglo, la cadena de 5 varas sigue perdiendo (40 a 75 % en 60 s con choques entre nudos) y no gana.
+- **H3, aceptado, con otra forma** (no entraba un paso 16): `nivel.js`, `index.html` y una primera `pantalla.js` pasaron a los pasos 7 y 8, antes de las pruebas. El paso fijo se cuenta con el reloj, así que no cambia de velocidad a 120 Hz. Las pruebas, el apuntado y el gráfico van después, sumando al final de los mismos archivos.
+- Efectos del cambio: el nivel lo ganan 12 de 533 primeros tiros (antes 13). Ya no hay `cantidadDeMovimiento` (la prueba la calcula en la línea). El lienzo no se achica en ventanas de menos de 960 px.
+- Vuelto a correr desde carpeta vacía: `pendulo.js`, `pruebas.js`, `rebotes.js` (26 s) y la pantalla con lienzo simulado (primera versión y final). Vista en el visor integrado, con los guiones unidos.
