@@ -174,13 +174,13 @@ Si la salida de una entra a la otra (**cascada**), el conjunto es un solo sistem
 
 Si a un sistema LTI estable le entra una senoide que viene desde siempre, sale una senoide **de la misma frecuencia**, con otra amplitud y otra fase<Cita f="mit-6003" loc="Lecture 9" />. La razón está en la suma: son copias corridas de la misma senoide, y sumarlas da otra de igual frecuencia.
 
-Probalo con un promedio de 2 muestras, $y[n] = (x[n] + x[n-1])/2$. Con la entrada 1, 0, −1, 0, 1… (cuatro muestras por ciclo) sale 0,5, −0,5, −0,5, 0,5…: mismo período, amplitud 0,71 y corrida media muestra. Con 1, −1, 1, −1… sale cero: esa frecuencia la borra. Cuánto deja pasar de cada frecuencia es la **respuesta en frecuencia**, la puerta a [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/). Al encender la senoide, en cambio, hay un rato de transitorio.
+Probalo con un promedio de 2 muestras, $y[n] = (x[n] + x[n-1])/2$. La entrada es 1, 0, −1, 0, 1… (cuatro muestras por ciclo) y viene desde siempre: la muestra anterior a ese primer 1 vale 0. Entonces sale 0,5, 0,5, −0,5, −0,5, 0,5…: mismo período, amplitud 0,71 y atrasada media muestra. Con 1, −1, 1, −1… sale cero: esa frecuencia la borra. Cuánto deja pasar de cada frecuencia es la **respuesta en frecuencia**, la puerta a [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/). Al encender la senoide, en cambio, hay un rato de transitorio.
 
 <Profundizar titulo="Volviendo al aplauso">
 
 Un aplauso solo **aproxima** un impulso: dura algo y no suena igual en todas las frecuencias. Para medir una respuesta al impulso se usan, por ejemplo, barridos de senoides o códigos de Golay; los segundos aguantan bien el ruido agregado y los primeros, una no linealidad débil del que excita<Cita f="ccrma-medir" loc="resumen" />.
 
-Y lo de "cualquier canción" vale mientras la habitación sea LTI: nada se mueve ni se abre una puerta, y nada satura. En continuo la suma es una integral, $y(t) = \int x(\tau)\,h(t-\tau)\,d\tau$<Cita f="mit-6003" loc="Lecture 8" />.
+Y lo de "cualquier canción" vale mientras la habitación sea LTI: nada se mueve ni se abre una puerta, y nada satura. Y esa grabación vale para esos dos lugares: la canción sonaría así con el parlante donde aplaudiste y vos donde estaba el micrófono. En otro rincón, la lista de ecos es otra. En continuo la suma es una integral, $y(t) = \int x(\tau)\,h(t-\tau)\,d\tau$<Cita f="mit-6003" loc="Lecture 8" />.
 
 </Profundizar>
 

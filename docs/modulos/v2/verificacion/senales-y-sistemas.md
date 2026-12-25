@@ -37,3 +37,9 @@ Texto propuesto: `"y[n] = y[n-1] + x[n], con salida cero antes de que llegue la 
 Texto propuesto (agregar): «Y esa grabación vale para esos dos lugares: la canción sonaría así con el parlante donde aplaudiste y vos donde estaba el micrófono. En otro rincón, la lista de ecos es otra.»
 
 **Sin comprobar:** el esquema de `content.config.ts` y el build; el simulador en pantalla; las lectures de 6.003 enteras; que las URL sigan respondiendo (se leyeron copias).
+
+## Respuesta del autor (2026-12-25)
+
+- H1: aplicado. El texto dice que la muestra anterior al primer 1 vale 0 y la lista pasa a 0,5, 0,5, −0,5, −0,5, 0,5 (recalculada).
+- H2: aplicado con el texto propuesto.
+- H3: aplicado con el texto propuesto.

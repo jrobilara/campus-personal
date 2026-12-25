@@ -86,7 +86,7 @@ ejercicios:
       - { izquierda: "y[n] = x[n] + 3", derecha: No es lineal }
       - { izquierda: "y[n] = cos(n) por x[n]", derecha: No es invariante en el tiempo }
       - { izquierda: "y[n] = x[n+1]", derecha: No es causal }
-      - { izquierda: "y[n] = y[n-1] + x[n], arrancando en cero", derecha: No es estable }
+      - { izquierda: "y[n] = y[n-1] + x[n], con salida cero antes de que llegue la entrada", derecha: No es estable }
     explicacion: El primero agrega una constante, el segundo cambia de ganancia según el momento, el tercero mira el futuro y el cuarto acumula sin techo ante una entrada constante.
     fuente: mit-6007
   - id: e-orden-reverb
