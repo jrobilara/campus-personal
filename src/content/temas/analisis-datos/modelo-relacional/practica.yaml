@@ -1,0 +1,215 @@
+# SQL corrido con SQLite 3.45.1 (módulo sqlite3 de Python 3.12). Todos los datos son inventados.
+tarjetas:
+  - id: t-anomalia-actualizar
+    frente: La dirección de un cliente está repetida en cada renglón de sus pedidos. ¿Qué anomalía aparece al mudarse?
+    dorso: La de actualización, porque podés cambiar unas copias y dejar otras, y la base queda contradiciéndose.
+    fuente: cambridge
+  - id: t-dependencia-funcional
+    frente: ¿Qué afirma la dependencia funcional X → Y?
+    dorso: Que dos filas con el mismo valor de X tienen el mismo valor de Y.
+    fuente: cambridge
+  - id: t-datos-no-prueban
+    frente: ¿Pueden los datos de hoy demostrar que una dependencia funcional vale siempre?
+    dorso: No. Pueden desmentirla; la regla sale del conocimiento del negocio.
+    fuente: cambridge
+  - id: t-clave-candidata
+    frente: ¿Qué le falta a una superclave para ser clave candidata?
+    dorso: Ser mínima, o sea que al sacarle cualquier columna deje de determinar la fila.
+    fuente: cs186-diseno
+  - id: t-segunda-forma
+    frente: Con clave (pedido, producto), la fecha depende solo de pedido. ¿Qué forma normal se viola?
+    dorso: La segunda, porque un atributo que no es parte de ninguna clave depende de una parte de la clave.
+    fuente: cambridge
+  - id: t-sin-perdida
+    frente: ¿Qué tienen que cumplir las columnas compartidas para que partir una tabla en dos no pierda información?
+    dorso: Ser superclave de al menos una de las dos partes.
+    fuente: cs186-diseno
+  - id: t-null-comparacion
+    frente: ¿Qué devuelve NULL = NULL en SQL?
+    dorso: NULL (desconocido), no verdadero. Para preguntar por nulos se usa IS NULL.
+    fuente: pg-comparacion
+  - id: t-read-committed
+    frente: ¿Cuál es el nivel de aislamiento de fábrica en PostgreSQL?
+    dorso: Read committed.
+    fuente: pg-aislamiento
+  - id: t-reintentar
+    frente: Tu programa usa serializable en PostgreSQL y la base cancela una transacción por serialización. ¿Qué tiene que hacer?
+    dorso: Reintentar la transacción completa desde el principio.
+    fuente: pg-aislamiento
+  - id: t-indice-compuesto
+    frente: Tenés un índice (cliente_id, fecha) y filtrás solo por fecha. ¿Qué mirás antes de darlo por aprovechado?
+    dorso: El plan de ejecución, porque el índice rinde sobre todo al filtrar por sus primeras columnas.
+    fuente: pg-indices
+
+ejercicios:
+  - id: e-orden-descomponer
+    tipo: ordenar
+    enunciado: Tenés que reemplazar una planilla en uso por tablas normalizadas sin perder datos. Ya frenaste las escrituras y guardaste una copia de respaldo. Ordená los pasos que siguen.
+    pasos:
+      - Escribir las dependencias funcionales según las reglas del negocio.
+      - Deducir cuál es la clave candidata.
+      - Elegir cómo partir, buscando violaciones de la 3FN.
+      - Crear las tablas nuevas y cargarlas desde la planilla.
+      - Comparar el JOIN con la planilla, en los dos sentidos.
+      - Retirar la planilla y habilitar las escrituras en las tablas nuevas.
+    explicacion: La clave sale de las dependencias y las violaciones se miden contra la clave. La planilla se retira al final porque es contra lo que comparás. Si la comparación da diferencias, borrás las tablas nuevas y volvés a escribir en la planilla; si el problema aparece después de retirarla, restaurás el respaldo y cargás de nuevo lo que se haya escrito desde entonces.
+    fuente: cs186-diseno
+  - id: e-filas-join-con-perdida
+    tipo: numerico
+    enunciado: |
+      Partís una tabla en (pedido, zona) y (zona, cliente). En los datos, la zona Oeste tiene 3 pedidos (101, 102 y 104) de 2 clientes, y la zona Sur tiene 1 pedido de 1 cliente. ¿Cuántas filas devuelve juntar las dos partes por zona?
+    respuesta: 7
+    tolerancia:
+      absoluta: 0
+    unidad: filas
+    explicacion: |
+      En Oeste cada uno de los 3 pedidos se cruza con los 2 clientes (6 filas) y en Sur sale 1. Total 7, contra 4 pedidos reales.
+    erroresComunes:
+      - valor: 4
+        explicacion: Ese es el número de pedidos reales. El JOIN no sabe cuál cliente era de cuál pedido y arma todas las combinaciones.
+    fuente: cs186-diseno
+  - id: e-peor-caso-binaria
+    tipo: numerico
+    enunciado: En una lista ordenada de 1000 valores, ¿cuántos mira como máximo la búsqueda binaria?
+    respuesta: 10
+    tolerancia:
+      absoluta: 0
+    unidad: valores
+    explicacion: |
+      Cada mirada descarta la mitad. Como $2^9 = 512$ y $2^{10} = 1024$, alcanzan 10.
+    erroresComunes:
+      - valor: 500
+        explicacion: Es el promedio aproximado de una búsqueda lineal.
+    fuente: cs186-arboles
+  - id: e-que-forma-viola
+    tipo: opcion-multiple
+    enunciado: "Quedó la tabla pedido(pedido, fecha, cliente_id, direccion) con clave pedido, y cliente_id determina la dirección. ¿Qué pasa?"
+    opciones:
+      - texto: Viola la 1FN porque la dirección se repite.
+        explicacion: La 1FN habla de valores atómicos, no de repeticiones entre filas.
+      - texto: Viola la 2FN porque la dirección depende de parte de la clave.
+        explicacion: La clave es una sola columna, así que no hay una parte de la que depender.
+      - texto: Cumple la 2FN pero viola la 3FN.
+        correcta: true
+        explicacion: cliente_id no es superclave y la dirección no es parte de ninguna clave.
+      - texto: Está en 3FN porque tiene clave primaria.
+        explicacion: Tener clave primaria no dice nada sobre las otras dependencias.
+    fuente: cambridge
+  - id: e-guardia-nivel
+    tipo: opcion-multiple
+    enunciado: "En PostgreSQL, dos transacciones simultáneas leen que hay dos técnicos de guardia y cada una da de baja a uno distinto. ¿En qué nivel tienen que correr las dos para garantizar que no queden cero?"
+    opciones:
+      - texto: Read committed
+        explicacion: Cada consulta ve lo confirmado hasta ese momento, y ninguna de las bajas lo está cuando la otra lee.
+      - texto: Repeatable read
+        explicacion: Cada una trabaja sobre su foto y modifica filas distintas, así que las dos pueden confirmar.
+      - texto: Serializable
+        correcta: true
+        explicacion: Detecta que no hay un orden de a una que explique el resultado y cancela una, que debe reintentar.
+      - texto: Read uncommitted
+        explicacion: En PostgreSQL se comporta como read committed.
+    fuente: pg-aislamiento
+  - id: e-vf-acid-serializable
+    tipo: verdadero-falso
+    enunciado: Como PostgreSQL es ACID, sus transacciones corren en nivel serializable si no configurás nada.
+    respuesta: false
+    justificacion: El nivel de fábrica es read committed, que permite varias anomalías. Serializable hay que pedirlo y reintentar cuando cancela.
+    fuente: pg-aislamiento
+  - id: e-parejas-algebra
+    tipo: emparejar
+    enunciado: Uní cada pedido con la operación del álgebra relacional que lo resuelve.
+    pares:
+      - { izquierda: Quedarte con los pedidos de marzo., derecha: Seleccionar }
+      - { izquierda: Ver solo las zonas distintas de la tabla de clientes., derecha: Proyectar }
+      - { izquierda: Poner al lado de cada pedido los datos de su cliente., derecha: Juntar }
+    distractores: [Indexar]
+    explicacion: Seleccionar elige filas, proyectar elige columnas y juntar combina relaciones. Indexar no es una operación del álgebra.
+    fuente: cs186-algebra
+
+problemas:
+  - id: p-planilla-a-tablas
+    enunciado: "En SQLite, creá la planilla del tema y las cinco tablas, y corré las dos restas con EXCEPT (tienen que dar 0 filas). Después partí mal a propósito en (pedido, zona) y (zona, cliente), juntalas por zona y contá cuántas filas sobran respecto de SELECT DISTINCT pedido, cliente."
+    fuente: cs186-diseno
+    ubicacion: Lossless Decomposition
+    url: https://cs186berkeley.net/notes/note13/
+    dificultad: intermedio
+  - id: p-ver-el-plan
+    enunciado: "Con Python y sqlite3, creá pedido(pedido INTEGER PRIMARY KEY, cliente_id INTEGER, fecha TEXT, total INTEGER) con 200 000 filas (cliente_id = número de pedido % 5000, fecha del mes 1 a 12 y día 1 a 28). Mirá EXPLAIN QUERY PLAN de la suma de total para cliente_id = 42 antes y después de CREATE INDEX sobre (cliente_id, fecha), y probá con cliente_id + 0 = 42 y filtrando solo por fecha."
+    fuente: sqlite-plan
+    ubicacion: "§1.1"
+    url: https://sqlite.org/eqp.html
+    dificultad: intermedio
+  - id: p-dos-conexiones
+    enunciado: "Desde Python abrí dos conexiones al mismo archivo SQLite con isolation_level=None y timeout=0. Creá stock(deposito TEXT PRIMARY KEY, unidades INTEGER CHECK (unidades >= 0)) con A=10 y B=0. En la primera: BEGIN IMMEDIATE, sumá 15 a B y restá 15 a A (va a fallar). Antes del ROLLBACK, consultá desde las dos y probá BEGIN IMMEDIATE en la segunda."
+    fuente: sqlite-conflicto
+    ubicacion: ABORT
+    url: https://sqlite.org/lang_conflict.html
+    dificultad: avanzado
+
+trivia:
+  - id: q-null-igual-null
+    pregunta: '¿Qué filas devuelve WHERE baja = NULL?'
+    opciones:
+      - { texto: 'Ninguna', correcta: true }
+      - { texto: 'Las que tienen baja en NULL' }
+      - { texto: 'Las que tienen baja vacía o en cero' }
+      - { texto: 'Todas' }
+    explicacion: 'La comparación con NULL da desconocido, y WHERE solo deja pasar lo verdadero. Se escribe baja IS NULL.'
+    dificultad: basico
+    fuente: pg-comparacion
+    ubicacion: '§9.2'
+  - id: q-sqlite-foraneas
+    pregunta: 'En una conexión SQLite recién abierta con la configuración habitual, ¿qué pasa al insertar una foránea que no existe?'
+    opciones:
+      - { texto: 'Se inserta igual', correcta: true }
+      - { texto: 'Falla por restricción foránea' }
+      - { texto: 'Crea la fila referida' }
+      - { texto: 'Guarda NULL en esa columna' }
+    explicacion: 'El control viene apagado; se prende con PRAGMA foreign_keys = ON.'
+    dificultad: intermedio
+    fuente: sqlite-fk
+    ubicacion: '§2'
+  - id: q-vista-filas
+    pregunta: '¿Qué guarda una vista común en PostgreSQL?'
+    opciones:
+      - { texto: 'La consulta, no sus filas', correcta: true }
+      - { texto: 'Una copia de las filas al crearla' }
+      - { texto: 'Las filas, actualizadas cada noche' }
+      - { texto: 'Solo las claves primarias' }
+    explicacion: 'La consulta corre cada vez que se usa la vista. Para guardar filas existe la vista materializada.'
+    dificultad: basico
+    fuente: pg-vista
+    ubicacion: 'Description'
+  - id: q-indice-foranea
+    pregunta: 'Declarás cliente_id REFERENCES cliente en PostgreSQL. ¿Qué índice se crea solo sobre cliente_id de la tabla que referencia?'
+    opciones:
+      - { texto: 'Ninguno', correcta: true }
+      - { texto: 'Un índice B-tree' }
+      - { texto: 'Un índice único' }
+      - { texto: 'Un índice hash' }
+    explicacion: 'La foránea no crea índice en la columna que referencia; si hace falta, se crea aparte.'
+    dificultad: intermedio
+    fuente: pg-restricciones
+    ubicacion: '§5.5.5'
+  - id: q-pk-crea-indice
+    pregunta: 'En PostgreSQL, ¿qué se crea automáticamente al declarar una clave primaria?'
+    opciones:
+      - { texto: 'Un índice B-tree único', correcta: true }
+      - { texto: 'Un índice hash sin unicidad' }
+      - { texto: 'Una vista de la tabla' }
+      - { texto: 'Una clave foránea' }
+    explicacion: 'La clave primaria exige valores únicos y no nulos, y se apoya en un índice B-tree único.'
+    dificultad: basico
+    fuente: pg-restricciones
+    ubicacion: '§5.5.4'
+  - id: q-atomicidad
+    pregunta: '¿Qué propiedad de ACID garantiza que una transferencia no quede hecha a medias?'
+    opciones:
+      - { texto: 'Atomicidad', correcta: true }
+      - { texto: 'Durabilidad' }
+      - { texto: 'Aislamiento' }
+      - { texto: 'Disponibilidad' }
+    explicacion: 'Atomicidad es todo o nada. La durabilidad se ocupa de que lo ya confirmado no se pierda.'
+    dificultad: basico
+    fuente: cambridge
+    ubicacion: 'clase 4'

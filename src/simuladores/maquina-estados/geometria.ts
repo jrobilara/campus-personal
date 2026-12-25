@@ -75,7 +75,7 @@ export function armarPlano(def: DiagramaDef, angosto: boolean): Plano {
   const porId = new Map(cajas.map((c) => [c.id, c]));
   const flechas = def.flechas.map((f) => {
     const g = flechaGeom(porId.get(f.de)!, porId.get(f.a)!, (f.curva ?? 0) * (angosto ? Math.max(k, 0.9) : 1));
-    const [dx, dy] = (angosto && f.corridaAngosta) || [0, 0];
+    const [dx, dy] = (angosto ? f.corridaAngosta : f.corrida) ?? [0, 0];
     return { ...g, etiqueta: { x: g.etiqueta.x + dx, y: g.etiqueta.y + dy } };
   });
   return { W, H, cajas, flechas, angosto };

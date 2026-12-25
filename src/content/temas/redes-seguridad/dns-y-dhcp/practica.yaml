@@ -1,0 +1,221 @@
+tarjetas:
+  - id: t-dns-vs-ping
+    frente: El ping a una IP anda y a un nombre no. ¿Qué parte sospechás?
+    dorso: La resolución de nombres (DNS), no el camino de red.
+    fuente: pd-redes
+  - id: t-recursiva-iterativa
+    frente: ¿Qué diferencia hay entre una consulta recursiva y una iterativa?
+    dorso: En la recursiva el servidor busca la respuesta completa; en la iterativa devuelve una referencia y el que pregunta sigue.
+    fuente: rfc1034
+  - id: t-ttl-migracion
+    frente: Vas a cambiar la IP de un registro. ¿Qué hacés con anticipación?
+    dorso: Bajar el TTL y esperar a que venza el TTL anterior antes del cambio.
+    fuente: rfc1035
+  - id: t-cname-raiz
+    frente: ¿Por qué no se pone un CNAME en la raíz del dominio?
+    dorso: Porque un CNAME no convive con otros datos, y ahí ya están NS y SOA.
+    fuente: rfc1034
+  - id: t-dnssec-cifra
+    frente: ¿DNSSEC oculta las consultas?
+    dorso: No; comprueba origen e integridad, sin cifrar.
+    fuente: rfc4033
+  - id: t-nxdomain-cache
+    frente: Creás un registro que acababas de consultar y sigue dando "no existe". ¿Por qué?
+    dorso: El resolutor guardó la respuesta negativa y la usa hasta que vence.
+    fuente: rfc2308
+  - id: t-relay
+    frente: Tu servidor DHCP está en otra VLAN. ¿Qué hace falta?
+    dorso: Un relay en la VLAN del cliente, porque las difusiones no cruzan routers.
+    fuente: rfc2131
+  - id: t-apipa
+    frente: Una PC muestra 169.254.20.7. ¿Qué te está diciendo?
+    dorso: Que no consiguió configuración y se asignó una dirección link-local.
+    fuente: rfc3927
+
+ejercicios:
+  - id: e-orden-resolucion
+    tipo: ordenar
+    enunciado: "Pedís www.example.com y todas las cachés están vacías. No se usa DNSSEC. Ordená el recorrido."
+    pasos:
+      - Tu equipo le pide al resolutor recursivo la respuesta completa.
+      - El resolutor le pregunta a un servidor raíz.
+      - La raíz lo refiere a los servidores de .com.
+      - El resolutor pregunta a .com y recibe una referencia a los autoritativos de example.com.
+      - El resolutor le pregunta a un autoritativo, que contesta con la dirección.
+      - El resolutor guarda la respuesta y te la entrega.
+    explicacion: Cada paso usa lo que devolvió el anterior. Sin la referencia de la raíz no sabe a quién preguntar por .com.
+    fuente: rfc1034
+  - id: e-orden-dora
+    tipo: ordenar
+    enunciado: Una PC se enciende en una red con un servidor DHCP. Ordená el intercambio.
+    pasos:
+      - El cliente difunde un Discover.
+      - El servidor contesta con un Offer que propone una dirección.
+      - El cliente difunde un Request que pide esa oferta.
+      - El servidor confirma con un Ack.
+      - El cliente configura la dirección confirmada y empieza a usarla.
+    explicacion: El Request responde a un Offer, y la dirección es del cliente recién con el Ack.
+    fuente: rfc2131
+  - id: e-renovacion-t2
+    tipo: numerico
+    enunciado: Una PC recibió una concesión de 24 horas con los valores de renovación por defecto, y el servidor original está caído. ¿Cuántas horas después de recibirla empieza a pedir por difusión a cualquier servidor?
+    respuesta: 21
+    tolerancia: { absoluta: 0.01 }
+    unidad: h
+    explicacion: |
+      T2 es el 87,5 % del plazo: $24 \times 0{,}875 = 21$ horas.
+    erroresComunes:
+      - valor: 12
+        explicacion: Ese es T1, cuando intenta renovar con el mismo servidor.
+      - valor: 24
+        explicacion: A las 24 horas vence la concesión; antes ya tiene que haber pedido.
+    fuente: rfc2131
+  - id: e-ttl-negativo
+    tipo: numerico
+    enunciado: Una zona tiene un SOA con TTL de 3600 segundos y campo MINIMUM de 600. ¿Cuántos segundos puede un resolutor guardar un "ese nombre no existe"?
+    respuesta: 600
+    tolerancia: { absoluta: 0 }
+    unidad: s
+    explicacion: Se toma el menor de los dos, 600 segundos.
+    erroresComunes:
+      - valor: 3600
+        explicacion: Es el TTL del SOA, pero se usa el menor entre ese y MINIMUM.
+    fuente: rfc2308
+  - id: e-parejas-registros
+    tipo: emparejar
+    enunciado: Uní cada registro con lo que guarda.
+    pares:
+      - { izquierda: A, derecha: "Dirección IPv4" }
+      - { izquierda: AAAA, derecha: "Dirección IPv6" }
+      - { izquierda: CNAME, derecha: "Alias de otro nombre" }
+      - { izquierda: MX, derecha: "Quién recibe el correo" }
+      - { izquierda: NS, derecha: "Servidor autoritativo de la zona" }
+    distractores: ["Clave para cifrar la web"]
+    explicacion: El cifrado de la web lo hace TLS con certificados, no estos registros. El AAAA lo define el RFC 3596; los otros cuatro, el RFC 1035.
+    fuente: rfc1035
+
+casos:
+  - id: c-dhcp-intruso
+    titulo: Media oficina quedó con direcciones de otra red
+    rol: Sos quien administra la red de una oficina con un solo segmento, 192.168.1.0/24, y un servidor DHCP propio en 192.168.1.2.
+    contexto: |
+      Miércoles 14:30. Varias PC dejaron de llegar a la impresora y a internet. Las que andan tienen 192.168.1.x. Las que no, tienen 192.168.0.x y puerta de enlace 192.168.0.1. Esta mañana alguien trajo un router de su casa "para tener mejor wifi".
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: ¿Cuál es tu primer paso?
+        opciones:
+          - texto: En una PC afectada miro dirección, puerta de enlace y servidor DHCP que la entregó.
+            va: origen
+            consecuencia: El servidor que figura es 192.168.0.1, que no es el tuyo.
+          - texto: Reinicio tu servidor DHCP.
+            va: final-reinicio
+            consecuencia: Las PC siguen con 192.168.0.x. El otro servidor contesta igual.
+          - texto: Pongo a mano una dirección fija en cada PC afectada.
+            va: final-fija
+            consecuencia: Se vuelve a trabajar, pero la próxima que encienda cae en el router extraño.
+      - id: origen
+        tipo: decision
+        texto: Hay un segundo servidor DHCP. ¿Qué hacés?
+        opciones:
+          - texto: Ubico el router (por su MAC, si el switch es administrable), lo desconecto y en cada PC afectada libero y pido de nuevo la concesión.
+            va: final-bien
+            consecuencia: Las PC vuelven a 192.168.1.x. Liberar (o desconectar y reconectar la red) evita que conserven la concesión del router.
+          - texto: Bajo el tiempo de concesión de tu servidor para que ganes la próxima vez.
+            va: final-carrera
+            consecuencia: Siguen compitiendo dos servidores; cada renovación es una lotería.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Explicás por qué no se conecta un router sin avisar y evaluás activar en el switch el filtrado de respuestas DHCP, si lo tiene.
+      - id: final-fija
+        tipo: desenlace
+        resultado: regular
+        texto: Tapaste el síntoma. El segundo servidor sigue en la red y el parche hay que mantenerlo a mano.
+      - id: final-reinicio
+        tipo: desenlace
+        resultado: mal
+        texto: Sumaste un corte y el problema quedó igual.
+      - id: final-carrera
+        tipo: desenlace
+        resultado: mal
+        texto: La falla vuelve de forma intermitente y ahora es más difícil de reproducir.
+    leccion: Si unas PC andan y otras no, compará qué servidor les dio la configuración. Dos servidores DHCP en el mismo segmento compiten.
+    fuente: rfc2131
+
+problemas:
+  - id: p-trace-nombre
+    enunciado: Corré dig +trace sobre example.com y sobre un dominio tuyo o de tu facultad. Anotá quién refiere a quién y qué TTL tiene cada NS y cada respuesta.
+    fuente: man-dig
+    ubicacion: opción +trace
+    dificultad: basico
+  - id: p-ver-cache
+    enunciado: Preguntá dos veces el mismo nombre con dig, con unos diez segundos entre una y otra, y compará el TTL y el tiempo de respuesta. Repetí con un nombre inexistente y mirá el SOA de la sección de autoridad.
+    fuente: rfc2308
+    ubicacion: §3 y §5
+    dificultad: intermedio
+
+trivia:
+  - id: q-servfail-nxdomain
+    pregunta: ¿Qué significa el estado NXDOMAIN en una respuesta de DNS?
+    opciones:
+      - { texto: "El nombre no existe", correcta: true }
+      - { texto: "El resolutor no respondió" }
+      - { texto: "El servidor web está caído" }
+      - { texto: "La respuesta vino cifrada" }
+    explicacion: Es una respuesta del sistema de nombres. Que el sitio esté caído es otra cosa, y si nadie responde ves un tiempo agotado.
+    dificultad: basico
+    fuente: rfc2308
+  - id: q-dnssec
+    pregunta: ¿Qué agrega DNSSEC?
+    opciones:
+      - { texto: "Comprobar origen e integridad de los datos", correcta: true }
+      - { texto: "Cifrar las consultas" }
+      - { texto: "Ocultar qué sitios visitás" }
+      - { texto: "Acelerar las respuestas" }
+    explicacion: Firma los datos pero viajan legibles.
+    dificultad: basico
+    fuente: rfc4033
+  - id: q-mx
+    pregunta: ¿Qué registro indica qué servidor recibe el correo de un dominio?
+    opciones:
+      - { texto: "MX", correcta: true }
+      - { texto: "NS" }
+      - { texto: "CNAME" }
+      - { texto: "A" }
+    explicacion: NS indica quién es autoritativo para la zona; MX, quién recibe el correo.
+    dificultad: basico
+    fuente: rfc1035
+  - id: q-t1
+    pregunta: Con los valores por defecto, ¿en qué momento de la concesión intenta renovar el cliente DHCP?
+    opciones:
+      - { texto: "A la mitad del plazo", correcta: true }
+      - { texto: "Recién cuando vence" }
+      - { texto: "Al 87,5 % del plazo" }
+      - { texto: "Cada hora" }
+    explicacion: T1 es el 50 %. Si no logra renovar, en T2 (87,5 %) pide a cualquier servidor.
+    dificultad: intermedio
+    fuente: rfc2131
+    ubicacion: §4.4.5
+  - id: q-request-difusion
+    pregunta: ¿Por qué el primer Request de DHCP se manda por difusión?
+    opciones:
+      - { texto: "Para avisar qué oferta se eligió", correcta: true }
+      - { texto: "Para cifrar la respuesta" }
+      - { texto: "Porque UDP no permite unicast" }
+      - { texto: "Para que el DNS registre el nombre" }
+    explicacion: Los servidores que no fueron elegidos se enteran y liberan lo que habían ofrecido.
+    dificultad: avanzado
+    fuente: rfc2131
+    ubicacion: §3.1
+  - id: q-ipv6-gateway
+    pregunta: En una red IPv6, ¿de dónde sale normalmente la puerta de enlace de un equipo?
+    opciones:
+      - { texto: "De los anuncios de los routers", correcta: true }
+      - { texto: "De un registro AAAA" }
+      - { texto: "De una consulta ARP" }
+      - { texto: "De la respuesta del DNS raíz" }
+    explicacion: Los routers se anuncian en el enlace; IPv6 no usa ARP.
+    dificultad: intermedio
+    fuente: rfc4861

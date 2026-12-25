@@ -1,0 +1,221 @@
+---
+titulo: "Pruebas y calidad: encontrar el error antes que el cliente"
+area: software-gestion
+orden: 3
+resumen: "Una función con todas las pruebas en verde que cobra de más: valores límite, prueba primero, cobertura y sus trampas, dobles y pruebas inestables."
+materias:
+  - carrera: ing-informatica
+    codigo: "3667"
+    nombre: Gestión de la Calidad en Procesos de Sistemas
+  - carrera: ing-informatica
+    codigo: "3626"
+    nombre: Principios de Calidad de Software
+prerrequisitos: []
+nivel: intermedio
+minutos: 10
+fuentes:
+  - id: istqb
+    tipo: doc-oficial
+    autor: International Software Testing Qualifications Board (ISTQB)
+    titulo: "Certified Tester Foundation Level Syllabus"
+    edicion: "v4.0.1, 2024"
+    ubicacion: "§1.2, §1.3, §2.2, §4.2, §4.3 y §5.3"
+    url: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+  - id: mit-testing
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 3: Testing"
+    edicion: Spring 2016
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/03-testing/
+    academica: true
+  - id: inozemtseva
+    tipo: articulo
+    autor: Laura Inozemtseva y Reid Holmes
+    titulo: "Coverage Is Not Strongly Correlated with Test Suite Effectiveness"
+    edicion: "ICSE 2014"
+    ubicacion: "resumen y conclusión"
+    url: https://www.cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf
+    academica: true
+  - id: swe-pruebas
+    tipo: libro
+    autor: Titus Winters, Tom Manshreck y Hyrum Wright (eds.)
+    titulo: Software Engineering at Google
+    edicion: "1.ª ed., 2020 (versión libre en línea)"
+    ubicacion: "cap. 11, Testing Overview"
+    url: https://abseil.io/resources/swe-book/html/ch11.html
+  - id: swe-dobles
+    tipo: libro
+    autor: Titus Winters, Tom Manshreck y Hyrum Wright (eds.)
+    titulo: Software Engineering at Google
+    edicion: "1.ª ed., 2020 (versión libre en línea)"
+    ubicacion: "cap. 13, Test Doubles"
+    url: https://abseil.io/resources/swe-book/html/ch13.html
+  - id: unittest
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "unittest: Unit testing framework"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/unittest.html
+  - id: trace
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "trace: Trace or track Python statement execution"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/trace.html
+  - id: gust
+    tipo: curso-abierto
+    autor: Philip Gust (Northeastern University)
+    titulo: "CS 5500, Lecture 13: Software Quality Assurance"
+    edicion: "Spring 2021"
+    ubicacion: "The cost of quality"
+    url: https://www.khoury.northeastern.edu/home/pgust/classes/cs5500/2021/Spring/resources/Lecture_13_Notes.pdf
+    academica: true
+  - id: nqa
+    tipo: articulo
+    autor: NQA (organismo certificador)
+    titulo: "ISO 9001:2015 Implementation Guide"
+    edicion: "guía del organismo"
+    ubicacion: "PDCA cycle, p. 5"
+    url: https://www.nqa.com/medialibraries/NQA/NQA-Media-Library/PDFs/NQA-ISO-9001-Implementation-Guide.pdf
+  - id: cmmi
+    tipo: doc-oficial
+    autor: CMMI Institute
+    titulo: "CMMI Levels of Capability and Performance"
+    url: https://cmmiinstitute.com/learning/appraisals/levels
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Cien por ciento de cobertura y cobra de más">
+
+La promo dice: **desde** 10.000 pesos, 10 % de descuento. Esta es la función:
+
+```python
+def total_a_pagar(monto):
+    """Desde $10.000 hay 10 % de descuento. Montos enteros en pesos."""
+    if monto > 10000:
+        return monto - monto * 10 // 100
+    return monto
+```
+
+Y estas las pruebas:
+
+```python
+import unittest
+from descuentos import total_a_pagar
+
+class TestDescuentos(unittest.TestCase):
+    def test_compra_grande_descuenta(self):
+        self.assertEqual(total_a_pagar(15000), 13500)
+
+    def test_compra_chica_no_descuenta(self):
+        self.assertEqual(total_a_pagar(5000), 5000)
+```
+
+Las dos pasan y ejecutan todas las líneas. El martes un cliente compra por exactamente 10.000 pesos y paga 10.000 pesos. ¿Qué prueba faltaba, y por qué la cobertura no la pidió?
+
+</CasoReal>
+
+<Intuicion>
+
+Tres palabras que conviene no mezclar: una persona comete un **error** (*error*), el error deja un **defecto** (*defect*) en el código, y al ejecutarlo puede aparecer una **falla** (*failure*)<Cita f="istqb" loc="§1.2.3" />. Acá el error fue leer «desde» como «más de», el defecto es el signo mayor y la falla es el cobro.
+
+<Analogia titulo="La puerta del boliche">
+
+El cartel dice «mayores de 18». Probar con uno de 40 y uno de 10 no te dice qué hace el patovica con el que cumple 18 hoy. Las equivocaciones se amontonan en el borde.
+
+</Analogia>
+
+En los bordes entre un grupo de casos y otro suelen aparecer fallas<Cita f="mit-testing" loc="partitioning" />.
+
+<SimAlgoritmo
+  consigna="Con búsqueda binaria y n = 64, buscá el 1, el 64 y el 65. ¿Cuántos elementos mira cada vez y cuál no encuentra? Repetí con la lineal."
+  titulo="Primero, último y uno que no está"
+  modo="buscar"
+  metodo="binaria"
+  n={64}
+  objetivo={1}
+/>
+
+Lo que tenés que notar: el primero, el último y el ausente son entradas distintas en las que el código recorre caminos distintos. Un buscador que anda con el 30 puede fallar en cualquiera de esas tres.
+
+</Intuicion>
+
+<Formal>
+
+### Elegir los valores
+
+Primero partís las entradas en **clases de equivalencia**: grupos que el programa debería tratar igual, y con un representante de cada uno. Después probás los **valores límite**: el borde de una clase y su vecino de la otra<Cita f="istqb" loc="§4.2" />. Acá el borde cae entre 9.999 y 10.000: probás esos dos. Es la versión de **2 valores**; la de 3 suma los vecinos del otro lado (9.998 y 10.001)<Cita f="istqb" loc="§4.2.2" />.
+
+### Prueba primero
+
+Antes de tocar el código, escribís la prueba y la ves fallar<Cita f="mit-testing" loc="test-first" />. Se agrega dentro de la clase, con `subTest` para saber qué valor falló<Cita f="unittest" />:
+
+```python
+    def test_bordes(self):
+        for monto, esperado in [(9999, 9999), (10000, 9000), (10001, 9001)]:
+            with self.subTest(monto=monto):
+                self.assertEqual(total_a_pagar(monto), esperado)
+```
+
+Con Python 3.12.3, `python3 -m unittest test_descuentos` informa la falla en `(monto=10000)` con `AssertionError: 10000 != 9000`. Es el motivo que esperabas, no un error de importación. Cambiás `>` por `>=` y pasan las tres pruebas. Esa prueba queda: cada defecto corregido deja un **test de regresión** que evita que vuelva<Cita f="mit-testing" loc="regression" />.
+
+### Cobertura: sirve para ver lo que no probaste
+
+Python trae el módulo `trace`, que cuenta cuántas veces corrió cada línea y marca las que nunca corrieron<Cita f="trace" />. Con las dos pruebas originales:
+
+```bash
+python3 -m trace --count --missing --coverdir cobertura \
+  --ignore-dir="$(python3 -c 'import sys; print(sys.prefix)')" \
+  --module unittest test_descuentos
+cat cobertura/descuentos.cover
+```
+
+Ninguna línea quedó marcada: 100 % de líneas, y los dos caminos del `if` se recorrieron. El defecto seguía ahí. La cobertura dice que algo se ejecutó, no que se haya comprobado bien<Cita f="swe-pruebas" loc="code coverage" />. Probar muestra que hay defectos, nunca que no los hay<Cita f="istqb" loc="§1.3" />. En un estudio con cinco programas Java grandes, al controlar la cantidad de pruebas la relación entre cobertura y capacidad de detectar defectos fue baja a moderada, y sus autores desaconsejan usar un porcentaje fijo como meta<Cita f="inozemtseva" />.
+
+### Niveles y dobles
+
+- **Unidad**: una pieza aislada. **Integración**: cómo se comunican las piezas. **Sistema**: el todo. **Aceptación**: si sirve para quien lo usa<Cita f="istqb" loc="§2.2.1" />.
+- **Verificar** es comprobar que cumple lo especificado; **validar**, que resuelve la necesidad<Cita f="istqb" loc="§1.1" />.
+
+Cobrar de verdad en una prueba no es opción. Ponés un **doble**: un *stub* devuelve respuestas preparadas; un *fake* es una versión simple que funciona, pero no sirve para producción; con *mocks* se comprueba cómo llamaron a algo<Cita f="swe-dobles" />.
+
+```python
+class PasarelaDeMentira:
+    def __init__(self, aprueba):
+        self.aprueba = aprueba
+        self.cobrado = []
+
+    def cobrar(self, total):
+        self.cobrado.append(total)
+        return self.aprueba
+```
+
+Le pasás un objeto de esa clase a tu función de cobro y después mirás `cobrado`. Abusar de comprobar llamadas ata la prueba a la implementación: se rompe al refactorizar aunque el resultado sea el mismo<Cita f="swe-dobles" />.
+
+### Pruebas inestables
+
+Una prueba **inestable** (*flaky*) pasa o falla sin que cambie el código. Con muchas así, la gente deja de creerle a la suite<Cita f="swe-pruebas" loc="flaky tests" />. Una causa clásica es el reloj:
+
+```python
+from datetime import date
+
+def es_dia_de_promo(hoy=None):
+    hoy = hoy or date.today()
+    return hoy.weekday() == 4    # 4 es viernes
+```
+
+`assertFalse(es_dia_de_promo())` pasa seis días y falla los viernes. El arreglo es pasarle la fecha: `es_dia_de_promo(date(2026, 12, 28))` es un lunes y siempre da `False`.
+
+### La calidad como proceso
+
+Probar es control de calidad: mira el **producto** y corrige. El **aseguramiento** (QA) mira el **proceso** y busca prevenir<Cita f="istqb" loc="§1.2.2" />. El costo de la calidad se reparte en prevenir, evaluar y fallar (antes o después de entregar)<Cita f="gust" />. Detectar temprano sale más barato<Cita f="istqb" loc="§1.3" />. A mi criterio, como métricas sirven más: mirá cuántos defectos se escapan a producción y cuántas pruebas son inestables, antes que un porcentaje suelto.
+
+| Nombre | Qué es |
+|---|---|
+| Ciclo PDCA (Deming) | Planificar, hacer, verificar y actuar, en vueltas<Cita f="nqa" loc="p. 5" /> |
+| ISO 9001 | Norma de sistemas de gestión de calidad, apoyada en ese ciclo<Cita f="nqa" loc="p. 5" /> |
+| CMMI | Modelo de madurez con niveles, de inicial a optimizado<Cita f="cmmi" /> |
+
+Un certificado habla de cómo trabaja la organización, no garantiza que tu función cobre bien. Eso lo dice la prueba del borde.
+
+</Formal>

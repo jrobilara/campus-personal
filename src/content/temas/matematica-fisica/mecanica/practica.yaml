@@ -1,0 +1,179 @@
+tarjetas:
+  - id: t-primera-ley
+    frente: Si la fuerza neta sobre un cuerpo es cero, ¿qué pasa con su velocidad?
+    dorso: No cambia; si estaba en movimiento, sigue en línea recta a la misma rapidez.
+    fuente: openstax-up1
+  - id: t-par-accion-reaccion
+    frente: ¿Por qué el peso y la normal de un libro apoyado no son un par de acción y reacción?
+    dorso: Porque las dos fuerzas actúan sobre el mismo cuerpo, y un par actúa sobre cuerpos distintos.
+    fuente: openstax-up1
+  - id: t-punto-mas-alto
+    frente: En el punto más alto de un tiro vertical sin aire, ¿cuánto vale la aceleración?
+    dorso: $g$, hacia abajo, aunque la velocidad sea cero.
+    fuente: openstax-up1
+  - id: t-distancia-cuadrado
+    frente: Con la misma desaceleración, ¿qué pasa con la distancia de frenado si duplicás la velocidad?
+    dorso: Se multiplica por cuatro, porque depende del cuadrado de la velocidad.
+    fuente: openstax-up1
+  - id: t-cuerpo-libre
+    frente: ¿Qué fuerzas van en el diagrama de cuerpo libre de un bloque?
+    dorso: Solo las que otros cuerpos ejercen sobre el bloque.
+    fuente: openstax-up1
+  - id: t-energia-mecanica
+    frente: ¿Cuándo se conserva la energía mecánica $K + U$?
+    dorso: Cuando las fuerzas no conservativas, como el rozamiento cinético o el aire, no hacen trabajo.
+    fuente: openstax-up1
+  - id: t-choque-momento
+    frente: En un choque sin fuerzas externas netas, ¿qué se conserva siempre, sea elástico o no?
+    dorso: La cantidad de movimiento total.
+    fuente: openstax-up1
+  - id: t-torque
+    frente: ¿De qué depende el torque además del módulo de la fuerza?
+    dorso: De a qué distancia del eje se aplica y en qué ángulo, o sea del brazo de palanca.
+    fuente: openstax-up1
+  - id: t-periodo-resorte
+    frente: En un resorte ideal, ¿qué le pasa al período si duplicás la amplitud?
+    dorso: Nada; depende solo de la masa y de la rigidez.
+    fuente: openstax-up1
+
+ejercicios:
+  - id: e-frenada-noventa
+    tipo: numerico
+    enunciado: Un auto va a 90 km/h y frena con desaceleración constante de 7 m/s². ¿Cuántos metros recorre hasta detenerse? No cuentes el tiempo de reacción. Respondé con un decimal.
+    respuesta: 44.6
+    tolerancia:
+      absoluta: 0.2
+    unidad: m
+    explicacion: |
+      $90$ km/h son $25$ m/s. Con $v = 0$: $d = \frac{(25\ \text{m/s})^2}{2 \cdot 7\ \text{m/s}^2} = 44{,}6$ m.
+    erroresComunes:
+      - valor: 578.6
+        explicacion: Usaste 90 sin pasarlo a m/s. Hay que dividir los km/h por 3,6.
+      - valor: 89.3
+        explicacion: Te faltó el 2 del denominador de la fórmula.
+    fuente: openstax-up1
+  - id: e-rampa-con-roce
+    tipo: numerico
+    enunciado: Un bloque de 4 kg baja por una rampa de 30° con coeficiente de rozamiento cinético 0,25. Usá g = 9,81 m/s². ¿Cuál es su aceleración? Respondé con dos decimales.
+    respuesta: 2.78
+    tolerancia:
+      absoluta: 0.02
+    unidad: m/s²
+    explicacion: |
+      $N = mg\cos 30° = 33{,}98$ N y $f_k = 0{,}25 \cdot N = 8{,}50$ N. Sobre la rampa: $4 \cdot 9{,}81 \cdot \sin 30° - 8{,}50 = 4a$, así que $a = 2{,}78$ m/s².
+    erroresComunes:
+      - valor: 4.91
+        explicacion: Esa es la aceleración sin rozamiento.
+      - valor: 7.03
+        explicacion: Sumaste el rozamiento. Si el bloque baja, el roce apunta hacia arriba de la rampa y se resta.
+    fuente: openstax-up1
+  - id: e-choque-pegados
+    tipo: numerico
+    enunciado: Un carro de 3 kg a 4 m/s choca a otro de 1 kg que está quieto y quedan pegados, sobre una pista sin rozamiento. ¿Qué velocidad tienen después?
+    respuesta: 3
+    tolerancia:
+      absoluta: 0.05
+    unidad: m/s
+    explicacion: |
+      Se conserva la cantidad de movimiento: $3 \cdot 4 = (3 + 1) \cdot v_f$, o sea $v_f = 3$ m/s.
+    erroresComunes:
+      - valor: 3.46
+        explicacion: Conservaste la energía cinética, y en un choque en el que quedan pegados no se conserva.
+      - valor: 12
+        explicacion: Ese es el valor de la cantidad de movimiento en kg·m/s. Falta dividir por la masa total.
+    fuente: openstax-up1
+  - id: e-orden-rampa
+    tipo: ordenar
+    enunciado: Ordená la resolución de "un bloque baja por una rampa con rozamiento, ¿qué aceleración tiene?".
+    pasos:
+      - Aislar el bloque y dibujar el peso, la normal y el rozamiento que actúan sobre él.
+      - Sobre ese diagrama, elegir ejes paralelo y perpendicular a la rampa y descomponer el peso.
+      - Plantear el eje perpendicular, sin aceleración, y obtener la normal N.
+      - Con ese valor de N, calcular el rozamiento cinético.
+      - Plantear el eje de la rampa con ese rozamiento y despejar la aceleración.
+    explicacion: Sin diagrama no hay qué descomponer, el rozamiento necesita N y la ecuación de la rampa necesita el rozamiento.
+    fuente: openstax-up1
+  - id: e-parejas-conservacion
+    tipo: emparejar
+    enunciado: Uní cada situación con lo que se conserva. Suponé que no hay aire ni otro rozamiento que el que se nombra.
+    pares:
+      - { izquierda: Choque en el que dos carros quedan pegados en una pista lisa, derecha: 'La cantidad de movimiento total, pero no la energía cinética' }
+      - { izquierda: Choque elástico entre dos bolas de billar sobre la mesa, derecha: La cantidad de movimiento total y la energía cinética }
+      - { izquierda: Péndulo ideal (solo miramos la bola), derecha: 'La energía mecánica, pero no la cantidad de movimiento' }
+      - { izquierda: Caja que se frena por rozamiento contra el piso (solo miramos la caja), derecha: Ni su energía mecánica ni su cantidad de movimiento }
+    explicacion: La cantidad de movimiento pide que no haya fuerza externa neta; la energía mecánica, que no haya fuerzas no conservativas haciendo trabajo.
+    fuente: openstax-up1
+
+problemas:
+  - id: p-medir-g
+    enunciado: Colgá algo chico y pesado de un hilo, con 1 m desde el nudo de arriba hasta su centro. Soltalo con menos de 10° y cronometrá 20 oscilaciones completas. Calculá T (ese tiempo dividido 20) y g = 4π²L/T². Para la incertidumbre sumá el porcentaje de L y dos veces el del tiempo (con 5 mm en L y 0,2 s en el cronómetro da cerca de ±0,15 m/s²) y compará con 9,81 m/s².
+    fuente: openstax-up1
+    ubicacion: "§1.6 y §15.4"
+    dificultad: basico
+  - id: p-alcance-distinta-altura
+    enunciado: Tirás una pelota horizontalmente desde un balcón a 5 m, a 8 m/s y sin aire. Calculá cuánto tarda, a qué distancia cae y con qué velocidad llega.
+    fuente: openstax-up1
+    ubicacion: "§4.3"
+    dificultad: intermedio
+  - id: p-pista-con-resorte
+    enunciado: Un carrito de 2 kg baja sin rozamiento desde 1 m de altura y choca contra un resorte de 800 N/m. Calculá la compresión máxima y repetilo suponiendo que en 2 m de tramo plano hay rozamiento con coeficiente 0,1.
+    fuente: openstax-up1
+    ubicacion: "§8.1 y §8.3"
+    dificultad: avanzado
+
+trivia:
+  - id: q-fuerza-para-moverse
+    pregunta: Un disco desliza a velocidad constante sobre hielo sin rozamiento ni aire. ¿Cuánto vale la fuerza neta?
+    opciones:
+      - { texto: Cero, correcta: true }
+      - { texto: "Igual a su peso, en la dirección del movimiento" }
+      - { texto: "Constante y hacia adelante" }
+      - { texto: "Proporcional a la velocidad" }
+    explicacion: Velocidad constante significa aceleración cero, y entonces la fuerza neta es cero.
+    dificultad: basico
+    fuente: openstax-up1
+    ubicacion: §5.2
+  - id: q-proyectil-angulos
+    pregunta: Sin aire y sobre suelo plano, ¿qué ángulo da el mismo alcance que 30° con igual velocidad inicial?
+    opciones:
+      - { texto: 60°, correcta: true }
+      - { texto: 45° }
+      - { texto: 75° }
+      - { texto: 15° }
+    explicacion: Los ángulos que suman 90° empatan en alcance.
+    dificultad: intermedio
+    fuente: openstax-up1
+    ubicacion: §4.3
+  - id: q-energia-doble-velocidad
+    pregunta: Si la velocidad se triplica, la energía cinética se multiplica por
+    opciones:
+      - { texto: "9", correcta: true }
+      - { texto: "3" }
+      - { texto: "6" }
+      - { texto: "27" }
+    explicacion: La energía cinética es un medio de m por v al cuadrado, y 3 al cuadrado es 9.
+    dificultad: basico
+    fuente: openstax-up1
+    ubicacion: §7.3
+  - id: q-unidad-potencia
+    pregunta: ¿A qué equivale un watt?
+    opciones:
+      - { texto: Un joule por segundo, correcta: true }
+      - { texto: Un newton por segundo }
+      - { texto: Un joule por metro }
+      - { texto: Un joule por hora }
+    explicacion: La potencia es trabajo por unidad de tiempo. Un joule por metro es un newton.
+    dificultad: basico
+    fuente: openstax-up1
+    ubicacion: §7.4
+  - id: q-critico
+    pregunta: Una masa con resorte tiene amortiguamiento justo crítico y parte del reposo, estirada. ¿Cómo vuelve?
+    opciones:
+      - { texto: "Sin oscilar, lo más rápido posible", correcta: true }
+      - { texto: "Oscilando cada vez menos" }
+      - { texto: "Oscilando siempre igual" }
+      - { texto: "Sin oscilar, lo más lento posible" }
+    explicacion: Es la frontera entre oscilar y no oscilar, y es la vuelta más rápida sin rebotes.
+    dificultad: avanzado
+    fuente: openstax-up1
+    ubicacion: §15.5

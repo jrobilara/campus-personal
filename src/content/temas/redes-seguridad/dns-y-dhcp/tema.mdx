@@ -1,0 +1,235 @@
+---
+titulo: "DNS y DHCP: nombres y direcciones automáticas"
+area: redes-seguridad
+orden: 3
+resumen: "Cómo tu equipo consigue dirección, puerta de enlace y servidor de nombres, cómo se resuelve un nombre paso a paso y cómo saber cuál de los dos falló cuando 'no anda internet'."
+materias:
+  - { carrera: ing-informatica, codigo: "3643", nombre: "Redes de Computadoras" }
+prerrequisitos: [redes-seguridad/subredes-vlan-y-ruteo]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: pd-redes
+    tipo: libro
+    autor: Larry L. Peterson y Bruce S. Davie
+    titulo: "Computer Networks: A Systems Approach"
+    edicion: "6.ª ed., versión web libre"
+    ubicacion: "§9.3.1, Name Service (DNS)"
+    url: https://book.systemsapproach.org/applications/infrastructure.html
+  - id: rfc1034
+    tipo: doc-oficial
+    autor: IETF (P. Mockapetris)
+    titulo: "RFC 1034, Domain Names: Concepts and Facilities"
+    url: https://www.rfc-editor.org/rfc/rfc1034.html
+    ubicacion: "§3.6, §4.2 y §4.3"
+  - id: rfc1035
+    tipo: doc-oficial
+    autor: IETF (P. Mockapetris)
+    titulo: "RFC 1035, Domain Names: Implementation and Specification"
+    url: https://www.rfc-editor.org/rfc/rfc1035.html
+    ubicacion: "§3.2.2 y §4"
+  - id: rfc3596
+    tipo: doc-oficial
+    autor: IETF (S. Thomson y otros)
+    titulo: "RFC 3596, DNS Extensions to Support IP Version 6"
+    url: https://www.rfc-editor.org/rfc/rfc3596.html
+    ubicacion: "§2.1"
+  - id: rfc9499
+    tipo: doc-oficial
+    autor: IETF (P. Hoffman y K. Fujiwara)
+    titulo: "RFC 9499, DNS Terminology"
+    url: https://www.rfc-editor.org/rfc/rfc9499.html
+    ubicacion: "§6"
+  - id: rfc2308
+    tipo: doc-oficial
+    autor: IETF (M. Andrews)
+    titulo: "RFC 2308, Negative Caching of DNS Queries (DNS NCACHE)"
+    url: https://www.rfc-editor.org/rfc/rfc2308.html
+    ubicacion: "§3 y §5"
+  - id: rfc8767
+    tipo: doc-oficial
+    autor: IETF (D. Lawrence y otros)
+    titulo: "RFC 8767, Serving Stale Data to Improve DNS Resiliency"
+    url: https://www.rfc-editor.org/rfc/rfc8767.html
+    ubicacion: "§4 y §5"
+  - id: rfc4033
+    tipo: doc-oficial
+    autor: IETF (R. Arends y otros)
+    titulo: "RFC 4033, DNS Security Introduction and Requirements"
+    url: https://www.rfc-editor.org/rfc/rfc4033.html
+    ubicacion: "§1"
+  - id: rfc4035
+    tipo: doc-oficial
+    autor: IETF (R. Arends y otros)
+    titulo: "RFC 4035, Protocol Modifications for the DNS Security Extensions"
+    url: https://www.rfc-editor.org/rfc/rfc4035.html
+    ubicacion: "§2.5"
+  - id: rfc7858
+    tipo: doc-oficial
+    autor: IETF (Z. Hu y otros)
+    titulo: "RFC 7858, Specification for DNS over Transport Layer Security (TLS)"
+    url: https://www.rfc-editor.org/rfc/rfc7858.html
+  - id: rfc8484
+    tipo: doc-oficial
+    autor: IETF (P. Hoffman y P. McManus)
+    titulo: "RFC 8484, DNS Queries over HTTPS (DoH)"
+    url: https://www.rfc-editor.org/rfc/rfc8484.html
+    ubicacion: "resumen y §9"
+  - id: rfc2131
+    tipo: doc-oficial
+    autor: IETF (R. Droms)
+    titulo: "RFC 2131, Dynamic Host Configuration Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc2131.html
+    ubicacion: "§3.1 y §4.4"
+  - id: rfc3927
+    tipo: doc-oficial
+    autor: IETF (S. Cheshire, B. Aboba y E. Guttman)
+    titulo: "RFC 3927, Dynamic Configuration of IPv4 Link-Local Addresses"
+    url: https://www.rfc-editor.org/rfc/rfc3927.html
+  - id: rfc4862
+    tipo: doc-oficial
+    autor: IETF (S. Thomson, T. Narten y T. Jinmei)
+    titulo: "RFC 4862, IPv6 Stateless Address Autoconfiguration"
+    url: https://www.rfc-editor.org/rfc/rfc4862.html
+    ubicacion: "§3 y §4"
+  - id: rfc4861
+    tipo: doc-oficial
+    autor: IETF (T. Narten y otros)
+    titulo: "RFC 4861, Neighbor Discovery for IP version 6"
+    url: https://www.rfc-editor.org/rfc/rfc4861.html
+    ubicacion: "§3"
+  - id: rfc9915
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9915, Dynamic Host Configuration Protocol for IPv6 (DHCPv6)"
+    url: https://www.rfc-editor.org/rfc/rfc9915.html
+    ubicacion: "§5.2"
+  - id: man-dig
+    tipo: doc-oficial
+    autor: ISC (BIND 9)
+    titulo: "dig(1), página de manual"
+    url: https://manpages.ubuntu.com/manpages/noble/man1/dig.1.html
+    ubicacion: "@server, +trace, +short, +norecurse"
+  - id: man-resolvectl
+    tipo: doc-oficial
+    autor: Proyecto systemd
+    titulo: "resolvectl(1), página de manual"
+    url: https://man7.org/linux/man-pages/man1/resolvectl.1.html
+    ubicacion: "query y status"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="'No anda internet', pero el ping responde">
+
+Jueves, 9:05. Toda la oficina dice que no anda internet: el navegador no abre nada. Probás desde una PC `ping -c 3 1.1.1.1` y responde en 12 ms. El cable, el switch, la puerta de enlace y el proveedor están haciendo su trabajo.
+
+Probás `ping -c 3 www.example.com` y contesta `Temporary failure in name resolution`.
+
+Se puede llegar a cualquier lado, pero nadie sabe adónde ir. Y en una PC recién encendida pasa algo peor: ni siquiera tiene una dirección de tu red. ¿Quién le da esas cosas y en qué orden se rompe?
+
+</CasoReal>
+
+<Intuicion>
+
+Para navegar, un equipo necesita dos servicios antes de pedir nada. **DHCP** le presta la configuración: dirección, máscara, puerta de enlace y servidor de nombres. **DNS** traduce nombres como `www.example.com` a direcciones.
+
+<Analogia titulo="La recepción del edificio y la guía telefónica">
+
+DHCP es la recepción que te presta una credencial con número de escritorio por unas horas. DNS es la guía: no te lleva a ningún lado, solo te dice el número. Si la guía no contesta, los teléfonos funcionan igual, pero solo llamás a quien te sepas de memoria. Eso es el ping a `1.1.1.1`.
+
+</Analogia>
+
+La guía no es un libro único. Está repartida en un árbol: la **raíz**, los dominios de primer nivel (**TLD**, como `.com` o `.ar`) y los servidores **autoritativos** de cada zona. Quien hace el recorrido por vos es un **resolutor**, y guarda lo que aprende durante un tiempo<Cita f="pd-redes" loc="§9.3.1" />.
+
+<SimFlujo
+  modo="balanceador"
+  consigna="Leé los servidores como autoritativos y la caché como la del resolutor. Arranca con más consultas de las que se atienden. Poné la caché con 50 % de aciertos, mirá qué pasa con la cola y después bajá a 20 %."
+  titulo="Lo que ahorra la caché de un resolutor"
+  servidores={2}
+  tasaLlegada={30}
+  capacidadPorServidor={10}
+  cache={false}
+  aciertoCache={0.5}
+/>
+
+La analogía se corta en un punto: la caché real no acierta un porcentaje fijo, guarda cada respuesta hasta que vence su **TTL**.
+
+Cuando no sabés dónde está el corte, probá por el medio. El dibujo pone todo en fila para practicar la búsqueda, pero en una red real el DNS no está en el camino: se le pregunta aparte y los datos van directo al servidor.
+
+<SimGrafo
+  grafo="cadena-red"
+  modo="buscar-falla"
+  consigna="Hay un tramo roto entre la PC y el servidor. Encontralo con la menor cantidad de pruebas. ¿Lo lograste en tres?"
+  titulo="Buscar el tramo que falla"
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Cómo se resuelve un nombre
+
+Tu equipo tiene un resolutor mínimo (**stub**) que no recorre el árbol: le pide al **resolutor recursivo** la respuesta completa<Cita f="rfc9499" loc="§6" />. Ese, si no la tiene en caché, hace consultas **iterativas**: cada servidor contesta con la respuesta o con una referencia a quién preguntar después (raíz, TLD, autoritativo)<Cita f="rfc1034" loc="§4.3" />. Cada corte del árbol donde se delega una zona se marca con registros NS<Cita f="rfc1034" loc="§4.2" />. DNS usa el puerto 53, por UDP y también por TCP<Cita f="rfc1035" loc="§4.2" />.
+
+| Registro | Qué guarda |
+|---|---|
+| `A` | Una dirección IPv4<Cita f="rfc1035" loc="§3.2.2" /> |
+| `AAAA` | Una dirección IPv6<Cita f="rfc3596" loc="§2.1" /> |
+| `CNAME` | Alias hacia el nombre canónico |
+| `MX` | Servidor que recibe el correo del dominio |
+| `NS` | Servidor autoritativo de una zona |
+| `TXT` | Texto libre |
+
+Donde hay un `CNAME` no puede haber otros datos (salvo los de DNSSEC)<Cita f="rfc1034" loc="§3.6.2" /><Cita f="rfc4035" loc="§2.5" />. Por eso no va en la raíz de tu dominio: ahí ya viven los registros NS y el SOA.
+
+### TTL, caché y la "propagación"
+
+Cada registro trae un **TTL** en segundos: cuánto se puede guardar<Cita f="rfc1035" loc="§4.1.3" />. Cambiar un registro no empuja nada a nadie. Quien ya lo tenía lo sigue usando hasta que vence, así que el plazo depende del TTL **anterior**, no de 48 horas fijas. Si vas a migrar, bajá el TTL antes, esperá el TTL viejo y recién ahí cambiá. Ojo: un resolutor puede usar datos vencidos si no logra hablar con los autoritativos<Cita f="rfc8767" loc="§4 y §5" />.
+
+También se guarda el **"no existe"**. Dura el menor entre el TTL del registro SOA y su campo MINIMUM<Cita f="rfc2308" loc="§3" />. Si consultaste un nombre antes de crearlo, podés quedar viendo el error un rato.
+
+### Qué protege cada cosa
+
+- **DNSSEC** firma los datos: permite comprobar origen e integridad. **No cifra**<Cita f="rfc4033" loc="§1" />.
+- **DoT** (DNS sobre TLS, puerto 853) cifra el tramo entre vos y el resolutor<Cita f="rfc7858" />.
+- **DoH** hace lo mismo sobre HTTPS; tampoco reemplaza a DNSSEC<Cita f="rfc8484" loc="§9" />.
+
+Con DoT o DoH, el resolutor sigue viendo qué preguntás.
+
+### DHCP: DORA y concesión
+
+En IPv4 son cuatro mensajes<Cita f="rfc2131" loc="§3.1" />:
+
+1. **Discover**: el cliente pregunta por difusión si hay servidores.
+2. **Offer**: un servidor propone una dirección.
+3. **Request**: el cliente pide esa oferta, todavía por difusión, para que los demás servidores se enteren.
+4. **Ack**: el servidor confirma (o **Nak** si no corresponde).
+
+La dirección es una **concesión** (*lease*) con vencimiento. Por defecto, al 50 % del plazo (**T1**) el cliente intenta renovar con el mismo servidor, y al 87,5 % (**T2**) pregunta por difusión a cualquiera<Cita f="rfc2131" loc="§4.4.5" />. Una **reserva** es una concesión fija atada a un cliente, configurada en el servidor. Como la difusión no cruza routers, para atender otras subredes o VLAN hace falta un **relay**<Cita f="rfc2131" loc="§3.1" />.
+
+Si no contesta nadie, muchos sistemas se ponen solos una `169.254.x.x`, válida solo en el enlace<Cita f="rfc3927" />. Verla es un síntoma: no llegó la configuración.
+
+En **IPv6** el equipo puede armarse la dirección solo, con los prefijos que anuncian los routers (**SLAAC**)<Cita f="rfc4862" loc="§3 y §4" />, o pedírsela a un servidor con **DHCPv6**, cuyo intercambio es Solicit, Advertise, Request, Reply<Cita f="rfc9915" loc="§5.2" />. La puerta de enlace la anuncian los routers con Neighbor Discovery<Cita f="rfc4861" loc="§3" />.
+
+### Diagnóstico (solo lee)
+
+```bash
+ip -br address                       # ¿tengo dirección? ¿es 169.254?
+ip route                             # ¿hay puerta de enlace?
+resolvectl status                    # qué resolutor uso (si hay systemd-resolved)
+dig www.example.com A                # pregunta a mi resolutor
+dig @192.0.2.53 www.example.com A    # a otro resolutor, para comparar (cambiá la IP: esta es de ejemplo y no contesta)
+dig +trace example.com               # desde la raíz, sin usar la recursión
+```
+
+`@servidor`, `+trace` y `+short` están en el manual de `dig`<Cita f="man-dig" />, y `query` y `status` en el de `resolvectl`<Cita f="man-resolvectl" />. Una respuesta recortada (dirección reemplazada por un rango de documentación):
+
+```text
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1
+example.com.      164   IN   A   192.0.2.10
+```
+
+`ra` dice que el servidor ofrece recursión. El 164 es lo que le queda de TTL en la caché: preguntá de nuevo y baja. `status: NXDOMAIN` significa que el nombre no existe; `SERVFAIL`, que el resolutor no pudo resolverlo; un tiempo agotado, que ni contestó.
+
+</Formal>

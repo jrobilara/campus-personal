@@ -1,0 +1,168 @@
+tarjetas:
+  - id: t-error-defecto-falla
+    frente: Alguien escribió un signo mal y nunca se ejecutó esa línea. ¿Hubo defecto, falla o las dos?
+    dorso: Hubo defecto, pero no falla, porque la falla aparece al ejecutarlo.
+    fuente: istqb
+  - id: t-bordes
+    frente: La regla es "desde 500". ¿Qué dos valores probás primero?
+    dorso: 499 y 500, a los dos lados del borde.
+    fuente: istqb
+  - id: t-cobertura
+    frente: ¿Qué te asegura una cobertura de líneas del 100 %?
+    dorso: Que cada línea se ejecutó alguna vez, no que el resultado se haya comprobado bien.
+    fuente: swe-pruebas
+  - id: t-regresion
+    frente: Corregiste un defecto que encontró un usuario. ¿Qué dejás en el proyecto además del arreglo?
+    dorso: Una prueba automática con ese caso, para que no vuelva.
+    fuente: mit-testing
+  - id: t-stub-fake
+    frente: ¿En qué se diferencian un stub y un fake?
+    dorso: El stub devuelve respuestas preparadas; el fake es una implementación simple que funciona.
+    fuente: swe-dobles
+  - id: t-flaky
+    frente: Una prueba falla solo algunos días. ¿Qué entrada oculta sospechás?
+    dorso: La fecha u hora actual; conviene pasarla como parámetro.
+    fuente: swe-pruebas
+  - id: t-verificar-validar
+    frente: El programa cumple lo escrito pero no le sirve a nadie. ¿Falló la verificación o la validación?
+    dorso: La validación, que mira si resuelve la necesidad real.
+    fuente: istqb
+  - id: t-qa-control
+    frente: ¿Qué mira el aseguramiento de la calidad que no mira la prueba del producto?
+    dorso: El proceso con el que se trabaja, para prevenir defectos.
+    fuente: istqb
+
+ejercicios:
+  - id: e-limites-rango
+    tipo: numerico
+    enunciado: "Un campo acepta enteros de 1 a 100 inclusive, así que hay tres clases: menores que 1, de 1 a 100 y mayores que 100. Usá la versión de 2 valores de ISTQB: cada valor límite de esas clases y su vecino de la clase de al lado. ¿Cuántos valores distintos probás?"
+    respuesta: 4
+    tolerancia: { absoluta: 0 }
+    unidad: valores
+    explicacion: |
+      Los valores son 0, 1, 100 y 101.
+    erroresComunes:
+      - valor: 2
+        explicacion: Probaste 1 y 100. Faltan los vecinos inválidos, 0 y 101.
+      - valor: 6
+        explicacion: Sumaste 2 y 99. Te piden la versión de 2 valores; la de 3 valores de ISTQB suma también los vecinos de 0 y 101 y da 8.
+      - valor: 8
+        explicacion: Esa es la versión de 3 valores (de -1 a 2 y de 99 a 102). Te piden la de 2.
+    fuente: istqb
+  - id: e-orden-arreglo
+    tipo: ordenar
+    enunciado: Un cliente reportó un cobro mal hecho. Vas a arreglarlo con la prueba primero y solo guardás en el repositorio lo que ya está en verde. Ordená los pasos.
+    pasos:
+      - Escribir una prueba con el monto que falló y el total correcto.
+      - Correrla contra el código defectuoso y leer que falla con el total equivocado.
+      - Corregir la condición en la función.
+      - Correr todas las pruebas y ver que dan bien.
+      - Guardar en el repositorio el arreglo junto con su prueba.
+    explicacion: Si la prueba no falla antes del arreglo, no demostró nada. Y correr todo, no solo la nueva, detecta lo que el cambio rompió.
+    fuente: mit-testing
+  - id: e-cobertura-significa
+    tipo: opcion-multiple
+    enunciado: Un informe dice 100 % de líneas cubiertas y todas las pruebas pasan. ¿Qué podés afirmar?
+    opciones:
+      - texto: Que cada línea se ejecutó al menos una vez durante las pruebas.
+        correcta: true
+        explicacion: Es exactamente lo que mide.
+      - texto: Que la función es correcta para cualquier entrada.
+        explicacion: Ejecutar una línea con un valor no prueba los demás.
+      - texto: Que se probaron los valores límite.
+        explicacion: Podés cubrir todas las líneas con valores lejos del borde.
+      - texto: Que cada resultado se comparó con el esperado.
+        explicacion: Una prueba puede ejecutar código sin comprobar nada.
+    fuente: swe-pruebas
+  - id: e-parejas-calidad
+    tipo: emparejar
+    enunciado: Uní cada situación con su nombre.
+    pares:
+      - { izquierda: Alguien entendió «desde» como «más de», derecha: Error }
+      - { izquierda: La condición quedó con el signo equivocado en el código, derecha: Defecto }
+      - { izquierda: Al cliente se le cobra de más, derecha: Falla }
+      - { izquierda: Se revisa cómo se escriben los requisitos para que no vuelva a pasar, derecha: Aseguramiento }
+    distractores: [Fake]
+    explicacion: El aseguramiento actúa sobre el proceso. Un fake es un doble de prueba.
+    fuente: istqb
+  - id: e-flaky-reintento
+    tipo: verdadero-falso
+    enunciado: Si una prueba falla a veces sin cambios en el código, alcanza con reintentarla hasta que pase.
+    respuesta: false
+    justificacion: El reintento esconde la causa. La suite pierde credibilidad y un defecto intermitente puede pasar inadvertido.
+    fuente: swe-pruebas
+
+problemas:
+  - id: p-envio
+    enunciado: "Una tienda cobra envío según el peso en gramos enteros: de 1 a 1000, 3000 pesos; de 1001 a 5000, 5000; más de 5000, 8000; 0 o menos es ValueError. En una carpeta nueva, escribí las pruebas de los bordes antes que la función (dejá costo_envio devolviendo 0 y mirá cómo fallan). Después hacela pasar."
+    fuente: istqb
+    ubicacion: §4.2.2
+    dificultad: intermedio
+  - id: p-mutantes
+    enunciado: "Copiá la función de descuentos ya corregida (con >=) y sus pruebas a una carpeta de práctica. De a uno, poné: > en lugar de >=; 15000 en lugar del 10000 del if; y / en lugar de //. Deshacé cada cambio antes del siguiente. Anotá cuáles detectan las dos pruebas originales solas y cuáles al sumar test_bordes."
+    fuente: mit-testing
+    ubicacion: Reading 3, partitioning
+    dificultad: intermedio
+
+trivia:
+  - id: q-borde-desde
+    pregunta: Promo desde 2000 pesos. ¿Qué valor delata que alguien programó "mayor que 2000"?
+    opciones:
+      - { texto: "2000", correcta: true }
+      - { texto: "2001" }
+      - { texto: "1999" }
+      - { texto: "5000" }
+    explicacion: Solo en 2000 las dos reglas dan distinto. Con los otros tres coinciden.
+    dificultad: basico
+    fuente: istqb
+  - id: q-cubrir-todo
+    pregunta: ¿Qué muestra probar un programa y no encontrar fallas?
+    opciones:
+      - { texto: "Que no aparecieron con esas pruebas", correcta: true }
+      - { texto: "Que el programa no tiene defectos" }
+      - { texto: "Que la cobertura es del 100 %" }
+      - { texto: "Que cumple la necesidad del usuario" }
+    explicacion: Las pruebas muestran presencia de defectos, no su ausencia.
+    dificultad: basico
+    fuente: istqb
+    ubicacion: §1.3
+  - id: q-fecha
+    pregunta: ¿Cómo hacés determinista una prueba de una regla que depende del día?
+    opciones:
+      - { texto: "Pasando la fecha como parámetro", correcta: true }
+      - { texto: "Corriéndola solo los lunes" }
+      - { texto: "Repitiéndola hasta que pase" }
+      - { texto: "Sacando la comprobación" }
+    explicacion: Si la fecha entra por parámetro, la prueba elige siempre la misma.
+    dificultad: intermedio
+    fuente: swe-dobles
+  - id: q-fake
+    pregunta: Una base de datos en memoria, que funciona pero no sirve para producción, es un…
+    opciones:
+      - { texto: "Fake", correcta: true }
+      - { texto: "Stub" }
+      - { texto: "Test de regresión" }
+      - { texto: "Valor límite" }
+    explicacion: El fake implementa el comportamiento de forma simple. El stub solo devuelve respuestas preparadas.
+    dificultad: intermedio
+    fuente: swe-dobles
+  - id: q-cobertura-meta
+    pregunta: ¿Qué concluyó el estudio de Inozemtseva y Holmes sobre usar un porcentaje fijo de cobertura como meta?
+    opciones:
+      - { texto: "Que difícilmente produzca una suite efectiva", correcta: true }
+      - { texto: "Que garantiza detectar los defectos" }
+      - { texto: "Que solo funciona con cobertura de ramas" }
+      - { texto: "Que medir cobertura no sirve para nada" }
+    explicacion: La cobertura ayuda a ver qué quedó sin probar, pero como meta no indica efectividad.
+    dificultad: avanzado
+    fuente: inozemtseva
+  - id: q-pdca
+    pregunta: ¿Cuál es el orden del ciclo PDCA?
+    opciones:
+      - { texto: "Planificar, hacer, verificar, actuar", correcta: true }
+      - { texto: "Probar, desplegar, corregir, archivar" }
+      - { texto: "Planificar, verificar, hacer, actuar" }
+      - { texto: "Hacer, planificar, actuar, verificar" }
+    explicacion: Primero se planifica, se ejecuta, se mide y recién ahí se ajusta.
+    dificultad: basico
+    fuente: nqa

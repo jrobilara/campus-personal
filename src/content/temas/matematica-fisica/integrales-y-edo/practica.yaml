@@ -1,0 +1,194 @@
+tarjetas:
+  - id: t-integral-suma
+    frente: ¿De qué es límite la integral definida?
+    dorso: De sumas de rectángulos, altura por ancho, cuando el ancho tiende a cero.
+    fuente: openstax-calc1
+  - id: t-area-con-signo
+    frente: ¿Cómo cuenta la integral definida lo que queda debajo del eje $x$?
+    dorso: Como negativo.
+    fuente: openstax-calc1
+  - id: t-teorema-fundamental
+    frente: Si $F' = f$ y $f$ es continua en $[a, b]$, ¿cuánto vale $\int_a^b f$?
+    dorso: $F(b) - F(a)$.
+    fuente: openstax-calc1
+  - id: t-constante
+    frente: ¿Por qué una integral indefinida lleva $+\,C$?
+    dorso: Porque sumar una constante no cambia la derivada, así que hay una familia de primitivas.
+    fuente: openstax-calc1
+  - id: t-promedio-integral
+    frente: ¿Cómo se calcula el valor promedio de $f$ en $[a, b]$?
+    dorso: La integral dividida por $b - a$.
+    fuente: openstax-calc1
+  - id: t-solucion-constante
+    frente: Antes de separar variables en $y' = f(x)\,g(y)$, ¿qué soluciones hay que anotar?
+    dorso: Las constantes que hacen $g(y) = 0$, porque al dividir se pierden.
+    fuente: openstax-calc2
+  - id: t-factor-integrante
+    frente: ¿Cuál es el factor integrante de $y' + p(x)\,y = q(x)$?
+    dorso: $e^{\int p(x)\,dx}$.
+    fuente: openstax-calc2
+  - id: t-condicion-inicial
+    frente: ¿Para qué sirve la condición inicial?
+    dorso: Para fijar la constante y quedarse con una sola curva de la familia.
+    fuente: openstax-calc2
+  - id: t-campo-pendientes
+    frente: ¿Qué se dibuja en un campo de pendientes?
+    dorso: En cada punto, un segmento con la pendiente que la ecuación le pide a la solución que pasa por ahí.
+    fuente: openstax-calc2
+
+ejercicios:
+  - id: e-caudal-neto
+    tipo: numerico
+    enunciado: El caudal de un tanque es $q(t) = 6 - 2t$ L/min (negativo significa que sale). ¿Cuál es el cambio **neto** de volumen entre $t = 0$ y $t = 5$ minutos? Respondé en litros.
+    respuesta: 5
+    tolerancia:
+      absoluta: 0.01
+    unidad: L
+    explicacion: |
+      $\int_0^5 (6 - 2t)\,dt = \left[6t - t^2\right]_0^5 = 30 - 25 = 5$ L.
+    erroresComunes:
+      - valor: 13
+        explicacion: Eso es todo lo que circuló (9 que entraron y 4 que salieron). El neto resta lo que salió.
+      - valor: 9
+        explicacion: Eso es solo lo que entró, hasta el minuto 3.
+    fuente: openstax-calc1
+  - id: e-area-entre-curvas
+    tipo: numerico
+    enunciado: Calculá el área total encerrada entre $y = x$ e $y = x^2$ para $x$ entre 0 y 2.
+    respuesta: 1
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      Se cruzan en $x = 1$. $\int_0^1 (x - x^2)\,dx = \tfrac16$ y $\int_1^2 (x^2 - x)\,dx = \tfrac56$. Suman 1.
+    erroresComunes:
+      - valor: -0.67
+        explicacion: Integraste $x - x^2$ sin partir. Eso es el área con signo, no el área total.
+      - valor: 0.67
+        explicacion: Cambiaste el signo al final sin partir donde se cruzan. Los dos tramos tienen que sumarse.
+    fuente: openstax-calc1
+  - id: e-tanque-chico
+    tipo: numerico
+    enunciado: Un tanque cumple $V' = 20 - V/10$ (litros y minutos) con $V(0) = 50$ L. ¿Cuántos litros tiene a los 10 minutos? Respondé con un decimal.
+    respuesta: 144.8
+    tolerancia:
+      absoluta: 0.2
+    unidad: L
+    explicacion: |
+      La solución es $V = 200 + C e^{-t/10}$ y $V(0) = 50$ da $C = -150$. Entonces $V(10) = 200 - 150\,e^{-1} = 144{,}8$ L.
+    erroresComunes:
+      - valor: 126.4
+        explicacion: Resolviste como si arrancara vacío.
+      - valor: 200
+        explicacion: Multiplicaste la pendiente inicial por 10. La pendiente va bajando a medida que el tanque se llena.
+    fuente: openstax-calc2
+  - id: e-dominio-solucion
+    tipo: opcion-multiple
+    enunciado: ¿Cuál es la solución de $y' = y^2$ con $y(0) = 1$, y dónde vale?
+    opciones:
+      - texto: $y = 1/(1 - x)$, para $x < 1$
+        correcta: true
+        explicacion: Cumple la ecuación y la condición, y no se puede seguir más allá de la asíntota en 1.
+      - texto: $y = 1/(1 - x)$, para todo $x$ real
+        explicacion: En $x = 1$ no está definida.
+      - texto: $y = e^x$, para todo $x$ real
+        explicacion: Esa resuelve $y' = y$, no $y' = y^2$.
+      - texto: $y = 1/(1 + x)$, para $x > -1$
+        explicacion: Su derivada es $-y^2$, con el signo al revés.
+    fuente: openstax-calc2
+  - id: e-orden-lineal
+    tipo: ordenar
+    enunciado: Ordená la resolución de $2V' = 60 - V/10$, con $V(0) = 100$, usando factor integrante.
+    pasos:
+      - 'Pasarla a la forma $V'' + p\,V = q$, que acá es $V'' + V/20 = 30$.'
+      - 'Calcular el factor integrante $e^{t/20}$ a partir de $p = 1/20$.'
+      - 'Multiplicar la ecuación por él y reconocer a la izquierda $(V e^{t/20})''$.'
+      - 'Integrar los dos lados, con su constante $C$.'
+      - 'Despejar $V$ y hallar $C$ con $V(0) = 100$.'
+    explicacion: El factor se saca de la forma normalizada, recién multiplicando aparece una derivada completa y la constante nace al integrar.
+    fuente: openstax-calc2
+  - id: e-parejas-familias
+    tipo: emparejar
+    enunciado: Uní cada ecuación con su familia de soluciones.
+    pares:
+      - { izquierda: "$y' = 3y$", derecha: 'C·e^(3x)' }
+      - { izquierda: "$y' = -3y$", derecha: 'C·e^(−3x)' }
+      - { izquierda: "$y' = 3$", derecha: 3x + C }
+      - { izquierda: "$y' = 3x$", derecha: '1,5x² + C' }
+    distractores: ['C·e^(x/3)']
+    explicacion: Cuando la derivada depende de $y$ sale una exponencial; cuando depende solo de $x$, se integra directo.
+    fuente: openstax-calc2
+
+problemas:
+  - id: p-caudal-propio
+    enunciado: Registrá un caudal o una tasa que tengas a mano (descarga de un archivo en MB/s) cada 5 segundos. Sumá por rectángulos y por trapecios y compará con el total real.
+    fuente: openstax-calc1
+    ubicacion: "§5.2"
+    dificultad: basico
+  - id: p-cafe
+    enunciado: Un café a 90 °C en un ambiente a 20 °C está a 60 °C a los 10 minutos. Hallá la constante, la temperatura a los 20 minutos y cuándo llega a 30 °C.
+    fuente: openstax-calc2
+    ubicacion: "§4.3"
+    dificultad: intermedio
+  - id: p-euler-paso
+    enunciado: Modificá el programa de Euler del tema para pasos de 5, 1, 0,1 y 0,01 minutos y graficá el error contra el paso. Explicá qué forma tiene.
+    fuente: openstax-calc2
+    ubicacion: "§4.2"
+    dificultad: intermedio
+
+trivia:
+  - id: q-seno-un-periodo
+    pregunta: ¿Cuánto vale la integral de sen x entre 0 y 2π?
+    opciones:
+      - { texto: "0", correcta: true }
+      - { texto: "4" }
+      - { texto: "2" }
+      - { texto: "2π" }
+    explicacion: El arco de arriba y el de abajo se cancelan. El área total, en cambio, es 4.
+    dificultad: basico
+    fuente: openstax-calc1
+    ubicacion: §5.2
+  - id: q-primitiva-inversa
+    pregunta: Una primitiva de 1/x, para x negativo, es
+    opciones:
+      - { texto: "ln(−x)", correcta: true }
+      - { texto: "ln(x)" }
+      - { texto: "−1/x²" }
+      - { texto: "−ln(−x)" }
+    explicacion: La fórmula general es el logaritmo del valor absoluto de x, que para x negativo es ln(−x).
+    dificultad: intermedio
+    fuente: openstax-calc1
+    ubicacion: §4.10
+  - id: q-impropia-diverge
+    pregunta: ¿Cuál de estas integrales, de 1 a infinito, diverge?
+    opciones:
+      - { texto: "De 1/x", correcta: true }
+      - { texto: "De 1/x²" }
+      - { texto: "De 1/x³" }
+      - { texto: "De e^(−x)" }
+    explicacion: La primitiva de 1/x es ln x, que crece sin tope aunque la función vaya a cero.
+    dificultad: intermedio
+    fuente: openstax-calc2
+    ubicacion: §3.7
+  - id: q-equilibrio-tanque
+    pregunta: En V' = 30 − V/20, ¿cuál es la solución constante?
+    opciones:
+      - { texto: "V = 600", correcta: true }
+      - { texto: "V = 30" }
+      - { texto: "V = 20" }
+      - { texto: "V = 0" }
+    explicacion: Una solución constante tiene derivada cero, y 30 = V/20 da 600.
+    dificultad: basico
+    fuente: openstax-calc2
+    ubicacion: §4.2
+  - id: q-partes
+    pregunta: Para integrar x·eˣ por partes, ¿qué conviene elegir como u?
+    opciones:
+      - { texto: "u = x", correcta: true }
+      - { texto: "u = eˣ" }
+      - { texto: "u = x·eˣ" }
+      - { texto: "u = dx" }
+    explicacion: Al derivar, x se vuelve 1 y la integral que queda es directa.
+    dificultad: avanzado
+    fuente: openstax-calc2
+    ubicacion: §3.1

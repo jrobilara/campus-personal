@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validarPropsSimulador } from '../src/simuladores/props';
-import { textoCorto, textoCortoEnLinea } from '../src/lib/texto-corto';
+import { sinFormato, textoCorto, textoCortoEnLinea } from '../src/lib/texto-corto';
 
 describe('props de simuladores (Zod)', () => {
   it('las props del ejemplo validan', () => {
@@ -43,4 +43,9 @@ describe('texto corto', () => {
   it('LaTeX inválido tira error', () => {
     expect(() => textoCorto('Mal $\\frac{1$.')).toThrow();
   });
+});
+
+it('sinFormato saca las marcas y respeta lo que está dentro de código', () => {
+  expect(sinFormato('La **suma** de $a + b$ es *esto*')).toBe('La suma de a + b es esto');
+  expect(sinFormato('Usar `rm -- "${DIR:?}"/*.log` y `echo $HOME`')).toBe('Usar rm -- "${DIR:?}"/*.log y echo $HOME');
 });

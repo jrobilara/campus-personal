@@ -1,0 +1,197 @@
+# SQL corrido con SQLite 3.45.1 (módulo sqlite3 de Python 3.12). Todos los datos son inventados.
+tarjetas:
+  - id: t-oltp-olap
+    frente: ¿En qué se diferencia una consulta OLTP típica de una OLAP típica?
+    dorso: La OLTP toca pocas filas por clave; la OLAP agrega sobre muchas.
+    fuente: cs186-nosql
+  - id: t-grano
+    frente: ¿Qué hay que declarar antes de elegir dimensiones y medidas de una tabla de hechos?
+    dorso: El grano, o sea qué representa exactamente una fila.
+    fuente: kimball-grano
+  - id: t-hechos-dimensiones
+    frente: En un esquema estrella, ¿qué va en la tabla de hechos y qué en las dimensiones?
+    dorso: En los hechos, las medidas de cada evento y las claves; en las dimensiones, la descripción (quién, qué, dónde, cuándo).
+    fuente: kimball-estrella
+  - id: t-semiaditiva
+    frente: ¿Por qué un stock es una medida semiaditiva?
+    dorso: Porque se puede sumar entre sucursales, pero no a lo largo del tiempo.
+    fuente: kimball-aditivos
+  - id: t-porcentaje
+    frente: ¿Cómo se calcula el margen porcentual de un conjunto de ventas?
+    dorso: Sumando primero ventas y costos y dividiendo al final, nunca promediando los porcentajes de cada fila.
+    fuente: kimball-aditivos
+  - id: t-etl-elt
+    frente: ¿Qué cambia entre ETL y ELT?
+    dorso: Dónde se transforma; en ETL antes de cargar al destino, en ELT adentro del destino.
+    fuente: ms-etl
+  - id: t-lake-pantano
+    frente: ¿Qué le falta a un data lake para no volverse un pantano?
+    dorso: Catálogo y reglas de calidad que permitan saber qué hay y si se puede confiar.
+    fuente: ms-lake
+  - id: t-columnas
+    frente: ¿Cuándo le conviene a una consulta que el almacenamiento sea por columnas?
+    dorso: Cuando usa pocas columnas de muchas filas, porque lee solo esas.
+    fuente: abadi
+  - id: t-embeber
+    frente: En una base de documentos, ¿qué conviene referenciar en vez de embeber?
+    dorso: Lo que crece sin límite o tiene muchos hijos, lo que existe por sí solo y lo que sería costoso duplicar.
+    fuente: mongo-modelado
+  - id: t-kdd-mineria
+    frente: ¿Qué relación hay entre KDD y minería de datos?
+    dorso: La minería es un paso del proceso de KDD, el de aplicar algoritmos para extraer patrones.
+    fuente: fayyad
+
+ejercicios:
+  - id: e-margen-real
+    tipo: numerico
+    enunciado: |
+      Dos ventas: una de 1000 con costo 400 y otra de 9000 con costo 8100. ¿Cuál es el margen porcentual del conjunto?
+    respuesta: 15
+    tolerancia:
+      absoluta: 0.1
+    unidad: "%"
+    explicacion: |
+      Venta total 10 000, costo total 8500: margen $1500 / 10000 = 15$ %.
+    erroresComunes:
+      - valor: 35
+        explicacion: Promediaste 60 % y 10 %. La venta grande pesa mucho más.
+    fuente: kimball-aditivos
+  - id: e-stock-promedio
+    tipo: numerico
+    enunciado: El stock a fin de enero era de 200 unidades en la sucursal A y 100 en la B; a fin de febrero, 160 en A y 80 en B. ¿Cuál es el stock promedio mensual de la empresa (las dos sucursales juntas)?
+    respuesta: 270
+    tolerancia:
+      absoluta: 0.5
+    unidad: unidades
+    explicacion: |
+      Enero suma 300 y febrero 240; el promedio entre meses es 270.
+    erroresComunes:
+      - valor: 540
+        explicacion: Sumaste también a lo largo del tiempo, y el stock de enero no se acumula con el de febrero.
+      - valor: 135
+        explicacion: Promediaste las cuatro filas, que da el promedio por sucursal y mes, no el de la empresa.
+    fuente: kimball-aditivos
+  - id: e-orden-estrella
+    tipo: ordenar
+    enunciado: Ordená los pasos para armar y cargar una estrella de ventas.
+    pasos:
+      - Elegir el proceso de negocio que se va a medir.
+      - Declarar qué representa una fila de hechos.
+      - Definir dimensiones y medidas, y crear sus tablas.
+      - Cargar las dimensiones.
+      - Cargar los hechos, buscando en cada dimensión la clave que corresponde.
+    explicacion: El grano es del proceso elegido y decide qué dimensiones y medidas entran. Los hechos se cargan después porque necesitan las claves de las dimensiones.
+    fuente: kimball-grano
+  - id: e-tablero-y-cajas
+    tipo: opcion-multiple
+    enunciado: El tablero de ventas de dos años frena las cajas, que usan la misma base. El directorio acepta ver datos de ayer. ¿Qué atacás primero?
+    opciones:
+      - texto: Cargar de noche los datos a una base separada para el análisis.
+        correcta: true
+        explicacion: Saca la carga analítica de la base que opera, y el atraso de un día ya está aceptado.
+      - texto: Agregar un índice a cada columna de las tablas de la caja.
+        explicacion: Encarece cada ticket que se graba y no saca las lecturas grandes de esa máquina.
+      - texto: Pasar las cajas a una base clave-valor.
+        explicacion: Obliga a rediseñar el sistema que anda bien para resolver un problema del que lee.
+      - texto: Bajar el nivel de aislamiento de todas las transacciones.
+        explicacion: Arriesga los datos de la caja y el tablero sigue leyendo dos años en la misma máquina.
+    fuente: cs186-nosql
+  - id: e-parejas-nosql
+    tipo: emparejar
+    enunciado: Uní cada necesidad con el modelo de datos que la atiende de forma más directa.
+    pares:
+      - { izquierda: Traer la sesión de un usuario a partir de su identificador., derecha: Clave-valor }
+      - { izquierda: "Guardar fichas de producto anidadas, con atributos que cambian según el rubro, y filtrar por ellos.", derecha: Documento }
+      - { izquierda: Encontrar cadenas de cuentas unidas por transferencias de varios saltos., derecha: Grafo }
+      - { izquierda: "Cruzar clientes, pedidos y pagos con consultas que todavía no se conocen, con restricciones.", derecha: Relacional }
+    explicacion: La clave-valor no mira adentro del valor; el documento sí permite trabajar con lo anidado. Los recorridos largos son lo propio de un grafo.
+    fuente: cs186-nosql
+  - id: e-vf-sin-esquema
+    tipo: verdadero-falso
+    enunciado: En una base de documentos como MongoDB no se pueden exigir reglas sobre los campos.
+    respuesta: false
+    justificacion: MongoDB admite reglas de validación de esquema. La flexibilidad es que no obliga a definirlas todas de entrada.
+    fuente: mongo-modelado
+
+problemas:
+  - id: p-armar-estrella
+    enunciado: "En SQLite, creá la estrella del tema y sacá las ventas por mes y sucursal. Calculá el margen de dos maneras (promedio de los márgenes por fila y sobre las sumas). Después intentá cargar de nuevo la primera fila de hechos y anotá el error."
+    fuente: kimball-grano
+    ubicacion: Grain
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/
+    dificultad: intermedio
+  - id: p-cambio-categoria
+    enunciado: "Sobre la misma estrella, agregá la yerba como categoría Desayuno con producto_key 3, cargá una venta de mayo (antes, su fila en dim_fecha) y compará el total por categoría. Después escribí una consulta que una dim_producto consigo misma por codigo antes de sumar y explicá por qué el total se infla."
+    fuente: kimball-scd2
+    ubicacion: Type 2
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/
+    dificultad: avanzado
+  - id: p-modelar-documentos
+    enunciado: "Modelá en JSON un blog con autores, notas y comentarios. Listá las tres consultas más frecuentes y decidí qué embebés y qué referenciás; después cambiá una consulta y mirá qué parte del diseño deja de convenir. Para corregirte: cada consulta frecuente se responde leyendo pocos documentos; ningún arreglo embebido crece sin límite; lo que está copiado en dos lugares lo podés nombrar y decir quién lo actualiza; y lo que existe por sí solo tiene su propia colección."
+    fuente: mongo-modelado
+    ubicacion: Link Related Data
+    url: https://www.mongodb.com/docs/manual/data-modeling/best-practices/
+    dificultad: intermedio
+
+trivia:
+  - id: q-grano-mezclado
+    pregunta: 'Cada renglón de un ticket de varios productos guarda también el total del ticket. ¿Qué pasa al sumar esa columna?'
+    opciones:
+      - { texto: 'El total sale inflado', correcta: true }
+      - { texto: 'Da la venta exacta' }
+      - { texto: 'El total sale de menos' }
+      - { texto: 'SQL da error' }
+    explicacion: 'El total de un ticket con dos renglones se suma dos veces. Son dos granos mezclados en una tabla.'
+    dificultad: basico
+    fuente: kimball-grano
+  - id: q-no-aditiva
+    pregunta: '¿Cuál de estas medidas NO se puede sumar entre ninguna dimensión de forma útil?'
+    opciones:
+      - { texto: 'El porcentaje de margen', correcta: true }
+      - { texto: 'El importe vendido' }
+      - { texto: 'Las unidades de stock' }
+      - { texto: 'El costo' }
+    explicacion: 'Un cociente no se suma. El stock sí se suma entre sucursales, aunque no a lo largo del tiempo.'
+    dificultad: intermedio
+    fuente: kimball-aditivos
+  - id: q-tipo-dos
+    pregunta: 'En una dimensión con cambios de tipo 2, ¿qué se hace cuando un cliente cambia de zona?'
+    opciones:
+      - { texto: 'Agregar una fila nueva con otra clave', correcta: true }
+      - { texto: 'Pisar la zona en la fila existente' }
+      - { texto: 'Actualizar las ventas viejas' }
+      - { texto: 'Borrar la fila y crear otra con la misma clave' }
+    explicacion: 'La fila nueva recibe su propia clave sustituta y las ventas anteriores conservan la zona de entonces.'
+    dificultad: intermedio
+    fuente: kimball-scd2
+  - id: q-base-sigla
+    pregunta: '¿Qué significa la E de BASE?'
+    opciones:
+      - { texto: 'Consistencia eventual', correcta: true }
+      - { texto: 'Esquema flexible' }
+      - { texto: 'Escalado horizontal' }
+      - { texto: 'Ejecución atómica' }
+    explicacion: 'BASE es Basically Available, Soft state y Eventual consistency.'
+    dificultad: basico
+    fuente: cambridge-nosql
+  - id: q-clave-valor
+    pregunta: 'En un almacén clave-valor puro, ¿por dónde se busca un registro?'
+    opciones:
+      - { texto: 'Por su clave', correcta: true }
+      - { texto: 'Por cualquier campo del valor' }
+      - { texto: 'Por un JOIN con otra colección' }
+      - { texto: 'Por sus relaciones con otros nodos' }
+    explicacion: 'Las operaciones básicas son obtener y guardar por clave; el valor es opaco para la base.'
+    dificultad: basico
+    fuente: cs186-nosql
+    ubicacion: Key-Value Stores
+  - id: q-lake-esquema
+    pregunta: '¿Cuándo se aplica la estructura a los datos en un data lake?'
+    opciones:
+      - { texto: 'Al leerlos', correcta: true }
+      - { texto: 'Al escribirlos' }
+      - { texto: 'Al hacer el backup' }
+      - { texto: 'Nunca tienen estructura' }
+    explicacion: 'Es esquema al leer. El warehouse hace lo contrario y exige la estructura al cargar.'
+    dificultad: intermedio
+    fuente: ms-lake

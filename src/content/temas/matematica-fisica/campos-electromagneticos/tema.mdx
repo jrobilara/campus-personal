@@ -1,0 +1,161 @@
+---
+titulo: "Campos eléctricos y magnéticos"
+area: matematica-fisica
+orden: 9
+resumen: Cómo se carga un celular sin cable y cómo se resuelve un ejercicio de Física II con Coulomb, Gauss, potencial, capacitores, fuerza magnética, Ampère y Faraday-Lenz.
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos:
+  - matematica-fisica/integrales-y-edo
+  - matematica-fisica/mecanica
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§5.3, §5.4, §5.6, §6.1 a §6.4, §7.2, §7.4, §8.1, §8.3, §8.5, §11.2 a §11.4, §12.1 a §12.6, introducción del cap. 14, §13.1, §13.2, §13.4, §14.1 a §14.4, §16.1 y §16.2"
+    url: https://openstax.org/books/university-physics-volume-2/pages/5-3-coulombs-law
+  - id: lu-carga
+    tipo: articulo
+    autor: Xiao Lu, Ping Wang, Dusit Niyato, Dong In Kim y Zhu Han
+    titulo: "Wireless Charging Technologies: Fundamentals, Standards, and Network Applications"
+    edicion: "IEEE Communications Surveys and Tutorials (versión de autor, arXiv:1509.00940v2, 2015)"
+    ubicacion: "§III.A.1 (acople inductivo) y §IV.A.1 (Qi)"
+    url: https://arxiv.org/abs/1509.00940
+    academica: true
+  - id: bgs-wmm
+    tipo: doc-oficial
+    autor: British Geological Survey
+    titulo: "World Magnetic Model 2025, servicio web de cálculo"
+    ubicacion: "latitud −34,6, longitud −58,38, fecha 2026-12-25"
+    url: https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=-34.6&longitude=-58.38&altitude=0&date=2026-12-25&format=json
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Se carga y no hay ningún contacto">
+
+Apoyás el celular en la base, suena el aviso y la batería empieza a subir. Entre los dos hay plástico y vidrio: ningún metal se toca.
+
+En la base hay una bobina con corriente alterna y en el teléfono hay otra<Cita f="openstax-up2" loc="introducción del cap. 14" />. En el estándar Qi, el de muchos teléfonos, la corriente de las cargas de hasta 5 W oscila entre 110 000 y 205 000 veces por segundo<Cita f="lu-carga" loc="§IV.A.1" />.
+
+¿Qué es lo que cruza el vidrio? ¿Y por qué no alcanza con conectarle una pila a la bobina de la base?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **campo** (*field*) es la respuesta anticipada a "¿qué le pasaría a algo si lo pongo acá?". A cada punto del espacio le corresponde una flecha, haya o no alguien que la sienta.
+
+El **campo eléctrico** lo hacen las cargas (y, como vas a ver, los campos magnéticos que cambian): empuja a cualquier otra carga, quieta o en movimiento. El **campo magnético** lo hacen las corrientes (cargas en movimiento) y los imanes: solo empuja cargas que se mueven<Cita f="openstax-up2" loc="§11.2" />.
+
+<Analogia titulo="El mapa de vientos">
+
+Un mapa de vientos pone una flecha en cada lugar: para dónde y con cuánta fuerza. Un campo es eso mismo. La analogía falla en que el viento es aire que se traslada, y en un campo eléctrico quieto no viaja nada de un lado al otro.
+
+</Analogia>
+
+Las **líneas de campo** son el dibujo de esas flechas: la flecha en un punto es tangente a la línea, donde se amontonan el campo es más fuerte y no se cruzan<Cita f="openstax-up2" loc="§5.6" />. Así queda una carga positiva junto a una negativa:
+
+<svg viewBox="0 0 320 180" width="100%" role="img" aria-label="Líneas de campo eléctrico que salen de una carga positiva, a la izquierda, y entran en una negativa, a la derecha, curvándose entre las dos.">
+<path d="M119 90 L125 90 L131 90 L137 90 L143 90 L149 90 L155 90 L161 90 L167 90 L173 90 L179 90 L185 90 L191 90 L197 90 L202 90 M116 96 L121 101 L125 105 L130 108 L135 112 L140 115 L145 118 L151 120 L157 121 L163 121 L169 120 L174 118 L180 115 L185 112 L190 109 L194 105 L199 101 L203 97 L204 96 M116 84 L121 79 L125 75 L130 72 L135 68 L140 65 L145 62 L151 60 L157 59 L163 59 L169 60 L174 62 L180 65 L185 68 L190 71 L194 75 L199 79 L203 83 L204 84 M110 99 L110 105 L110 111 L111 117 L112 123 L113 129 L114 135 L116 140 L118 146 L121 151 L124 156 L128 161 L132 166 L136 169 L141 172 L147 175 L153 176 L159 177 L165 177 L171 176 L176 174 L181 171 L186 167 L191 163 L195 159 L198 154 L201 148 L203 143 L205 137 L207 131 L208 126 L209 120 L209 114 L210 108 L210 102 L210 99 M110 81 L110 75 L110 69 L111 63 L112 57 L113 51 L114 45 L116 40 L118 34 L121 29 L124 24 L128 19 L132 14 L136 11 L141 8 L147 5 L153 4 L159 3 L165 3 L171 4 L176 6 L181 9 L186 13 L191 17 L195 21 L198 26 L201 32 L203 37 L205 43 L207 49 L208 54 L209 60 L209 66 L210 72 L210 78 L210 81 M104 96 L99 101 L95 105 L91 109 L87 114 L83 118 L79 123 L76 128 L72 133 L69 137 L65 142 L62 147 L59 153 L56 158 L53 163 L50 168 L48 174 L46 177 M274 177 L272 172 L269 167 L266 161 L263 156 L260 151 L257 146 L254 141 L250 136 L247 131 L243 126 L239 121 L235 117 L231 112 L227 108 L223 104 L219 99 L216 96 M104 84 L99 79 L95 75 L91 71 L87 66 L83 62 L79 57 L76 52 L72 47 L69 43 L65 38 L62 33 L59 27 L56 22 L53 17 L50 12 L48 6 L46 3 M274 3 L272 8 L269 13 L266 19 L263 24 L260 29 L257 34 L254 39 L250 44 L247 49 L243 54 L239 59 L235 63 L231 68 L227 72 L223 76 L219 81 L216 84 M101 90 L95 90 L89 90 L83 90 L77 90 L71 90 L65 90 L59 90 L53 90 L47 90 L41 90 L35 90 L29 90 L23 90 L17 90 L11 90 L5 90 L3 90 M317 90 L311 90 L305 90 L299 90 L293 90 L287 90 L281 90 L275 90 L269 90 L263 90 L257 90 L251 90 L245 90 L239 90 L233 90 L227 90 L221 90 L219 90" fill="none" stroke="currentColor" stroke-width="1" opacity="0.7" />
+<path d="M155 93 L161 90 L155 87 M155 124 L161 121 L155 118 M155 62 L161 59 L155 56 M155 180 L161 177 L155 174 M155 6 L161 3 L155 -0 M72 128 L71 134 L77 131 M255 137 L249 134 L250 141 M77 49 L71 46 L72 52 M250 39 L249 46 L255 43 M58 87 L52 90 L58 93 M274 87 L268 90 L274 93" fill="none" stroke="currentColor" stroke-width="1.5" />
+<circle cx="110" cy="90" r="9" fill="#dc2626" />
+<circle cx="210" cy="90" r="9" fill="#2563eb" />
+<text x="110" y="94" text-anchor="middle" fill="#fff" font-size="14">+</text>
+<text x="210" y="94" text-anchor="middle" fill="#fff" font-size="14">−</text>
+</svg>
+
+Y ahora, el cargador. Cuando **cambia** el flujo magnético que atraviesa una bobina (cuánto campo pasa por adentro), aparece en ella una tensión (**inducción**). Si el flujo no cambia, no hay tensión, por fuerte que sea el campo<Cita f="openstax-up2" loc="§13.1" />. Con un campo constante hace falta que la bobina gire respecto del campo, se deforme, o que entre, salga o pase a una zona donde el campo vale otra cosa: trasladarla rígida dentro de un campo uniforme no induce tensión neta. Acá las bobinas están quietas, así que tiene que cambiar el campo. Por eso la base usa alterna: con una pila, después del instante de conectar, el campo queda fijo.
+
+En una bobina la corriente tampoco salta de golpe. Probalo:
+
+<SimTransitorio modo="rl" consigna="Con 5 V, 10 Ω y 100 mH anotá τ y la corriente a 1τ. Pasá a 200 mH: ¿cambia la corriente final? Probá también la descarga." tension={5} resistencia={10} inductanciaMh={100} />
+
+El teléfono sintoniza su bobina a la frecuencia de trabajo<Cita f="lu-carga" loc="§III.A.1" />. La idea de sintonizar se ve en un circuito con bobina y capacitor, a frecuencias mucho más bajas que las de la base:
+
+<SimAlterna modo="rlc" consigna="A 50 Hz anotá la corriente. Apretá 'Ir a resonancia': ¿cuánto sube? Después llevá la frecuencia a 500 Hz: ¿vuelve a bajar?" tensionEficaz={10} resistencia={100} inductanciaMh={100} capacidadUf={10} frecuencia={50} />
+
+<Ojo titulo="Una línea de campo eléctrico no es una trayectoria">
+
+La línea de campo **eléctrico** dice para dónde apunta la **fuerza** (sobre una carga positiva), o sea la aceleración. La velocidad puede ir para otro lado, como en un tiro oblicuo, donde el peso apunta abajo y la piedra va en parábola. En las líneas de campo magnético ni siquiera eso: la fuerza es perpendicular a ellas.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Carga, campo y flujo
+
+<Formula nombre="Ley de Coulomb y campo" tex="F = \frac{1}{4\pi\varepsilon_0}\frac{|q_1 q_2|}{r^2} \qquad \vec E = \frac{\vec F}{q}">
+
+Cargas puntuales y quietas, en el vacío. $q$ en coulombs (C), $r$ en metros, $\frac{1}{4\pi\varepsilon_0} \approx 8{,}99\times10^9$ N·m²/C²<Cita f="openstax-up2" loc="§5.3" />. $\vec E$ se mide en N/C y sale de las cargas positivas; los campos de varias cargas se suman como vectores<Cita f="openstax-up2" loc="§5.4" />.
+
+</Formula>
+
+Dos cargas de 1 µC a 10 cm se empujan con 0,90 N.
+
+El **flujo** $\Phi_E = \int \vec E\cdot d\vec A$ cuenta cuánto campo atraviesa una superficie<Cita f="openstax-up2" loc="§6.1" />. La **ley de Gauss** dice que por una superficie **cerrada** $\Phi_E = q_{enc}/\varepsilon_0$: solo cuenta la carga encerrada<Cita f="openstax-up2" loc="§6.2" />.
+
+Vale siempre, pero sirve para **despejar** $E$ solo con simetría esférica, cilíndrica o plana<Cita f="openstax-up2" loc="§6.3" />. Para un hilo infinito con $\lambda$ C/m, un cilindro alrededor da $E\,2\pi rL = \lambda L/\varepsilon_0$, o sea $E = \lambda/(2\pi\varepsilon_0 r)$<Cita f="openstax-up2" loc="§6.3" />. Con 1 nC/m a 2 cm: 899 N/C.
+
+### Potencial y capacitor
+
+El **potencial** $V$ es energía por unidad de carga: $\Delta U = q\,\Delta V$, en volts (J/C). El cero se elige<Cita f="openstax-up2" loc="§7.2" />. El campo apunta hacia donde $V$ baja y mide qué tan rápido baja: $E_x = -dV/dx$<Cita f="openstax-up2" loc="§7.4" />.
+
+Por eso **campo cero no es potencial cero**. Poné dos cargas de 2 nC a 10 cm una de otra y mirá el punto medio (con $V=0$ en el infinito). Si tienen signos opuestos, ahí $V = 0$ y $E = 14\,380$ N/C. Si las dos son positivas, $E = 0$ y $V = 719$ V.
+
+Un **capacitor** de placas paralelas guarda carga $Q = CV$, con $C = \varepsilon_0 A/d$ si $d$ es chica frente a las placas y hay vacío (aire, casi igual)<Cita f="openstax-up2" loc="§8.1" />. La energía es $U = \tfrac12 CV^2$<Cita f="openstax-up2" loc="§8.3" />. Con $A = 0{,}04$ m², $d = 1$ mm y 9 V: $C = 354$ pF, $E = V/d = 9\,000$ V/m, $Q = 3{,}19$ nC y $U = 14{,}3$ nJ.
+
+### Fuerza y campo magnético
+
+<Formula nombre="Fuerza magnética" tex="\vec F = q\,\vec v\times\vec B \qquad \vec F = I\,\vec\ell\times\vec B">
+
+$B$ en teslas (T). Dedos según $\vec v$ (o la corriente), doblalos hacia $\vec B$: el pulgar da $\vec F$. Si la carga es **negativa**, al revés<Cita f="openstax-up2" loc="§11.2 y §11.4" />.
+
+</Formula>
+
+Un cable de 20 cm con 3 A hacia el este, en 0,5 T hacia el norte, recibe $IlB = 0{,}3$ N hacia **arriba**. La fuerza magnética sobre una carga es perpendicular a la velocidad: **no hace trabajo**, solo la desvía<Cita f="openstax-up2" loc="§11.3" />.
+
+El campo de una corriente se calcula sumando tramitos (**Biot-Savart**)<Cita f="openstax-up2" loc="§12.1" />. Con simetría alcanza **Ampère**, $\oint \vec B\cdot d\vec l = \mu_0 I_{enc}$ (corrientes estables), con $\mu_0 = 4\pi\times10^{-7}$ T·m/A<Cita f="openstax-up2" loc="§12.5" />:
+
+| Caso | Hipótesis | Campo |
+|---|---|---|
+| Cable recto | muy largo frente a la distancia $r$ | $\mu_0 I/(2\pi r)$ |
+| Solenoide | largo frente al radio; punto interior, lejos de las puntas | $\mu_0 n I$, con $n$ vueltas por metro |
+
+Con el pulgar en la corriente, los dedos dan el giro del campo alrededor del cable<Cita f="openstax-up2" loc="§12.2" />; en el solenoide, dedos con la corriente y pulgar según el campo interior<Cita f="openstax-up2" loc="§12.6" />. Ejemplos: 2 A a 5 cm de un cable dan 8 µT (la Tierra, del orden de 50 µT<Cita f="openstax-up2" loc="§11.2" />; en Buenos Aires el total es de unos 23 µT, y a una brújula la orientan los 17 µT horizontales<Cita f="bgs-wmm" />); 2 500 vueltas por metro con 0,5 A dan 1,57 mT. Dos cables paralelos con corrientes del mismo sentido se **atraen**<Cita f="openstax-up2" loc="§12.3" />.
+
+### Faraday, Lenz e inductancia
+
+<Formula nombre="Ley de Faraday" tex="\varepsilon = -N\,\frac{d\Phi_B}{dt}, \qquad \Phi_B = \int \vec B\cdot d\vec A">
+
+$\varepsilon$ en volts, $N$ vueltas, $\Phi_B$ en webers (1 Wb = 1 T·m²)<Cita f="openstax-up2" loc="§13.1" />.
+
+</Formula>
+
+El signo es la **ley de Lenz**: la corriente inducida va en el sentido que se opone al **cambio** de flujo<Cita f="openstax-up2" loc="§13.2" />. No al campo: al cambio. Mirando desde arriba una espira: si el flujo hacia arriba **crece**, la corriente es horaria (crea campo hacia abajo); si **decrece**, antihoraria.
+
+El campo eléctrico inducido hace trabajo neto en una vuelta cerrada, así que no tiene potencial asociado<Cita f="openstax-up2" loc="§13.4" />.
+
+La **inductancia** $L = N\Phi_B/I$ (henrios) da $\varepsilon = -L\,dI/dt$; en un solenoide largo, $L = \mu_0 N^2 A/\ell$<Cita f="openstax-up2" loc="§14.2" />. Guarda $U = \tfrac12 LI^2$<Cita f="openstax-up2" loc="§14.3" /> y en serie con $R$ tiene constante de tiempo $\tau = L/R$<Cita f="openstax-up2" loc="§14.4" />. Cuando la corriente de una bobina induce tensión en otra es **inducción mutua**<Cita f="openstax-up2" loc="§14.1" />: el cargador.
+
+Para un flujo senoidal $\Phi_0\sin(2\pi f t)$, el pico es $\varepsilon = N\,2\pi f\,\Phi_0$. Con 10 vueltas y $\Phi_0 = 2$ µWb (inventados): 18,8 V a 150 kHz y 6,3 mV a 50 Hz. Más frecuencia, más tensión con la misma bobina chica.
+
+### Maxwell, ondas y blindaje
+
+Las cuatro ecuaciones de **Maxwell** juntan Gauss, "no hay polos magnéticos sueltos", Faraday y Ampère con un agregado: un campo eléctrico que cambia también produce campo magnético<Cita f="openstax-up2" loc="§16.1" />. Entonces cada campo que cambia puede sostener al otro y viajar sin medio: una **onda electromagnética**<Cita f="openstax-up2" loc="§16.1" />, que en el vacío va a $c = 1/\sqrt{\mu_0\varepsilon_0} \approx 3{,}00\times10^8$ m/s, la velocidad de la luz<Cita f="openstax-up2" loc="§16.2" />.
+
+<Profundizar titulo="Meterse en una caja de metal">
+
+En un conductor en equilibrio electrostático las cargas se acomodan hasta que el campo adentro es cero, y la carga sobrante queda en la superficie<Cita f="openstax-up2" loc="§6.4" />. Si el conductor tiene una cavidad sin cargas y acercás cargas por afuera, en las paredes de la cavidad no aparece carga<Cita f="openstax-up2" loc="§6.4" />. Es la idea de la **jaula de Faraday** para apantallar. Este resultado es para campos eléctricos quietos. No dice nada sobre un imán: el de un parlante atraviesa una caja de aluminio, y para ondas hace falta otro análisis.
+
+</Profundizar>
+
+</Formal>

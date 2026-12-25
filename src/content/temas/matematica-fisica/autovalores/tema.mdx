@@ -1,0 +1,218 @@
+---
+titulo: "Autovalores, bases y proyecciones"
+area: matematica-fisica
+orden: 8
+resumen: Las direcciones que una matriz no gira sirven para calcular potencias enormes, ordenar páginas web y resumir datos. Y proyectar es cómo se responde cuando no hay solución exacta.
+materias:
+  - carrera: ing-informatica
+    codigo: "3645"
+    nombre: Álgebra y Geometría Analítica II
+prerrequisitos: [matematica-fisica/vectores-y-matrices]
+nivel: avanzado
+minutos: 20
+fuentes:
+  - id: ila
+    tipo: libro
+    autor: Dan Margalit y Joseph Rabinoff
+    titulo: Interactive Linear Algebra
+    edicion: Georgia Institute of Technology (versión web libre)
+    ubicacion: "§2.5 a §2.7, §5.1 a §5.6 y §6.3 a §6.5"
+    url: https://textbooks.math.gatech.edu/ila/
+  - id: bryan
+    tipo: articulo
+    autor: Kurt Bryan y Tanya Leise
+    titulo: "The $25,000,000,000 Eigenvector: The Linear Algebra behind Google"
+    edicion: "SIAM Review 48(3), 2006"
+    ubicacion: "§2 a §4 (versión de los autores)"
+    url: https://www.rose-hulman.edu/~bryan/googleFinalVersionFixed.pdf
+    academica: true
+  - id: ocw-simetricas
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "18.06SC Linear Algebra: Symmetric matrices and positive definiteness (resumen de la sesión 3.1)"
+    edicion: Fall 2011
+    url: https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/804ab1e53134741d2044d241b50a285e_MIT18_06SCF11_Ses3.1sum.pdf
+    academica: true
+  - id: ocw-pca
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "9.40 Introduction to Neural Computation, Lecture 17: Principal Components Analysis"
+    edicion: Spring 2018
+    url: https://ocw.mit.edu/courses/9-40-introduction-to-neural-computation-spring-2018/23203cb47ede79bfc5c8c6b1ae2774f2_MIT9_40S18_Lec17.pdf
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="¿Qué página va primero?">
+
+Un buscador encontró cuatro páginas que hablan de lo que pediste. La 1 enlaza a las otras tres, la 2 a la 3 y la 4, la 3 solo a la 1, y la 4 a la 1 y la 3. ¿En qué orden las mostrás?
+
+Contar enlaces entrantes no alcanza: un enlace desde una página importante tendría que valer más. Pero la importancia de esa página depende de quién la enlaza a ella. La definición se muerde la cola<Cita f="bryan" loc="§2.1" />.
+
+Con millones de páginas no se puede ir probando. La salida es escribir la definición como una matriz y buscar un vector que la matriz devuelva igual.
+
+</CasoReal>
+
+<Intuicion>
+
+En [Vectores y matrices](/campus-personal/matematica-fisica/vectores-y-matrices/) viste que un **autovector** es un vector no nulo que la matriz no saca de su recta: solo lo multiplica por un número, el **autovalor**<Cita f="ila" loc="§5.1" />. Ahora viene para qué sirve.
+
+Si aplicás la matriz muchas veces, en la dirección de un autovector no hay nada que calcular: diez aplicaciones son multiplicar diez veces por el mismo número. Y si todo vector se puede armar sumando autovectores, sabés qué pasa con cualquiera.
+
+<Analogia titulo="Los ejes de una masa de pizza">
+
+Estirás la masa al doble a lo largo de una diagonal y la dejás igual en otra. Un punto cualquiera se mueve en diagonal rara. Si lo describís con "cuánto en cada una de esas dos direcciones", la cuenta es trivial: uno se duplica, el otro no cambia. La analogía falla cuando la matriz gira todo, porque ahí no hay ninguna dirección real que quede en su lugar.
+
+</Analogia>
+
+<SimTransformacion2D
+  consigna="Las rectas punteadas son las de autovectores. Arrastrá v hasta (1; 2): ¿qué pasa con Av? Llevalo a (1; −1): ¿por cuánto se multiplica? ¿Son perpendiculares las dos rectas?"
+  titulo="Dos direcciones que no giran"
+  matriz={[[3, -1], [-2, 2]]}
+  editable={true}
+  mostrarAutovectores={true}
+  vector={[1, 1]}
+/>
+
+<SimTransformacion2D
+  consigna="Con la cizalla hay una sola recta y dice λ = 1 dos veces. Subí c a 0,1: ¿cuántas rectas hay ahora? Bajalo a −0,1: ¿qué dicen los autovalores? Terminá probando el preset de rotación."
+  titulo="Cuando faltan direcciones"
+  preset="cizalla"
+  editable={true}
+  mostrarAutovectores={true}
+/>
+
+Tres cosas para llevarte: a veces hay direcciones de sobra, a veces faltan (la cizalla) y a veces no hay ninguna real (la rotación). Un cambio de 0,1 en un número alcanza para pasar de un caso a otro.
+
+La otra mitad del tema es **proyectar**. Tenés un punto fuera de un plano y querés el punto del plano más cercano: bajás en perpendicular. Cuando un sistema no tiene solución, eso es lo mejor que se puede responder.
+
+<Ojo>
+
+Autovalor 0 no quiere decir "no hay autovector". Quiere decir que hay un vector no nulo que la matriz manda al origen, y por eso la matriz no se puede invertir<Cita f="ila" loc="§5.1" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Espacio, base y dimensión
+
+$\mathbb{R}^n$ es el ejemplo de **espacio vectorial** que vas a usar: se pueden sumar vectores y multiplicarlos por números. Un **subespacio** (*subspace*) es un subconjunto que contiene al vector cero y no se escapa al sumar dos de sus vectores ni al multiplicarlos por un número<Cita f="ila" loc="§2.6" />.
+
+Un conjunto es **linealmente independiente** si la única combinación que da cero es la de todos los coeficientes en cero<Cita f="ila" loc="§2.5" />. Una **base** es un conjunto independiente que genera el subespacio, y la **dimensión** es cuántos vectores tiene: todas las bases tienen la misma cantidad<Cita f="ila" loc="§2.7" />.
+
+Ejemplo: en el plano $x + y + z = 0$ se despeja $z = -x - y$. Una base es $(1,0,-1)$ y $(0,1,-1)$, así que la dimensión es 2. El plano $x + y + z = 1$ no es subespacio: no contiene al cero.
+
+### La misma transformación en otra base
+
+Poné los vectores de una base como columnas de $P$. Entonces $B = P^{-1}AP$ es la matriz de la misma transformación escrita en esas coordenadas: $P$ traduce a las coordenadas de siempre, $A$ actúa y $P^{-1}$ traduce de vuelta. $A$ y $B$ se llaman **semejantes** y tienen el mismo polinomio característico, traza y determinante<Cita f="ila" loc="§5.3" />.
+
+### El polinomio característico
+
+$A\mathbf{v} = \lambda\mathbf{v}$ con $\mathbf{v} \ne 0$ pide que $A - \lambda I$ aplaste un vector, o sea $\det(A - \lambda I) = 0$. Para 2×2 queda<Cita f="ila" loc="§5.2" />:
+
+<Formula nombre="Polinomio característico 2×2" tex="p(\lambda) = \lambda^2 - \operatorname{tr}(A)\,\lambda + \det A">
+
+$\operatorname{tr}(A)$ es la **traza**, la suma de la diagonal.
+
+</Formula>
+
+Para $A = \begin{pmatrix} 3 & -1 \\ -2 & 2 \end{pmatrix}$: $\lambda^2 - 5\lambda + 4 = 0$, o sea $\lambda = 4$ y $\lambda = 1$. Con $\lambda = 4$, $(A - 4I)\mathbf{v} = 0$ da $-x - y = 0$: $\mathbf{v}_1 = (1,-1)$. Con $\lambda = 1$ da $2x - y = 0$: $\mathbf{v}_2 = (1,2)$. Comprobación: $A\mathbf{v}_1 = (4,-4)$ y $A\mathbf{v}_2 = (1,2)$.
+
+### Diagonalizar y calcular potencias
+
+Una matriz de $n \times n$ es **diagonalizable** si tiene $n$ autovectores linealmente independientes. Entonces $A = PDP^{-1}$, con los autovectores en las columnas de $P$ y sus autovalores, en el mismo orden, en la diagonal de $D$<Cita f="ila" loc="§5.4" />. Y $A^n = PD^nP^{-1}$<Cita f="ila" loc="§5.3" />, donde elevar $D$ es elevar cada número.
+
+Con la matriz del ejemplo, $P = \begin{pmatrix} 1 & 1 \\ -1 & 2 \end{pmatrix}$, $D = \operatorname{diag}(4, 1)$ y $P^{-1} = \frac13 \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}$. De ahí:
+
+$$
+A^n = \frac13 \begin{pmatrix} 2\cdot 4^n + 1 & 1 - 4^n \\ 2 - 2\cdot 4^n & 4^n + 2 \end{pmatrix}
+$$
+
+Con $n = 1$ vuelve $A$, y $A^5 = \begin{pmatrix} 683 & -341 \\ -682 & 342 \end{pmatrix}$ sin multiplicar cinco veces.
+
+### Cuándo no se puede
+
+La **multiplicidad algebraica** es cuántas veces se repite $\lambda$ como raíz. La **geométrica** es la dimensión de su autoespacio (cuántos autovectores independientes le tocan). La geométrica va de 1 a la algebraica, y la matriz se diagonaliza cuando las geométricas suman $n$<Cita f="ila" loc="§5.4" />.
+
+| Matriz | $\lambda$ | Alg. | Geom. | ¿Diagonalizable? |
+|---|---|---|---|---|
+| $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ | 1 | 2 | 1 | no |
+| $\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$ | 2 | 2 | 2 | sí (ya es diagonal) |
+
+Autovectores de autovalores distintos son independientes<Cita f="ila" loc="§5.1" />: con $n$ autovalores distintos, se diagonaliza. La vuelta no vale, como muestra la segunda fila.
+
+Los autovalores pueden ser **complejos**: la rotación de 90° tiene $\lambda^2 + 1 = 0$, o sea $\pm i$. En los reales no se diagonaliza; con números complejos, sí. Una matriz real de 2×2 con autovalores no reales es semejante a una rotación con escala<Cita f="ila" loc="§5.5" />.
+
+Las **simétricas** ($A = A^T$) con entradas reales nunca traen problemas: autovalores reales y autovectores que se pueden elegir perpendiculares y de largo 1. Entonces $A = Q\Lambda Q^T$, sin invertir nada<Cita f="ocw-simetricas" />.
+
+### Proyectar y medir distancias
+
+El **producto interno** (*dot product*) de $\mathbf{u}$ y $\mathbf{v}$ es $\sum u_i v_i$; si da 0, son ortogonales. La proyección de $\mathbf{v}$ sobre un subespacio $W$ es el punto de $W$ más cercano, y lo que sobra, $\mathbf{v} - \mathbf{p}$, es ortogonal a todo $W$. Su largo es la **distancia** de $\mathbf{v}$ a $W$<Cita f="ila" loc="§6.3" />.
+
+Sobre una recta: $\mathbf{p} = \frac{\mathbf{v}\cdot\mathbf{u}}{\mathbf{u}\cdot\mathbf{u}}\,\mathbf{u}$<Cita f="ila" loc="§6.3" />. Sobre un subespacio con base en las columnas de $A$:
+
+<Formula nombre="Ecuaciones normales" tex="A^T A\,\mathbf{c} = A^T \mathbf{v}, \qquad \mathbf{p} = A\,\mathbf{c}">
+
+Se resuelven los coeficientes $\mathbf{c}$ y con ellos se arma la proyección $\mathbf{p}$<Cita f="ila" loc="§6.3" />.
+
+</Formula>
+
+Ejercicio tipo parcial: $W$ generado por $\mathbf{u}_1 = (1,1,0)$ y $\mathbf{u}_2 = (0,1,1)$, y $\mathbf{v} = (1,2,4)$.
+
+1. $A^TA = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ y $A^T\mathbf{v} = (3, 6)$.
+2. $\mathbf{c} = (0, 3)$, así que $\mathbf{p} = (0,3,3)$.
+3. $\mathbf{v} - \mathbf{p} = (1,-1,1)$, que da 0 contra $\mathbf{u}_1$ y contra $\mathbf{u}_2$. Distancia: $\sqrt3$.
+
+<Ojo titulo="El atajo que solo vale con base ortogonal">
+
+Sumar las proyecciones sobre cada vector de la base funciona **si los vectores son ortogonales entre sí**<Cita f="ila" loc="§6.4" />. Acá $\mathbf{u}_1 \cdot \mathbf{u}_2 = 1$. El atajo da $(1{,}5;\ 4{,}5;\ 3)$, y el resto $(-0{,}5;\ -2{,}5;\ 1)$ no es ortogonal a $\mathbf{u}_1$.
+
+</Ojo>
+
+Si la base no es ortogonal, se la puede convertir con **Gram-Schmidt**: a cada vector se le resta su proyección sobre los anteriores<Cita f="ila" loc="§6.4" />.
+
+### Mínimos cuadrados es una proyección
+
+Si $A\mathbf{x} = \mathbf{b}$ no tiene solución, se busca el $\mathbf{x}$ que deja $A\mathbf{x}$ lo más cerca posible de $\mathbf{b}$: se proyecta $\mathbf{b}$ sobre las columnas de $A$ resolviendo $A^TA\,\mathbf{x} = A^T\mathbf{b}$<Cita f="ila" loc="§6.5" />.
+
+Para la recta $y = o + mx$ sobre los puntos $(1,2)$, $(2,3)$, $(3,5)$ y $(4,6)$, $A$ tiene una columna de unos y otra con las $x$. Sale $o = 0{,}5$ y $m = 1{,}4$. Los restos son $0{,}1;\ -0{,}3;\ 0{,}3;\ -0{,}1$: suman 0 y dan 0 contra las $x$, o sea son ortogonales a las dos columnas.
+
+### PageRank: el autovector de autovalor 1
+
+Cada página reparte su puntaje en partes iguales entre las que enlaza. Con las cuatro del caso, el puntaje $\mathbf{x}$ tiene que cumplir $A\mathbf{x} = \mathbf{x}$<Cita f="bryan" loc="§2.1" />:
+
+$$
+A = \begin{pmatrix} 0 & 0 & 1 & 1/2 \\ 1/3 & 0 & 0 & 0 \\ 1/3 & 1/2 & 0 & 1/2 \\ 1/3 & 1/2 & 0 & 0 \end{pmatrix}
+$$
+
+La solución es proporcional a $(12, 4, 9, 6)$: la página 1 gana, aunque la 3 recibe más enlaces.
+
+Con webs desconectadas puede haber más de un ranking posible. El arreglo es mezclar con saltos al azar, $M = (1-m)A + mS$, donde $S$ tiene $1/n$ en todos lados; el artículo cuenta que el valor original habría sido $m = 0{,}15$<Cita f="bryan" loc="§3.1" />. El artículo supone además que ninguna página se queda sin enlaces salientes. Para calcularlo se multiplica por $M$ una y otra vez (**método de las potencias**)<Cita f="bryan" loc="§4" />:
+
+```python
+A = [[0, 0, 1, 1/2], [1/3, 0, 0, 0], [1/3, 1/2, 0, 1/2], [1/3, 1/2, 0, 0]]
+x = [0.25] * 4
+for _ in range(30):
+    x = [0.85 * sum(a * b for a, b in zip(fila, x)) + 0.15 / 4 for fila in A]
+print([round(v, 3) for v in x])   # [0.368, 0.142, 0.288, 0.202]
+```
+
+Se probó desde 204 repartos iniciales distintos (todo a una sola página, repartos al azar) y todos llegaron al mismo resultado.
+
+<Profundizar titulo="Por qué sin la mezcla puede no llegar nunca">
+
+El método de las potencias necesita que los demás autovalores sean, en valor absoluto, menores que 1<Cita f="bryan" loc="§4" />. Con dos páginas que solo se enlazan entre sí, $A = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ tiene autovalores 1 y $-1$. Arrancando en $(1,0)$ salta a $(0,1)$ y vuelve, para siempre. Arrancando en $(0{,}5;\ 0{,}5)$ parece que converge porque ya estaba ahí: una sola corrida te puede engañar.
+
+</Profundizar>
+
+<Profundizar titulo="Componentes principales (PCA)">
+
+Para resumir datos con menos números: restás el promedio de cada variable, armás la matriz de covarianzas $\Sigma = \frac1m ZZ^T$ (los datos centrados van en las columnas de $Z$) y buscás sus autovectores. Los de autovalor más grande son las direcciones con más variación, y los **componentes principales** son las proyecciones de los datos sobre ellos<Cita f="ocw-pca" />. $\Sigma$ es simétrica, así que esas direcciones son perpendiculares.
+
+Con los puntos $(2,1)$, $(-2,-1)$, $(1,2)$ y $(-1,-2)$ queda $\Sigma = \begin{pmatrix} 2{,}5 & 2 \\ 2 & 2{,}5 \end{pmatrix}$, con $\lambda = 4{,}5$ en $(1,1)$ y $\lambda = 0{,}5$ en $(1,-1)$. Quedándote solo con la primera dirección conservás $4{,}5/5 = 90\,\%$ de la variación.
+
+</Profundizar>
+
+</Formal>

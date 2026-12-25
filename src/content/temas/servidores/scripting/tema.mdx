@@ -1,0 +1,308 @@
+---
+titulo: "Scripting: automatizar sin romper todo"
+area: servidores
+orden: 5
+resumen: Cómo escribir un script de Bash que se pueda probar sin miedo, cortar a la mitad y correr dos veces, con comillas, modo estricto y sus límites, candado, simulacro y tareas programadas.
+materias:
+  - carrera: ing-informatica
+    codigo: "3654"
+    nombre: Virtualización de Hardware
+prerrequisitos:
+  - servidores/linux-procesos-systemd-logs
+nivel: intermedio
+minutos: 10
+fuentes:
+  - id: man-bash
+    tipo: doc-oficial
+    autor: GNU Project (Linux man-pages)
+    titulo: bash(1)
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    edicion: comportamiento probado con bash 5.2.21
+    ubicacion: Pipelines, Parameter Expansion y SHELL BUILTIN COMMANDS
+  - id: sc2115
+    tipo: doc-oficial
+    autor: ShellCheck
+    titulo: "SC2115: use ${var:?} to ensure this never expands to /"
+    url: https://www.shellcheck.net/wiki/SC2115
+  - id: man-flock
+    tipo: doc-oficial
+    autor: util-linux (Linux man-pages)
+    titulo: flock(1)
+    url: https://man7.org/linux/man-pages/man1/flock.1.html
+    edicion: probado con util-linux 2.39.3
+  - id: man-systemctl
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: systemctl(1)
+    url: https://man7.org/linux/man-pages/man1/systemctl.1.html
+    ubicacion: enable, daemon-reload y list-timers
+  - id: man-loginctl
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: loginctl(1)
+    url: https://man7.org/linux/man-pages/man1/loginctl.1.html
+    ubicacion: enable-linger
+  - id: man-sed
+    tipo: doc-oficial
+    autor: GNU Project (Linux man-pages)
+    titulo: sed(1)
+    url: https://man7.org/linux/man-pages/man1/sed.1.html
+  - id: man-grep
+    tipo: doc-oficial
+    autor: GNU Project (Linux man-pages)
+    titulo: grep(1)
+    url: https://man7.org/linux/man-pages/man1/grep.1.html
+  - id: posix-awk
+    tipo: doc-oficial
+    autor: The Open Group
+    titulo: awk (POSIX.1-2024, Shell and Utilities)
+    url: https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html
+    edicion: Issue 8, 2024
+  - id: ps-pipelines
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: about_Pipelines
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines?view=powershell-7.5
+    edicion: PowerShell 7.5
+  - id: systemd-timer
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: systemd.timer(5)
+    url: https://man7.org/linux/man-pages/man5/systemd.timer.5.html
+    edicion: probado con systemd 255
+  - id: man-crontab
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: crontab(5)
+    url: https://man7.org/linux/man-pages/man5/crontab.5.html
+  - id: ansible-playbooks
+    tipo: doc-oficial
+    autor: Ansible
+    titulo: Ansible playbooks
+    url: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html
+    ubicacion: Desired state and idempotency
+  - id: mit-shell
+    tipo: curso-abierto
+    autor: MIT, The Missing Semester of Your CS Education
+    titulo: Shell Tools and Scripting
+    url: https://missing.csail.mit.edu/2020/shell-tools/
+    edicion: "2020"
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Anduvo un año, hasta que la variable vino vacía">
+
+Un script nocturno limpia temporales con `rm -rf "$DIR/"*`. Durante un año anduvo. Una noche cambió un archivo de configuración, `DIR` llegó vacía y la línea pasó a decir `rm -rf "/"*`. (Caso ilustrativo. **No la pruebes.**)
+
+El script no tenía errores de sintaxis y nadie lo había tocado.
+
+¿Cómo escribís algo que corre solo, de noche, para que su peor día sea "no hizo nada"?
+
+</CasoReal>
+
+<Intuicion>
+
+Un script es una persona muy obediente y sin criterio: hace exactamente lo escrito, con lo que haya en las variables. La prolijidad no está en el caso feliz sino en qué hace cuando algo falta, falla o se corta.
+
+<Analogia titulo="La mudanza">
+
+Antes de tirar cajas, mirás la etiqueta de la habitación (¿es la correcta?), anotás qué vas a tirar antes de tirarlo, no tirás el original hasta tener la copia guardada, y no dejás que dos personas vacíen el mismo cuarto a la vez. Si te interrumpen, cualquiera puede retomar sin romper nada.
+
+</Analogia>
+
+Cuando algo programado falla, lo ves en cómo terminó y en si alguien lo vuelve a intentar:
+
+<SimMaquinaEstados
+  preset="unidad-systemd"
+  titulo="Un proceso que falla y vuelve a arrancar"
+  consigna="Con los dos interruptores prendidos, tocá 'el proceso muere' cada vez que vuelva a active, rápido. Después apagá Restart=on-failure, reiniciá y repetí."
+/>
+
+Con reinicio y límite, a la quinta muerte en 10 segundos queda `failed`. Sin reinicio, queda `failed` a la primera. El simulador muestra un servicio que corre siempre; una tarea programada corre y termina, pero la pregunta es la misma: quién se entera del código de salida distinto de cero.
+
+</Intuicion>
+
+<Formal>
+
+### Cuándo un script
+
+Para encadenar programas que ya existen y repetir una tarea corta, sí. Si aparecen estructuras de datos, mucha lógica o manejo fino de errores, pasá a un lenguaje de programación. En PowerShell, lo que viaja por la tubería son objetos con propiedades, no texto<Cita f="ps-pipelines" />. Para dejar **muchas máquinas en un estado**, una herramienta declarativa como Ansible describe el resultado y sus módulos suelen no hacer nada si ya está; no todos, así que se prueba antes<Cita f="ansible-playbooks" />. De PowerShell y de Ansible no hay código en este tema: acá no se probó ninguno; lo que se dice sale de su documentación.
+
+### Comillas y códigos de salida
+
+Sin comillas, el resultado de una variable se parte por espacios y además se expande como patrón<Cita f="man-bash" loc="Word Splitting" />: `rm $archivo` con `app uno.log` intenta borrar dos cosas. Escribí `"$archivo"`. Para recorrer archivos usá un patrón (`for f in "$dir"/*.log`), no la salida de `ls`. Todo comando termina con un número: 0 es éxito y lo demás, falla<Cita f="mit-shell" />.
+
+### set -euo pipefail y sus límites
+
+`-e` corta ante una falla, `-u` ante una variable no definida y `pipefail` hace que la tubería falle si falla cualquiera de sus partes<Cita f="man-bash" loc="set" />. No es una red completa<Cita f="man-bash" loc="set -e" />. Este script solo imprime:
+
+```bash
+# Cuatro límites de set -euo pipefail. No borra ni escribe nada: solo imprime.
+set -euo pipefail
+
+falla_adentro() { false; echo "1) seguí después del false"; }
+if falla_adentro; then echo "1) y el if dio verdadero"; fi
+
+con_local() { local x=$(false); echo "2) local tapó el error: \$?=0"; }
+con_local
+
+DIR=""
+echo "3) con DIR vacía, \"\$DIR/\"* apunta a: $(echo "$DIR/"* | cut -c1-20)..."
+( : "${DIR:?falta DIR}" ) 2>/dev/null || echo "3) \${DIR:?} sí la frena"
+
+estado=0
+seq 100000 | head -n 1 >/dev/null || estado=$?
+echo "4) seq | head -n 1 con pipefail termina en $estado"
+
+i=0
+echo "5) antes de (( i++ ))"
+((i++))
+echo "no se llega acá"
+```
+
+Con bash 5.2.21 sale (la línea 3 recortada):
+
+```text
+1) seguí después del false
+1) y el if dio verdadero
+2) local tapó el error: $?=0
+3) con DIR vacía, "$DIR/"* apunta a: /bin /bin.usr-is-mer...
+3) ${DIR:?} sí la frena
+4) seq | head -n 1 con pipefail termina en 141
+5) antes de (( i++ ))
+```
+
+Y termina con código 1, sin llegar al final. La trampa del caso real es la 3: **vacía no es lo mismo que no definida**, así que `-u` no la frena. `${DIR:?}` corta si está vacía o sin definir<Cita f="man-bash" loc="Parameter Expansion" />, que es lo que recomienda ShellCheck para este patrón<Cita f="sc2115" />. ShellCheck es un analizador que avisa estos errores sin ejecutar el script.
+
+### Un script que aguanta
+
+`archivar.sh` comprime los `.log` viejos de una carpeta. Lo que lo protege:
+
+- **Marca de permiso:** solo actúa donde existe `.se-puede-archivar`. Una ruta vacía o equivocada no hace nada.
+- **Simulacro por defecto:** sin `--aplicar` no escribe ni borra.
+- **Candado:** `flock -n` no deja correr dos a la vez<Cita f="man-flock" />. Los procesos hijos heredan el candado, por eso el `sleep` lo cierra con `9>&-`.
+- **Archivo entero o nada:** comprime en un temporal y lo renombra con `mv` dentro de la misma carpeta; recién después borra el original.
+- **Limpieza con `trap`:** borra el temporal al salir<Cita f="man-bash" loc="trap" />. Con `kill -9` no corre; el resto lo limpia la corrida siguiente.
+- **Repetible:** si el `.gz` ya existe, borra el original solo si el contenido es idéntico.
+
+Lo probé con nombres con espacios y uno que empieza con guion, carpeta vacía, ruta vacía, dos corridas a la vez y cortes con `TERM` y `KILL`. Límite: no lo uses sobre un log que alguien está escribiendo, porque lo que entre entre la copia y el borrado se pierde. Tampoco probé un corte de luz: el script no espera a que la copia baje al disco antes de borrar el original.
+
+<Profundizar titulo="archivar.sh y preparar.sh completos">
+
+```bash
+#!/usr/bin/env bash
+# Comprime los .log viejos de UNA carpeta marcada. Sin --aplicar solo muestra qué haría.
+set -euo pipefail
+
+uso() { echo "uso: $0 [--aplicar] [--dias N] CARPETA" >&2; exit 2; }
+
+aplicar=0
+dias=7
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --aplicar) aplicar=1; shift ;;
+    --dias) [[ ${2-} =~ ^[0-9]+$ ]] || uso; dias=$((10#$2)); shift 2 ;;
+    -*) uso ;;
+    *) break ;;
+  esac
+done
+[[ $# -eq 1 && -n $1 ]] || uso
+dir=$(CDPATH='' cd -- "$1" && pwd -P)
+[[ -f $dir/.se-puede-archivar ]] || { echo "sin la marca .se-puede-archivar no toco nada: $1" >&2; exit 3; }
+
+shopt -s nullglob
+tmp=
+trap '[[ -z $tmp ]] || rm -f -- "$tmp"' EXIT
+if ((aplicar)); then
+  exec 9>>"$dir/.candado"
+  flock -n 9 || { echo "ya hay otra corrida en curso" >&2; exit 4; }
+  rm -f -- "$dir"/.parcial.*          # restos de una corrida matada de golpe
+fi
+
+limite=$(($(date +%s) - dias * 86400))
+total=0
+for f in "$dir"/*.log; do
+  [[ -f $f && ! -L $f ]] || continue
+  fecha=$(stat -c %Y -- "$f")
+  ((fecha < limite)) || continue
+  total=$((total + 1))
+  nombre=${f##*/}
+  if ((!aplicar)); then
+    echo "archivaría: $nombre"
+    continue
+  fi
+  if [[ -e $f.gz ]]; then             # quedó de antes: borrar solo si es copia exacta
+    zcat -- "$f.gz" | cmp -s - "$f" || { echo "no piso $nombre.gz: tiene otro contenido" >&2; exit 5; }
+  else
+    tmp=$(mktemp "$dir/.parcial.XXXXXX")
+    gzip -c -- "$f" >"$tmp"
+    sleep "${PAUSA:-0}" 9>&-          # para ensayar un corte; 9>&-: el hijo no hereda el candado
+    chmod --reference="$f" -- "$tmp"
+    touch -r "$f" -- "$tmp"
+    mv -- "$tmp" "$f.gz"              # aparece entero o no aparece
+    tmp=
+  fi
+  rm -- "$f"
+  echo "archivado: $nombre"
+done
+
+if ((aplicar)); then echo "$total archivo(s) archivado(s)"; else echo "$total archivo(s); nada cambió (agregá --aplicar)"; fi
+```
+
+`preparar.sh` arma una carpeta nueva para practicar:
+
+```bash
+# Crea una carpeta NUEVA de práctica con logs viejos, uno reciente y nombres con espacios.
+set -euo pipefail
+zona=$(mktemp -d "${TMPDIR:-/tmp}/practica.XXXXXX")
+mkdir "$zona/logs" "$zona/vacia"
+touch "$zona/logs/.se-puede-archivar" "$zona/vacia/.se-puede-archivar"
+for n in "app uno.log" "app dos.log" "-raro.log"; do
+  seq 1000 >"$zona/logs/$n"
+  touch -d '30 days ago' -- "$zona/logs/$n"
+done
+echo "de hoy" >"$zona/logs/de hoy.log"
+echo "$zona"
+```
+
+</Profundizar>
+
+### Tres recetas de texto
+
+Con un `app.log` de líneas `ERROR db timeout 30`, `INFO ok 12`, `ERROR disk full 5`, `INFO ok 7`:
+
+```bash
+grep -c '^ERROR' app.log                     # 2
+awk '{ s[$1] += $NF } END { for (n in s) print n, s[n] }' app.log | sort   # ERROR 35, INFO 19
+sed -E 's/(clave|token)=[^ ]+/\1=***/g' <<< 'usuario=ana clave=abc123'     # usuario=ana clave=***
+```
+
+`grep` filtra líneas<Cita f="man-grep" />, `awk` trabaja por columnas y acumula<Cita f="posix-awk" />, `sed` transforma texto<Cita f="man-sed" />.
+
+### Programarlo
+
+Un temporizador de systemd dispara una unidad; con `Persistent=true`, si la máquina estaba apagada a la hora prevista, corre al volver a activarse<Cita f="systemd-timer" />. `archivar.service`:
+
+```ini
+[Service]
+Type=oneshot
+ExecStart=%h/bin/archivar.sh --aplicar %h/app/logs
+```
+
+`archivar.timer`:
+
+```ini
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Son unidades de usuario (van en `~/.config/systemd/user/`). Guardar los archivos no alcanza: corré `systemctl --user daemon-reload` y `systemctl --user enable --now archivar.timer`, y comprobá la próxima hora con `systemctl --user list-timers`<Cita f="man-systemctl" />. En un servidor sin sesión abierta hace falta además `loginctl enable-linger`<Cita f="man-loginctl" />.
+
+Con `cron` alcanza una línea, pero el entorno es mínimo y el intérprete por defecto es `/bin/sh`<Cita f="man-crontab" />: usá rutas completas. Las claves no van escritas en el script ni en la línea de cron: van en un archivo aparte que solo pueda leer el usuario de la tarea. Y la primera corrida real nunca es en producción.
+
+</Formal>

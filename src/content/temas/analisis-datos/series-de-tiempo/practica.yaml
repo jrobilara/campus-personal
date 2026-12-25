@@ -1,0 +1,227 @@
+# Cálculos hechos con Python 3.12 (stdlib). Todos los datos son inventados.
+tarjetas:
+  - id: t-orden-es-dato
+    frente: ¿Qué perdés si mezclás al azar las filas de una serie de tiempo?
+    dorso: La tendencia, la estación y la relación entre valores vecinos, porque el orden es parte del dato.
+    fuente: fpp3
+  - id: t-estacion-vs-ciclo
+    frente: ¿Qué distingue a una estacionalidad de un ciclo?
+    dorso: La estacionalidad tiene un período fijo y conocido; el ciclo sube y baja sin frecuencia fija.
+    fuente: fpp3
+  - id: t-aditiva-o-multiplicativa
+    frente: Las oscilaciones de diciembre son cada año más grandes a medida que crecen las ventas. ¿Qué descomposición probás?
+    dorso: La multiplicativa, porque la oscilación crece en proporción al nivel.
+    fuente: fpp3
+  - id: t-media-movil-2x4
+    frente: ¿Por qué en datos trimestrales la media móvil centrada usa cinco puntos con las puntas a la mitad?
+    dorso: Para que cada trimestre del año pese lo mismo y el resultado quede centrado en un trimestre.
+    fuente: fpp3
+  - id: t-acf-estacional
+    frente: En datos mensuales con estacionalidad anual, ¿en qué rezago esperás que resalte la autocorrelación?
+    dorso: En el rezago 12 y sus múltiplos.
+    fuente: fpp3
+  - id: t-ingenuo-estacional
+    frente: ¿Qué pronostica el método ingenuo estacional para marzo que viene?
+    dorso: El valor observado en el último marzo.
+    fuente: fpp3
+  - id: t-ses-alfa-uno
+    frente: ¿A qué se reduce el suavizado exponencial simple con alfa igual a 1?
+    dorso: Al pronóstico ingenuo, o sea repetir el último valor observado.
+    fuente: fpp3
+  - id: t-origen-movil
+    frente: En la validación con origen móvil, ¿con qué datos se entrena el pronóstico de un período?
+    dorso: Solo con los anteriores a ese período.
+    fuente: fpp3
+  - id: t-mape-cero
+    frente: ¿Qué le pasa al MAPE si algún valor real es cercano a cero?
+    dorso: Toma valores extremos, y con un real exactamente cero queda indefinido.
+    fuente: fpp3
+  - id: t-espuria-diferencias
+    frente: Dos series con tendencia correlacionan 0,9. ¿Qué mirás antes de creer que se relacionan?
+    dorso: La correlación entre sus cambios de un período al siguiente, y los residuos del ajuste.
+    fuente: fpp3
+
+ejercicios:
+  - id: e-media-movil-anio2
+    tipo: numerico
+    enunciado: |
+      Ventas trimestrales: T3 del año 1 = 101, T4 del año 1 = 138, y en el año 2: T1 = 104, T2 = 120, T3 = 115. Calculá la tendencia del T1 del año 2 con la media móvil 2×4 (cinco trimestres, las puntas a la mitad).
+    respuesta: 117.5
+    tolerancia:
+      absoluta: 0.05
+    unidad: millones
+    explicacion: |
+      $(0{,}5 \cdot 101 + 138 + 104 + 120 + 0{,}5 \cdot 115) / 4 = 470 / 4 = 117{,}5$.
+    erroresComunes:
+      - valor: 115.75
+        explicacion: Promediaste cuatro trimestres seguidos; con período par ese promedio queda entre dos trimestres, no centrado en uno.
+      - valor: 115.6
+        explicacion: Promediaste los cinco con el mismo peso, y así un trimestre del año cuenta dos veces.
+    fuente: fpp3
+  - id: e-deflactar
+    tipo: numerico
+    enunciado: |
+      En enero de 2025 vendiste 10,0 millones con un índice de precios de 100. En enero de 2026 vendiste 14,0 millones con el índice en 135. ¿Cuánto creció la venta en términos reales, en porcentaje y con un decimal?
+    respuesta: 3.7
+    tolerancia:
+      absoluta: 0.1
+    unidad: "%"
+    explicacion: |
+      A precios de enero de 2025, la venta de 2026 es $14 / 135 \times 100 = 10{,}37$ millones. Contra 10,0 es 3,7 % más.
+    erroresComunes:
+      - valor: 40
+        explicacion: Ese es el crecimiento en pesos corrientes, que incluye la suba de precios.
+      - valor: 5
+        explicacion: Restaste los porcentajes (40 − 35). La cuenta es un cociente, 1,40 / 1,35.
+    fuente: fpp3
+  - id: e-mape-un-valor-chico
+    tipo: numerico
+    enunciado: |
+      Tres días tuviste 100, 200 y 5 pedidos de un producto, y el pronóstico decía 110, 180 y 15. ¿Cuánto da el MAPE, en porcentaje con un decimal?
+    respuesta: 73.3
+    tolerancia:
+      absoluta: 0.1
+    unidad: "%"
+    explicacion: |
+      Los errores porcentuales son 10 %, 10 % y 200 %. El promedio es 73,3 %. El MAE es apenas 13,3 pedidos: el día de 5 pedidos domina el MAPE.
+    erroresComunes:
+      - valor: 13.3
+        explicacion: Ese es el MAE, el promedio de los errores en pedidos, no el porcentaje.
+    fuente: fpp3
+  - id: e-ses-un-paso
+    tipo: numerico
+    enunciado: |
+      El pronóstico suavizado para este mes era 100 y el valor real fue 120. Con alfa = 0,3, ¿qué pronosticás para el mes que viene?
+    respuesta: 106
+    tolerancia:
+      absoluta: 0.5
+    unidad: unidades
+    explicacion: |
+      $F_{t+1} = 0{,}3 \times 120 + 0{,}7 \times 100 = 106$.
+    erroresComunes:
+      - valor: 114
+        explicacion: Intercambiaste los pesos. Alfa multiplica al dato observado.
+    fuente: nist-ses
+  - id: e-orden-descomposicion
+    tipo: ordenar
+    enunciado: Ordená los pasos de la descomposición clásica aditiva de una serie trimestral.
+    pasos:
+      - Estimar la tendencia con la media móvil 2×4.
+      - Restar la tendencia a cada observación.
+      - Promediar por trimestre la serie sin tendencia.
+      - Ajustar los valores estacionales para que sumen cero.
+      - Calcular el resto de cada trimestre.
+    explicacion: Cada paso usa lo que produce el anterior. Los índices se ajustan a suma cero antes de calcular el resto, que es dato menos tendencia menos índice estacional.
+    fuente: fpp3
+  - id: e-validacion-con-fuga
+    tipo: opcion-multiple
+    enunciado: Tenés 36 meses de tickets y querés saber cuál de dos métodos pronostica mejor. ¿Cuál evaluación es válida?
+    opciones:
+      - texto: Elegir 12 meses al azar como prueba y entrenar con los otros 24.
+        explicacion: Varios meses de entrenamiento quedan después de los que predecís, así que usás el futuro.
+      - texto: Pronosticar cada mes del 25 al 36 usando solo los meses anteriores a él.
+        correcta: true
+        explicacion: Es origen móvil. Cada pronóstico se hace con lo que habrías sabido en ese momento.
+      - texto: Ajustar cada método con los 36 meses y comparar sus errores sobre esos mismos meses.
+        explicacion: Mide qué tan bien describe datos ya vistos, que no dice cuánto va a errar con datos nuevos.
+      - texto: Ajustar los índices estacionales con los 36 meses y probar en los últimos 12.
+        explicacion: Los índices ya conocen los datos de prueba, así que el error sale más chico de lo que va a ser.
+    fuente: fpp3
+  - id: e-parejas-componentes
+    tipo: emparejar
+    enunciado: Uní cada movimiento de una serie de pedidos con el componente que le corresponde.
+    pares:
+      - { izquierda: Los pedidos vienen creciendo desde hace cuatro años., derecha: Tendencia }
+      - { izquierda: Cada lunes entran más pedidos que los domingos., derecha: Estación }
+      - { izquierda: "Subas y bajas que duran varios años, sin período fijo.", derecha: Ciclo }
+      - { izquierda: Un corte de luz tiró las ventas un día suelto., derecha: Resto }
+    explicacion: La estación tiene período fijo (acá, la semana); el ciclo no. El hecho puntual queda en el resto.
+    fuente: fpp3
+
+problemas:
+  - id: p-descomponer-a-mano
+    enunciado: "En una planilla, cargá las 16 ventas trimestrales del tema y rehacé la descomposición clásica aditiva: media móvil 2×4, diferencias, promedio por trimestre, ajuste a suma cero y resto. Tenés que llegar a índices −12,8, −1,2, −9,2 y 23,2. Después repetila en forma multiplicativa (dividiendo, con índices que sumen 4) y compará los restos."
+    fuente: fpp3
+    ubicacion: §3.4 (Classical decomposition)
+    url: https://otexts.com/fpp3/decomposition.html
+    dificultad: intermedio
+  - id: p-correlacion-espuria
+    enunciado: "Con Python, repetí 1000 veces: armá dos series independientes de 60 valores que arrancan en 100 y en cada paso suman 1 más un ruido normal de media 0 y desvío 3 (random.gauss). Calculá la correlación (statistics.correlation, desde Python 3.10) entre los niveles y entre los cambios de un paso al siguiente. Compará las dos medianas y contá en cuántos casos la de niveles pasa de 0,8."
+    fuente: fpp3
+    ubicacion: "§7.3 (Spurious regression) y §9.1 (Differencing)"
+    url: https://otexts.com/fpp3/regression.html
+    dificultad: intermedio
+  - id: p-origen-movil
+    enunciado: "Fabricá una serie de 48 meses: el valor del mes t (de 0 a 47) es (50 + 0,4·t) por el índice del mes por random.gauss(1, 0.04), con índices de enero a diciembre 0,80 0,80 0,95 0,95 1,00 0,95 1,05 1,00 0,95 1,05 1,00 1,40. Pronosticá con origen móvil los meses t = 24 a 47 con el último valor y con el de 12 meses antes, y compará el MAE. Repetí con 20 semillas."
+    fuente: fpp3
+    ubicacion: "§5.2 y §5.10"
+    url: https://otexts.com/fpp3/toolbox.html
+    dificultad: intermedio
+
+trivia:
+  - id: q-mismo-mes
+    pregunta: 'Las ventas tienen un pico cada diciembre. ¿Contra qué comparás diciembre para ver si fue bueno?'
+    opciones:
+      - { texto: 'Contra diciembre del año anterior', correcta: true }
+      - { texto: 'Contra noviembre del mismo año' }
+      - { texto: 'Contra el promedio de enero a noviembre' }
+      - { texto: 'Contra el mejor mes del año' }
+    explicacion: 'Comparar con el mismo mes deja afuera el efecto de la época; contra otro mes se mezcla todo.'
+    dificultad: basico
+    fuente: fpp3
+    ubicacion: '§5.2'
+  - id: q-suma-cero
+    pregunta: En una descomposición aditiva clásica, ¿cuánto suman los índices estacionales de un año?
+    opciones:
+      - { texto: '0', correcta: true }
+      - { texto: '1' }
+      - { texto: 'La cantidad de períodos del año' }
+      - { texto: 'El promedio de la serie' }
+    explicacion: 'Se ajustan para sumar cero. En la multiplicativa, los índices suman la cantidad de períodos.'
+    dificultad: intermedio
+    fuente: fpp3
+    ubicacion: '§3.4'
+  - id: q-puntas-sin-tendencia
+    pregunta: 'Con datos mensuales y media móvil 2×12, ¿cuántos meses del comienzo quedan sin tendencia?'
+    opciones:
+      - { texto: '6', correcta: true }
+      - { texto: '12' }
+      - { texto: '1' }
+      - { texto: '0' }
+    explicacion: 'Cada punto necesita seis meses a cada lado, así que faltan los seis primeros y los seis últimos.'
+    dificultad: intermedio
+    fuente: fpp3
+    ubicacion: '§3.4'
+  - id: q-ses-plano
+    pregunta: '¿Qué forma tiene el pronóstico del suavizado exponencial simple para los próximos seis meses?'
+    opciones:
+      - { texto: 'El mismo valor en los seis', correcta: true }
+      - { texto: 'Una recta que sigue la tendencia' }
+      - { texto: 'El patrón de los últimos seis meses' }
+      - { texto: 'Una curva que tiende a cero' }
+    explicacion: 'El pronóstico simple es plano; para tendencia o estación hacen falta otras variantes.'
+    dificultad: intermedio
+    fuente: fpp3
+    ubicacion: '§8.1'
+  - id: q-mape-indefinido
+    pregunta: '¿Qué medida de error queda indefinida si un día se vendieron 0 unidades?'
+    opciones:
+      - { texto: 'MAPE', correcta: true }
+      - { texto: 'MAE' }
+      - { texto: 'RMSE' }
+      - { texto: 'La suma de errores absolutos' }
+    explicacion: 'El MAPE divide cada error por el valor real; las otras tres no dividen por él.'
+    dificultad: basico
+    fuente: fpp3
+    ubicacion: '§5.8'
+  - id: q-media-centrada-futuro
+    pregunta: '¿Por qué una media móvil centrada no sirve como pronóstico del mes que viene?'
+    opciones:
+      - { texto: 'Necesita datos posteriores al punto que calcula', correcta: true }
+      - { texto: 'Solo se puede calcular con datos trimestrales' }
+      - { texto: 'Borra la tendencia de la serie' }
+      - { texto: 'Exige que la serie esté deflactada' }
+    explicacion: 'Promedia valores de ambos lados; del mes que viene no existen los de después, ni siquiera él mismo.'
+    dificultad: basico
+    fuente: fpp3
+    ubicacion: '§3.3'

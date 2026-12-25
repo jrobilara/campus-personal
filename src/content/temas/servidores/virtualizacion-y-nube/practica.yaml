@@ -1,0 +1,237 @@
+tarjetas:
+  - id: t-vn-tipo1-2
+    frente: ¿Qué distingue un hipervisor tipo 1 de uno tipo 2?
+    dorso: El tipo 1 corre directo sobre el hardware; el tipo 2 corre encima de un sistema operativo.
+    fuente: nist-800-125
+  - id: t-vn-atrapar
+    frente: ¿Qué hace un hipervisor cuando el sistema invitado intenta una instrucción privilegiada que queda atrapada?
+    dorso: Toma el control, simula el efecto para ese invitado y le devuelve la ejecución.
+    fuente: ostep-vmm
+  - id: t-vn-kernel
+    frente: ¿Qué comparte un contenedor con el anfitrión que una máquina virtual no?
+    dorso: El núcleo del sistema operativo.
+    fuente: ns-man
+  - id: t-vn-cgroups
+    frente: ¿Qué pasa si un grupo de control llega a su tope de memoria y no se puede liberar nada?
+    dorso: El kernel mata procesos de ese grupo, sin tocar los de otros grupos.
+    fuente: cgroup-v2
+  - id: t-vn-capa
+    frente: ¿Por qué una instantánea basada en capas no es un backup?
+    dorso: Porque guarda solo diferencias y depende del disco original, que vive en el mismo lugar.
+    fuente: qemu-img
+  - id: t-vn-nas-san
+    frente: ¿Qué entrega por la red un NAS y qué entrega una SAN?
+    dorso: El NAS entrega archivos; la SAN, por lo general bloques que el servidor usa como discos.
+    fuente: snia-dic
+  - id: t-vn-siempre-tuyo
+    frente: En la nube, ¿qué responsabilidades seguís teniendo en cualquier modelo de servicio?
+    dorso: Tus datos, tus cuentas y quién tiene acceso a ellos.
+    fuente: azure-responsabilidad
+  - id: t-vn-apagada
+    frente: Apagás una máquina en la nube para ahorrar. ¿Qué se puede seguir cobrando?
+    dorso: El disco que quedó reservado, entre otros recursos asociados.
+    fuente: aws-detener
+
+ejercicios:
+  - id: e-vn-raid-util
+    tipo: numerico
+    enunciado: |
+      Armás un RAID 5 con 4 discos de 2 TB iguales. ¿Cuántos TB útiles te quedan?
+    respuesta: 6
+    tolerancia:
+      absoluta: 0
+    unidad: TB
+    explicacion: |
+      La paridad ocupa el equivalente a un disco: $(4 - 1) \times 2 = 6$ TB.
+    erroresComunes:
+      - valor: 8
+        explicacion: Sumaste los cuatro; la paridad usa el espacio de un disco.
+      - valor: 4
+        explicacion: Eso sería con espejos, como RAID 10, o con RAID 6.
+    fuente: ostep-raid
+  - id: e-vn-factura
+    tipo: numerico
+    enunciado: |
+      Con precios inventados de 0,05 por hora de instancia, 0,10 por GB de disco al mes y 0,09 por GB de salida, ¿cuánto sale un mes con 200 horas encendida, 100 GB de disco y 50 GB de salida?
+    respuesta: 24.5
+    tolerancia:
+      absoluta: 0.05
+    unidad: unidades
+    explicacion: |
+      $200 \times 0.05 = 10$, $100 \times 0.10 = 10$ y $50 \times 0.09 = 4.5$. En total, 24,5.
+    erroresComunes:
+      - valor: 14.5
+        explicacion: Te faltó el disco, que se paga aunque la máquina esté apagada.
+      - valor: 51
+        explicacion: Usaste las 730 horas de un mes completo.
+    fuente: aws-precios
+  - id: e-vn-orden-p2v
+    tipo: ordenar
+    enunciado: Ordená el pasaje de una PC vieja a máquina virtual, copiando los datos sin que cambien y sin que dos sistemas atiendan a la vez.
+    pasos:
+      - 'Apagar la PC vieja en una ventana avisada'
+      - 'Copiar el disco entero a un archivo de imagen'
+      - 'Convertir la imagen al formato de la máquina virtual'
+      - 'Arrancar la máquina virtual sin red y comprobar que el sistema funciona'
+      - 'Conectarla a la red y dejar la PC vieja apagada y guardada'
+    explicacion: |
+      Se copia con el sistema detenido, se prueba aislada y recién después ocupa el lugar de la original, que queda como vuelta atrás.
+    fuente: qemu-img
+  - id: e-vn-parejas-modelos
+    tipo: emparejar
+    enunciado: Uní cada situación con el modelo de servicio.
+    pares:
+      - { izquierda: 'Alquilás una máquina y le instalás el sistema operativo', derecha: 'IaaS' }
+      - { izquierda: 'Subís tu código y la plataforma se ocupa del sistema operativo', derecha: 'PaaS' }
+      - { izquierda: 'Usás un correo web ya armado', derecha: 'SaaS' }
+    distractores: ['Contenedor', 'RAID']
+    explicacion: |
+      La diferencia está en desde qué capa administrás vos.
+    fuente: nist-800-145
+  - id: e-vn-que-elegir
+    tipo: opcion-multiple
+    enunciado: Un programa de 2009 solo corre en una versión vieja de Windows. El servidor nuevo es Linux. ¿Qué elegís?
+    opciones:
+      - texto: Una máquina virtual con esa versión de Windows, aislada en la red.
+        correcta: true
+        explicacion: Trae su propio núcleo, así que puede ser otro sistema, y al ser viejo conviene aislarlo.
+      - texto: Un contenedor Linux con el programa adentro.
+        explicacion: El contenedor usa el núcleo del anfitrión, que es Linux.
+      - texto: Una instantánea de la PC vieja.
+        explicacion: Una instantánea guarda un estado, no da dónde ejecutar.
+      - texto: Un RAID 1 con el disco de la PC vieja.
+        explicacion: Protege contra la falla de un disco; no hace correr el programa en otro equipo.
+    fuente: nist-800-125
+
+casos:
+  - id: c-vn-nube-factura
+    titulo: La factura se multiplicó
+    rol: Administrás los servidores en la nube de una empresa chica.
+    contexto: |
+      Lunes 9:00. El aviso de presupuesto dice que el gasto del mes ya duplica lo habitual. El viernes alguien levantó máquinas de prueba y publicó un archivo grande para descarga.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: ¿Qué hacés primero?
+        opciones:
+          - texto: Miro el detalle del gasto por servicio y por recurso antes de tocar nada.
+            va: detalle
+            consecuencia: La mayor parte es salida de datos del archivo publicado y el resto, las máquinas de prueba.
+          - texto: Borro todas las máquinas que no reconozco.
+            va: final-mal
+            consecuencia: Una era la de facturación, que nadie había etiquetado.
+          - texto: Espero a fin de mes para ver el total.
+            va: final-mal
+            consecuencia: El gasto sigue corriendo cada hora.
+      - id: detalle
+        tipo: decision
+        texto: Ya sabés de dónde viene. ¿Qué hacés?
+        opciones:
+          - texto: Saco el acceso público al archivo, confirmo con quien levantó las pruebas y elimino sus máquinas y discos.
+            va: prevenir
+            consecuencia: El gasto vuelve a su ritmo.
+          - texto: Solo apago las máquinas de prueba.
+            va: final-regular
+            consecuencia: Bajan las instancias, pero los discos se siguen cobrando y las descargas continúan.
+      - id: prevenir
+        tipo: decision
+        texto: ¿Cómo evitás la próxima?
+        opciones:
+          - texto: Etiquetas con responsable y fecha de vencimiento, avisos de presupuesto y revisión semanal del detalle.
+            va: final-bien
+            consecuencia: La próxima vez hay a quién preguntar y se nota antes.
+          - texto: Con un aviso de presupuesto alcanza.
+            va: final-regular
+            consecuencia: El aviso llega con demora y no frena nada por sí solo.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: El gasto queda controlado y cada recurso tiene dueño.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Mejoró, pero la plata sigue saliendo por un lado que no miraste.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Pagás de más o, peor, cortás un servicio que hacía falta.
+    leccion: |
+      En la nube se paga lo que queda prendido, reservado o saliendo. Antes de borrar, averiguá qué es y de quién.
+    fuente: aws-presupuestos
+
+problemas:
+  - id: p-vn-que-ve
+    enunciado: |
+      En Linux, guardá el primer bloque de la sección "Qué aísla un contenedor" como aislado.sh y corré bash aislado.sh (sin sudo). Compará las tres líneas de afuera y de adentro, y explicá cuál demuestra aislamiento y cuál que el núcleo es compartido. Si unshare no te deja, anotá el error: tu distribución restringe los espacios de usuario y no hace falta cambiar eso.
+    fuente: ns-man
+    ubicacion: "DESCRIPTION y tabla de tipos"
+    url: https://man7.org/linux/man-pages/man7/namespaces.7.html
+    dificultad: basico
+  - id: p-vn-capas
+    enunciado: |
+      Si tenés qemu-img y qemu-io instalados, guardá el bloque de "Instantáneas y capas" como disco.sh y corré bash disco.sh (crea su propia carpeta temporal). Explicá por qué falla la última lectura aunque pedís datos que se escribieron en la capa.
+    fuente: qemu-img
+    ubicacion: "create y backing files"
+    url: https://www.qemu.org/docs/master/tools/qemu-img.html
+    dificultad: intermedio
+  - id: p-vn-factura
+    enunciado: |
+      Sin abrir ninguna cuenta, buscá en la página pública de precios de un proveedor el valor por hora de una máquina chica, el GB de disco por mes y el GB de salida. Anotá proveedor, región, fecha y URL, y calculá un mes de 730 horas y otro de 200 horas con 100 GB de disco y 50 GB de salida (sin descontar franjas gratuitas). ¿Qué parte no baja al apagar la máquina?
+    fuente: aws-precios
+    ubicacion: "On-Demand Pricing y Data Transfer; el disco, en la página de precios de Amazon EBS"
+    url: https://aws.amazon.com/ec2/pricing/on-demand/
+    dificultad: intermedio
+
+trivia:
+  - id: q-vn-vtx
+    pregunta: '¿Para qué sirven Intel VT-x y AMD-V?'
+    opciones:
+      - { texto: 'Para que el procesador ayude al hipervisor a correr invitados', correcta: true }
+      - { texto: 'Para cifrar los discos virtuales' }
+      - { texto: 'Para que los contenedores tengan su propio núcleo' }
+      - { texto: 'Para repartir la red entre máquinas' }
+    explicacion: 'Agregan un modo invitado en el procesador, con las operaciones sensibles atrapadas.'
+    dificultad: basico
+    fuente: kvm-paper
+  - id: q-vn-raid6
+    pregunta: '¿Cuántos discos cualesquiera puede perder un RAID 6 sin perder datos?'
+    opciones:
+      - { texto: 'Dos', correcta: true }
+      - { texto: 'Uno' }
+      - { texto: 'Tres' }
+      - { texto: 'La mitad' }
+    explicacion: 'Usa doble paridad. RAID 5 tolera uno.'
+    dificultad: basico
+    fuente: md-man
+    ubicacion: 'RAID6'
+  - id: q-vn-nist
+    pregunta: '¿Cuál NO es una de las características esenciales de la nube según NIST?'
+    opciones:
+      - { texto: 'Precio fijo mensual', correcta: true }
+      - { texto: 'Elasticidad rápida' }
+      - { texto: 'Servicio medido' }
+      - { texto: 'Autoservicio a demanda' }
+    explicacion: 'Las otras dos son acceso amplio por red y agrupamiento de recursos. El servicio se mide; no se exige un precio fijo.'
+    dificultad: intermedio
+    fuente: nist-800-145
+  - id: q-vn-migracion
+    pregunta: 'En una migración en vivo con copia previa (pre-copy), ¿qué pasa mientras se copia la memoria?'
+    opciones:
+      - { texto: 'La máquina sigue funcionando y se recopia lo que cambia', correcta: true }
+      - { texto: 'La máquina queda apagada hasta el final' }
+      - { texto: 'Se copia solo el disco y la memoria se descarta' }
+      - { texto: 'La máquina corre en los dos anfitriones a la vez' }
+    explicacion: 'Se copia en rondas y al final hay una pausa corta para pasar lo que falta.'
+    dificultad: avanzado
+    fuente: clark-migracion
+  - id: q-vn-iaas-parches
+    pregunta: 'En una máquina IaaS, ¿quién aplica los parches del sistema operativo invitado?'
+    opciones:
+      - { texto: 'El cliente', correcta: true }
+      - { texto: 'El proveedor, siempre' }
+      - { texto: 'El fabricante del procesador' }
+      - { texto: 'Nadie: la imagen no cambia' }
+    explicacion: 'El proveedor cuida la infraestructura; el invitado y su cortafuegos son del cliente.'
+    dificultad: basico
+    fuente: aws-responsabilidad

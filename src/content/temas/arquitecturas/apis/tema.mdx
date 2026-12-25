@@ -1,0 +1,477 @@
+---
+titulo: "Diseñar una API que no te odien"
+area: arquitecturas
+orden: 5
+resumen: Recursos, métodos y códigos según HTTP, errores con formato estándar, paginar con cursor, no romper a quien ya te usa y reintentar un cobro sin cobrarlo dos veces.
+materias:
+  - carrera: ing-informatica
+    codigo: "3660"
+    nombre: Sistemas Operativos Avanzados
+prerrequisitos:
+  - arquitecturas/sincrono-vs-asincrono
+  - redes-seguridad/http-y-tls
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: fielding-rest
+    tipo: articulo
+    autor: Roy T. Fielding
+    titulo: "Architectural Styles and the Design of Network-based Software Architectures, cap. 5"
+    edicion: tesis doctoral, University of California, Irvine, 2000
+    ubicacion: "§5.1 y §5.2"
+    url: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+    academica: true
+  - id: rfc9110
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9110 — HTTP Semantics"
+    url: https://www.rfc-editor.org/rfc/rfc9110.html
+    edicion: junio de 2022
+  - id: rfc5789
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 5789 — PATCH Method for HTTP"
+    url: https://www.rfc-editor.org/rfc/rfc5789.html
+    edicion: marzo de 2010
+    ubicacion: "§2"
+  - id: rfc9457
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9457 — Problem Details for HTTP APIs"
+    url: https://www.rfc-editor.org/rfc/rfc9457.html
+    edicion: julio de 2023, reemplaza al RFC 7807
+    ubicacion: "§3"
+  - id: rfc6585
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 6585 — Additional HTTP Status Codes"
+    url: https://www.rfc-editor.org/rfc/rfc6585.html
+    edicion: abril de 2012
+    ubicacion: "§4"
+  - id: idem-draft
+    tipo: doc-oficial
+    autor: IETF, grupo HTTPAPI
+    titulo: The Idempotency-Key HTTP Header Field (borrador, no es un RFC)
+    url: https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt
+    edicion: borrador 09, noviembre de 2026
+    ubicacion: "§2"
+  - id: sqlite-ventana
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: Row Values
+    url: https://www.sqlite.org/rowvalue.html
+    ubicacion: "§3.1 Scrolling Window Queries"
+  - id: aip180
+    tipo: doc-oficial
+    autor: Google
+    titulo: "AIP-180: Backwards compatibility"
+    url: https://google.aip.dev/180
+  - id: rfc9745
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9745 — The Deprecation HTTP Response Header Field"
+    url: https://www.rfc-editor.org/rfc/rfc9745.html
+    ubicacion: "§2"
+  - id: rfc8594
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 8594 — The Sunset HTTP Header Field"
+    url: https://www.rfc-editor.org/rfc/rfc8594.html
+    edicion: mayo de 2019
+    ubicacion: "§3"
+  - id: rfc6749
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 6749 — The OAuth 2.0 Authorization Framework"
+    url: https://www.rfc-editor.org/rfc/rfc6749.html
+    edicion: octubre de 2012
+    ubicacion: "§4.1"
+  - id: rfc6750
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 6750 — OAuth 2.0 Bearer Token Usage"
+    url: https://www.rfc-editor.org/rfc/rfc6750.html
+    edicion: octubre de 2012
+    ubicacion: "§2"
+  - id: rfc9700
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9700 — Best Current Practice for OAuth 2.0 Security"
+    url: https://www.rfc-editor.org/rfc/rfc9700.html
+    edicion: enero de 2025
+    ubicacion: "§2 y §4.3.2"
+  - id: owasp-bola
+    tipo: doc-oficial
+    autor: OWASP
+    titulo: "API1:2023 Broken Object Level Authorization"
+    url: https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
+    edicion: API Security Top 10, 2023
+  - id: openapi
+    tipo: doc-oficial
+    autor: OpenAPI Initiative
+    titulo: OpenAPI Specification
+    url: https://spec.openapis.org/oas/v3.2.1.html
+    edicion: 3.2.1, septiembre de 2026
+  - id: grpc-intro
+    tipo: doc-oficial
+    autor: gRPC Authors
+    titulo: Introduction to gRPC
+    url: https://grpc.io/docs/what-is-grpc/introduction/
+  - id: graphql-learn
+    tipo: doc-oficial
+    autor: GraphQL Foundation
+    titulo: Introduction to GraphQL
+    url: https://graphql.org/learn/
+  - id: soap12
+    tipo: doc-oficial
+    autor: W3C
+    titulo: "SOAP Version 1.2 Part 1: Messaging Framework (Second Edition)"
+    url: https://www.w3.org/TR/soap12-part1/
+    edicion: 27 de abril de 2007
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Cambiaste un nombre y dos empresas dejaron de facturar">
+
+Lunes, 10:00. Tu API de pedidos devuelve un campo `importe`. En la revisión alguien pide que todo se llame igual y lo renombrás a `total`. Los tests pasan, se publica.
+
+A las 10:10 llaman de dos empresas: sus sistemas leen `importe`, ya no lo encuentran y no emiten facturas. Mientras volvés atrás, otra escribe que un cliente suyo apareció cobrado dos veces: se le cortó la conexión y su programa reintentó. (Caso y horarios ilustrativos.)
+
+El código hacía lo que vos querías. ¿Qué le habías prometido a quien lo llamaba?
+
+</CasoReal>
+
+<Intuicion>
+
+Una API es un contrato: otro programa, que no controlás y que quizás nadie toque en años, decide qué hacer según lo que le contestás. Si cambiás la forma, o contestás que salió bien algo que salió mal, ese programa no se da cuenta: actúa.
+
+<Analogia titulo="El formulario de la ventanilla">
+
+Una oficina recibe trámites en un formulario. Puede agregar un casillero opcional y los formularios viejos siguen sirviendo. Si cambia el nombre de un casillero, los que ya estaban impresos quedan mal. Y si el que presenta el trámite no recibe el sello, no sabe si entró: vuelve a presentarlo. Para que no quede duplicado, cada formulario lleva un número que la ventanilla busca antes de cargarlo.
+
+</Analogia>
+
+Responder enseguida y trabajar después también es parte del contrato:
+
+<SimFlujo
+  modo="sincrono-vs-asincrono"
+  titulo="Contestar el resultado o contestar 'recibido'"
+  consigna="Con la latencia de B en 200 ms compará las dos esperas. Subila a 3000 ms, apretá Adelantar 10 s tres veces y mirá la espera de cada carril y la cola."
+/>
+
+Con 200 ms el cliente espera unos 450 ms de un lado y 160 ms del otro. Con 3000 ms, el primero sube a unos 3250 ms y el segundo no se mueve, pero la cola crece: entran dos pedidos por segundo y B saca uno cada tres segundos. En HTTP, contestar "lo recibí, todavía no lo hice" es un `202 Accepted`, y conviene decir dónde consultar cómo va<Cita f="rfc9110" loc="§15.3.3" />.
+
+<Ojo>
+
+El reintento no es un caso raro. Cuando se corta la conexión antes de la respuesta, el cliente no sabe si el servidor llegó a hacer el trabajo.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Recursos y REST
+
+Un recurso es cualquier cosa que puedas nombrar (un pedido, la lista de pedidos de un cliente); lo que viaja es una representación, por ejemplo un JSON con su tipo declarado<Cita f="fielding-rest" loc="§5.2.1" />. REST no es "JSON por HTTP": es un estilo con restricciones (cliente-servidor, sin estado de sesión en el servidor, cache, interfaz uniforme, sistema en capas y, opcional, código bajo demanda). La interfaz uniforme pide identificar recursos, manipularlos con representaciones, mensajes que se describan solos e hipermedia que guíe qué se puede hacer después<Cita f="fielding-rest" loc="§5.1" />. Muchas APIs que se llaman REST no cumplen lo último.
+
+Por eso la URL nombra cosas y el método dice la acción: `POST /v1/cobros`, no `POST /v1/crearCobro`.
+
+### Métodos
+
+**Seguro** quiere decir que el cliente no pide cambiar nada: `GET`, `HEAD`, `OPTIONS` y `TRACE`. **Idempotente**, que varios pedidos iguales tienen el mismo efecto buscado que uno: los seguros, `PUT` y `DELETE`<Cita f="rfc9110" loc="§9.2.1 y §9.2.2" />. `POST` no es ni lo uno ni lo otro, y `PATCH` tampoco, aunque se puede armar un `PATCH` que sí se comporte así<Cita f="rfc5789" loc="§2" />. Idempotente no es "misma respuesta": el primer `DELETE` puede dar `204` y el segundo `404`.
+
+### Códigos
+
+| Código | Cuándo |
+|---|---|
+| `200`, `201`, `202`, `204` | salió bien; creado (con `Location`); aceptado y pendiente; bien y sin contenido |
+| `400` | el pedido está mal formado |
+| `401` / `403` | no se sabe quién sos (va con `WWW-Authenticate`) / se entendió y no se te permite |
+| `404` | no existe, o no querés revelar que existe |
+| `405` | el recurso no admite ese método (va con `Allow`) |
+| `409` | choca con el estado actual del recurso |
+| `422` | se entiende la sintaxis, pero no se puede cumplir lo que dice |
+| `429` | demasiados pedidos; puede traer `Retry-After` |
+| `500`, `503` | falló el servidor; no está disponible por ahora |
+
+Las definiciones son del RFC 9110, la norma vigente de la semántica de HTTP<Cita f="rfc9110" loc="§15" />, y `429` es del RFC 6585<Cita f="rfc6585" loc="§4" />. Un `200` con `"error": true` adentro engaña a proxies, métricas y clientes.
+
+Para el cuerpo del error no inventes: `application/problem+json`, con `type` (una URI que identifica el tipo de problema), `title`, `status`, `detail` e `instance`, más los campos propios que necesites<Cita f="rfc9457" loc="§3" />.
+
+### Cobrar una sola vez
+
+El cliente genera una clave única por intención de compra (un UUID) y la repite en cada reintento. El servidor guarda la clave con el resultado. El encabezado `Idempotency-Key` está descripto en un borrador del IETF que todavía no es norma: propone contestar el resultado guardado si el pedido original ya terminó, `409` si sigue en curso y `422` si la clave llega con otro contenido<Cita f="idem-draft" loc="§2.6 y §2.7" />. Ojo: el servidor puede borrar las claves viejas, y debería publicar cada cuánto<Cita f="idem-draft" loc="§2.3" />. Pasado ese plazo, la misma clave ya no protege: antes de reintentar, consultá si el cobro existe.
+
+Esta es la salida de `python3 cobros.py demo` (Python 3.12.3), con el programa de más abajo:
+
+```text
+--- SIN clave
+intento 1: se cortó sin respuesta
+intento 2: 201 cobro id 2
+cobros del pedido A-1: 2 (ids [1, 2])
+--- CON clave
+intento 1: se cortó sin respuesta
+intento 2: 201 cobro id 3
+cobros del pedido A-2: 1 (ids [3])
+--- misma clave, otro monto
+422 {'title': 'Clave reusada', 'status': 422, 'detail': 'Esa clave ya se usó con otro cuerpo.'}
+```
+
+En el primer caso el cliente pagó dos veces. El programa de juguete tiene dos límites que en producción no valen: guarda las claves en memoria y, si se cae entre cobrar y anotar la respuesta, la clave queda "en curso" para siempre. La versión seria registra la clave y el cobro en la misma transacción, con una restricción de unicidad. Eso alcanza si el cobro es una fila de tu base. Si además llamás a un banco o a un proveedor de pagos, esa llamada queda fuera de la transacción: asentá el intento antes de llamar y mandale al proveedor tu misma clave si la admite. Si el proceso se corta entre cobrar y anotar, queda un intento sin resultado: antes de cobrar de nuevo, preguntale al proveedor qué pasó con ese intento y anotá lo que responda.
+
+Al programa de juguete le falta además `HEAD`, que un servidor de verdad tiene que soportar.
+
+<Profundizar titulo="El programa completo: cobros.py">
+
+```python
+"""API de cobros de juguete. Solo para aprender: guarda todo en memoria y escucha en 127.0.0.1."""
+import base64, hashlib, http.client, json, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+TOKENS = {"ficha-ana": "ana", "ficha-beto": "beto"}  # de mentira
+COBROS = []      # {"id", "cliente", "pedido", "monto"}
+CLAVES = {}      # (cliente, clave) -> {"huella", "respuesta"}
+CANDADO = threading.Lock()
+
+
+class API(BaseHTTPRequestHandler):
+    def responder(self, estado, cuerpo, tipo="application/json", extra=()):
+        datos = json.dumps(cuerpo, ensure_ascii=False).encode()
+        self.send_response(estado)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(datos)))
+        for nombre, valor in extra:
+            self.send_header(nombre, valor)
+        self.end_headers()
+        self.wfile.write(datos)
+
+    def problema(self, estado, titulo, detalle, extra=()):  # formato RFC 9457
+        self.responder(estado, {"title": titulo, "status": estado, "detail": detalle},
+                       "application/problem+json", extra)
+
+    def cliente(self):
+        esquema, _, ficha = self.headers.get("Authorization", "").partition(" ")
+        quien = TOKENS.get(ficha) if esquema == "Bearer" else None
+        if quien is None:
+            self.problema(401, "Falta autenticarse", "Mandá Authorization: Bearer <ficha>.",
+                          [("WWW-Authenticate", "Bearer")])
+        return quien
+
+    def do_GET(self):
+        quien = self.cliente()
+        if not quien:
+            return
+        url = urlsplit(self.path)
+        mios = [c for c in COBROS if c["cliente"] == quien]
+        if url.path == "/v1/cobros":
+            q = parse_qs(url.query)
+            try:
+                limite = int(q.get("limite", ["2"])[0])
+                despues = int(base64.urlsafe_b64decode(q.get("cursor", ["MA=="])[0]))
+                assert 1 <= limite <= 100
+            except (ValueError, AssertionError):
+                return self.problema(400, "Parámetro inválido", "limite va de 1 a 100; cursor es el que te dimos.")
+            resto = [c for c in mios if c["id"] > despues]
+            pagina = resto[:limite]
+            sigue = None
+            if len(resto) > limite:
+                sigue = base64.urlsafe_b64encode(str(pagina[-1]["id"]).encode()).decode()
+            return self.responder(200, {"datos": pagina, "cursor_siguiente": sigue})
+        for c in mios:  # solo busca entre los propios: el ajeno da 404
+            if url.path == f"/v1/cobros/{c['id']}":
+                return self.responder(200, c)
+        self.problema(404, "No encontrado", "No hay un recurso así para vos.")
+
+    def do_POST(self):
+        quien = self.cliente()
+        if not quien:
+            return
+        if self.path != "/v1/cobros":
+            return self.problema(404, "No encontrado", "Se cobra en /v1/cobros.")
+        crudo = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        try:
+            pedido = json.loads(crudo)
+            assert isinstance(pedido["pedido"], str)
+            assert type(pedido["monto"]) is int
+        except (ValueError, KeyError, TypeError, AssertionError):
+            return self.problema(400, "Cuerpo inválido", 'Va un JSON así: {"pedido": "A-1", "monto": 1500}')
+        if pedido["monto"] <= 0:
+            return self.problema(422, "Monto inválido", "El monto es un entero mayor que cero.")
+
+        clave = self.headers.get("Idempotency-Key")
+        huella = hashlib.sha256(json.dumps(pedido, sort_keys=True).encode()).hexdigest()
+        if clave:
+            with CANDADO:  # mirar y reservar la clave, todo junto
+                previo = CLAVES.get((quien, clave))
+                if previo is None:
+                    CLAVES[(quien, clave)] = {"huella": huella, "respuesta": None}
+            if previo:
+                if previo["huella"] != huella:
+                    return self.problema(422, "Clave reusada", "Esa clave ya se usó con otro cuerpo.")
+                if previo["respuesta"] is None:
+                    return self.problema(409, "En curso", "El pedido original todavía se está procesando.")
+                return self.responder(*previo["respuesta"])
+
+        time.sleep(float(self.headers.get("X-Simular-Demora", 0)))  # el banco tarda
+        with CANDADO:
+            cobro = {"id": len(COBROS) + 1, "cliente": quien,
+                     "pedido": pedido["pedido"], "monto": pedido["monto"]}
+            COBROS.append(cobro)
+            respuesta = (201, cobro, "application/json", [("Location", f"/v1/cobros/{cobro['id']}")])
+            if clave:
+                CLAVES[(quien, clave)]["respuesta"] = respuesta
+        if self.headers.get("X-Simular-Corte"):  # cobró, pero la respuesta se pierde
+            self.close_connection = True
+            return
+        self.responder(*respuesta)
+
+    def no_permitido(self):
+        permitidos = "GET, POST" if self.path == "/v1/cobros" else "GET"
+        self.problema(405, "Método no permitido", f"Acá solo vale {permitidos}.", [("Allow", permitidos)])
+
+    do_PUT = do_PATCH = do_DELETE = no_permitido
+
+    def log_message(self, *args):
+        pass
+
+
+def cobrar(puerto, cuerpo, clave=None, **cabeceras):
+    con = http.client.HTTPConnection("127.0.0.1", puerto, timeout=5)
+    h = {"Authorization": "Bearer ficha-ana", "Content-Type": "application/json"}
+    if clave:
+        h["Idempotency-Key"] = f'"{clave}"'
+    h.update({k.replace("_", "-"): v for k, v in cabeceras.items()})
+    try:
+        con.request("POST", "/v1/cobros", json.dumps(cuerpo), h)
+        r = con.getresponse()
+        return r.status, json.loads(r.read())
+    finally:
+        con.close()
+
+
+def demo():
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), API)
+    puerto = servidor.server_address[1]
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    for titulo, pedido, clave in [("SIN clave", "A-1", None), ("CON clave", "A-2", "7f3c-a2")]:
+        cuerpo = {"pedido": pedido, "monto": 1500}
+        print(f"--- {titulo}")
+        try:
+            cobrar(puerto, cuerpo, clave, X_Simular_Corte="si")
+        except http.client.RemoteDisconnected:
+            print("intento 1: se cortó sin respuesta")
+        estado, datos = cobrar(puerto, cuerpo, clave)
+        print(f"intento 2: {estado} cobro id {datos['id']}")
+        hechos = [c["id"] for c in COBROS if c["pedido"] == pedido]
+        print(f"cobros del pedido {pedido}: {len(hechos)} (ids {hechos})")
+    print("--- misma clave, otro monto")
+    print(*cobrar(puerto, {"pedido": "A-2", "monto": 9999}, "7f3c-a2"), sep=" ")
+    servidor.shutdown()
+    servidor.server_close()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["demo"]:
+        demo()
+    else:
+        print("escuchando en http://127.0.0.1:8765 (Ctrl+C para cortar)")
+        try:
+            ThreadingHTTPServer(("127.0.0.1", 8765), API).serve_forever()
+        except KeyboardInterrupt:
+            print()
+```
+
+</Profundizar>
+
+### Paginar
+
+Con `limite` y desplazamiento (`OFFSET`), la base calcula y descarta todo lo salteado<Cita f="sqlite-ventana" loc="§3.1" />. Y si la lista se mueve, las páginas se corren. Con las facturas más nuevas primero, de a tres:
+
+```text
+desplazamiento: [107, 106, 105] [105, 104, 103]     <- entró la 108: la 105 salió dos veces
+cursor:         [107, 106, 105] [104, 103, 102]     <- entró la 108: no pasa nada
+desplazamiento: [107, 106, 105] [103, 102, 101]     <- se anuló la 106: la 104 no salió nunca
+```
+
+El **cursor** dice "seguí después de este", sobre un orden sin empates, y conviene entregarlo como un texto opaco para poder cambiarlo por dentro.
+
+### No romper
+
+Agregar un campo opcional suele ser compatible. Sacar o renombrar uno (que es sacar y agregar), volver obligatorio algo o cambiar un valor por defecto rompe clientes<Cita f="aip180" />. Si no hay otra, publicá la versión nueva al lado de la vieja (`/v2`) y avisá en las respuestas: `Deprecation` dice que el recurso está o quedará obsoleto<Cita f="rfc9745" loc="§2" /> y `Sunset`, desde cuándo se espera que deje de responder<Cita f="rfc8594" loc="§3" />.
+
+### Quién sos y qué podés
+
+**Autenticar** es saber quién llama; **autorizar**, decidir qué puede tocar. El error más común de las APIs es autenticar bien y no comprobar que el objeto pedido sea de esa persona: cambia el número en la URL y lee lo ajeno<Cita f="owasp-bola" />. Los ids difíciles de adivinar ayudan, pero no reemplazan el control en cada operación.
+
+La credencial va en `Authorization`, nunca en la URL: las URLs terminan en registros e historial<Cita f="rfc6750" loc="§2.3" />, y la práctica vigente de OAuth prohíbe a los clientes mandar así el token<Cita f="rfc9700" loc="§4.3.2" />.
+
+OAuth 2.0 sirve para que una aplicación actúe en tu nombre sin ver tu clave. El flujo con código<Cita f="rfc6749" loc="§4.1" /> y PKCE:
+
+```text
+Aplicación            Navegador                Servidor de autorización       API
+    | -- redirige (desafío PKCE) --> | ----------------> |
+    |                                | <- te identificás y aprobás
+    | <------ código de un solo uso, vía redirección --- |
+    | -- código + verificador ------------------------> |
+    | <------------------------------ token de acceso -- |
+    | -- Authorization: Bearer token ------------------------------------------> |
+```
+
+Hoy los clientes públicos (una app en el navegador o en el teléfono) tienen que usar PKCE, el flujo implícito se desaconseja y el de entregar tu contraseña a la aplicación está prohibido<Cita f="rfc9700" loc="§2.1 y §2.4" />.
+
+### Límites y contrato escrito
+
+Poné un tope de pedidos por cliente y contestá `429` con `Retry-After`. Y escribí el contrato en OpenAPI: sirve para generar documentación, clientes y pruebas<Cita f="openapi" />. Un recorte, validado contra el esquema oficial de la versión 3.2:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: Cobros de juguete
+  version: 1.0.0
+paths:
+  /v1/cobros:
+    post:
+      summary: Crea un cobro
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pedido, monto]
+              properties:
+                pedido: { type: string }
+                monto: { type: integer, minimum: 1 }
+      responses:
+        "201": { description: Cobro creado }
+        "400": { description: Cuerpo inválido }
+        "401": { description: Falta autenticarse }
+        "409": { description: El pedido original sigue en curso }
+        "422": { description: Monto inválido o clave reusada }
+      security:
+        - ficha: []
+components:
+  securitySchemes:
+    ficha:
+      type: http
+      scheme: bearer
+```
+
+### No todo es REST
+
+| Estilo | Cuándo encaja |
+|---|---|
+| REST o HTTP con recursos | API pública, caché, clientes que no controlás |
+| gRPC | entre servicios propios; el contrato se define aparte (normalmente con Protocol Buffers) y genera cliente y servidor<Cita f="grpc-intro" /> |
+| GraphQL | muchas pantallas que piden combinaciones distintas: el cliente dice qué campos quiere<Cita f="graphql-learn" /> |
+| Eventos | avisar que algo pasó sin esperar respuesta, como en el tema de colas |
+| SOAP | herencia: mensajes XML con sobre; vas a encontrarlo en sistemas viejos, bancos y organismos<Cita f="soap12" loc="§1" /> |
+
+</Formal>

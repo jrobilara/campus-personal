@@ -1,0 +1,235 @@
+---
+titulo: "Forensia digital: juntar evidencia sin arruinarla"
+area: redes-seguridad
+orden: 7
+resumen: "Qué se guarda primero cuando pasa algo, cómo copiar un disco y demostrar que la copia no cambió, por qué una fecha sola no prueba nada y dónde termina tu trabajo y empieza el de un perito."
+materias:
+  - { carrera: ing-informatica, codigo: "3666", nombre: Seguridad Aplicada y Forensia }
+prerrequisitos: [redes-seguridad/amenazas-y-riesgo, servidores/linux-procesos-systemd-logs]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: rfc3227
+    tipo: doc-oficial
+    autor: IETF (D. Brezinski y T. Killalea)
+    titulo: "RFC 3227, Guidelines for Evidence Collection and Archiving"
+    edicion: "febrero de 2002"
+    url: https://www.rfc-editor.org/rfc/rfc3227.txt
+  - id: nist-800-86
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-86, Guide to Integrating Forensic Techniques into Incident Response"
+    edicion: "agosto de 2006"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf
+    ubicacion: "§2, §3 y §4"
+  - id: nist-800-61
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management"
+    edicion: "Rev. 3, abril de 2025"
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf
+    ubicacion: "§2.1 y §3 (RS.AN, RS.MI)"
+  - id: anderson
+    tipo: libro
+    autor: Ross Anderson
+    titulo: "Security Engineering"
+    edicion: "3.ª ed., 2020 (capítulos libres en el sitio del autor)"
+    url: https://www.cl.cam.ac.uk/archive/rja14/book.html
+    ubicacion: "cap. 26, §26.5"
+  - id: wei
+    tipo: articulo
+    autor: Michael Wei, Laura Grupp, Frederick Spada y Steven Swanson
+    titulo: "Reliably Erasing Data From Flash-Based Solid State Drives"
+    edicion: "9th USENIX Conference on File and Storage Technologies (FAST), 2011"
+    url: https://www.usenix.org/legacy/event/fast11/tech/full_papers/Wei.pdf
+    ubicacion: "resumen y §2"
+    academica: true
+  - id: swgde-adq
+    tipo: doc-oficial
+    autor: Scientific Working Group on Digital Evidence (SWGDE)
+    titulo: "Best Practices for Computer Forensic Acquisitions, 17-F-002"
+    edicion: "versión 2.0, 15 de junio de 2023"
+    url: https://www.swgde.org/wp-content/uploads/2024/03/2023-06-15-SWGDE-Best-Practices-for-Computer-Forensic-Acquisitions-17-F-002-2.0.pdf
+    ubicacion: "§7 a §10"
+  - id: swgde-movil
+    tipo: doc-oficial
+    autor: Scientific Working Group on Digital Evidence (SWGDE)
+    titulo: "Best Practices for Mobile Device Forensic Analysis, 20-F-005"
+    edicion: "versión 2.0, 23 de junio de 2026"
+    url: https://www.swgde.org/wp-content/uploads/2026/06/2026-06-23-Best-Practices-for-Mobile-Device-Forensic-Analysis-20-F-005-2.0.pdf
+  - id: man-fstrim
+    tipo: doc-oficial
+    autor: util-linux
+    titulo: "fstrim(8), página de manual de Linux"
+    url: https://man7.org/linux/man-pages/man8/fstrim.8.html
+  - id: man-inode
+    tipo: doc-oficial
+    autor: Linux man-pages
+    titulo: "inode(7), página de manual de Linux"
+    url: https://man7.org/linux/man-pages/man7/inode.7.html
+  - id: cisa-ransomware
+    tipo: doc-oficial
+    autor: CISA y otros organismos de Estados Unidos
+    titulo: "#StopRansomware Guide"
+    url: https://www.cisa.gov/stopransomware/ransomware-guide
+  - id: bl-informe
+    tipo: doc-oficial
+    autor: British Library
+    titulo: "Learning Lessons from the Cyber-Attack: British Library cyber incident review"
+    edicion: "8 de marzo de 2024"
+    url: https://www.bl.uk/home/british-library-cyber-incident-review-8-march-2024.pdf
+    ubicacion: "sección 1, pp. 6-8"
+  - id: res-232
+    tipo: doc-oficial
+    autor: Ministerio de Seguridad de la Nación (Argentina)
+    titulo: "Protocolo para la identificación, recolección, preservación, procesamiento y presentación de evidencia digital (anexo de la Resolución 232/2023)"
+    edicion: "2023"
+    url: https://www.argentina.gob.ar/sites/default/files/infoleg/res232-382307.pdf
+    ubicacion: "puntos 1.2, 2.11, 3.3, 5.15 y 5.16"
+  - id: ley-26388
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (InfoLEG)
+    titulo: "Ley 26.388, Código Penal (delitos informáticos)"
+    edicion: "2008"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/140000-144999/141790/norma.htm
+    ubicacion: "art. 5 (art. 153 bis del Código Penal)"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Alguien prendió la notebook para mirar">
+
+Lunes, 9:20. Hay indicios de que desde una notebook de la empresa salieron archivos que no tenían que salir. Estaba apagada en un cajón.
+
+Alguien, con la mejor intención, la prende "para ver qué hay", abre dos carpetas, mira las fechas de los archivos y la vuelve a apagar. Después te la traen. "Fijate vos, que sabés".
+
+En esos minutos el sistema arrancó servicios, escribió registros y tocó fechas. ¿Qué se perdió? ¿Qué podés afirmar todavía? ¿Y qué tenías que hacer antes de que alguien tocara nada?
+
+</CasoReal>
+
+<Intuicion>
+
+**Evidencia digital** es información sacada de un medio informático (una computadora, un celular) que se puede juntar y analizar para sostener o descartar lo que se dice que pasó, y que puede tener valor de prueba en un juicio<Cita f="res-232" loc="2.11" />. La **forensia digital** es el trabajo de identificarla, juntarla, examinarla y analizarla cuidando que no cambie y sabiendo en todo momento quién la tuvo<Cita f="nist-800-86" loc="§2" />.
+
+Dos ideas ordenan casi todo. La primera: **lo que se pierde antes, se junta antes**. La memoria se borra al apagar; un disco aguanta; una copia en un estante aguanta más<Cita f="rfc3227" loc="§2.1" />. La segunda: **no trabajás sobre el original**. Hacés una copia, comprobás que es igual y analizás la copia<Cita f="rfc3227" loc="§2" />.
+
+<Analogia titulo="La escena y la foto">
+
+En una escena nadie acomoda las cosas para mirarlas mejor. Primero se fotografía lo que está por desaparecer, como una huella bajo la lluvia, y se anota quién entró. Lo que se estudia con calma son las fotos y las muestras, cada una con su etiqueta.
+
+</Analogia>
+
+Para comprobar que dos cosas son iguales se usa un **hash**: una huella corta calculada a partir de todo el contenido. Cambiar un solo bit da una huella completamente distinta<Cita f="nist-800-86" loc="§4.2.2" />.
+
+<SimCripto
+  consigna="Los dos textos difieren en un solo número. Mirá cuántos bits del resumen cambian; después igualalos y fijate qué pasa."
+  titulo="Un dígito cambia toda la huella"
+  modo="hash"
+  textoA="transferencia: 1500"
+  textoB="transferencia: 9500"
+/>
+
+Lo que tenés que notar: la huella no dice **cuánto** cambió algo ni **qué** cambió. Solo si es igual o no.
+
+<Ojo titulo="Lo que un hash igual no prueba">
+
+Que dos hashes coincidan dice que la copia no cambió **desde que se calculó** ese hash. No dice que el archivo fuera auténtico antes, ni quién lo escribió. Si alguien lo alteró el domingo y vos calculás el hash el lunes, la huella va a certificar fielmente la versión alterada.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Orden de volatilidad
+
+El ejemplo de la RFC 3227, de lo más volátil a lo menos<Cita f="rfc3227" loc="§2.1" />:
+
+1. Registros y caché del procesador.
+2. Tabla de rutas, caché ARP, tabla de procesos, estadísticas del kernel, memoria.
+3. Sistemas de archivos temporales.
+4. Disco.
+5. Registros y monitoreo guardados en otra máquina.
+6. Configuración física y topología de red.
+7. Medios de archivo.
+
+¿Apagar o no apagar? No hay regla fija. La RFC pide no apagar hasta terminar de recolectar, y avisa que desconectar la red puede disparar un mecanismo que borre cosas<Cita f="rfc3227" loc="§2.2" />. La guía de CISA contra ransomware dice apagar solo si no podés desconectar el equipo, sabiendo que se pierde lo que estaba en memoria<Cita f="cisa-ransomware" />. Con discos cifrados, apagar puede dejarte sin acceso a los datos<Cita f="anderson" loc="cap. 26, §26.5.1" />. La decisión pesa el daño que sigue ocurriendo contra la evidencia que vas a perder, según un procedimiento escrito antes<Cita f="nist-800-86" loc="§3.1.3" />. Desconectar la red frena que el daño llegue a otros equipos, pero no un programa que ya corre adentro y cifra sus propios discos.
+
+Y si ya está **apagado, no lo prendas**: al arrancar escribe en el disco y cambia fechas y registros. Desenchufalo, anotá marca, modelo y número de serie, guardalo bajo llave y empezá la custodia. Con una portátil apagada, el protocolo para fuerzas federales pasa directo a desenchufar, documentar y embalar<Cita f="res-232" loc="5.16" />.
+
+### Cadena de custodia
+
+Es el registro que permite seguir la evidencia sin huecos: dónde, cuándo y quién la encontró y juntó; quién la manipuló o examinó; quién la tuvo, en qué período y cómo estuvo guardada; y cada traspaso, con fecha y forma<Cita f="rfc3227" loc="§4.1" />. Las notas llevan fecha, hora y firma, y conviene anotar la diferencia entre el reloj del equipo y UTC<Cita f="rfc3227" loc="§2" />.
+
+### Copiar un disco
+
+Una copia **lógica** se lleva los archivos visibles. Una **imagen bit a bit** se lleva también el espacio libre y los restos, donde puede haber cosas borradas<Cita f="nist-800-86" loc="§4.2.1" />. Para que la conexión no escriba nada en el original se usa un **bloqueador de escritura** (*write blocker*), por hardware o software<Cita f="swgde-adq" loc="§7" />.
+
+Con la imagen hecha, se compara su hash con el del origen y se documenta. La verificación no siempre cubre todo: sectores dañados o zonas ocultas del disco pueden quedar sin leer<Cita f="swgde-adq" loc="§8" />. La guía de NIST de 2006 todavía menciona SHA-1 y MD5<Cita f="nist-800-86" loc="§4.2.2" />; hoy usá un algoritmo aprobado por NIST<Cita f="swgde-adq" loc="§9" />, como SHA-256.
+
+Esto corre en Linux, sin permisos de administrador, sobre archivos inventados en una carpeta temporal:
+
+```bash
+cd "$(mktemp -d)"
+printf 'transferencia aprobada: 1500\n' > original.txt
+dd if=original.txt of=copia.txt status=none
+sha256sum original.txt copia.txt
+sha256sum copia.txt > copia.sha256
+sed -i 's/1500/9500/' copia.txt
+sha256sum -c copia.sha256
+```
+
+Los dos primeros hashes salen iguales (empiezan con `543615c75ef7`). Después de tocar la copia, la última orden responde que la suma no coincide. Acá `dd` copia un archivo de prueba; apuntado a un disco equivocado puede destruirlo, así que no lo uses con dispositivos sin saber exactamente cuál es cuál.
+
+### Fechas y línea de tiempo
+
+Los sistemas guardan tiempos de modificación, de acceso y, según el caso, de creación o de cambio de estado. Pueden mentir: reloj mal puesto, poca precisión o alguien que los alteró. Además, copiar un archivo puede cambiarle la fecha de creación<Cita f="nist-800-86" loc="§4.2.3" />. En Linux, `ctime` **no** es la fecha de creación: es el último cambio de estado, y también cambia al escribir el archivo<Cita f="man-inode" />.
+
+```bash
+cd "$(mktemp -d)"
+printf 'nota de prueba\n' > nota.txt
+touch -m -d '2020-03-01 10:00:00' nota.txt
+stat -c 'mtime: %y' nota.txt
+stat -c 'ctime: %z' nota.txt
+```
+
+`mtime` muestra 2020 y `ctime` muestra el momento en que lo corriste. Con una orden común se "envejeció" un archivo. Por eso una fecha sola no prueba nada: se cruza con registros de otras fuentes.
+
+Para armar la **línea de tiempo** se lleva todo a una misma zona, idealmente UTC, y se anota cuánto adelanta o atrasa cada reloj<Cita f="rfc3227" loc="§2" />. Las 02:15 UTC del 10 de marzo son las 23:15 del **9** en Argentina.
+
+### Borrado no siempre es destruido
+
+Al borrar un archivo, muchas veces solo se marca la entrada como libre y el contenido queda hasta que otro lo pise<Cita f="nist-800-86" loc="§4.1.3" />. En un SSD es distinto. El sistema avisa con **TRIM** qué bloques dejaron de usarse<Cita f="man-fstrim" />, y el propio disco reordena y limpia por dentro (*garbage collection*), lo que puede volver irrecuperable lo borrado<Cita f="swgde-movil" loc="§12, Artifact Analysis, almacenamiento de estado sólido en móviles" /> (la guía que lo dice es de teléfonos; el mecanismo, la limpieza interna de la memoria flash, es el de un SSD). Tampoco es seguro que se haya destruido: un SSD puede conservar copias viejas en sus chips<Cita f="wei" />.
+
+<Profundizar titulo="Comprobalo en un disco de juguete">
+
+Un archivo de 8 MB con un sistema de archivos adentro alcanza para verlo, sin montar nada ni tocar tu disco (si tu Linux no encuentra `mke2fs` o `debugfs`, escribilos con la ruta: `/usr/sbin/mke2fs`):
+
+```bash
+cd "$(mktemp -d)"
+mkdir dir
+printf 'CLAVE-DE-PRUEBA-7731\n' > dir/secreto.txt
+mke2fs -q -t ext4 -d dir disco.img 8M
+debugfs -w -R 'rm /secreto.txt' disco.img
+debugfs -R 'ls -l /' disco.img
+grep -a -c 'CLAVE-DE-PRUEBA-7731' disco.img
+```
+
+El listado ya no muestra `secreto.txt`, pero `grep` responde 1: el texto sigue dentro de la imagen. Esto es un archivo común, así que no hay TRIM ni firmware de SSD de por medio; no sirve para predecir qué pasa en tu notebook. El comportamiento del borrado es el descrito por NIST<Cita f="nist-800-86" loc="§4.1.3" />.
+
+</Profundizar>
+
+### Dentro de la respuesta a incidentes
+
+NIST reemplazó en abril de 2025 su guía de incidentes: la revisión 3 ordena todo con las seis funciones del CSF 2.0, donde **detectar, responder y recuperar** son la respuesta, y gobernar, identificar y proteger la preparan<Cita f="nist-800-61" loc="§2.1" />. Pide registrar lo que se hace y cuidar la integridad y procedencia de los datos juntados<Cita f="nist-800-61" loc="RS.AN-06 y RS.AN-07" />, además de contener el incidente<Cita f="nist-800-61" loc="RS.MI-01" />. No todo incidente termina en un juicio, pero si no está claro, por defecto conviene preservar<Cita f="nist-800-86" loc="§3" />.
+
+Los registros en el mismo equipo pueden desaparecer. En el ataque a la British Library, el informe cuenta que el grupo que se lo atribuyó suele borrar registros, y que por el daño y esas maniobras no se puede saber con certeza por dónde entraron<Cita f="bl-informe" loc="pp. 6 y 8" />. Mandá los registros a otra máquina **antes** de necesitarlos.
+
+El informe final tiene que permitir que otro repita tus pasos: qué herramientas y versiones, qué comandos, qué hashes, qué viste y qué es interpretación tuya. La RFC pide métodos transparentes y reproducibles<Cita f="rfc3227" loc="§3.1" />, y NIST, registrar cada herramienta usada y considerar explicaciones alternativas al informar<Cita f="nist-800-86" loc="§3.1.2 y §3.4" />.
+
+### Hasta dónde llegás vos (Argentina)
+
+Esto **no es asesoramiento legal**. El Código Penal castiga a quien entra a sabiendas, sin autorización o pasándose de la que tiene, a un sistema o dato informático de acceso restringido (artículo 153 bis, incorporado por la Ley 26.388)<Cita f="ley-26388" />. Que seas el que administra no te habilita a mirar cualquier cosa: trabajá con autorización escrita y alcance definido. La RFC pide además no juntar datos personales que no hacen falta<Cita f="rfc3227" loc="§2.3" />.
+
+Para las fuerzas federales hay un protocolo de evidencia digital (Resolución 232/2023 del Ministerio de Seguridad): es obligatorio para ellas<Cita f="res-232" loc="1.2" />, reserva el procesamiento a personal capacitado<Cita f="res-232" loc="3.3" /> y, con una portátil encendida, supedita la captura de memoria o la imagen a la autoridad judicial; recién después, para secuestrarla, le corta la energía<Cita f="res-232" loc="5.15" />. El orden importa: al cortar se pierde la memoria y un disco cifrado puede quedar inaccesible, así que lo que haga falta capturar se captura antes. Es el procedimiento de quien secuestra, no el tuyo: si la encontrás encendida y puede haber denuncia, no la apagues; aislala y llamá al perito. Al 24/12/2026, argentina.gob.ar registra una sola norma que la complementa o modifica, la Resolución 117/2025 (criptoactivos); no revisé más allá de esa ficha. Si puede haber una denuncia o un juicio, frená, preservá y consultá a un abogado: ahí interviene un perito.
+
+</Formal>
