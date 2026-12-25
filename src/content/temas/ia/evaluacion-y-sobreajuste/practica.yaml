@@ -1,0 +1,157 @@
+tarjetas:
+  - id: t-tres-conjuntos
+    frente: ¿Para qué se usa el conjunto de validación?
+    dorso: Para elegir entre variantes del modelo sin gastar el conjunto de prueba.
+    fuente: cornell-intro
+  - id: t-sobreajuste-sintoma
+    frente: Entrenamiento casi perfecto y prueba mala. ¿Qué pasa?
+    dorso: Sobreajuste; el modelo aprendió particularidades de la muestra que no se repiten.
+    fuente: cornell-sesgo
+  - id: t-precision-vs-recall
+    frente: ¿Qué pregunta contesta la precisión?
+    dorso: De todo lo que marqué como positivo, cuánto lo era.
+    fuente: skl-metricas
+  - id: t-recall
+    frente: ¿Qué pregunta contesta la exhaustividad (recall)?
+    dorso: De todos los positivos reales, cuántos detecté.
+    fuente: skl-metricas
+  - id: t-temporal
+    frente: Predecís ventas del mes que viene. ¿Cómo separás entrenamiento y prueba?
+    dorso: Por fecha, entrenando con lo anterior y probando con lo posterior.
+    fuente: cornell-intro
+  - id: t-fuga-escalado
+    frente: ¿Con qué datos se calculan la media y el desvío para escalar?
+    dorso: Solo con los de entrenamiento; después se aplican a validación y prueba.
+    fuente: skl-trampas
+  - id: t-ridge-alfa
+    frente: En ridge, ¿qué pasa con los pesos si aumentás alfa?
+    dorso: Se achican más.
+    fuente: skl-ridge
+  - id: t-drift
+    frente: El modelo andaba bien y a los meses empeora sin que nadie lo toque. ¿Qué sospechás?
+    dorso: Que los datos que llegan cambiaron respecto de los del entrenamiento.
+    fuente: google-monitoreo
+
+ejercicios:
+  - id: e-precision-fraude
+    tipo: numerico
+    enunciado: Un detector marcó 500 operaciones de fraude; 60 lo eran. Además se le escaparon 40 fraudes. ¿Cuál es su F1, en porcentaje con un decimal?
+    respuesta: 20
+    tolerancia: { absoluta: 0.1 }
+    unidad: "%"
+    explicacion: |
+      VP = 60, FP = 440, FN = 40. $F_1 = 2 \cdot 60 / (2 \cdot 60 + 440 + 40) = 120/600 = 20\,\%$.
+    erroresComunes:
+      - valor: 12
+        explicacion: Esa es la precisión (60/500). F1 combina precisión y exhaustividad.
+      - valor: 60
+        explicacion: Esa es la exhaustividad (60/100).
+      - valor: 36
+        explicacion: Ese es el promedio común de 12 % y 60 %. F1 usa la media armónica, que castiga el valor bajo.
+    fuente: skl-metricas
+  - id: e-orden-evaluacion
+    tipo: ordenar
+    enunciado: Querés elegir el k de un kNN y decir cuánto va a rendir. Ordená los pasos.
+    pasos:
+      - Apartar el conjunto de prueba y no usarlo para decidir nada.
+      - Medir cada k con validación cruzada dentro del resto, escalando en cada vuelta solo con sus pliegues de entrenamiento.
+      - Quedarse con el k de mejor promedio.
+      - Entrenar el modelo con ese k usando todo el conjunto que no es de prueba.
+      - Medir una sola vez sobre el conjunto de prueba.
+    explicacion: La prueba se aparta antes de elegir nada y se usa recién con el modelo definitivo.
+    fuente: skl-cv
+  - id: e-umbral-costo
+    tipo: opcion-multiple
+    enunciado: En validación, el umbral A agarra 90 de 100 fraudes con 400 falsas alarmas; el B, 70 con 50. Un fraude perdido cuesta 10 000 pesos y una falsa alarma 100. ¿Cuál conviene?
+    opciones:
+      - texto: A, porque cuesta 140 000 contra 305 000
+        correcta: true
+        explicacion: A cuesta 10 · 10 000 + 400 · 100 = 140 000. B cuesta 30 · 10 000 + 50 · 100 = 305 000.
+      - texto: B, porque genera muchas menos falsas alarmas
+        explicacion: Cada falsa alarma es barata; los 20 fraudes extra que pierde pesan más.
+      - texto: B, porque su precisión es mayor
+        explicacion: La precisión de B es mayor (58 % contra 18 %), pero no mide el costo.
+      - texto: Cuestan lo mismo
+        explicacion: Hacé la cuenta, son 140 000 contra 305 000.
+    fuente: skl-umbral
+  - id: e-escalar-antes
+    tipo: verdadero-falso
+    enunciado: Escalar todo el archivo y recién después separar entrenamiento y prueba no tiene consecuencias, porque escalar no usa las etiquetas.
+    respuesta: false
+    justificacion: La media y el desvío incluyen filas de prueba, así que información de la prueba entra al entrenamiento. El efecto puede ser chico o grande, pero el protocolo queda contaminado.
+    fuente: skl-trampas
+  - id: e-parejas-trampas
+    tipo: emparejar
+    enunciado: Uní cada situación con su nombre.
+    pares:
+      - { izquierda: Error bajo en entrenamiento y alto en datos nuevos, derecha: Sobreajuste }
+      - { izquierda: Error alto en entrenamiento y en datos nuevos, derecha: Subajuste }
+      - { izquierda: Usar "fecha de cierre del reclamo" para predecir si se abrirá, derecha: Fuga de datos }
+      - { izquierda: Cambian los hábitos de los clientes y la calidad cae, derecha: Deriva (drift) }
+    distractores: [Exactitud balanceada]
+    explicacion: La exactitud balanceada es una métrica, no un problema.
+    fuente: skl-trampas
+
+problemas:
+  - id: p-fuga-semillas
+    enunciado: Corré el código de la fuga con diez semillas distintas y con k = 5, 20 y 100 variables. Anotá la exactitud con y sin fuga y explicá la diferencia de dispersión.
+    fuente: skl-trampas
+    ubicacion: "Data leakage during pre-processing"
+    dificultad: intermedio
+  - id: p-costo-umbral
+    enunciado: Con la tabla de umbrales de la lección, recalculá el costo si revisar una falsa alarma cuesta 3000 pesos. ¿Cambia el umbral que conviene?
+    fuente: skl-umbral
+    ubicacion: "tuning según el costo"
+    dificultad: intermedio
+
+trivia:
+  - id: q-metrica-recall
+    pregunta: De 40 intrusiones reales, el sistema detectó 30. ¿Cuál es la exhaustividad?
+    opciones:
+      - { texto: "75 %", correcta: true }
+      - { texto: "25 %" }
+      - { texto: "30 %" }
+      - { texto: "70 %" }
+    explicacion: Exhaustividad es detectados sobre positivos reales, 30 / 40.
+    dificultad: basico
+    fuente: skl-metricas
+  - id: q-kfold-entrenamientos
+    pregunta: Con validación cruzada de 5 pliegues, ¿cuántas veces entrenás para evaluar una configuración?
+    opciones:
+      - { texto: "5", correcta: true }
+      - { texto: "1" }
+      - { texto: "4" }
+      - { texto: "10" }
+    explicacion: Cada pliegue hace una vez de validación, y en cada vuelta se entrena con los otros 4.
+    dificultad: basico
+    fuente: skl-cv
+  - id: q-prevalencia-baja
+    pregunta: Un detector no cambia, pero el fraude se vuelve diez veces más raro. ¿Qué pasa con su precisión?
+    opciones:
+      - { texto: "Baja", correcta: true }
+      - { texto: "Sube" }
+      - { texto: "Queda igual" }
+      - { texto: "Pasa a ser igual a la exhaustividad" }
+    explicacion: Las falsas alarmas salen de los legítimos, que siguen siendo casi todos, y los aciertos se reducen.
+    dificultad: intermedio
+    fuente: skl-metricas
+  - id: q-roc-ejes
+    pregunta: ¿Qué dibuja la curva ROC?
+    opciones:
+      - { texto: "Verdaderos positivos contra falsos positivos, en tasas", correcta: true }
+      - { texto: "Precisión contra exhaustividad" }
+      - { texto: "Error de entrenamiento contra error de prueba" }
+      - { texto: "Exactitud contra cantidad de datos" }
+    explicacion: Cada punto es un umbral. La de precisión contra exhaustividad es otra curva.
+    dificultad: intermedio
+    fuente: skl-metricas
+  - id: q-varianza-remedio
+    pregunta: ¿Qué remedio apunta a bajar la varianza de un modelo?
+    opciones:
+      - { texto: "Juntar más datos de entrenamiento", correcta: true }
+      - { texto: "Agregar muchas variables derivadas" }
+      - { texto: "Bajar la regularización" }
+      - { texto: "Usar un modelo más flexible" }
+    explicacion: Más datos hacen que el modelo dependa menos de la muestra que le tocó. Las otras opciones suelen subir la varianza.
+    dificultad: avanzado
+    fuente: cornell-sesgo

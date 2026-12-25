@@ -22,6 +22,28 @@
 - Descenso: con tasa 0,1 y 10 pasos w = 2,134; mínimo en w = 1,970; con tasa 1,3 y 10 pasos w = 7,545.
 - Logística del simulador: f(4) = 0,982, derivada 0,018.
 
+## evaluacion-y-sobreajuste
+| # | Afirmación clave | Dónde está | Fuente | Ubicación | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Un memorizador tiene error 0 y falla en datos nuevos | Intuición | cornell-intro | ejemplo del memorizador | Leída |
+| 2 | Entrenamiento / validación / prueba; separar por tiempo | Formal; t-tres-conjuntos, t-temporal | cornell-intro | splits | Leída |
+| 3 | Elegir mirando la prueba la contamina; k-fold; estratificada; series temporales | Formal; e-orden-evaluacion, q-kfold-entrenamientos | skl-cv | 3.1 | Leída |
+| 4 | Sesgo² + varianza + ruido; remedios | Formal; t-sobreajuste-sintoma, q-varianza-remedio | cornell-sesgo | decomposition, regimes | Leída |
+| 5 | Ridge achica con alfa; lasso deja ceros | Formal; t-ridge-alfa | skl-ridge | 1.1.2 y 1.1.3 | Leídas |
+| 6 | Precisión, exhaustividad, F1, balanceada, ROC, PR | Formal; t-precision-vs-recall, t-recall, e-precision-fraude, q-metrica-recall, q-roc-ejes | skl-metricas | secciones de cada métrica | Leídas |
+| 7 | La precisión cae con la prevalencia | Formal; q-prevalencia-baja | skl-metricas | definición de precisión | La consecuencia es cuenta propia y del simulador; es coherente con bayes-falsos-positivos |
+| 8 | Umbral según costo; no ajustarlo con entrenamiento | Formal; e-umbral-costo, p-costo-umbral | skl-umbral | introducción y cross-validation | Leída |
+| 9 | Fuga: definición, separar primero | Formal; t-fuga-escalado, e-escalar-antes, p-fuga-semillas, e-parejas-trampas | skl-trampas | Data leakage | Leída |
+| 10 | Deriva: la calidad cae si los datos cambian; qué vigilar | Profundizar; t-drift | google-monitoreo | página de monitoreo | Leída |
+
+### Números
+- Fraude (100 000 operaciones, 200 fraudes, VP 150, FP 998): inventados. 98,95 %, 13,1 %, 75 %, F1 22,3 %.
+- Tabla de umbrales: `random.Random(11)`, legítimas N(0,1), fraude N(2,5;1); costos 20 000 y 300 inventados.
+- Fuga: el bloque de la lección, semilla 3, dio 0,86 y 0,5. Con las semillas 1, 2 y 4 a 11: con fuga 0,72 a 0,92; sin fuga 0,46 a 0,66.
+- Sobreajuste (semilla 42, ruido 0,25): grado 1 0,421/0,585; 3 0,279/0,365; 9 0,117/0,996; 10 0,009/3,464.
+- SimBayes, población 10 000: VPP 15,3 / 64,7 / 95,7 %.
+- No cité Kaufman y otros (2012): no abrí el artículo.
+
 ## Pedidos al director
 - No pude abrir ISLR ni ESL: los PDF de `hastie.su.domains` dan 404 con las direcciones que probé y el de ISLR en `statlearning.com` supera el tope de la herramienta (10 MB). No bajé archivos por fuera. La fuente académica es el curso CS4780 de Cornell y los artículos de Quinlan y Breiman.
 - Entraron `3656 Estadística Aplicada` en `aprender-de-datos` (`unlam-planes.md`: "Modelos de regresión").
