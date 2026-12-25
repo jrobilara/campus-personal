@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPlan, explicarMateria, temasDeMateria } from '../src/lib/materias';
+import { agruparPlan, explicarMateria, materiasPorRotulo, temasDeMateria, unirConY } from '../src/lib/materias';
 
 const m = (codigo: string, carrera: string, anio: number | null, cuatrimestre: 1 | 2 | null) => ({ codigo, carrera, anio, cuatrimestre, nombre: codigo });
 
@@ -37,4 +37,18 @@ describe('qué se dice de cada materia', () => {
     expect(explicarMateria({ exigeCobertura: true }, 3)).toBeNull();
     expect(explicarMateria({ exigeCobertura: false, motivo: 'solo-por-nombre' }, 1)).toMatch(/solo por nombre/i);
   });
+});
+
+it('en un tema, las materias de Electrónica no van bajo el rótulo de la UNLaM', () => {
+  const x = (carrera: string, codigo: string) => ({ carrera, codigo });
+  expect(materiasPorRotulo([x('ing-informatica', '3634'), x('ing-electronica', 'E11'), x('lic-gestion-tecnologia', '1315')])).toEqual([
+    { rotulo: 'UNLaM', materias: [x('ing-informatica', '3634'), x('lic-gestion-tecnologia', '1315')] },
+    { rotulo: 'Electrónica, solo por nombre', materias: [x('ing-electronica', 'E11')] },
+  ]);
+  expect(materiasPorRotulo([x('ing-electronica', 'E11')]).map((g) => g.rotulo)).toEqual(['Electrónica, solo por nombre']);
+  expect(materiasPorRotulo([])).toEqual([]);
+});
+
+it('las correlativas se leen como una frase', () => {
+  expect([unirConY(1), unirConY(2), unirConY(3)]).toEqual([[''], ['', ' y '], ['', ', ', ' y ']]);
 });

@@ -91,7 +91,7 @@ const enLinea = textoCortoEnLinea;
       {materias.length > 0 && (
         <>
           <h3>Materias</h3>
-          <ul>{materias.map((m) => <li><a href={url(`materias/#m-${m.codigo}`)}>{m.nombre}</a> <span class="meta">({m.codigo})</span></li>)}</ul>
+          <ul>{materias.map((m) => <li><a href={url(`materias/#m-${m.codigo}`)}>{m.nombre}</a> <span class="meta">({m.carrera === 'ing-electronica' ? `Electrónica, ${m.codigo}` : m.codigo})</span></li>)}</ul>
         </>
       )}
     </section>

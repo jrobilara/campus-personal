@@ -2,7 +2,7 @@
 import '../../styles/proyectos.css';
 import Base from '../../layouts/Base.astro';
 import { cargarCampus } from '../../contenido/campus';
-import { agruparPlan, explicarMateria, temasDeMateria } from '../../lib/materias';
+import { agruparPlan, explicarMateria, temasDeMateria, unirConY } from '../../lib/materias';
 import { rutaTema } from '../../lib/proyectos';
 import { url } from '../../lib/url';
 
@@ -10,11 +10,11 @@ const campus = await cargarCampus();
 const carreras = agruparPlan(campus.materias);
 const porCodigo = new Map(campus.materias.map((m) => [m.codigo, m]));
 ---
-<Base titulo="Materias · Campus personal" descripcion="El plan de la UNLaM, materia por materia, con los temas del campus que preparan cada una." activo="materias" sinBuscador>
+<Base titulo="Materias · Campus personal" descripcion="Los planes de estudio, materia por materia, con los temas del campus que preparan cada una." activo="materias" sinBuscador>
   <main id="contenido" class="angosto" data-pagefind-ignore>
     <header class="pagina-cab">
       <h1>Materias</h1>
-      <p>El plan de la UNLaM, con los temas del campus que preparan cada materia.</p>
+      <p>Los planes de estudio, con los temas del campus que preparan cada materia.</p>
       <nav aria-label="Carreras">
         <ul class="carreras">{carreras.map((c) => <li><a class="btn btn-chico" href={`#${c.id}`}>{c.nombre}</a></li>)}</ul>
       </nav>
@@ -39,7 +39,7 @@ const porCodigo = new Map(campus.materias.map((m) => [m.codigo, m]));
                     {(m.correlativas.length > 0 || m.programa) && (
                       <p class="meta">
                         {m.correlativas.length > 0 && (
-                          <>Correlativas: {m.correlativas.map((x, i) => (<>{i > 0 && ', '}<a href={`#m-${x}`}>{porCodigo.get(x)?.nombre ?? x}</a></>))}</>
+                          <>Para cursarla: {unirConY(m.correlativas.length).map((antes, i) => (<>{antes}<a href={`#m-${m.correlativas[i]}`}>{porCodigo.get(m.correlativas[i]!)?.nombre ?? m.correlativas[i]}</a></>))}</>
                         )}
                         {m.programa && <>{m.correlativas.length > 0 && ' · '}<a href={m.programa} rel="noopener noreferrer">Ver el programa<span class="solo-lectores"> de {m.nombre}</span></a></>}
                       </p>
