@@ -65,7 +65,21 @@ fuentes:
     titulo: Hoja de datos LM340 y LM7805, reguladores lineales
     url: https://www.ti.com/lit/ds/symlink/lm7800.pdf
     edicion: SNOSBT0L, rev. 2016
-    ubicacion: "máximos absolutos y §6.4, información térmica"
+    ubicacion: "§6.1, máximos absolutos y nota 3, y §6.4, información térmica"
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: 2.ª ed., versión 2.0.10, 2026 (libro abierto)
+    ubicacion: "§6.3, distorsión armónica total, y §14.2, la llave ideal"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: ti-slyt490
+    tipo: doc-oficial
+    autor: J. Caldwell y G. Amidon, Texas Instruments
+    titulo: Simple open-circuit protection for boost converters in LED driver applications (SLYT490)
+    url: https://www.ti.com/lit/pdf/slyt490
+    edicion: Analog Applications Journal, 4Q 2012
+    ubicacion: "introducción, falla de circuito abierto"
 fechaVerificacion: 2026-12-25
 ---
 
@@ -81,7 +95,7 @@ Con una llave, una bobina, un diodo y un capacitor se hace lo mismo perdiendo un
 
 <Intuicion>
 
-Un regulador lineal hace de **resistencia que se ajusta sola**: deja la tensión justa del otro lado y se come la diferencia. Una llave ideal no disipa: abierta no tiene corriente, cerrada no tiene tensión, y el producto de ambas es cero en los dos casos. Así que en vez de frenar, se conmuta rápido y se **promedia**.
+Un regulador lineal hace de **resistencia que se ajusta sola**: deja la tensión justa del otro lado y se come la diferencia. Una llave ideal no disipa: abierta no tiene corriente, cerrada no tiene tensión, y el producto de ambas es cero en los dos casos<Cita f="fiore-semi" loc="§14.2" />. Así que en vez de frenar, se conmuta rápido y se **promedia**.
 
 <Analogia titulo="La bicicleta a pedaleos">
 
@@ -97,11 +111,11 @@ Para ir a media velocidad no hace falta frenar mientras pedaleás: pedaleás un 
   tension={12}
 />
 
-Con 42 % el promedio es 5,04 V, y la frecuencia no lo mueve. Pero la salida del interruptor sigue siendo un serrucho entre 0 y 12 V: el promedio solo sirve si algo filtra lo demás.
+Con 42 % el promedio es 5,04 V, y la frecuencia no lo mueve. Pero la salida del interruptor sigue siendo una onda rectangular que salta entre 0 y 12 V: el promedio solo sirve si algo filtra lo demás.
 
 <SimTransitorio
   modo="rl"
-  consigna="Con 100 µH y 5 Ω, τ es 20 µs. Subí la bobina a 1 mH: ¿cuánto pasa a ser τ, y con cuál de las dos cambia menos la corriente en 5 µs?"
+  consigna="Con 100 µH y 5 Ω, τ es 20 µs. Subí la bobina a 1 mH: ¿cuánto pasa a ser τ, y con cuál de las dos cambia menos la corriente en los primeros 20 µs?"
   tension={5}
   resistencia={5}
   inductanciaMh={0.1}
@@ -111,13 +125,12 @@ Una bobina más grande tarda más en cambiar de corriente. Si conmutás mucho m�
 
 Un **inversor** hace el camino contrario: fabrica alterna desde continua, dando vuelta la tensión con llaves.
 
-<SimFuncion
-  modo="senal"
-  consigna="Estas tres senoides aproximan una onda cuadrada. Bajá a cero las amplitudes 2 y 3: ¿qué queda? Volvé a subirlas y mirá cómo se aplana."
-  componentes={[{ frecuencia: 1, amplitud: 1.27 }, { frecuencia: 3, amplitud: 0.42 }, { frecuencia: 5, amplitud: 0.25 }]}
+<SimSenal
+  modo="espectro"
+  consigna="Bajá «Armónicos hasta el» a 1: ¿qué queda de la onda cuadrada? Subilo de a poco hasta 49 y mirá cuánto se parece."
 />
 
-Cada senoide de más frecuencia que la fundamental es un **armónico**. Una onda cuadrada está llena de ellos.
+Cada senoide cuya frecuencia es un múltiplo entero de la fundamental es un **armónico**. Una onda cuadrada está llena de ellos.
 
 <Ojo titulo="Lo que se arma acá">
 
@@ -131,7 +144,7 @@ Todo lo de este tema se prueba con fuentes comerciales cerradas de hasta 12 V o 
 
 ### Por qué el lineal calienta
 
-En un regulador lineal toda la corriente de salida pasa por él, así que $P_{calor} = (V_{in} - V_{out}) \cdot I = (12 - 5) \cdot 1 = 7$ W, con un rendimiento del 42 %. El 7805 en TO-220 tiene una resistencia térmica a ambiente de 23,9 °C/W y una juntura máxima de 150 °C<Cita f="ti-7805" loc="§6.4" />: con 7 W el salto es de unos 167 °C. Sobre 25 °C ambiente daría más de 190 °C, así que **sin disipador se protege cortando**. El valor de la hoja depende de cómo se monte, pero el orden de magnitud no.
+En un regulador lineal toda la corriente de salida pasa por él, así que $P_{calor} = (V_{in} - V_{out}) \cdot I = (12 - 5) \cdot 1 = 7$ W, con un rendimiento del 42 %. El 7805 en TO-220 sin disipador tiene, según el texto de la hoja, 54 °C/W (su tabla térmica da 23,9 en otras condiciones de medición) y una juntura máxima de 150 °C<Cita f="ti-7805" loc="§6.1, nota 3, y §6.4" />: con 7 W el salto es de unos 380 °C con el primer número y 167 °C con el segundo. Con cualquiera de los dos, **sin disipador se protege cortando**.
 
 ### El reductor (*buck*)
 
@@ -153,7 +166,7 @@ La llave, el diodo y la bobina tienen que aguantar el pico, no la corriente medi
 
 Con $V_i = 12$ V, $V_o = 5$ V, $f = 100$ kHz y $L = 100$ µH: $D = 0{,}417$, $\Delta I_L = 0{,}29$ A. A 1 A de salida, el pico es 1,15 A. Un rizado entre el 20 y el 40 % de la corriente es un buen punto de partida para elegir $L$<Cita f="ti-slva477" loc="elección del inductor" />.
 
-El capacitor fija cuánto tiembla la salida: $C \geq \Delta I_L / (8 f \, \Delta V_o)$, más lo que agrega su resistencia serie (ESR)<Cita f="ti-slva477" loc="capacitor de salida" />. Para 50 mV alcanza con unos 7 µF ideales; con ESR de 50 mΩ se suman 15 mV. Sin capacitor no hay 5 V estables.
+El capacitor fija cuánto tiembla la salida: $C \geq \Delta I_L / (8 f \, \Delta V_o)$, más lo que agrega su resistencia serie (ESR)<Cita f="ti-slva477" loc="capacitor de salida" />. Los dos efectos se cuentan juntos, sumados en el peor caso. Para no pasar de 50 mV con una ESR de 50 mΩ, la ESR sola ya gasta $0{,}29 \cdot 0{,}05 \approx 15$ mV y al capacitor le quedan 35 mV: $C \geq 10{,}3$ µF. Con uno de 22 µF y esa misma ESR son unos 17 + 15 mV, 31 en total como máximo. Sin capacitor no hay 5 V estables.
 
 #### Cuando la corriente llega a cero
 
@@ -170,6 +183,8 @@ Un cálculo real agrega el rendimiento $\eta$: $D = 1 - \eta V_i / V_o$<Cita f="
 </Formula>
 
 De 5 V a 12 V: $D = 0{,}58$ ideal. **No multiplica potencia**: con 85 % de rendimiento, sacar 0,2 A a 12 V (2,4 W) pide a la entrada unos 0,56 A a 5 V.
+
+Y cuidado con la carga: si el lazo de control mide a través de ella y se corta, el control sube el ciclo útil al máximo y la salida puede subir hasta dañar el circuito<Cita f="ti-slyt490" loc="introducción" />. No pongas a andar un elevador sin lazo de control, ni sin su carga cuando el lazo depende de ella.
 
 ### Pérdidas y frecuencia
 
@@ -192,7 +207,7 @@ Un **puente H** son cuatro llaves que permiten poner la tensión sobre la carga 
 
 Según cómo se muevan las llaves hay tres salidas<Cita f="ti-slaa602" loc="introducción" />: **cuadrada**, **modificada** (cuadrada con huecos en cero, a veces vendida como "senoidal modificada") y **senoidal pura**, hecha con PWM cuyo ancho sigue una senoide (**SPWM**) y filtrada. No todos los inversores dan una senoide.
 
-El contenido de armónicos se mide con la **distorsión armónica total** (THD): la tensión eficaz de todos los armónicos dividida por la de la fundamental. Para una cuadrada ideal, los armónicos impares tienen amplitud $4/(\pi k)$ y la THD es $\sqrt{\pi^2/8 - 1} \approx 48\,\%$.
+El contenido de armónicos se mide con la **distorsión armónica total** (THD), que junta todos los armónicos y los compara con la señal<Cita f="fiore-semi" loc="§6.3" />. En este tema se calcula como la tensión eficaz de todos los armónicos dividida por la de la fundamental. Para una cuadrada ideal, los armónicos impares tienen amplitud $4/(\pi k)$ y la THD es $\sqrt{\pi^2/8 - 1} \approx 48\,\%$.
 
 ### El camino de la corriente en la placa
 

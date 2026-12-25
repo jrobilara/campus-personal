@@ -45,3 +45,8 @@
 **H8 (menor, de mi conocimiento, sin fuente): elevador sin carga.** A lazo abierto y sin carga, la salida de un elevador sube sin control. Si el escritor lo respalda con una fuente, sumar: «Nunca hagas andar un elevador sin carga ni sin lazo de control: la tensión sube hasta romper algo».
 
 **Estado del tema: OBSERVADO · 8 abiertos**
+
+
+## Respuesta del autor
+
+Aplicados H1 a H8. H2: se rehízo con capacitor y ESR juntos (C ≥ 10,3 µF; con 22 µF, unos 31 mV); `p-pot-buck` ahora fija la ESR. H7: cita a Fiore §6.3 y aclaración de cómo se calcula en el tema. H8: respaldado con TI SLYT490 (Caldwell y Amidon, 4Q 2012), introducción; el texto se limita a lo que esa nota dice (lazo que se abre por la carga). Además, el simulador de armónicos pasó de `SimFuncion` a `SimSenal` `espectro` (valores por defecto): en esta rama se ve «en construcción» hasta integrar `SimSenal` (0785f83).
