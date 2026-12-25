@@ -84,3 +84,8 @@ Enlaces comparados con la forma de los temas publicados; página de AWS releída
 - Nuevo: `fuente: aws-disponibilidad`
 
 Estado del tema: OBSERVADO · 1 abierto (H8, que completa H3)
+
+## Cierre final (2026-12-25, director)
+H8: aplicado.
+
+Estado del tema: APROBADO · 0 abiertos

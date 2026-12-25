@@ -55,5 +55,7 @@ export function textoCortoEnLinea(fuente: string, opciones: OpcionesTexto = {}):
   return m && !m[1]!.includes('</p>') ? m[1]! : html;
 }
 
-/** Para nombres accesibles: el mismo texto sin las marcas de formato. */
-export const sinFormato = (fuente: string) => fuente.replace(/[`$]|\*\*?/g, '').replace(/\s+/g, ' ').trim();
+/** Para nombres accesibles: el mismo texto sin las marcas de formato. Dentro de `código` no se toca nada (`${DIR:?}`, `*.log`). */
+export const sinFormato = (fuente: string) => fuente.split(/`([^`\n]+)`/)
+  .map((t, i) => (i % 2 ? t : t.replace(/\$([^$\n]+)\$/g, '$1').replace(/\*\*?/g, '')))
+  .join('').replace(/\s+/g, ' ').trim();

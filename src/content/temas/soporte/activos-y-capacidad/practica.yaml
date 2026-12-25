@@ -19,7 +19,7 @@ tarjetas:
   - id: t-disponibilidad
     frente: ¿Cómo se calcula la disponibilidad con MTBF y MTTR?
     dorso: MTBF dividido por la suma de MTBF y MTTR.
-    fuente: sre-riesgo
+    fuente: aws-disponibilidad
   - id: t-sanitizar
     frente: ¿Cuáles son los tres métodos de sanitización de NIST SP 800-88?
     dorso: Clear (borrado lógico), purge (irrecuperable en laboratorio, medio reutilizable) y destroy (medio inservible).
@@ -45,7 +45,7 @@ ejercicios:
     erroresComunes:
       - valor: 2
         explicacion: Eso es la fracción de tiempo caído, no la de tiempo disponible.
-    fuente: sre-riesgo
+    fuente: aws-disponibilidad
   - id: e-repuestos
     tipo: numerico
     enunciado: "Las fallas durante la reposición siguen Poisson con λ = 1. ¿Cuál es la probabilidad de que 2 repuestos alcancen (0, 1 o 2 fallas)? En porcentaje, con un decimal."
@@ -202,7 +202,7 @@ trivia:
       - { texto: "Elimina el desgaste" }
     explicacion: El repuesto no hace que falle menos; acorta el tiempo caído.
     dificultad: intermedio
-    fuente: sre-riesgo
+    fuente: aws-disponibilidad
   - id: q-poisson-piso
     pregunta: Si las fallas vienen en rachas, ¿qué pasa con los repuestos calculados con Poisson?
     opciones:
