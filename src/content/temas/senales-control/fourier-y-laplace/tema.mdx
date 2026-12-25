@@ -28,7 +28,7 @@ fuentes:
     titulo: The Scientist and Engineer's Guide to Digital Signal Processing
     edicion: California Technical Publishing, © 1997-2026 (versión web libre)
     editorial: California Technical Publishing
-    ubicacion: cap. 11, "Gibbs Effect"
+    ubicacion: cap. 9 "Convolution via the Frequency Domain" y cap. 11 "Gibbs Effect"
     url: https://www.dspguide.com/ch11/4.htm
   - id: mit-6007
     tipo: curso-abierto
@@ -75,6 +75,14 @@ fuentes:
     edicion: SBOA580, noviembre de 2023
     ubicacion: introducción y §3
     url: https://www.ti.com/lit/pdf/sboa580
+  - id: mit-6334
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.334 Power Electronics, cap. 3: Power Factor and Measures of Distortion"
+    edicion: Spring 2007
+    ubicacion: ecuación 3.14
+    url: https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch3
+    academica: true
   - id: noaa-mareas
     tipo: doc-oficial
     autor: NOAA Tides and Currents
@@ -85,7 +93,7 @@ fechaVerificacion: 2026-12-25
 
 <CasoReal titulo="El transformador que zumba">
 
-Lunes, 9:00. En la sala de máquinas hay un transformador que zumba y alguien pregunta si está fallando. Lo grabás con el celular. La onda grabada es un garabato que no dice nada.
+Lunes, 9:00. En la sala de máquinas hay un transformador que zumba y alguien pregunta si está fallando. Lo grabás con el celular, desde afuera del recinto o la reja, sin abrir nada ni acercarte a los bornes. La onda grabada es un garabato que no dice nada.
 
 Le pedís a un programa el espectro y el garabato se vuelve una lista corta: un pico en 100 Hz, otro en 200 y otro en 300 (valores de ejemplo, con la red argentina de 50 Hz).
 
@@ -107,7 +115,7 @@ Con números: una onda cuadrada que va de −1 a 1 se arma con senoides impares 
 
 <SimSenal modo="espectro" consigna="Subí los armónicos de 9 a 49. ¿El pico de la esquina se achica o solo se angosta?" onda="cuadrada" armonicos={9} />
 
-Con 9 armónicos ya juntás el 95,96 % de la potencia, y con 49, el 99,19 %. Pero el pico junto al salto queda cerca de 1,18 en los dos casos (1,182 y 1,179): se hace más finito, no más bajo. Probá también la triangular: sin saltos, sus armónicos caen mucho más rápido.
+Sumando hasta el armónico 9 (cinco senoides) ya juntás el 95,96 % de la potencia, y hasta el 49, el 99,19 %. Pero el pico junto al salto queda cerca de 1,18 en los dos casos (1,182 y 1,179): se hace más finito, no más bajo. Probá también la triangular: sin saltos, sus armónicos caen mucho más rápido.
 
 **Laplace** hace algo parecido con otra meta: resolver sistemas. Tiene una regla que transforma "derivar" en "multiplicar por $s$", y entonces una ecuación diferencial se vuelve una cuenta de álgebra.
 
@@ -117,7 +125,7 @@ Antes de las calculadoras, para multiplicar números grandes se pasaba a logarit
 
 </Analogia>
 
-<SimTransitorio modo="filtro" consigna="Con la frecuencia en la de corte mirá la ganancia. Después ponela en diez veces más (unos 15 915 Hz): ¿cuántos dB bajó?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
+<SimTransitorio modo="filtro" consigna="Poné la frecuencia en diez veces la de corte (unos 15 915 Hz) y anotá la ganancia en dB. Después en cien veces (unos 159 155 Hz): ¿cuántos dB más perdiste?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
 
 Ese circuito RC tiene un solo **polo**, y de él salen las dos cosas que ves: hasta la frecuencia de corte deja pasar casi todo, y mucho después pierde unos 20 dB cada vez que la frecuencia se multiplica por diez.
 
@@ -149,15 +157,15 @@ Si el período se estira hasta el infinito, las líneas del espectro se juntan y
 
 <Formula nombre="Transformada de Fourier" tex="X(f) = \int_{-\infty}^{\infty} x(t)\, e^{-j 2\pi f t}\, dt">
 
-$j$ es la unidad imaginaria y $e^{j\theta} = \cos\theta + j\sin\theta$. $X(f)$ es un número complejo: su módulo es la amplitud y su ángulo la fase.
+$j$ es la unidad imaginaria y $e^{j\theta} = \cos\theta + j\sin\theta$. $X(f)$ es un número complejo: su módulo dice cuánta amplitud hay por cada hertz (es una densidad) y su ángulo, la fase.
 
 </Formula>
 
-Su propiedad estrella para sistemas LTI: la **convolución** en el tiempo es un **producto** en frecuencia, $Y(f) = H(f)\,X(f)$<Cita f="mit-6007" loc="Lecture 9" />. La suma de ecos de [Señales y sistemas](/campus-personal/senales-control/senales-y-sistemas/) se vuelve una multiplicación por frecuencia. (Con muestras finitas es la DFT, que está en [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).)
+Su propiedad estrella para sistemas LTI: la **convolución** en el tiempo es un **producto** en frecuencia, $Y(f) = H(f)\,X(f)$<Cita f="mit-6007" loc="Lecture 9" />. La suma de ecos de [Señales y sistemas](/campus-personal/senales-control/senales-y-sistemas/) se vuelve una multiplicación por frecuencia. (Con muestras finitas se usa la DFT, que está en [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/). Ojo: multiplicar dos DFT da una convolución **circular**, donde la cola del final reaparece al principio; para obtener la suma de ecos hay que completar antes las dos señales con ceros hasta $L + M - 1$ muestras<Cita f="smith-dsp" loc="cap. 9, Convolution via the Frequency Domain" />.)
 
 ### Distorsión armónica total
 
-Un sistema no lineal alimentado con una senoide agrega armónicos en múltiplos de su frecuencia<Cita f="ti-thd" loc="introducción" />. La **THD** (*total harmonic distortion*) compara la potencia de esos armónicos con la de la fundamental. La nota de Texas Instruments mide la variante que suma también el ruido, **THD+N**<Cita f="ti-thd" loc="§3" />. Acá, y en el simulador, va sin ruido y como cociente de amplitudes, o sea la raíz del cociente de potencias.
+Un sistema no lineal alimentado con una senoide agrega armónicos en múltiplos de su frecuencia<Cita f="ti-thd" loc="introducción" />. La **THD** (*total harmonic distortion*) compara la potencia de esos armónicos con la de la fundamental. La nota de Texas Instruments mide la variante que suma también el ruido, **THD+N**<Cita f="ti-thd" loc="§3" />. La que usamos acá, y en el simulador, es la THD sin ruido: la raíz de la suma de los cuadrados de los armónicos sobre la fundamental<Cita f="mit-6334" loc="ec. 3.14" />.
 
 $$THD = \frac{\sqrt{A_2^2 + A_3^2 + \dots}}{A_1}$$
 

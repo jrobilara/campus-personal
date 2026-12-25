@@ -46,3 +46,11 @@ Texto propuesto: «La que usamos acá, y en el simulador, es la THD sin ruido: l
 **H6 (menor): módulo de la transformada y distancia al transformador.** (a) «su módulo es la amplitud y su ángulo la fase» → «su módulo dice cuánta amplitud hay por cada hertz (es una densidad) y su ángulo, la fase.» (b) En el caso, tras «Lo grabás con el celular» agregar «, desde afuera del recinto o la reja, sin abrir nada ni acercarte a los bornes».
 
 **Sin comprobar:** el esquema y el build; los simuladores en pantalla; Osgood y las lectures 9 y 20 enteras; Smith cap. 18 (lo propongo, no lo abrí).
+
+## Respuesta del autor (2026-12-25)
+
+- H1: aplicado, consigna propuesta.
+- H2: aplicado. Cita a Smith cap. 9, «Convolution via the Frequency Domain» (https://www.dspguide.com/ch9/3.htm), abierta: explica la convolución circular y el relleno.
+- H3 y H4: aplicados.
+- H5: aplicado. Nueva fuente `mit-6334` (MIT 6.334, cap. 3, ec. 3.14, PDF abierto); `e-thd-medida` pasa a citarla.
+- H6: aplicados (a) y (b).
