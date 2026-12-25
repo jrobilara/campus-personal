@@ -1,0 +1,219 @@
+---
+titulo: "Compiladores: del texto al programa"
+area: informatica
+orden: 9
+resumen: Las fases de un compilador armadas en una calculadora de juguete, para leer mejor un error y saber qué esperar (y qué no) del optimizador.
+materias:
+  - carrera: ing-informatica
+    codigo: "3663"
+    nombre: Lenguajes y Compiladores
+prerrequisitos: [informatica/automatas-y-gramaticas, informatica/estructuras-de-datos]
+nivel: avanzado
+minutos: 20
+fuentes:
+  - id: ci
+    tipo: libro
+    autor: Robert Nystrom
+    titulo: Crafting Interpreters
+    edicion: "versión web libre"
+    ubicacion: "A Map of the Territory, Scanning, Representing Code, Parsing Expressions"
+    url: https://craftinginterpreters.com/a-map-of-the-territory.html
+  - id: cornell-ir
+    tipo: curso-abierto
+    autor: Tim Teitelbaum (Cornell University)
+    titulo: "CS 412/413 Introduction to Compilers, Lecture 18: Intermediate Code"
+    url: https://www.cs.cornell.edu/courses/cs412/2008sp/lectures/lec18.pdf
+    edicion: Spring 2008
+    academica: true
+  - id: cornell-lr
+    tipo: curso-abierto
+    autor: Cornell University, CS 4120
+    titulo: "LR(1) and LALR Parsing"
+    url: https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/lr/
+    edicion: Spring 2023
+    academica: true
+  - id: gcc-opt
+    tipo: doc-oficial
+    autor: Free Software Foundation
+    titulo: "GCC 13.3, Options That Control Optimization"
+    edicion: "GCC 13.3.0"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html
+  - id: python-dis
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "dis: Disassembler for Python bytecode"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/dis.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Falta un punto y coma y el error dice otra línea">
+
+Compilás esto con gcc 13.3.0:
+
+```c
+#include <stdio.h>
+int main(void) {
+    int total = 40
+    printf("%d\n", total);
+    return 0;
+}
+```
+
+El `;` falta en la línea 3, pero el mensaje dice `falta.c:4:5: error: expected ',' or ';' before 'printf'`. Línea 4.
+
+¿El compilador es torpe, o hay una razón para que se entere recién ahí?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **compilador** traduce un programa a otra forma sin ejecutarlo; un **intérprete** lo ejecuta. Las dos categorías se superponen: CPython, desde afuera, es un intérprete, y por dentro compila a **bytecode** y lo ejecuta en una máquina virtual<Cita f="ci" loc="A Map of the Territory" />. Así que "Python no se compila" no es cierto para CPython.
+
+<Analogia titulo="Traducir una carta">
+
+Primero separás las letras en palabras. Después armás las oraciones y ves que la gramática cierre. Recién entonces mirás si tiene sentido ("el martes pasado voy a ir"). Por último la reescribís en el otro idioma, y la pulís. Cada paso confía en que el anterior hizo lo suyo.
+
+</Analogia>
+
+Eso son las fases: **léxico** (caracteres a *tokens*), **sintáctico** (tokens a un árbol), **semántico** (nombres y tipos), código intermedio, optimización y generación de código<Cita f="ci" loc="A Map of the Territory" />. Es un modelo: un compilador real puede mezclar fases. Algunos hacen una sola pasada y emiten código mientras analizan, sin armar el árbol<Cita f="ci" loc="Single-pass compilers" />.
+
+Un proyecto grande, además, se compila por partes, y el orden importa:
+
+<SimGrafo
+  consigna="Pensá cada paquete como un módulo a compilar. Tocá app primero y leé el aviso; después armá a mano un orden completo."
+  titulo="Qué se puede compilar y cuándo"
+  grafo="dependencias-paquetes"
+  modo="orden-topologico"
+/>
+
+Lo que tenés que notar: suele haber varios órdenes válidos, porque algunas piezas no dependen entre sí.
+
+</Intuicion>
+
+<Formal>
+
+Armemos una calculadora que entienda `precio * (1 + iva)`. Los fragmentos se ejecutaron con Python 3.12.3.
+
+### Léxico
+
+Un **lexema** es el pedazo de texto (`precio`); un **token** es ese pedazo con su categoría (`ID`, `precio`)<Cita f="ci" loc="Scanning" />. Las categorías se describen con expresiones regulares:
+
+```python
+import re
+
+def lexer(texto):
+    patron = r"\s*(?:(?P<NUM>[0-9]+)|(?P<ID>[a-z_]+)|(?P<OP>[-+*/()])|(?P<MAL>\S))"
+    for m in re.finditer(patron, texto):
+        tipo = m.lastgroup
+        if tipo == "MAL":
+            raise SyntaxError(f"carácter inesperado {m['MAL']!r} "
+                              f"en la columna {m.start('MAL') + 1}")
+        yield tipo, m[tipo]
+    yield "FIN", ""
+```
+
+El léxico no sabe si `precio` está declarado: eso no es asunto suyo. Para generar estos analizadores a partir de regex existen Lex y Flex<Cita f="ci" loc="Scanning" />.
+
+### Sintáctico
+
+La gramática, por capas, fija la precedencia<Cita f="ci" loc="Parsing Expressions" />:
+
+```text
+expr   -> term (("+" | "-") term)*
+term   -> factor (("*" | "/") factor)*
+factor -> NUM | ID | "(" expr ")"
+```
+
+En el **descenso recursivo** (descendente, de la familia LL) cada regla es una función<Cita f="ci" loc="Parsing Expressions" />:
+
+```python
+def expr(self):
+    nodo = self.term()
+    while self.actual[1] in ("+", "-"):
+        op = self.avanzar()
+        nodo = (op, nodo, self.term())
+    return nodo
+```
+
+Con `term` y `factor` del mismo estilo, `precio * (1 + iva)` da el árbol `('*', 'precio', ('+', '1', 'iva'))`. Los paréntesis no aparecen: la forma del árbol ya dice qué va primero.
+
+Ojo con la **recursión a izquierda**. Si escribís `expr -> expr "-" NUM` tal cual, la función se llama a sí misma sin consumir nada y en Python termina en `RecursionError`. Se reemplaza por el bucle<Cita f="ci" loc="Parsing Expressions" />. Y no la cambies por recursión a derecha sin mirar: `10 - 4 - 3` da 9 agrupando a la derecha y 3 con el bucle, que asocia a la izquierda.
+
+Los parsers **LR** van de abajo hacia arriba: **desplazan** (*shift*) tokens a una pila y **reducen** (*reduce*) cuando arriba se formó el lado derecho de una regla<Cita f="cornell-lr" />. Con `E -> E + n | n`, para `n+n`:
+
+| Pila | Falta leer | Acción |
+|---|---|---|
+| (vacía) | n + n | desplazar n |
+| n | + n | reducir E → n |
+| E | + n | desplazar + |
+| E + | n | desplazar n |
+| E + n | (nada) | reducir E → E + n |
+
+La recursión a izquierda acá no molesta. Si en un estado valen las dos acciones hay un **conflicto** desplazar/reducir, que se puede resolver declarando precedencia y asociatividad. Generadores como yacc y Bison producen parsers LALR, una variante compacta de LR<Cita f="cornell-lr" />.
+
+### Volvamos al punto y coma
+
+El parser lee de a un token y solo sabe que algo está mal cuando llega uno que no puede seguir. Después de `int total = 40` podía venir una coma, un `;` o más expresión en otra línea. El salto de línea en C no corta nada. Recién `printf` es imposible.
+
+Pero no siempre reporta la línea siguiente. Con `x = 1` sin `;` antes de `x++;`, gcc 13.3.0 marcó la línea 3, al final, y sugirió agregarlo. Y con un prototipo sin `;` antes de `int main(void) {`, el mensaje fue `expected '=', ',', ';', 'asm' or '__attribute__' before '{' token`. La regla práctica: **mirá la línea indicada y la anterior**, y arreglá el primer error antes de leer el resto.
+
+Para seguir después de un error, un parser puede descartar tokens hasta un punto seguro, como un `;` (**modo pánico**)<Cita f="ci" loc="Parsing Expressions, error recovery" />. Por eso un solo error a veces arrastra varios falsos.
+
+### Semántico
+
+Una frase puede estar bien armada y no tener sentido. Acá se usa la **tabla de símbolos** (qué es cada nombre) y se revisan tipos y declaraciones<Cita f="cornell-ir" loc="Summary: Semantic Analysis" />. Para `int n = "hola" * 2;` y `return m;`, gcc dijo `invalid operands to binary *` y `'m' undeclared`. Las dos líneas son gramaticalmente correctas.
+
+Otro error distinto: declarar `int f(void);`, llamarla y no definirla compila cada archivo, pero falla el **enlazador** (*linker*) con `undefined reference to 'f'`.
+
+### Código intermedio
+
+Entre el árbol y la máquina suele haber una o más representaciones intermedias (*IR*). Una clásica es el **código de tres direcciones**: cada instrucción tiene como mucho un operador, de la forma `a = b op c`<Cita f="cornell-ir" loc="Low-Level IR" />. Recorriendo el árbol de `a + b * (c - 2)`, primero hijos y después el nodo:
+
+```text
+t1 = c - 2
+t2 = b * t1
+t3 = a + t2
+```
+
+### Optimización y generación
+
+El optimizador cambia el programa por otro que se comporta igual y es más eficiente<Cita f="ci" loc="A Map of the Territory" />. Por defecto gcc usa `-O0`, con la mayoría de las optimizaciones apagadas para que depurar sea predecible; `-O2` activa muchas más<Cita f="gcc-opt" />.
+
+```c
+int suma_hasta(int n) {
+    int s = 0;
+    for (int i = 1; i <= n; i++) s += i;
+    return s;
+}
+int segundos(void) { return 60 * 60 * 24; }
+```
+
+Con gcc 13.3.0 para x86-64 (`-S -masm=intel`):
+
+- `segundos` quedó como `mov eax, 86400` tanto en `-O0` como en `-O2`: la cuenta se hizo al compilar (*constant folding*).
+- `suma_hasta` en `-O0` guarda `s` e `i` en memoria y las relee en cada vuelta.
+- En `-O2` usa registros y suma de a dos términos por vuelta, pero **sigue siendo un bucle**.
+
+Otra versión u otro compilador puede transformarlo más. No cuentes con que el optimizador convierta un algoritmo cuadrático en uno mejor: eso lo decidís vos.
+
+### Bytecode y JIT
+
+```python
+import dis
+def total(precio):
+    return precio * (60 * 60 * 24)
+dis.dis(total)
+```
+
+En 3.12.3 las instrucciones fueron `RESUME`, `LOAD_FAST precio`, `LOAD_CONST 86400`, `BINARY_OP *` y `RETURN_VALUE`. El bytecode es un detalle de CPython y cambia entre versiones<Cita f="python-dis" />.
+
+Un compilador **JIT** (*just in time*) traduce a código máquina mientras el programa corre, en la máquina del usuario; algunos miden qué partes se usan mucho y las recompilan con más optimización<Cita f="ci" loc="Just-in-time compilation" />.
+
+<Profundizar titulo="Compila todo y después ejecuta: se nota en Python">
+
+Guardá en un archivo `x = 1`, `print(x)` y una tercera línea `y = (`. Con Python 3.12.3 **no imprime 1**: muestra `SyntaxError: '(' was never closed`. El archivo entero se analiza y compila antes de ejecutar la primera línea. Fijate que señala la línea donde se abrió el paréntesis, no el final: guardó dónde empezó lo que quedó abierto.
+
+</Profundizar>
+
+</Formal>
