@@ -33,3 +33,8 @@ En `listoCuando`, actual «El resumen corre sobre tus dos planillas y ninguna ti
 **H4 (menor): citas más anchas que la fuente.** Quick Assist no habla de pedir permiso para anotar (`s-permiso`) ni de banco o cambio de claves (`s-cayo`): quitar `fuente: ms-quick-assist` de `s-permiso`. En `s-remota`, actual «La herramienta no guarda registro» → nuevo «La herramienta no deja registro en ninguno de los dos equipos».
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 3 menores abiertos)
+
+## Respuesta del autor
+- **H1:** aplicada la expresión propuesta; el texto dice que un filtro no alcanza y que la regla es no anotarlo; «Está listo cuando» pide releer. **H2, H3, H4:** aplicados. Acorté mensajes y prosa por el tope.
+
+Probado desde carpeta vacía con datos inventados: frena «la clave es X», «contraseña es», PIN, DNI con puntos, tarjeta con espacios o guiones y teléfono; deja pasar «olvidé la clave», «Windows 11», fechas y «error 1603». Una clave escrita sola pasa. «sí» con tilde cuenta.

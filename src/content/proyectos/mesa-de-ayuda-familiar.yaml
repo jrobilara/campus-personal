@@ -27,7 +27,6 @@ pasos:
       Esto es un ofrecimiento, no un control. Hablá con cada persona por separado y contale: qué vas a anotar (qué equipo usa, qué pidió, cuánto tardó), para qué, quién lo ve (solo vos), cuánto lo guardás y que puede decir que no, o arrepentirse y pedir que borres lo suyo. Un «sí» de otro no vale por ella.
       Anotá el permiso con fecha («Persona A: sí, inventario y pedidos; asistencia remota solo cuando ella la pida»). Con chicos, hablalo con quien los cuida.
       Si alguien no quiere, la ayudás igual como siempre: no entra en la planilla.
-    fuente: ms-quick-assist
   - id: s-reglas
     titulo: "Escribí qué no se anota nunca"
     detalle: |-
@@ -42,7 +41,7 @@ pasos:
   - id: s-inventario
     titulo: "Hacé el inventario de equipos"
     detalle: |-
-      Guardá `equipos.csv`, con coma como separador. `vence` es la fecha de fin de soporte, garantía o licencia que te importe, con forma año-mes-día, o vacía. Ejemplo inventado:
+      Guardá `equipos.csv`, con coma como separador. `vence` es la fecha de fin de soporte, garantía o licencia, como año-mes-día, o vacía (si la planilla la convierte a día/mes/año, dejá la columna como texto). Ejemplo inventado:
       ```
       persona,equipo,sistema,vence,respaldo,doble_factor
       A,notebook,Windows 11,2027-01-10,no,si
@@ -60,7 +59,7 @@ pasos:
       2026-12-22,B,quiere mandar fotos,solicitud,4,yo,10
       2026-12-24,A,no imprime,incidente,3,instructivo,0
       ```
-      `sintoma` con las palabras de la persona y siempre igual para lo mismo. `resolvio`: `yo`, `solo` o `instructivo` (lo arregló leyendo, sin llamarte; te enterás preguntando en la semana).
+      `sintoma` con las palabras de la persona y siempre igual para lo mismo. `minutos` es solo el número. `resolvio`: `yo`, `solo` o `instructivo` (lo arregló leyendo, sin llamarte; te enterás preguntando en la semana).
     fuente: kcs
   - id: s-clasificar
     titulo: "Incidente, solicitud o problema, y qué es urgente"
@@ -97,7 +96,7 @@ pasos:
     titulo: "Asistencia remota: con aprobación cada vez"
     detalle: |-
       En Windows, Asistencia rápida: vos iniciás sesión y obtenés un código de tiempo limitado; la persona lo escribe y autoriza **ver**; el control se pide aparte y puede negarlo. El código va de vos a la persona, nunca al revés.
-      No dejes instalado un programa de acceso permanente ni una clave para entrar «cuando haga falta». Al terminar: cerrá la sesión, que la persona confirme que ya no ves su pantalla y contale en dos frases qué tocaste. La herramienta no guarda registro: anotalo vos en `pedidos.csv`.
+      No dejes instalado un programa de acceso permanente ni una clave para entrar «cuando haga falta». Al terminar: cerrá la sesión, que la persona confirme que ya no ves su pantalla y contale en dos frases qué tocaste. La herramienta no deja registro en ninguno de los dos equipos: anotalo vos en `pedidos.csv`.
       Antes de compartir, que cierre el correo, el banco y las fotos. En otros sistemas o en celulares, usá lo que pida aprobación en cada sesión; acá no se probó ninguno.
     fuente: ms-quick-assist
   - id: s-doble
@@ -123,27 +122,28 @@ pasos:
   - id: s-script-1
     titulo: "Un resumen que lee tus planillas"
     detalle: |-
-      `mesa.py` solo lee: no escribe ni cambia nada, y se niega si ve algo que parece una clave o un número privado.
+      `mesa.py` solo lee y frena ante algo que parece privado.
       ```
-      # mesa.py pedidos.csv equipos.csv : solo lee
       import csv, re, sys
       from collections import Counter
       from datetime import date
 
-      PRIVADO = re.compile(r"(clave|contrase[ñn]a|password|pin|c[óo]digo)\s*[:=]\s*\S|\d{7,}", re.I)
+      FECHA = re.compile(r"\b\d{4}-\d\d-\d\d\b")
+      PRIVADO = re.compile(r"\b(clave|contrase[ñn]a|password|pin|c[óo]digo)\b"
+                           r"\s*([:=]|es\b|\d)\s*\S|\d(?:[ .-]?\d){6,}", re.I)
 
       def leer(ruta, columnas):
           with open(ruta, encoding="utf-8-sig", newline="") as f:
               lector = csv.DictReader(f)
               if not columnas <= set(lector.fieldnames or []):
-                  sys.exit(f"{ruta}: faltan columnas; usá coma y los nombres del ejemplo")
+                  sys.exit(f"{ruta}: faltan columnas")
               filas = list(lector)
           for n, fila in enumerate(filas, 2):
               if None in fila.values():
-                  sys.exit(f"{ruta}, línea {n}: le faltan datos")
+                  sys.exit(f"{ruta}, línea {n}: incompleta")
               for columna, valor in fila.items():
-                  if PRIVADO.search(str(valor)):
-                      sys.exit(f"{ruta}, línea {n}, {columna}: parece privado; borralo")
+                  if PRIVADO.search(FECHA.sub("", str(valor))):
+                      sys.exit(f"{ruta}, línea {n}, {columna}: ¿privado?")
           return filas
 
       if len(sys.argv) != 3:
@@ -173,10 +173,10 @@ pasos:
               if dias <= 60:
                   print(f"vence: {quien}, en {dias} días" if dias >= 0 else f"vencido: {quien}")
           for columna, falta in (("respaldo", "sin copia"), ("doble_factor", "sin doble factor")):
-              if e[columna].strip().lower() != "si":
+              if e[columna].strip().lower() not in ("si", "sí"):
                   print(f"{falta}: {quien}")
       ```
-      `python3 mesa.py pedidos.csv equipos.csv`. Probado con los ejemplos de arriba. El control de datos privados no detecta todo (un teléfono con espacios pasa): la regla la cuidás vos.
+      `python3 mesa.py pedidos.csv equipos.csv`. **Un filtro no alcanza** (una clave escrita sola, sin la palabra «clave», pasa): la regla es no anotarla. Releé las planillas.
   - id: s-medir
     titulo: "Medí otra vez y podá"
     detalle: |-
@@ -187,7 +187,7 @@ listoCuando:
   - Cada persona que figura dijo que sí y quedó anotado con fecha
   - Al menos un familiar resolvió algo leyendo un instructivo, sin llamarte
   - La tarjeta de «cortá y llamá» está junto al teléfono de quien la quiso
-  - El resumen corre sobre tus dos planillas y ninguna tiene claves ni números privados
+  - El resumen corre sobre tus dos planillas y, releídas renglón por renglón, ninguna tiene claves ni números privados
 seguridad:
   - "Nunca anotes ni pidas contraseñas o códigos: que cada persona use su gestor"
   - "Asistencia remota solo con aprobación en cada sesión, sin acceso permanente"
