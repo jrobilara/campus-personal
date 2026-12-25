@@ -83,3 +83,22 @@
 ### No usadas
 - Abbate, *Inventing the Internet*: no lo abrí. RAND rechazó el acceso; info.cern.ch tiene el certificado vencido (se usó la copia de w3.org).
 
+## ordenes-de-magnitud
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Estimación de Fermi, afinadores, cotas y media geométrica | Intuición, Profundizar, t-cotas | openstax | §1.5 | Leída |
+| 2 | Notación científica; análisis dimensional; cifras significativas | Formal | openstax | §1.2, §1.4, §1.6 | Leídas |
+| 3 | Prefijos quecto a quetta, cuatro de 2022; unidad astronómica; c | Formal, escala | bipm | cap. 3 y tabla 8 | PDF leído |
+| 4 | KiB, MiB, byte = 8 bits | Formal, práctica | nist-binarios | tabla | Leída |
+| 5 | billion frente a billón; usar potencias de 10 | Formal, q-billon | nist-811 | cap. 7 | Leída |
+| 6 | 460.902 nacidos vivos, 46.654.581 habitantes (2023); CABA 3.083.770 y 23.988 | Formal, p-nacimientos | deis | cuadro por jurisdicción | PDF leído |
+| 7 | Nacimientos -35,6 % entre 2014 y 2021 | Formal | natalidad | Nacimientos según lugar de residencia | PDF leído (base de RENAPER) |
+| 8 | Sonido 343 m/s a 20 °C | escala, tabla, q-sonido | openstax | §17.2 | Leída |
+| 9 | Luna 0,3844e6 km; radio medio 6371 km | escala | nasa-luna, nasa-tierra | fact sheets | Leídas |
+| 10 | Red del silicio 5,431e-10 m; EUV 13,5 nm | escala | nist-si, asml-euv | valor CODATA; página EUV | Leídas |
+| 11 | 1000×500×365×86400 = 15,8 TB; 120 s; 3,64 TiB; 1680 y 1263 por día; 389 veces | varios | — | — | Script |
+| 12 | `df -h` y `df -H` en una PC Linux: 234G y 251G | p-df | — | — | Ejecutado |
+
+### Ejemplos ilustrativos (no son datos)
+1000 pedidos/s, 500 B por pedido, pedido de 500 TB; 75 años de vida como supuesto de la estimación.
+
