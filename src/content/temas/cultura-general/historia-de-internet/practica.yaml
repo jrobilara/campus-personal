@@ -1,0 +1,159 @@
+tarjetas:
+  - id: t-paquetes
+    frente: ¿Qué hace la conmutación de paquetes que una llamada telefónica clásica no hacía?
+    dorso: Parte el mensaje en trozos que comparten los cables, en vez de reservar un camino entero.
+    fuente: leiner
+  - id: t-lo
+    frente: ¿Qué llegó en el primer intento de mensaje de ARPANET, antes de caerse?
+    dorso: Las letras «l» y «o» de «login».
+    fuente: ucla
+  - id: t-motivo-arpanet
+    frente: ¿Cuál fue una motivación principal de ARPANET?
+    dorso: Compartir recursos, como usar a distancia computadoras caras.
+    fuente: leiner
+  - id: t-gateway
+    frente: ¿Para qué propusieron Cerf y Kahn los gateways?
+    dorso: Para unir redes distintas sin obligarlas a ser iguales por dentro.
+    fuente: cerf-kahn
+  - id: t-web-internet
+    frente: ¿Cuál es la diferencia entre Internet y la web?
+    dorso: Internet transporta paquetes; la web son documentos enlazados que corren encima.
+    fuente: leiner
+  - id: t-dns
+    frente: ¿Qué problema resolvió el DNS frente a una tabla única de nombres?
+    dorso: Repartir la administración de los nombres para que pueda crecer.
+    fuente: rfc882
+  - id: t-cables
+    frente: ¿Por dónde va casi todo el tráfico internacional de datos?
+    dorso: Por cables submarinos.
+    fuente: itu-cables
+  - id: t-ietf
+    frente: ¿Son obligatorios los estándares de la IETF?
+    dorso: No, son de adopción voluntaria.
+    fuente: ietf
+
+ejercicios:
+  - id: e-orden-hitos-red
+    tipo: ordenar
+    enunciado: Ordená estos hechos del más viejo al más nuevo.
+    pasos:
+      - De UCLA a SRI llegan las dos primeras letras de «login».
+      - Ray Tomlinson escribe el programa básico de correo.
+      - ARPANET cambia de NCP a TCP/IP.
+      - Berners-Lee presenta en el CERN su propuesta de documentos enlazados.
+      - El CERN pone el software de la web en el dominio público.
+    explicacion: "1969 (UCLA), 1972 y 1983 (historia de la Internet Society), 1989 (propuesta en el CERN) y 1993 (software al dominio público, CERN)."
+    fuente: leiner
+  - id: e-quien-que
+    tipo: emparejar
+    enunciado: Uní cada nombre con su aporte.
+    pares:
+      - { izquierda: Baran, derecha: "Paquetes para voz militar segura, en RAND" }
+      - { izquierda: Davies, derecha: "Red de paquetes en el NPL, en Gran Bretaña" }
+      - { izquierda: Cerf y Kahn, derecha: Protocolo para unir redes distintas }
+      - { izquierda: Mockapetris, derecha: Sistema de nombres de dominio }
+      - { izquierda: Berners-Lee, derecha: Documentos enlazados en el CERN }
+    distractores: [Primer programa de correo]
+    explicacion: El correo básico lo escribió Ray Tomlinson.
+    fuente: leiner
+  - id: e-direcciones-ipv4
+    tipo: numerico
+    enunciado: Una dirección IPv4 tiene 32 bits. ¿Cuántas direcciones distintas permite, en miles de millones? Redondeá a dos decimales.
+    respuesta: 4.29
+    tolerancia: { absoluta: 0.02 }
+    unidad: miles de millones
+    explicacion: |
+      $2^{32} = 4\,294\,967\,296$, o sea unos 4,29 miles de millones. No alcanzan para todos los aparatos, y por eso existe IPv6, de 128 bits.
+    erroresComunes:
+      - valor: 2.15
+        explicacion: "Contaste 31 bits: $2^{31}$. Son 32."
+    fuente: iana
+  - id: e-web-om
+    tipo: opcion-multiple
+    enunciado: ¿Cuál de estas frases es correcta?
+    opciones:
+      - texto: La web es uno de los servicios que funcionan sobre Internet.
+        correcta: true
+        explicacion: El correo y muchas otras cosas usan Internet sin ser la web.
+      - texto: La web y Internet son dos nombres de lo mismo.
+        explicacion: Internet ya llevaba correo años antes de que existiera la web.
+      - texto: Internet es la parte visible de la web.
+        explicacion: Es al revés, lo que ves en el navegador viaja sobre Internet.
+      - texto: La web es el cableado submarino.
+        explicacion: Los cables son parte de la infraestructura que transporta los paquetes.
+    fuente: leiner
+
+problemas:
+  - id: p-dig
+    enunciado: "En una terminal con `dig` (Linux o macOS; en Windows no viene) corré `dig +trace nic.ar`. Identificá en la salida los servidores de la raíz, los de `ar.` y los de `nic.ar.`, y anotá a quién le pregunta cada paso. Necesitás conexión, y algunas redes bloquean estas consultas directas."
+    fuente: rfc882
+    ubicacion: estructura en árbol
+    dificultad: intermedio
+  - id: p-leer-rumor
+    enunciado: "Abrí la historia de la Internet Society, buscá la nota al pie que habla del rumor de la guerra nuclear y explicá con tus palabras, en tres renglones, qué estudio era de quién y qué parte del rumor tiene algo de cierto."
+    fuente: leiner
+    ubicacion: "nota al pie 5"
+    url: https://www.internetsociety.org/internet/history-internet/brief-history-internet/
+    dificultad: basico
+
+trivia:
+  - id: q-primer-mensaje
+    pregunta: ¿Qué querían escribir en el primer mensaje entre UCLA y SRI, en 1969?
+    opciones:
+      - { texto: "login", correcta: true }
+      - { texto: "hello" }
+      - { texto: "test" }
+      - { texto: "www" }
+    explicacion: Llegaron la «l» y la «o» y el sistema se cayó. La web llegó veinte años después.
+    dificultad: basico
+    fuente: ucla
+  - id: q-nuclear
+    pregunta: ¿De dónde sale la idea de que ARPANET se hizo para resistir una guerra nuclear?
+    opciones:
+      - { texto: "De confundirla con un estudio aparte de RAND", correcta: true }
+      - { texto: "De un documento de fundación de ARPANET" }
+      - { texto: "De la propuesta de la web en el CERN" }
+      - { texto: "Del primer mensaje entre UCLA y SRI" }
+    explicacion: El estudio de Baran trataba comunicaciones seguras ante un ataque; ARPANET buscaba compartir recursos.
+    dificultad: intermedio
+    fuente: leiner
+  - id: q-1983
+    pregunta: ¿Qué cambió en ARPANET el 1 de enero de 1983?
+    opciones:
+      - { texto: "Pasó de NCP a TCP/IP", correcta: true }
+      - { texto: "Se abrió la primera página web" }
+      - { texto: "Se envió el primer correo electrónico" }
+      - { texto: "Se instaló el primer nodo en UCLA" }
+    explicacion: Fue una fecha fijada de antemano para que todas las máquinas cambiaran juntas.
+    dificultad: intermedio
+    fuente: rfc801
+  - id: q-cables
+    pregunta: ¿Por dónde viaja la enorme mayoría de los datos entre continentes?
+    opciones:
+      - { texto: "Por cables submarinos", correcta: true }
+      - { texto: "Por satélites geoestacionarios" }
+      - { texto: "Por antenas de radio de onda larga" }
+      - { texto: "Por globos a gran altura" }
+    explicacion: La ITU habla de más del 99 %. Los satélites sirven sobre todo donde el cable no llega.
+    dificultad: basico
+    fuente: itu-cables
+  - id: q-icann
+    pregunta: ¿Qué coordina ICANN?
+    opciones:
+      - { texto: "Los nombres y números únicos, como la raíz del DNS", correcta: true }
+      - { texto: "El contenido de las páginas web" }
+      - { texto: "El tendido de los cables submarinos" }
+      - { texto: "Las tarifas de los proveedores" }
+    explicacion: Coordina identificadores para que cada nombre lleve a un solo lugar. No controla lo que se publica.
+    dificultad: intermedio
+    fuente: icann
+  - id: q-paquete-palabra
+    pregunta: ¿De qué equipo se tomó la palabra «paquete» (packet)?
+    opciones:
+      - { texto: "Del NPL británico, con Donald Davies", correcta: true }
+      - { texto: "Del CERN, con Berners-Lee" }
+      - { texto: "De Bell Labs, con Shockley" }
+      - { texto: "De Xerox PARC, con la Alto" }
+    explicacion: La historia de la Internet Society cuenta que la palabra vino del trabajo del NPL.
+    dificultad: avanzado
+    fuente: leiner

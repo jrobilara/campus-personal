@@ -1,0 +1,164 @@
+tarjetas:
+  - id: t-fermi
+    frente: ¿Qué hacés primero cuando una pregunta de cantidad parece imposible de contestar?
+    dorso: Partirla en factores que sí puedas estimar y multiplicarlos.
+    fuente: openstax
+  - id: t-billion
+    frente: ¿Cuánto es un «billion» en un texto estadounidense, y cómo se dice en castellano?
+    dorso: Es $10^9$, mil millones; no un billón.
+    fuente: nist-811
+  - id: t-kib
+    frente: ¿Cuántos bytes es 1 KiB?
+    dorso: "1024."
+    fuente: nist-binarios
+  - id: t-mb-mbit
+    frente: Tu enlace es de 100 Mb/s. ¿Cuántos MB por segundo son como máximo?
+    dorso: "12,5 MB/s, porque 8 bits hacen un byte."
+    fuente: nist-binarios
+  - id: t-cifras
+    frente: Multiplicás tres factores de una cifra significativa. ¿Con cuántas cifras informás el resultado?
+    dorso: "Con una, o sea, como orden de magnitud."
+    fuente: openstax
+  - id: t-dimensiones
+    frente: ¿Qué te indica que las unidades de una cuenta no cierren?
+    dorso: Que la fórmula o algún factor está mal, aunque el número parezca razonable.
+    fuente: openstax
+  - id: t-anio-segundos
+    frente: ¿Cuántos segundos tiene un año, redondeado a una cifra?
+    dorso: "Unos $3 \\times 10^7$."
+    fuente: bipm
+  - id: t-cotas
+    frente: Sabés que un valor está entre 100 y 1000, sin más. ¿Qué número tomás?
+    dorso: "La media geométrica, unos 300."
+    fuente: openstax
+
+ejercicios:
+  - id: e-descarga
+    tipo: numerico
+    enunciado: Bajás un archivo de 4,5 GB por una conexión que rinde 300 Mb/s. ¿Cuántos segundos tarda como mínimo?
+    respuesta: 120
+    tolerancia: { absoluta: 1 }
+    unidad: s
+    explicacion: |
+      $4{,}5 \times 10^9 \times 8 = 3{,}6 \times 10^{10}$ bits. Dividido $3 \times 10^8$ bits/s da 120 s.
+    erroresComunes:
+      - valor: 15
+        explicacion: Olvidaste pasar los bytes a bits.
+    fuente: nist-binarios
+  - id: e-disco-tib
+    tipo: numerico
+    enunciado: Un disco se vende como 4 TB (decimales). ¿Cuántos TiB son? Redondeá a dos decimales.
+    respuesta: 3.64
+    tolerancia: { absoluta: 0.01 }
+    unidad: TiB
+    explicacion: |
+      $4 \times 10^{12} / 1024^4 = 3{,}638$ TiB, o sea 3,64.
+    erroresComunes:
+      - valor: 4
+        explicacion: Tomaste TB y TiB como lo mismo.
+      - valor: 3.73
+        explicacion: Esa es la cuenta en GiB dividida por 1000. Falta otro factor de 1024.
+    fuente: nist-binarios
+  - id: e-orden-fermi
+    tipo: ordenar
+    enunciado: Ordená los pasos de una estimación.
+    pasos:
+      - Escribir qué cantidad querés saber y en qué unidad.
+      - Partirla en factores que puedas justificar.
+      - Ponerle a cada factor un número redondo, con su unidad.
+      - Multiplicar los factores y comprobar que las unidades cierren.
+      - Comparar el resultado con un dato real, si lo hay.
+    explicacion: Sin saber qué querés no podés partirlo, sin factores no hay números, y sin resultado no hay nada que comparar.
+    fuente: openstax
+  - id: e-prefijos
+    tipo: emparejar
+    enunciado: Uní cada prefijo con lo que vale.
+    pares:
+      - { izquierda: quetta, derecha: "Un 1 seguido de 30 ceros" }
+      - { izquierda: giga, derecha: Mil millones }
+      - { izquierda: micro, derecha: Una millonésima }
+      - { izquierda: nano, derecha: Una milmillonésima }
+      - { izquierda: kibi, derecha: "1024" }
+    distractores: [Mil]
+    explicacion: "Kilo es mil; kibi es 1024, se usa para tamaños en binario y no es del SI (ver NIST, prefijos binarios)."
+    fuente: bipm
+  - id: e-cifras-om
+    tipo: opcion-multiple
+    enunciado: Tu estimación, hecha con supuestos redondeados, da 15.768.000.000.000 bytes por año. ¿Cómo lo informás?
+    opciones:
+      - texto: "Unos 20 TB por año."
+        correcta: true
+        explicacion: Dice la magnitud sin fingir más precisión que la de los datos.
+      - texto: "15.768.000.000.000 bytes exactos por año."
+        explicacion: Los supuestos no dan para tantas cifras.
+      - texto: "Unos 20 PB por año."
+        explicacion: Te pasaste por un factor 1000, porque PB es mil veces TB.
+      - texto: "No se puede informar hasta medirlo."
+        explicacion: La estimación sirve para decidir ahora; medir la corrige después.
+    fuente: openstax
+
+problemas:
+  - id: p-df
+    enunciado: "En una terminal Linux corré `df -BGB /` y después `df -BG /`. El primero cuenta en GB (potencias de 1000) y el segundo en GiB (potencias de 1024), aunque lo marque con una G. Dividí el tamaño del primero por el del segundo y compará con 1,074, que es 1024 al cubo dividido 1000 al cubo. Como df redondea para arriba, puede haber una diferencia chica. Esas opciones son del df de Linux: en macOS y en Windows no están."
+    fuente: nist-binarios
+    ubicacion: tabla de prefijos
+    dificultad: basico
+  - id: p-nacimientos
+    enunciado: "Estimá los nacimientos de un año en la Ciudad de Buenos Aires con su población (unos 3,1 millones) y el mismo supuesto de 75 años. Después buscá el valor de 2023 en la tabla del anuario de DEIS por jurisdicción y anotá por qué factor te fuiste y qué supuesto puede explicarlo."
+    fuente: deis
+    ubicacion: "cuadro de población y nacidos vivos por jurisdicción, 2023"
+    url: https://argentina.gob.ar/sites/default/files/serie_5_nro_67_anuario_vitales_2023-version_final.pdf
+    dificultad: intermedio
+
+trivia:
+  - id: q-billon
+    pregunta: Un informe de Estados Unidos dice «2 billion users». ¿Cuántos usuarios son?
+    opciones:
+      - { texto: "Dos mil millones", correcta: true }
+      - { texto: "Dos billones" }
+      - { texto: "Dos millones" }
+      - { texto: "Doscientos millones" }
+    explicacion: El billion estadounidense es 10 a la 9. El billón en castellano es 10 a la 12.
+    dificultad: basico
+    fuente: nist-811
+  - id: q-kib
+    pregunta: ¿Cuántos bytes es un mebibyte (MiB)?
+    opciones:
+      - { texto: "1.048.576", correcta: true }
+      - { texto: "1.000.000" }
+      - { texto: "1.024.000" }
+      - { texto: "8.000.000" }
+    explicacion: Es 1024 por 1024. El millón redondo es un MB, y los 8 millones son los bits de un MB.
+    dificultad: intermedio
+    fuente: nist-binarios
+  - id: q-quetta
+    pregunta: ¿Cuál es el prefijo del SI para 10 elevado a la 30?
+    opciones:
+      - { texto: "quetta", correcta: true }
+      - { texto: "yotta" }
+      - { texto: "ronna" }
+      - { texto: "quecto" }
+    explicacion: Ronna es 10 a la 27 y yotta 10 a la 24. Quecto es el opuesto, 10 a la menos 30.
+    dificultad: avanzado
+    fuente: bipm
+  - id: q-anio
+    pregunta: ¿Cuál es el orden de la cantidad de segundos que tiene un año?
+    opciones:
+      - { texto: "Decenas de millones", correcta: true }
+      - { texto: "Cientos de miles" }
+      - { texto: "Cientos de millones" }
+      - { texto: "Miles de millones" }
+    explicacion: Son 365 por 86.400, unos 31,5 millones.
+    dificultad: basico
+    fuente: bipm
+  - id: q-sonido
+    pregunta: Ves un rayo y oís el trueno 3 segundos después. ¿A qué distancia cayó, más o menos?
+    opciones:
+      - { texto: "1 km", correcta: true }
+      - { texto: "100 m" }
+      - { texto: "10 km" }
+      - { texto: "3 km" }
+    explicacion: El sonido hace unos 343 m por segundo, y en 3 s son unos 1000 m. La luz llega casi al instante.
+    dificultad: intermedio
+    fuente: openstax
+    ubicacion: "§17.2"

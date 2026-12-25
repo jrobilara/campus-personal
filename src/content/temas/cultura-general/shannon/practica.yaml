@@ -1,0 +1,161 @@
+tarjetas:
+  - id: t-sorpresa
+    frente: ¿Cuántos bits de sorpresa trae algo que tenía probabilidad p?
+    dorso: Menos logaritmo en base 2 de p.
+    fuente: mackay
+  - id: t-significado
+    frente: ¿Qué dejó afuera Shannon para poder medir información?
+    dorso: El significado; importa que el mensaje se elige entre varios posibles.
+    fuente: shannon48
+  - id: t-moneda-cargada
+    frente: ¿Por qué una moneda cargada tiene menos de 1 bit de entropía por tirada?
+    dorso: Porque es más fácil anticipar el resultado, así que en promedio sorprende menos.
+    fuente: mackay
+  - id: t-supuestos
+    frente: La fórmula de entropía con probabilidades por símbolo, ¿qué supone de la fuente?
+    dorso: Que los símbolos son independientes y que las probabilidades se conocen.
+    fuente: shannon48
+  - id: t-limite-compresion
+    frente: ¿Cuál es el piso, en promedio, de una compresión sin pérdida?
+    dorso: La entropía de la fuente, en bits por símbolo.
+    fuente: shannon48
+  - id: t-capacidad
+    frente: "Según el teorema del canal, ¿qué se puede lograr a una velocidad menor que la capacidad?"
+    dorso: Existen códigos con probabilidad de error tan chica como se quiera.
+    fuente: shannon48
+  - id: t-paridad
+    frente: ¿Qué puede y qué no puede un bit de paridad ante un solo bit invertido?
+    dorso: Lo detecta, pero no sabe cuál fue.
+    fuente: hamming
+  - id: t-hamming
+    frente: En Hamming(7,4), ¿para qué sirve saber qué paridades fallaron?
+    dorso: Para ubicar el bit equivocado y darlo vuelta, si fue uno solo.
+    fuente: mackay
+
+ejercicios:
+  - id: e-entropia-cuarto
+    tipo: numerico
+    enunciado: "Una fuente sin memoria emite 1 con probabilidad 0,25 y 0 con 0,75. ¿Cuál es su entropía, en bits por símbolo, con dos decimales?"
+    respuesta: 0.81
+    tolerancia: { absoluta: 0.01 }
+    unidad: bits por símbolo
+    explicacion: "H = −0,25·log₂0,25 − 0,75·log₂0,75 = 0,5 + 0,311 = 0,811."
+    erroresComunes:
+      - valor: 1
+        explicacion: Ese es el valor de una moneda justa. Acá uno de los dos es más probable.
+      - valor: 0.5
+        explicacion: Te quedaste con el primer término de la suma.
+    fuente: mackay
+  - id: e-repeticion-02
+    tipo: numerico
+    enunciado: "Cada bit se invierte con probabilidad 0,2, sin relación entre sí. Mandás cada bit 3 veces y decidís por mayoría. ¿Cuál es la probabilidad de error, con tres decimales?"
+    respuesta: 0.104
+    tolerancia: { absoluta: 0.001 }
+    unidad: de probabilidad
+    explicacion: "Fallan 2 copias: 3·0,2²·0,8 = 0,096. Fallan las 3: 0,2³ = 0,008. Suman 0,104."
+    erroresComunes:
+      - valor: 0.096
+        explicacion: Faltó sumar el caso en que se invierten las tres.
+      - valor: 0.008
+        explicacion: Ese es el caso de las tres mal; con dos ya gana el error.
+    fuente: mackay
+  - id: e-orden-huffman
+    tipo: ordenar
+    enunciado: Ordená los pasos para armar un código de Huffman.
+    pasos:
+      - Anotar cada símbolo con su probabilidad.
+      - Unir de a dos los menos probables, sumando sus probabilidades y contando cada grupo como un símbolo, hasta que quede uno solo.
+      - Leer el código de cada símbolo bajando desde ese grupo final hasta él.
+    explicacion: El árbol se arma desde las hojas y los códigos se leen desde la raíz.
+    fuente: mackay
+  - id: e-parejas-codigos
+    tipo: emparejar
+    enunciado: Uní cada técnica con lo que hace.
+    pares:
+      - { izquierda: Bit de paridad, derecha: Avisa de un bit invertido sin ubicarlo }
+      - { izquierda: Triple repetición, derecha: Corrige un error por mayoría de copias }
+      - { izquierda: "Hamming(7,4)", derecha: Ubica un error con 3 paridades cada 4 datos }
+      - { izquierda: Huffman, derecha: Da códigos cortos a lo frecuente }
+    distractores: [Recupera cualquier cantidad de errores]
+    explicacion: Todo código corrector tiene un límite de errores que aguanta.
+    fuente: mackay
+  - id: e-vf-teorema
+    tipo: verdadero-falso
+    enunciado: El teorema del canal de Shannon dice qué código usar para llegar a la capacidad.
+    respuesta: false
+    justificacion: Asegura que existen códigos buenos por debajo de la capacidad, sin dar una construcción práctica.
+    fuente: shannon48
+
+problemas:
+  - id: p-zlib
+    enunciado: "Con el módulo zlib de Python, comprimí (nivel 9) tres cosas: el texto abc repetido 10000 veces, 30000 bytes al azar (random.getrandbits) y el resultado de comprimir el texto. Anotá los largos. El primero tiene que bajar muchísimo y el azar tiene que salir algo más largo que como entró. El tercero todavía se achica un poco, porque la primera pasada dejó repeticiones; pensá por qué eso no puede seguir para siempre."
+    fuente: mackay
+    ubicacion: cap. 4, compresión
+    dificultad: basico
+  - id: p-repeticion
+    enunciado: "Copiá la simulación del tema, poné f = 0,2 y corré n = 1, 3 y 5 con cinco semillas. Compará con la cuenta de la binomial (0,2; 0,104 y 0,058, redondeado). Anotá cuánto se apartan las semillas entre sí."
+    fuente: mackay
+    ubicacion: cap. 1, códigos de repetición
+    dificultad: intermedio
+
+trivia:
+  - id: q-mas-info
+    pregunta: ¿Qué aviso trae más información en el sentido de Shannon?
+    opciones:
+      - { texto: "Uno que tenía 1 chance en 1000", correcta: true }
+      - { texto: "Uno que tenía 999 chances en 1000" }
+      - { texto: "Uno que era seguro de antemano" }
+      - { texto: "Uno que tenía 1 chance en 2" }
+    explicacion: Cuanto menos probable, más sorpresa. Lo seguro no informa nada.
+    dificultad: basico
+    fuente: mackay
+  - id: q-tukey
+    pregunta: ¿A quién atribuye Shannon la palabra «bit» en su artículo de 1948?
+    opciones:
+      - { texto: "A John Tukey", correcta: true }
+      - { texto: "A Richard Hamming" }
+      - { texto: "A George Boole" }
+      - { texto: "A Alan Turing" }
+    explicacion: El artículo que la hizo famosa dice que la palabra la sugirió Tukey.
+    dificultad: intermedio
+    fuente: shannon48
+  - id: q-comprimir
+    pregunta: ¿Puede un compresor sin pérdida achicar todos los archivos posibles?
+    opciones:
+      - { texto: "No: si achica unos, tiene que agrandar otros", correcta: true }
+      - { texto: "Sí, si el algoritmo es lo bastante moderno" }
+      - { texto: "Sí, comprimiendo varias veces seguidas" }
+      - { texto: "Sí, salvo que el archivo sea de texto" }
+    explicacion: Hay menos archivos cortos que largos, y sin pérdida dos originales no pueden dar el mismo resultado.
+    dificultad: intermedio
+    fuente: mackay
+  - id: q-dos-paridad
+    pregunta: Con un solo bit de paridad se invierten dos bits de la trama. ¿Qué pasa?
+    opciones:
+      - { texto: "La paridad da bien y el error pasa", correcta: true }
+      - { texto: "Se detectan y se corrigen los dos" }
+      - { texto: "Se detectan pero no se corrigen" }
+      - { texto: "Se corrige solo el primero" }
+    explicacion: Dos inversiones dejan la cantidad de unos con la misma paridad.
+    dificultad: basico
+    fuente: hamming
+  - id: q-sobre-capacidad
+    pregunta: Querés transmitir información (entropía, ya comprimida) a una velocidad mayor que la capacidad del canal. ¿Qué dice el teorema?
+    opciones:
+      - { texto: "No se puede lograr un error tan chico como quieras", correcta: true }
+      - { texto: "Se puede, con bloques mucho más largos" }
+      - { texto: "Se puede, usando paridad en cada bloque" }
+      - { texto: "Se puede, repitiendo cada bit tres veces" }
+    explicacion: La capacidad es el techo. Repetir baja la velocidad útil, no la sube.
+    dificultad: avanzado
+    fuente: shannon48
+  - id: q-velocidad-hamming
+    pregunta: ¿Qué fracción de lo que manda Hamming(7,4) son datos?
+    opciones:
+      - { texto: "4 de cada 7 bits", correcta: true }
+      - { texto: "3 de cada 7 bits" }
+      - { texto: "7 de cada 11 bits" }
+      - { texto: "1 de cada 3 bits" }
+    explicacion: Son 4 de datos y 3 de paridad. 1 de cada 3 es la triple repetición.
+    dificultad: basico
+    fuente: mackay

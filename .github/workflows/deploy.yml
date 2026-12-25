@@ -14,7 +14,8 @@ env:
   # Modo estricto: con contenido incompleto (menos de 3 temas por área, etc.) el build falla a propósito.
   CAMPUS_ESTRICTO: '1'
 jobs:
-  test:
+  # Los chequeos y las pruebas del navegador corren a la vez; `build` espera a todos, así que nada se publica si falla uno.
+  chequeos:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,20 +27,33 @@ jobs:
       - run: npx astro check
       - run: npm run build
       - run: npm test
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npx playwright test --shard=${{ matrix.parte }}/4
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.parte }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
   build:
-    needs: test
+    needs: [chequeos, e2e]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
