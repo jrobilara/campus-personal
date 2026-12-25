@@ -19,16 +19,11 @@ prerrequisitos:
   - Probabilidad condicional y logaritmos
 pasos:
   - id: s-datos
-    titulo: "Bajá la colección y separá lo que no vas a mirar"
+    titulo: "Bajá la colección y fabricá un juego inventado"
     detalle: |-
-      Bajá «SMS Spam Collection» de https://archive.ics.uci.edu/dataset/228/sms+spam+collection (licencia CC BY 4.0, de Almeida y Gómez Hidalgo; consultada el 2026-12-25). Del ZIP, copiá `SMSSpamCollection` a una carpeta nueva como `sms.tsv`: cada línea es `ham` (legítimo) o `spam`, un tabulador y el texto. Son 5.574 mensajes en inglés.
+      Bajá «SMS Spam Collection» de https://archive.ics.uci.edu/dataset/228/sms+spam+collection (CC BY 4.0, Almeida y Gómez Hidalgo; 2026-12-25). Copiá `SMSSpamCollection` como `sms.tsv`: `ham` o `spam`, tabulador, texto; 5.574 en inglés. **No la recorras.** Anotá ya tu costo: acá, perder un bueno vale 10 spam. Si el sitio cambia, buscá el nombre.
 
-      **No la recorras buscando trucos:** el programa va a apartar la prueba antes de que mires. Anotá ya cuánto te cuesta cada error; en esta guía, perder un mensaje bueno vale 10 veces dejar pasar un spam. Si el sitio cambia, buscá el nombre de la colección; el formato es el que importa.
-    fuente: uci-sms
-  - id: s-inventado
-    titulo: Fabricá un juego inventado
-    detalle: |-
-      Guardá como `inventar.py`. Son 800 mensajes **inventados** en castellano, para probar sin bajar nada: `python3 inventar.py inventado.tsv 1`.
+      Para probar sin bajar nada, `inventar.py` (**inventados**): `python3 inventar.py inventado.tsv 1`.
       ```
       import random, sys
 
@@ -44,6 +39,7 @@ pasos:
                        for _ in range(largo)]
               print(clase, " ".join(texto), sep="\t", file=f)
       ```
+    fuente: uci-sms
   - id: s-leer
     titulo: "Leé y sacá los repetidos antes de partir"
     detalle: |-
@@ -184,7 +180,7 @@ pasos:
   - id: s-comparar
     titulo: "Compará dos versiones sobre los mismos mensajes"
     detalle: |-
-      El **bootstrap apareado** remuestrea mensajes, no resultados sueltos de cada versión. Si el intervalo de la diferencia incluye el cero, no hay ganadora.
+      **Bootstrap apareado**: se remuestrean los mismos mensajes para las dos versiones; intervalo con cero, sin ganadora. `sin_calcos` descarta los de prueba con 80 % de palabras en uno de entrenamiento.
       ```
 
       def bootstrap(puntos_a, ua, puntos_b, ub, costo, veces=2000, semilla=1):
@@ -194,6 +190,15 @@ pasos:
           dif = [gasto(y, a, ua) - gasto(y, b, ub) for (y, a), (_, b) in zip(puntos_a, puntos_b)]
           s = sorted(sum(azar.choices(dif, k=len(dif))) for _ in range(veces))
           return sum(dif), s[int(veces * 0.025)], s[int(veces * 0.975)]
+
+      def sin_calcos(p, prueba, ent, costo):
+          juegos = [set(palabras(t)) for _, t, _ in ent]
+          copia = [any(len(s & j) >= 0.8 * len(s) > 0 for j in juegos)
+                   for s in (set(palabras(t)) for _, t, _ in prueba)]
+          n = [sum(c and y == k for c, (y, _) in zip(copia, p)) for k in (1, 0)]
+          queda = [x for x, c in zip(p, copia) if not c]
+          return [f"Casi calcos en prueba: {n[0]} spam y {n[1]} legítimos"
+                  ] + resumen("sin ellos", queda, math.log(costo), costo)
       ```
     fuente: slp-bootstrap
   - id: s-main
@@ -238,6 +243,7 @@ pasos:
           L.append(f"Base «todo es legítimo» en prueba: costo {spam}, atrapa 0 de {spam}")
           L += resumen("prueba, umbral por teoría ln(costo)", p, math.log(costo), costo)
           L += resumen("prueba, umbral de validación", p, u, costo)
+          L += sin_calcos(p, pru, ent, costo)
       ```
   - id: s-salidas
     titulo: "Guardá el informe, los errores y la curva"
@@ -265,31 +271,51 @@ pasos:
   - id: s-correr
     titulo: "Corré y leé con desconfianza"
     detalle: |-
-      `python3 spam.py sms.tsv salida 10 1` (en Windows, `python`; costo y semilla son opcionales). Quedan 5.140 mensajes distintos. En prueba, con umbral ln(10): 0 legítimos perdidos de 890 (hasta 0,43 % según el intervalo) y 93 de 106 spam; marcar nada costaba 106 y esto, 13. Con semillas 2 y 3 perdió 1 legítimo y atrapó 91 % y 94 %. El umbral de validación saltó de 4,3 a 9,5 según la semilla: con tan pocos errores, es inestable.
+      `python3 spam.py sms.tsv salida 10 1` (en Windows, `python`; costo y semilla son opcionales). Quedan 5.140 mensajes distintos. En prueba, con umbral ln(10): 0 legítimos perdidos de 890 (hasta 0,43 % según el intervalo) y 93 de 106 spam; marcar nada costaba 106 y esto, 13. Ojo: se sacan los textos iguales, no los parecidos. Con semilla 1, 31 de esos 106 spam comparten 80 % o más de sus palabras con uno de entrenamiento; sin ellos atrapa 62 de 75 (83 %, no 88 %), y con las semillas 2 y 3, 85 % y 90 %. Con spam nuevo, esperá atrapar menos. Con semillas 2 y 3 perdió 1 legítimo y atrapó 91 % y 94 %. El umbral de validación saltó de 4,3 a 9,5 según la semilla: con tan pocos errores, es inestable.
 
-      Si solo el 1 % fuera spam, «precisión 100 %» puede ser mucho menos: mirá el peor caso. Con otra proporción, sumale al umbral L(entrenamiento) − L(nueva), donde L(p) = ln(p/(1−p)). Graficá `curva-validacion.csv` en una planilla.
+      Si solo el 1 % fuera spam, «precisión 100 %» puede ser mucho menos: mirá el peor caso. Con otra proporción, sumale al umbral L(entrenamiento) − L(nueva), donde L(p) = ln(p/(1−p)). Vale si cambia solo la proporción, no cómo son los mensajes, y si las probabilidades son creíbles. Graficá `curva-validacion.csv` en una planilla.
     fuente: elkan
+  - id: s-textos
+    titulo: "Leé tu correo sin romper acentos"
+    detalle: |-
+      `muestrear.py` empieza así: decodifica asuntos y cuerpos, y si solo hay HTML le saca las etiquetas.
+      ```
+      import email, html, mailbox, random, re, sys
+      from email import policy
+
+      def decodificar(b):  # UTF-8 o, si no, el ANSI de Windows
+          try:
+              return b.decode("utf-8-sig")
+          except UnicodeDecodeError:
+              return b.decode("cp1252", "replace")
+
+      def textos(ruta):
+          if not ruta.endswith(".mbox"):  # un mensaje por línea
+              yield from map(decodificar, open(ruta, "rb"))
+              return
+          lee = lambda f: email.message_from_binary_file(f, policy=policy.default)
+          for m in mailbox.mbox(ruta, factory=lee, create=False):
+              parte = m.get_body(preferencelist=("plain", "html"))
+              cuerpo = ""
+              if parte:
+                  try:
+                      cuerpo = parte.get_content()
+                  except (LookupError, ValueError):
+                      cuerpo = decodificar(parte.get_payload(decode=True))
+                  if parte.get_content_type() == "text/html":
+                      cuerpo = html.unescape(re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", cuerpo))
+              yield f"{m['subject'] or ''} {cuerpo[:2000]}"
+      ```
   - id: s-muestrear
     titulo: "Etiquetá 300 mensajes tuyos, sorteados"
     detalle: |-
       `python3 muestrear.py correo.mbox mios.tsv 300`, o un `.txt` de un mensaje por línea. Para que haya spam, sorteá aparte 250 de la entrada y 50 de la carpeta de spam, juntalos y reemplazá cada `?` por `ham` o `spam`.
       ```
-      import mailbox, random, sys
-
-      def textos(ruta):
-          if not ruta.endswith(".mbox"):  # un mensaje por línea
-              yield from open(ruta, encoding="utf-8-sig", errors="replace")
-              return
-          for m in mailbox.mbox(ruta, create=False):
-              partes = [p for p in m.walk() if p.get_content_type() == "text/plain"]
-              cuerpo = partes[0].get_payload(decode=True) if partes else b""
-              yield f"{m['subject']} {(cuerpo or b'').decode('utf-8', 'replace')[:2000]}"
-
       origen, destino, cuantos = sys.argv[1], sys.argv[2], int(sys.argv[3])
       todos = sorted({" ".join(t.split()) for t in textos(origen)} - {""})
       muestra = random.Random(1).sample(todos, min(cuantos, len(todos)))
       try:
-          with open(destino, "x", encoding="utf-8") as f:
+          with open(destino, "x", encoding="utf-8", errors="replace") as f:
               for t in muestra:
                   print("?", t, sep="\t", file=f)
       except FileExistsError:
@@ -299,7 +325,7 @@ pasos:
   - id: s-propios
     titulo: "¿Sirve con los tuyos?"
     detalle: |-
-      `python3 propios.py sms.tsv mios.tsv 10`. Con `inventado.tsv` en lugar de tus mensajes, el modelo de los SMS atrapa **0 de 133** spam: está en otro idioma. Entrenado con los propios, en validación cruzada, 125.
+      `python3 propios.py sms.tsv mios.tsv 10`. Con `inventado.tsv` en lugar de tus mensajes, el modelo de los SMS atrapa **0 de 133** spam: está en otro idioma. Entrenado con los propios, en validación cruzada, 125. Son mensajes inventados: no dicen cuánto atrapará con los tuyos.
       ```
       import math, sys
       from spam import leer, entrenar, puntaje, matriz, wilson
@@ -329,7 +355,7 @@ pasos:
 
       Cerrá con media página: costo elegido, umbral, qué pierde, qué deja pasar y en qué mensajes no lo probaste.
 
-      Esta guía probó el `.mbox` con tres mensajes de ensayo, no con un correo real, y no se probó en Windows.
+      Esta guía probó el `.mbox` con un archivo de ensayo, no con un correo real, y no se probó en Windows.
 listoCuando:
   - "La prueba no comparte textos con el entrenamiento y le gana en costo a «todo es legítimo»"
   - "Sabés, con intervalo, cuántos mensajes legítimos pierde en los tuyos"

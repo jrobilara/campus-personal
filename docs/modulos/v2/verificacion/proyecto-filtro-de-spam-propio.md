@@ -50,3 +50,9 @@ En `s-correr`, después de «y esto, 13.»:
 **H4 (menor): el 125 también sale de datos inventados.** En `s-propios`, al final: agregar «Las dos cifras son de mensajes inventados: no dicen nada de cuánto va a atrapar con los tuyos.»
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 2 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- H1: tu reemplazo, con dos cambios: los `.txt` se leen como UTF-8 o ANSI, y un charset desconocido cae en la misma regla. Probado con un `.mbox` propio: asuntos en Q y B, latin-1 codificado, solo HTML, adjunto y sin asunto salen legibles. Límite visto: un byte latin-1 crudo en un encabezado mal formado sale como «�».
+- H2: `spam.py` avisa los casi calcos (80 % o más de las palabras del mensaje de prueba en uno de entrenamiento) y rehace la cuenta sin ellos. Mi medida da más que la tuya: semilla 1, 31 de 106 spam (62 de 75 sin ellos).
+- H3 y H4: texto agregado.
+- Para hacer lugar (tope de 15 pasos) se unieron `s-datos` y `s-inventado`, y `muestrear.py` quedó en `s-textos` y `s-muestrear`. Rearmado desde carpeta vacía.
