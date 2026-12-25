@@ -99,3 +99,8 @@ Lo medí con la máquina muy cargada (carga de 23 a 29): 4 min 44 s de reloj, 3 
 - **Nuevo:** "Con Python 3.12.3. El archivo completo, con las repeticiones de más abajo, tarda uno o dos minutos en una PC común; si la máquina está ocupada, bastante más:"
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-25, director)
+El menor de la ronda 2: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
