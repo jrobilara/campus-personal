@@ -1,0 +1,362 @@
+titulo: La ciencia de la fila del súper
+resumen: "Medir una cola de verdad, simularla y calcular cuánto bajaría la espera con una caja más, sabiendo dónde falla la teoría. Las horas suponen que intentás cada paso antes de mirar el código."
+area: probabilidad-estadistica
+temas:
+  - probabilidad-estadistica/monte-carlo-markov-y-colas
+  - probabilidad-estadistica/tcl-e-intervalos
+  - probabilidad-estadistica/muestreo-anova-y-efecto
+  - probabilidad-estadistica/variables-y-distribuciones
+tipo: simulacion
+magnitud: mediano
+horas: { min: 12, max: 16 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Python sin bibliotecas; se supone que ya tenés PC o notebook" }
+dificultad: intermedio
+materiales:
+  - { nombre: "Notebook con Python 3 para anotar en el lugar, o reloj con segundos y papel" }
+  - { nombre: "Un lugar con una sola fila y una sola caja", nota: "Kiosco, panadería, fotocopiadora, comedor" }
+prerrequisitos:
+  - Funciones y archivos en Python
+  - Promedio y desvío estándar
+pasos:
+  - id: s-lugar
+    titulo: Elegí el lugar y pedí permiso
+    detalle: |-
+      Buscá **una fila, una caja**: la cuenta supone que se atiende por orden de llegada y de a uno. En un súper sirve una caja con su propia fila, si nadie salta a otra. Elegí tres franjas (por ejemplo mañana, mediodía y tarde) y planeá al menos 4 sesiones de 40 minutos de cada una, en días distintos: son 12, unas 8 horas.
+
+      Pedile permiso a quien atiende o está a cargo y contale qué vas a anotar: **solo horas**. Ni nombres, ni descripciones, ni fotos, ni audio. Si te piden que no, buscá otro lugar.
+  - id: s-anotar
+    titulo: El anotador de tiempos
+    detalle: |-
+      Guardá como `anotar.py`. Cada tecla guarda los segundos desde que arrancaste y no pisa sesiones anteriores.
+      ```
+      import sys, time
+
+      if len(sys.argv) != 2:
+          sys.exit("uso: python3 anotar.py datos/tarde_2026-12-28.csv")
+      try:
+          f = open(sys.argv[1], "x", encoding="utf-8")  # "x": no pisa
+      except OSError as e:
+          sys.exit(f"No puedo crear el archivo: {e.strerror}")
+      print("Tecla y Enter: l llega, i empieza a atenderse, f termina,")
+      print("x se va sin atenderse, c cierro las llegadas, q salir")
+      f.write("t;evento\n")
+      inicio = time.monotonic()
+      while True:
+          try:
+              k = input().strip().lower()
+          except (EOFError, KeyboardInterrupt):
+              break
+          if k == "q":
+              break
+          if k in ("l", "i", "f", "x", "c"):
+              f.write(f"{time.monotonic() - inicio:.1f};{k}\n")
+              f.flush()
+              print("  anotado", k)
+          else:
+              print("  no anotado")
+      f.close()
+      ```
+      Nombrá cada archivo `franja_fecha.csv` en una carpeta `datos`, que tenés que crear antes.
+  - id: s-protocolo
+    titulo: Ensayá el protocolo antes de ir
+    detalle: |-
+      Arrancá con la fila vacía y la caja libre. `l`: alguien llega; `i`: lo empiezan a atender; `f`: termina. `x`: se va sin atenderse (se descarta a quien llegó último: si se fue otro, anotalo aparte). A los 40 minutos apretá `c`: desde ahí no anotes llegadas, solo `i` y `f` de quienes ya estaban. Cuando termine el último, `q`.
+
+      Si te equivocás, corregí el archivo enseguida, mientras te acordás. Ensayá cinco minutos con videos o familia. Sin notebook: anotá a mano la hora de cada evento y pasalo al mismo formato, `t;evento`, con `t` en segundos.
+  - id: s-inventar
+    titulo: "Datos inventados para programar sin salir"
+    detalle: |-
+      Guardá como `inventar.py`. Fabrica 12 sesiones **inventadas** con llegadas y atenciones exponenciales, donde la verdad se conoce.
+      ```
+      import random, sys
+      from pathlib import Path
+
+      carpeta, semilla = Path(sys.argv[1]), int(sys.argv[2])
+      if carpeta.exists():
+          sys.exit(f"Ya existe {carpeta}: elegí otro nombre")
+      carpeta.mkdir()
+      azar = random.Random(semilla)
+      # franja: (llegadas por minuto, minutos medios de atención)
+      for franja, (por_min, atencion) in {"manana": (0.3, 1.5), "mediodia": (0.5, 1.5),
+                                          "tarde": (0.6, 1.5)}.items():
+          for dia in range(1, 5):
+              eventos, t, libre = [], 0.0, 0.0
+              while True:
+                  t += azar.expovariate(por_min / 60)
+                  if t > 2400:  # 40 minutos de llegadas
+                      break
+                  ini = max(t, libre)
+                  libre = ini + azar.expovariate(1 / (atencion * 60))
+                  eventos += [(t, "l"), (ini, "i"), (libre, "f")]
+              eventos.append((2400, "c"))
+              with open(carpeta / f"{franja}_{dia}.csv", "x", encoding="utf-8") as f:
+                  print("t;evento", file=f)
+                  for s, e in sorted(eventos, key=lambda x: x[0]):
+                      print(f"{s:.1f};{e}", file=f)
+      ```
+  - id: s-leer
+    titulo: "Leé una sesión y rechazá lo imposible"
+    detalle: |-
+      Todo lo que sigue va en `fila.py`. Quien llega n-ésimo se atiende n-ésimo: por eso alcanza con las horas.
+      ```
+      import itertools, random, statistics, sys
+      from math import factorial, sqrt
+      from pathlib import Path
+
+      def sesion(ruta):
+          llegan, empiezan, terminan, cierre = [], [], [], None
+          lineas = ruta.read_text(encoding="utf-8").split()[1:]
+          for n, linea in enumerate(lineas, 2):
+              t, e = linea.split(";")
+              t = float(t)
+              if e == "l" and cierre is None:
+                  llegan.append(t)
+              elif e == "i" and len(empiezan) == len(terminan) < len(llegan):
+                  empiezan.append(t)
+              elif e == "f" and len(terminan) < len(empiezan):
+                  terminan.append(t)
+              elif e == "x" and len(llegan) > len(empiezan):
+                  llegan.pop()
+              elif e == "c":
+                  cierre = t
+              elif e != "l":  # las llegadas posteriores al cierre no cuentan
+                  sys.exit(f"{ruta.name}, línea {n}: '{e}' no tiene sentido ahí")
+      ```
+  - id: s-controlar
+    titulo: "Controlá que la sesión esté completa"
+    detalle: |-
+      Cortar antes de que atiendan a todos sesga la espera para abajo: se pierden justo las largas.
+      ```
+          if cierre is None or len(terminan) < len(llegan):
+              sys.exit(f"{ruta.name}: falta la c, o quedó gente sin terminar de atender")
+          if not llegan:
+              sys.exit(f"{ruta.name}: no hay llegadas")
+          return {"llegan": llegan, "cierre": cierre,
+                  "esperas": [i - l for i, l in zip(empiezan, llegan)],
+                  "atencion": [f - i for f, i in zip(terminan, empiezan)]}
+      ```
+  - id: s-poisson
+    titulo: "¿Las llegadas parecen Poisson? ¿Cuánto duda la media?"
+    detalle: |-
+      En Poisson, la cuenta por intervalo tiene varianza igual a la media. El intervalo se calcula con **una media por sesión**: las esperas de una misma fila dependen unas de otras.
+      ```
+
+      def poisson(sesiones, ventana=120):
+          """Varianza sobre media de llegadas cada dos minutos: cerca de 1 si es Poisson."""
+          desvios, total, grados = 0.0, 0, 0
+          for s in sesiones:
+              k = int(s["cierre"] // ventana)
+              if k < 2:
+                  continue
+              cuentas = [sum(i * ventana <= t < (i + 1) * ventana for t in s["llegan"])
+                         for i in range(k)]
+              media = sum(cuentas) / k
+              desvios += sum((c - media) ** 2 for c in cuentas)
+              total += sum(cuentas)
+              grados += k - 1
+          media = total / sum(int(s["cierre"] // ventana) for s in sesiones)
+          return desvios / grados / media
+
+      # t de Student, 95 % a dos colas, según grados de libertad
+      T = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447,
+           7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228}
+
+      def intervalo(medias):
+          n = len(medias)
+          medio = T.get(n - 1, 2.23) * statistics.stdev(medias) / sqrt(n)
+          return statistics.mean(medias), medio
+      ```
+    fuente: nist-poisson
+  - id: s-anova
+    titulo: "Compará franjas y medí el tamaño del efecto"
+    detalle: |-
+      El p-valor sale de mezclar las etiquetas de franja al azar y ver cuántas veces aparece un F tan grande; así no dependés de una tabla ni de que las esperas sean normales; las sesiones sí tienen que ser independientes. **Eta cuadrado** dice qué parte de la variación va con la franja.
+      ```
+
+      def anova(grupos):  # devuelve F y eta cuadrado
+          todo = [x for g in grupos for x in g]
+          gm = statistics.mean(todo)
+          entre = sum(len(g) * (statistics.mean(g) - gm) ** 2 for g in grupos)
+          total = sum((x - gm) ** 2 for x in todo)
+          dentro = total - entre
+          f = (entre / (len(grupos) - 1)) / (dentro / (len(todo) - len(grupos)))
+          return f, entre / total
+
+      def permutaciones(grupos, veces=20000, semilla=1):
+          azar = random.Random(semilla)
+          todo = [x for g in grupos for x in g]
+          real = anova(grupos)[0]
+          tanto = 0
+          for _ in range(veces):
+              azar.shuffle(todo)
+              it = iter(todo)
+              falsos = [list(itertools.islice(it, len(g))) for g in grupos]
+              tanto += anova(falsos)[0] >= real - 1e-12
+          return (tanto + 1) / (veces + 1)
+      ```
+    fuente: openstax-anova
+  - id: s-simular
+    titulo: "Simulá la fila con una o dos cajas"
+    detalle: |-
+      Intentalo antes: para cada llegada, ¿qué caja se libera primero? La atención se sortea entre las que mediste.
+      ```
+
+      def simular(llegadas_s, atencion, duracion, cajas, azar):
+          libre, t, esperas = [0.0] * cajas, 0.0, []
+          while True:
+              t += azar.expovariate(llegadas_s)
+              if t > duracion:
+                  break
+              c = libre.index(min(libre))  # la caja que se libera antes
+              inicio = max(t, libre[c])
+              libre[c] = inicio + atencion(azar)
+              esperas.append(inicio - t)
+          return statistics.mean(esperas) if esperas else None
+
+      def erlang_c(lam, mu, c):  # espera media en cola M/M/c, en régimen
+          a = lam / mu
+          if a >= c:
+              return float("inf")
+          cola = a**c / factorial(c) * c / (c - a)
+          p = cola / (sum(a**k / factorial(k) for k in range(c)) + cola)
+          return p / (c * mu - lam)
+
+      def replicas(lam, atenciones, dur, cajas, sesiones, veces=2000, semilla=1):
+          azar = random.Random(semilla)
+          salida = []
+          for _ in range(veces):
+              m = [simular(lam, lambda a: a.choice(atenciones), dur, cajas, azar)
+                   for _ in range(sesiones)]
+              salida.append(statistics.mean(x for x in m if x is not None))
+          return sorted(salida)
+      ```
+    fuente: adan-resing
+  - id: s-main
+    titulo: "Armá el informe: medir y repetir"
+    detalle: |-
+      Cada réplica simula tantas sesiones como mediste, del mismo largo y **empezando vacías**.
+      ```
+
+      def main():
+          if len(sys.argv) != 3:
+              sys.exit("uso: python3 fila.py carpeta_de_datos informe.txt")
+          informe = Path(sys.argv[2])
+          if informe.exists():
+              sys.exit(f"Ya existe {informe}: elegí otro nombre")
+          franjas = {}
+          for ruta in sorted(Path(sys.argv[1]).glob("*.csv")):
+              franjas.setdefault(ruta.stem.split("_")[0], []).append(sesion(ruta))
+          if len(franjas) < 2 or min(map(len, franjas.values())) < 3:
+              sys.exit("Hacen falta al menos 2 franjas con 3 sesiones cada una")
+          L, medias = [], {}
+          for nombre, ss in franjas.items():
+              medias[nombre] = [statistics.mean(s["esperas"]) for s in ss]
+              media, medio = intervalo(medias[nombre])
+              lam = sum(len(s["llegan"]) for s in ss) / sum(s["cierre"] for s in ss)
+              atenc = [a for s in ss for a in s["atencion"]]
+              es = statistics.mean(atenc)
+              dur = statistics.mean(s["cierre"] for s in ss)
+              una = replicas(lam, atenc, dur, 1, len(ss))
+              dos = replicas(lam, atenc, dur, 2, len(ss))
+      ```
+  - id: s-informe
+    titulo: "El informe, franja por franja"
+    detalle: |-
+      Sigue dentro del `for`. La fórmula de Pollaczek–Khinchine (M/G/1) vale para una cola que ya lleva mucho tiempo andando.
+      ```
+              rho = lam * es
+              regimen = (lam * statistics.mean(a * a for a in atenc) / (2 * (1 - rho))
+                         if rho < 1 else float("inf"))
+              L += [f"== {nombre}: {len(ss)} sesiones, {len(atenc)} atendidos",
+                    f"Llegadas {lam * 60:.2f}/min; atención media {es:.0f} s; ocupación {rho:.0%}",
+                    f"Atención: desvío/media {statistics.stdev(atenc) / es:.2f} (exponencial: 1)",
+                    f"Llegadas: varianza/media {poisson(ss):.2f} (Poisson: 1)",
+                    "Espera media por sesión (s): " + " ".join(f"{m:.0f}" for m in medias[nombre]),
+                    f"Medida: {media:.0f} s ± {medio:.0f} (95 %, de {media - medio:.0f} a {media + medio:.0f})",
+                    f"Simulada con 1 caja: {statistics.mean(una):.0f} s "
+                    f"(95 % de las repeticiones entre {una[50]:.0f} y {una[-51]:.0f})",
+                    f"Simulada con 2 cajas: {statistics.mean(dos):.0f} s",
+                    f"Fórmula en régimen, 1 caja (M/G/1): {regimen:.0f} s"]
+      ```
+    fuente: adan-resing
+  - id: s-comparacion
+    titulo: "La comparación entre franjas"
+    detalle: |-
+      Fuera del `for`, todavía dentro de `main`, salvo la llamada final.
+      ```
+          grupos = list(medias.values())
+          f, eta = anova(grupos)
+          L += ["== ¿Cambia la espera según la franja? (una media por sesión)",
+                f"F = {f:.2f}; eta cuadrado = {eta:.2f}; p por permutaciones = {permutaciones(grupos):.3f}"]
+          informe.write_text("\n".join(L) + "\n", encoding="utf-8")
+          print("\n".join(L))
+
+      if __name__ == "__main__":
+          main()
+      ```
+  - id: s-comprobar
+    titulo: "Comprobá el simulador contra la teoría"
+    detalle: |-
+      Antes de creerle, hacelo coincidir con lo que tiene fórmula. Guardá como `comprobar.py` y corré `python3 comprobar.py`.
+      ```
+      import random
+      from fila import simular, erlang_c
+
+      lam, mu = 0.6 / 60, 1 / 90  # 0,6 llegadas por minuto; 90 s de atención
+      for cajas in (1, 2):
+          for semilla in (1, 2, 3):
+              e = simular(lam, lambda a: a.expovariate(mu), 3e7, cajas, random.Random(semilla))
+              print(f"{cajas} caja(s), semilla {semilla}: simulado {e:.1f} s, "
+                    f"fórmula {erlang_c(lam, mu, cajas):.1f} s")
+      ```
+      Con una caja al 90 % de ocupación la fórmula da 810 s y las tres semillas dieron entre 773 y 816: cerca de la saturación tarda en estabilizarse. Con dos cajas: 22,9 s contra 22,7 a 23,0.
+    fuente: adan-resing
+  - id: s-correr
+    titulo: "Corré primero lo inventado"
+    detalle: |-
+      ```
+      python3 inventar.py inventado 1
+      python3 fila.py inventado informe-inventado.txt
+      python3 fila.py datos informe.txt
+      ```
+      En Windows, `python`. Con la semilla 1, a la tarde: esperas por sesión de 50 a 218 s, medida 110 ± 123, simulada 153 con una caja y 13 con dos, y la fórmula en régimen 287. Las franjas dan p = 0,088 pese a que el generador usa llegadas distintas. Probá las semillas 2 y 3: con 4 sesiones los números bailan muchísimo. Esa es la lección antes de salir a medir.
+  - id: s-recomendar
+    titulo: "Compará y escribí la recomendación"
+    detalle: |-
+      Para cada franja: ¿la simulada con una caja cae dentro del intervalo medido? Ojo: un intervalo enorme (o que baja de cero, algo imposible en una espera) no confirma nada; juntá más sesiones. Si queda afuera, mirá qué supuesto falla: llegadas en grupo (varianza/media lejos de 1), ritmo que cambia en la franja, gente que se va al ver la fila, quien atiende y además hace otra cosa, o apura el paso cuando hay cola.
+
+      Cerrá con media página: a qué hora ir, cuánto bajaría la espera con otra caja (según el modelo, no medido) y qué no sabés.
+listoCuando:
+  - "El simulador coincide con las fórmulas de 1 y 2 cajas en tres semillas, dentro de un 5 %"
+  - "Tenés al menos 4 sesiones por franja, sin ningún dato de personas, y el informe de las tres franjas"
+  - "Decís si la simulación cae dentro del intervalo medido o qué supuesto falla, y cuánto baja la espera con una caja más"
+seguridad:
+  - "Solo tiempos: no filmes, no grabes ni anotes nombres o rasgos de nadie."
+  - "Pedí permiso, ubicate donde no estorbes y dejá de medir si alguien se incomoda."
+seguir:
+  - "Probá en el simulador dos cajas con una fila única contra una fila por caja"
+  - "Juntá el doble de sesiones y mirá cuánto se achica el intervalo"
+  - "Seguí con «Un filtro de spam hecho por vos»: ahí el error también tiene costo"
+fuentes:
+  - id: adan-resing
+    tipo: curso-abierto
+    autor: Ivo Adan y Jacques Resing, TU Eindhoven
+    titulo: "Queueing Systems"
+    edicion: "2015"
+    ubicacion: "cap. 4, §5.2 y §7.6"
+    academica: true
+    url: https://iadan.win.tue.nl/queueing.pdf
+  - id: nist-poisson
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, Poisson Distribution"
+    ubicacion: "§1.3.6.6.19"
+    url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm
+  - id: openstax-anova
+    tipo: libro
+    autor: OpenStax (Illowsky y Dean)
+    titulo: Introductory Statistics
+    edicion: "versión web"
+    ubicacion: "§13.1, One-Way ANOVA"
+    url: https://openstax.org/books/introductory-statistics/pages/13-1-one-way-anova
+fechaVerificacion: 2026-12-25

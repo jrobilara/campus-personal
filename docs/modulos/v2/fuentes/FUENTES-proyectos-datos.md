@@ -41,3 +41,12 @@ Columnas: nro_solicitud, periodo, categoria, prestacion, tipo, fecha_ingreso, ho
 | Bebidas a más de 65 °C: grupo 2A | IARC, gacetilla del 15/6/2016 (OPS) |
 
 Sin datos externos: los genera el experimento. Fisher (*The Design of Experiments*) no se cita: no hay copia abierta que haya leído.
+
+## la-fila-del-super
+| Afirmación | Fuente y sección |
+|---|---|
+| M/M/1, M/M/c (Erlang C) y M/G/1 (Pollaczek–Khinchine) en régimen | Adan y Resing, *Queueing Systems* (2015), cap. 4, §5.2 y §7.6 (URL nueva: iadan.win.tue.nl) |
+| Poisson: media λ, desvío √λ | NIST e-Handbook §1.3.6.6.19 |
+| Supuestos del ANOVA de una vía | OpenStax, *Introductory Statistics* §13.1 |
+
+Datos: los mide el lector (solo horas). El juego de prueba es inventado.
