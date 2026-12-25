@@ -1,0 +1,404 @@
+titulo: "Seguir un satélite desde el patio"
+resumen: "Calcular cuándo pasa la Estación Espacial, salir a mirar y ver si aparece a la hora que dijiste; de paso, medir tu GPS. Las horas suponen que intentás cada paso antes de mirar el código."
+area: cultura-general
+temas:
+  - cultura-general/radio-satelites-y-gps
+  - cultura-general/ciencia-argentina
+  - matematica-fisica/mecanica
+  - cultura-general/ordenes-de-magnitud
+tipo: datos
+magnitud: mediano
+horas: { min: 6, max: 10 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Datos, programas y apps gratuitos; se supone que ya tenés PC, internet y celular" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Python 3.8 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Celular con GPS y brújula" }
+  - { nombre: "Cielo despejado y horizonte abierto" }
+prerrequisitos:
+  - "Programar funciones, listas y bucles en Python"
+  - "Senos y cosenos, y qué es un vector"
+pasos:
+  - id: s-periodo
+    titulo: "Calculá con Newton cada cuánto da la vuelta"
+    detalle: |-
+      Una órbita circular es una caída que no llega al suelo: el período sale de igualar gravedad y giro, T = 2π·√(a³/μ). `periodo.py`:
+
+      ```python
+      from math import pi, sqrt
+
+      MU = 398600.4418  # G por la masa de la Tierra, km³/s²
+      RADIO = 6378.137  # radio ecuatorial, km
+
+      for nombre, altura in [("Estación Espacial", 420), ("GPS", 20200), ("geoestacionario", 35786)]:
+          a = RADIO + altura
+          T = 2 * pi * sqrt(a**3 / MU)
+          print(f"{nombre:18} {altura:6} km: {T / 60:7.1f} min, {sqrt(MU / a):.2f} km/s")
+      ```
+
+      Tiene que dar 93,0 min a 420 km, 718,7 a 20200 y 1436,1 a 35786: casi un día sideral, por eso el geoestacionario parece quieto. Anotá el primero para compararlo con los datos reales. Y dibujá las tres alturas a escala, en papel cuadriculado y con compás: 1 cm son 5000 km, así que la Tierra tiene 1,3 cm de radio y los círculos, 1,36 (casi pegado), 5,3 y 8,4 cm.
+    fuente: openstax
+  - id: s-datos
+    titulo: "Bajá los datos orbitales"
+    detalle: |-
+      CelesTrak publica los elementos de cada objeto. Con el navegador, abrí y guardá en una carpeta nueva, con estos nombres:
+
+      - `iss.json`: `https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON`
+      - `saocom.json`: la misma dirección con `CATNR=43641` (SAOCOM 1A, argentino).
+
+      Su política: bajá solo lo que vas a usar y **una vez por actualización**; los datos se renuevan cada 2 horas. Guardá el archivo y corré todo sobre él. Si recibís un error 403, pará: insistir termina en un bloqueo.
+
+      El formato es JSON, con los campos del estándar OMM. El viejo TLE (dos renglones) no admite números de catálogo de más de 5 cifras. Mirá `MEAN_MOTION`: vueltas por día. Dividí 1440 por ese número y compará con tu período: el día de la prueba, 15,4998 daba 92,9 min.
+    fuente: celestrak-uso
+  - id: s-leer
+    titulo: "Leé el archivo"
+    detalle: |-
+      `orbita.py`. `EPOCH` es el instante (en UTC) para el que valen los demás números:
+
+      ```python
+      import json
+      from datetime import datetime, timezone
+      from math import cos, pi, radians, sin, sqrt
+
+      MU, RE, J2 = 398600.4418, 6378.137, 1.08263e-3  # km³/s², km, achatamiento
+
+
+      def cargar(archivo):
+          with open(archivo, encoding="utf-8-sig") as f:
+              el = json.load(f)[0]
+          el["t0"] = datetime.fromisoformat(el["EPOCH"]).replace(tzinfo=timezone.utc)
+          return el
+      ```
+
+      Los otros campos que vas a usar dicen la forma de la órbita (`ECCENTRICITY`), cuánto está inclinada respecto del ecuador (`INCLINATION`), hacia dónde apunta su plano (`RA_OF_ASC_NODE`), dónde queda el punto más bajo (`ARG_OF_PERICENTER`) y en qué parte de la vuelta iba (`MEAN_ANOMALY`).
+    fuente: celestrak-formato
+  - id: s-orbita
+    titulo: "Calculá dónde está en cualquier momento"
+    detalle: |-
+      Sumá a `orbita.py`: la elipse de Kepler, más el achatamiento de la Tierra (J2), que hace girar el plano y la elipse.
+
+      ```python
+      def posicion(el, t, con_j2=True):
+          """x, y, z en km en el instante t (ejes fijos a las estrellas)."""
+          d = (t - el["t0"]).total_seconds() / 86400
+          n = el["MEAN_MOTION"] * 2 * pi  # radianes por día
+          a = (MU / (n / 86400) ** 2) ** (1 / 3)
+          e, i = el["ECCENTRICITY"], radians(el["INCLINATION"])
+          k = 1.5 * J2 * (RE / (a * (1 - e * e))) ** 2 * n if con_j2 else 0
+          nodo = radians(el["RA_OF_ASC_NODE"]) - k * cos(i) * d
+          peri = radians(el["ARG_OF_PERICENTER"]) + k * (2 - 2.5 * sin(i) ** 2) * d
+          M = radians(el["MEAN_ANOMALY"]) + n * d + el["MEAN_MOTION_DOT"] * 2 * pi * d * d
+          E = M
+          for _ in range(10):  # ecuación de Kepler
+              E = M + e * sin(E)
+          x, y = a * (cos(E) - e), a * sqrt(1 - e * e) * sin(E)
+          px, py = x * cos(peri) - y * sin(peri), x * sin(peri) + y * cos(peri)
+          return (px * cos(nodo) - py * cos(i) * sin(nodo),
+                  px * sin(nodo) + py * cos(i) * cos(nodo), py * sin(i))
+      ```
+
+      `MEAN_MOTION_DOT` es el roce con el aire; `con_j2=False`, para medir J2.
+    fuente: str3
+  - id: s-observador
+    titulo: "Ponete vos en el mismo mapa"
+    detalle: |-
+      La Tierra gira debajo de la órbita: hace falta saber cuánto giró a cada instante. `cielo.py`:
+
+      ```python
+      from datetime import datetime, timezone
+      from math import asin, atan2, cos, degrees, hypot, radians, sin, sqrt
+
+      from orbita import RE
+
+      J2000 = datetime(2000, 1, 1, 12, tzinfo=timezone.utc)
+
+
+      def dias(t):
+          return (t - J2000).total_seconds() / 86400
+
+
+      def observador(lat, lon, t):
+          """Tu posición y tus ejes (este, norte, arriba), girados con la Tierra."""
+          la = radians(lat)
+          giro = (18.697375 + 24.065709824279 * dias(t)) % 24 * 15  # hora sideral, en grados
+          g = radians(giro + lon)
+          N = RE / sqrt(1 - 0.00669438 * sin(la) ** 2)  # la Tierra es achatada
+          pos = (N * cos(la) * cos(g), N * cos(la) * sin(g), N * (1 - 0.00669438) * sin(la))
+          ejes = ((-sin(g), cos(g), 0),
+                  (-sin(la) * cos(g), -sin(la) * sin(g), cos(la)),
+                  (cos(la) * cos(g), cos(la) * sin(g), sin(la)))
+          return pos, ejes
+      ```
+    fuente: usno-gmst
+  - id: s-mirar
+    titulo: "Calculá hacia dónde mirar, y la luz"
+    detalle: |-
+      Sumá a `cielo.py`. Un satélite se ve a ojo cuando refleja el Sol y tu cielo ya está oscuro:
+
+      ```python
+      def punto(a, b):
+          return sum(x * y for x, y in zip(a, b))
+
+
+      def mirar(vector, ejes):
+          """Altura sobre el horizonte y azimut (desde el norte, hacia el este), en grados."""
+          este, norte, arriba = (punto(vector, eje) for eje in ejes)
+          return degrees(asin(arriba / hypot(*vector))), degrees(atan2(este, norte)) % 360
+
+
+      def sol(t):
+          """Dirección del Sol (aproximación del USNO, un minuto de arco)."""
+          D = dias(t)
+          g = radians(357.529 + 0.98560028 * D)
+          L = radians(280.459 + 0.98564736 * D + 1.915 * sin(g) + 0.020 * sin(2 * g))
+          ep = radians(23.439 - 0.00000036 * D)
+          return cos(L), cos(ep) * sin(L), sin(ep) * sin(L)
+
+
+      def iluminado(sat, s):
+          """Fuera de la sombra de la Tierra, tomada como un cilindro."""
+          d = punto(sat, s)
+          return d > 0 or punto(sat, sat) - d * d > RE * RE
+      ```
+    fuente: usno-sol
+  - id: s-buscar
+    titulo: "Buscá los pasos"
+    detalle: |-
+      `pasos.py`. Pregunta cada 5 s «¿se ve?»:
+
+      ```python
+      import sys
+      from datetime import datetime, timedelta, timezone
+
+      from cielo import iluminado, mirar, observador, sol
+      from orbita import cargar, posicion
+
+      RUMBOS = "N NNE NE ENE E ESE SE SSE S SSO SO OSO O ONO NO NNO".split()
+
+
+      def estado(el, lat, lon, t, con_j2=True):
+          """Altura, azimut y si se ve (10° o más, cielo oscuro, satélite al sol)."""
+          sat, s = posicion(el, t, con_j2), sol(t)
+          pos, ejes = observador(lat, lon, t)
+          alt, az = mirar([a - b for a, b in zip(sat, pos)], ejes)
+          return alt, az, alt >= 10 and mirar(s, ejes)[0] < -4 and iluminado(sat, s)
+
+
+      def pasos(el, lat, lon, desde, hasta, paso=5, con_j2=True):
+          """Cada paso: lista de (instante, altura, azimut)."""
+          t, actual = desde, []
+          while t <= hasta:
+              alt, az, se_ve = estado(el, lat, lon, t, con_j2)
+              if se_ve:
+                  actual.append((t, alt, az))
+              elif actual:
+                  yield actual
+                  actual = []
+              t += timedelta(seconds=paso)
+          if actual:
+              yield actual
+      ```
+
+      El −4° es una elección: con −6° (fin del crepúsculo civil) se perdían comienzos que la predicción publicada sí lista.
+  - id: s-imprimir
+    titulo: "Mostrá la lista"
+    detalle: |-
+      Sumá a `pasos.py`:
+
+      ```python
+      def describir(p):
+          partes = []
+          for nombre, (t, alt, az) in zip(("aparece", "más alto", "se va"), (p[0], max(p, key=lambda x: x[1]), p[-1])):
+              partes.append(f"{nombre} {t.astimezone():%H:%M:%S} {alt:2.0f}° {RUMBOS[round(az / 22.5) % 16]:3}")
+          return f"{p[0][0].astimezone():%d/%m}  " + " | ".join(partes)
+
+
+      if __name__ == "__main__":
+          try:
+              archivo, lat, lon, *fecha = sys.argv[1:]
+              lat, lon = float(lat), float(lon)
+          except ValueError:
+              sys.exit("Uso: python3 pasos.py ARCHIVO.json LATITUD LONGITUD [AAAA-MM-DD]")
+          el = cargar(archivo)
+          desde = datetime.fromisoformat(fecha[0]).astimezone() if fecha else datetime.now(timezone.utc)
+          edad = (desde - el["t0"]).total_seconds() / 86400
+          print(f"{el['OBJECT_NAME']}: datos de {edad:.1f} días antes del inicio")
+          if abs(edad) > 3:
+              print("OJO: bajá datos nuevos; con estos la hora puede estar corrida")
+          hay = False
+          for p in pasos(el, lat, lon, desde, desde + timedelta(days=4)):
+              print(describir(p))
+              hay = True
+          if not hay:
+              print("No hay pasos visibles en estos 4 días")
+      ```
+  - id: s-comprobar
+    titulo: "Corrélo y comparalo con una predicción publicada"
+    detalle: |-
+      `python3 pasos.py iss.json LATITUD LONGITUD` (en Windows, `py`), por ejemplo `python3 pasos.py iss.json -34.61 -58.37`: decimales con punto y el guion común del teclado. Usá **dos decimales** (alrededor de un kilómetro): alcanza y no escribe tu casa. Sur y oeste van con signo menos. Las horas salen en la hora de tu PC.
+
+      En Heavens-Above, cargá el mismo lugar y compará los pasos visibles. Fijate qué zona horaria muestra la página.
+
+      La prueba fue para Plaza de Mayo (−34,61 y −58,37), con datos del 24 de diciembre de 2026. El 25 dio: aparece 21:21:25 (la publicada, 21:21:20), punto más alto 21:24:40 (21:24:41), se va 21:26:20 (21:26:26). En cuatro noches, los comienzos difirieron en 6 s o menos.
+
+      Si no hay pasos, no está roto: hay semanas sin ninguno visible. Si difiere en minutos, revisá los signos, la zona horaria y la fecha de tus datos. `JSONDecodeError` quiere decir que el archivo guardado no es el JSON: abrilo y mirá.
+    fuente: heavens
+  - id: s-error
+    titulo: "Cuánto error tiene este cálculo"
+    detalle: |-
+      El modelo de referencia para estos datos es SGP4. Comparé el tuyo contra una copia de SGP4 controlada con el caso de prueba de su informe, con los mismos datos de la prueba, para la Estación y SAOCOM, desde Plaza de Mayo, en los días 0, 1, 3 y 7:
+
+      - **Con J2:** hasta 18 km de distancia y el inicio de un paso hasta 9 s corrido.
+      - **Sin J2:** al día 1, la mitad de los pasos se corre más de 22 s (Estación) o 95 s (SAOCOM). Al día 3, hasta 3 y casi 4 minutos. Al día 7 la lista de la Estación ya ni son los mismos pasos.
+
+      Esas cifras cuentan todos los pasos sobre 10°, se vean o no. Probalo con la Estación: en `pasos.py`, poné `False` en el valor por omisión de `con_j2` en la línea `def pasos` y compará las listas. Después volvé a `True`.
+
+      Esto compara dos cálculos con los **mismos** datos. Además, los datos envejecen: el roce cambia y un satélite puede encender motores. Bajalos el día que salís.
+    fuente: str3
+  - id: s-salir
+    titulo: "Salí a verlo y cronometrá"
+    detalle: |-
+      Elegí un paso que suba más de 30°. Antes, poné el celular en hora automática. Buscá un lugar oscuro, con horizonte libre hacia donde «aparece»; la brújula del celular ayuda con el rumbo.
+
+      Se ve como un punto que cruza sin titilar ni hacer ruido, sin luces de colores que parpadeen (eso es un avión). Puede apagarse de golpe: entró en la sombra.
+
+      Anotá la hora en que pasa por el punto más alto y restale la calculada. Ese punto es más fácil de fijar que el primer destello. Si está nublado, esperá otro día.
+
+      **No apuntes binoculares, cámara con zoom ni telescopio cerca del Sol**, ni lo busques de día. Con el ojo alcanza.
+  - id: s-argentino
+    titulo: "Buscá el satélite argentino"
+    detalle: |-
+      Corré lo mismo con `saocom.json`. Para Plaza de Mayo, a fines de diciembre, no apareció ningún paso visible, y el motivo se puede averiguar: en `estado`, borrá `and mirar(s, ejes)[0] < -4` y mirá a qué horas pasa sobre 10°. En la prueba fue siempre entre las 6 y las 8:30 o entre las 17 y las 19:40, con el cielo claro en verano.
+
+      Volvé a poner la condición y agregale al comando la fecha `2027-06-10`: en junio aparecen pasos visibles. A seis meses las horas exactas no valen; lo que se mantiene es el patrón.
+
+      SAOCOM mide, sobre todo, la humedad del suelo con un radar. Puede que aun en un paso visible no lo distingas a ojo: es mucho menos brillante que la Estación.
+    fuente: conae
+  - id: s-gnss
+    titulo: "Mirá qué satélites de posición escucha tu teléfono"
+    detalle: |-
+      Al aire libre, instalá una app que muestre el estado de los satélites; en Android, por ejemplo, GPSTest, de código abierto. Anotá cuántos ve, cuántos usa y de qué sistemas: GPS (EE. UU.), GLONASS (Rusia), Galileo (Europa), BeiDou (China).
+
+      Mirá el mapa del cielo: tu teléfono solo **recibe**, no transmite nada hacia ellos. Probá junto a una pared alta y anotá qué cambia.
+
+      Si tu teléfono no da esa información, saltá este paso.
+    fuente: android
+  - id: s-dispersion
+    titulo: "Quedate quieto media hora y mirá cuánto bailás"
+    detalle: |-
+      Dejá el celular quieto al aire libre, a tu vista y sin que le pegue el sol fuerte, y grabá 30 minutos con una app que exporte GPX, con un punto cada pocos segundos (que no los descarte por estar quieto). `dispersion.py`:
+
+      ```python
+      import sys
+      import xml.etree.ElementTree as ET
+      from math import cos, hypot, radians
+
+      if len(sys.argv) != 3:
+          sys.exit("Uso: python3 dispersion.py RECORRIDO.gpx SALIDA.svg")
+      pts = [(float(p.get("lat")), float(p.get("lon")))
+             for p in ET.parse(sys.argv[1]).getroot().iter() if p.tag.endswith("trkpt")]
+      if len(pts) < 30:
+          sys.exit(f"Hay solo {len(pts)} puntos: grabá media hora, con un punto cada pocos segundos")
+      lat0 = sum(a for a, _ in pts) / len(pts)
+      lon0 = sum(o for _, o in pts) / len(pts)
+      xy = [((o - lon0) * 111320 * cos(radians(lat0)), (a - lat0) * 111320) for a, o in pts]
+      d = sorted(hypot(x, y) for x, y in xy)
+      print(f"{len(d)} puntos. Distancia al centro: mediana {d[len(d) // 2]:.1f} m, "
+            f"95 % dentro de {d[int(0.95 * (len(d) - 1))]:.1f} m, máxima {d[-1]:.1f} m")
+      ```
+
+      Corré `python3 dispersion.py recorrido.gpx baile.svg`. GPS.gov indica unos 4,9 m como típico a cielo abierto. La app puede suavizar: tu número es de ambos.
+    fuente: gps-precision
+  - id: s-dibujo
+    titulo: "Dibujá el baile y explicalo"
+    detalle: |-
+      Sumá a `dispersion.py`. El dibujo no lleva coordenadas, solo metros desde el centro:
+
+      ```python
+      lado = max(d[-1], 1) * 1.1
+      puntos = "".join(f'<circle cx="{x:.1f}" cy="{-y:.1f}" r="{lado / 100:.2f}"/>' for x, y in xy)
+      try:
+          with open(sys.argv[2], "x", encoding="utf-8") as f:
+              f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-lado:.1f} {-lado:.1f} '
+                      f'{2 * lado:.1f} {2 * lado:.1f}">{puntos}</svg>')
+      except FileExistsError:
+          sys.exit("La salida ya existe: elegí otro nombre")
+      ```
+
+      Ojo con comparar: tu número dice cuánto **varía** el punto, y los 4,9 m, a cuánto queda del lugar **verdadero**. Un GPS puede bailar poco y estar todo corrido hacia un lado; eso, este dibujo no lo muestra.
+
+      Abrí `baile.svg` en el navegador. ¿Es una nube redonda o se estira para un lado? ¿Hay saltos? Explicalo con la geometría de los satélites, la atmósfera, los rebotes en paredes y la calidad del receptor.
+    fuente: gps-precision
+listoCuando:
+  - "Tu lista de pasos y la de Heavens-Above, mismo día y lugar, coinciden con menos de un minuto de diferencia en el punto más alto"
+  - "Viste pasar la Estación y anotaste su punto más alto a menos de un minuto de la hora calculada"
+  - "Tenés el dibujo de tu dispersión y explicás con tus palabras dos causas del baile"
+seguridad:
+  - "Nunca mirar cerca del Sol con binoculares, cámara con zoom ni telescopio: daño permanente en los ojos"
+  - "No publiques tus coordenadas exactas ni el archivo GPX: el recorrido dice dónde estabas. Para el programa alcanzan dos decimales"
+  - "De noche, en un lugar seguro y acompañado; no mires el cielo caminando ni desde una azotea sin baranda"
+  - "Esto es solo recepción. Transmitir a un satélite de radioaficionados exige licencia"
+seguir:
+  - "Escuchar radio por un receptor web público (WebSDR) mientras mirás el paso de un satélite de aficionados"
+  - "Comparar tu modelo contra Skyfield, que trae SGP4, y graficar la diferencia día a día"
+  - "Guardar los datos de cada semana y ver cuándo la Estación subió su órbita"
+fuentes:
+  - id: openstax
+    tipo: libro
+    autor: William Moebs, Samuel J. Ling y Jeff Sanny
+    titulo: "University Physics, volumen 1"
+    edicion: "OpenStax, 2016 (versión web)"
+    ubicacion: "§13.4, órbitas y período (ejemplo 13.9)"
+    url: https://openstax.org/books/university-physics-volume-1/pages/13-4-satellite-orbits-and-energy
+  - id: celestrak-uso
+    tipo: doc-oficial
+    autor: CelesTrak
+    titulo: "Usage Policy"
+    url: https://celestrak.org/usage-policy.php
+  - id: celestrak-formato
+    tipo: doc-oficial
+    autor: CelesTrak
+    titulo: "A New Way to Obtain GP Data (formatos)"
+    url: https://celestrak.org/NORAD/documentation/gp-data-formats.php
+  - id: str3
+    tipo: doc-oficial
+    autor: "F. Hoots y R. Roehrich"
+    titulo: "Spacetrack Report No. 3, Models for Propagation of NORAD Element Sets"
+    url: https://celestrak.org/NORAD/documentation/spacetrk.pdf
+    ubicacion: "sección 6 (SGP4) y caso de prueba de la sección 13"
+  - id: usno-gmst
+    tipo: doc-oficial
+    autor: U.S. Naval Observatory
+    titulo: "Approximate Sidereal Time"
+    url: https://aa.usno.navy.mil/faq/GAST
+  - id: usno-sol
+    tipo: doc-oficial
+    autor: U.S. Naval Observatory
+    titulo: "Computing Approximate Solar Coordinates"
+    url: https://aa.usno.navy.mil/faq/sun_approx
+  - id: heavens
+    tipo: doc-oficial
+    autor: Heavens-Above
+    titulo: "Predicción de pasos visibles de la ISS"
+    url: https://www.heavens-above.com/PassSummary.aspx?satid=25544
+  - id: conae
+    tipo: doc-oficial
+    autor: CONAE
+    titulo: "SAOCOM"
+    url: https://www.argentina.gob.ar/ciencia/conae/misiones-espaciales/saocom
+  - id: android
+    tipo: doc-oficial
+    autor: Android Developers
+    titulo: "GnssStatus"
+    url: https://developer.android.com/reference/android/location/GnssStatus
+  - id: gpstest
+    tipo: doc-oficial
+    autor: Sean Barbeau y colaboradores
+    titulo: "GPSTest (repositorio)"
+    url: https://github.com/barbeau/gpstest
+  - id: gps-precision
+    tipo: doc-oficial
+    autor: GPS.gov
+    titulo: "GPS Accuracy"
+    url: https://www.gps.gov/gps-accuracy
+fechaVerificacion: 2026-12-25

@@ -1,0 +1,302 @@
+titulo: "Autopsia de una falla famosa"
+resumen: "Reproducir en tu máquina los errores de un Patriot y del Ariane 5 y salir con una lista para no repetirlos. Las horas suponen que intentás cada paso antes de mirar el código."
+area: cultura-general
+temas:
+  - cultura-general/fallas-famosas
+  - informatica/sistemas-de-numeracion
+  - software-gestion/pruebas-y-calidad
+  - soporte/comunicacion-kb-postmortem
+tipo: software
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Informes abiertos y Python; se supone que ya tenés PC e internet" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Los dos informes oficiales (enlaces al final), en inglés" }
+prerrequisitos:
+  - "Programar funciones y clases simples en Python"
+  - "Leer inglés técnico con ayuda"
+  - "Saber qué es un número en binario"
+pasos:
+  - id: s-columnas
+    titulo: "Armá la tabla de tres columnas"
+    detalle: |-
+      En este proyecto vas a estudiar dos fallas con su informe oficial: la primera (una batería Patriot, 1991) la hacés siguiendo el texto; la segunda (el cohete Ariane 5, 1996), casi solo.
+
+      Antes de leer, abrí un documento con tres columnas:
+
+      - **Hecho:** algo que ocurrió y el informe da por establecido.
+      - **Causa probable:** la explicación que el informe (u otro, diciendo quién) propone.
+      - **Opinión:** lo que vos pensás que se debió hacer.
+
+      Cada renglón de las dos primeras lleva sección o página. En el ataque de Dhahran murieron 28 militares estadounidenses: escribí con sobriedad y sin buscar un culpable. Quienes decidieron no sabían lo que vos sabés ahora.
+  - id: s-patriot-leer
+    titulo: "Leé el informe del Patriot"
+    detalle: |-
+      Son pocas páginas, en inglés: GAO/IMTEC-92-26, al final. Completá tu tabla. Para arrancar:
+
+      - Hecho: el 25 de febrero de 1991 la batería llevaba más de 100 horas seguidas encendida y no interceptó el misil.
+      - Hecho: el 11 de febrero se habían recibido datos israelíes con un corrimiento tras 8 horas.
+      - Causa según el informe: el reloj contaba décimas como entero; al pasarlo a número real en registros de 24 bits se perdía precisión, y la zona donde el radar buscaba se corría.
+      - Hecho: el programa corregido llegó a Dhahran el 26 de febrero.
+
+      Fijate qué dice el informe sobre lo que se suponía: para cuántas horas seguidas se había pensado el sistema.
+    fuente: gao
+  - id: s-patriot-numero
+    titulo: "Reproducí el número del informe"
+    detalle: |-
+      0,1 no tiene una escritura binaria finita. El informe no muestra los bits; el matemático Robert Skeel explica que se guardaba recortado, con 23 detrás de la coma. `patriot.py`, en una carpeta nueva:
+
+      ```python
+      from fractions import Fraction  # cuentas exactas, sin el redondeo de los float
+
+      DECIMA = Fraction(1, 10)
+
+
+      def recortar(x, bits=23):
+          """x con 'bits' cifras binarias detrás de la coma; lo demás se tira."""
+          return Fraction(int(x * 2**bits), 2**bits)
+
+
+      def atraso(horas, bits=23):
+          """Segundos que atrasa el reloj por recortar 0,1 en cada décima."""
+          return float(horas * 36000 * (DECIMA - recortar(DECIMA, bits)))
+
+
+      if __name__ == "__main__":
+          informe = {1: 0.0034, 8: 0.0275, 20: 0.0687, 48: 0.1648, 72: 0.2472, 100: 0.3433}
+          for horas, segundos in informe.items():
+              a = atraso(horas)
+              print(f"{horas:4} h  {a:.4f} s  (informe {segundos:.4f})  " + "#" * round(a * 100))
+      ```
+
+      Corré `python3 patriot.py` (en Windows, `py`). La fila de 100 horas tiene que dar 0,3433 s, igual que la tabla del apéndice II. Las barras muestran que crece en línea recta. Probá `atraso(100, 40)` en el intérprete y anotá qué pasa con más bits.
+    fuente: skeel
+  - id: s-patriot-lapso
+    titulo: "Buscá por qué un error no se canceló"
+    detalle: |-
+      El radar usa la diferencia entre dos instantes. Si los dos atrasan igual, al restarlos el error casi desaparece. La explicación de Skeel (no del informe: anotala como de un tercero) es que se mejoró la conversión en unos lugares y en otros no. `lapso.py`:
+
+      ```python
+      from patriot import DECIMA, recortar
+
+
+      def hora(decimas, precisa):
+          return decimas * (DECIMA if precisa else recortar(DECIMA))
+
+
+      def lapso(desde, hasta, precisa_desde, precisa_hasta):
+          """Segundos entre dos pulsos del radar, contados en décimas."""
+          return float(hora(hasta, precisa_hasta) - hora(desde, precisa_desde))
+
+
+      if __name__ == "__main__":
+          for horas in (0, 100):
+              d = horas * 36000
+              print(f"{horas:3} h encendido: real 0.5 s | las dos recortadas "
+                    f"{lapso(d, d + 5, False, False):.4f} | mezcladas {lapso(d, d + 5, False, True):.4f}")
+      ```
+
+      Con 100 horas, medio segundo real se vuelve 0,8433 s si mezclás una conversión recortada con una precisa. Las dos recortadas dan 0,5000.
+    fuente: skeel
+  - id: s-patriot-prueba
+    titulo: "Escribí una prueba que detecta la mezcla"
+    detalle: |-
+      `test_lapso.py`:
+
+      ```python
+      import unittest
+
+      from lapso import lapso
+
+      PRECISA_DESDE, PRECISA_HASTA = False, True  # la mezcla de conversiones
+
+
+      class Lapso(unittest.TestCase):
+          def medir(self, horas):
+              d = horas * 36000
+              real = lapso(d, d + 5, PRECISA_DESDE, PRECISA_HASTA)
+              self.assertAlmostEqual(real, 0.5, places=4)
+
+          def test_recien_encendido(self):
+              self.medir(0)
+
+          def test_con_100_horas(self):
+              self.medir(100)
+
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+
+      Corré `python3 -m unittest test_lapso`: una prueba pasa y la otra falla, y ese es el resultado buscado. Con el equipo recién encendido la mezcla no se nota: hay que probar en el **borde**, con el reloj grande. Cambiá `False, True` por `True, True` y comprobá que pasan las dos.
+
+      Lo que la prueba no dice: nada aquí demuestra que en 1991 alguien pudiera haber sabido qué probar sin los datos de uso real. Eso va a la columna de opinión.
+    fuente: unittest
+  - id: s-patriot-tres
+    titulo: "Separá código, proceso y decisión"
+    detalle: |-
+      En una hoja, clasificá lo de tu tabla:
+
+      - **Código:** la precisión de la conversión de tiempo.
+      - **Proceso:** el aviso a los usuarios decía que tiempos muy largos podían correr la zona de búsqueda, pero no cuántas horas es «muy largo»; los datos de uso real tardaron en llegar y la distribución del arreglo llevó días en plena guerra.
+      - **Decisión:** se supuso que nadie dejaría las baterías encendidas tanto tiempo, y el sistema se usó para una misión (misiles mucho más rápidos) distinta de la de su diseño.
+
+      Comprobá cada renglón contra el informe antes de dejarlo. Es un ejemplo corto: lo que sigue es tu turno.
+    fuente: gao
+  - id: s-ariane-leer
+    titulo: "Leé el informe del Ariane 5"
+    detalle: |-
+      Informe de la comisión de J. L. Lions (al final, en inglés; es un escaneo). Leé el prefacio, las secciones 2.1 a 2.3 y las recomendaciones (4). Armá **tu** tabla de tres columnas, con al menos seis hechos con página. Fijate con qué certeza habla el informe: al final de 2.1 da la cadena técnica por establecida, no por probable. Anotala como hecho.
+
+      Preguntas que tu tabla tiene que contestar:
+
+      - ¿Qué conversión falló y qué tipos tenía a cada lado?
+      - ¿Para qué servía ese cálculo después del despegue?
+      - ¿Cuántas variables tenían riesgo, cuántas se protegieron y con qué argumento las demás?
+      - ¿Qué decía la especificación que hiciera la computadora ante un error?
+      - ¿Por qué la unidad de respaldo no sirvió?
+    fuente: ariane
+  - id: s-ariane-entero
+    titulo: "Mirá qué pasa cuando no entra"
+    detalle: |-
+      Un entero con signo de 16 bits va de −32768 a 32767. Probalo:
+
+      ```
+      >>> import ctypes
+      >>> ctypes.c_int16(32768).value, ctypes.c_int16(40000).value
+      (-32768, -25536)
+      ```
+
+      `ctypes` no avisa: da la vuelta en silencio. **En el Ariane no pasó eso:** la conversión en Ada produjo un error de operando y el equipo, como decía su especificación, se apagó. Anotá la diferencia: un valor equivocado sin aviso y un corte total son dos fallas distintas, con defensas distintas.
+    fuente: ctypes
+  - id: s-ariane-pruebas
+    titulo: "Recibí las pruebas, sin el programa"
+    detalle: |-
+      `test_conversion.py`. El módulo lo escribís vos:
+
+      ```python
+      import unittest
+
+      from conversion import a_entero16, mejor_esfuerzo, primer_desborde
+
+      ANTERIOR = [0, 900, 4200, 9800, 17500, 24000]
+      NUEVA = [0, 1500, 8000, 19000, 33500, 61000]
+
+
+      class Conversion(unittest.TestCase):
+          def test_entra(self):
+              for x, n in [(0.0, 0), (32767.0, 32767), (-32768.0, -32768), (32767.4, 32767)]:
+                  self.assertEqual(a_entero16(x), n)
+
+          def test_no_entra_avisa(self):
+              for x in [32767.6, 32768.0, -32769.0, 1e9, float("inf"), float("nan")]:
+                  with self.assertRaises(OverflowError, msg=x):
+                      a_entero16(x)
+
+          def test_sigue_dando_un_dato_marcado(self):
+              for x, r in [(123.0, (123, True)), (5e4, (32767, False)),
+                           (-5e4, (-32768, False)), (float("nan"), (0, False))]:
+                  self.assertEqual(mejor_esfuerzo(x), r)
+
+          def test_trayectorias(self):
+              self.assertIsNone(primer_desborde(ANTERIOR))
+              self.assertEqual(primer_desborde(NUEVA), 4)
+
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+
+      `ANTERIOR` y `NUEVA` son valores **inventados**: el informe no publica los de vuelo.
+  - id: s-ariane-tuyo
+    titulo: "Escribí conversion.py"
+    detalle: |-
+      En `conversion.py` definí:
+
+      - `a_entero16(x)`: el entero más cercano a `x`; si no entra en 16 bits, o es infinito o NaN, lanza `OverflowError`.
+      - `mejor_esfuerzo(x)`: devuelve `(entero, valido)`. Si no entra, el tope que corresponda (0 para NaN) y `False`. Es la idea de la recomendación R3: un sensor no debe dejar de mandar su mejor estimación.
+      - `primer_desborde(valores)`: el índice del primero que no entra, o `None`.
+
+      Ojo con 32767,6: redondea para arriba. Corré `python3 -m unittest test_conversion` hasta que pasen las cuatro. Antes, escribí en una línea qué prueba habrías hecho para detectar el problema antes del vuelo y compará con `test_trayectorias`.
+
+      Saturar no «arregla» nada solo: quien recibe `False` tiene que saber qué hacer. Anotá qué harías.
+    fuente: ariane
+  - id: s-postmortem
+    titulo: "Escribí el post-mortem sin culpables"
+    detalle: |-
+      Dos páginas sobre el Ariane, con estas partes: qué pasó (tres líneas); línea de tiempo; impacto; causas que contribuyeron, separadas en código, proceso y decisión; qué funcionó; acciones, cada una con quién la haría y cómo se comprueba.
+
+      «Sin culpables» no es «sin causas»: se escribe qué información tenía cada equipo y qué hizo razonable su decisión. Cambiá «alguien se olvidó de proteger la variable» por lo que dice el informe sobre por qué quedó sin proteger.
+
+      Revisá cada frase: si afirma algo, ¿es hecho, causa probable u opinión? Las opiniones van marcadas.
+    fuente: sre
+  - id: s-preguntas
+    titulo: "Sacá cinco preguntas para tus proyectos"
+    detalle: |-
+      De las dos fallas, escribí cinco preguntas que puedas contestar con un sí o un no mirando tu código. Por ejemplo:
+
+      - ¿Qué rango supongo en cada dato que entra, y dónde está escrito?
+      - Si reutilizo código, ¿probé con los datos del uso nuevo?
+      - ¿Qué pasa si corre mil veces más tiempo que en mis pruebas?
+      - Ante un error, ¿el programa se apaga, sigue o avisa? ¿Lo decidí?
+      - ¿Quién se entera de una señal rara, y qué número la define?
+
+      Después aplicalas a un programa tuyo y anotá una respuesta que te haya incomodado y qué prueba vas a sumar.
+  - id: s-contar
+    titulo: "Contáselo a alguien en cinco minutos"
+    detalle: |-
+      Sin jerga, a alguien que no programe: qué se quería hacer, qué se daba por cierto, qué pasó y qué cambiarías. Pedile que te repita una causa técnica y una de organización. Si solo se acordó del número que no entraba, faltó contar por qué estaba sin proteger.
+
+      Volvé a tu tabla y corregí lo que al contarlo dijiste con más seguridad de la que dan los informes.
+listoCuando:
+  - "patriot.py imprime 0,3433 s para 100 horas, y explicás por qué test_lapso falla solo con 100 horas si se mezclan conversiones y pasa si no"
+  - "Las cuatro pruebas de test_conversion pasan con un conversion.py que escribiste vos"
+  - "Tu tabla del Ariane separa hecho, causa probable y opinión, con página en cada hecho, y el post-mortem separa causas de código, proceso y decisión"
+  - "Alguien que no programa te repitió una causa técnica y una de organización"
+seguridad:
+  - "Hubo víctimas en Dhahran y en otras fallas famosas: sin chistes, sin detalles morbosos y sin señalar personas"
+  - "Si después analizás un incidente de tu trabajo, no copies datos reservados, nombres ni direcciones"
+seguir:
+  - "Hacer el tercer caso solo: Mars Climate Orbiter y las unidades, con su informe de NASA"
+  - "Aplicar el mismo formato a un incidente chico tuyo, sin datos reservados"
+  - "Sumar a tus proyectos una prueba de borde por cada supuesto de rango que encuentres"
+fuentes:
+  - id: gao
+    tipo: doc-oficial
+    autor: "United States General Accounting Office (GAO)"
+    titulo: "Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia (GAO/IMTEC-92-26, 1992)"
+    url: https://www.gao.gov/assets/imtec-92-26.pdf
+    ubicacion: "Results in Brief, Patriot System Description, Patriot Project Office Response to Anomaly y apéndice II"
+  - id: ariane
+    tipo: doc-oficial
+    autor: "Comisión investigadora presidida por J. L. Lions (ESA y CNES)"
+    titulo: "Ariane 5. Flight 501 Failure. Report by the Inquiry Board (1996)"
+    url: https://esamultimedia.esa.int/docs/esa-x-1819eng.pdf
+    ubicacion: "§2.1 a §2.3 y §4"
+  - id: skeel
+    tipo: articulo
+    autor: Robert Skeel
+    titulo: "Roundoff Error and the Patriot Missile (reproducción en la Universidad de Almería)"
+    edicion: "SIAM News, vol. 25, n.º 4, julio de 1992, p. 11"
+    url: https://w3.ual.es/~plopez/docencia/itis/patriot.htm
+  - id: sre
+    tipo: libro
+    autor: "Google (ed. B. Beyer y otros)"
+    titulo: "Site Reliability Engineering"
+    edicion: "1.ª ed., 2016 (versión web)"
+    ubicacion: "cap. 15, Postmortem Culture"
+    url: https://sre.google/sre-book/postmortem-culture/
+  - id: ctypes
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "ctypes: integer types"
+    url: https://docs.python.org/3/library/ctypes.html
+    ubicacion: "tipos fundamentales: sin control de desborde"
+  - id: unittest
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "unittest: Unit testing framework"
+    url: https://docs.python.org/3/library/unittest.html
+fechaVerificacion: 2026-12-25

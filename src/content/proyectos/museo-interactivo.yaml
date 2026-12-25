@@ -1,0 +1,513 @@
+titulo: "Un museo interactivo de ideas que cambiaron todo"
+resumen: "Un sitio con piezas que se tocan para contestar «¿y esto cómo funciona?»: Turing, Shannon, chip e Internet. Las horas suponen que intentás cada paso antes de mirar el código."
+area: cultura-general
+temas:
+  - cultura-general/turing
+  - cultura-general/shannon
+  - cultura-general/del-transistor-al-chip
+  - cultura-general/historia-de-internet
+  - cultura-general/matematica-que-cambio-el-mundo
+  - cultura-general/ciencia-argentina
+  - cultura-general/historia-de-la-computacion
+tipo: software
+magnitud: grande
+horas: { min: 40, max: 60 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Editor, Python, Node y GitHub Pages sin pago; se supone que ya tenés PC e internet" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con editor de texto y navegador actual" }
+  - { nombre: "Node.js 22 o posterior y Python 3", nota: "Sin librerías. Probado con Node 25.9 en Linux; entrada, Turing y Shannon, también en un navegador, con mouse y teclado" }
+  - { nombre: "Cuenta de GitHub", opcional: true }
+prerrequisitos:
+  - "HTML, CSS y JavaScript: funciones, arreglos, módulos y eventos"
+  - "Usar la terminal"
+pasos:
+  - id: s-alcance
+    titulo: "Recortá antes de empezar"
+    detalle: |-
+      En una hoja, una pregunta por sala, sin usar el nombre del tema, y qué toca el visitante:
+
+      - Turing: ¿puede una regla tonta hacer una cuenta?
+      - Shannon: ¿cómo llega un dibujo por un cable con ruido?
+      - Chip: ¿cómo suma algo que solo abre y cierra?
+      - Internet: ¿qué pasa si se corta un cable?
+      - Argentina: ¿qué se hizo acá con estas ideas?
+
+      **Etapas:** 1) entrada y sala de Turing, en 8 a 10 horas: ya se puede mandar a alguien. 2) Shannon. 3) Chip. 4) Internet. 5) Argentina y matemática. No empieces una sin haber hecho probar la anterior. Lo que no entre va a una lista de «después».
+  - id: s-esqueleto
+    titulo: "Armá la entrada y el estilo"
+    detalle: |-
+      En una carpeta nueva, `index.html`:
+
+      ```html
+      <!doctype html>
+      <html lang="es">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Museo de ideas</title>
+        <link rel="stylesheet" href="estilo.css">
+      </head>
+      <body>
+        <main>
+          <h1>Ideas que cambiaron todo</h1>
+          <p>Cada sala responde una pregunta. Tocá, probá y rompé.</p>
+          <ul>
+            <li><a href="turing.html">¿Puede una regla tonta hacer una cuenta?</a></li>
+          </ul>
+        </main>
+      </body>
+      </html>
+      ```
+
+      Y `estilo.css`, que usan todas las salas. El borde al enfocar no se saca:
+
+      ```css
+      :root { color-scheme: light dark; }
+      body { font: 1.1rem/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+      main { max-width: 40rem; margin: auto; }
+      button, input, textarea { font: inherit; min-height: 2.5rem; }
+      textarea { width: 100%; min-height: 8rem; font-family: monospace; }
+      pre { overflow-x: auto; font-size: 1.3rem; }
+      :focus-visible { outline: 3px solid orange; outline-offset: 2px; }
+      .grilla { display: grid; grid-template-columns: repeat(8, minmax(0, 2.5rem)); }
+      .grilla button[aria-pressed="true"] { background: CanvasText; }
+      ```
+  - id: s-turing-reglas
+    titulo: "Turing: leé las reglas"
+    detalle: |-
+      Una máquina de Turing tiene una cinta, un estado y reglas. `turing.js`:
+
+      ```js
+      // Renglón: estado símbolo escribe I|D estado-nuevo. "_" es el blanco.
+      export function leerReglas(texto) {
+        const reglas = new Map();
+        texto.split('\n').forEach((linea, i) => {
+          const p = linea.trim().split(/\s+/);
+          if (p[0] === '' || p[0].startsWith('#')) return;
+          const mal = (que) => { throw new Error(`Renglón ${i + 1}: ${que}`); };
+          if (p.length !== 5 || p[1].length !== 1 || p[2].length !== 1) mal('estado símbolo escribe I|D estado');
+          if (p[3] !== 'I' && p[3] !== 'D') mal('se mueve con I o con D');
+          const clave = `${p[0]} ${p[1]}`;
+          if (reglas.has(clave)) mal(`regla repetida para ${clave}`);
+          reglas.set(clave, { escribe: p[2], mueve: p[3] === 'D' ? 1 : -1, estado: p[4] });
+        });
+        return reglas;
+      }
+      ```
+
+      El error dice el renglón: quien visita tiene que poder equivocarse sin quedar trabado.
+    fuente: sep-turing
+  - id: s-turing-maquina
+    titulo: "Turing: hacela andar"
+    detalle: |-
+      Sumá a `turing.js`:
+
+      ```js
+      export function crear(cinta) {
+        return { celdas: new Map([...cinta].map((s, i) => [i, s])), pos: 0, estado: 'a', pasos: 0 };
+      }
+
+      export function paso(m, reglas) {
+        const r = reglas.get(`${m.estado} ${m.celdas.get(m.pos) ?? '_'}`);
+        if (!r) return false; // sin regla: la máquina para
+        m.celdas.set(m.pos, r.escribe);
+        m.pos += r.mueve;
+        m.estado = r.estado;
+        m.pasos += 1;
+        return true;
+      }
+
+      export function ver(m) {
+        const claves = [...m.celdas.keys(), m.pos];
+        let s = '';
+        for (let i = Math.min(...claves); i <= Math.max(...claves); i++) {
+          const c = m.celdas.get(i) ?? '_';
+          s += i === m.pos ? `[${c}]` : c;
+        }
+        return s;
+      }
+      ```
+
+      Arranca en el estado `a`, a la izquierda de la cinta. Una máquina puede no parar nunca: por eso la página va a cortar a los 1000 pasos, y decirlo. No hay forma general de saber de antemano si va a parar.
+    fuente: sep-turing
+  - id: s-turing-pagina
+    titulo: "Turing: la sala"
+    detalle: |-
+      `turing.html`. Las reglas de arranque le suman 1 a un número binario:
+
+      ```html
+      <!doctype html>
+      <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Sala Turing</title><link rel="stylesheet" href="estilo.css">
+      <main><a href="index.html">Volver</a>
+      <h1>¿Puede una regla tonta hacer una cuenta?</h1>
+      <label>Reglas <textarea id="reglas">a 0 0 D a
+      a 1 1 D a
+      a _ _ I b
+      b 1 0 I b
+      b 0 1 I fin
+      b _ 1 I fin</textarea></label>
+      <label>Cinta <input id="cinta" value="1011"></label>
+      <p><button id="cargar">Cargar</button> <button id="uno">Un paso</button> <button id="todo">Correr</button></p>
+      <pre id="vista"></pre><p id="estado" role="status"></p></main>
+      <script type="module" src="turing-pagina.js"></script></html>
+      ```
+
+      Con botones y campos de verdad, el teclado anda solo. `role="status"` marca el renglón que un lector de pantalla puede anunciar al cambiar.
+    fuente: wcag-estado
+  - id: s-turing-script
+    titulo: "Turing: conectá los botones"
+    detalle: |-
+      `turing-pagina.js`:
+
+      ```js
+      import { leerReglas, crear, paso, ver } from './turing.js';
+      const $ = (id) => document.getElementById(id);
+      let reglas, m;
+      function mostrar(nota = '') {
+        $('vista').textContent = ver(m);
+        $('estado').textContent = `Estado ${m.estado}. Pasos: ${m.pasos}. ${nota}`;
+      }
+      function cargar() {
+        try {
+          reglas = leerReglas($('reglas').value);
+        } catch (e) {
+          reglas = null;
+          $('estado').textContent = e.message;
+          return;
+        }
+        m = crear($('cinta').value);
+        mostrar();
+      }
+      function avanzar(max) {
+        if (!reglas) return;
+        let i = 0;
+        while (i < max && paso(m, reglas)) i++;
+        mostrar(i < max ? 'La máquina paró.' : max > 1 ? `Corté a los ${max} pasos.` : '');
+      }
+      $('cargar').onclick = cargar;
+      $('reglas').onchange = $('cinta').onchange = cargar;
+      $('uno').onclick = () => avanzar(1);
+      $('todo').onclick = () => avanzar(1000);
+      cargar();
+      ```
+  - id: s-primera
+    titulo: "Probá y mostrá la primera versión"
+    detalle: |-
+      `package.json`:
+
+      ```json
+      { "type": "module" }
+      ```
+
+      `probar.mjs`, y corré `node probar.mjs`:
+
+      ```js
+      import assert from 'node:assert/strict';
+      import { leerReglas, crear, paso, ver } from './turing.js';
+
+      const sumar = 'a 0 0 D a\na 1 1 D a\na _ _ I b\nb 1 0 I b\nb 0 1 I fin\nb _ 1 I fin';
+      function correr(cinta, reglas = leerReglas(sumar)) {
+        const m = crear(cinta);
+        while (m.pasos < 1000 && paso(m, reglas));
+        return ver(m).replace(/[[\]_]/g, '');
+      }
+      assert.equal(correr('1011'), '1100');
+      assert.equal(correr('111'), '1000');
+      assert.equal(correr('0'), '1');
+      assert.throws(() => leerReglas('a 0 0 X a'), /Renglón 1/);
+      assert.throws(() => leerReglas('a 0 0 D a\na 0 1 I a'), /repetida/);
+      assert.equal(correr('_', leerReglas('a _ _ D a')), '');
+      console.log('Turing: bien');
+      ```
+
+      Para verla, servila solo para tu PC: `python3 -m http.server 8000 --bind 127.0.0.1` (en Windows, `py`) y abrí `http://localhost:8000` (abierta como archivo, los módulos no cargan). Recorrela **sin mouse**, con Tab, Shift+Tab, Enter y espacio. Mandá a alguien a usarla sin explicarle nada y anotá dónde se traba.
+    fuente: mdn-modulos
+  - id: s-shannon-codigo
+    titulo: "Shannon: corregí errores"
+    detalle: |-
+      Hamming(7,4): `hamming.js`:
+
+      ```js
+      export function codificar([a, b, c, d]) {
+        return [a ^ b ^ d, a ^ c ^ d, a, b ^ c ^ d, b, c, d];
+      }
+
+      export function corregir(bits) {
+        const r = [...bits];
+        const mala = r.reduce((s, bit, i) => (bit ? s ^ (i + 1) : s), 0);
+        if (mala) r[mala - 1] ^= 1;
+        return [r[2], r[4], r[5], r[6]];
+      }
+
+      export function ensuciar(bits, prob, azar = Math.random) {
+        return bits.map((bit) => (azar() < prob ? bit ^ 1 : bit));
+      }
+
+      export function mandar(dibujo, prob, azar = Math.random) {
+        const sin = ensuciar(dibujo, prob, azar);
+        const con = [];
+        for (let i = 0; i < dibujo.length; i += 4) {
+          const bloque = codificar(dibujo.slice(i, i + 4));
+          con.push(...corregir(ensuciar(bloque, prob, azar)));
+        }
+        return { sin, con };
+      }
+      ```
+
+      `probar-hamming.mjs`:
+
+      ```js
+      import assert from 'node:assert/strict';
+      import { codificar, corregir } from './hamming.js';
+      for (let n = 0; n < 16; n++) {
+        const d = [3, 2, 1, 0].map((i) => (n >> i) & 1);
+        const c = codificar(d);
+        assert.deepEqual(corregir(c), d);
+        for (let i = 0; i < 7; i++) assert.deepEqual(corregir(c.with(i, c[i] ^ 1)), d);
+      }
+      console.log('Hamming: bien');
+      ```
+
+      Con dos errores por bloque falla.
+    fuente: hamming
+  - id: s-shannon-sala
+    titulo: "Shannon: la sala"
+    detalle: |-
+      Cómo corrige: los lugares del bloque van del 1 al 7. Los de control (1, 2 y 4) se eligen para que el XOR de los números de lugar que tienen un 1 dé 0. Si un bit se da vuelta, ese XOR da justo su lugar. Cuesta mandar 7 bits por cada 4, y desde un 20 % de ruido ya casi no ayuda: muchos bloques traen más de un error. Contalo en la sala.
+
+      `shannon.html`, más un enlace a ella en `index.html` (hacé lo mismo con cada sala):
+
+      ```html
+      <!doctype html>
+      <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Sala Shannon</title><link rel="stylesheet" href="estilo.css">
+      <main><a href="index.html">Volver</a><h1>¿Cómo llega un dibujo por un cable con ruido?</h1>
+      <div id="grilla" class="grilla" role="group" aria-label="Tu dibujo de 8 por 8"></div>
+      <label>Ruido, % <input id="ruido" type="number" min="0" max="50" value="5"></label>
+      <button id="mandar">Mandar</button><p id="estado" role="status"></p>
+      <h2>Sin corregir</h2><pre id="sin"></pre><h2>Con Hamming</h2><pre id="con"></pre></main>
+      <script type="module" src="shannon-pagina.js"></script></html>
+      ```
+  - id: s-shannon-script
+    titulo: "Shannon: dibujar y mandar"
+    detalle: |-
+      `shannon-pagina.js`, con 64 botones que se pintan con espacio o Enter:
+
+      ```js
+      import { mandar } from './hamming.js';
+      const $ = (id) => document.getElementById(id);
+      const dibujo = Array(64).fill(0);
+      dibujo.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', `Fila ${(i >> 3) + 1}, columna ${(i % 8) + 1}`);
+        b.onclick = () => {
+          dibujo[i] ^= 1;
+          b.setAttribute('aria-pressed', String(dibujo[i] === 1));
+        };
+        $('grilla').append(b);
+      });
+      const pintar = (bits) => bits.map((x, i) => (x ? '█' : '·') + (i % 8 === 7 ? '\n' : '')).join('');
+      const malos = (bits) => bits.filter((x, i) => x !== dibujo[i]).length;
+      $('mandar').onclick = () => {
+        const ruido = Number($('ruido').value);
+        if (!(ruido >= 0 && ruido <= 50)) { $('estado').textContent = 'El ruido va de 0 a 50.'; return; }
+        const { sin, con } = mandar(dibujo, ruido / 100);
+        $('sin').textContent = pintar(sin);
+        $('con').textContent = pintar(con);
+        $('estado').textContent = `Puntos mal: ${malos(sin)} sin corregir, ${malos(con)} con Hamming.`;
+      };
+      ```
+    fuente: wcag-teclado
+  - id: s-chip
+    titulo: "Chip: del transistor a la suma"
+    detalle: |-
+      Una NAND en CMOS: dos transistores P en paralelo arriba y dos N en serie abajo. Nueve NAND suman dos bits y el acarreo. `chip.js`:
+
+      ```js
+      export function nand(a, b, registro) {
+        registro?.push({ p1: !a, p2: !b, n1: Boolean(a), n2: Boolean(b) });
+        return a && b ? 0 : 1;
+      }
+
+      export function sumador(a, b, acarreo, r) {
+        const t1 = nand(a, b, r);
+        const x = nand(nand(a, t1, r), nand(b, t1, r), r);  // XOR
+        const t2 = nand(x, acarreo, r);
+        const suma = nand(nand(x, t2, r), nand(acarreo, t2, r), r);
+        return { suma, sale: nand(t1, t2, r) };
+      }
+
+      export function sumar4(a, b, r) {
+        let acarreo = 0;
+        let total = 0;
+        for (let i = 0; i < 4; i++) {
+          const s = sumador((a >> i) & 1, (b >> i) & 1, acarreo, r);
+          total |= s.suma << i;
+          acarreo = s.sale;
+        }
+        return total | (acarreo << 4);
+      }
+      ```
+
+      `probar-chip.mjs`:
+
+      ```js
+      import assert from 'node:assert/strict';
+      import { sumar4 } from './chip.js';
+      for (let a = 0; a < 16; a++) for (let b = 0; b < 16; b++) assert.equal(sumar4(a, b), a + b);
+      const r = [];
+      sumar4(15, 1, r);
+      assert.equal(r.length, 36);
+      console.log('Chip: bien');
+      ```
+    fuente: cmos
+  - id: s-chip-sala
+    titulo: "Chip: la sala la escribís vos"
+    detalle: |-
+      `chip.html` y su script, como las anteriores:
+
+      - Dos campos numéricos de 0 a 15; fuera de ese rango, un mensaje y nada más.
+      - Al cambiar, `sumar4(a, b, r)` con un arreglo `r` vacío.
+      - Una fila por compuerta (van a ser 36) con sus cuatro transistores: ● conduce, ○ cortado. La forma se distingue sin color.
+      - El resultado y cuántos conducen, en texto con `role="status"`; el dibujo de 36 filas, con `aria-hidden`.
+
+      Probá 0 + 0 y 15 + 15 (da 30) antes de mostrarla.
+  - id: s-internet
+    titulo: "Internet: paquetes que buscan camino"
+    detalle: |-
+      `red.js`:
+
+      ```js
+      // Camino más corto, o null
+      export function camino(cables, origen, destino) {
+        const cola = [[origen]];
+        const vistos = new Set([origen]);
+        while (cola.length) {
+          const c = cola.shift();
+          const fin = c.at(-1);
+          if (fin === destino) return c;
+          for (const [x, y] of cables) {
+            const sig = x === fin ? y : y === fin ? x : null;
+            if (sig && !vistos.has(sig)) {
+              vistos.add(sig);
+              cola.push([...c, sig]);
+            }
+          }
+        }
+        return null;
+      }
+      ```
+
+      `probar-red.mjs` pide dos funciones tuyas: `partir` (texto a paquetes numerados) y `armar` (los ordena y une):
+
+      ```js
+      import assert from 'node:assert/strict';
+      import { camino, partir, armar } from './red.js';
+      const c = [['A', 'B'], ['B', 'F'], ['A', 'C'], ['C', 'D'], ['D', 'F']];
+      assert.deepEqual(camino(c, 'A', 'F'), ['A', 'B', 'F']);
+      assert.deepEqual(camino(c.slice(1), 'A', 'F'), ['A', 'C', 'D', 'F']);
+      assert.equal(camino([], 'A', 'F'), null);
+      const p = partir('un tren largo');
+      assert.ok(p.length > 2);
+      assert.equal(armar(p.reverse()), 'un tren largo');
+      console.log('Red: bien');
+      ```
+
+      Sala: una casilla por cable y un botón que manda un paquete. Aclará que un router solo decide el próximo salto.
+    fuente: rfc791
+  - id: s-argentina
+    titulo: "Argentina, matemática y fuentes"
+    detalle: |-
+      Argentina: tres a cinco historias (Clementina, la computadora del Instituto de Cálculo; un satélite). De cada una: la pregunta, una imagen y el enlace al lado.
+
+      Imágenes: dibujos tuyos o de Wikimedia Commons, leyendo la licencia **de ese archivo** y poniendo autor, licencia y enlace como pida. Sin licencia clara, no va.
+
+      Matemática: una regla de cálculo, porque log(a·b) = log a + log b. Dos reglas y un `input type="range"` que desliza una.
+
+      En la entrada, una línea de tiempo de cinco hechos.
+
+      Recorré todas las salas: cada afirmación con su enlace al lado, escrita con tus palabras; la que no puedas sostener, afuera o como «se cuenta que». Y una frase que diga qué simplifica cada sala.
+    fuente: commons
+  - id: s-publicar
+    titulo: "Probalo con tres personas y, si querés, publicalo"
+    detalle: |-
+      Tres edades distintas, idealmente alguien de menos de 15 o de más de 60. Vos callado: anotá dónde se traba y preguntá qué aprendió. Probá también solo con teclado, con zoom al 200 % y en pantalla angosta. Arreglá y volvé a probar.
+
+      Publicar es opcional. Con GitHub Pages: archivos en un repositorio, `index.html` en la raíz y, en Settings, Pages, elegir rama y carpeta. Con la cuenta gratuita el repositorio tiene que ser **público**, y el sitio lo ve cualquiera. Un cambio puede tardar 10 minutos.
+
+      Antes de subir: sin fotos ni nombres de quienes probaron, sin datos de tu PC, sin imágenes sin licencia. Una foto de tu dibujo puede llevar guardado dónde la sacaste: subí una captura de pantalla de la foto. El nombre y el correo de cada commit quedan a la vista: antes del primero, configurá en Git la dirección «noreply» que te da GitHub (Settings, Emails). Lo que subas y después borres sigue en el historial.
+    fuente: pages
+listoCuando:
+  - "node probar.mjs, probar-hamming.mjs, probar-chip.mjs y probar-red.mjs terminan sin errores"
+  - "Todas las salas se usan enteras solo con el teclado, y se ve dónde está el foco"
+  - "Alguien de menos de 15 o de más de 60 recorrió dos salas sin ayuda y te contó algo que aprendió"
+  - "Cada dato y cada imagen tienen al lado su fuente o su autor y licencia"
+seguridad:
+  - "Lo que publiques es público: ni fotos ni nombres de quienes probaron sin permiso, ni datos de tu casa o tu trabajo"
+  - "Usar imágenes propias o con licencia clara, citadas como pida la licencia"
+  - "El servidor de prueba va con --bind 127.0.0.1: sin eso queda accesible a otros equipos de la red"
+seguir:
+  - "Una sala nueva por cuatrimestre"
+  - "Un modo «mostrame» en cada sala, con un recorrido de tres pasos"
+  - "Que la sala de Turing permita guardar y compartir reglas en el navegador"
+fuentes:
+  - id: sep-turing
+    tipo: doc-oficial
+    autor: Stanford Encyclopedia of Philosophy
+    titulo: "Turing Machines"
+    url: https://plato.stanford.edu/entries/turing-machine/
+    ubicacion: "definición y problema de la parada"
+  - id: hamming
+    tipo: curso-abierto
+    autor: "William D. McQuain, Virginia Tech (CS 2506)"
+    titulo: "Hamming Codes"
+    url: https://courses.cs.vt.edu/cs2506/Fall2016/Notes/L22.ErrorCodes.pdf
+    ubicacion: "código (7,4), posiciones de paridad y corrección de un bit"
+    academica: true
+  - id: cmos
+    tipo: curso-abierto
+    autor: "MIT 6.004, Computation Structures"
+    titulo: "CMOS"
+    url: https://computationstructures.org/lectures/cmos/cmos.html
+    academica: true
+  - id: rfc791
+    tipo: doc-oficial
+    autor: J. Postel (IETF)
+    titulo: "RFC 791, Internet Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc791.txt
+    ubicacion: "§1.4, Operation"
+  - id: wcag-teclado
+    tipo: doc-oficial
+    autor: W3C WAI
+    titulo: "Understanding SC 2.1.1: Keyboard"
+    url: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html
+  - id: wcag-estado
+    tipo: doc-oficial
+    autor: W3C WAI
+    titulo: "Understanding SC 4.1.3: Status Messages"
+    url: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+  - id: mdn-modulos
+    tipo: doc-oficial
+    autor: MDN
+    titulo: "JavaScript modules"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+  - id: http-server
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "http.server: HTTP servers"
+    url: https://docs.python.org/3/library/http.server.html
+    ubicacion: "línea de comandos, opción --bind"
+  - id: commons
+    tipo: doc-oficial
+    autor: Wikimedia Commons
+    titulo: "Commons:Reusing content outside Wikimedia"
+    url: https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia
+  - id: pages
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: "Creating a GitHub Pages site"
+    url: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+fechaVerificacion: 2026-12-25
