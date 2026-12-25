@@ -49,3 +49,22 @@ Aplicados los 8. Sin armar la pila.
 - **H1, H2, H3, H5, H7, H8:** como se propuso.
 - **H4:** ExpEYES abierta y citada en `s-carga` y `s-interna`; LED con la hoja del TLDR5800 (1,8 V a 20 mA, aclarado en el texto).
 - **H6:** puesto el 0,76 V de tabla, sin la explicación por Nernst, que no comprobé: el texto solo dice que el limón no está en condiciones estándar.
+
+## Cierre de ronda 2 (2026-12-25, `45fe5e2`)
+
+Leído el YAML completo; topes y `esquemaProyecto` en orden.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO | gomita o hilo, con la razón escrita; en materiales |
+| H2 | CERRADO | r con 10, 4,7 y 1 kΩ: caídas de unos 130, 240 y 570 mV con r = 1,7 kΩ |
+| H3 | CERRADO | sin cita y redactado como idea a comprobar |
+| H4 | CERRADO | ExpEYES releída (placas de cobre y zinc, casi 0,9 V y 0,33 V con 1 kΩ); LED: 1,8 V típ. a 20 mA leído en la hoja TLDR5800 de `https://www.vishay.com/docs/83004/tldr5800.pdf` |
+| H5 | CERRADO | una variable por vez |
+| H6 | CERRADO | 0,76 V, sin explicación no comprobada |
+| H7 | CERRADO | a la basura |
+| H8 | CERRADO | `manual` |
+
+Sugerencia que no bloquea: la `url` de `led-rojo` (farnell.com) no respondió desde acá en dos intentos; la del fabricante, de arriba, sí.
+
+**Estado del tema: APROBADO** (0 abiertos).
