@@ -86,3 +86,63 @@ Aplicados los 12, con dos diferencias en H3 y H5.
 - **H4:** aplicado (19.798 art. 6; 27.078 arts. 12, 16 y 28).
 - **H6 a H12:** aplicados. En H7 quité también la fuente de la tarjeta `t-tdr`. En H12, `loc` es "§2.3 y §2.5".
 - Props validadas contra el `propsSimSenal` real; la consigna nombra «Poner el largo en λ/4».
+
+## Cierre de ronda 2
+
+Leído sobre el tema actual (commit b7e88af).
+
+| # | Estado | Cómo se comprobó |
+|---|---|---|
+| H1 | Cerrado | La línea principal puede ser larga si está terminada; el límite tr/10 queda solo para derivaciones (11,7 cm con 5 ns; 2,34 m con 100 ns). |
+| H2 | Cerrado | 100 mA y 41,7 mA contra 40 mA de máximo absoluto (hoja del ATmega328P, tabla 28.1, leída). Con resistencia en serie, 5/(2·Z0) = 20,8 y 50 mA; los 5 V están dichos en el párrafo que abre la cuenta, y 50 Ω se manda a driver. |
+| H3 | Cerrado | «No desenchufes con la tormenta encima» coincide con NWS. Ver N2 por el «antes». |
+| H4 | Cerrado | 19.798 art. 6; 27.078 arts. 12, 16 (homologación de lo que se comercializa, leído) y 28. |
+| H5 | Cerrado en el texto; fuente en N1 | La frase de recepción está marcada como oficio; la distancia tiene cita. |
+| H6 | Cerrado | 95 % de 1,53 m = 1,45 m, 73 cm por brazo, marcado como oficio. |
+| H7 | Cerrado | «(cinemática)»; la tarjeta sin fuente es válida (el esquema la admite opcional). |
+| H8 a H12 | Cerrados | Botón existente en `ModoLinea.tsx`; generador de 50 Ω dicho; `q-dbm` reescrita (13 dBm); fuentes de `e-parejas-medios` y paso sin tensión en `e-orden-tdr`; §2.3 y §2.5. |
+
+Qué pudo romper: programa sin cambios y con la misma salida; 48 fórmulas y YAML pasan; sin fuentes sin declarar; 6 de trivia, 6 ejercicios, 3 problemas. No corrí build ni vi el simulador en pantalla.
+
+### Nuevos, abiertos
+
+**N1 (medio): la distancia a los cables y la puesta a tierra citan a un comercio.** Universal Radio vende equipos; no es libro, doc oficial ni curso (regla del CLAUDE.md), aunque figure como `doc-oficial`. La cifra es prudente y el texto del comercio dice eso, pero hay fuente oficial que se abre: la CPSC (HTTP 200 desde acá, pasaje leído; el 403 del autor no se repitió): «Keep the distance from an antenna or pole to the power line at least 11/2 times the height of the antenna or pole» y «Properly ground all masts in accordance with electrical codes». La ARRL, en su página de seguridad eléctrica, avisa del riesgo sin dar cifra; para OSHA no encontré una distancia para antenas de aficionado (solo búsqueda).
+
+Actual:
+
+> **Cables eléctricos:** poné la antena adentro o en un balcón seguro. Lejos de los tendidos quiere decir, como mínimo, el doble de la suma del largo de la antena y el del mástil, y nunca donde pueda caer sobre un cable<Cita f="universal-antenas" />.
+
+Nuevo:
+
+> **Cables eléctricos:** poné la antena adentro o en un balcón seguro, y lejos de los tendidos. La comisión de seguridad de productos de Estados Unidos pide como mínimo una vez y media la altura de la antena o del mástil<Cita f="cpsc-antenas" />. Con margen, tomá el doble de la suma del largo de la antena y el del mástil, y nunca la pongas donde pueda caer sobre un cable (criterio de oficio).
+
+Actual:
+
+> Una antena exterior fija lleva además puesta a tierra y descargador<Cita f="universal-antenas" />: que la instale alguien que sepa.
+
+Nuevo:
+
+> Una antena exterior fija lleva además puesta a tierra según la norma eléctrica<Cita f="cpsc-antenas" /> y descargador (criterio de oficio): que la instale alguien que sepa.
+
+En las fuentes, reemplazar `universal-antenas` por:
+
+```yaml
+  - id: cpsc-antenas
+    tipo: doc-oficial
+    autor: "U.S. Consumer Product Safety Commission"
+    titulo: "CPSC Alerts Consumers to Electrocution Hazards from Overhead Power Lines"
+    edicion: "2002"
+    url: https://www.cpsc.gov/Newsroom/News-Releases/2002/National-Electrical-Safety-Month-CPSC-Alerts-Consumers-To-Electrocution-Hazards-From-Overhead-Power-Lines
+```
+
+**N2 (menor): NWS no dice que se desconecte antes.** La página dice no desenchufar durante la tormenta y no tocar equipos ni cables; el «antes» es razonable pero no está en la cita.
+
+Actual:
+
+> **Tormenta:** si se anuncia una, desconectá la antena **antes** de que llegue.
+
+Nuevo:
+
+> **Tormenta:** si se anuncia una, desconectá la antena **antes** de que llegue (criterio de oficio).
+
+**Estado del tema: OBSERVADO · 2 abiertos**
