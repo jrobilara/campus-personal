@@ -81,7 +81,7 @@ ejercicios:
       - { izquierda: Sin expropiación, derecha: Soltar lo tomado si el otro está ocupado }
       - { izquierda: Espera circular, derecha: Tomar los cerrojos siempre en un mismo orden }
     distractores: [Agregar más hilos]
-    explicacion: Alcanza con romper una. Más hilos no quita ninguna de las cuatro.
+    explicacion: Alcanza con romper una. Pedir todo junto evita retener uno mientras esperás otro; soltar lo que ya tenías cuando el otro está ocupado hace de expropiación, porque lo devolvés antes de terminar. Más hilos no quita ninguna de las cuatro.
     fuente: ostep-bugs
   - id: e-probar-no-alcanza
     tipo: verdadero-falso
@@ -92,12 +92,12 @@ ejercicios:
 
 problemas:
   - id: p-ver-carrera
-    enunciado: Escribí en C el contador con dos hilos, compilalo con `gcc -O1 -pthread` y corrélo varias veces, con y sin `taskset`. Después agregá el mutex y medí cuánto cuesta. Compilalo también con `-fsanitize=thread` y leé el aviso (si corta con «unexpected memory mapping», ejecutalo con `setarch -R ./programa`).
+    enunciado: Escribí en C el contador con dos hilos, declaralo `volatile` como en el tema (si no, el compilador puede juntar todas las sumas en una y esconder la carrera), compilalo con `gcc -O1 -pthread` y corrélo varias veces, con y sin `taskset`. Después agregá el mutex y medí cuánto cuesta. Compilalo también con `-fsanitize=thread` y leé el aviso (si corta con «unexpected memory mapping», ejecutalo con `setarch -R ./programa`).
     fuente: ostep-hilos
     ubicacion: "cap. 26, el ejemplo del contador"
     dificultad: intermedio
   - id: p-deadlock
-    enunciado: Armá una transferencia entre dos cuentas, cada una con su cerrojo, y provocá el interbloqueo (usá `acquire(timeout=1)` para no quedar colgado). Arreglalo ordenando los cerrojos por número de cuenta.
+    enunciado: Armá una transferencia entre dos cuentas, cada una con su cerrojo, y provocá el interbloqueo con dos transferencias cruzadas y un `time.sleep(0.1)` entre un cerrojo y el otro (sin la pausa casi nunca aparece, aunque el error está igual). Usá `acquire(timeout=1)` en el segundo para no quedar colgado. Arreglalo ordenando los cerrojos por número de cuenta.
     fuente: ostep-bugs
     ubicacion: "§32.3"
     dificultad: avanzado

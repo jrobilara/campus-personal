@@ -96,7 +96,7 @@ ejercicios:
     fuente: python-tutorial
   - id: e-hash-siempre
     tipo: verdadero-falso
-    enunciado: Buscar en una tabla hash cuesta Θ(1) en el peor caso, pase lo que pase con las claves.
+    enunciado: Buscar en una tabla hash con encadenamiento cuesta Θ(1) en el peor caso, pase lo que pase con las claves.
     respuesta: false
     justificacion: El Θ(1) es esperado, con una buena función y la tabla bien dimensionada. Si las claves caen en la misma cubeta, buscar es Θ(n).
     fuente: mit-datos
@@ -113,7 +113,7 @@ problemas:
     ubicacion: §1.2.1, interfaces de pila
     dificultad: intermedio
   - id: p-abb-altura
-    enunciado: Implementá un árbol binario de búsqueda sin balancear e insertá 1000 números ordenados y después mezclados. Medí la altura de cada uno y los pasos de buscar el mayor.
+    enunciado: Implementá un árbol binario de búsqueda sin balancear, con un bucle para insertar y otro para buscar (con 1000 números en orden, la versión recursiva choca con el límite de Python). Insertá 1000 números ordenados y, en otro árbol, los mismos mezclados. Para la altura, guardá el nivel de cada nodo al insertarlo. Medí la altura de cada uno y los pasos de buscar el mayor.
     fuente: ods
     ubicacion: §6.2
     dificultad: intermedio

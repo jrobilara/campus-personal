@@ -141,3 +141,9 @@ El contraste fue bueno: ninguna cita ni salida de la muestra se cayó. Lo que se
 **Cierre:** aplicados I1 a I12 con esta redacción, el área queda aprobada sin otra vuelta. Si se cambia el texto de I1 a I7, que lo mire otro agente.
 
 Estado del área: APROBADA CON ARREGLOS · 12 abiertos (0 graves, 7 medios, 5 menores)
+
+## Cierre (2026-12-24, director)
+
+I1 a I12 aplicados con el texto exacto (13 reemplazos por script). La nota de `SimMemoria` ahora aclara que el fallo menor no va al disco.
+
+Estado: APROBADA · 0 abiertos

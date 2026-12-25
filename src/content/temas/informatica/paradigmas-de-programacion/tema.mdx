@@ -232,6 +232,9 @@ Los **tipos** ayudan a razonar, pero mirá quién los controla. En Python las an
 La versión SQL guarda las reglas como **datos**:
 
 ```sql
+CREATE TABLE pedido(id INTEGER PRIMARY KEY, cliente TEXT, tipo TEXT, monto INTEGER);
+INSERT INTO pedido VALUES (1, 'Ana', 'socio', 120000), (2, 'Beto', 'comun', 80000),
+                          (3, 'Caro', 'comun', 150000), (4, 'Dani', 'socio', 40000);
 CREATE TABLE regla(tipo TEXT, desde INTEGER, porcentaje INTEGER);
 INSERT INTO regla VALUES ('socio', 0, 10), (NULL, 100000, 5);
 
