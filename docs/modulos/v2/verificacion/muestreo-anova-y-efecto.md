@@ -52,3 +52,14 @@
 **H5 (menor): el eje del simulador de intervalos cambia de escala con n**, y a ojo la dispersión parece igual. En la consigna, "¿cuánto se separan los puntos (medias) más lejanos?" → "¿cuánto se separan, leyendo los números del eje, las medias más lejanas?".
 
 **H6 (menor): `p-multiples` no fija α.** "sin corregir y contá" → "sin corregir, con α = 0,05, y contá".
+
+## Cierre de ronda 2 (2026-12-25, sobre 795976a)
+
+Revisado el diff, releído el PDF de la ONU (§4.1.1 y §4.1.2) y parseado el YAML (sin campos cortados). Sin builds.
+
+- **H1 cerrado.** §4.1.1, párr. 3 define el marco como el conjunto de materiales del que se selecciona la muestra, y §4.1.2.1, párr. 8 respalda que puede no cubrir la población (`t-marco`, pasajes leídos).
+- **H2 cerrado.** Con solo lo que dice el texto (t de dos colas con la varianza de ese par, α = 0,05, 5 000 repeticiones): 11,4–13,3 % y 35,1–38,3 % en 20 semillas; otras 9 semillas caen en 11,7–13,1 % y 35,7–37,2 %.
+- **H3 cerrado.** `e-orden-anova`: con "las fórmulas de la lección", ningún par vecino se puede intercambiar y no quedan conectores.
+- **H4, H5, H6 cerrados.**
+
+**Estado del tema: APROBADO · 0 abiertos**

@@ -47,3 +47,13 @@
 **H5 (menor): el id `p-hash-32` pide 16 bits.** Renombrar a `p-hash-16` antes de publicar (después no se puede).
 
 **H6 (menor): la consigna de crecimiento regala la respuesta.** "¿Cuál se multiplicó por cuatro y cuál por un millón?" → "¿Por cuánto se multiplicó cada una?".
+
+## Cierre de ronda 2 (2026-12-25, sobre 795976a y 0d98dbc)
+
+Revisado el diff y parseado el YAML (sin campos cortados). Sin builds.
+
+- **H1 cerrado:** la condición del producto quedó bien dicha y concuerda con §2.3.2.
+- **H2, H4, H5, H6 cerrados:** ubicaciones §14.5.2 (corolario 14.5.3) y §14.10, id `p-hash-16`, consigna sin respuesta.
+- **H3 cerrado:** `e-orden-complemento` quedó en tres pasos; ningún par vecino se puede intercambiar y no hay conectores que señalen al anterior. La explicación entre comillas se lee completa.
+
+**Estado del tema: APROBADO · 0 abiertos**

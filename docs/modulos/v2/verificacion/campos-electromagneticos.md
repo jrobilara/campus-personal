@@ -68,3 +68,19 @@
 **H8 (menor): §6.4 no dice en forma expresa** (en los fragmentos obtenidos) que el campo en la cavidad sea cero; dice que la cavidad queda sin carga y que el campo se anula en el cuerpo del conductor. Ajustar la cita o citar un pasaje que lo diga.
 
 **H9 (menor): dos frases anchas.** "¿Y por qué la base no anda con una pila, que da corriente continua?" → "¿Y por qué no alcanza con conectarle una pila a la bobina de la base?". `t-fuerza-trabajo`: "¿Por qué un campo magnético no le cambia la rapidez a una carga?" → "¿Por qué la fuerza magnética no le cambia la rapidez a una carga?".
+
+## Cierre de ronda 2 (2026-12-25, sobre 795976a)
+
+Revisado el diff, buscado "cambia/flujo/constante/induc" en `tema.mdx` y `practica.yaml`, releído §6.4 (fragmentos literales) y parseado el YAML (sin campos cortados). Sin builds.
+
+- **H1 cerrado.** En texto, ejercicios, tarjetas y trivia lo que induce es el cambio de flujo; `t-faraday-constante` y `e-fem-bobina` aclaran "bobina quieta". El caso de la traslación rígida en campo uniforme es correcto (el flujo no cambia) y el "hace falta que" está como condición necesaria.
+- **H2, H3, H4, H7, H9 cerrados.** `e-orden-lenz`: ningún par vecino se puede intercambiar y ya no hay conectores.
+- **H5 cerrado.** Con los datos del enunciado da 19,8° a 41,5°. Paralelo a la aguja (norte-sur) es la orientación que desvía; cruzado, con 15 µT contra 16,9, la aguja casi no se mueve. 23 y 17 µT coinciden con `bgs-wmm`.
+- **H6 cerrado en lo técnico.** A = 0,045 m²; con d = 0,1 mm, κ 3,7 da 14,7 nF y κ 2,5 da 10; con 0,05 mm de aire, 5,2 nF. Un multímetro con capacímetro lo mide, y las pestañas quedan accesibles. Queda un dedazo (H10).
+- **H8 cerrado.** §6.4 dice que con una carga afuera no hay carga en la superficie interior y la cavidad queda sin carga: es lo que ahora dice el tema, y es correcto.
+
+**H10 (menor, nuevo): falta un punto** en `p-capacitor-casero`.
+- Actual: "y dividiendo por 100) El ideal ronda 15 nF"
+- Nuevo: "y dividiendo por 100). El ideal ronda 15 nF"
+
+**Estado del tema: OBSERVADO · 1 abierto**
