@@ -16,7 +16,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 |---|---|---|---|
 | Proyectos de electrónica (6): APROBADOS y validados, 19 arreglos aplicados | contenido/electronica | (cerrado) | salen en el tramo 1 |
 | Informática 1-6: APROBADOS por contraste | contenido/informatica | verif. a3a2a9be00531edf5 | validación Opus junto con 7-9 |
-| Informática 7-9, escribiendo | contenido/informatica | a185a6ebd99bdce0e | verificador; después validación Opus del área |
+| Informática 7-9, escritos, SIN verificar | contenido/informatica | autor a185a6ebd99bdce0e | que los verifique a3a2a9be00531edf5 (tabla de paradigmas, Van Roy §5.3, `([01]*)\\1`, el `;` y -O0/-O2); después validación Opus del área. Sumar el prerrequisito logica-e-induccion con el tramo 3 |
 | Proyectos de energía (4), escritos, SIN verificar (9f82daf, e5d7023, 90db0fb, 5284cfa) | contenido/energia | autor ac43a8ddaed3aafbd | verificador nuevo (Sonnet) y después seguridad (Opus). Mirar: generador (Φ=50 µWb supuesto, ¿prenden los LED?), tablero (0,466 t/MWh propio, licencia de la API de CAMMESA, puntos leídos a ojo), precios flojos (uno visto solo en un buscador). Enlaces omitidos: ohm-y-kirchhoff, diodos-y-fuentes, campos-electromagneticos, scripting |
 | Retoques visuales, teclado de los simuladores de D y 2 pruebas inestables | app/d | a5ce1a1c81edbfb9f | mergear a main antes del chequeo completo del tramo 1 |
 
@@ -29,6 +29,8 @@ Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya m
 
 ## Revisión en pantalla (24/12, 20:45)
 25 páginas en 4 vistas sin errores, desbordes ni simuladores en construcción. Tramos de captura en `/tmp/claude-1000/s/700706948819/scratchpad/pantallas/t/` (cel claro, pc oscuro). Portada, desafío, linterna y un tema, mirados por el director: bien. Falta que el agente `capturas` mire los simuladores y /materias/.
+
+**Después de la renovación (23:10), lanzar:** verificador de informática 7-9, verificador de los proyectos de energía, escritores de redes-seguridad.
 
 ## Falta lanzar, en este orden
 1. (hecho) 2. (en marcha) 3. SimSenal/SimControl (`PLAN-spec2.md` d). 4. Salida del tramo 1. 5. Informática 7-9, redes, IA y sus proyectos. 7. Tramos 3, 4 y 5 (`SPEC-2.md`, sellarlo antes).
