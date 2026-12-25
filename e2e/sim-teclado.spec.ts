@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// Pasada de teclado, control por control, por los simuladores de /ejemplo/simuladores-{e,f}/:
+// Pasada de teclado, control por control, por los simuladores de /ejemplo/simuladores-{d,e,f}/:
 // se llega a cada uno con Tab, el foco se ve, se puede operar y el foco no se pierde.
 test.setTimeout(400_000);
 
@@ -98,7 +98,7 @@ async function operar(page: Page, fig: Locator, nombre: string, fallas: string[]
   }
 }
 
-for (const pagina of ['e', 'f']) {
+for (const pagina of ['d', 'e', 'f']) {
   test(`teclado en /ejemplo/simuladores-${pagina}/`, async ({ page }) => {
     await page.goto(`ejemplo/simuladores-${pagina}/`);
     await page.addStyleTag({ content: 'header, nav { position: static !important; }' });

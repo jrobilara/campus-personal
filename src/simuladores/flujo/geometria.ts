@@ -122,7 +122,7 @@ export function puntosBalanceador(llegadas: readonly Llegada[], ahora: number, l
 
 /* ------------------------------------------------------------------ cola */
 
-export const ANCHO_COLA = 440;
+export const ANCHO_COLA = 470;
 export const COLUMNAS = 10;
 export const PASO_BLOQUE = 15;
 export const MAX_RANURAS = 60;
@@ -155,7 +155,7 @@ export function layoutCola(capacidad: number, consumidores: number): LayoutCola 
   return {
     ancho: ANCHO_COLA, alto, cy, ranuras, filas,
     xMarco: 98, yMarco: cy - altoMarco / 2, anchoMarco: COLUMNAS * PASO_BLOQUE + 2, altoMarco,
-    xProductor: 44, xConsumidor: 292, anchoConsumidor: 132, altoConsumidor: 30, yConsumidores,
+    xProductor: 44, xConsumidor: 292, anchoConsumidor: 164, altoConsumidor: 30, yConsumidores,
   };
 }
 

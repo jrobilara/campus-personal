@@ -440,7 +440,7 @@ function BuscarFalla({ g, semilla }: { g: GrafoDef; semilla: number }) {
       <p className="sim-nota sg-estado" role="status">{aviso || 'Hay una falla escondida en un tramo. Probá hasta encontrarla con la menor cantidad de pruebas.'}</p>
       <Lecturas items={[
         { clave: 'pruebas', etiqueta: 'Pruebas hechas', valor: bus.pruebas.length },
-        { clave: 'minimo-teorico', etiqueta: 'Mínimo teórico (⌈log₂ 8⌉)', valor: minimo },
+        { clave: 'minimo-teorico', etiqueta: 'Mínimo teórico (⌈log₂\u00a08⌉)', valor: minimo },
         { clave: 'encontrada', etiqueta: 'Falla encontrada', valor: hallada ? 'sí' : 'no', tono: hallada ? 'buena' : undefined },
       ]} />
     </div>
