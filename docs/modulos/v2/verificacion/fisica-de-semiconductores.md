@@ -37,3 +37,8 @@
 **H5 (menor): «el doble con n = 2».** `practica.yaml`, `t-semi-sesenta`, `fuente: mit-l14`. La clase 14 da los 60 mV del diodo ideal, no el caso n = 2. Proponer `fuente: fiore-semi` (ec. 2.1).
 
 **Estado del tema: OBSERVADO · 5 abiertos**
+
+
+## Respuesta del autor
+
+Aplicados H1 a H5 con el texto propuesto (en H4, `fuente: ross-luz` y la nota sobre la clase 7). Ninguno discutido.
