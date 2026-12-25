@@ -86,6 +86,22 @@ fuentes:
     ubicacion: "resumen"
     url: https://www.microsoft.com/en-us/research/publication/a-reconfigurable-fabric-for-accelerating-large-scale-datacenter-services/
     academica: true
+  - id: casas-2117
+    tipo: curso-abierto
+    autor: E. Casas
+    titulo: "ELEX 2117 Digital Techniques 2, clase 10, Implementation Technologies"
+    url: https://people.ece.ubc.ca/~edc/2117.jan2025/lec10.pdf
+    edicion: Winter 2025
+    ubicacion: "PLD Configuration y Technology Selection, p. 3"
+    academica: true
+  - id: cornell-4787
+    tipo: curso-abierto
+    autor: Cornell University
+    titulo: "CS 4787, clase 22, ML Accelerators"
+    url: https://www.cs.cornell.edu/courses/cs4787/2025fa/lectures/lecture22-slides.pdf
+    edicion: Fall 2025
+    ubicacion: "diapositivas 11 y 12, paralelismo y memoria de la GPU"
+    academica: true
   - id: uw-cdc
     tipo: curso-abierto
     autor: V. Iyer, University of Washington
@@ -139,7 +155,7 @@ Todos los flip-flops miran el mismo reloj y cambian juntos. No hay "primera lín
 
 <Ojo titulo="Leerlo como un programa es la trampa">
 
-En Verilog, dos bloques escritos uno debajo del otro no se ejecutan en ese orden: existen a la vez. El orden de las líneas en el archivo no es el orden en el tiempo.
+En Verilog, dos bloques escritos uno debajo del otro no se ejecutan en ese orden: existen a la vez. El orden de los bloques en el archivo no es el orden en el tiempo. Adentro de un mismo bloque, en cambio, el orden de las líneas puede cambiar qué circuito sale: lo vas a ver con `=` y `<=`.
 
 </Ojo>
 
@@ -154,7 +170,18 @@ En Verilog (o VHDL) se escriben **módulos** con entradas y salidas. Hay dos cla
 - **Combinacional:** la salida depende solo de las entradas de ahora.
 - **Secuencial:** guarda estado y cambia en un flanco del reloj, como lo viste en [lógica secuencial](/campus-personal/electronica/logica-secuencial/).
 
-La regla práctica: en bloques secuenciales usá asignación **no bloqueante** (`<=`) y en los combinacionales la **bloqueante** (`=`), y no las mezcles en el mismo `always`<Cita f="cummings-nba" loc="pautas 1, 3 y 5" />. La diferencia se ve así:
+La regla práctica: en bloques secuenciales usá asignación **no bloqueante** (`<=`) y en los combinacionales la **bloqueante** (`=`), y no las mezcles en el mismo `always`<Cita f="cummings-nba" loc="pautas 1, 3 y 5" />.
+
+Lo mínimo para leer los ejemplos<Cita f="mit6111-verilog" loc="L5" /><Cita f="mit6884-verilog" loc="diapositivas 20 y 27" />:
+
+- `always @(posedge clk)`: lo de adentro pasa en cada subida de `clk`. Describe flip-flops. `negedge` es la bajada.
+- `always @(*)`: se recalcula cada vez que cambia algo de lo que lee. Describe lógica combinacional.
+- `wire` es un cable. `reg` es lo que se asigna dentro de un `always`; a pesar del nombre, no siempre termina en un registro.
+- `begin` y `end` hacen de llaves, y `[3:0]` es un grupo de 4 bits.
+- `1'b0` es un 0 de un bit escrito en binario; `2'd3`, un 3 de dos bits escrito en decimal.
+- `&cuenta`, con un solo dato, es el AND de todos sus bits: da 1 si están todos en 1.
+
+La diferencia entre las dos asignaciones se ve así:
 
 ```verilog
 // Dos flip-flops en cadena: q2 recibe lo que q1 tenía antes del flanco
@@ -191,7 +218,7 @@ El primero infiere un **latch**, una memoria sensible al nivel que casi nunca qu
 
 ### Botones: sincronizar y quitar rebotes
 
-Un botón cambia cuando quiere, no cuando lo indica el reloj. Si cambia justo en el flanco, un flip-flop puede quedar un rato en un estado intermedio (**metaestabilidad**). Se resuelve pasándolo por dos registros en serie, que le dan tiempo a estabilizarse<Cita f="mit6111-verilog" loc="L6" />. Y además rebota, como en [capacitores, RC y RL](/campus-personal/electronica/capacitores-rc-y-rl/): acá se filtra contando.
+Un botón cambia cuando quiere, no cuando lo indica el reloj. Si cambia justo en el flanco, un flip-flop puede quedar un rato en un estado intermedio (**metaestabilidad**). No se puede eliminar, pero se vuelve muy improbable pasándolo por dos registros en serie, que le dan tiempo a estabilizarse<Cita f="mit6111-verilog" loc="L6" />. Y además rebota, como en [capacitores, RC y RL](/campus-personal/electronica/capacitores-rc-y-rl/): acá se filtra contando.
 
 ```verilog
 module antirrebote #(parameter N = 4) (
@@ -220,7 +247,7 @@ endmodule
 
 ### Simular antes de cargar
 
-Un **banco de pruebas** (*testbench*) es otro módulo, que no se convierte en circuito: genera el reloj y las entradas, y mira las salidas<Cita f="mit6884-verilog" />.
+Un **banco de pruebas** (*testbench*) es otro módulo, que no se convierte en circuito: genera el reloj y las entradas, y mira las salidas<Cita f="mit6884-verilog" />. `initial` corre una vez al arrancar, `#5` espera 5 unidades de tiempo y `$display` imprime. La línea que empieza con `antirrebote` coloca una copia del módulo, llamada `dut`, con `N = 4`, y `.clk(clk)` une su entrada `clk` con el cable `clk` del banco.
 
 ```verilog
 module banco;
@@ -240,30 +267,30 @@ module banco;
 endmodule
 ```
 
-El resultado esperado es `estado = 1`: cambia en el flanco 18 contado desde que el botón queda quieto (2 del sincronizador y 16 de la cuenta). Con un simulador libre como Icarus Verilog se compila y se corre antes de tocar la placa.
+El resultado esperado es `estado = 1`: cambia en el flanco 18 contado desde que el botón queda quieto (2 del sincronizador y 16 de la cuenta). Con un simulador libre como Icarus Verilog se compila con `iverilog -o prueba antirrebote.v banco.v` y se corre con `vvp prueba`, antes de tocar la placa.
 
 ### Máquina de estados
 
 ```verilog
-localparam VERDE = 2'd0, AMARILLO = 2'd1, ROJO = 2'd2;
-reg [1:0] estado = VERDE;
+localparam ROJO = 2'd0, VERDE = 2'd1, AMARILLO = 2'd2;
+reg [1:0] estado = ROJO;         // arranca en el estado seguro
 
 always @(posedge clk)
-  if (tic)                       // un pulso, por ejemplo una vez por segundo
+  if (tic)                       // dura un solo ciclo de reloj, por ejemplo una vez por segundo
     case (estado)
+      ROJO:     estado <= VERDE;
       VERDE:    estado <= AMARILLO;
-      AMARILLO: estado <= ROJO;
-      default:  estado <= VERDE; // cubre ROJO y el código que sobra
+      default:  estado <= ROJO;  // cubre AMARILLO y el código que sobra
     endcase
 ```
 
-El `default` cubre el valor que no usás (`2'd3`)<Cita f="mit6111-verilog" loc="L6, ejemplo de la máquina expendedora" />.
+El `default` cubre el valor que no usás (`2'd3`)<Cita f="mit6111-verilog" loc="L6, ejemplo de la máquina expendedora" /> y lo manda a rojo, el estado seguro, como en la tabla de [lógica secuencial](/campus-personal/electronica/logica-secuencial/). El valor inicial escrito en el `reg` sirve en muchas FPGA; para volver a rojo cuando haga falta se agrega una entrada de reset (criterio de oficio).
 
 ### De la descripción a la placa
 
 1. **Síntesis:** traduce el código a LUT, flip-flops y bloques. En el flujo libre la hace Yosys (`synth_ice40` para iCE40)<Cita f="yosys-doc" />.
 2. **Ubicación y ruteo:** decide dónde va cada pieza y por qué cables; nextpnr lo hace guiándose por los tiempos<Cita f="nextpnr-doc" />.
-3. **Informe de tiempos:** dice la frecuencia máxima. Después se genera el archivo que se carga.
+3. **Informe de tiempos:** dice la frecuencia máxima. Después se genera el archivo que se carga. En la mayoría de las FPGA esa configuración se borra al cortar la energía y se vuelve a cargar en cada encendido, por ejemplo desde una memoria aparte<Cita f="casas-2117" loc="PLD Configuration, p. 3" />.
 
 ### Camino crítico y segmentación
 
@@ -281,16 +308,14 @@ En un sumador simple el acarreo se propaga bit a bit y el retardo crece en forma
 
 ### FPGA, micro, GPU o ASIC
 
-La tabla es **criterio de oficio**, una orientación general: no sale de una fuente.
+Se elige mirando cuánto rendimiento hace falta, cuántas unidades se van a fabricar y si el diseño todavía puede cambiar. Un **ASIC** es un chip fabricado para una sola tarea.
 
 | Opción | Cuándo conviene |
 |---|---|
-| Microcontrolador | Tareas en secuencia, poco costo y cambios fáciles |
-| FPGA | Muchas cosas a la vez, tiempos exactos o interfaces a medida |
-| GPU | La misma operación sobre montañas de datos, con mucha memoria rápida |
-| ASIC | Volúmenes grandes; caro de diseñar y después no se cambia |
-
-De esa última fila, lo que sí está en la clase 12 es que el ASIC rinde en costo con volúmenes grandes y se arma con celdas estándar<Cita f="mit6111-fpga" />.
+| Microcontrolador | Alcanza con poco rendimiento o son pocas unidades: suele ser lo que menos cuesta desarrollar, y se cambia con una actualización<Cita f="casas-2117" loc="Technology Selection, p. 3" /> |
+| FPGA | Hace falta más rendimiento que con software y son relativamente pocas unidades, o el diseño puede cambiar<Cita f="casas-2117" loc="Technology Selection, p. 3" /> |
+| GPU | La misma función sobre muchísimos datos, con memoria de mucho ancho de banda<Cita f="cornell-4787" loc="diapositivas 11 y 12" /> |
+| ASIC | Mucho rendimiento y volúmenes grandes: para la misma función es más rápido y gasta menos que una FPGA, pero desarrollarlo es mucho más caro, lleva meses y un error obliga a rehacerlo<Cita f="casas-2117" loc="Technology Selection, p. 3" /> |
 
 **Una FPGA no es "siempre más rápida".** En una comparación con 15 núcleos de cálculo pensados para GPU, la FPGA quedó a la par de la GPU o la superó en 6, consumiendo en promedio un 28 % de su potencia; en el resto pesaron el reloj más lento y, sobre todo, mucho menos ancho de banda de memoria<Cita f="cong-gpu" />. Como ejemplo real, Microsoft probó FPGA en un banco de 1.632 servidores con el ordenamiento de resultados de su buscador Bing, y el caudal subió un 95 % a igual latencia<Cita f="catapult" />.
 

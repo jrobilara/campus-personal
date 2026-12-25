@@ -127,7 +127,7 @@ No pasa con el cobre ni con el vidrio. Toda la electrónica que ya usaste (el di
 
 <Intuicion>
 
-Pensá los electrones de un sólido como autos en un edificio de cocheras. No pueden estacionar a cualquier altura: hay **pisos permitidos** (las *bandas* de energía) y entre ellos hay huecos sin lugar para estacionar.
+Pensá los electrones de un sólido como autos en un edificio de cocheras. No pueden estacionar a cualquier altura: hay **pisos permitidos** (las *bandas* de energía) y entre piso y piso hay una franja prohibida, donde no se puede estacionar.
 
 <Analogia titulo="El piso lleno">
 
@@ -164,7 +164,7 @@ El MOSFET usa otra idea: un campo eléctrico, sin tocar, **crea** el camino por 
   k={0.05}
 />
 
-Por debajo del umbral no hay canal y no pasa nada. El umbral lo fija cómo está hecho el transistor.
+Por debajo del umbral no hay canal y el simulador marca cero; en un MOSFET real queda una corriente diminuta (criterio de oficio). El umbral lo fija cómo está hecho el transistor.
 
 <Ojo titulo="Dopar no carga el material">
 
@@ -206,7 +206,7 @@ Los portadores se mueven de dos maneras<Cita f="mit-l3" />: **arrastre** (*drift
 
 <Formula nombre="Conductividad" tex="\sigma = q\,(n\,\mu_n + p\,\mu_p)">
 
-$q = 1{,}6 \cdot 10^{-19}$ C<Cita f="mit-l3" loc="corriente de arrastre" />.
+$\sigma$ es la conductividad, en siemens por centímetro (S/cm): cuanto más alta, mejor conduce. $\mu_n$ y $\mu_p$ son las movilidades de electrones y huecos, y $q = 1{,}6 \cdot 10^{-19}$ C es la carga del electrón<Cita f="mit-l3" loc="corriente de arrastre" />.
 
 </Formula>
 
@@ -219,7 +219,7 @@ En silicio poco dopado, $\mu_n$ ronda 1400 cm²/(V·s) y la de los huecos es bas
 
 La segunda conduce unas $3 \cdot 10^5$ veces mejor. Ese es el caso del principio.
 
-Difusión y arrastre son dos caras de los mismos choques, y los une la **relación de Einstein**, $D/\mu = kT/q$, unos 25 mV a temperatura ambiente<Cita f="mit-l3" loc="relación de Einstein" />.
+Difusión y arrastre son dos caras de los mismos choques, y los une la **relación de Einstein**, $D/\mu = kT/q$. $D$ es el coeficiente de difusión (cuán rápido se desparraman), $k$ la constante de Boltzmann y $T$ la temperatura absoluta, en kelvin. Ese cociente es una tensión: unos 25 mV a temperatura ambiente<Cita f="mit-l3" loc="relación de Einstein" />.
 
 #### ¿Y con calor?
 
@@ -242,7 +242,7 @@ $N_a$ y $N_d$ son los dopajes de cada lado<Cita f="mit-l5" loc="potencial intern
 
 Con $10^{16}$ cm⁻³ de cada lado: $0{,}02585 \cdot \ln(10^{12}) = 0{,}71$ V.
 
-Si le ponés un multímetro a un diodo suelto, ¿lee 0,71 V? No: lee cero. En las uniones entre el semiconductor y los terminales metálicos aparecen **potenciales de contacto** que, sumados, anulan el interno de punta a punta<Cita f="mit-l5" loc="potenciales de contacto" />.
+Si le ponés un multímetro a un diodo suelto, ¿lee 0,71 V? No: en la escala de volts, a oscuras y todo a la misma temperatura, lee cero. (En la posición de diodo muestra cerca de 0,6 V, pero porque el multímetro le hace pasar corriente; criterio de oficio.) En las uniones entre el semiconductor y los terminales metálicos aparecen **potenciales de contacto** que, sumados, anulan el interno de punta a punta<Cita f="mit-l5" loc="potenciales de contacto" />.
 
 ### De dónde sale la exponencial
 
@@ -252,7 +252,7 @@ Una tensión $V$ en directa **baja la barrera** de $\phi_B$ a $\phi_B - V$. Ento
 
 <Formula nombre="Ecuación de Shockley" tex="I = I_S\left(e^{\,qV/(nkT)} - 1\right)">
 
-$I_S$ es la corriente de saturación inversa y $n$ un factor entre 1 y 2<Cita f="fiore-semi" loc="ecuación 2.1" />.
+$I_S$ es la corriente de saturación inversa y $n$, acá, un factor entre 1 y 2 que depende del diodo (no es la concentración de electrones, aunque comparta la letra)<Cita f="fiore-semi" loc="ecuación 2.1" />.
 
 </Formula>
 
