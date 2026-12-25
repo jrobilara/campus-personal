@@ -25,3 +25,6 @@ Armado desde una carpeta vacía con los bloques del YAML (Python 3.12.3, Linux).
 Sin más hallazgos: seguridad, datos, horas (2 a 4, plausibles, sin cronometrar) y «listo cuando» comprobable.
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 0 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado.** `bosque.py` compara contra un árbol de 4 (en la partición 1: 0,965 y 0,965) y `final.py` suma la fila «árbol de 4» (0,959 de media en prueba). El texto dice el empate y, con 20 particiones en validación, 0,969 contra 0,962 (lo repetí en una corrida aparte: árbol de 2, 0,950; de 4, 0,962; bosque, 0,969). Vuelto a extraer del YAML y corrido desde una carpeta vacía.

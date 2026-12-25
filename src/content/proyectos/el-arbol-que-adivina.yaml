@@ -268,7 +268,7 @@ pasos:
   - id: s-bosque
     titulo: "Compará con un bosque"
     detalle: |-
-      Un bosque entrena muchos árboles, cada uno con un sorteo con reposición y mirando 2 medidas al azar por pregunta, y votan. `bosque.py`:
+      Un bosque: muchos árboles, cada uno con un sorteo con reposición y 2 medidas al azar por pregunta, que votan. `bosque.py`:
 
       ```python
       import random
@@ -295,16 +295,16 @@ pasos:
 
 
       if __name__ == "__main__":
-          print(f"un árbol de 3, validación: {validacion_cruzada(un_arbol(3), entreno):.3f}")
+          print(f"un árbol de 4, validación: {validacion_cruzada(un_arbol(4), entreno):.3f}")
           print(f"bosque de 50,  validación: {validacion_cruzada(un_bosque(), entreno):.3f}")
       ```
 
-      Dio 0,949 contra 0,965: gana unos 4 pingüinos de 256 y ya no se puede imprimir.
+      Se compara con un árbol igual de hondo (4): aquí empatan, 0,965. Con 20 particiones (corrida aparte) el bosque dio 0,969 contra 0,962. Y no se imprime.
     fuente: cornell18
   - id: s-final
     titulo: "Ahora sí: la prueba"
     detalle: |-
-      `final.py` mide en la prueba y repite todo con 20 particiones distintas (tardó unos 35 s):
+      `final.py` mide en la prueba y repite con 20 particiones (menos de un minuto):
 
       ```python
       from bosque import un_bosque
@@ -314,7 +314,8 @@ pasos:
 
       filas = cargar()
       modelos = {"mi regla": lambda entreno: mi_regla,
-                 "árbol de 2": un_arbol(2), "árbol de 3": un_arbol(3), "bosque": un_bosque()}
+                 "árbol de 2": un_arbol(2), "árbol de 3": un_arbol(3),
+                 "árbol de 4": un_arbol(4), "bosque": un_bosque()}
       for nombre, entrenar in modelos.items():
           notas = []
           for semilla in range(1, 21):
@@ -324,7 +325,7 @@ pasos:
                 f"media {sum(notas) / 20:.3f}, de {min(notas):.3f} a {max(notas):.3f}")
       ```
 
-      Media en 20 particiones (mínimo y máximo): tu regla de ejemplo 0,937 (0,907 a 0,977), árbol de 2 0,948 (0,895 a 0,977), árbol de 3 0,955 (0,919 a 0,977), bosque 0,966 (0,930 a 0,988). Las diferencias son chicas frente a lo que cambia al sortear otra vez. Tu regla la armaste mirando la partición 1, así que en las otras 19 corre con ventaja: algunos de esos pingüinos ya los viste.
+      Media en 20 particiones (mínimo y máximo): tu regla de ejemplo 0,937 (0,907 a 0,977), árbol de 2 0,948 (0,895 a 0,977), árbol de 3 0,955 (0,919 a 0,977), de 4 0,959 (0,942 a 0,977), bosque 0,966 (0,930 a 0,988). Las diferencias son chicas frente a lo que cambia al sortear otra vez. Tu regla la armaste mirando la partición 1, así que en las otras 19 corre con ventaja: algunos de esos pingüinos ya los viste.
   - id: s-jugar
     titulo: "Imprimí el árbol y las fichas"
     detalle: |-

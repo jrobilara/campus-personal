@@ -13,6 +13,7 @@
 | 3 | Sorteo con reposición; bosque aleatorio | s-bosque | cornell18 | Bagging, Random Forest | texto de la página |
 | 4 | Limitar la profundidad evita sobreajuste | s-hondo | skl-arbol | 1.10.5 | WebFetch, cita literal |
 
+- Ronda de correcciones: bosque y árbol comparados a la misma profundidad (4).
 - Números: salida de la corrida. El plan pedía scikit-learn: se reescribió en Python puro; la versión con biblioteca quedó en `seguir`, sin probar.
 - ISLR cap. 8 (candidata del plan) no se usó: no se abrió.
 - Temas del plan: todos existen.
