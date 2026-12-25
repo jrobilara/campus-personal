@@ -1,0 +1,20 @@
+.sim-linea-tiempo-raiz { container-type: inline-size; }
+.sim-linea-tiempo-eje { display: none; position: relative; height: 2.6rem; margin: 0 1.2rem 0.6rem; }
+@container (min-width: 30rem) { .sim-linea-tiempo-eje { display: block; } }
+.sim-linea-tiempo-eje::before { content: ''; position: absolute; left: 0; right: 0; top: 0.6rem; border-top: 3px solid var(--linea-fuerte); }
+.sim-linea-tiempo-eje i { position: absolute; top: 0.2rem; width: 0.9rem; height: 0.9rem; margin-left: -0.45rem; border-radius: 50%; background: var(--superficie); border: 2px solid var(--color-area); box-sizing: border-box; }
+.sim-linea-tiempo-eje i.activo { background: var(--color-area); transform: scale(1.35); }
+.sim-linea-tiempo-eje i.antes { border-color: var(--aviso); background: var(--aviso); border-radius: 2px; }
+.sim-linea-tiempo-eje span { position: absolute; top: 1.4rem; transform: translateX(-50%); font: 500 0.75rem var(--f-mono); color: var(--suave); white-space: nowrap; }
+.sim-linea-tiempo-lista { list-style: none; margin: 0; padding: 0 0 0 0.6rem; border-left: 3px solid var(--linea-fuerte); display: grid; gap: 0.35rem; }
+.sim-linea-tiempo-lista li { margin: 0; }
+.sim-linea-tiempo-lista button { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 0.2rem 0.6rem; width: 100%; min-height: 2.6rem; align-items: center; text-align: left; padding: 0.3rem 0.6rem; border: 2px solid var(--linea); border-radius: 8px; background: var(--papel); color: var(--tinta); font: 500 0.92rem var(--f-texto); cursor: pointer; }
+.sim-linea-tiempo-lista button b { font: 700 0.85rem var(--f-mono); }
+.sim-linea-tiempo-lista button[aria-current='true'] { border-color: var(--color-area); border-width: 3px; }
+.sim-linea-tiempo-lista button.antes { border-color: var(--aviso); border-style: dashed; }
+.sim-linea-tiempo-marca { grid-column: 2; font: 700 0.72rem var(--f-titulo); color: var(--suave); }
+.sim-linea-tiempo-detalle { background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; padding: 0.6rem 0.8rem; }
+.sim-linea-tiempo-detalle h4 { margin: 0 0 0.3rem; font: 700 1rem var(--f-titulo); }
+.sim-linea-tiempo-detalle p { margin: 0.25rem 0; font-size: 0.93rem; overflow-wrap: anywhere; }
+.sim-linea-tiempo-detalle a { display: inline-block; min-height: 2.5rem; line-height: 2.5rem; font-size: 0.85rem; }
+.sim-linea-tiempo-raiz .sim-btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }

@@ -1,0 +1,218 @@
+tarjetas:
+  - id: t-carga-capacitor-formula
+    frente: ¿Cuál es la carga que guarda un capacitor de capacidad C con tensión V?
+    dorso: $Q = CV$.
+    fuente: openstax-up2
+  - id: t-tau-rc
+    frente: ¿Cómo se calcula la constante de tiempo de un circuito RC?
+    dorso: "$\\tau = RC$, con R en ohms y C en faradios; sale en segundos."
+    fuente: openstax-up2
+  - id: t-porcentaje-tau
+    frente: Un capacitor se carga desde cero. ¿Qué porcentaje de la tensión final tiene a t = τ?
+    dorso: Alrededor del 63 %.
+    fuente: openstax-up2
+  - id: t-no-salta-capacitor
+    frente: ¿Qué magnitud no puede cambiar de golpe en un capacitor?
+    dorso: La tensión entre sus terminales.
+    fuente: fiore-dc
+  - id: t-no-salta-bobina
+    frente: ¿Qué magnitud no puede cambiar de golpe en una bobina?
+    dorso: La corriente que la atraviesa.
+    fuente: fiore-dc
+  - id: t-diodo-volante
+    frente: ¿Para qué se pone un diodo en paralelo con la bobina de un relé?
+    dorso: Para darle camino a la corriente al cortar y que el pico de tensión no rompa el transistor.
+    fuente: fiore-semi
+  - id: t-desacople-cerca
+    frente: ¿Por qué el capacitor de desacople va pegado al componente?
+    dorso: Porque las pistas tienen resistencia e inductancia, y lejos no puede tapar los picos.
+    fuente: fiore-semi
+  - id: t-fc-pasabajos
+    frente: En un filtro RC pasabajos, ¿qué pasa en la frecuencia de corte?
+    dorso: La salida queda en el 70,7 % de la entrada, unos −3 dB.
+    fuente: fiore-ac
+  - id: t-tau-rl-r
+    frente: En un circuito RL, ¿qué pasa con τ si aumentás la resistencia?
+    dorso: Se achica, porque τ = L/R.
+    fuente: openstax-up2
+  - id: t-rebote-boton
+    frente: ¿Qué es el rebote de un botón?
+    dorso: El choque repetido de los contactos al cerrar o abrir, que el micro lee como varias pulsaciones.
+    fuente: ganssle
+
+ejercicios:
+  - id: e-tau-rc
+    tipo: numerico
+    enunciado: |
+      Tenés R = 47 kΩ y C = 10 µF. ¿Cuánto vale la constante de tiempo? Respondé en segundos, con dos decimales.
+    respuesta: 0.47
+    tolerancia:
+      absoluta: 0.005
+    unidad: s
+    explicacion: |
+      $\tau = 47\,000 \cdot 10 \times 10^{-6} = 0{,}47$ s.
+    erroresComunes:
+      - valor: 470
+        explicacion: Ese es el valor en milisegundos. El enunciado pide segundos.
+      - valor: 2.35
+        explicacion: Ese es el tiempo de 5τ, no τ.
+    fuente: openstax-up2
+  - id: e-tension-descarga
+    tipo: numerico
+    enunciado: |
+      Un capacitor cargado a 9 V se descarga por una resistencia. ¿Qué tensión tiene después de 2τ? Respondé en volts, con dos decimales.
+    respuesta: 1.22
+    tolerancia:
+      absoluta: 0.02
+    unidad: V
+    explicacion: |
+      $9 \cdot e^{-2} = 9 \cdot 0{,}1353 = 1{,}22$ V.
+    erroresComunes:
+      - valor: 7.78
+        explicacion: Usaste la fórmula de carga. En la descarga la tensión va bajando desde 9 V.
+      - valor: 3.31
+        explicacion: Esa es la tensión a 1τ, no a 2τ.
+    fuente: openstax-up2
+  - id: e-carga-lineal
+    tipo: verdadero-falso
+    enunciado: Un capacitor que se carga a través de una resistencia desde una fuente fija sube su tensión a velocidad constante.
+    respuesta: false
+    justificacion: La corriente es cada vez menor porque queda menos diferencia de tensión sobre la resistencia; la curva es exponencial, rápida al principio y lenta al final.
+    fuente: openstax-up2
+  - id: e-parejas-elementos
+    tipo: emparejar
+    enunciado: Uní cada caso con la fórmula que le corresponde.
+    pares:
+      - { izquierda: Constante de tiempo con capacitor, derecha: R por C }
+      - { izquierda: Constante de tiempo con bobina, derecha: L dividido R }
+      - { izquierda: Energía de un capacitor, derecha: Un medio de C por V al cuadrado }
+      - { izquierda: Energía de una bobina, derecha: Un medio de L por I al cuadrado }
+    distractores: [C dividido R]
+    explicacion: El capacitor guarda energía según su tensión y la bobina según su corriente.
+    fuente: openstax-up2
+  - id: e-orden-pico-bobina
+    tipo: ordenar
+    enunciado: Ordená lo que pasa al apagar un transistor que maneja un relé sin diodo de protección.
+    pasos:
+      - El transistor intenta cortar la corriente de golpe.
+      - La corriente de la bobina quiere seguir porque no puede saltar.
+      - La bobina genera una tensión grande de signo contrario.
+      - Esa tensión aparece sobre el transistor y puede dañarlo.
+    explicacion: La causa es la inercia de la corriente, el efecto es la sobretensión, y el que la sufre es la llave.
+    fuente: fiore-semi
+
+trivia:
+  - id: q-63-por-ciento
+    pregunta: Cargando desde cero, ¿qué porcentaje del valor final hay a t = τ?
+    opciones:
+      - { texto: 63 %, correcta: true }
+      - { texto: 37 % }
+      - { texto: 50 % }
+      - { texto: 100 % }
+    explicacion: Es 1 − 1/e ≈ 63,2 %. El 37 % es lo que queda en la descarga.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §10.5
+  - id: q-tau-doble-capacidad
+    pregunta: En un RC duplicás la capacidad. ¿Qué pasa con τ?
+    opciones:
+      - { texto: Se duplica, correcta: true }
+      - { texto: Se reduce a la mitad }
+      - { texto: No cambia }
+      - { texto: Se cuadruplica }
+    explicacion: τ = RC es proporcional a C.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §10.5
+  - id: q-capacitor-primer-instante
+    pregunta: Un capacitor descargado, en el primer instante de conectarlo, se comporta como
+    opciones:
+      - { texto: Un cortocircuito, correcta: true }
+      - { texto: Un circuito abierto }
+      - { texto: Una fuente con la tensión final }
+      - { texto: Una resistencia infinita que no cambia }
+    explicacion: Su tensión no puede saltar, y vale 0, así que no hay tensión sobre él. Abierto es como queda al final.
+    dificultad: intermedio
+    fuente: fiore-dc
+    ubicacion: p. 272
+  - id: q-cinco-tau
+    pregunta: ¿Después de cuántas constantes de tiempo se suele dar por cargado un capacitor?
+    opciones:
+      - { texto: Cinco, correcta: true }
+      - { texto: Una }
+      - { texto: Dos }
+      - { texto: Cien }
+    explicacion: A 5τ queda menos del 1 % por cargar. A 1τ va por el 63 %.
+    dificultad: basico
+    fuente: fiore-dc
+    ubicacion: p. 275
+  - id: q-pasabajos-alta
+    pregunta: En un filtro RC pasabajos, ¿qué le pasa a una señal muy por encima de la frecuencia de corte?
+    opciones:
+      - { texto: Sale muy atenuada, correcta: true }
+      - { texto: Sale igual que entró }
+      - { texto: Sale amplificada }
+      - { texto: Sale convertida en continua pura }
+    explicacion: El capacitor casi cortocircuita esas frecuencias. Ojo que sale chica, no desaparece por completo.
+    dificultad: intermedio
+    fuente: fiore-ac
+    ubicacion: p. 388
+  - id: q-energia-doble-tension
+    pregunta: Duplicás la tensión de un capacitor. ¿Cuántas veces más energía guarda?
+    opciones:
+      - { texto: Cuatro veces, correcta: true }
+      - { texto: Dos veces }
+      - { texto: La misma }
+      - { texto: Ocho veces }
+    explicacion: U = ½CV², con la tensión al cuadrado.
+    dificultad: avanzado
+    fuente: openstax-up2
+    ubicacion: §8.3
+
+casos:
+  - id: c-reset-al-apagar-rele
+    titulo: El micro se reinicia al soltar el relé
+    rol: Armaste un control de un relé de 5 V con un transistor y el micro se resetea cada vez que se apaga.
+    contexto: |
+      El relé conmuta una tira de LEDs de 12 V de fuente aparte. Todo en una protoboard, con la alimentación del micro y del relé desde el mismo USB.
+    inicio: hipotesis
+    nodos:
+      - id: hipotesis
+        tipo: decision
+        texto: El reinicio pasa justo al apagar el relé, no al encenderlo. ¿Qué sospechás primero?
+        opciones:
+          - { texto: El pico de tensión de la bobina al cortar, va: diodo, consecuencia: "Encaja con el momento: la corriente de la bobina quiere seguir." }
+          - { texto: Un bug del programa, va: reescribir, consecuencia: El código no sabe nada del momento físico del corte. }
+      - id: diodo
+        tipo: decision
+        texto: ¿Qué hacés?
+        opciones:
+          - { texto: "Poner un diodo en paralelo con la bobina, al revés, y un capacitor junto al micro", va: arreglado, consecuencia: La bobina descarga por el diodo y la alimentación queda estable. }
+          - { texto: Poner el diodo en serie con la bobina, va: serie, consecuencia: Cae tensión en el diodo y al cortar la corriente sigue sin camino. }
+      - id: arreglado
+        tipo: desenlace
+        resultado: bien
+        texto: Ningún reinicio en cien pruebas. El diodo se comió el pico y el capacitor junto al micro suavizó la alimentación.
+      - id: serie
+        tipo: desenlace
+        resultado: mal
+        texto: El micro sigue reiniciando y ahora el relé a veces no engancha.
+      - id: reescribir
+        tipo: desenlace
+        resultado: regular
+        texto: Pasaste una tarde con el programa y agregaste un retardo. Tapó el síntoma en la mitad de los casos.
+    leccion: Cuando hay una bobina, el corte es el momento peligroso. El diodo de rueda libre va en paralelo con la bobina, invertido respecto de la alimentación (antiparalelo), nunca en serie, y se pone desde el primer armado.
+    fuente: fiore-semi
+
+problemas:
+  - id: p-rc-openstax
+    enunciado: Resolvé los problemas de circuitos RC del capítulo 10 (carga y descarga), calculando τ y la tensión a 1, 2 y 5 τ, y dibujá la curva a mano.
+    fuente: openstax-up2
+    ubicacion: cap. 10, problemas 49 a 57 (§10.5)
+    url: https://openstax.org/books/university-physics-volume-2/pages/10-problems
+    dificultad: intermedio
+  - id: p-led-capacitor
+    enunciado: Armá con tres pilas (4,5 V) un LED con una resistencia de 1 kΩ o más (con 1 kΩ y 1000 µF, τ ronda 1 s) y, en paralelo con ese conjunto, un capacitor electrolítico de 1000 µF (respetá la polaridad y que sea de 6,3 V o más). Sacá las pilas y contá cuánto tarda en apagarse; calculá τ antes y compará, sabiendo que el LED no es óhmico y la cuenta es aproximada.
+    fuente: openstax-up2
+    ubicacion: §10.5
+    dificultad: basico

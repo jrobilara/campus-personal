@@ -56,7 +56,7 @@ export default function PanelProgreso() {
             <div className="dia" key={x.dia}>
               <b>{x.cantidad}</b>
               <div className="col"><i style={{ ['--h' as string]: `${(x.cantidad / maxProx) * 100}%` }} /></div>
-              <span>{fmtDia(x.dia)}</span>
+              <span>{fmtDia(x.dia).replace(/,? /, '\n')}</span>
             </div>
           ))}
         </div>
@@ -75,7 +75,7 @@ export default function PanelProgreso() {
             y: { axis: null, domain: panel.areas.map((a) => porId.get(a.id)!.nombre) },
             marks: [
               Plot.barX(panel.areas, { y: (a) => porId.get(a.id)!.nombre, x: 'dominio', fill: (a) => colorDe(a.id), rx: 4, insetTop: 20, insetBottom: 4 }),
-              Plot.text(panel.areas, { y: (a) => porId.get(a.id)!.nombre, x: 0, text: (a) => porId.get(a.id)!.nombre, textAnchor: 'start', dy: -14, fill: c.tinta, fontWeight: 650, fontSize: 13 }),
+              Plot.text(panel.areas, { y: (a) => porId.get(a.id)!.nombre, x: 0, text: (a) => porId.get(a.id)!.nombre, textAnchor: 'start', dx: 8, dy: -14, stroke: c.superficie, strokeWidth: 5, paintOrder: 'stroke', fill: c.tinta, fontWeight: 650, fontSize: 13 }),
               Plot.text(panel.areas, { y: (a) => porId.get(a.id)!.nombre, x: 'dominio', text: (a) => String(a.dominio), dx: 14, dy: 8, fill: c.tinta, fontWeight: 700 }),
               Plot.ruleX([0], { stroke: c.tinta }),
             ],

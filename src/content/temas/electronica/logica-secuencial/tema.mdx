@@ -1,0 +1,188 @@
+---
+titulo: "Lógica secuencial: circuitos con memoria"
+area: electronica
+orden: 8
+resumen: "Cómo un circuito se acuerda de algo: latch, flip-flop, reloj y máquinas de estado, con el semáforo como ejemplo, y por qué el reloj no puede ir tan rápido como quieras."
+prerrequisitos: [electronica/logica-digital]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-secuencial
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 5: Sequential Logic (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c5/c5s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 5, §5.1"
+    academica: true
+  - id: mit-fsm
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 6: Finite State Machines (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c6/c6s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 6, §6.1"
+    academica: true
+  - id: uf-moore-mealy
+    tipo: curso-abierto
+    autor: Joel D. Schipper (University of Florida, sobre apuntes de Eric M. Schwartz)
+    titulo: "EEL 3701, Lecture 16: Moore & Mealy Machines"
+    url: https://mil.ufl.edu/3701/classes/joel/16%20Lecture.pdf
+    edicion: Summer 2007
+    ubicacion: pp. 1-8
+    academica: true
+  - id: kuphaldt-latch
+    tipo: libro
+    autor: Tony R. Kuphaldt
+    titulo: "Lessons in Electric Circuits, vol. IV (Digital), cap. 10: Multivibrators"
+    edicion: versión web libre en ibiblio
+    ubicacion: "cap. 10"
+    url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html
+  - id: kuphaldt-contadores
+    tipo: libro
+    autor: Tony R. Kuphaldt
+    titulo: "Lessons in Electric Circuits, vol. IV (Digital), cap. 11: Sequential Circuits"
+    edicion: versión web libre en ibiblio
+    ubicacion: "cap. 11"
+    url: https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_11.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El semáforo que no sabe en qué luz está">
+
+Querés armar un semáforo en la protoboard con tres LED: verde, amarillo, rojo, y vuelta a empezar. Cada tanto llega un pulso y tiene que pasar a la luz siguiente.
+
+Probás con lo que sabés de compuertas y te trabás enseguida. La entrada es siempre la misma, un pulso. Con el mismo pulso, a veces hay que ir a amarillo y otras a rojo. La salida depende de algo que no está en las entradas: **en qué luz estaba antes**.
+
+¿Cómo hace un circuito para acordarse? Y cuando ya se acuerda, probás avanzarlo con un botón: a veces un solo apretón corre varias luces, y alguna vez de verde pasa directo a rojo, sin amarillo. ¿Por qué?
+
+</CasoReal>
+
+<Intuicion>
+
+En un circuito **combinacional** la salida depende solo de las entradas de ahora. En uno **secuencial** depende también de lo que pasó antes, así que necesita memoria<Cita f="kuphaldt-contadores" loc="Finite State Machines" />. La memoria aparece al hacer que la salida vuelva a entrar (**realimentación**, *feedback*).
+
+<Analogia titulo="La llave de luz de pared">
+
+Apretás y la luz queda prendida aunque saques el dedo. El dedo es un pulso corto; la llave guarda la consecuencia hasta que alguien la cambie. Un **latch** es eso hecho con compuertas: dos entradas, una para poner (*set*) y otra para borrar (*reset*), y entre pulso y pulso se queda como estaba.
+
+</Analogia>
+
+El problema es que un latch con la puerta abierta deja pasar todo lo que llega, en cualquier momento. Para ordenar un circuito grande se usa un **reloj** (*clock*), una señal que sube y baja a ritmo fijo, y elementos que miran la entrada **solo en el instante en que el reloj sube** (el **flanco**). Eso es un **flip-flop D**: en el flanco copia D a la salida Q, y hasta el próximo flanco no se mueve.
+
+<SimLogica
+  modo="flip-flop"
+  consigna="Con el tipo D, cambiá la entrada varias veces sin dar flanco: ¿Q se mueve? Ahora tocá 'Flanco de reloj' y mirá el diagrama de tiempos."
+  titulo="Un flip-flop D, flanco por flanco"
+  tipo="d"
+/>
+
+Lo que tenés que notar: entre flancos podés hacer lo que quieras con D. Solo cuenta lo que hay en el momento de la foto.
+
+<Ojo titulo="Latch no es flip-flop">
+
+Se usan como sinónimos y no lo son. El **latch** responde por nivel: mientras la habilitación está activa, la salida sigue a la entrada. El **flip-flop** responde por flanco: toma una muestra en el cambio de reloj<Cita f="kuphaldt-latch" loc="Edge-triggered latches" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### El latch SR
+
+Con dos compuertas NOR cruzadas se arma el latch **S-R**. S = 1 pone la salida en 1, R = 1 la pone en 0, y con las dos en 0 conserva. Con **S = R = 1** las dos salidas quedan en 0, cosa que contradice que una sea la negada de la otra: es un estado **no válido**. Si después las dos vuelven a 0, quién gana depende de las compuertas y no se puede predecir<Cita f="kuphaldt-latch" loc="The S-R latch" />.
+
+<SimLogica
+  modo="flip-flop"
+  consigna="Con el tipo SR, probá S = 1 y flanco; después todo en 0 y flanco; al final S = R = 1 y flanco. ¿Qué dice el simulador en el último caso?"
+  titulo="SR: poner, borrar, conservar"
+  tipo="sr"
+/>
+
+El simulador marca ese último caso como «no válido» y muestra las dos salidas en 0, igual que el circuito real con NOR.
+
+El **latch D** evita el problema: hay una sola entrada de dato y R es siempre lo contrario de S<Cita f="kuphaldt-latch" loc="The D latch" />. Con la habilitación en 1 es transparente; en 0 guarda<Cita f="mit-secuencial" loc="D latch" />.
+
+### El flip-flop D y sus dos exigencias
+
+Un flip-flop D se construye con dos latches en serie, maestro y esclavo, habilitados con fases opuestas. Así nunca hay un camino abierto de D a Q<Cita f="mit-secuencial" loc="D register" />. A cambio, pide que el dato no se mueva alrededor del flanco<Cita f="mit-secuencial" loc="Setup and hold" />:
+
+- **Tiempo de preparación** (*setup time*): D quieto desde un rato **antes** del flanco.
+- **Tiempo de retención** (*hold time*): D quieto hasta un rato **después**.
+
+### Por qué el reloj tiene un máximo
+
+Entre un flip-flop y el siguiente hay compuertas. Desde que sube el reloj, el dato tiene que salir del primero, atravesar la lógica y llegar antes del setup del segundo, todo antes del próximo flanco<Cita f="mit-secuencial" loc="timing constraints" />.
+
+<Formula nombre="Período mínimo de reloj" tex="T_{clk} \ge t_{PD,reg} + t_{PD,logica} + t_{setup}">
+
+donde $t_{PD,reg}$ es lo que tarda el flip-flop en sacar el dato, $t_{PD,logica}$ el camino más lento entre los dos y $t_{setup}$ la preparación del que recibe. La frecuencia máxima es $1/T_{clk}$.
+
+</Formula>
+
+Con 3 ns, 5 ns y 2 ns (números del ejemplo del curso) el período mínimo es 10 ns, o sea 100 MHz<Cita f="mit-secuencial" loc="worked example" />. Más rápido, el segundo flip-flop fotografía un dato a medio cocinar. El *hold* se revisa aparte y no se arregla bajando el reloj: el camino más rápido tiene que tardar al menos lo que pide la retención<Cita f="mit-secuencial" loc="timing constraints" />.
+
+### Registros y contadores
+
+Varios flip-flops con el mismo reloj forman un **registro** (*register*): guarda una palabra entera. Un **contador** es un registro cuya lógica calcula "lo de antes más uno". Cada bit cambia a la mitad de la frecuencia del anterior, así que un contador también es un **divisor de frecuencia**<Cita f="kuphaldt-contadores" loc="Binary count sequence" />. Con un reloj de 32 768 Hz y 15 etapas de división por dos sale 1 Hz, porque $2^{15} = 32768$.
+
+<SimLogica
+  modo="contador"
+  consigna="Con 3 bits y módulo 6, dale seis flancos. ¿En qué valor vuelve a empezar y cuántas vueltas marca?"
+  titulo="Contador módulo 6"
+  bits={3}
+  modulo={6}
+/>
+
+En un contador **asincrónico** (*ripple*) el reloj de cada etapa sale de la anterior. Los retardos se suman y por un instante aparecen cuentas falsas. En el **sincrónico** todos comparten el reloj y los bits cambian juntos<Cita f="kuphaldt-contadores" loc="Asynchronous / Synchronous counters" />.
+
+### Máquinas de estado
+
+Una **máquina de estados finitos** (*finite state machine*, FSM) es un conjunto de estados, uno inicial, entradas, salidas y una regla que dice, para cada estado y cada entrada, cuál es el siguiente<Cita f="mit-fsm" loc="FSM abstraction" />. En una máquina de **Moore** la salida depende solo del estado; en una de **Mealy**, del estado y de las entradas<Cita f="mit-fsm" loc="Moore vs. Mealy" />.
+
+Las dos pueden resolver el mismo problema. La diferencia se ve en el tiempo: la Moore responde un ciclo después; la Mealy puede cambiar apenas cambia la entrada, sin esperar al reloj, y suele necesitar menos estados<Cita f="uf-moore-mealy" loc="Moore vs. Mealy Timing Comparison, pp. 6-8" />.
+
+El semáforo, como Moore, con entrada $T$: un temporizador la pone en 1 durante un solo ciclo de reloj cuando se cumple el tiempo.
+
+| Estado | Q1 Q0 | Luz | Siguiente si T = 0 | Siguiente si T = 1 |
+|---|---|---|---|---|
+| Rojo (inicial) | 00 | roja | Rojo | Verde |
+| Verde | 01 | verde | Verde | Amarillo |
+| Amarillo | 10 | amarilla | Amarillo | Rojo |
+| Sin usar | 11 | roja | Rojo | Rojo |
+
+El diseño sigue siempre el mismo camino: describir en palabras, dibujar el diagrama, asignar códigos, armar la tabla y sacar las ecuaciones<Cita f="kuphaldt-contadores" loc="design procedure" />. Con K estados hacen falta $\lceil \log_2 K \rceil$ bits, así que tres estados piden 2 bits y sobra una combinación. Conviene mandar esa combinación de vuelta al estado inicial, por si el circuito arranca ahí o un ruido lo lleva<Cita f="mit-fsm" loc="unused states" />. Y hace falta un **reset** que lo ponga en rojo al encender.
+
+En código es la misma tabla. Este fragmento corre en Python y simula seis pulsos:
+
+```python
+siguiente = {"rojo": "verde", "verde": "amarillo", "amarillo": "rojo"}
+estado = "rojo"
+for pulso in range(6):
+    estado = siguiente.get(estado, "rojo")
+    print(pulso + 1, estado)
+```
+
+La salida es: 1 verde, 2 amarillo, 3 rojo, 4 verde, 5 amarillo, 6 rojo.
+
+### El botón que no respeta el reloj
+
+Un botón lo apretás cuando querés, así que alguna vez va a cambiar justo sobre el flanco y violar el setup o el hold. El flip-flop puede quedar **metaestable**: en un punto de equilibrio que no es ni 0 ni 1, sin límite garantizado para decidirse<Cita f="mit-fsm" loc="Synchronization and Metastability" />. Si dos partes del circuito leen esa señal, una puede ver 0 y otra 1.
+
+La metaestabilidad no se puede eliminar, pero sí hacer muy improbable: se pasa la señal por **dos flip-flops seguidos** (un **sincronizador**), que le dan al primero un período entero para resolverse. La probabilidad de que siga indeciso cae exponencialmente con el tiempo de espera<Cita f="mit-fsm" loc="quarantine" />.
+
+El botón trae además otro problema, que el sincronizador no arregla: sus contactos **rebotan** y un apretón puede verse como varios. Hace falta un **antirrebote** (*debounce*), por ejemplo con un circuito que genere un solo pulso de duración fija<Cita f="kuphaldt-latch" loc="Monostable multivibrators" />, o con un filtro RC como en [Circuitos RC y RL](/campus-personal/electronica/capacitores-rc-y-rl/). Y para que un apretón largo cuente una sola vez, la máquina tiene que esperar a que sueltes antes de aceptar otro<Cita f="kuphaldt-contadores" loc="Finite State Machines" />.
+
+<Profundizar titulo="Cómo se saltea el amarillo">
+
+Suponé que $T$ cambia justo en el flanco, sin sincronizar, y el semáforo está en verde (01). Para pasar a amarillo (10) tienen que cambiar los dos bits. Si la lógica de un flip-flop toma $T$ como 1 y la del otro todavía como 0, hay dos resultados posibles:
+
+- **00:** es Rojo, un estado válido de la tabla. El circuito queda tranquilo, pero se salteó el amarillo.
+- **11:** es el código sin usar. Según la tabla prende solo la roja y en el siguiente ciclo vuelve a 00.
+
+Con esa tabla nunca hay dos luces a la vez. Aparecerían si, para ahorrarte compuertas, colgaras el LED verde directo de Q0 y el amarillo de Q1 sin decodificar: en 11 prenderían los dos. (Este análisis sale de recorrer la tabla de arriba; la fuente respalda el riesgo de las entradas sin sincronizar<Cita f="mit-fsm" loc="Synchronization and Metastability" /> y mandar los códigos sin usar a un estado seguro<Cita f="mit-fsm" loc="unused states" />.)
+
+</Profundizar>
+
+</Formal>

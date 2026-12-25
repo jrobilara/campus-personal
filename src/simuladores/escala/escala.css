@@ -1,0 +1,15 @@
+.sim-escala-resumen { margin: 0; font-size: 0.95rem; }
+.sim-escala-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.sim-escala-lista li { margin: 0; border: 1px solid var(--linea); border-radius: 8px; padding: 0.35rem 0.6rem; background: var(--papel); }
+.sim-escala-lista li.elegido { border: 2px solid var(--color-area); }
+.sim-escala-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; font-size: 0.9rem; }
+.sim-escala-cab b { font: 700 0.9rem var(--f-mono); }
+.sim-escala-riel { position: relative; height: 0.9rem; margin: 0.2rem 0.45rem; }
+.sim-escala-riel::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--linea-fuerte); }
+.sim-escala-riel i { position: absolute; top: 0; width: 0.9rem; height: 0.9rem; margin-left: -0.45rem; border-radius: 50%; background: var(--color-area); }
+.sim-escala-fuera { position: relative; font: 600 0.75rem var(--f-titulo); color: var(--suave); background: var(--papel); }
+.sim-escala-nota { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--suave); }
+.sim-escala-fuente { display: inline-block; min-height: 2.5rem; line-height: 2.5rem; font-size: 0.82rem; }
+.sim-escala-eje { position: relative; height: 1.4rem; margin: 0 1.05rem; font: 500 0.72rem var(--f-mono); color: var(--suave); }
+.sim-escala-eje span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.sim-escala-controles select { width: 100%; min-width: 0; }

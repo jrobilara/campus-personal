@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { Boton, Botones, Leyenda, Lecturas, Selector } from '../ui';
 import { num } from '../formato';
-import { SliderLog } from '../circuito/comun';
-import { fijo, prefijo, sig } from '../circuito/formato';
+import { BotonSuave, SliderLog } from '../circuito/comun';
+import { corto, fijo, prefijo } from '../circuito/formato';
 import Grafica from '../circuito/grafica';
 import { filtro, frecuenciaCorte, type TipoFiltro } from './calculo';
 
 const F_MIN = 1, F_MAX = 1e6, DB_MIN = -60;
+/** "1 vez", "10 veces", "0,63 veces": sin ceros de relleno, que "1,000" se lee como mil. */
+const veces = (x: number) => {
+  const t = corto(x, x < 10 ? 2 : 1);
+  return `${t} ${t === '1' ? 'vez' : 'veces'}`;
+};
 
 export default function ModoFiltro(props: { tipo: TipoFiltro; resistencia: number; capacidadNf: number; frecuencia: number }) {
   const [tipo, setTipo] = useState(props.tipo);
@@ -37,7 +42,7 @@ export default function ModoFiltro(props: { tipo: TipoFiltro; resistencia: numbe
             x={{ min: F_MIN, max: F_MAX, log: true, marcas: [1, 10, 100, 1000, 1e4, 1e5, 1e6], formato: (v) => prefijo(v, '', 1).trim(), titulo: 'frecuencia (Hz)' }}
             y={{ min: DB_MIN, max: 5, marcas: [0, -20, -40, -60], formato: (v) => String(v), titulo: 'ganancia (dB)' }}
             series={[{ puntos: bode, color: 'var(--color-area)' }]}
-            guias={[...(fc >= F_MIN && fc <= F_MAX ? [{ x: fc, texto: 'fc' }] : []), { y: -3.01, texto: '−3 dB' }]}
+            guias={[...(fc >= F_MIN && fc <= F_MAX ? [{ x: fc, texto: 'fc' }] : []), { y: -3.01, texto: '−3 dB', abajo: true, alFinal: tipo === 'pasa-altos' }]}
             marcas={[{ x: f, y: Math.max(DB_MIN, g.db) }]}
           />
         </div>
@@ -54,8 +59,8 @@ export default function ModoFiltro(props: { tipo: TipoFiltro; resistencia: numbe
       </div>
       <Botones>
         <Boton clave="ir-a-fc" onClick={() => setF(acotar(fc))}>Ir a la frecuencia de corte</Boton>
-        <Boton clave="por-diez" onClick={() => setF(acotar(f * 10))} deshabilitado={f >= F_MAX}>× 10</Boton>
-        <Boton clave="sobre-diez" onClick={() => setF(acotar(f / 10))} deshabilitado={f <= F_MIN}>÷ 10</Boton>
+        <BotonSuave clave="por-diez" onClick={() => setF(acotar(f * 10))} apagado={f >= F_MAX}>× 10</BotonSuave>
+        <BotonSuave clave="sobre-diez" onClick={() => setF(acotar(f / 10))} apagado={f <= F_MIN}>÷ 10</BotonSuave>
       </Botones>
       <div className="sim-controles sim-circuito-controles">
         <Selector etiqueta="Tipo" clave="tipo" valor={tipo} onChange={setTipo}
@@ -70,7 +75,7 @@ export default function ModoFiltro(props: { tipo: TipoFiltro; resistencia: numbe
         { clave: 'ganancia-db', etiqueta: 'Ganancia en dB', valor: num(g.db, 2), unidad: 'dB' },
         { clave: 'fase-grados', etiqueta: 'Desfasaje', valor: num(g.fase, 1), unidad: '°' },
       ]} />
-      <p className="sim-nota">Frecuencia actual: {sig(f / fc, 3)} veces la de corte.</p>
+      <p className="sim-nota">Frecuencia actual: {veces(f / fc)} la de corte.</p>
     </div>
   );
 }

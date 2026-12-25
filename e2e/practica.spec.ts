@@ -80,3 +80,17 @@ test('ejercicio: si falla el guardado en IndexedDB, muestra el resultado y avisa
   await expect(vf.getByRole('alert')).toContainText('No pude guardar este resultado');
   await expect(vf.getByTestId('intentos')).toHaveText('Intentos: 0 · Aciertos: 0');
 });
+
+test('antes de hidratar, los ejercicios no se pueden usar (enviar el formulario recargaba la página y borraba lo escrito)', async ({ browser }, info) => {
+  const ctx = await browser.newContext({ baseURL: info.project.use.baseURL, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('ejemplo/');
+  const num = page.locator('.ejercicio[data-tipo=numerico]');
+  await expect(num.getByRole('textbox')).toBeDisabled();
+  await expect(num.getByRole('button', { name: 'Corregir' })).toBeDisabled();
+  await expect(page.locator('.ejercicio[data-tipo=verdadero-falso]').getByRole('button', { name: 'Verdadero' })).toBeDisabled();
+  await expect(page.locator('.ejercicio[data-tipo=opcion-multiple]').getByRole('radio').first()).toBeDisabled();
+  await expect(page.locator('.ejercicio[data-tipo=ordenar]').getByRole('button', { name: 'Corregir' })).toBeDisabled();
+  await expect(page.locator('.ejercicio[data-tipo=emparejar]').getByRole('combobox').first()).toBeDisabled();
+  await ctx.close();
+});

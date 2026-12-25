@@ -69,6 +69,18 @@ fuentes:
     url: https://martinfowler.com/articles/microservices.html
     edicion: 25 de marzo de 2014
     ubicacion: "Synchronous calls considered harmful"
+  - id: richardson-outbox
+    tipo: articulo
+    autor: Chris Richardson
+    titulo: "Pattern: Transactional outbox"
+    edicion: microservices.io (artículo de autor)
+    url: https://microservices.io/patterns/data/transactional-outbox.html
+  - id: reactive-streams
+    tipo: doc-oficial
+    autor: Reactive Streams Initiative
+    titulo: Reactive Streams
+    url: https://www.reactive-streams.org/
+    ubicacion: introducción
 fechaVerificacion: 2026-11-11
 ---
 
@@ -179,5 +191,17 @@ La restricción de unicidad hace que la base sea la única árbitra cuando dos c
 ### Otros cuidados
 
 Un mensaje que no se puede procesar (mal formado, error persistente) debería ir a una cola de mensajes muertos (*dead-letter queue*) en lugar de dar vueltas y bloquear la cola, y esa cola se monitorea. Además, con varios consumidores en paralelo la cola no conserva el orden original en todos los casos<Cita f="azure-colas" loc="Problems and considerations" />. Y como la cola es de una sola vía, si el emisor espera una respuesta hay que armar un mecanismo aparte para devolverla<Cita f="azure-colas" loc="Problems and considerations" />.
+
+<Profundizar titulo="Guardar y publicar sin perder ni inventar: la bandeja de salida">
+
+El checkout tiene que hacer dos cosas: guardar el pedido en la base y avisar al broker. Son dos sistemas y no hay una transacción común que los cubra bien<Cita f="richardson-outbox" loc="Problem" />. Si guardás y después publicás, el proceso puede caerse en el medio y el aviso se pierde. Si publicás antes de confirmar la transacción, podés anunciar un pedido que al final no existe.
+
+La **bandeja de salida** (*transactional outbox*) lo resuelve escribiendo el evento en una tabla de la misma base, en la misma transacción que el pedido. Un proceso aparte lee esa tabla y publica<Cita f="richardson-outbox" loc="Solution" />. Si la transacción se confirma, el evento sale; si se deshace, no.
+
+Lo que no evita son los duplicados: el que publica puede caerse después de enviar y antes de marcar el envío, y al volver manda de nuevo. Los consumidores tienen que ser idempotentes<Cita f="richardson-outbox" loc="issues" />.
+
+La otra cara es la **contrapresión** (*backpressure*): que quien recibe pueda frenar a quien manda, para no tener que acumular sin límite y para que las colas intermedias puedan tener tope<Cita f="reactive-streams" loc="introducción" />. Sin eso, una cola solo posterga el problema.
+
+</Profundizar>
 
 </Formal>

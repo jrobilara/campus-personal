@@ -1,0 +1,170 @@
+titulo: Un probador de componentes
+resumen: Rescatar piezas del cajón, midiendo qué resistencia, capacitor o diodo es cada una y si todavía sirve, con un Arduino y tres resistencias patrón.
+area: electronica
+temas:
+  - electronica/medir-y-diagnosticar
+  - electronica/capacitores-rc-y-rl
+  - electronica/diodos-y-fuentes
+  - electronica/amplificadores-operacionales
+  - electronica/ohm-y-kirchhoff
+tipo: hardware
+magnitud: mediano
+horas: { min: 12, max: 16 }
+costo: { usdMin: 15, usdMax: 40, fecha: "2026-12", nota: "Uno compatible u original (USD 9 a 24), OLED y piezas; tiendas de EE. UU., sin envío ni impuestos, sin multímetro" }
+dificultad: intermedio
+alimentacion: usb
+materiales:
+  - { nombre: Arduino Uno o compatible con cable USB }
+  - { nombre: "Resistencias patrón de 1 %: 1 kΩ, 10 kΩ y 100 kΩ" }
+  - { nombre: "Resistencias de 220 Ω (descarga) y 10 kΩ (protección)", cantidad: "1 + 1" }
+  - { nombre: "Operacional MCP6002 en DIP y capacitor de 100 nF" }
+  - { nombre: "Pulsador o llave inversora (SPDT) momentánea, tipo (ON)-ON", nota: "Protege al Arduino: en reposo descarga la pieza" }
+  - { nombre: "Resistencias de 1 kΩ, 1/2 W (descarga: una en el pulsador, otra suelta)", cantidad: "2" }
+  - { nombre: "Pantalla OLED I2C 128x64 (SSD1306) que admita 5 V", opcional: true }
+  - { nombre: Dos cables con pinza cocodrilo como puntas }
+  - { nombre: Protoboard y cables }
+  - { nombre: Multímetro, nota: "Ideal si mide capacidad" }
+prerrequisitos:
+  - Cargar un programa en Arduino y usar el monitor serie
+  - Medir resistencia y tensión con un multímetro
+pasos:
+  - id: s-circuito
+    titulo: Armá el nodo de medición
+    detalle: >-
+      Con el USB desconectado. Un nodo común recibe: 1 kΩ desde la pata 8, 10 kΩ desde la 9, 100 kΩ desde la 10 y 220 Ω desde la 7. La punta − es GND. La punta + NO va directo al nodo: va al común de un pulsador inversor momentáneo. En reposo, el común queda unido a GND por 1 kΩ de 1/2 W; apretado, al nodo. Así una pieza recién conectada se descarga antes de tocar el Arduino. Buscá las tres patas del pulsador con el multímetro en continuidad. Antes de enchufar el USB, comprobalo sin ninguna pieza: sin apretar, 1 kΩ entre las dos puntas y nada de continuidad entre la punta + y el nodo; apretado, continuidad entre la punta + y el nodo. Si da al revés, cambiá de lugar los dos extremos del pulsador. Cuando una pata no se usa queda como entrada y no molesta. La peor corriente por una pata es la de descarga, 5 V / 245 Ω ≈ 20 mA, bajo el máximo absoluto de 40 mA; con las puntas en corto, el patrón de 1 kΩ deja 5 mA.
+    fuente: atmega328p
+  - id: s-seguidor
+    titulo: Sumá el operacional como seguidor
+    detalle: >-
+      MCP6002 alimentado a 5 V (admite 1,8 a 6 V), con 100 nF pegado a sus patas. Del nodo, 10 kΩ a la entrada + de un operacional; su salida va a su entrada − y a A0. Así el conversor no le saca corriente a lo que medís, y su offset (hasta 4,5 mV) es menos de un escalón. Los 10 kΩ protegen la entrada del operacional si por error entra algo de más (no protegen las patas 7 a 10: de eso se ocupa el pulsador). MCP6002 en DIP: 1 salida A, 2 entrada − A, 3 entrada + A, 4 GND, 5 entrada + B, 6 entrada − B, 7 salida B, 8 VDD. El segundo no queda suelto: entrada + (5) a GND y salida (7) a su entrada − (6); funciona, aunque la hoja (§4.5) dibuja la entrada + a media alimentación.
+    fuente: mcp6002
+  - id: s-programa-1
+    titulo: "Programa, parte 1: patas y descarga"
+    detalle: |-
+      Las tres partes van en un mismo sketch.
+      ```
+      const byte PATRON[] = {8, 9, 10};                /* 1 k, 10 k, 100 k */
+      float OHM[] = {1000, 10000, 100000};             /* tus valores calibrados */
+      const byte DESCARGA = 7;                         /* con 220 ohm en serie */
+      const float VCC = 5.00;                          /* medido con el multimetro */
+
+      void soltar() { for (byte i = 0; i < 3; i++) pinMode(PATRON[i], INPUT); pinMode(DESCARGA, INPUT); }
+      void dar(byte i) { pinMode(PATRON[i], OUTPUT); digitalWrite(PATRON[i], HIGH); }
+      float leer() { long s = 0; for (byte i = 0; i < 32; i++) s += analogRead(A0); return s / 32.0; }
+
+      bool descargar() {
+        soltar();
+        pinMode(DESCARGA, OUTPUT); digitalWrite(DESCARGA, LOW);
+        unsigned long t0 = millis();
+        while (analogRead(A0) > 3) if (millis() - t0 > 15000) return false;
+        delay(100);
+        soltar();
+        return true;
+      }
+      ```
+  - id: s-programa-2
+    titulo: "Programa, parte 2: resistencia y capacidad"
+    detalle: |-
+      Resistencia: divisor contra el patrón que deja la lectura más cerca de la mitad. Capacidad: tiempo hasta 63,2 % (código 647).
+      ```
+      void resistencia() {
+        float mejor = 2000, r = 0; byte rango = 0;
+        for (byte i = 0; i < 3; i++) {
+          soltar(); dar(i); delay(50);
+          float c = leer();
+          if (fabs(c - 512) < mejor) { mejor = fabs(c - 512); rango = i; r = OHM[i] * c / (1024 - c); }
+        }
+        soltar();
+        if (mejor > 500) { Serial.println(F("fuera de rango o abierto")); return; }
+        Serial.print(r, 1); Serial.print(F(" ohm, patron ")); Serial.println(int(rango));
+      }
+
+      void capacitor() {
+        for (byte i = 0; i < 3; i++) {
+          if (!descargar()) { Serial.println(F("no descarga")); return; }
+          unsigned long t0 = micros(), t = 0;
+          dar(i);
+          while (analogRead(A0) < 647 && (t = micros() - t0) < 6000000UL) {}
+          t = micros() - t0;
+          descargar();
+          if (t >= 6000000UL) { Serial.println(F("no llega: perdida o demasiado grande")); return; }
+          if (t >= 10000UL || (i == 2 && t >= 5000UL)) { Serial.print(t / OHM[i], 3); Serial.println(F(" uF")); return; }
+        }
+        Serial.println(F("menor que 0,05 uF: no lo mido"));
+      }
+      ```
+    fuente: openstax-rc
+  - id: s-programa-3
+    titulo: "Programa, parte 3: diodo y órdenes"
+    detalle: |-
+      En el monitor serie a 9600: r, c o d.
+      ```
+      void diodo() {
+        soltar(); dar(0); delay(20);
+        float c = leer();
+        soltar();
+        if (c > 1000) Serial.println(F("no conduce: al reves o abierto"));
+        else if (c < 10) Serial.println(F("en corto"));
+        else { Serial.print(c * VCC / 1024, 2); Serial.println(F(" V")); }
+      }
+
+      void setup() { soltar(); Serial.begin(9600); Serial.println(F("r, c o d")); }
+
+      void loop() {
+        if (!Serial.available()) return;
+        char orden = Serial.read();
+        if (orden == 'r') resistencia();
+        if (orden == 'c') capacitor();
+        if (orden == 'd') diodo();
+      }
+      ```
+  - id: s-calibrar
+    titulo: Calibrá cada patrón
+    detalle: >-
+      La pata del Arduino tiene su propia resistencia (decenas de ohms), que pesa en el patrón de 1 kΩ. Para cada rango, medí con el multímetro una resistencia de referencia parecida al patrón, medila con tu probador (con el pulsador apretado, como siempre) y corregí ese valor en OHM[]: nuevo = viejo × valor real / valor leído. Poné también en VCC los volts que medís entre 5V y GND; solo afecta a la tensión de diodos, porque resistencia y capacidad son cocientes.
+  - id: s-pantalla
+    titulo: Mostrá valor y unidad en la pantalla
+    detalle: >-
+      Con el USB desconectado: SDA a A4, SCL a A5, VCC a 5V y GND. Guiate por lo que dice impreso tu módulo: en algunos GND y VCC están cambiados de lugar, y al revés se quema. Instalá la librería Adafruit SSD1306, cargá su ejemplo de 128x64 I2C y confirmá que dibuja (si no, probá la dirección 0x3C o 0x3D). Recién ahí reemplazá cada Serial.print del resultado por el texto en pantalla, dejando el monitor serie como respaldo.
+  - id: s-comparar
+    titulo: Compará diez piezas contra el multímetro
+    detalle: >-
+      Elegí resistencias, capacitores y diodos variados, de valores dentro de rango: resistencias de 100 Ω a 1 MΩ y capacitores de 0,1 a 1000 µF (los electrolíticos, de 6,3 a 25 V). Uno más grande, de más tensión o salido de un equipo de 220 V no se toca ni se conecta. Antes de conectar cada capacitor, apoyale 5 segundos la resistencia suelta de 1 kΩ entre las patas y comprobá con el multímetro en volts que quede en menos de 0,5 V. Conectalo con el pulsador SIN apretar, contá 5 segundos (ahí se descarga lo que haya quedado), recién entonces apretá, mandá la orden y no sueltes hasta ver el resultado. Para cambiar de pieza: soltá, cambiá y volvé a contar 5 segundos. Los electrolíticos con su + en la punta +; su tolerancia suele ser de 20 %. Para cada pieza anotá valor marcado, lectura del multímetro y lectura tuya. El multímetro se usa con la pieza fuera del probador.
+  - id: s-error
+    titulo: Declará el error por rango
+    detalle: >-
+      Con un solo escalón de diferencia el error de una resistencia ronda el 1 % entre un décimo y diez veces el patrón, y crece afuera. En capacitores, la lectura del conversor tarda unos 0,1 ms: sobre 10 ms es 1 %; por debajo de 0,1 µF el error sube a varios por ciento. Escribí en la caja el rango y el error que viste en cada uno, no el que te gustaría.
+listoCuando:
+  - Nueve de diez piezas quedan dentro de su tolerancia más el error que declaraste
+  - Sabés decir qué rangos no mide y por qué
+seguridad:
+  - Solo piezas sueltas, nunca soldadas a un circuito ni conectadas a una pila
+  - "Descargá cada capacitor con 1 kΩ antes de conectarlo, sin destornilladores, y conectalo con el pulsador sin apretar: cargado puede dañar el Arduino"
+  - Nada sacado de fuentes, cargadores o equipos de 220 V
+  - "Electrolíticos con la polaridad correcta: al revés pueden calentarse y abrirse"
+  - Desconectá el USB antes de cambiar cables
+seguir:
+  - Ponerle caja, batería de 9 V por el conector de la placa y botones en lugar de órdenes por serie
+  - Agregar inductores midiendo la constante L/R, con un patrón chico
+fuentes:
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 01/2015
+    ubicacion: "cap. 23 (ADC) y §28.1 (versión automotriz; el Uno usa la común)"
+  - id: mcp6002
+    tipo: doc-oficial
+    autor: Microchip
+    titulo: MCP6001/1R/1U/2/4, hoja de datos (DS20001733L)
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf
+    ubicacion: "Absolute maximum ratings, DC electrical specifications y §4.5"
+  - id: openstax-rc
+    tipo: libro
+    autor: OpenStax
+    titulo: University Physics, volumen 2
+    edicion: "2016"
+    ubicacion: "§10.5, RC Circuits"
+    url: https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits
+fechaVerificacion: 2026-12-24

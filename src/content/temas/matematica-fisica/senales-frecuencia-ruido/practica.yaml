@@ -128,6 +128,34 @@ ejercicios:
     justificacion: La frecuencia de Nyquist de un muestreo a 10 kHz es 5 kHz, y 4 kHz está por debajo. Se cumple $f_s > 2 f_{\max}$, porque $10 > 8$.
     fuente: smith-dsp
 
+  - id: e-resolucion-dft
+    tipo: numerico
+    enunciado: |
+      Muestreás a $f_s = 8000$ Hz y calculás la DFT de $N = 1024$ muestras. ¿Qué separación hay entre una línea del espectro y la siguiente? Respondé en Hz con cuatro decimales.
+    respuesta: 7.8125
+    tolerancia:
+      absoluta: 0.001
+    unidad: Hz
+    explicacion: |
+      La separación es $f_s/N = 8000/1024 = 7{,}8125$ Hz.
+    erroresComunes:
+      - valor: 3.9063
+        explicacion: Dividiste la mitad de $f_s$ por $N$. Las líneas van de 0 a 4000 Hz, pero son $N/2+1$, no $N$.
+      - valor: 0.128
+        explicacion: Ese es $N/f_s$, la duración del tramo en segundos. La separación es su inversa.
+    fuente: smith-dsp
+  - id: e-parejas-defectos-senal
+    tipo: emparejar
+    enunciado: Uní cada defecto de una señal digital con su causa.
+    pares:
+      - { izquierda: Alias, derecha: Se muestreó a menos del doble de la frecuencia presente }
+      - { izquierda: Recorte (clipping), derecha: La señal se pasa del rango que admite el conversor }
+      - { izquierda: Fuga espectral, derecha: El tramo analizado no cierra un número entero de ciclos }
+      - { izquierda: Ruido de cuantización, derecha: Cada muestra se redondea a un nivel disponible }
+    explicacion: |
+      Son cuatro problemas distintos y se arreglan distinto: filtro antialias antes del conversor, bajar la ganancia, usar una ventana (o un tramo mejor elegido) y sumar bits.
+    fuente: smith-dsp
+
 casos: []
 
 problemas:
@@ -149,3 +177,60 @@ problemas:
     fuente: smith-dsp
     ubicacion: cap. 22, pp. 358-359 (tabla de calidad de audio)
     dificultad: basico
+
+trivia:
+  - id: q-linea-mas-alta-dft
+    pregunta: 'Con fs = 8000 Hz y un número par de muestras, ¿cuál es la frecuencia de la última línea del espectro que entrega la DFT?'
+    opciones:
+      - { texto: '4000 Hz', correcta: true }
+      - { texto: '8000 Hz' }
+      - { texto: '1024 Hz' }
+      - { texto: '2000 Hz' }
+    explicacion: 'Las líneas van de 0 hasta la mitad de la frecuencia de muestreo. Por encima de eso no hay información nueva: serían alias.'
+    dificultad: intermedio
+    fuente: smith-dsp
+    ubicacion: 'cap. 8'
+  - id: q-mejorar-resolucion
+    pregunta: 'Querés distinguir dos tonos que están a 1 Hz uno del otro. ¿Qué cambiás?'
+    opciones:
+      - { texto: 'Grabar un tramo más largo', correcta: true }
+      - { texto: 'Muestrear más rápido el mismo tiempo' }
+      - { texto: 'Subir el volumen de la señal' }
+      - { texto: 'Usar más bits por muestra' }
+    explicacion: 'La separación entre líneas es fs/N, que es la inversa de la duración. Si subís fs sin grabar más tiempo, N crece en la misma proporción y la separación no cambia.'
+    dificultad: avanzado
+    fuente: smith-dsp
+    ubicacion: 'cap. 8'
+  - id: q-ventana-para-que
+    pregunta: 'Antes de calcular la DFT multiplicás el tramo por una ventana de Hamming. ¿Qué buscás?'
+    opciones:
+      - { texto: 'Reducir las colas de fuga alrededor de cada pico', correcta: true }
+      - { texto: 'Evitar el alias de las frecuencias altas' }
+      - { texto: 'Comprimir el archivo de audio' }
+      - { texto: 'Aumentar la frecuencia de Nyquist' }
+    explicacion: 'La ventana suaviza los bordes del tramo y achica las colas, a cambio de un pico un poco más ancho. El alias ya quedó fijado al muestrear: ninguna ventana lo deshace.'
+    dificultad: intermedio
+    fuente: smith-dsp
+    ubicacion: 'cap. 9'
+  - id: q-db-de-potencia
+    pregunta: 'Una señal tiene 30 dB de relación señal/ruido. ¿Cuántas veces más potente es que el ruido?'
+    opciones:
+      - { texto: '1000', correcta: true }
+      - { texto: '30' }
+      - { texto: '300' }
+      - { texto: '1.000.000' }
+    explicacion: 'Para potencias, dB = 10·log10(S/N). Entonces S/N = 10^(30/10) = 1000. Un millón sería usar dB/5.'
+    dificultad: basico
+    fuente: smith-dsp
+    ubicacion: 'cap. 14, ec. 14-1'
+  - id: q-bits-y-cuantizacion
+    pregunta: 'Pasás de muestrear con 8 bits a 16 bits con el mismo rango de tensión. ¿Qué mejora?'
+    opciones:
+      - { texto: 'Baja el ruido de cuantización', correcta: true }
+      - { texto: 'Se registran frecuencias más altas' }
+      - { texto: 'Desaparece el alias' }
+      - { texto: 'Sube la capacidad de Shannon del cable' }
+    explicacion: 'Con más bits los escalones son más chicos y el error de redondeo también. La frecuencia más alta que se puede guardar depende de la frecuencia de muestreo, no de los bits.'
+    dificultad: basico
+    fuente: smith-dsp
+    ubicacion: 'cap. 3, «Quantization»'

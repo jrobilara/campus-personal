@@ -24,6 +24,15 @@ export function SliderLog({ etiqueta, valor, min, max, onChange, formato, clave,
   );
 }
 
+/** Botón que puede quedar sin efecto al usarlo: con `aria-disabled` (y no `disabled`) el foco no se pierde. */
+export function BotonSuave({ children, onClick, apagado, clave }: { children: ReactNode; onClick: () => void; apagado: boolean; clave: string }) {
+  return (
+    <button type="button" className="sim-btn" data-control={clave} aria-disabled={apagado} onClick={() => { if (!apagado) onClick(); }}>
+      {children}
+    </button>
+  );
+}
+
 export function Aviso({ children, tono = 'mal' }: { children: ReactNode; tono?: 'mal' | 'aviso' | 'ok' }) {
   // El contenedor queda siempre montado: así el lector de pantalla anuncia el cambio.
   return <div role="status">{children && <p className={`sim-circuito-aviso sim-circuito-${tono}`}>{children}</p>}</div>;

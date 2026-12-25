@@ -1,0 +1,155 @@
+---
+titulo: "Circuitos RC y RL: el tiempo entra en juego"
+area: electronica
+orden: 2
+resumen: Capacitores e inductores guardan energía, por eso las cosas no cambian de golpe. Con la constante de tiempo entendés el rebote de un botón, el pico de una bobina y un filtro de una resistencia y un capacitor.
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos: [electronica/ohm-y-kirchhoff]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: cap. 8 (§8.1 y §8.3), §10.5 y cap. 14 (§14.3 y §14.4)
+    url: https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits
+  - id: fiore-dc
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "DC Electrical Circuit Analysis: A Practical Approach"
+    edicion: versión 1.0.14, 2025 (libro abierto)
+    ubicacion: caps. 8 y 9 (pp. 271, 272, 275 y 303)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/DCElectricalCircuitAnalysis.pdf
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: versión 2.0.10, 2026 (libro abierto)
+    ubicacion: diodo sobre una bobina (p. 109) y capacitores de desacople (p. 174)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: fiore-ac
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "AC Electrical Circuit Analysis: A Practical Approach"
+    edicion: versión 1.1.13, 2025 (libro abierto)
+    ubicacion: cap. 10, §10.3 (pp. 384 y 388)
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/ACElectricalCircuitAnalysis.pdf
+  - id: ganssle
+    tipo: articulo
+    autor: Jack G. Ganssle
+    titulo: A Guide to Debouncing
+    edicion: The Ganssle Group, 2004, rev. 3 de junio de 2008
+    ubicacion: '"Bounce Stats" y "An RC Debouncer"'
+    url: https://my.eng.utah.edu/~cs5780/debouncing.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Apretás una vez y cuenta cuatro">
+
+Armaste un contador con un botón y un microcontrolador. Apretás una vez y el número salta de 0 a 4. Apretás de nuevo y sube 1. Otra vez y sube 3. El código está bien: cuenta cada vez que la entrada pasa de "no apretado" a "apretado".
+
+El problema está en el botón. Los dos contactos metálicos chocan y rebotan varias veces antes de quedar quietos, y el micro es tan rápido que ve cada rebote como una pulsación.
+
+Un capacitor y una resistencia pueden suavizarlo. Pero ¿de qué valores? Muy chicos no alcanzan, muy grandes dejan el botón lento. La respuesta sale de un solo número: la constante de tiempo.
+
+</CasoReal>
+
+<Intuicion>
+
+Una resistencia responde al instante: cambiás la tensión y la corriente cambia con ella. El **capacitor** (*capacitor*) y el **inductor** (*inductor*, una bobina) no: guardan energía, y llenar o vaciar ese depósito lleva tiempo.
+
+<Analogia titulo="El tanque con una canilla angosta">
+
+El capacitor es como un tanque que se llena a través de una canilla: el nivel es la tensión, el ancho de la canilla es la resistencia y el tamaño del tanque es la capacidad. Cuanto más lleno está, menos presión diferencial queda y más despacio entra agua. Se llena rápido al principio y lento al final. La analogía falla en que el capacitor no tiene "borde": nunca termina de llenarse del todo, solo se acerca.
+
+</Analogia>
+
+Por eso la carga no va en línea recta. Arranca fuerte, va frenando y se acerca al valor final sin llegar nunca exacto. La velocidad la marca $\tau$ (tau), la **constante de tiempo** (*time constant*): con una resistencia $R$ y un capacitor $C$, $\tau = RC$.
+
+<SimTransitorio modo="rc" consigna="Con 10 000 Ω y 100 µF, mirá qué tensión hay a 1τ y a 5τ. Después duplicá la capacidad: ¿qué le pasa a τ y a la curva?" tension={5} resistencia={10000} capacidadUf={100} />
+
+Fijate dos cosas. A 1τ vas por el 63 %, no por el 100 %. Y a 5τ ya está prácticamente lleno.
+
+La bobina es el espejo: lo que tarda en cambiar en ella es la **corriente**.
+
+<Analogia titulo="El carrito pesado">
+
+Empujar un carrito cargado cuesta al arrancar y después sigue solo. Si querés frenarlo en seco, él empuja fuerte contra vos. La corriente en una bobina se comporta así: se resiste a subir y, sobre todo, se resiste a cortarse.
+
+</Analogia>
+
+<SimTransitorio modo="rl" consigna="Mirá la corriente a 1τ. Bajá la resistencia a la mitad: ¿τ crece o se achica, y qué pasa con la corriente final?" tension={12} resistencia={100} inductanciaMh={100} />
+
+<Ojo>
+
+"El capacitor bloquea la continua" es cierto **en régimen permanente**, cuando ya pasaron varias τ. Mientras se carga circula corriente, y al principio es la máxima.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Capacitor y bobina
+
+La capacidad es la carga que se almacena por cada volt, $Q = C V$, y se mide en faradios, con $1\,F = 1\,C/V$<Cita f="openstax-up2" loc="§8.1" />. Un faradio es enorme: en la práctica verás µF, nF y pF<Cita f="openstax-up2" loc="§8.1" />. La energía guardada en el campo eléctrico del capacitor y en el campo magnético de la bobina es:
+
+$$U_C = \tfrac{1}{2} C V^2 \qquad U_L = \tfrac{1}{2} L I^2$$
+
+donde $L$ es la inductancia en henrios<Cita f="openstax-up2" loc="§8.3 y §14.3" />. Un capacitor de 100 µF a 5 V guarda 1,25 mJ, y una bobina de 100 mH con 120 mA guarda 0,72 mJ.
+
+Lo que **no puede saltar de golpe** es la tensión en un capacitor<Cita f="fiore-dc" loc="p. 271" /> y la corriente en una bobina<Cita f="fiore-dc" loc="p. 303" />. Por eso, en el primer instante, un capacitor descargado se comporta como un cortocircuito<Cita f="fiore-dc" loc="p. 272" />.
+
+### Las curvas
+
+<Formula nombre="Carga y descarga RC" tex="v_C(t) = V\left(1 - e^{-t/\tau}\right) \qquad v_C(t) = V\, e^{-t/\tau}, \qquad \tau = RC">
+
+La primera es la carga desde cero con una fuente $V$; la segunda, la descarga desde $V$. $t$ es el tiempo en segundos, $R$ en ohms y $C$ en faradios<Cita f="openstax-up2" loc="§10.5" />.
+
+</Formula>
+
+A $t = \tau$ la carga llegó al 63,2 % y la descarga quedó en el 36,8 %<Cita f="openstax-up2" loc="§10.5" />. Para dar la carga por terminada se usa la regla de las cinco constantes de tiempo<Cita f="fiore-dc" loc="p. 275" />: queda menos del 1 %. Con $R = 10$ kΩ y $C = 100$ µF, $\tau = 1$ s y a 1 s hay 3,16 V de 5 V.
+
+En una bobina en serie con $R$, la constante es $\tau = L/R$ y la corriente sigue la misma forma, $i(t) = \frac{V}{R}(1 - e^{-t/\tau})$<Cita f="openstax-up2" loc="§14.4" />. Con 12 V, 100 Ω y 100 mH: $\tau = 1$ ms, la corriente final es 120 mA y a 1 ms va por 75,9 mA. Ojo que aumentar $R$ **achica** τ en RL, al revés que en RC.
+
+La cuenta diferencial completa vive en Matemática; acá alcanza con leer la solución.
+
+### El pico al cortar una bobina
+
+Si abrís de golpe un circuito con una bobina (un relé, un motor), la corriente quiere seguir. La bobina genera una tensión grande de signo contrario (*flyback* o *inductive kick*) que puede romper el transistor que la comandaba<Cita f="fiore-semi" loc="p. 109" />. La solución es un diodo en paralelo con la bobina, al revés de la alimentación: en funcionamiento normal no conduce, y al cortar le da un camino a la corriente<Cita f="fiore-semi" loc="p. 109" />.
+
+### Filtro RC pasabajos y desacople
+
+Si la salida es la tensión del capacitor, las señales lentas pasan y las rápidas se atenúan: es un **filtro pasabajos** (*low-pass*). La frecuencia de corte es donde la reactancia del capacitor iguala a $R$<Cita f="fiore-ac" loc="§10.3, pp. 384 y 388" />:
+
+$$f_c = \frac{1}{2\pi R C}$$
+
+Ahí la salida queda en el 70,7 % (−3 dB)<Cita f="fiore-ac" loc="§10.3, p. 384" />, y **muy por encima** del corte cae unos 20 dB por década, o sea cada vez que multiplicás la frecuencia por diez<Cita f="fiore-ac" loc="§10.3, p. 388" />. Cerca del corte la caída es menor: de $f_c$ a $10 f_c$ son unos 17 dB. Con 1 kΩ y 100 nF, $f_c \approx 1{,}59$ kHz.
+
+<SimTransitorio modo="filtro" consigna="Poné la frecuencia en diez veces la de corte (unos 15 915 Hz) y anotá la ganancia en dB. Después en cien veces (unos 159 155 Hz): ¿cuántos dB más perdiste?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
+
+Un primo cercano es el **capacitor de desacople** (*bypass capacitor*): un capacitor chico, por ejemplo del orden de 1 µF en los amplificadores del libro (el valor para tu chip lo da su hoja de datos), pegado a las patas de alimentación de un componente para que el ruido y los picos de la fuente tengan por dónde irse<Cita f="fiore-semi" loc="p. 174" />. Tiene que estar **cerca**, porque las pistas también tienen resistencia e inductancia<Cita f="fiore-semi" loc="p. 174" />.
+
+### Volvamos al botón
+
+Los contactos de un interruptor rebotan. Ganssle midió 18 interruptores y apartó dos muestras raras (uno llegó a rebotar 157 ms y otro tardó una vez 11,3 ms en cerrar); en los 16 restantes el rebote promedió 1,56 ms, con máximo de 6,2 ms<Cita f="ganssle" loc="Bounce Stats" />. Su consejo conservador es cubrir 20 ms<Cita f="ganssle" loc="Doing the math" />. El capacitor hace que la tensión suba y baje despacio, y los rebotes la sacuden sin llegar a cruzar el umbral.
+
+Dos cosas importan más que el número exacto. La entrada tiene que tener **disparador de Schmitt** (umbrales distintos para subir y bajar), porque una tensión que cambia lento en una entrada común puede hacerla oscilar<Cita f="ganssle" loc="An RC Debouncer" />. Y conviene una resistencia en serie con el contacto para no descargar el capacitor de golpe<Cita f="ganssle" loc="An RC Debouncer" />.
+
+<Profundizar titulo="Cuánto tarda en cruzar un umbral">
+
+Si cargás desde cero y el micro "ve" un cambio cuando la tensión llega a una fracción $u$ de la fuente, despejando la curva:
+
+$$t = -\tau \ln(1 - u)$$
+
+Con umbral en la mitad ($u = 0{,}5$, ilustrativo), $t = 0{,}69\,\tau$. Para que tarde 20 ms, $\tau \approx 29$ ms: con 1 µF alcanza con 33 kΩ (tarda 22,9 ms) y con 10 kΩ no (6,9 ms). Los umbrales reales salen de la hoja de datos de tu chip.
+
+</Profundizar>
+
+</Formal>

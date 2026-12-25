@@ -1,0 +1,213 @@
+---
+titulo: "Transistores como llave: BJT y MOSFET"
+area: electronica
+orden: 5
+resumen: Cómo un pin que entrega apenas unos miliamperes puede prender un motor, qué elegir entre BJT y MOSFET y las cuentas y protecciones para no quemar nada.
+materias:
+  - carrera: ing-informatica
+    codigo: "3631"
+    nombre: Fundamentos de Sistemas Embebidos
+prerrequisitos: [electronica/diodos-y-fuentes]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: ti-motor
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Understanding Motor Driver Current Ratings (SLVA505A)
+    url: https://www.ti.com/lit/pdf/slva505
+    edicion: rev. 2024
+    ubicacion: "§1.1, disipación en la llave de lado alto y de lado bajo"
+  - id: ti-drv8833
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos DRV8833, manejador de motores
+    url: https://www.ti.com/lit/ds/symlink/drv8833.pdf
+    ubicacion: "§8.2.1, parámetros de diseño de ejemplo"
+  - id: ds-1n4001
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: Hoja de datos 1N4001 a 1N4007
+    url: https://www.vishay.com/docs/88503/1n4001.pdf
+    ubicacion: máximos absolutos
+  - id: mit6004-energia
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: 6.004 Computation Structures, Design Tradeoffs
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/
+    edicion: Spring 2017
+    ubicacion: "disipación estática y dinámica en CMOS"
+    academica: true
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: 2.ª ed., versión 2.0.10, 2026
+    ubicacion: "cap. 4 (§4.7) y cap. 12 (§12.4 y §12.5)"
+    url: https://www.dissidents.com/resources/SemiconductorDevices.pdf
+  - id: mit6002-llave
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare (A. Agarwal y J. Lang)
+    titulo: 6.002 Circuits and Electronics, clase 5, Inside the Digital Gate
+    url: https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/resources/6002_l5/
+    edicion: Spring 2007
+    ubicacion: modelos de llave (S) y llave-resistencia (SR) del MOSFET
+    academica: true
+  - id: mit6004-cmos
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: 6.004 Computation Structures, CMOS Technology
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c3/c3s1/
+    edicion: Spring 2017
+    ubicacion: unidad 3, CMOS
+    academica: true
+  - id: ds-irlz44n
+    tipo: doc-oficial
+    autor: Infineon
+    titulo: Hoja de datos IRLZ44NPbF (MOSFET de nivel lógico)
+    url: https://www.infineon.com/dgdl/irlz44npbf.pdf?fileId=5546d462533600a40153567217c32725
+    edicion: rev. 2.1
+    ubicacion: "tabla de características estáticas"
+  - id: ds-p2n2222a
+    tipo: doc-oficial
+    autor: onsemi
+    titulo: Hoja de datos P2N2222A (transistor NPN)
+    url: https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf
+    ubicacion: "máximos y tensión de saturación"
+  - id: ds-atmega328p
+    tipo: doc-oficial
+    autor: Atmel / Microchip
+    titulo: Hoja de datos ATmega328P
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 2015
+    ubicacion: "§28.1, máximos absolutos"
+  - id: ti-compuerta
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Fundamentals of MOSFET and IGBT Gate Driver Circuits (SLUA618A)
+    url: https://www.ti.com/lit/ml/slua618a/slua618a.pdf
+    ubicacion: "§3.5 (resistencia compuerta-fuente) y resistencia serie de compuerta"
+  - id: ti-loadswitch
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Basics of Load Switches (SLVA652A)
+    url: https://www.ti.com/lit/pdf/slva652
+    edicion: rev. 2018
+    ubicacion: "§3.1, NMOS contra PMOS"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El pin aguanta miliamperes y el motor pide medio ampere">
+
+Tenés una placa con un microcontrolador de 5 V y un motorcito de 6 V a pilas que consume 500 mA andando. La idea es simple: el programa pone un pin en alto y el motor gira.
+
+El pin no puede. En un ATmega328P, el de muchas placas tipo Arduino, el máximo **absoluto** por pin es 40 mA<Cita f="ds-atmega328p" loc="§28.1" />: no es una zona de trabajo, es el borde a partir del cual se daña. El motor pide más de doce veces eso.
+
+Necesitás que una corriente chiquita mande a una grande, sin que se toquen. ¿Con qué, y cómo sabés que no se va a calentar?
+
+</CasoReal>
+
+<Intuicion>
+
+Un transistor usado como **llave** (*switch*) tiene tres patas: dos son los contactos de la llave y la tercera es el dedo que la aprieta. Solo le interesan dos estados: **abierto** (no pasa corriente) y **cerrado** (pasa casi como un cable). En cualquier punto intermedio tiene tensión y corriente a la vez, y eso es calor.
+
+<Analogia titulo="La canilla con servo">
+
+Un dedo apenas fuerte abre una canilla que deja pasar mucha agua. El agua no sale del dedo: sale de la cañería. Del mismo modo, la potencia del motor sale de las pilas, y el pin solo da la orden. La analogía se queda corta en que una canilla a medio abrir no se quema, y un transistor a medio abrir sí puede.
+
+</Analogia>
+
+Hay dos familias:
+
+- **BJT** (transistor bipolar): se gobierna con **corriente** en la base. Más corriente de base, más corriente de colector, hasta que se **satura** y ya no puede cerrar más<Cita f="fiore-semi" loc="§4.7" />.
+- **MOSFET**: se gobierna con **tensión** en la compuerta (*gate*), que está aislada: casi no toma corriente en continua<Cita f="fiore-semi" loc="§12.4" />.
+
+<SimSemiconductor
+  modo="mosfet"
+  consigna="Subí la tensión de puerta despacio desde 0: ¿en qué momento el MOSFET disipa más? Mirá la región y la potencia en 1 V, 2,5 V y 5 V."
+  tensionPuerta={2.5}
+/>
+
+Con 1 V está abierto y no disipa nada. Con 5 V está bien cerrado y disipa muy poco. Con 2,5 V está a medias y es cuando más calienta: unos 360 mW contra 10 mW. Una llave se usa en las puntas.
+
+El LED de un indicador es la carga más fácil para practicar, porque ya sabés limitarle la corriente:
+
+<SimCircuito
+  modo="led"
+  consigna="Cambiá la resistencia del LED: esa es la carga que un transistor prendería. ¿Qué corriente tendría que conducir la llave?"
+  tension={5}
+  caida={2}
+  resistencia={330}
+/>
+
+<Ojo titulo="El umbral no es la tensión de trabajo">
+
+$V_{GS(th)}$ es la tensión a la que el MOSFET **empieza** a conducir una corriente diminuta (250 µA en el IRLZ44N)<Cita f="ds-irlz44n" />. Un umbral de "1 a 2 V" no significa que con 2 V prenda del todo.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### El BJT en corte y saturación
+
+Antes de cablear, buscá el orden de patas en la hoja **de tu fabricante**. En el P2N2222A de onsemi la pata 1 es el colector, la 2 la base y la 3 el emisor<Cita f="ds-p2n2222a" />; no des por hecho que otro transistor de nombre parecido use el mismo.
+
+En corte no hay corriente de base, así que no hay corriente de colector. En saturación la corriente de colector la fija el circuito de afuera, y la ganancia $\beta$ deja de mandar<Cita f="fiore-semi" loc="§4.7" />.
+
+Como $\beta$ varía muchísimo entre piezas y con la temperatura, no se calcula con el valor típico. Se fuerza una relación chica, del orden de $I_C / I_B = 10$, para asegurar la saturación<Cita f="fiore-semi" loc="§4.7" />:
+
+<Formula nombre="Resistencia de base" tex="R_B = \frac{V_{pin} - V_{BE}}{I_B}, \qquad I_B = \frac{I_C}{10}">
+
+con $V_{BE}$ cerca de 0,7 V en silicio.
+
+</Formula>
+
+Con $V_{pin} = 5$ V y $R_B = 4{,}7$ kΩ, $I_B = 4{,}3/4700 = 915$ µA. Un LED de 1,8 V con 330 Ω pide 9,7 mA, o sea unas 10 veces la corriente de base: satura<Cita f="fiore-semi" loc="§4.7, ej. 4.3" />.
+
+Ahora el motor de 500 mA: $I_B = 50$ mA. Más que el máximo absoluto del pin. Y en saturación el 2N2222 puede tener hasta 1 V entre colector y emisor a 500 mA<Cita f="ds-p2n2222a" />: hasta 0,5 W de calor y un motor que recibe 5 V en vez de 6. Para esta carga no es la llave.
+
+### El MOSFET de canal N
+
+Con $V_{GS}$ por debajo del umbral la llave está abierta. Cerrada se parece a una resistencia chica, $R_{DS(on)}$<Cita f="mit6002-llave" />. Lo que importa en la hoja de datos es a **qué** $V_{GS}$ la garantizan. En el IRLZ44N<Cita f="ds-irlz44n" />:
+
+| $V_{GS}$ | $R_{DS(on)}$ máxima |
+|---|---|
+| 10 V | 22 mΩ |
+| 5 V | 25 mΩ |
+| 4 V | 35 mΩ |
+| 3,3 V | no la garantiza |
+
+Por eso se llama de **nivel lógico** (*logic level*): está especificado con tensiones de un pin de 5 V. Con un micro de 3,3 V hay que buscar otro que garantice $R_{DS(on)}$ a 2,5 o 3,3 V.
+
+<Formula nombre="Potencia en la llave cerrada" tex="P = I^2 \, R_{DS(on)}">
+
+$I$ es la corriente de la carga.
+
+</Formula>
+
+Para el motor, con la cota de 25 mΩ a 5 V: $P = 0{,}5^2 \cdot 0{,}025 = 6{,}25$ mW, y una caída de 12,5 mV. Ochenta veces menos calor que el BJT.
+
+### El circuito completo de una carga inductiva
+
+1. **Lado bajo** (*low side*): la carga va al positivo y el MOSFET N entre la carga y masa. La fuente queda en 0 V y el pin alcanza para manejarlo. Masa del micro y de las pilas **unidas**.
+2. **Resistencia serie de compuerta** (por ejemplo 220 Ω): la compuerta es un capacitor, y sin resistencia cada cambio es un pico de corriente en el pin. Más resistencia, conmutación más lenta<Cita f="ti-compuerta" />.
+3. **Resistencia compuerta-fuente** (por ejemplo 100 kΩ): mantiene la llave abierta mientras el pin todavía no maneja nada, durante el arranque<Cita f="ti-compuerta" loc="§3.5" />.
+4. **Diodo de rueda libre** (*flyback*) en paralelo con el motor, cátodo hacia el positivo. La corriente de una bobina no puede cortarse de golpe; sin un camino, la tensión sube hasta romper la llave<Cita f="fiore-semi" loc="§4.7" />. Tiene que bancar la corriente del motor y una tensión inversa mayor que la de las pilas. Para este caso, un 1N4001: 1 A promedio, picos cortos de 30 A y 50 V inversos<Cita f="ds-1n4001" />. Un diodo de señal chico, como el 1N4148, no está para esto.
+
+### El pico de arranque
+
+Los 500 mA son el motor **andando**. Al arrancar, o trabado, puede pedir varias veces eso: un ejemplo de diseño de TI supone 0,8 A en marcha y 2 A al arrancar<Cita f="ti-drv8833" loc="§8.2.1" />. Para el tuyo, usá la cota $I \approx V / R_{bobinado}$, con la resistencia medida en el motor desconectado: 6 V sobre 3 Ω serían 2 A. Con ese número se revisa todo: la llave ($2^2 \cdot 0{,}025 = 0{,}1$ W, el IRLZ44N va sobrado), el diodo (su pico admisible) y las pilas, que tienen que entregarlo sin hundirse.
+
+En el **lado alto** (*high side*) la llave va entre el positivo y la carga; en el bajo, entre la carga y masa<Cita f="ti-motor" />. Es útil si la carga tiene que quedar conectada a masa, pero un MOSFET N necesita la compuerta **por encima** de la alimentación; se usa un canal P o un circuito que genere esa tensión<Cita f="ti-loadswitch" loc="§3.1" />.
+
+<Profundizar titulo="El transistor como ladrillo de los chips (CMOS)">
+
+En la lógica **CMOS**, cada compuerta combina MOSFET de canal N, que conectan la salida a masa, con canal P, que la conectan a la alimentación, de modo que cuando unos conducen los otros no. Un inversor son dos transistores<Cita f="mit6004-cmos" />.
+
+Como en reposo no hay camino directo de la alimentación a masa, idealmente no consume<Cita f="mit6004-cmos" />. El gasto principal aparece al cambiar de estado, cargando y descargando la capacidad de cada nodo; los transistores muy chicos reales suman además fugas en reposo<Cita f="mit6004-energia" />. Es la misma idea de este tema, repetida millones de veces.
+
+</Profundizar>
+
+</Formal>

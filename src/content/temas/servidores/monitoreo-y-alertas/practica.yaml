@@ -92,6 +92,35 @@ ejercicios:
     justificacion: En Linux el load average también cuenta procesos esperando E/S sin poder interrumpirse. Un disco o un montaje lento pueden subir el load con la CPU casi ociosa; mirá la columna `b` y `wa` de `vmstat`.
     fuente: uptime-man
 
+  - id: e-agotamiento-presupuesto
+    tipo: numerico
+    enunciado: |
+      Un servicio tiene un SLO de 99,9 % de pedidos exitosos en 30 días (presupuesto de error: 0,1 %). Desde ahora falla el 1 % de los pedidos, con tráfico parejo, y el presupuesto está entero. ¿En cuántos **días** se agota?
+    respuesta: 3
+    tolerancia:
+      absoluta: 0.05
+    unidad: días
+    explicacion: |
+      La velocidad de consumo es $1\% / 0{,}1\% = 10$. A velocidad 1 el presupuesto dura 30 días, así que a velocidad 10 dura $30 / 10 = 3$ días.
+    erroresComunes:
+      - valor: 10
+        explicacion: Ese es la velocidad de consumo, no los días. Falta dividir 30 por 10.
+      - valor: 30
+        explicacion: Treinta días es lo que dura a velocidad 1, o sea fallando exactamente el 0,1 %.
+    fuente: sre-workbook-slo
+  - id: e-senal-metrica
+    tipo: emparejar
+    enunciado: Estás armando el tablero de una API. Uní cada señal dorada con la métrica que la mide.
+    pares:
+      - { izquierda: 'Latencia', derecha: 'Percentil 95 del tiempo de respuesta' }
+      - { izquierda: 'Tráfico', derecha: 'Pedidos por segundo' }
+      - { izquierda: 'Errores', derecha: 'Porcentaje de respuestas 5xx' }
+      - { izquierda: 'Saturación', derecha: 'Cola de pedidos de entrada y salida del disco' }
+    distractores: ['Cantidad de versiones desplegadas']
+    explicacion: |
+      Latencia es cuánto tarda, tráfico cuánta demanda llega, errores cuánto falla y saturación qué tan lleno está el recurso que limita.
+    fuente: sre-monitoring
+
 casos:
   - id: c-disco-96-de-madrugada
     titulo: Son las 3:12 y el disco de /var está al 96 %
@@ -166,3 +195,60 @@ problemas:
     ubicacion: cláusula for y ejemplo de regla
     url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
     dificultad: intermedio
+
+trivia:
+  - id: q-promedio-con-un-lento
+    pregunta: 'Nueve pedidos tardan 100 ms y uno tarda 10.000 ms. ¿Cuánto da la latencia promedio?'
+    opciones:
+      - { texto: '1.090 ms', correcta: true }
+      - { texto: '100 ms' }
+      - { texto: '5.050 ms' }
+      - { texto: '10.000 ms' }
+    explicacion: 'La suma es 10.900 ms y dividida por 10 da 1.090 ms. Ese número no describe a nadie: nueve pedidos tardaron 100 ms y uno 10 segundos. Por eso se mira la distribución.'
+    dificultad: basico
+    fuente: sre-monitoring
+    ubicacion: 'Worrying About Your Tail'
+  - id: q-vmstat-espera-es
+    pregunta: 'En vmstat, ¿qué columna de CPU muestra el tiempo esperando entrada y salida?'
+    opciones:
+      - { texto: 'wa', correcta: true }
+      - { texto: 'us' }
+      - { texto: 'sy' }
+      - { texto: 'id' }
+    explicacion: 'wa es el tiempo esperando E/S. us es código de usuario, sy es del kernel e id es CPU ociosa.'
+    dificultad: intermedio
+    fuente: vmstat-man
+    ubicacion: 'CPU'
+  - id: q-alerta-sin-accion
+    pregunta: 'Una alerta de guardia suena seguido y nunca hay nada que hacer. ¿Qué corresponde?'
+    opciones:
+      - { texto: 'Sacarla de la guardia o cambiar la regla', correcta: true }
+      - { texto: 'Mandarla a más personas' }
+      - { texto: 'Subirle la severidad para que la miren' }
+      - { texto: 'Dejarla igual y silenciarla a mano cada vez' }
+    explicacion: 'La guía de Prometheus pide pocas alertas y evitar avisos donde no hay nada para hacer. Lo demás multiplica el ruido y esconde las que importan.'
+    dificultad: basico
+    fuente: prom-practices
+    ubicacion: 'What to alert on'
+  - id: q-velocidad-uno
+    pregunta: 'Consumís el presupuesto de error de 30 días a velocidad 1 (burn rate 1). ¿Cuándo se agota?'
+    opciones:
+      - { texto: 'Justo a los 30 días', correcta: true }
+      - { texto: 'En 1 día' }
+      - { texto: 'En 3 días' }
+      - { texto: 'Nunca se agota' }
+    explicacion: 'Velocidad 1 significa gastar al ritmo exacto que permite el objetivo: el presupuesto dura toda la ventana.'
+    dificultad: intermedio
+    fuente: sre-workbook-slo
+    ubicacion: 'Table 5-4'
+  - id: q-metodo-red
+    pregunta: '¿Qué tres cosas mide el método RED en un servicio?'
+    opciones:
+      - { texto: 'Tasa de pedidos, errores y duración', correcta: true }
+      - { texto: 'Recursos, errores y disco' }
+      - { texto: 'Utilización, saturación y errores' }
+      - { texto: 'Red, energía y disponibilidad' }
+    explicacion: 'RED son Rate, Errors y Duration, pensado para servicios. Utilización, saturación y errores es el método USE, pensado para recursos.'
+    dificultad: avanzado
+    fuente: grafana-metodos
+    ubicacion: 'RED method'

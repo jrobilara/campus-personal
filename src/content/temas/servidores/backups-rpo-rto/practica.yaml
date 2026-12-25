@@ -128,6 +128,38 @@ ejercicios:
     justificacion: Un backup sin errores solo prueba que se escribió una copia. La guía del NIST pide probar los respaldos con regularidad para verificar que los archivos se pueden recuperar sin errores.
     fuente: nist-800-34
 
+  - id: e-cadena-incremental
+    tipo: numerico
+    enunciado: |
+      El domingo se hace un respaldo completo de 100 GB. De lunes a sábado, cada noche, un incremental de 5 GB. El servidor falla el jueves antes de que corra el respaldo de ese día. ¿Cuántos **GB** hay que leer para restaurar hasta el último respaldo disponible?
+    respuesta: 115
+    tolerancia:
+      absoluta: 0
+    unidad: GB
+    explicacion: |
+      El último respaldo es el del miércoles. Hacen falta 4 archivos: el completo del domingo y los incrementales de lunes, martes y miércoles. En total, $100 + 3 \times 5 = 115$ GB.
+    erroresComunes:
+      - valor: 105
+        explicacion: Sumaste solo el último incremental. Cada incremental guarda lo cambiado desde el respaldo anterior, así que hacen falta todos.
+      - valor: 120
+        explicacion: Contaste el incremental del jueves, que no llegó a correr.
+    fuente: nist-800-34
+  - id: e-orden-restaurar-base
+    tipo: ordenar
+    enunciado: |
+      Hay que restaurar una base desde un respaldo completo y sus incrementales, después de un incidente de seguridad. Ordená los pasos. El incidente ya está reportado. Primero se frena el daño y se guarda la evidencia: hasta entonces no se hace nada con los respaldos. Antes de restaurar nada se decide a qué punto volver. El tiempo total se anota cuando los usuarios ya pueden volver a trabajar, porque eso es lo que se compara con el RTO.
+    pasos:
+      - Aislar el equipo afectado y guardar evidencia de lo que pasó.
+      - Elegir un punto del pasado anterior a la intrusión.
+      - Restaurar el respaldo completo en un entorno limpio.
+      - Aplicar en orden los incrementales hasta el punto elegido.
+      - Verificar que los datos están completos y que la puerta de entrada del atacante quedó cerrada.
+      - Volver a poner el servicio a disposición de los usuarios.
+      - Anotar cuánto llevó desde la caída y compararlo con el RTO.
+    explicacion: |
+      Primero se frena el daño, después se decide el punto, porque de eso depende qué archivos usás. El completo va antes que los incrementales porque ellos son cambios sobre él. No se entrega un servicio sin verificar los datos ni con la entrada todavía abierta.
+    fuente: cisa-ransomware
+
 casos:
   - id: c-ransomware-viernes
     titulo: Son las 3:20 y los archivos tienen una extensión rara
@@ -234,3 +266,60 @@ problemas:
     ubicacion: §3.2.1 (MTD, RTO, RPO), §3.4.2 (backups) y §3.5.1 (pruebas)
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf
     dificultad: intermedio
+
+trivia:
+  - id: q-replica-borrado
+    pregunta: 'Tenés un servidor PostgreSQL en espera que aplica los cambios del principal. Alguien borra una tabla en el principal. ¿Qué pasa en el de espera?'
+    opciones:
+      - { texto: 'El borrado también se aplica ahí', correcta: true }
+      - { texto: 'La tabla queda guardada ahí como respaldo' }
+      - { texto: 'Se cancela el borrado en los dos' }
+      - { texto: 'El de espera avisa y pide confirmación' }
+    explicacion: 'El servidor en espera aplica continuamente los cambios del principal, incluidos los errores. Una réplica sirve para seguir funcionando si cae un equipo, no para volver atrás.'
+    dificultad: basico
+    fuente: postgres-standby
+    ubicacion: '§26.2.2'
+  - id: q-restaurar-con-diferencial
+    pregunta: 'Usás un completo el domingo y diferenciales diarios. Falla el viernes. ¿Qué necesitás para restaurar lo más reciente?'
+    opciones:
+      - { texto: 'El completo y el último diferencial', correcta: true }
+      - { texto: 'El completo y todos los diferenciales' }
+      - { texto: 'Solo el último diferencial' }
+      - { texto: 'Solo el completo del domingo' }
+    explicacion: 'Cada diferencial junta todo lo cambiado desde el último completo, así que alcanza con el más nuevo. Con incrementales necesitarías toda la cadena.'
+    dificultad: intermedio
+    fuente: nist-800-34
+    ubicacion: '§5.1.2, pp. 44-45'
+  - id: q-incremental-faltante
+    pregunta: 'Tenés completo e incrementales de lunes, martes y miércoles. El del martes está dañado. ¿Hasta qué día recuperás con seguridad?'
+    opciones:
+      - { texto: 'Hasta el lunes', correcta: true }
+      - { texto: 'Hasta el miércoles' }
+      - { texto: 'Solo hasta el domingo' }
+      - { texto: 'No se puede recuperar nada' }
+    explicacion: 'El miércoles guarda solo lo cambiado desde el martes, así que sin el martes la cadena se corta. El completo y el lunes siguen sirviendo.'
+    dificultad: intermedio
+    fuente: nist-800-34
+    ubicacion: '§5.1.2, p. 44'
+  - id: q-inmutable-protege
+    pregunta: '¿Contra qué protege sobre todo una copia inmutable?'
+    opciones:
+      - { texto: 'Que alguien borre o pise los datos guardados', correcta: true }
+      - { texto: 'Que la copia tarde demasiado en restaurarse' }
+      - { texto: 'Que los datos robados se publiquen' }
+      - { texto: 'Que el origen ya venga con archivos corruptos' }
+    explicacion: 'La inmutabilidad impide borrar y sobrescribir. No acelera la restauración, no evita que te copien los datos y guarda fielmente lo que le mandes, aunque venga roto.'
+    dificultad: avanzado
+    fuente: cisa-ransomware
+    ubicacion: 'Parte 1'
+  - id: q-rto-real
+    pregunta: 'Se cayó todo a las 10:00, volviste a dar servicio a las 18:00 con los datos de las 08:00. ¿Cuánto fue el tiempo de recuperación real?'
+    opciones:
+      - { texto: '8 horas', correcta: true }
+      - { texto: '2 horas' }
+      - { texto: '10 horas' }
+      - { texto: '18 horas' }
+    explicacion: 'De las 10:00 a las 18:00 el servicio estuvo caído: 8 horas. Las 2 horas entre las 08:00 y las 10:00 son los datos perdidos, que se comparan con el RPO.'
+    dificultad: basico
+    fuente: nist-800-34
+    ubicacion: '§3.2.1, p. 17'

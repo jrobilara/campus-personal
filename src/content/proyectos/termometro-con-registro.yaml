@@ -1,0 +1,217 @@
+titulo: Termómetro que anota y grafica
+resumen: Saber cuánto se calienta de verdad la pieza o el rack y a qué hora, con un registro propio por minuto y dos sensores que se controlan entre sí.
+area: electronica
+temas:
+  - electronica/adc-dac-y-pwm
+  - electronica/microcontroladores-y-buses
+  - electronica/sensores-e-iot
+tipo: hardware
+magnitud: mediano
+horas: { min: 10, max: 14 }
+costo: { usdMin: 15, usdMax: 35, fecha: "2026-12", nota: "Pico W (USD 6), DS18B20 sumergible (USD 10), piezas y cargador; tiendas de EE. UU., sin envío ni impuestos" }
+dificultad: intermedio
+alimentacion: usb
+materiales:
+  - { nombre: Raspberry Pi Pico W con patas soldadas y cable USB de datos }
+  - { nombre: "Termistor NTC de 10 kΩ con su constante B conocida (acá, 3950)" }
+  - { nombre: Sensor digital DS18B20 }
+  - { nombre: "Resistencias de 10 kΩ (1 %) y 4,7 kΩ", cantidad: "1 + 1" }
+  - { nombre: Protoboard y cables }
+  - { nombre: Cargador USB comercial de 5 V }
+  - { nombre: PC con Python 3, Mosquitto y mpremote, nota: Queda en tu red local }
+prerrequisitos:
+  - Usar la terminal y correr un script de Python
+  - Cargar MicroPython en la Pico W
+pasos:
+  - id: s-divisor
+    titulo: Armá el termistor en un divisor
+    detalle: >-
+      Con el USB desconectado: de 3V3(OUT) una resistencia de 10 kΩ a GP26, y de GP26 el NTC a AGND. A 25 °C los dos valen 10 kΩ y leés 1,65 V; a 0 °C unos 2,5 V y a 50 °C unos 0,87 V: siempre dentro de 0 a 3,3 V. El termistor disipa menos de 0,3 mW, así que casi no se calienta solo. El DS18B20: GND, VDD a 3V3 y el dato a GP15, con 4,7 kΩ entre dato y 3V3. En el encapsulado suelto (TO-92), con la cara plana hacia vos y las patas hacia abajo: GND, dato, VDD (confirmalo en la hoja). En la versión sumergible los colores cambian según el vendedor: miralos en su ficha. Al revés se calienta: no lo toques, desenchufá primero.
+    fuente: ds18b20
+  - id: s-grados
+    titulo: Convertí cuentas a grados
+    detalle: >-
+      read_u16() devuelve de 0 a 65535 para 0 a 3,3 V. Con x = lectura / 65535, la resistencia es R = 10000 × x / (1 − x), y la temperatura sale de 1/T = 1/298,15 + ln(R/10000)/B, con T en kelvin. Probalo en el REPL y apretá el NTC con los dedos: tiene que subir. Si baja al calentar, cambiaste de lugar el NTC y la resistencia fija.
+    fuente: hmc-temp
+  - id: s-calibrar
+    titulo: Calibrá en dos temperaturas contra el digital
+    detalle: |-
+      Juntá los dos sensores, sin mojarlos. Anotá ambos a temperatura ambiente fría y después en un lugar tibio (sobre el router, al sol detrás de un vidrio), esperando 10 minutos cada vez. El digital se lee en el REPL:
+
+      ```
+      import onewire, ds18x20, time; from machine import Pin
+      ds = ds18x20.DS18X20(onewire.OneWire(Pin(15)))
+      ds.convert_temp(); time.sleep_ms(750); print(ds.read_temp(ds.scan()[0]))
+      ```
+
+      Para el NTC usá la cuenta del paso anterior. Con esos dos pares corregís el NTC con una recta (R1 y R2 son el NTC; X1 y X2 el digital). Ojo: el DS18B20 tiene ±0,5 °C de error propio: calibrado, el NTC coincide con él, no con la verdad.
+    fuente: ds18b20
+  - id: s-ruido
+    titulo: Promediá y mirá cuánto baja el ruido
+    detalle: >-
+      Tomá 100 lecturas seguidas de una sola muestra y 100 promediadas de a 64, y compará máximo menos mínimo. Anotá las dos cifras. El promedio baja el ruido, pero no arregla una mala calibración.
+  - id: s-broker
+    titulo: Prepará el broker en tu PC
+    detalle: >-
+      Creá el usuario con mosquitto_passwd -c claves pico (desde la versión 2.0 hay que declarar la autenticación). En el archivo de configuración: listener 1883, allow_anonymous false y password_file con la ruta a claves. Arrancá con mosquitto -c mosquitto.conf y en otra terminal: mosquitto_sub -u pico -P tu-clave -t pieza/temp. Si dice que el puerto está en uso, detené antes el servicio de Mosquitto. No abras el puerto en el router. En 1883 la clave viaja sin cifrar: usá una que no repitas en ningún lado.
+    fuente: mosquitto
+  - id: s-programa-1
+    titulo: "Programa, parte 1: wifi, sensores y hora"
+    detalle: |-
+      Instalá la librería con mpremote mip install umqtt.simple. Creá config.py con WIFI, CLAVE, BROKER (IP de la PC), USUARIO y PASS. main.py, parte 1:
+      ```
+      import math, time, network, ntptime, onewire, ds18x20
+      from machine import ADC, Pin
+      from umqtt.simple import MQTTClient
+      from config import WIFI, CLAVE, BROKER, USUARIO, PASS
+
+      B = 3950                       # el de la hoja de tu NTC
+      R1, X1, R2, X2 = 0, 0, 40, 40  # calibracion: crudo y patron, en dos puntos
+
+      adc = ADC(Pin(26))
+      ds = ds18x20.DS18X20(onewire.OneWire(Pin(15)))
+      rom = ds.scan()[0]
+      wlan = network.WLAN(network.STA_IF)
+
+      def conectar():
+          wlan.active(True)
+          if not wlan.isconnected():
+              wlan.connect(WIFI, CLAVE)
+              for _ in range(20):
+                  if wlan.isconnected():
+                      break
+                  time.sleep(1)
+          return wlan.isconnected()
+      ```
+    fuente: micropython
+  - id: s-programa-2
+    titulo: "Programa, parte 2: convertir y poner en hora"
+    detalle: |-
+      Sigue en el mismo main.py. Sin hora de internet no arranca el registro.
+      ```
+      def crudo():
+          x = sum(adc.read_u16() for _ in range(64)) / 64 / 65535
+          if not 0.001 < x < 0.999:
+              return float("nan")   # NTC desconectado o en corto
+          r = 10000 * x / (1 - x)
+          return 1 / (1 / 298.15 + math.log(r / 10000) / B) - 273.15
+
+      while True:                    # sin hora no hay registro
+          try:
+              if conectar():
+                  ntptime.settime()  # deja el reloj en UTC
+                  break
+          except OSError:
+              pass
+          time.sleep(5)
+      ```
+    fuente: micropython
+  - id: s-programa-3
+    titulo: "Programa, parte 3: medir, guardar y publicar"
+    detalle: |-
+      Guarda primero en la memoria de la placa y después publica: si se cae el wifi no perdés datos. Horas en UTC (Argentina: restá 3).
+      ```
+      while True:
+          proximo = time.time() // 60 * 60 + 60
+          while time.time() < proximo:
+              time.sleep_ms(200)
+          try:
+              ds.convert_temp()
+              time.sleep_ms(750)
+              digital = "%.2f" % ds.read_temp(rom)
+          except Exception:
+              digital = ""
+          t = crudo()
+          t = X1 + (t - R1) * (X2 - X1) / (R2 - R1)
+          linea = "%04d-%02d-%02d %02d:%02d" % time.gmtime()[:5] + ",%.2f,%s" % (t, digital)
+          with open("datos.csv", "a") as f:
+              f.write(linea + "\n")
+          print(linea)
+          try:
+              if conectar():
+                  c = MQTTClient("pico", BROKER, user=USUARIO, password=PASS)
+                  c.connect()
+                  c.publish(b"pieza/temp", linea)
+                  c.disconnect()
+          except Exception:
+              print("no pude publicar; queda en datos.csv")
+      ```
+    fuente: umqtt
+  - id: s-graficar
+    titulo: Dejalo 48 horas y graficá
+    detalle: >-
+      Borrá antes las pruebas con mpremote rm :datos.csv. Usá el cargador comercial, ventilado y sin tapar, con todo a la sombra y lejos del microondas y de la estufa. Si medís un rack, dejá la placa afuera, sobre algo aislante: sin tocar chapa, lejos de las zapatillas y nunca dentro de un equipo. Son unas 2900 líneas, cerca de 100 KB. Cada reinicio agrega al final del mismo archivo. Al terminar, conectá la PC (se corta el registro) y bajalo con mpremote cp :datos.csv . (con el punto final). Abrilo en una planilla y graficá las dos temperaturas contra la hora.
+    fuente: picow
+  - id: s-huecos
+    titulo: Contá huecos y diferencia con un script
+    detalle: |-
+      Corré esto en la PC, junto a datos.csv. Si cuenta lecturas sin NTC (un nan), hubo un mal contacto:
+
+      ```
+      import csv
+      from datetime import datetime
+
+      filas = [f for f in csv.reader(open("datos.csv")) if len(f) == 3 and f[2]]
+      horas = [datetime.strptime(f[0], "%Y-%m-%d %H:%M") for f in filas]
+      saltos = [(b - a).total_seconds() / 60 for a, b in zip(horas, horas[1:])]
+      todas = [abs(float(f[1]) - float(f[2])) for f in filas]
+      dif = sorted(d for d in todas if d == d)   # d != d es un nan
+      print("lecturas sin NTC:", len(todas) - len(dif))
+      print("horas cubiertas:", (horas[-1] - horas[0]).total_seconds() / 3600)
+      print("huecos:", sum(s > 1 for s in saltos))
+      print("diferencia mediana:", dif[len(dif) // 2])
+      ```
+  - id: s-explicar
+    titulo: Explicá cada subida
+    detalle: >-
+      Marcá en el gráfico cada subida de más de 1 °C y anotá la causa: sol en la ventana, la PC trabajando, una puerta cerrada, la cocina. Las que no puedas explicar, repetilas un día más con un apunte de horarios.
+listoCuando:
+  - 48 horas seguidas con 0 huecos según el script
+  - La diferencia mediana entre el NTC calibrado y el DS18B20 es menor a 0,5 °C
+seguridad:
+  - "Solo USB: la Pico W desde la PC o un cargador comercial. Nada de 220 V a la vista y no tapes el cargador."
+  - Desenchufá antes de cambiar cables; una resistencia o sensor mal puesto puede poner 3V3 contra GND
+  - "Las entradas de la Pico no toleran 5 V: alimentá los sensores desde 3V3"
+  - Sensores siempre secos, salvo que uses la versión sumergible y solo por su cápsula
+seguir:
+  - Alarma al celular cuando pase de un umbral, suscribiéndote al tópico desde la red de casa
+  - "Sumar TLS (puerto 8883) al broker, que es parte del mínimo de seguridad de un equipo IoT"
+  - "Modo de bajo consumo a pilas: VSYS admite 1,8 a 5,5 V, así que 3 AA sí y 4 alcalinas nuevas (6,4 V) no. Nunca con las pilas y el USB a la vez: el USB las cargaría y pueden reventar"
+fuentes:
+  - id: ds18b20
+    tipo: doc-oficial
+    autor: Dallas Semiconductor (hoy Analog Devices)
+    titulo: DS18B20, hoja de datos
+    url: https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf
+    ubicacion: "Features, Powering the DS18B20 y AC/DC electrical characteristics"
+  - id: hmc-temp
+    tipo: curso-abierto
+    autor: Harvey Mudd College, curso E80
+    titulo: Temperature Measurements (notas de clase)
+    url: https://pages.hmc.edu/spjut/NewE80/PDFs/TemperatureMeasurementLecNotes.pdf
+    edicion: Spring 2012
+    ubicacion: "Thermistors (Steinhart-Hart; con solo el término B1 queda la forma con B = 1/B1) y Calibration"
+    academica: true
+  - id: micropython
+    tipo: doc-oficial
+    autor: MicroPython
+    titulo: Quick reference for the RP2
+    url: https://docs.micropython.org/en/latest/rp2/quickref.html
+    ubicacion: ADC, OneWire, WLAN y RTC
+  - id: umqtt
+    tipo: doc-oficial
+    autor: MicroPython (micropython-lib)
+    titulo: umqtt.simple, código fuente
+    url: https://raw.githubusercontent.com/micropython/micropython-lib/master/micropython/umqtt.simple/umqtt/simple.py
+  - id: mosquitto
+    tipo: doc-oficial
+    autor: Eclipse Mosquitto
+    titulo: Authentication methods
+    url: https://mosquitto.org/documentation/authentication-methods/
+  - id: picow
+    tipo: doc-oficial
+    autor: Raspberry Pi Ltd
+    titulo: Raspberry Pi Pico W, product brief
+    url: https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008313-DS-1-pico-w-product-brief.pdf
+    ubicacion: "Alimentación de entrada 1,8 a 5,5 V"
+fechaVerificacion: 2026-12-24

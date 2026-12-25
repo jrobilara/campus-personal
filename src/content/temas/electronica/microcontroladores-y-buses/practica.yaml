@@ -1,0 +1,222 @@
+tarjetas:
+  - id: t-micro-vs-microprocesador
+    frente: ¿Qué trae adentro un **microcontrolador** que un microprocesador suelto no?
+    dorso: La memoria de programa, la RAM y los periféricos (temporizadores, puertos serie, etc.) en el mismo chip.
+  - id: t-entrada-flotante
+    frente: Tenés una entrada con un botón a masa y sin resistencia. ¿Qué lee con el botón suelto?
+    dorso: Cualquier cosa, porque queda **flotando**. Hace falta un pull-up (puede ser el interno).
+    fuente: atmega328p
+  - id: t-volatile
+    frente: ¿Por qué una variable que cambia una interrupción se declara `volatile`?
+    dorso: Para que el compilador la vuelva a leer de memoria, porque puede cambiar sin que el código que la lee lo vea.
+    fuente: berkeley-es
+  - id: t-watchdog
+    frente: ¿Qué hace el **watchdog** si tu programa se cuelga y no lo resetea?
+    dorso: Reinicia el micro (o dispara una interrupción) cuando se vence el plazo.
+    fuente: atmega328p
+  - id: t-i2c-pullups
+    frente: ¿Quién pone el nivel alto en SDA y SCL de un bus I2C?
+    dorso: Las resistencias de **pull-up**; los chips solo pueden tirar la línea a masa.
+    fuente: um10204
+  - id: t-i2c-nack
+    frente: En I2C mandás una dirección y SDA queda alta en el noveno pulso. ¿Qué significa?
+    dorso: NACK. Nadie confirmó, así que revisá la dirección, el cableado y la alimentación del periférico.
+    fuente: um10204
+  - id: t-uart-cruce
+    frente: ¿Cómo se conectan TX y RX entre dos placas por UART?
+    dorso: Cruzados, el TX de una al RX de la otra, y con las masas unidas.
+  - id: t-spi-seleccion
+    frente: En SPI, ¿cómo sabe un periférico que le hablan a él?
+    dorso: Porque el controlador pone en bajo su pata de selección (SS o CS).
+    fuente: atmega328p
+
+ejercicios:
+  - id: e-uart-caudal
+    tipo: numerico
+    enunciado: |
+      Querés volcar un registro de 4800 bytes por UART a 9600 baudios, en 8N1, sin pausas. ¿Cuántos segundos tarda?
+    respuesta: 5
+    tolerancia:
+      absoluta: 0.05
+    unidad: s
+    explicacion: |
+      En 8N1 cada byte ocupa 10 bits. $9600/10 = 960$ bytes por segundo, y $4800/960 = 5$ s.
+    erroresComunes:
+      - valor: 4
+        explicacion: Dividiste por 8 bits por byte. Faltan el bit de inicio y el de parada.
+    fuente: atmega328p
+  - id: e-timer-un-milisegundo
+    tipo: numerico
+    enunciado: |
+      Tu micro corre a 16 MHz y el temporizador tiene un divisor previo (*prescaler*) de 64. ¿Cuántas cuentas del temporizador entran en 1 ms?
+    respuesta: 250
+    tolerancia:
+      absoluta: 0.5
+    unidad: cuentas
+    explicacion: |
+      El temporizador avanza a $16\,000\,000/64 = 250\,000$ cuentas por segundo, o sea 250 por milisegundo. En el modo de comparación con reinicio (CTC, §14.7.2 de la hoja de datos) la cuenta arranca en 0 y vuelve a 0 al llegar al valor de comparación, así que hay que cargar 249.
+    erroresComunes:
+      - valor: 16000
+        explicacion: Te olvidaste del divisor previo de 64.
+    fuente: atmega328p
+  - id: e-orden-escritura-i2c
+    tipo: ordenar
+    enunciado: Ordená lo que pasa cuando el controlador **escribe un byte** en un periférico I2C y termina.
+    pasos:
+      - El controlador genera la condición START.
+      - Manda la dirección de 7 bits y el bit de escritura.
+      - El periférico baja SDA para confirmar su dirección.
+      - El controlador manda el byte de datos.
+      - El periférico confirma ese byte con ACK.
+      - El controlador genera la condición STOP.
+    explicacion: Cada byte, incluido el de la dirección, lleva su noveno pulso de confirmación antes de seguir.
+    fuente: um10204
+  - id: e-emparejar-buses
+    tipo: emparejar
+    enunciado: Uní cada bus con el rasgo que lo distingue.
+    pares:
+      - { izquierda: UART, derecha: No comparte reloj y ambos acuerdan la velocidad antes }
+      - { izquierda: I2C, derecha: Dos líneas compartidas y cada chip con su dirección }
+      - { izquierda: SPI, derecha: Reloj y una pata de selección por periférico }
+    distractores: [Una sola línea y sin masa]
+    explicacion: Todas las conexiones por cable de este tipo necesitan una referencia de masa común.
+    fuente: atmega328p
+  - id: e-pantalla-negra
+    tipo: opcion-multiple
+    enunciado: Un escáner de I2C (que prueba todas las direcciones) no encuentra ningún dispositivo. La pantalla está alimentada y con la masa unida. ¿Qué revisás primero?
+    opciones:
+      - texto: Que SDA y SCL estén en las patas correctas y tengan pull-ups.
+        correcta: true
+        explicacion: Sin pull-ups o con las líneas cambiadas, nadie ve una transmisión válida y no llega ningún ACK.
+      - texto: La fuente tipográfica que usa la librería.
+        explicacion: La fuente se usa después de que el chip contesta; acá no contesta nadie.
+      - texto: Subir a 400 kbit/s para que responda más rápido.
+        explicacion: Más velocidad exige flancos más rápidos y empeora un bus con problemas.
+      - texto: Cruzar TX con RX.
+        explicacion: TX y RX son de UART; I2C usa SDA y SCL.
+    fuente: um10204
+
+casos:
+  - id: c-consola-basura
+    titulo: La consola muestra símbolos raros
+    rol: Estás armando una estación meteorológica casera, con un micro de 16 MHz conectado por USB a tu PC.
+    contexto: |
+      El programa imprime la temperatura por el puerto serie, pero en el monitor solo aparecen caracteres ilegibles.
+      El micro usa 115200 baudios.
+    inicio: primer-paso
+    nodos:
+      - id: primer-paso
+        tipo: decision
+        texto: ¿Qué probás primero?
+        opciones:
+          - texto: Comparo la velocidad del monitor serie con la del programa.
+            va: velocidad
+            consecuencia: El monitor está en 9600. Lo pasás a 115200 y ahora se lee a medias, con algunas letras cambiadas.
+          - texto: Cambio el sensor de temperatura.
+            va: final-mal
+            consecuencia: El sensor no tiene nada que ver con cómo se ven las letras. Seguís igual y gastaste plata.
+      - id: velocidad
+        tipo: decision
+        texto: Las dos puntas dicen 115200 y todavía hay errores. ¿Y ahora?
+        opciones:
+          - texto: Calculo el error de baudios con mi cristal y bajo a una velocidad que salga limpia, como 9600.
+            va: final-bien
+            consecuencia: A 16 MHz, 115200 tiene −3,5 % de error, por encima de lo recomendado. El modo de doble velocidad mejora (+2,1 %) pero sigue fuera de su límite (±1,5 %). Con 9600 el texto sale perfecto.
+          - texto: Agrego una pausa larga entre letra y letra.
+            va: final-regular
+            consecuencia: Mejora un poco porque el receptor se vuelve a sincronizar en cada inicio, pero siguen apareciendo letras mal.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Anotás en el README la velocidad elegida y por qué. La próxima vez no perdés la tarde.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Entregás una consola que a veces miente, y un día una cifra corrupta te hace buscar un problema que no existe.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Cambiaste piezas al azar y el problema sigue exactamente igual.
+    leccion: |
+      Texto basura en una consola serie casi siempre es velocidad o formato que no coinciden. Mirá también el error real de baudios de tu reloj, no solo el número configurado.
+    fuente: atmega328p
+
+problemas:
+  - id: p-tabla-baudios
+    enunciado: Con la fórmula de la hoja de datos, calculá el registro de baudios y el error porcentual para 38400 y 57600 con un cristal de 16 MHz, y compará tus resultados con la tabla del fabricante.
+    fuente: atmega328p
+    ubicacion: §19.3 (fórmulas) y Tabla 19-12
+    dificultad: intermedio
+  - id: p-isr-concurrencia
+    enunciado: Estudiá el ejemplo del contador que descuenta una interrupción y explicá por escrito qué pasa si la interrupción cae entre la comparación y el resto del bucle. Después probalo en tu placa con un LED.
+    fuente: berkeley-es
+    ubicacion: diapositivas 23 a 27
+    dificultad: intermedio
+
+trivia:
+  - id: q-bits-por-byte
+    pregunta: En UART 8N1, ¿cuántos bits viajan por la línea para mandar un byte?
+    opciones:
+      - { texto: "10", correcta: true }
+      - { texto: "8" }
+      - { texto: "9" }
+      - { texto: "11" }
+    explicacion: Uno de inicio, ocho de datos y uno de parada. No hay bit de paridad (la N de 8N1).
+    dificultad: basico
+    fuente: atmega328p
+    ubicacion: §19.4
+  - id: q-pin-pullup
+    pregunta: ¿Qué lee una entrada con pull-up activo y un botón a masa, con el botón apretado?
+    opciones:
+      - { texto: Un 0, correcta: true }
+      - { texto: Un 1 }
+      - { texto: Un valor al azar }
+      - { texto: La mitad de VCC }
+    explicacion: Al apretar, el botón conecta la pata a masa y le gana al pull-up, que es una resistencia grande.
+    dificultad: basico
+    fuente: atmega328p
+    ubicacion: §13.2
+  - id: q-i2c-lineas
+    pregunta: ¿Cuáles son las dos líneas de señal de I2C?
+    opciones:
+      - { texto: SDA y SCL, correcta: true }
+      - { texto: TX y RX }
+      - { texto: MOSI y MISO }
+      - { texto: CPOL y CPHA }
+    explicacion: SDA lleva los datos y SCL el reloj. TX y RX son de UART, MOSI y MISO de SPI.
+    dificultad: basico
+    fuente: um10204
+    ubicacion: §3.1.1
+  - id: q-spi-modos
+    pregunta: En SPI, ¿qué definen CPOL y CPHA?
+    opciones:
+      - { texto: El reposo del reloj y el flanco en que se muestrea, correcta: true }
+      - { texto: La velocidad del reloj y el largo de la trama }
+      - { texto: La dirección del periférico y la paridad }
+      - { texto: La tensión de alimentación y la del nivel alto }
+    explicacion: Las dos juntas dan cuatro modos, y ambas puntas tienen que usar el mismo.
+    dificultad: intermedio
+    fuente: atmega328p
+    ubicacion: §18.4
+  - id: q-volatile
+    pregunta: ¿Para qué sirve `volatile` en una variable que modifica una interrupción?
+    opciones:
+      - { texto: Obliga al compilador a releerla cada vez, correcta: true }
+      - { texto: Impide que la interrupción la toque mientras se lee }
+      - { texto: La guarda para que sobreviva a un corte de luz }
+      - { texto: La mueve a un registro más rápido }
+    explicacion: Solo afecta las optimizaciones del compilador. No vuelve atómico el acceso.
+    dificultad: intermedio
+    fuente: berkeley-es
+    ubicacion: diapositiva 23
+  - id: q-i2c-orden-bits
+    pregunta: ¿Qué bit de cada byte sale primero en I2C?
+    opciones:
+      - { texto: El más significativo, correcta: true }
+      - { texto: El menos significativo }
+      - { texto: El de paridad }
+      - { texto: El que elija el periférico }
+    explicacion: Al revés que en UART, donde sale primero el menos significativo.
+    dificultad: avanzado
+    fuente: um10204
+    ubicacion: §3.1.5
