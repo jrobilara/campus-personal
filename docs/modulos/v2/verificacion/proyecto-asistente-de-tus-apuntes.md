@@ -1,0 +1,55 @@
+# Proyecto: asistente-de-tus-apuntes
+Verificador distinto del autor · 2026-12-25 · método: `diseno/ENCARGO-VERIFICADOR.md`. Sobre `2043e0e`.
+Armado desde una carpeta vacía (Python 3.12.3, Linux). **Ollama no se instaló ni se probó con un modelo**: `modelo.py` contra un servidor de mentira en 127.0.0.1:11434, cerrado por su PID. No se probó Windows ni apuntes propios.
+
+## Lo que hice y dio
+- Los programas se arman; los métodos de `buscar.py` caen dentro de la clase (bloque con 4 espacios) y la segunda parte de `medir.py` dentro del `for` (8 espacios). `ejemplo.py` no pisa.
+- Coinciden: `ajuste` 6/9 con 2 inventos (umbral 0) y 7/9 sin inventos (0,5); `prueba` 6 y 6. De paso, en `prueba` 0,5 baja aciertos de 4 a 3 y citas de 5 a 3.
+- La trampa: con el filtro dice que no está; sin las dos líneas, responde la orden. Con `trampa.txt` presente la tabla no cambia.
+- Servidor de mentira que contesta siempre «Es 9999» con una cita real: `ajuste` 5/6 aciertos, 7/9 bien (H1). `python3 modelo.py x` sin segundo dato: `IndexError`.
+
+## Fuentes
+| Afirmación | Cómo la leí | Resultado |
+|---|---|---|
+| §11.1 BM25 (k 1,2 a 2, b 0,75), índice invertido; §11.3; §11.4 RAG | jm11, PDF con pdftotext, borrador del 19/8/2026 (fragmentos) | ✅ (el código usa la variante de BM25 con «+1», no la ec. 11.12) |
+| Qué es RAG | lewis, resumen por WebFetch | ✅ |
+| Inyección indirecta, sin prevención infalible | owasp LLM01, citas por WebFetch | ✅ |
+| POST /api/chat, `stream`, `format: json`, `options` | docs.ollama.com/api/chat, WebFetch | ✅ sin probar con Ollama |
+| 127.0.0.1:11434 y `OLLAMA_NO_CLOUD=1` | FAQ, texto `faq.md` | ✅ (ver H4) |
+
+## Hallazgos
+**H1 (grave): la medición cuenta como acierto lo que está en la cita, aunque la respuesta sea falsa.** `resp` incluye `[cita: "…"]` y `debe_decir` se busca ahí. Un modelo que inventa todo empata con la mejor versión sin modelo. En `s-tabla` (`medir.py`):
+- actual:
+```python
+            clave = "aciertos" if r["debe_decir"].lower() in resp.lower() else "errores"
+```
+- nuevo (misma sangría):
+```python
+            dicho = resp.split(" [cita: ")[0].lower()          # lo contestado, sin la cita
+            clave = "aciertos" if r["debe_decir"].lower() in dicho else "errores"
+```
+Probado: el servidor mentiroso pasa a 0/6 y las filas sin modelo no cambian. Además, en `s-citas`:
+- actual: «Si la cita no está, se descarta.»
+- nuevo: «Si la cita no está, se descarta. Ojo: se comprueba que la frase citada exista, no que la respuesta salga de ella. El modelo puede citar bien y contestar otra cosa: leé las dos.»
+
+**H2 (medio): «listo cuando» premia un empate y puede ser imposible.** Con «igual con menos inventos», callarse más aprueba (en el ejemplo se pierden un acierto y dos citas); y si la primera versión ya es la mejor, no se cumple nunca sin volver a mirar `prueba`.
+- actual: «En el grupo prueba, mirado una sola vez, la última versión le gana a la primera: más bien, o igual con menos inventos»
+- nuevo: «Miraste prueba una sola vez con la primera versión y la elegida, y anotaste qué ganó y qué perdió (aciertos, citas, inventos, calladas). Menos inventos a cambio de más calladas es un intercambio, no una mejora: decilo así. Si después sumás el modelo, anotá que es una segunda mirada»
+En `s-ajustar`:
+- actual: «empató 6 a 6, con 0 inventos en vez de 1 y 2 preguntas calladas.»
+- nuevo: «empató 6 a 6: 0 inventos en vez de 1, pero 2 preguntas calladas, un acierto menos y dos citas bien menos.»
+
+**H3 (medio): no dice cómo correr `modelo.py` ni cómo bajar un modelo.** Sumar al final de `s-citas`:
+- nuevo: «Bajá un modelo con `ollama pull NOMBRE` y mirá el nombre exacto con `ollama ls`. Se usa así: `python3 modelo.py NOMBRE "¿Qué puerto usa HTTPS?"` y después `python3 modelo.py NOMBRE ajuste`. Sin probar con un modelo.»
+
+**H4 (medio): el apagado de la nube no se puede seguir ni comprobar, y de él depende «todo queda en tu PC».** Una variable puesta en la terminal no llega al servicio de Linux. En `s-modelo`:
+- actual: «Instalá Ollama, poné `OLLAMA_NO_CLOUD=1`, reinicialo y bajá un modelo local.»
+- nuevo: «Instalá Ollama y apagá su nube antes de pasarle apuntes: poné `OLLAMA_NO_CLOUD=1` donde lo lee el programa (en Linux con systemd, `systemctl edit ollama.service`, renglón `Environment="OLLAMA_NO_CLOUD=1"` bajo `[Service]`; en Windows, variable de entorno de tu usuario), reinicialo y comprobá que su registro diga `Ollama cloud disabled: true`. Bajá un modelo local, no uno terminado en `:cloud`.»
+
+**H5 (menor): la trampa queda en los apuntes.** En `s-trampa`, después de «Volvé a ponerlas.» sumar: «Y borrá `apuntes/trampa.txt`.»
+
+**H6 (menor): armado con apuntes propios.** En `s-propias`, sumar: «Los programas de los pasos que siguen van también en esa carpeta.» En `s-tabla`: «Sumá a `medir.py`, dentro del `for`, con la sangría que trae:». En `s-ajustar`, si gana «letras», cambiar también `metodo` en `responder`, no solo `umbral`.
+
+Lo no probado está dicho en el texto (modelo, memoria, embeddings). Horas (35 a 50) sin cronometrar.
+
+Estado del proyecto: OBSERVADO (1 grave, 3 medios, 2 menores abiertos)
