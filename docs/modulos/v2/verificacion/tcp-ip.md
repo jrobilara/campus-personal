@@ -85,3 +85,8 @@ Ejercicios y tarjetas no cambiaron de respuesta; `e-mss-vpn` (MTU 1480, IPv6) es
 ```
 
 Estado del tema: OBSERVADO · 1 abierto (1 menor: H11)
+
+## Cierre final (2026-12-24, director)
+H11: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

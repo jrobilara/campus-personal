@@ -53,3 +53,8 @@ Estado del tema: OBSERVADO · 4 abiertos (1 medio, 3 menores)
 **H2 (menor), texto.** En «'No anda internet'…»: «Probás desde una PC `ping -c 3 192.0.2.10` (una dirección de afuera) y responde en 12 ms.» En la analogía: «Eso es el ping a `192.0.2.10`.» Si se decide que un resolutor público conocido como destino de `ping` no cae en la regla de rangos de documentación, el hallazgo se cierra sin cambios.
 
 Estado del tema: OBSERVADO · 1 abierto (1 menor: H2)
+
+## Cierre final (2026-12-24, director)
+H2: se cierra sin cambios. `1.1.1.1` es un resolutor público conocido, no un dato de esta red.
+
+Estado del tema: APROBADO · 0 abiertos

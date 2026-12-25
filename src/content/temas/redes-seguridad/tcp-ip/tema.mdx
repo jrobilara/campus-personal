@@ -108,6 +108,12 @@ fuentes:
     autor: Proyecto iputils
     titulo: "tracepath(8), página de manual"
     url: https://man7.org/linux/man-pages/man8/tracepath.8.html
+  - id: rfc4459
+    tipo: doc-oficial
+    autor: IETF (P. Savola)
+    titulo: "RFC 4459, MTU and Fragmentation Issues with In-the-Network Tunneling"
+    url: https://www.rfc-editor.org/rfc/rfc4459.html
+    ubicacion: "§3.2"
 fechaVerificacion: 2026-12-24
 ---
 
@@ -206,6 +212,8 @@ Si en el medio hay un enlace con menos MTU (un túnel, una VPN):
 - **IPv6**: los routers no fragmentan nunca, solo el origen; todo enlace debe admitir 1280 bytes<Cita f="rfc8200" loc="§4.5 y §5" />.
 
 En los dos casos se espera un aviso ICMP para achicar. Si un firewall se lo come, queda un **agujero negro**: el saludo y lo corto pasan, la transferencia se cuelga<Cita f="rfc2923" loc="§2.1" /><Cita f="rfc8201" loc="§1" />.
+
+En un túnel propio conviene además configurar la MTU real o ajustar el MSS en sus extremos (*MSS clamping*, que solo sirve para TCP)<Cita f="rfc4459" loc="§3.2" />.
 
 ### Comandos para mirar (solo leen)
 

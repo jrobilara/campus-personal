@@ -84,3 +84,8 @@ Leí ip-neighbour(8), bridge(8), pd-redes §3.4.4, el `arp_ignore` de la documen
 Sigue pendiente de integración el prerrequisito `informatica/sistemas-de-numeracion`.
 
 Estado del tema: OBSERVADO · 3 abiertos (3 menores: H6, H7, H8)
+
+## Cierre final (2026-12-24, director)
+H6 a H8: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

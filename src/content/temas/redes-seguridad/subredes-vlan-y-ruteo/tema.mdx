@@ -91,6 +91,17 @@ fuentes:
     titulo: "bridge(8), página de manual"
     url: https://man7.org/linux/man-pages/man8/bridge.8.html
     ubicacion: "bridge vlan add: pvid y untagged"
+  - id: kernel-ip-sysctl
+    tipo: doc-oficial
+    autor: Proyecto del núcleo Linux
+    titulo: "IP Sysctl"
+    url: https://docs.kernel.org/networking/ip-sysctl.html
+    ubicacion: "arp_ignore"
+  - id: meraki-8021q
+    tipo: doc-oficial
+    autor: Cisco Meraki
+    titulo: "Fundamentals of 802.1Q VLAN Tagging"
+    url: https://documentation.meraki.com/Platform_Management/Dashboard_Administration/Design_and_Configure/Configuration_Guides/Routing_and_Firewall/Fundamentals_of_802.1Q_VLAN_Tagging
 fechaVerificacion: 2026-12-24
 ---
 
@@ -124,7 +135,7 @@ Si el número empieza como el tuyo, marcás directo; si no, pasás por la centra
 
 Para la impresora en /25, su red es `.128` a `.255`: la `.50` es "de afuera". El pedido le llega porque las dos están en el mismo enlace y la PC, con /24, le habla directo. La respuesta necesita una puerta de enlace que la impresora no tiene.
 
-Eso es lo que hace un equipo que contesta el ARP y decide la vuelta con su tabla de rutas. No todos se comportan igual: depende del sistema, y alguno puede no contestar ni el ARP de una dirección que considera ajena. Se distingue desde la PC, con `ip neigh` después del `ping`<Cita f="man-ip-neigh" />:
+Eso es lo que hace un equipo que contesta el ARP y decide la vuelta con su tabla de rutas. No todos se comportan igual: depende del sistema, y alguno puede no contestar ni el ARP de una dirección que considera ajena (Linux, por ejemplo, se puede configurar así con `arp_ignore=2`)<Cita f="kernel-ip-sysctl" loc="arp_ignore" />. Se distingue desde la PC, con `ip neigh` después del `ping`<Cita f="man-ip-neigh" />:
 
 - **Aparece la MAC** de la impresora: el ARP se contestó y lo que se pierde es la respuesta. Mirá la máscara y la puerta de enlace de la impresora.
 - **`INCOMPLETE` o `FAILED`**: nadie contestó el ARP. Puede ser la impresora por esa misma máscara, o que esté apagada, en otra VLAN o con otra dirección. Revisá su configuración en el propio equipo.
@@ -172,7 +183,7 @@ Con un `/56` del proveedor tenés $2^{8} = 256$ subredes `/64`. No se cuentan ho
 
 ### Switch y VLAN
 
-El switch aprende en qué puerto está cada MAC mirando las direcciones de origen. Si no conoce el destino, inunda todos los demás puertos, y las difusiones van a todos<Cita f="pd-redes" loc="§3.2" />. Una **VLAN** limita ese alcance. Entre switches, un solo enlace (**troncal**, *trunk*) lleva varias VLAN agregando a la trama una etiqueta **802.1Q** con un identificador de 12 bits; el switch no entrega una trama por un puerto que no está en su VLAN<Cita f="pd-redes" loc="§3.2.5" />. Muchos equipos mandan una VLAN (la **nativa**) sin etiqueta por el troncal: tiene que ser la misma en las dos puntas. En Linux, eso se configura con las marcas `pvid` y `untagged`<Cita f="man-bridge" />. Los nombres de la configuración ("puerto de acceso", "VLAN permitidas en el troncal") cambian según el fabricante.
+El switch aprende en qué puerto está cada MAC mirando las direcciones de origen. Si no conoce el destino, inunda todos los demás puertos, y las difusiones van a todos<Cita f="pd-redes" loc="§3.2" />. Una **VLAN** limita ese alcance. Entre switches, un solo enlace (**troncal**, *trunk*) lleva varias VLAN agregando a la trama una etiqueta **802.1Q** con un identificador de 12 bits; el switch no entrega una trama por un puerto que no está en su VLAN<Cita f="pd-redes" loc="§3.2.5" />. Muchos equipos mandan una VLAN (la **nativa**) sin etiqueta por el troncal: configurala igual en las dos puntas: si no coincide, lo que sale sin etiqueta de una VLAN entra en otra del otro lado<Cita f="meraki-8021q" />. En Linux, eso se configura con las marcas `pvid` y `untagged`<Cita f="man-bridge" />. Los nombres de la configuración ("puerto de acceso", "VLAN permitidas en el troncal") cambian según el fabricante.
 
 ### La tabla de rutas
 
@@ -202,7 +213,7 @@ ip neigh                     # MAC de los vecinos
 
 La solución es que todos compartan la máscara: la impresora en `/24`. Ponerle puerta de enlace a la impresora en `/25` no alcanza si esa dirección (la `.1`, por ejemplo) queda fuera de su subred: la puerta de enlace tiene que estar en una red conectada.
 
-Además, `.130` cae donde se reparten direcciones: cargale una reserva en el servidor DHCP o elegí una dirección fuera del rango, para que no la reciba otro equipo.
+Además, `.130` cae donde se reparten direcciones: dejá que la impresora pida por DHCP y cargale una reserva en el servidor o, si la configurás a mano, usá una dirección fuera del rango, para que no la reciba otro equipo.
 
 </Profundizar>
 
