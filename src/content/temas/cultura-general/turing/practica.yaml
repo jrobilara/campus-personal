@@ -1,0 +1,150 @@
+tarjetas:
+  - id: t-maquina-turing
+    frente: ¿Una máquina de Turing era un aparato que Turing construyó?
+    dorso: No; es un modelo abstracto de alguien que calcula siguiendo reglas.
+    fuente: sep-maquinas
+  - id: t-universal
+    frente: ¿Qué hace la máquina universal de Turing?
+    dorso: Lee la descripción de otra máquina y la imita.
+    fuente: turing36
+  - id: t-parada
+    frente: ¿Qué es lo que no existe según el problema de la parada?
+    dorso: Un método que, para cualquier programa y entrada, decida sin error si termina.
+    fuente: mit-toc
+  - id: t-diagonal
+    frente: "En la demostración de la parada, ¿qué hace «contrera» con la respuesta del supuesto revisor?"
+    dorso: Lo contrario; si dice que termina se cuelga, y si dice que no, termina.
+    fuente: mit-toc
+  - id: t-finita
+    frente: ¿Cómo se sabe si termina un programa determinista con memoria finita y sin entradas de afuera?
+    dorso: Ejecutándolo y anotando estados; si repite uno, no termina.
+    fuente: mit-toc
+  - id: t-church-turing
+    frente: ¿Por qué la tesis de Church-Turing no es un teorema?
+    dorso: Porque habla de «método mecánico», una noción intuitiva que no está definida de antemano.
+    fuente: sep-maquinas
+  - id: t-polacos
+    frente: ¿Quiénes leyeron primero mensajes militares cifrados con Enigma?
+    dorso: Criptólogos polacos, como Rejewski, Zygalski y Różycki, a fines de 1932.
+    fuente: aw-enigma
+  - id: t-bombe
+    frente: ¿Qué buscaba la Bombe británica?
+    dorso: La clave diaria de Enigma, descartando las configuraciones imposibles.
+    fuente: tnmoc-bombe
+
+ejercicios:
+  - id: e-orden-parada
+    tipo: ordenar
+    enunciado: Ordená la demostración de que no hay un revisor perfecto de la parada.
+    pasos:
+      - Suponer que existe termina(p, x), que siempre contesta y no se equivoca.
+      - Usando esa función, escribir contrera, que hace lo contrario de lo que ella anuncia.
+      - Preguntar qué hace contrera cuando recibe su propio código como entrada.
+      - Ver que con cualquiera de las dos respuestas, termina quedó equivocada.
+      - Concluir que la suposición inicial era falsa.
+    explicacion: "Es una demostración por contradicción: primero se supone, después se construye el caso que rompe la suposición."
+    fuente: mit-toc
+  - id: e-estados-10
+    tipo: numerico
+    enunciado: "Un programa determinista no lee nada de afuera y todo su estado entra en 10 bits. ¿Cuántos estados distintos puede tener como máximo antes de que sea inevitable repetir uno?"
+    respuesta: 1024
+    tolerancia: { absoluta: 0 }
+    unidad: estados
+    explicacion: Con 10 bits hay 2 a la 10, o sea 1024 combinaciones. Si todavía no terminó después de recorrerlas, repite y no termina nunca.
+    erroresComunes:
+      - valor: 10
+        explicacion: Esos son los bits. Cada bit duplica la cantidad de estados.
+      - valor: 100
+        explicacion: La cuenta es 2 a la 10, no 10 al cuadrado.
+    fuente: mit-toc
+  - id: e-parejas-turing
+    tipo: emparejar
+    enunciado: Uní cada nombre con lo que es.
+    pares:
+      - { izquierda: Máquina de Turing, derecha: Modelo de quien calcula con reglas }
+      - { izquierda: Máquina universal, derecha: Imita a otra leyendo su descripción }
+      - { izquierda: Bombe, derecha: Buscaba claves de Enigma }
+      - { izquierda: Juego de la imitación, derecha: Distinguir por escrito a la máquina }
+    distractores: [Decide si cualquier programa para]
+    explicacion: El distractor es justo lo que no puede existir.
+    fuente: sep-maquinas
+  - id: e-vf-indecidible
+    tipo: verdadero-falso
+    enunciado: Como el problema de la parada es indecidible, no se puede demostrar de ningún programa en particular que termina.
+    respuesta: false
+    justificacion: "Lo que no existe es un método que sirva para todos. De muchos programas se puede demostrar, como un bucle que cuenta de 1 a 10 sin hacer otra cosa."
+    fuente: mit-toc
+
+problemas:
+  - id: p-tu-revisor
+    enunciado: "Copiá el código de «contrera» del tema. Agregá a la lista dos revisores tuyos, cada uno una función que reciba p y devuelva True o False, y corré el programa. En cada línea nueva, compará lo que anunció tu revisor con lo que hizo contrera: tienen que contradecirse."
+    fuente: mit-toc
+    ubicacion: clase 8, A_TM is undecidable
+    dificultad: basico
+  - id: p-collatz
+    enunciado: "Escribí una función que aplique la regla de Collatz (par: dividir por 2; impar: 3n+1) y cuente pasos hasta llegar a 1. Probala con 6 (tiene que dar 8) y con 27 (111). Después recorré del 1 al 30 y buscá cuál tarda más. Anotá qué podés afirmar y qué no sobre los números que no probaste."
+    fuente: lagarias
+    ubicacion: introducción
+    dificultad: intermedio
+
+trivia:
+  - id: q-anio
+    pregunta: ¿Qué demostró el artículo de Turing de 1936?
+    opciones:
+      - { texto: "Que hay problemas que ninguna máquina de Turing resuelve", correcta: true }
+      - { texto: "Que toda pregunta matemática se puede resolver mecánicamente" }
+      - { texto: "Que una computadora rápida puede resolver cualquier problema" }
+      - { texto: "Que las máquinas pueden pensar como las personas" }
+    explicacion: Demostró un límite; la pregunta sobre pensar es de 1950.
+    dificultad: basico
+    fuente: turing36
+  - id: q-indecidible
+    pregunta: ¿Qué significa que el problema de la parada sea indecidible?
+    opciones:
+      - { texto: "No hay un algoritmo que siempre acierte", correcta: true }
+      - { texto: "Existe un algoritmo, pero tarda años" }
+      - { texto: "Ningún programa en particular se puede analizar" }
+      - { texto: "Falta una computadora con más memoria" }
+    explicacion: No es una cuestión de velocidad ni de memoria de la máquina que analiza.
+    dificultad: intermedio
+    fuente: mit-toc
+  - id: q-ejecutar
+    pregunta: Ejecutás un programa una hora y no terminó. ¿Qué podés asegurar, sin saber nada más?
+    opciones:
+      - { texto: "Solo que no terminó en esa hora", correcta: true }
+      - { texto: "Que está en un bucle infinito" }
+      - { texto: "Que va a terminar si le das otra hora" }
+      - { texto: "Que el problema es indecidible" }
+    explicacion: Mientras no pare, puede faltar poco o faltar para siempre. Y la indecidibilidad es de la pregunta general, no de un programa.
+    dificultad: basico
+    fuente: mit-toc
+  - id: q-bombe
+    pregunta: ¿En qué se apoyó Turing para que la Bombe descartara claves?
+    opciones:
+      - { texto: "Fragmentos de texto que se suponían en el mensaje", correcta: true }
+      - { texto: "El manual alemán con las claves de cada día" }
+      - { texto: "Probar a mano todas las combinaciones" }
+      - { texto: "Que Enigma cifraba cada letra siempre igual" }
+    explicacion: Esos fragmentos se llaman cribs. Además, una letra nunca se cifraba como ella misma.
+    dificultad: intermedio
+    fuente: tnmoc-bombe
+  - id: q-polonia
+    pregunta: ¿Qué aportó el equipo polaco antes de la guerra?
+    opciones:
+      - { texto: "Ya leía Enigma y compartió sus métodos en 1939", correcta: true }
+      - { texto: "Fabricó las Bombes británicas en Varsovia" }
+      - { texto: "Construyó Colossus para atacar Enigma" }
+      - { texto: "Diseñó la máquina Enigma que usó Alemania" }
+    explicacion: Las Bombes británicas las fabricó una empresa inglesa, y Colossus atacaba el cifrado de Lorenz, no Enigma.
+    dificultad: basico
+    fuente: aw-enigma
+  - id: q-test
+    pregunta: En el juego de 1950, ¿qué tiene que lograr la máquina?
+    opciones:
+      - { texto: "Que el interrogador la confunda al conversar por escrito", correcta: true }
+      - { texto: "Ganarle al interrogador una partida de ajedrez" }
+      - { texto: "Demostrar un teorema que nadie pudo demostrar" }
+      - { texto: "Imitar la voz de una persona por teléfono" }
+    explicacion: El juego es por texto, para que no pesen la voz ni el aspecto.
+    dificultad: basico
+    fuente: turing50
