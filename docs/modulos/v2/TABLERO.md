@@ -15,11 +15,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
 | Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
-| Informática: 9 temas validados, cobertura encendida; 4 proyectos escritos, en contraste | contenido/informatica | verif. a0a5ba140933a03a3 · autor a8869532b1df7d7c4 | arreglos, Opus de proyectos, chequeo completo, publicar |
-| Redes: 7 temas validados; proyectos escribiéndose | contenido/redes | a5fea390c15934862 | verificar, Opus de proyectos, publicar |
-| IA 4-6 APROBADOS; 1-3 corregidos, acortando los experimentos | contenido/ia | autor a97c39030f8bcbc3d · verif. a99766c795ffe40eb | ronda 2 de 1-3; validación Opus del área; proyectos |
-| Mate-física: lógica, mecánica, integrales APROBADOS; autovalores, numéricos, optimización en ronda 2 | contenido/ampliacion | verif. ae45155f276e4863d · autor a35fc1bed4a6b130b | cerrar |
-| Campos, combinatoria, muestreo y ANOVA, escribiéndose | contenido/ampliacion | a0ea0450359709f76 | verificar |
+| Informática: 9 temas y 4 proyectos APROBADOS; chequeo completo corriendo (`scratchpad/t3/`) | contenido/informatica | director | mirar resultado, merge a main, push, prueba en vivo |
+| Redes: 7 temas validados; proyectos escribiéndose (van 3 de 4) | contenido/redes | a5fea390c15934862 | verificar, Opus de proyectos, publicar |
+| IA 4-6 APROBADOS; 1-3 corregidos (c65cf0f), acortando los experimentos | contenido/ia | autor a97c39030f8bcbc3d · verif. a99766c795ffe40eb | ronda 2 de 1-3; validación Opus del área; proyectos |
+| Mate-física: 6 de 7 APROBADOS | contenido/ampliacion | — | — |
+| Campos, combinatoria, muestreo y ANOVA, en contraste | contenido/ampliacion | verif. aa49641ef8d700dd3 · autor a0ea0450359709f76 | corregir |
+| Análisis de datos: series, modelo relacional, warehouse, escribiéndose | contenido/ampliacion | a1640e65b879c2a96 | verificar |
+| Software: diseño, pruebas, Git, escribiéndose | contenido/ampliacion | a4495014dc9fc994f | verificar |
+
+EN COLA (tramo 3): monte-carlo-markov-y-colas + soporte (2) · arquitecturas (2) + servidores (2) · software: requisitos, gestión, plata-normas (cortos). Después: tramo 4 (cultura general) y tramo 5 (SPEC-2).
 
 Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).
 Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).
