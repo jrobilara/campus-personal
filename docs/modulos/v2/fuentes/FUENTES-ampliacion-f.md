@@ -20,3 +20,24 @@ Simulaciones propias (no publicadas): ráfagas de 10 juntos y servicio fijo (10 
 Inventado: el servidor de reportes, las probabilidades de la cadena.
 No abiertas y por eso no citadas: Metropolis y Ulam (1949), Little (1961), Harchol-Balter.
 Materias: `[]`; el programa de 3651 no menciona colas, Markov ni simulación.
+
+## soporte/soporte-remoto-seguro
+| # | Afirmación | Dónde | Fuente | Ubicación | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Los titulares son responsables de no revelar sus secretos; un código copiado a mano no es resistente al engaño | Intuición, t-codigo-dictado | nist-800-63b | §1, §3.2.5 | PDF leído |
+| 2 | Métodos de recuperación, otros métodos con análisis de riesgo, notificación al titular | Formal, caso, q-numero | nist-800-63b | §4.2, §4.2.1 | PDF |
+| 3 | VPN, escritorio remoto (casos excepcionales), reautenticación a los 30 min | Formal | nist-800-46 | §2.2.1, §2.2.3, §3.3.1 | PDF |
+| 4 | Activar RDP abre un puerto; redes de confianza; NLA | Formal, t-nla | ms-rdp | Introducción y NLA | HTML leído |
+| 5 | Redirigir puerto no es recomendable; preferir VPN | Formal, q-rdp | ms-rdp-afuera | advertencia y Use a VPN | HTML |
+| 6 | Código de tiempo limitado, permiso de ver y control aparte, sin registros en las PC, no contacta sin pedido | Formal, ejercicio de orden | ms-quick-assist | How it works, Working, Data and privacy, Report Abuse | HTML |
+| 7 | Clave privada y pública, huella del servidor, -G | Formal, problemas | openssh-ssh | Authentication, Verifying host keys, -G | HTML del manual; -G corrido |
+| 8 | Opciones de sshd y sus valores por defecto | tabla, q-password-no | openssh-sshd | cada opción | HTML del manual (sin sshd en la máquina: no se publica archivo) |
+| 9 | Comandos de ssh-keygen; la frase perdida no se recupera | p-par-de-claves | openssh-keygen | descripción y opciones | corridos con OpenSSH 9.6p1 (con -N y -P, sin prompts) |
+| 10 | Mínimo privilegio | Formal | saltzer-schroeder | §I.A.3 | HTML |
+| 11 | Patrón del falso soporte: 60 llamadas, 81 %, 290,9 dólares, Visor de eventos y netstat | Formal, q-netstat | miramirkhani-2017 | §II y estudio de llamadas | PDF de arXiv |
+
+Simulador SimBayes (prevalencia 1 %, sensibilidad 95 %, 10.000): VPP 16,1 % con especificidad 95 % y 49,0 % con 99 %.
+No se pudieron abrir (403) y no se esquivaron: guía de CISA de acceso remoto, página de la FTC sobre falso soporte, InfoLEG (Ley 25.326); la copia de NDSS dio 404 y se usó arXiv.
+Inventado: la escena de la llamada, los números de sesiones maliciosas, el caso de guardia.
+Prerrequisito `redes-seguridad/amenazas-y-riesgo`: no existe en esta rama; queda como dice el plan.
+Materias: 3650; no se sumó 3643 porque el tema apenas roza VPN.
