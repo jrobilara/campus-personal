@@ -137,3 +137,8 @@ El titular puede pedir acceso sin fórmulas, también por correo electrónico o 
 El pedido sin fórmulas sale del decreto, así que hay que sumarlo a `fuentes` (`decreto-1558`, arts. 14 y 15, https://www.argentina.gob.ar/normativa/nacional/decreto-1558-2001-70368/actualizacion) y citarlo junto al art. 14.
 
 Estado del tema: OBSERVADO · 1 abierto (H6)
+
+## Cierre final (2026-12-25, director)
+H6: aplicado con el texto del verificador; el decreto quedó como fuente.
+
+Estado del tema: APROBADO · 0 abiertos
