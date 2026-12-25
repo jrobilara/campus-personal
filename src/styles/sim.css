@@ -441,3 +441,7 @@
   .sfl-etq.fuerte { font-size: 12.5px; }
   .sfl-etq.insignia { font-size: 11px; }
 }
+
+/* Subredes: una dirección IP partida en dos renglones se lee como si fueran dos números. */
+.sim-lecturas:has([data-lectura='mascara']) dd { white-space: nowrap; font-size: clamp(0.74rem, 3.6vw, 1rem); }
+@media (min-width: 600px) { .sim-lecturas:has([data-lectura='mascara']) { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
