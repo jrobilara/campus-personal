@@ -16,7 +16,7 @@ costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Editor, Python, Node y G
 dificultad: avanzado
 materiales:
   - { nombre: "PC con editor de texto y navegador actual" }
-  - { nombre: "Node.js 22 o posterior y Python 3", nota: "Sin librerías. Probado con Node 25.9 en Linux, con un DOM simulado: las páginas no se miraron en un navegador" }
+  - { nombre: "Node.js 22 o posterior y Python 3", nota: "Sin librerías. Probado con Node 25.9 en Linux; entrada, Turing y Shannon, también en un navegador, con mouse y teclado" }
   - { nombre: "Cuenta de GitHub", opcional: true }
 prerrequisitos:
   - "HTML, CSS y JavaScript: funciones, arreglos, módulos y eventos"
@@ -70,7 +70,7 @@ pasos:
       textarea { width: 100%; min-height: 8rem; font-family: monospace; }
       pre { overflow-x: auto; font-size: 1.3rem; }
       :focus-visible { outline: 3px solid orange; outline-offset: 2px; }
-      .grilla { display: grid; grid-template-columns: repeat(8, 2.5rem); }
+      .grilla { display: grid; grid-template-columns: repeat(8, minmax(0, 2.5rem)); }
       .grilla button[aria-pressed="true"] { background: CanvasText; }
       ```
   - id: s-turing-reglas
@@ -187,6 +187,7 @@ pasos:
         mostrar(i < max ? 'La máquina paró.' : max > 1 ? `Corté a los ${max} pasos.` : '');
       }
       $('cargar').onclick = cargar;
+      $('reglas').onchange = $('cinta').onchange = cargar;
       $('uno').onclick = () => avanzar(1);
       $('todo').onclick = () => avanzar(1000);
       cargar();
@@ -309,7 +310,9 @@ pasos:
       const pintar = (bits) => bits.map((x, i) => (x ? '█' : '·') + (i % 8 === 7 ? '\n' : '')).join('');
       const malos = (bits) => bits.filter((x, i) => x !== dibujo[i]).length;
       $('mandar').onclick = () => {
-        const { sin, con } = mandar(dibujo, Number($('ruido').value) / 100);
+        const ruido = Number($('ruido').value);
+        if (!(ruido >= 0 && ruido <= 50)) { $('estado').textContent = 'El ruido va de 0 a 50.'; return; }
+        const { sin, con } = mandar(dibujo, ruido / 100);
         $('sin').textContent = pintar(sin);
         $('con').textContent = pintar(con);
         $('estado').textContent = `Puntos mal: ${malos(sin)} sin corregir, ${malos(con)} con Hamming.`;

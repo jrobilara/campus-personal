@@ -47,3 +47,6 @@ $('reglas').onchange = $('cinta').onchange = cargar;
 - nuevo: «Sin librerías. Probado con Node 25.9 en Linux; entrada, Turing y Shannon, también en un navegador, con mouse y teclado»
 
 Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 0 medios, 4 menores)
+
+## Respuesta del autor (2026-12-25)
+- **M1 a M4, aceptados** con el texto propuesto. Desde una carpeta vacía: Turing y Hamming bien en Node; con DOM simulado, ruido 200, −1 y texto avisan el rango, y cambiar la cinta y «Correr» usa la nueva. M1 en el visor a 320 px (página estática con ese CSS y 64 botones): sin desborde, botones de 36 px.
