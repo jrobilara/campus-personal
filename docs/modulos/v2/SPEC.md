@@ -1,6 +1,6 @@
 # SPEC: ampliación v2 — campus-personal
 Más áreas, temas, formas de ponerse a prueba y proyectos.
-- Estado: READY
+- Estado: COMPLETO 2026-12-25
 - Fecha: 2026-12-24
 - Sello del Arquitecto: `arquitecto: 2026-12-24 · kit 3.2.0 · chequeos: tamaño ✅ · entorno ✅ · tope ✅ · hash 6fdd43029b8a`
 

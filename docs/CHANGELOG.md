@@ -18,14 +18,18 @@ kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, ho
 ### Changed
 - Los 24 temas de la v1 suman un bloque para profundizar, 2 ejercicios y su trivia.
 - El progreso pasa a la versión 2: el de antes se migra solo, al abrir y al importar, y el guardado viejo queda de respaldo. Un archivo exportado ahora no se abre en una versión vieja de la app.
-- La copia para usar sin conexión se baja de a 8 archivos, no de a uno. PENDIENTE: cuánto tarda en quedar lista en el sitio publicado.
+- La copia para usar sin conexión se baja de a 8 archivos, no de a uno. En el sitio publicado pasó de 122 a 61 s (523 archivos, 23,4 MB).
 - Técnico: proyectos, materias y `cobertura.yaml` como archivos de contenido; reglas I16 a I27; el banco de tarjetas y de trivia sale en `tarjetas.json` y `trivia.json`; cada tema y cada proyecto, con informe de verificación en `docs/modulos/v2/verificacion/`.
 
 ### Fixed
 - Sin conexión, los filtros del repaso por tema abren (antes la dirección con filtro no se reconocía).
 - Los ejercicios no se pueden enviar antes de estar listos (un envío temprano recargaba la página).
 - En el celular, una dirección larga en las fuentes ya no desborda.
-- PENDIENTE: resultado del chequeo completo final y de la prueba en vivo.
+- Limpiar datos de temas viejos ya no puede borrar progreso que una copia desactualizada de la app no conoce: consulta antes lo publicado, y sin internet no borra.
+- Una versión nueva de la app ya no corta una trivia, un simulacro o un repaso empezados.
+- Los ejercicios aceptan los miles con punto ("20.473"); deshacer una importación pide confirmación; los casos de guardia avisan si no se pudo guardar.
+- "Antes conviene ver" muestra el título del tema, no su nombre interno.
+- Chequeo final: `astro check` 0 errores, 673 pruebas de unidad y 405 del navegador en verde (1 salteada a propósito).
 
 ## 2026-11-12 — v1 publicada y cerrada (F6b, F7 y cierre del módulo)
 

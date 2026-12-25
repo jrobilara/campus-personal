@@ -1,13 +1,13 @@
 # v2 — ampliación del campus
-- Estado: EN OBRA
+- Estado: COMPLETO 2026-12-25
 - director: no
-- Próximo paso: correr el chequeo completo, publicar el tramo 5 y la tanda final, probar en vivo y cerrar el módulo
+- Próximo paso: ninguno; lo que quedó abierto está en `docs/TODO.md`
 
 ## Qué es
 Segundo módulo: el campus pasa de 6 áreas y 24 temas a 14 áreas y 114 temas, con trivia, desafío del día, simulacros, ejercicios de ordenar y emparejar, 54 proyectos, materias de tres carreras y progreso en versión 2. Pedido del 2026-12-24. Planos: `SPEC.md` y `SPEC-2.md` (electrónica como carrera).
 
 ## Fase y próximo paso
-Contenido escrito, verificado e integrado en `publica/senales`. En línea hay 103 temas y 47 proyectos; falta publicar el área de señales, control y comunicaciones, los temas nuevos de electrónica y química, y sus proyectos. Qué está cumplido y qué no: `verificacion/CRITERIOS-FINALES.md`.
+Terminado y publicado en https://jrobilara.github.io/campus-personal/, probado en vivo. Qué está cumplido y con qué evidencia: `verificacion/CRITERIOS-FINALES.md`.
 
 ## Tareas
 - [x] Contrato v2, briefs y app (progreso v2, trivia, simulacro, ejercicios, materias, proyectos, simuladores)
@@ -15,8 +15,8 @@ Contenido escrito, verificado e integrado en `publica/senales`. En línea hay 10
 - [x] Tramo 2: energía, informática, redes y seguridad, IA, publicado
 - [x] Tramo 3: software y gestión, y los temas nuevos de las áreas de v1, publicado
 - [x] Tramo 4: cultura general y proyectos, publicado
-- [ ] Tramo 5 (`SPEC-2.md`): escrito, verificado e integrado; falta publicar
-- [ ] Cierre: chequeo completo, revisión de pantallas, prueba en vivo y `Estado: COMPLETO`
+- [x] Tramo 5 (`SPEC-2.md`), publicado
+- [x] Cierre: chequeo completo, revisión de código y de pantallas, prueba en vivo
 
 ## Decisiones cerradas
 - El dueño dio autorización completa y pidió no ser interrumpido (2026-12-24): el OK del spec se tomó de ese pedido; puede vetar temas al volver.
