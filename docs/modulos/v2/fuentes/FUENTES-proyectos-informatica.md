@@ -37,6 +37,24 @@ Probado con gcc 13.3.0, Python 3.12.3 y matplotlib 3.11.2, en un Ryzen 5 3450U (
 - Sin probar: Windows y WSL; otros procesadores (en ARM el assembler es distinto); línea de caché distinta de 64 bytes.
 - Los rangos de tamaños de caché "comunes" del paso 1 son orientativos, sin fuente.
 
+## vida-en-paralelo
+
+Probado con OpenJDK 17.0.21 y Python 3.12.3 en un Ryzen 5 3450U (4 núcleos, 8 hilos), **con la PC compartida** (carga cerca de 7 durante la corrida publicada de `Medir`, que tardó 22 s). El código se volvió a extraer del YAML, compiló y corrió (`Pruebas`, `Carrera`, `Ver`). `Medir` publicado es el que dio la salida mostrada.
+
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Reglas de Life; el planeador tiene ciclo de 4 | s-reglas, s-pruebas | sep | §2.5 | WebFetch; además las pruebas lo comprueban |
+| 2 | La acción de la barrera la corre el último en llegar antes de soltar al resto; happens-before | s-franjas | barrera | CyclicBarrier, API 17 | WebFetch |
+| 3 | Contador compartido sin protección pierde sumas | s-carrera | ostep-hilos | cap. 26, §26.3 | pdftotext del capítulo (se ubicó la sección y el ejemplo del contador) |
+| 4 | Aceleración = tiempo en serie / tiempo en paralelo; ley de Amdahl | s-medir, s-amdahl | dive | §14.4 | WebFetch; la fórmula en la página es una imagen, se usó la forma estándar que ya cita el tema planificacion-y-concurrencia |
+| 5 | GIL: un solo hilo ejecuta Python; build free-threaded desde 3.13; `sys._is_gil_enabled()` | s-python | freethreading, threading | howto y "GIL and CPU-bound work" | WebFetch |
+| 6 | En 3.14 el build sin GIL tiene soporte oficial | s-python | py314 | What's New, PEP 779 | **Solo el título de la sección** en el índice; el cuerpo no entró en la lectura |
+
+- Cuentas propias: s = 0,20; 1,66 y 3,29 (Karp-Flatt / Amdahl sobre la salida mostrada).
+- Sin probar: Windows, Python sin GIL, instalación del JDK.
+- Hipótesis declarada en el texto: que la memoria compartida limita la grilla grande.
+- Magnitudes: 10 a 14 h es la estimación del plan; costo 0. Gardner (Scientific American, 1970), candidato del plan, no se citó: no tiene copia abierta autorizada que se haya leído.
+
 ## Pedidos al director
 
 - `mensaje-escondido`: el plan pone además `cultura-general/shannon` y `redes-seguridad/criptografia`, que no existen en esta rama. Se sacaron; agregarlos al integrar.
