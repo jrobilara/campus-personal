@@ -14,7 +14,7 @@ costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Todo libre; el paso con 
 dificultad: avanzado
 materiales:
   - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "La parte central usa solo la biblioteca estándar. Probada en Linux con 3.12.3, no en Windows" }
-  - { nombre: "Tus apuntes en texto", nota: "Copias: los originales no se tocan" }
+  - { nombre: "Tus apuntes en texto", nota: "Copias: los originales no se tocan. De un PDF o Word, pegá el texto página por página con su marca; empezá con unas 20 páginas" }
   - { nombre: "Opcional: Ollama y un modelo local, idealmente con 16 GB de RAM", nota: "Estimación sin probar; la memoria depende del modelo que elijas" }
 prerrequisitos:
   - "Programar clases, diccionarios y lectura de archivos en Python"
@@ -110,7 +110,7 @@ pasos:
           for ruta in sorted(Path(carpeta).glob("*.txt")):
               pagina, parrafo = 1, []
               for linea in ruta.read_text(encoding="utf-8-sig").splitlines() + [""]:
-                  marca = re.match(r"--- página (\d+)\s*$", linea)
+                  marca = re.match(r"--- p[áa]gina (\d+)\s*$", linea, re.IGNORECASE)
                   if (marca or not linea.strip()) and parrafo:
                       todo = " ".join(parrafo).split()
                       for i in range(0, len(todo), maximo):
@@ -178,7 +178,7 @@ pasos:
   - id: s-vectores
     titulo: "Compará con búsqueda por vectores"
     detalle: |-
-      Cada texto pasa a ser un vector y se mide el coseno. Estos vectores cuentan letras, no significado: no saben que "clave" y "contraseña" se parecen. Para eso hacen falta embeddings de un modelo. `vectores.py`:
+      Cada texto pasa a ser un vector y se mide el coseno. Estos vectores cuentan letras, no significado: no saben que "clave" y "contraseña" se parecen. Para eso hacen falta embeddings de un modelo. En la tabla que viene, las letras solo ordenan: el umbral cuenta palabras exactas en los dos métodos. `vectores.py`:
 
       ```python
       import math
@@ -299,7 +299,7 @@ pasos:
   - id: s-ajustar
     titulo: "Elegí con un grupo y medí con el otro"
     detalle: |-
-      `python3 medir.py ajuste detalle` (en Windows, `py` donde acá dice `python3`). Con el ejemplo, en `ajuste` la primera versión (palabras, umbral 0) dio 6 de 9 bien y 2 inventos en 3 preguntas sin respuesta; con umbral 0.5, 7 de 9 y ningún invento. Elegí ahí y recién después corré `python3 medir.py prueba`: empató 6 a 6: 0 inventos en vez de 1, pero 2 calladas, un acierto menos y dos citas bien menos. Es un intercambio, no una mejora. `debe_decir` solo comprueba que esas palabras estén: una respuesta larga, o una que las niegue, también cuenta. Leé cada acierto en el detalle. Poné en `responder` el `umbral` elegido (y `metodo`, si ganó letras). Para lo tuyo: otra carpeta con los programas, copias de tus apuntes en `.txt` con sus marcas y, antes de probar, 50 preguntas (unas 10 sin respuesta, mitad en cada grupo).
+      `python3 medir.py ajuste detalle` (en Windows, `py` donde acá dice `python3`). Con el ejemplo, en `ajuste` la primera versión (palabras, umbral 0) dio 6 de 9 bien y 2 inventos en 3 preguntas sin respuesta; con umbral 0.5, 7 de 9 y ningún invento. Elegí ahí y recién después corré `python3 medir.py prueba`. Imprime las ocho filas: compará solo la primera y la que elegiste, sin cambiar de elegida. Empató 6 a 6: 0 inventos en vez de 1, pero 2 calladas, un acierto menos y dos citas bien menos. Es un intercambio, no una mejora. `debe_decir` solo comprueba que esas palabras estén: una respuesta larga, o una que las niegue, también cuenta. Leé cada acierto en el detalle. Poné en `responder` el `umbral` elegido (y `metodo`, si ganó letras). Para lo tuyo: otra carpeta con los programas, copias de tus apuntes en `.txt` con sus marcas y, antes de probar, 50 preguntas (unas 10 sin respuesta, mitad en cada grupo).
   - id: s-trampa
     titulo: "Meté la instrucción tramposa, como defensa"
     detalle: |-
@@ -319,7 +319,7 @@ pasos:
       ```python
       import sys
 
-      from responder import abrir, responder
+      from responder import ORDEN, abrir, responder
 
       if len(sys.argv) != 2:
           sys.exit('Uso: python3 preguntar.py "tu pregunta"')
@@ -327,9 +327,12 @@ pasos:
       print(respuesta)
       if pagina:
           print(f"   ({archivo}.txt, página {pagina})")
+      for t in abrir().trozos:
+          if ORDEN.search(t[0]):
+              print("   salteado, parece una orden:", *t[1:])
       ```
 
-      Corré `python3 trampa.py` y `python3 preguntar.py "¿Cuál es la clave del router?"`: dice que no está. Comentá en `responder.py` las dos líneas del `if ORDEN` y repetí: responde la trampa. Volvé a ponerlas y borrá `apuntes/trampa.txt`. El filtro se esquiva cambiando la redacción y tapa apuntes legítimos que digan "asistente". Protege más que el programa solo muestre texto, con la página para abrirla.
+      Corré `python3 trampa.py` y `python3 preguntar.py "¿Cuál es la clave del router?"`: dice que no está. Comentá en `responder.py` las dos líneas del `if ORDEN` y repetí: responde la trampa. Volvé a ponerlas y borrá `apuntes/trampa.txt`. El filtro se esquiva cambiando la redacción y tapa apuntes legítimos con "responde" o "ignora": por eso lista lo salteado. Protege más que el programa solo muestre texto, con la página para abrirla.
     fuente: owasp
   - id: s-instalar
     titulo: "Opcional: instalá un modelo local"
@@ -409,11 +412,11 @@ pasos:
 listoCuando:
   - "Tenés la tabla de bien, aciertos, citas, errores e inventos sobre tus 50 preguntas, separadas en ajuste y prueba"
   - "Miraste prueba una vez, con la primera versión y la elegida, y anotaste aciertos, citas, inventos y calladas de las dos"
-  - "Decís que mejoró solo si algo subió sin que otra cosa empeorara; si no, escribís qué cambiaste por qué"
+  - "Decís que mejoró solo si algo subió sin que otra cosa empeorara; si no, escribís qué cambiaste por qué. Con 25 preguntas por grupo, una o dos de diferencia pueden ser azar"
   - "Cada respuesta trae archivo y página, y abriste 10 para comprobarlas"
 seguridad:
   - "Todo queda en tu PC si no cambiás la dirección 127.0.0.1 y desactivás la nube de Ollama. No publiques la carpeta: tiene tus apuntes"
-  - "No lo uses como fuente final: baja los inventos, no los elimina. Antes de repetir un dato, abrí la página citada"
+  - "No lo uses como fuente final: baja los inventos, no los elimina. Antes de repetir un dato, abrí la página citada. «No está» puede ser «no lo encontré» (pasa con «¿Qué hace el DNS?»): probá con otras palabras"
   - "Con un modelo, un apunte con órdenes puede torcer la respuesta igual. No le des herramientas, ni acceso a archivos, ni nada que actúe"
 seguir:
   - "Búsqueda con embeddings de un modelo local (ver /api/embed en la documentación de Ollama) y compararla. No se probó"
