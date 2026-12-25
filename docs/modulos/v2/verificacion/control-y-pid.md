@@ -47,3 +47,17 @@ Texto propuesto: «Ojo: llevar una planta real hasta la oscilación puede ser pe
 - H1: aplicado, se cambió la frase (ya no dice que el PID no sirva para cualquier planta).
 - H2: aplicado. Autoajuste por relé citado a Åström §10.3, «Relay Feedback» (leído); Klipper queda solo como comando de calibración.
 - H3: aplicados todos. Además, el `<Ojo>` de la Intuición pasa a «hasta que las oscilaciones dejan de apagarse», igual que la consigna. Con 5,1, 1,35 y 4,7 el algoritmo da 53,6 % (los deslizadores lo permiten).
+
+## Cierre de ronda 2 (2026-12-25)
+
+Comprobado sobre el tema (9f9f22c), no sobre la respuesta.
+- H1: cerrado: ya no hay contradicción con el péndulo. Al sacar la frase se perdió un punto del plan (H4).
+- H2: cerrado. Åström §10.3, «Relay Feedback», dice que la amplitud del relé se ajusta para que las oscilaciones queden suficientemente chicas; Klipper queda solo como comando.
+- H3: cerrado en todos los puntos. Con 5,1, 1,35 y 4,7 el `SimControl` da 53,6 %, «cerca del 54 %».
+Vuelto a correr: programa (11,8; 0,1; 37,3), KaTeX 47/47, fuentes declaradas y usadas.
+
+**H4 (menor): el tema ya no dice que el PID no sirve para cualquier planta**, que el plan lista como error típico. `tema.mdx`, «Las tres partes».
+Actual: «Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte.»
+Nuevo: «Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Eso no quiere decir que sirva para cualquier planta: el libro lo diseña sobre modelos simples, de primer o segundo orden<Cita f="astrom" loc="§10.2" />, y hay controladores más elaborados, que predicen mejor que la parte derivativa<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte.» (§10.2 leído en su comienzo y en el pasaje de segundo orden; sumarlo a la `ubicacion` de `astrom`.)
+
+**Estado del tema: OBSERVADO** (1 abierto, menor).
