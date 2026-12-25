@@ -48,7 +48,7 @@ export default function ModoCompuertas(props: { compuerta: Compuerta; a: boolean
                 const actual = f.a === a && (una || f.b === b);
                 return (
                   <tr key={`${f.a}${f.b}`} className={actual ? 'sim-logica-actual' : undefined} aria-current={actual ? 'true' : undefined}>
-                    <td>{bit(f.a)}</td>{!una && <td>{bit(f.b)}</td>}<td>{actual ? `${bit(f.salida)} ◀` : bit(f.salida)}</td>
+                    <td>{bit(f.a)}</td>{!una && <td>{bit(f.b)}</td>}<td>{actual ? `${bit(f.salida)} ←` : bit(f.salida)}</td>
                   </tr>
                 );
               })}

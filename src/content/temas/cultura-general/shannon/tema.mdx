@@ -1,0 +1,226 @@
+---
+titulo: "Shannon: cuánto pesa una noticia"
+area: cultura-general
+orden: 5
+resumen: "Cómo se mide la información, por qué un archivo no siempre se puede achicar y cómo se le gana al ruido gastando bits de más, con cuentas que podés rehacer."
+materias:
+  - carrera: ing-informatica
+    codigo: "3662"
+    nombre: Matemática Aplicada
+prerrequisitos:
+  - matematica-fisica/senales-frecuencia-ruido
+  - probabilidad-estadistica/variables-y-distribuciones
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: shannon48
+    tipo: articulo
+    autor: C. E. Shannon
+    titulo: "A Mathematical Theory of Communication"
+    edicion: "The Bell System Technical Journal, vol. 27, 1948 (copia con las correcciones, Harvard)"
+    ubicacion: "introducción y secciones 6, 7, 9, 13 y 14"
+    url: https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf
+    academica: true
+  - id: shannon51
+    tipo: articulo
+    autor: C. E. Shannon
+    titulo: "Prediction and Entropy of Printed English"
+    edicion: "The Bell System Technical Journal, vol. 30, enero de 1951"
+    ubicacion: "introducción"
+    url: https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf
+    academica: true
+  - id: mackay
+    tipo: libro
+    autor: David J. C. MacKay
+    titulo: "Information Theory, Inference, and Learning Algorithms"
+    edicion: "Cambridge University Press, 2003 (copia libre del autor)"
+    ubicacion: "cap. 1, 2, 4, 5, 9, 10 y 11"
+    url: https://www.inference.org.uk/itprnn/book.pdf
+  - id: hamming
+    tipo: articulo
+    autor: R. W. Hamming
+    titulo: "Error Detecting and Error Correcting Codes"
+    edicion: "The Bell System Technical Journal, vol. 29, abril de 1950"
+    ubicacion: "secciones 1 a 3"
+    url: https://doi.org/10.1002/j.1538-7305.1950.tb00463.x
+    academica: true
+  - id: tesis
+    tipo: articulo
+    autor: Claude E. Shannon
+    titulo: "A Symbolic Analysis of Relay and Switching Circuits"
+    edicion: "tesis de maestría, MIT, fechada en agosto de 1937 (copia del curso MAS.862 del MIT)"
+    ubicacion: "introducción y analogía con el cálculo de proposiciones"
+    url: https://fab.cba.mit.edu/classes/862.16/notes/computation/Shannon-1937.pdf
+  - id: rfc1951
+    tipo: doc-oficial
+    autor: P. Deutsch (IETF)
+    titulo: "RFC 1951: DEFLATE Compressed Data Format Specification"
+    edicion: "1996"
+    ubicacion: "resumen (abstract)"
+    url: https://www.rfc-editor.org/rfc/rfc1951
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Dos mensajes del mismo largo">
+
+Te llega un mensaje: «Mañana sale el sol». Te llega otro: «Mañana no sale el sol». Tienen casi las mismas letras, pero el primero no te cambia nada y el segundo te arruina la semana.
+
+Para la compañía que los transmite, sin embargo, ocupan casi lo mismo. ¿Se puede medir **cuánta información** trae un mensaje sin opinar sobre su importancia? Y si se puede, ¿sirve para algo práctico, como saber cuánto se puede achicar un archivo o cuánto aguanta una línea con ruido?
+
+</CasoReal>
+
+<Intuicion>
+
+La idea de Claude Shannon en 1948 fue dejar afuera el significado. Lo que importa para transmitir un mensaje es que es **uno elegido entre varios posibles**<Cita f="shannon48" loc="introducción" />. Cuanto menos esperado es el que sale, más sorpresa, y más bits hacen falta para señalarlo.
+
+<Analogia titulo="Adivinar con preguntas de sí o no">
+
+Si pienso un número del 0 al 7, con tres preguntas bien elegidas lo encontrás siempre: cada una parte por la mitad lo que queda. Son **3 bits**. Si en cambio sabés que casi siempre pienso el 0, te conviene preguntar eso primero y en promedio preguntás menos. La analogía deja de valer en un punto: con probabilidades raras no siempre podés partir justo por la mitad, y ahí recién se llega al número de Shannon agrupando muchos mensajes juntos.
+
+</Analogia>
+
+La **sorpresa** de algo que tenía probabilidad $p$ se mide como $-\log_2 p$, en bits<Cita f="mackay" loc="cap. 2 y 4" />. Una moneda justa: 1 bit por tirada. Algo que pasa 1 de cada 1000 veces: unos 9,97 bits. Algo que pasa 999 de cada 1000: apenas 0,001. El sol que no sale pesa muchísimo más que el que sale.
+
+Mandar información es la mitad del problema. La otra es el **ruido**. La forma más tonta de defenderse es repetir: mandás cada bit tres veces y el que recibe toma la mayoría. Falla solo si se dan vuelta dos o más de las tres copias. Eso es una binomial:
+
+<SimDistribucion
+  consigna="Con n = 3 y p = 0,10, poné «hasta» en 3 y «desde» en 2: esa es la falla. Anotala. Pasá n a 5, «hasta» a 5 y «desde» a 3. ¿Cuánto bajó y cuántos bits gastaste?"
+  titulo="Probabilidad de que la mayoría se equivoque"
+  distribucion="binomial"
+  parametros={{ n: 3, p: 0.1 }}
+  mostrarIntervalo={true}
+/>
+
+Con 3 copias el error baja de 0,1 a 0,028; con 5, a 0,0086. Pero cada bit útil te cuesta 3 o 5. Por esta vía, para acercarte a cero error la velocidad útil se va a cero.
+
+Otra defensa es barata y solo avisa: un **bit de paridad**, que se elige para que la cantidad de unos quede par (o impar).
+
+<SimBits
+  modo="trama"
+  consigna="Con paridad «par» y la letra A, mirá el bit P. Cambiá el carácter a C. ¿Por qué cambió P? Si se diera vuelta un solo bit en el camino, ¿sabrías cuál fue?"
+  titulo="Una trama con bit de paridad"
+  caracter="A"
+  paridad="par"
+/>
+
+La paridad **detecta** un bit invertido, pero no dice cuál. Si se invierten dos, la cuenta vuelve a dar bien y pasan sin que nadie se entere.
+
+</Intuicion>
+
+<Formal>
+
+### Entropía
+
+Para una fuente que emite símbolos **independientes entre sí** (sin memoria) y con **probabilidades conocidas** $p_i$, la **entropía** es la sorpresa promedio<Cita f="shannon48" loc="§6, teorema 2" />:
+
+<Formula nombre="Entropía" tex="H = -\sum_i p_i \log_2 p_i">
+
+Se mide en **bits por símbolo**. $p_i$ es la probabilidad del símbolo $i$.
+
+</Formula>
+
+```python
+from math import log2
+def H(ps): return -sum(p * log2(p) for p in ps if p > 0)
+
+print(H([0.5, 0.5]))                       # 1.0
+print(round(H([0.9, 0.1]), 3))             # 0.469
+print(round(H([0.99, 0.01]), 3))           # 0.081
+print(H([0.5, 0.25, 0.125, 0.125]))        # 1.75
+```
+
+(Python 3.12.3.) La moneda cargada 90/10 tiene 0,469 bits por tirada: no porque el dígito cambie de tamaño, sino porque casi siempre acertás qué viene. No confundas el **dígito binario** (el 0 o 1 que ocupa lugar) con el **bit de información** (cuánto te enteraste). La palabra *bit* Shannon se la atribuye a John Tukey<Cita f="shannon48" loc="introducción" />.
+
+Si los símbolos dependen entre sí, como las letras de un idioma, esta cuenta letra por letra da de más: saber lo anterior baja la sorpresa. Shannon estimó que el inglés escrito, mirando contextos de hasta unas ocho letras, tiene una **redundancia** cercana al 50 %<Cita f="shannon48" loc="§7" />; en 1951, haciendo que personas adivinaran la letra siguiente y contando contextos de hasta 100, llegó a algo del orden de 1 bit por letra y 75 %<Cita f="shannon51" loc="introducción" />. Son números del inglés, no del castellano.
+
+### Compresión sin pérdida
+
+Shannon mostró que, en promedio, no se puede codificar una fuente con menos de $H$ bits por símbolo, y sí acercarse todo lo que se quiera<Cita f="shannon48" loc="§9, teorema 9" />. **Huffman** arma un código donde lo frecuente es corto: junta los dos símbolos menos probables en uno, repite hasta que queda uno solo y lee los códigos desde la raíz. Es el mejor código símbolo por símbolo, y su largo medio queda entre $H$ y $H+1$<Cita f="mackay" loc="cap. 5" />.
+
+Con la moneda 90/10 eso se ve feo: con un símbolo por vez no podés gastar menos de 1 bit. Agrupando, sí (calculado con un script):
+
+| Tiradas por bloque | Bits por tirada con Huffman |
+|---|---|
+| 1 | 1,000 |
+| 2 | 0,645 |
+| 3 | 0,533 |
+| 4 | 0,493 |
+
+Se acerca a 0,469 sin pasar por abajo. El formato DEFLATE, el de `zip` y `gzip`, combina Huffman con otra técnica (LZ77) que aprovecha las repeticiones<Cita f="rfc1951" />.
+
+¿Se puede achicar **cualquier** archivo? No. Para reconstruir sin pérdida, dos originales distintos no pueden terminar en el mismo comprimido; como hay menos archivos cortos que largos, lo que unos ganan en tamaño otros lo pagan<Cita f="mackay" loc="§4.2" />. Probado con `zlib` en Python 3.12.3: 30 000 bytes al azar salieron de 30 016, o sea más grandes; la moneda cargada, escrita como un byte por tirada, bajó de 30 000 a 2525 (la entropía marca un piso de unos 1760).
+
+### Canal con ruido
+
+Tomá un canal que invierte cada bit con probabilidad $f$, **independientemente** de los demás. Su **capacidad** es $C = 1 - H_2(f)$, donde $H_2(f)$ es la entropía de una moneda con probabilidad $f$<Cita f="mackay" loc="cap. 9" />. Con $f = 0{,}1$: $C \approx 0{,}53$ bits útiles por bit enviado.
+
+El teorema de Shannon promete esto: a una velocidad menor que $C$ **existen** códigos con probabilidad de error tan chica como quieras; por encima de $C$, no<Cita f="shannon48" loc="§13, teorema 11" />. Y esto **no** promete:
+
+- No dice cómo construir el código: la demostración no da una receta práctica<Cita f="shannon48" loc="§14" />. Encontrar códigos prácticos cercanos a C llevó décadas: los códigos turbo se publicaron en 1993, y los LDPC, que Gallager había inventado en 1962, se redescubrieron en 1995<Cita f="mackay" loc="§11.5" />.
+- Para acercarse a $C$ hacen falta bloques cada vez más largos, o sea demora<Cita f="shannon48" loc="§14" />.
+- No asegura error cero con un bloque corto.
+
+El triple repetido va a 0,33 (menos que $C$) y aun así falla el 2,8 %: no es de los códigos buenos que el teorema promete. Comprobalo (Python 3.12.3):
+
+```python
+import random
+
+def error_repeticion(n, f, bits, semilla):
+    azar = random.Random(semilla)
+    mal = 0
+    for _ in range(bits):
+        dato = azar.getrandbits(1)
+        recibidos = [dato ^ (azar.random() < f) for _ in range(n)]
+        decidido = int(sum(recibidos) > n // 2)  # gana la mayoría
+        mal += decidido != dato
+    return mal / bits
+
+for n in (1, 3, 5):
+    print(n, [error_repeticion(n, 0.1, 100_000, s) for s in (1, 2, 3, 4, 5)])
+```
+
+```text
+1 [0.09883, 0.0998, 0.10079, 0.10021, 0.09995]
+3 [0.0271, 0.02716, 0.02782, 0.02791, 0.02782]
+5 [0.00863, 0.0088, 0.00814, 0.00904, 0.00875]
+```
+
+Con cinco semillas, los valores rondan los calculados: 0,1, 0,028 y 0,0086. La capacidad con ancho de banda y ruido analógico, $C = W\log_2(1+S/N)$, está en el tema de [señales](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).
+
+### Hamming: corregir sin repetir todo
+
+En 1950 Richard Hamming mostró códigos que ubican el error<Cita f="hamming" />. El **Hamming(7,4)** manda 4 bits de datos más 3 de paridad, cada uno vigilando un grupo distinto; qué paridades fallan te dice la posición<Cita f="mackay" loc="cap. 1" />.
+
+```python
+def codificar(d):
+    d1, d2, d3, d4 = d
+    p1 = d1 ^ d2 ^ d4
+    p2 = d1 ^ d3 ^ d4
+    p3 = d2 ^ d3 ^ d4
+    return [p1, p2, d1, p3, d2, d3, d4]
+
+def corregir(r):
+    r = r[:]
+    posicion = 0
+    for p in (1, 2, 4):
+        if sum(r[i - 1] for i in range(1, 8) if i & p) % 2:
+            posicion += p
+    if posicion:
+        r[posicion - 1] ^= 1
+    return [r[2], r[4], r[5], r[6]], posicion
+
+w = codificar([1, 0, 1, 1]); print(w)        # [0, 1, 1, 0, 0, 1, 1]
+r = w[:]; r[4] ^= 1; print(corregir(r))      # ([1, 0, 1, 1], 5)
+r = w[:]; r[0] ^= 1; r[1] ^= 1
+print(corregir(r))                           # ([0, 0, 1, 1], 3)
+```
+
+Corrige cualquier inversión de **un** bit (probadas las 16 palabras por 7 posiciones). Con dos, se equivoca: en el último caso "arregla" un bit sano y entrega datos mal. Va a 4/7 ≈ 0,57 de velocidad útil.
+
+<Profundizar titulo="Antes de la información: los relés">
+
+Once años antes, en su tesis de maestría, Shannon mostró que un circuito de relés se puede escribir y simplificar con un álgebra igual a la del cálculo de proposiciones, la que viene de Boole<Cita f="tesis" />. Los relés abiertos y cerrados hacen de falso y verdadero. Es la puerta de entrada al diseño lógico que usás en las compuertas.
+
+</Profundizar>
+
+</Formal>

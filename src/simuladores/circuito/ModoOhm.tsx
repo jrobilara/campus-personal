@@ -51,7 +51,7 @@ export default function ModoOhm(props: { tension: number; resistencia: number })
         </svg>
       </div>
       <Botones>
-        <Boton clave="animar" onClick={() => setPref(!anda)}>{anda ? '⏸ Pausar' : '▶ Animar'}</Boton>
+        <Boton clave="animar" onClick={() => setPref(!anda)}>{anda ? 'Pausar' : 'Animar'}</Boton>
         {!anda && <Boton clave="paso" onClick={() => setFase((f) => (f + velocidad * 0.3) % PERIMETRO)}>Paso</Boton>}
       </Botones>
       <div className="sim-controles sim-circuito-controles">

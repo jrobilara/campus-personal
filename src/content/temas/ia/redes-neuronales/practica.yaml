@@ -1,0 +1,162 @@
+tarjetas:
+  - id: t-neurona
+    frente: ¿Qué calcula una neurona artificial?
+    dorso: Una suma ponderada de las entradas más un sesgo, pasada por una función de activación.
+    fuente: gf-mlp
+  - id: t-sin-activacion
+    frente: ¿Qué pasa si apilás muchas capas sin función de activación?
+    dorso: Todo equivale a una sola capa lineal.
+    fuente: gf-mlp
+  - id: t-xor
+    frente: ¿Por qué una sola neurona no resuelve XOR?
+    dorso: Porque separa con una recta y los dos casos positivos están en diagonal.
+    fuente: gf-mlp
+  - id: t-backprop-vs-descenso
+    frente: ¿Qué calcula la retropropagación?
+    dorso: El gradiente de la pérdida respecto de cada peso; moverlos es tarea del descenso por gradiente.
+    fuente: gf-mlp
+  - id: t-pesos-iguales
+    frente: ¿Qué pasa si dos neuronas de la misma capa arrancan con los mismos pesos de entrada y de salida?
+    dorso: Con un entrenamiento determinista reciben las mismas correcciones y siguen iguales.
+    fuente: gf-opt
+  - id: t-saturacion
+    frente: ¿Por qué una sigmoide saturada frena el aprendizaje?
+    dorso: Porque su pendiente es casi cero y el gradiente que pasa por ella casi desaparece.
+    fuente: gf-mlp
+  - id: t-parada-temprana
+    frente: ¿Qué curva mirás para cortar el entrenamiento con parada temprana?
+    dorso: El error de validación.
+    fuente: gf-reg
+  - id: t-universal
+    frente: ¿Qué garantiza el teorema de aproximación universal?
+    dorso: Que existe una red capaz de representar la función con el error pedido, no que el entrenamiento la encuentre.
+    fuente: gf-mlp
+
+ejercicios:
+  - id: e-salida-neurona
+    tipo: numerico
+    enunciado: Una neurona sigmoide tiene pesos 2 y −1 y sesgo −1. Con entradas 1 y 1, ¿cuánto sale? Redondeá a dos decimales.
+    respuesta: 0.5
+    tolerancia: { absoluta: 0.005 }
+    unidad: salida
+    explicacion: |
+      $z = 2 \cdot 1 + (-1) \cdot 1 - 1 = 0$, y $\sigma(0) = 0{,}5$.
+    erroresComunes:
+      - valor: 0
+        explicacion: Ese es z. Falta pasarlo por la sigmoide.
+      - valor: 0.73
+        explicacion: Te olvidaste del sesgo y usaste z = 1.
+    fuente: gf-mlp
+  - id: e-gradiente-w1
+    tipo: numerico
+    enunciado: Con h = σ(w1·x), salida y = w2·h y pérdida (y − t)², tomá x = 2, t = 1, w1 = 0 y w2 = 4. ¿Cuánto vale la derivada de la pérdida respecto de w1?
+    respuesta: 4
+    tolerancia: { absoluta: 0.01 }
+    unidad: derivada
+    explicacion: |
+      $h = 0{,}5$, $y = 2$. Entonces $2(y - t) = 2$, por $w_2 = 4$, por $h(1-h) = 0{,}25$, por $x = 2$: da 4.
+    erroresComunes:
+      - valor: 2
+        explicacion: Te faltó el último factor, la entrada x.
+      - valor: 1
+        explicacion: Esa es la derivada respecto de w2, no de w1.
+      - valor: 16
+        explicacion: Te salteaste la derivada de la sigmoide, que acá vale 0,25.
+    fuente: rumelhart-1986
+  - id: e-orden-iteracion
+    tipo: ordenar
+    enunciado: Los pesos ya están inicializados. Ordená una iteración de entrenamiento con minilotes.
+    pasos:
+      - Tomar un minilote de ejemplos con sus etiquetas.
+      - Pasar las entradas del minilote hacia adelante y obtener las salidas.
+      - Calcular la pérdida comparando las salidas con las etiquetas.
+      - Retropropagar la pérdida para obtener el gradiente de cada peso.
+      - Restarle a cada peso su gradiente multiplicado por la tasa.
+    explicacion: Cada paso usa lo que produjo el anterior.
+    fuente: gf-opt
+  - id: e-parejas-piezas
+    tipo: emparejar
+    enunciado: Uní cada técnica con lo que hace.
+    pares:
+      - { izquierda: Retropropagación, derecha: Calcula el gradiente con la regla de la cadena }
+      - { izquierda: Descenso por gradiente, derecha: Mueve los pesos usando el gradiente }
+      - { izquierda: Dropout, derecha: Apaga neuronas al azar mientras entrena }
+      - { izquierda: Parada temprana, derecha: Corta cuando validación deja de mejorar }
+      - { izquierda: Convolución, derecha: Reutiliza un filtro chico en todas las posiciones }
+    distractores: [Borra para siempre los pesos chicos]
+    explicacion: Sacar pesos chicos de forma permanente es poda (pruning), otra técnica.
+    fuente: gf-reg
+
+problemas:
+  - id: p-red-a-mano
+    enunciado: Programá la red 2-2-1 de XOR en tu lenguaje sin bibliotecas, con sigmoide en las tres neuronas y el error cuadrático promedio de los cuatro casos. Compará el gradiente que calcula tu retropropagación contra diferencias finitas, peso por peso, y recién después entrená, con pesos iniciales al azar entre −1 y 1, tasa 2 y 3000 épocas. Probá cinco semillas y anotá en cuántas aprende (es normal que alguna se trabe). Repetí con tasa 0,1 y 1000 épocas y explicá la diferencia.
+    fuente: gf-mlp
+    ubicacion: "§6.1 y §6.5"
+    dificultad: avanzado
+  - id: p-simetria
+    enunciado: En tu red, inicializá todos los pesos y sesgos en un mismo valor distinto de cero (por ejemplo, 0,5) y entrená. Imprimí las dos neuronas ocultas cada 100 épocas y explicá lo que ves.
+    fuente: gf-opt
+    ubicacion: "§8.4"
+    dificultad: intermedio
+
+trivia:
+  - id: q-xor
+    pregunta: ¿Cuál de estas funciones de dos entradas NO la puede separar una sola neurona?
+    opciones:
+      - { texto: "XOR", correcta: true }
+      - { texto: "AND" }
+      - { texto: "OR" }
+      - { texto: "NAND" }
+    explicacion: AND, OR y NAND se separan con una recta. En XOR los casos positivos quedan en diagonal.
+    dificultad: basico
+    fuente: gf-mlp
+  - id: q-backprop
+    pregunta: ¿Qué es la retropropagación?
+    opciones:
+      - { texto: "Un método para calcular el gradiente", correcta: true }
+      - { texto: "Una regla para inicializar los pesos" }
+      - { texto: "Una señal que corre al usar el modelo" }
+      - { texto: "Un tipo de capa de salida" }
+    explicacion: Se usa al entrenar. Con el gradiente en la mano, el descenso decide cómo mover los pesos.
+    dificultad: basico
+    fuente: gf-mlp
+  - id: q-relu
+    pregunta: ¿Cuánto devuelve una ReLU cuando su entrada es −3?
+    opciones:
+      - { texto: "0", correcta: true }
+      - { texto: "−3" }
+      - { texto: "3" }
+      - { texto: "0,05" }
+    explicacion: Es max(0, z). El 0,05 es lo que daría aproximadamente una sigmoide.
+    dificultad: basico
+    fuente: gf-mlp
+  - id: q-derivada-sigmoide
+    pregunta: ¿Cuál es el valor máximo de la derivada de la sigmoide?
+    opciones:
+      - { texto: "0,25", correcta: true }
+      - { texto: "0,5" }
+      - { texto: "1" }
+      - { texto: "No tiene máximo" }
+    explicacion: Es σ(1 − σ), que llega a su máximo en 0, donde σ vale 0,5.
+    dificultad: intermedio
+    fuente: gf-mlp
+  - id: q-universal
+    pregunta: ¿Qué NO promete el teorema de aproximación universal?
+    opciones:
+      - { texto: "Que el entrenamiento encuentre los pesos", correcta: true }
+      - { texto: "Que exista una red que aproxime la función" }
+      - { texto: "Que sirva para funciones continuas" }
+      - { texto: "Que alcance con una capa oculta" }
+    explicacion: Habla de lo que una red puede representar, no de cómo llegar ni de cuánto va a generalizar.
+    dificultad: intermedio
+    fuente: gf-mlp
+  - id: q-filtro
+    pregunta: Un filtro convolucional de 5×5 sobre una imagen de un canal, sin sesgo, ¿cuántos pesos tiene?
+    opciones:
+      - { texto: "25", correcta: true }
+      - { texto: "10" }
+      - { texto: "5" }
+      - { texto: "Depende del tamaño de la imagen" }
+    explicacion: El mismo filtro se reutiliza en todas las posiciones, así que la imagen no agrega pesos.
+    dificultad: avanzado
+    fuente: gf-conv

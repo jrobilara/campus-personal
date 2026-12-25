@@ -1,0 +1,227 @@
+---
+titulo: "Evaluar un modelo: sobreajuste, métricas y trampas"
+area: ia
+orden: 2
+resumen: "Por qué un 99,8 % de aciertos puede no valer nada: separar datos, medir con la matriz de confusión, elegir el umbral según el costo y detectar la fuga de datos."
+materias:
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+prerrequisitos: [ia/aprender-de-datos, probabilidad-estadistica/bayes-falsos-positivos]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: cornell-intro
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780 Machine Learning for Intelligent Systems, lectura 1: Supervised Learning"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote01_MLsetup.html
+    edicion: Fall 2018
+    academica: true
+  - id: cornell-sesgo
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780, lectura 12: Bias-Variance Tradeoff"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote12.html
+    edicion: Fall 2018
+    academica: true
+  - id: skl-trampas
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "Common pitfalls and recommended practices"
+    url: https://scikit-learn.org/1.7/common_pitfalls.html
+    edicion: "1.7"
+    ubicacion: "Data leakage"
+  - id: skl-cv
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Cross-validation"
+    url: https://scikit-learn.org/1.7/modules/cross_validation.html
+    edicion: "1.7"
+  - id: skl-metricas
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Metrics and scoring"
+    url: https://scikit-learn.org/1.7/modules/model_evaluation.html
+    edicion: "1.7"
+    ubicacion: "métricas de clasificación"
+  - id: skl-umbral
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Tuning the decision threshold for class prediction"
+    url: https://scikit-learn.org/1.7/modules/classification_threshold.html
+    edicion: "1.7"
+  - id: skl-ridge
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Linear Models, Ridge y Lasso"
+    url: https://scikit-learn.org/1.7/modules/linear_model.html
+    edicion: "1.7"
+    ubicacion: "Ridge regression; Lasso"
+  - id: mit1805
+    tipo: curso-abierto
+    autor: Jeremy Orloff y Jonathan Bloom (MIT OpenCourseWare)
+    titulo: "18.05 Introduction to Probability and Statistics, Reading 3: Conditional Probability, Independence and Bayes' Theorem"
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class03-prep.pdf
+    edicion: Spring 2022
+    ubicacion: "§7.1"
+    academica: true
+  - id: google-monitoreo
+    tipo: doc-oficial
+    autor: Google for Developers
+    titulo: "Machine Learning Crash Course: Production ML systems, monitoring"
+    url: https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El detector de fraude que acierta el 99,8 %">
+
+Presentan el modelo de fraude en la reunión: **99,8 % de aciertos**. Aplausos. Alguien pide ver las alertas del último mes y no hay ninguna.
+
+Claro: de cada 1000 operaciones, 2 son fraude. El modelo contesta siempre "no" y acierta las otras 998. Es perfecto para el informe y no sirve para nada.
+
+¿Con qué número lo tendrías que haber medido? ¿Y cómo sabés que el próximo, que sí marca algo, no te está mintiendo de otra manera?
+
+</CasoReal>
+
+<Intuicion>
+
+Un modelo se juzga con datos que **no usó para aprender**. Si lo medís con los mismos ejemplos, un modelo que memoriza saca 10 y después falla en la calle<Cita f="cornell-intro" loc="memorizer" />.
+
+<Analogia titulo="El parcial con las preguntas filtradas">
+
+Si estudiás justo las preguntas que van a tomar, sacás 10 y no sabés la materia. Los datos de prueba son el parcial: si el modelo (o vos, eligiendo ajustes) los vio antes, la nota deja de decir algo.
+
+</Analogia>
+
+Dos formas de fallar. Con **subajuste** (*underfitting*) el modelo es demasiado rígido y se equivoca en todos lados. Con **sobreajuste** (*overfitting*) se aprende hasta el ruido: va muy bien en entrenamiento y mal en datos nuevos.
+
+<SimAprendizaje
+  modo="sobreajuste"
+  consigna="Arrancás en grado 3. Subilo hasta 10 y mirá los dos errores: ¿cuál te avisa que algo anda mal? Después volvé a 3 y bajá a 1."
+  titulo="Ajustar demasiado y demasiado poco"
+  grado={3}
+/>
+
+Lo que tenés que notar: con estos 12 puntos de entrenamiento, el error de entrenamiento baja al subir el grado. El de validación baja hasta el grado 3 (0,365) y en el 10 llega a 3,464, aunque en entrenamiento dio 0,009.
+
+<Ojo titulo="Un resultado demasiado bueno es una alarma">
+
+Si un problema difícil te da casi perfecto, antes de festejar buscá la **fuga de datos**: información en el entrenamiento que no vas a tener cuando uses el modelo.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Entrenamiento, validación y prueba
+
+Con **entrenamiento** ajustás el modelo, con **validación** elegís entre variantes (el grado, el k) y la **prueba** se usa al final para estimar cómo va a andar<Cita f="cornell-intro" loc="Train / Test splits" />. Si elegís ajustes mirando la prueba, su información se cuela al modelo y el número deja de medir generalización<Cita f="skl-cv" loc="introducción" />.
+
+En la **validación cruzada** (*k-fold cross-validation*) partís el entrenamiento en $k$ pliegues. Entrenás con $k-1$, medís en el que quedó afuera, rotás y promediás<Cita f="skl-cv" loc="k-fold" />. Aprovecha mejor pocos datos. Con clases raras, conviene la versión **estratificada**, que mantiene la proporción en cada pliegue<Cita f="skl-cv" loc="Stratified" />.
+
+Si los datos tienen fecha y vas a predecir el futuro, **no los mezcles**: entrená con el pasado y probá con lo que vino después<Cita f="cornell-intro" loc="How to Split the Data?" />. Mezclar puede inflar el resultado<Cita f="skl-cv" loc="Time series" />.
+
+### Sesgo y varianza
+
+El error cuadrático esperado en datos nuevos se puede partir en tres: **sesgo** al cuadrado (lo que el tipo de modelo no puede representar, aun con infinitos datos), **varianza** (cuánto cambia el modelo si lo entrenás con otra muestra) y **ruido** (que ningún modelo quita)<Cita f="cornell-sesgo" loc="decomposition" />. Con varianza alta ayudan más datos o un modelo más simple; con sesgo alto, un modelo más expresivo o más variables<Cita f="cornell-sesgo" loc="regimes" />.
+
+La **regularización** penaliza los pesos grandes. *Ridge* suma $\alpha \sum w_i^2$ al error: a más $\alpha$, más achica los pesos<Cita f="skl-ridge" loc="Ridge" />. *Lasso* penaliza $\sum |w_i|$ y tiende a dejar pesos en cero<Cita f="skl-ridge" loc="Lasso" />. El $\alpha$ se elige con validación.
+
+### La matriz de confusión
+
+Números **inventados**: 100 000 operaciones, 200 fraudes.
+
+| | Era fraude | Era legítima |
+|---|---|---|
+| El modelo marca | 150 (VP) | 998 (FP) |
+| El modelo no marca | 50 (FN) | 98 802 (VN) |
+
+<Formula nombre="Métricas" tex="\text{precisión}=\frac{VP}{VP+FP},\quad \text{exhaustividad}=\frac{VP}{VP+FN},\quad F_1=\frac{2VP}{2VP+FP+FN}">
+
+VP y VN son los aciertos (positivos y negativos), FP las falsas alarmas y FN los fraudes que se escaparon.
+
+</Formula>
+
+La **exactitud** (*accuracy*) es el total de aciertos: $(150 + 98\,802)/100\,000 = 98{,}95\,\%$, **peor** que el 99,8 % de decir siempre "no". La **precisión** (*precision*) responde "de lo que marqué, cuánto era fraude": $150/1148 = 13{,}1\,\%$. La **exhaustividad** (*recall*, o sensibilidad) responde "del fraude, cuánto agarré": $150/200 = 75\,\%$. $F_1$ es la media armónica de las dos: 22,3 %<Cita f="skl-metricas" loc="precision, recall, F-measure" />. Para clases desbalanceadas existe también la **exactitud balanceada**, que promedia el acierto de cada clase<Cita f="skl-metricas" loc="Balanced accuracy" />.
+
+La precisión depende de cuán común es lo que buscás, igual que en [los falsos positivos de Bayes](/campus-personal/probabilidad-estadistica/bayes-falsos-positivos/). Con la misma sensibilidad y las mismas falsas alarmas, cambiá la prevalencia (acá "ataque" hace de fraude):
+
+<SimBayes
+  consigna="Arranca con prevalencia 0,20 %, sensibilidad 90 % y especificidad 99 %. ¿Cuánto vale una alerta (VPP)? Llevá la prevalencia a 2 % y a 20 %. ¿Cambiaron la sensibilidad o la especificidad?"
+  prevalencia={0.002}
+  sensibilidad={0.9}
+  especificidad={0.99}
+  poblacion={10000}
+  contexto="alerta-seguridad"
+/>
+
+El VPP es la precisión. Pasa de 15,3 % a 64,7 % y a 95,7 % sin tocar el detector (cuenta del simulador).
+
+### El umbral y las curvas
+
+La mayoría de los clasificadores da un puntaje, y vos ponés el corte. El 0,5 por defecto ignora cuánto cuesta cada error<Cita f="skl-umbral" />. Puntajes **simulados** de un conjunto de validación de 100 000 operaciones con 200 fraudes (normales con media 0 para las legítimas y 2,5 para el fraude, desvío 1, semilla 11); supongamos que un fraude que se escapa cuesta 20 000 pesos y revisar una falsa alarma, 300:
+
+| Umbral | Fraudes agarrados | Falsas alarmas | Precisión | Exhaustividad | Exactitud | Costo (pesos) |
+|---|---|---|---|---|---|---|
+| 1 | 189 | 15 965 | 1,2 % | 94,5 % | 84,02 % | 5 009 500 |
+| 2 | 150 | 2245 | 6,3 % | 75,0 % | 97,70 % | 1 673 500 |
+| 3 | 54 | 121 | 30,9 % | 27,0 % | 99,73 % | 2 956 300 |
+| 4 | 11 | 4 | 73,3 % | 5,5 % | 99,81 % | 3 781 200 |
+
+Con estos costos gana el umbral 2, que no es el de mayor exactitud ni el de mayor precisión. En exactitud queda por debajo de no marcar nunca (99,80 %), y aun así cuesta 1 673 500 pesos contra 4 000 000 (200 fraudes perdidos). Por eso la línea de base se compara en la métrica que te importa: no ganarle en exactitud no descarta un modelo, solo dice que todavía no demostraste que sirva. El umbral se elige con datos de validación, no con los de entrenamiento ni con la prueba<Cita f="skl-umbral" loc="cross-validation" />.
+
+La **curva ROC** dibuja, para todos los umbrales, la exhaustividad contra la tasa de falsas alarmas; el área debajo (AUC) la resume en un número. La curva **precisión-exhaustividad** dibuja esas dos<Cita f="skl-metricas" loc="ROC; precision-recall" />. Con clases muy desbalanceadas mirá también la segunda: en el umbral 2 las falsas alarmas son apenas el 2,25 % de las legítimas, pero son 2245 casos contra 150 fraudes.
+
+### Fuga de datos
+
+Hay **fuga** (*data leakage*) cuando al construir el modelo usás información que no vas a tener al predecir<Cita f="skl-trampas" loc="Data leakage" />. La regla: separá primero; todo lo que "aprende" de los datos (escalar, rellenar vacíos, elegir variables) se ajusta solo con el entrenamiento<Cita f="skl-trampas" loc="How to avoid data leakage" />.
+
+Probalo. Las etiquetas son una moneda al aire, así que nadie puede acertar en serio más que alrededor del 50 %:
+
+```python
+import random
+
+rng = random.Random(3)
+N, P = 200, 2000                     # 200 casos, 2000 variables de puro ruido
+X = [[rng.gauss(0, 1) for _ in range(P)] for _ in range(N)]
+y = [rng.randint(0, 1) for _ in range(N)]   # etiqueta al azar: no hay nada que aprender
+train, test = range(0, 150), range(150, 200)
+
+def promedio(filas, j):
+    return sum(X[i][j] for i in filas) / len(filas)
+
+def elegir(filas, k=20):
+    """Las k variables cuyo promedio más difiere entre las dos clases."""
+    unos = [i for i in filas if y[i] == 1]
+    ceros = [i for i in filas if y[i] == 0]
+    return sorted(range(P), key=lambda j: -abs(promedio(unos, j) - promedio(ceros, j)))[:k]
+
+def exactitud(cols):
+    centro = {c: [promedio([i for i in train if y[i] == c], j) for j in cols] for c in (0, 1)}
+    def predecir(i):
+        d = {c: sum((X[i][j] - m) ** 2 for j, m in zip(cols, centro[c])) for c in centro}
+        return min(d, key=d.get)
+    return sum(predecir(i) == y[i] for i in test) / len(test)
+
+print("con fuga (variables elegidas mirando todo):", exactitud(elegir(range(N))))
+print("sin fuga (elegidas solo con entrenamiento):", exactitud(elegir(train)))
+```
+
+Con Python 3.12.3:
+
+```text
+con fuga (variables elegidas mirando todo): 0.86
+sin fuga (elegidas solo con entrenamiento): 0.5
+```
+
+86 % de la nada. Otra fuga común es una variable que se completa **después** del hecho: "motivo de baja" para predecir bajas.
+
+<Profundizar titulo="El modelo envejece">
+
+El mundo cambia: productos nuevos, fraudes nuevos, un campo que ahora se carga distinto. Si los datos que llegan se alejan de los del entrenamiento y no reentrenás, la calidad cae (*drift*). Conviene vigilar la antigüedad del modelo, el formato y la distribución de lo que entra, y el rendimiento en el tiempo<Cita f="google-monitoreo" />.
+
+</Profundizar>
+
+</Formal>

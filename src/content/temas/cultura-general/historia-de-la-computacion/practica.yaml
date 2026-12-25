@@ -1,0 +1,160 @@
+tarjetas:
+  - id: t-primera-en-que
+    frente: ¿Por qué «la primera computadora» no tiene una única respuesta?
+    dorso: Porque depende de la condición que pidas, como ser electrónica, programable o tener el programa en memoria.
+    fuente: tnmoc
+  - id: t-tarjetas-jacquard
+    frente: ¿Qué decidían las tarjetas perforadas en el telar de Jacquard?
+    dorso: Qué hilos se levantaban en cada pasada, o sea, el dibujo de la tela.
+    fuente: chm-jacquard
+  - id: t-analitica-partes
+    frente: En la Máquina Analítica de Babbage, ¿qué papel cumplían el «depósito» y el «molino»?
+    dorso: El depósito guardaba los números y el molino hacía las operaciones, como memoria y procesador.
+    fuente: chm-motores
+  - id: t-lovelace-limite
+    frente: Según Lovelace, ¿la Máquina Analítica podía originar algo por sí misma?
+    dorso: No; hace lo que sepamos ordenarle.
+    fuente: lovelace
+  - id: t-programa-almacenado
+    frente: ¿Qué ventaja da guardar el programa en la misma memoria que los datos?
+    dorso: Cambiar de programa es escribir memoria, sin recablear la máquina.
+    fuente: manchester
+  - id: t-eniac-programadoras
+    frente: ¿Qué hicieron Elizabeth Snyder y Betty Jean Jennings para la presentación de ENIAC?
+    dorso: Desarrollaron el programa de trayectorias que se mostró en la demostración.
+    fuente: light
+  - id: t-bug-origen
+    frente: ¿Es cierto que la palabra «bug» nació con la polilla de la Mark II?
+    dorso: No; Edison ya la usaba para fallas técnicas en el siglo XIX.
+    fuente: spectrum-bug
+  - id: t-nube
+    frente: En la definición de NIST, ¿qué significa que la nube sea «a demanda»?
+    dorso: Que pedís y liberás recursos de un conjunto compartido sin intervención de una persona del proveedor.
+    fuente: nist-nube
+
+ejercicios:
+  - id: e-orden-hitos
+    tipo: ordenar
+    enunciado: Ordená estos hitos del más viejo al más nuevo.
+    pasos:
+      - El telar de Jacquard se maneja con tarjetas perforadas.
+      - Las máquinas de Hollerith tabulan el censo de Estados Unidos.
+      - Konrad Zuse termina la Z3, hecha con relés.
+      - Intel pone una unidad central de 4 bits en un solo chip.
+      - Linus Torvalds anuncia que está haciendo un sistema libre.
+    explicacion: |
+      1801 (Jacquard, Computer History Museum), 1890 (censo, Oficina del Censo de Estados Unidos), 1941 (Z3) y 1971 (4004), los dos en la cronología del museo, y 1991 (anuncio de Linux). Las fuentes de cada uno están en la línea de tiempo del tema.
+    fuente: chm-jacquard
+  - id: e-maquinas-rasgos
+    tipo: emparejar
+    enunciado: Uní cada máquina con el rasgo que la distingue.
+    pares:
+      - { izquierda: Z3, derecha: "Relés y aritmética binaria, sin saltos condicionales" }
+      - { izquierda: ABC, derecha: "Electrónica para sistemas de ecuaciones, no programable" }
+      - { izquierda: Colossus, derecha: Ayudaba a descifrar mensajes alemanes }
+      - { izquierda: ENIAC, derecha: Cambiar de problema era recablear y mover llaves }
+      - { izquierda: Manchester Baby, derecha: Programa guardado en memoria electrónica }
+    distractores: [Primera computadora con ventanas y mouse]
+    explicacion: Cada una fue pionera en algo distinto. Las ventanas y el mouse se juntan más tarde, en la Alto de Xerox; el mouse ya existía.
+    fuente: chm-linea
+  - id: e-baby-velocidad
+    tipo: numerico
+    enunciado: "Una corrida del primer programa de la Baby llevó 52 minutos y unos 2,1 millones de instrucciones. ¿Cuántas instrucciones por segundo hizo, en promedio? Redondeá al entero."
+    respuesta: 673
+    tolerancia: { absoluta: 3 }
+    unidad: instr/s
+    explicacion: |
+      52 minutos son $52 \times 60 = 3120$ s. $2\,100\,000 / 3120 \approx 673$ instrucciones por segundo.
+    erroresComunes:
+      - valor: 40385
+        explicacion: Dividiste por minutos. Falta pasar a segundos.
+    fuente: manchester
+  - id: e-programa-almacenado-om
+    tipo: opcion-multiple
+    enunciado: ¿Cuál de estos cambios es el que aporta el programa almacenado?
+    opciones:
+      - texto: Las instrucciones viven en la memoria, junto a los datos.
+        correcta: true
+        explicacion: Así se carga otro programa sin modificar el circuito.
+      - texto: La máquina hace cuentas con válvulas y no con relés.
+        explicacion: Eso es ser electrónica. ENIAC lo era y se programaba con cables.
+      - texto: La máquina trabaja con números binarios.
+        explicacion: La Z3 era binaria y leía el programa de una cinta.
+      - texto: El programa se escribe en un lenguaje parecido al inglés.
+        explicacion: Los lenguajes de alto nivel vinieron después y son otra idea.
+    fuente: manchester
+
+problemas:
+  - id: p-diferencias
+    enunciado: "En Python, imprimí los cuadrados de 0 a 99 usando solo sumas: arrancá con `c = 0` y `d = 1`; en cada vuelta mostrá `c`, hacé `c = c + d` y `d = d + 2`. Comprobá que el último sea 9801 y compará tu tiempo con los 2 minutos y 35 segundos de la EDSAC."
+    fuente: edsac
+    ubicacion: "6 de mayo de 1949"
+    dificultad: basico
+  - id: p-log-edsac
+    enunciado: "Abrí el registro de la EDSAC y leé del 6 al 9 de mayo de 1949. Anotá qué programa salió mal el día 7, cuándo anduvo y hasta qué número había llegado esa tarde. ¿Qué te dice sobre depurar programas?"
+    fuente: edsac
+    ubicacion: "6 al 9 de mayo"
+    url: https://www.cl.cam.ac.uk/relics/elog.html
+    dificultad: basico
+
+trivia:
+  - id: q-tarjetas
+    pregunta: ¿De qué máquina anterior tomó Babbage la idea de programar con tarjetas perforadas?
+    opciones:
+      - { texto: "El telar de Jacquard", correcta: true }
+      - { texto: "La tabuladora de Hollerith" }
+      - { texto: "La calculadora de Pascal" }
+      - { texto: "La máquina Z3 de Zuse" }
+    explicacion: El telar usaba tarjetas para decidir el dibujo. Hollerith y Zuse vinieron después de Babbage.
+    dificultad: basico
+    fuente: chm-motores
+  - id: q-hollerith
+    pregunta: ¿Para qué trabajo grande se usaron las máquinas de Hollerith en 1890?
+    opciones:
+      - { texto: "Tabular el censo de Estados Unidos", correcta: true }
+      - { texto: "Calcular tablas de tiro de artillería" }
+      - { texto: "Descifrar mensajes militares" }
+      - { texto: "Predecir el tiempo" }
+    explicacion: Ganó una competencia de la oficina del censo. Las tablas de tiro fueron después el motivo de ENIAC.
+    dificultad: basico
+    fuente: censo
+  - id: q-colossus
+    pregunta: ¿Por qué Colossus tardó décadas en aparecer en los libros de historia?
+    opciones:
+      - { texto: "Su existencia fue secreta después de la guerra", correcta: true }
+      - { texto: "Nunca llegó a funcionar" }
+      - { texto: "Se perdió en un incendio antes de estrenarse" }
+      - { texto: "Recién se construyó en los años setenta" }
+    explicacion: Funcionó desde 1944, pero la información se empezó a liberar en 1975.
+    dificultad: intermedio
+    fuente: tnmoc
+  - id: q-baby
+    pregunta: ¿En qué fue pionera la Manchester Baby de 1948?
+    opciones:
+      - { texto: "En ejecutar un programa guardado en memoria electrónica", correcta: true }
+      - { texto: "En usar tarjetas perforadas" }
+      - { texto: "En tener ventanas y mouse" }
+      - { texto: "En venderse como computadora personal" }
+    explicacion: Las instrucciones y los datos estaban en la misma memoria. Era un prototipo de 32 palabras.
+    dificultad: intermedio
+    fuente: manchester
+  - id: q-4004
+    pregunta: ¿Qué metió en un solo chip el Intel 4004?
+    opciones:
+      - { texto: "La unidad central de proceso", correcta: true }
+      - { texto: "Toda la computadora, con su disco" }
+      - { texto: "La pantalla y el teclado" }
+      - { texto: "Solo la memoria de trabajo" }
+    explicacion: Un microprocesador es la CPU. Necesitaba otros chips de memoria y periféricos para formar un sistema.
+    dificultad: basico
+    fuente: chm-4004
+  - id: q-gnu
+    pregunta: ¿Qué anunció Richard Stallman en 1983?
+    opciones:
+      - { texto: "Un sistema operativo completamente libre, GNU", correcta: true }
+      - { texto: "El núcleo Linux" }
+      - { texto: "El lenguaje C" }
+      - { texto: "La primera versión de UNIX" }
+    explicacion: GNU es anterior a Linux, que anunció Linus Torvalds en 1991. UNIX y C salieron de Bell Labs.
+    dificultad: intermedio
+    fuente: fsf

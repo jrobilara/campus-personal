@@ -18,13 +18,19 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| Proyectos de datos y probabilidad (6), escribiéndose | contenido/ampliacion | ad9c1fa4a9dc62a31 | verificar |
-| Proyectos de servidores y soporte (6), ESCRITOS, sin contraste | contenido/ampliacion | autor a31bf6d740006b267 | lanzar verificador (mirar: laboratorio sin máquina real, frase del backup, `grabar.sh`) |
-| IA: 6 temas validados; 4 proyectos OBSERVADOS (1 grave, 6 medios), main traído, área armada en borrador | contenido/ia | reactivar autor a46516bccb9e770dc al renovar el cupo; verif. a4db0c3bdb2e08eff | corregir, ronda 2, Opus de proyectos, cobertura, publicar |
-| Cultura general 1 a 8: APROBADOS, área armada en borrador, capturas y enlaces bien, main traído | contenido/cultura | — | validación Opus |
+| Proyectos de datos y probabilidad (6): VALIDADOS y con arreglos aplicados (8e09353) | contenido/ampliacion | director | publicar junto con los 6 de servidores |
+| Proyectos de servidores y soporte (6): APROBADOS, en validación Opus | contenido/ampliacion | Opus aaadc398ad6ff4634 | aplicar con aplicarp.py, sumar cobertura y publicar los 12 |
+| Proyectos de matemática y física (3): escritos, en contraste | contenido/proyectos-matematica (worktree contenido-redes) | verificador nuevo (04:41) · autor ae8bd034721390f02 | corregir |
+| Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | autor afb14e41d34124285 | verificar |
+| IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
+| Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
+| Cultura general 9 y 10: APROBADOS, en validación Opus | contenido/cultura | Opus a7148968c638062ab | aplicar con aplicar2.py, publicar |
+| Proyectos de cultura general (4), escribiéndose | contenido/proyectos-cultura (worktree contenido-informatica) | autor a5bf0f9710d2862d2 | verificar |
 
-EN COLA: contraste de proyectos de servidores y soporte · proyectos de arquitecturas, matemática y software (9) · cultura general 9 y 10 · proyectos de cultura · validación Opus de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
-Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos) y build con CAMPUS_ESTRICTO=1.
+Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
+DESPUÉS: materias y cierre del tramo 4 · tramo 5 (SPEC-2).
+En contenido/ia hay arreglos chicos de la app (flechas en lugar de emoji) que salen con el área.
+Antes de publicar: build con CAMPUS_ESTRICTO=1 y `scratchpad/enlaces.py dist`; e2e con `scratchpad/e2e.sh <salida>` (dos mitades de 2; más satura la PC); capturas `t2/caps.mjs`; arreglos de validación de proyectos con `aplicarp.py <informe> <nota>` y de temas con `aplicar2.py`. Después del push: `publicado.sh <sha> <páginas> <palabra> <sin conexión>`.
 
 Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).
 Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).
@@ -53,3 +59,5 @@ Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya m
 - El `cwd` de la sesión cambia de worktree con cada `cd`: usar rutas absolutas.
 - Los nombres de los informes: `<slug>.md` en temas nuevos, `refuerzo-<slug>.md` en los de v1, `proyecto-<slug>.md` en proyectos.
 - Relojito: cron horario con el parte al dueño.
+
+Borradores: `/tmp` vive en RAM. Los terminados se pasaron a `/home/juan/.cache/campus-borradores/` (con enlace desde el scratchpad); los borra el director al cerrar la v2. Si falta memoria, mirar primero `df -h /tmp`.

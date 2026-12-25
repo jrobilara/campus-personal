@@ -1,0 +1,174 @@
+---
+titulo: "Búsqueda, heurísticas y algoritmos genéticos"
+area: ia
+orden: 4
+resumen: "Cómo se busca una solución cuando probar todo es imposible: A* y sus condiciones, búsqueda local, recocido simulado, algoritmos genéticos y sistemas de reglas, y qué garantiza cada uno."
+materias:
+  - { carrera: ing-informatica, codigo: "3664", nombre: "Inteligencia Artificial" }
+prerrequisitos: [matematica-fisica/grafos, informatica/complejidad-algoritmica]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: cs188-estados
+    tipo: curso-abierto
+    autor: "UC Berkeley, CS 188"
+    titulo: "Introduction to Artificial Intelligence, 1.2 State Spaces and Search Problems"
+    url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/state.html
+    ubicacion: "§1.2"
+    academica: true
+  - id: cs188-informada
+    tipo: curso-abierto
+    autor: "UC Berkeley, CS 188"
+    titulo: "Introduction to Artificial Intelligence, 1.3 Uninformed Search y 1.4 Informed Search"
+    url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html
+    ubicacion: "§1.4 (la §1.3 está en la página anterior)"
+    academica: true
+  - id: cs188-minimax
+    tipo: curso-abierto
+    autor: "UC Berkeley, CS 188"
+    titulo: "Introduction to Artificial Intelligence, 3.2 Minimax"
+    url: https://inst.eecs.berkeley.edu/~cs188/textbook/games/minimax.html
+    ubicacion: "§3.2"
+    academica: true
+  - id: hart-1968
+    tipo: articulo
+    autor: "Peter E. Hart, Nils J. Nilsson y Bertram Raphael"
+    titulo: "A Formal Basis for the Heuristic Determination of Minimum Cost Paths"
+    edicion: "IEEE Transactions on Systems Science and Cybernetics 4(2), 1968"
+    url: https://ai.stanford.edu/users/nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf
+    ubicacion: "pp. 100-107"
+    academica: true
+  - id: luke
+    tipo: libro
+    autor: "Sean Luke"
+    titulo: "Essentials of Metaheuristics"
+    edicion: "2.ª ed., versión en línea 2.4, 2026"
+    ubicacion: "caps. 0, 2 y 3"
+    url: https://people.cs.gmu.edu/~sean/book/metaheuristics/Essentials.pdf
+  - id: mit-reglas
+    tipo: curso-abierto
+    autor: "Patrick H. Winston (MIT OpenCourseWare)"
+    titulo: "6.034 Artificial Intelligence, clase 3: Reasoning: Goal Trees and Rule-Based Expert Systems"
+    url: https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/resources/lecture-3-reasoning-goal-trees-and-rule-based-expert-systems/
+    edicion: Fall 2010
+    ubicacion: "transcripción de la clase 3"
+    academica: true
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Los turnos del mes, para doce personas">
+
+Te piden armar el cronograma de guardia: 12 personas, 30 días, y cada persona cada día está en uno de cuatro estados (mañana, tarde, noche o franco). Hay reglas: cobertura mínima por turno, descanso después de una noche, francos parejos, y Lucía no puede los jueves.
+
+"Que la máquina pruebe todas las combinaciones y elija la mejor." Son 360 casilleros con 4 opciones cada uno: $4^{360}$, un número de 217 cifras. A mil millones de cronogramas por segundo, la cantidad de años que tardaría tiene unas 200 cifras.
+
+No necesitás **el** mejor. Necesitás uno que cumpla las reglas y sea razonable, antes del viernes. ¿Cómo se busca en un espacio que no se puede recorrer? ¿Y cuándo sí podés exigir el óptimo?
+
+</CasoReal>
+
+<Intuicion>
+
+Muchos problemas se pueden contar igual. Un **agente** está en un **estado**, puede hacer **acciones** que lo llevan a otro estado con un costo, y tiene un **objetivo**. El conjunto de todos los estados es el **espacio de estados** (*state space*)<Cita f="cs188-estados" loc="search problems" />. En un mapa el estado es dónde estás; en los turnos, un cronograma entero o a medio llenar.
+
+Hay dos preguntas distintas. A veces importa el **camino** (cómo llego de Oeste a Colinas). A veces solo importa el **resultado** (qué cronograma entrego, sin que interese en qué orden lo llenaste).
+
+<Analogia titulo="Buscar la salida de un estacionamiento">
+
+Sin carteles, probás pasillo por pasillo con orden: eso es **búsqueda ciega**. Con un cartel que dice "salida hacia allá", vas primero por donde promete: eso es **búsqueda informada**. El cartel no camina por vos ni conoce todas las paredes; si miente para el lado optimista, perdés un rato, y si exagera la distancia de un pasillo bueno, podés irte por otro peor.
+
+</Analogia>
+
+El mapa de abajo usa el algoritmo de Dijkstra, que no tiene cartel: siempre abre el barrio más cercano al origen de los que faltan.
+
+<SimGrafo
+  grafo="red-ciudad"
+  modo="camino-minimo"
+  consigna="De Oeste a Colinas, avanzá con 'Paso' y contá cuántos barrios cierra hasta llegar a Colinas. Después subí el tráfico de la avenida central a ×3: ¿cambia el camino?"
+  titulo="Camino mínimo sin pistas"
+/>
+
+Con el tráfico normal el camino es Oeste, Centro, Mercado, Colinas: 18 minutos, y para asegurarlo cierra 7 barrios contando el origen y el destino. Varios no tenían nada que ver.
+
+Cuando ni siquiera hay camino que reconstruir, como en los turnos, se cambia de estrategia: partís de una solución cualquiera y la vas retocando. O tenés muchas a la vez y las combinás. Eso último hace un **algoritmo genético** (*genetic algorithm*). Acá la tarea es de juguete: conseguir una tira de puros unos.
+
+<SimAprendizaje
+  modo="genetico"
+  consigna="Con los valores de arranque, avanzá de a 20 generaciones. Después reiniciá con mutación 0 %, y después con 50 %. ¿En cuál de los tres casos llega a 20 unos?"
+  titulo="Evolucionar una tira de unos"
+/>
+
+Con los valores de arranque la mejor tira empieza en 14 y llega a 20 en la generación 16. Con mutación 0 % se clava en 16: hay cuatro posiciones donde nadie quedó con un 1, y cruzar no lo inventa. Con 50 % el promedio se queda cerca de 10, como tirar monedas.
+
+<Ojo titulo="La metáfora no es una prueba">
+
+Que la evolución biológica haya producido cosas asombrosas no dice que tu algoritmo genético vaya a encontrar buenos turnos. "Población", "cruza" y "mutación" son nombres de operaciones sobre datos. Si anda, se comprueba midiendo, y contra algo más simple.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### A* y la heurística
+
+**A\*** saca siempre el estado abierto de menor $f$ y termina recién cuando **saca** el objetivo, no cuando lo descubre<Cita f="hart-1968" loc="§II, pasos 2 y 3" />. Los ordena por<Cita f="hart-1968" loc="§II, ec. 2" />:
+
+<Formula nombre="Función de evaluación de A*" tex="f(n) = g(n) + h(n)">
+
+donde $g(n)$ es el costo del mejor camino conocido desde el origen hasta $n$ y $h(n)$ es la **heurística**: una estimación de lo que falta desde $n$ hasta el objetivo. Con $h = 0$ siempre, es la búsqueda de costo uniforme, o sea Dijkstra<Cita f="cs188-informada" loc="§1.4.5" />.
+
+</Formula>
+
+En el mapa de arriba, supongamos estas estimaciones de minutos hasta Colinas (las armé desde la distancia en el dibujo, para que nunca se pasen): Oeste 10, Puerto 11, Norte 7, Centro 6, Sur 6, Parque 3, Mercado 2, Colinas 0. Partiendo de Oeste, Centro tiene $f = 9 + 6 = 15$, contra 18 de Puerto y de Sur. Después Mercado, $13 + 2 = 15$: desde ahí se descubre Colinas, con $f = 18 + 0 = 18$, pero A* todavía no termina. En 18 empata con Puerto y Sur; usamos el desempate del artículo original, a favor del objetivo<Cita f="hart-1968" loc="§II, paso 2" />, así que elige Colinas y ahí sí termina. Cierra 4 barrios donde Dijkstra cerraba 7 (con otro desempate podrían ser 5 o 6), y da el mismo camino.
+
+**Cuándo el camino es óptimo.** Acá está la letra chica<Cita f="hart-1968" loc="teorema 1 y lema 2" />, con costos positivos:
+
+| La heurística es | Qué significa | Qué garantiza |
+|---|---|---|
+| **Admisible** | nunca estima de más: $h(n) \le h^*(n)$, el costo real | Óptimo, si A* puede **reabrir** un nodo cerrado cuando aparece un camino más barato |
+| **Consistente** | además, $h(m) \le c(m,n) + h(n)$ entre vecinos, con $h = 0$ en el objetivo | Óptimo sin reabrir nunca: al cerrar un nodo ya tenés su mejor camino |
+
+La versión que guarda los estados visitados y no los vuelve a mirar (búsqueda en grafo, *graph search*) puede fallar con una heurística solo admisible<Cita f="cs188-informada" loc="graph search" />. Mirá este grafo, dirigido, con origen S y objetivo G:
+
+| Arista | S→A | S→B | A→C | B→C | C→G |
+|---|---|---|---|---|---|
+| Costo | 1 | 1 | 1 | 2 | 3 |
+
+Con $h(S)=2$, $h(A)=4$, $h(B)=1$, $h(C)=1$, $h(G)=0$, ninguna estimación se pasa. Pero B parece mucho mejor que A, así que C se cierra llegando por B, con costo 3, y desde ahí se descubre G con costo 6. A* no corta: A tiene $f = 5$, menor que 6. Al sacar A aparece un camino a C de costo 2. Sin reabrir C, el resultado queda en 6. Reabriéndolo, G baja a 5, que es el óptimo.
+
+Si la heurística **sobreestima**, no hay garantía ni reabriendo. Con S→A (1), A→G (3) y S→G (5), y $h(A) = 6$, A tiene $f = 7$: se entrega el camino directo de 5 y el de 4 nunca se prueba.
+
+**Juegos con adversario.** En **minimax** el valor de una posición se calcula suponiendo que vos elegís lo máximo y el rival, lo peor para vos. Como el árbol entero no entra, se corta a cierta profundidad y se estima con una función de evaluación, y ahí se pierde la garantía<Cita f="cs188-minimax" loc="depth-limited minimax" />.
+
+### Búsqueda local y recocido simulado
+
+La **escalada** (*hill climbing*) retoca la solución actual y se queda con el cambio si mejora. Es barata y se traba en un **óptimo local** (*local optimum*): ningún retoque chico mejora, pero lejos hay algo mucho mejor<Cita f="luke" loc="§2.1 y §2.2" />. Reiniciar desde puntos al azar ayuda.
+
+El **recocido simulado** (*simulated annealing*) acepta a veces un cambio que empeora. Si la nueva solución es peor por $\Delta$ puntos de calidad ($\Delta$ negativo), la acepta con probabilidad $e^{\Delta / t}$<Cita f="luke" loc="§2.4" />. Para perder 2 puntos: con temperatura $t = 10$ la acepta el 82 % de las veces; con $t = 1$, el 14 %; con $t = 0{,}5$, el 2 %. Se empieza caliente (explora) y se enfría de a poco (afina).
+
+### El ciclo de un algoritmo genético
+
+1. **Codificación:** cómo se escribe una solución como tira de genes. Para los turnos, 360 casilleros.
+2. **Aptitud** (*fitness*): un número que dice qué tan buena es. Por ejemplo, 1000 menos las reglas rotas, ponderadas.
+3. **Selección:** las más aptas se reproducen más. En el simulador, por torneo: se sacan dos al azar y pasa la mejor.
+4. **Cruza** (*crossover*): se cortan dos padres en un punto y se intercambian las colas.
+5. **Mutación:** cada gen cambia con una probabilidad baja.
+6. **Elitismo:** la mejor pasa sin tocar, para no perderla<Cita f="luke" loc="§3.3.1" />.
+
+La mutación trae material que la cruza sola no puede crear<Cita f="luke" loc="§3.2" />. Con tiras de 20 bits y 2 % por bit, un hijo cambia en promedio 0,4 bits y el 67 % de las veces sale igual a como lo dejó la cruza. Demasiado elitismo o selección muy dura empuja a la **convergencia prematura**: todos copias de lo mismo<Cita f="luke" loc="§3.3.1" />. Es la tensión entre **explorar** lo desconocido y **explotar** lo que ya anda<Cita f="luke" loc="§2.2" />.
+
+**No garantiza el óptimo.** Devuelve lo mejor que vio en el tiempo que le diste. En el juguete sabés que el máximo es 20; en los turnos no lo sabés.
+
+### Cuándo gana un método exacto, y las reglas
+
+Las metaheurísticas son para cuando sabés calificar una solución pero no cómo construir la buena, y la fuerza bruta no entra<Cita f="luke" loc="§0.1" />. Si el problema tiene estructura, aprovechala: para un camino mínimo con costos positivos, Dijkstra (o A* con una heurística como las de la tabla) da el óptimo y el genético no pinta nada. Para los turnos, antes de programar un genético conviene probar un solucionador de restricciones o de programación entera: es una recomendación de criterio, y vale la pena comparar los dos.
+
+La otra escuela es escribir el conocimiento. Un **sistema experto** tiene **hechos** y **reglas** del tipo "si pasa esto, entonces aquello". Puede encadenar **hacia adelante** (de los hechos a las conclusiones) o **hacia atrás** (de una hipótesis a los hechos que la probarían), y puede explicar qué reglas usó. Sabe solo lo que alguien escribió<Cita f="mit-reglas" />. Las reglas "después de una noche, franco" y "Lucía no puede los jueves" son de este tipo.
+
+<Profundizar titulo="Por qué una heurística admisible alcanza (si se puede reabrir)">
+
+Mientras A* no terminó, sobre cualquier camino óptimo hay un nodo abierto $n$ cuyo $g$ ya es el correcto. Como $h(n)$ no se pasa, $f(n) = g(n) + h(n)$ es a lo sumo el costo óptimo. Un objetivo al que se llegó por un camino peor tiene $f$ igual a ese costo peor, que es mayor. Entonces $n$ sale antes, y A* no puede terminar con la solución mala<Cita f="hart-1968" loc="lema 1 y teorema 1" />.
+
+</Profundizar>
+
+</Formal>

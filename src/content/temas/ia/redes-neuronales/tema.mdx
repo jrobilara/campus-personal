@@ -1,0 +1,178 @@
+---
+titulo: "Redes neuronales desde adentro"
+area: ia
+orden: 5
+resumen: "Qué calcula una neurona, por qué hace falta una capa del medio, cómo se entrena con retropropagación y descenso, y qué promete (y qué no) una red, con cuentas que se hacen a mano."
+materias:
+  - { carrera: ing-informatica, codigo: "3664", nombre: "Inteligencia Artificial" }
+prerrequisitos: [ia/evaluacion-y-sobreajuste, matematica-fisica/vectores-y-matrices]
+nivel: avanzado
+minutos: 20
+fuentes:
+  - id: gf-mlp
+    tipo: libro
+    autor: "Ian Goodfellow, Yoshua Bengio y Aaron Courville"
+    titulo: "Deep Learning, cap. 6: Deep Feedforward Networks"
+    edicion: "MIT Press, 2016; versión web libre"
+    ubicacion: "cap. 6"
+    url: https://www.deeplearningbook.org/contents/mlp.html
+  - id: gf-opt
+    tipo: libro
+    autor: "Ian Goodfellow, Yoshua Bengio y Aaron Courville"
+    titulo: "Deep Learning, cap. 8: Optimization for Training Deep Models"
+    edicion: "MIT Press, 2016; versión web libre"
+    ubicacion: "cap. 8"
+    url: https://www.deeplearningbook.org/contents/optimization.html
+  - id: gf-reg
+    tipo: libro
+    autor: "Ian Goodfellow, Yoshua Bengio y Aaron Courville"
+    titulo: "Deep Learning, cap. 7: Regularization for Deep Learning"
+    edicion: "MIT Press, 2016; versión web libre"
+    ubicacion: "cap. 7"
+    url: https://www.deeplearningbook.org/contents/regularization.html
+  - id: gf-conv
+    tipo: libro
+    autor: "Ian Goodfellow, Yoshua Bengio y Aaron Courville"
+    titulo: "Deep Learning, cap. 9: Convolutional Networks"
+    edicion: "MIT Press, 2016; versión web libre"
+    ubicacion: "cap. 9"
+    url: https://www.deeplearningbook.org/contents/convnets.html
+  - id: rumelhart-1986
+    tipo: articulo
+    autor: "David E. Rumelhart, Geoffrey E. Hinton y Ronald J. Williams"
+    titulo: "Learning representations by back-propagating errors"
+    edicion: "Nature 323, 1986"
+    url: https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf
+    ubicacion: "pp. 533-536"
+    academica: true
+  - id: glorot-2010
+    tipo: articulo
+    autor: "Xavier Glorot y Yoshua Bengio"
+    titulo: "Understanding the difficulty of training deep feedforward neural networks"
+    edicion: "AISTATS 2010, PMLR 9"
+    url: https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf
+    ubicacion: "§3.1 y §4"
+    academica: true
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Tres neuronas contra una recta">
+
+Tenés dos sensores que dan 0 o 1 y querés una alarma que suene **solo si no coinciden**. Es el XOR. Con un `if` son dos segundos, pero suponé que no conocés la regla: solo tenés ejemplos y querés que el programa la aprenda.
+
+Probás con la regresión logística del [primer tema](/campus-personal/ia/aprender-de-datos/) y no hay forma: acierta como mucho 3 de los 4 casos. Con tres neuronas, en cambio, sale perfecto, y los números entran en una servilleta.
+
+¿Qué puede hacer una red que una recta no? ¿Y de dónde salen esos números si nadie los escribe?
+
+</CasoReal>
+
+<Intuicion>
+
+Una **neurona** artificial hace tres cosas: multiplica cada entrada por un **peso**, suma todo más un **sesgo** (*bias*) y pasa el resultado por una **función de activación**. La neurona de una regresión logística es exactamente eso, con la sigmoide como activación.
+
+Sola, separa con una recta: de un lado responde "sí", del otro "no". En XOR los dos "sí", (0,1) y (1,0), están en diagonal, y ninguna recta los deja de un lado y a los otros del otro<Cita f="gf-mlp" loc="§6.1, Learning XOR" />.
+
+La salida es poner neuronas en **capas**. Las de la **capa oculta** (*hidden layer*) calculan cosas intermedias, y la de salida decide con eso:
+
+- h1 pregunta: ¿hay **al menos una** entrada en 1?
+- h2 pregunta: ¿es cierto que **no están las dos** en 1?
+- y responde sí solo si h1 y h2 dijeron que sí.
+
+| x1 | x2 | h1 | h2 | y |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 1 | 0 |
+| 0 | 1 | 1 | 1 | 1 |
+| 1 | 0 | 1 | 1 | 1 |
+| 1 | 1 | 1 | 0 | 0 |
+
+<Analogia titulo="La línea de control de calidad">
+
+Cada puesto mira una sola cosa simple y pasa su veredicto. El último no vuelve a mirar la pieza: decide con lo que le dijeron. La gracia de la red es que **nadie le asigna a cada puesto qué mirar**: eso se ajusta durante el entrenamiento.
+
+</Analogia>
+
+<SimAprendizaje
+  modo="red"
+  consigna="La red arranca con XOR y 4 neuronas ocultas. Tocá '100 épocas' y después '1000 épocas': ¿cuántos casos acierta en cada momento? Bajá a 1 neurona y repetí."
+  titulo="Una red aprendiendo XOR"
+/>
+
+Con 4 neuronas, a las 100 épocas va 3 de 4 y el error casi no se movió; con 1100 ya acierta los cuatro. Con 1 neurona no pasa de 3 de 4 por más épocas que le des. Una **época** (*epoch*) es una pasada por todos los ejemplos.
+
+<Ojo titulo="No es un cerebro">
+
+El nombre viene de una inspiración en la neurociencia, y hasta ahí llega: el objetivo de estas redes no es modelar el cerebro<Cita f="gf-mlp" loc="introducción del cap. 6" />. Una "neurona" acá es una suma y una función. Que la red resuelva algo no dice que lo resuelva como lo hacés vos.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### La neurona y la no linealidad
+
+<Formula nombre="Neurona" tex="a = f(w_1 x_1 + w_2 x_2 + \dots + b)">
+
+donde $x_i$ son las entradas, $w_i$ los pesos, $b$ el sesgo y $f$ la activación. Dos conocidas son la sigmoide $\sigma(z) = 1/(1+e^{-z})$, hoy sobre todo en la salida, y la ReLU, $\max(0, z)$, la habitual en las capas ocultas<Cita f="gf-mlp" loc="§6.3" />.
+
+</Formula>
+
+Sin $f$, apilar capas no sirve: $W_2(W_1 x + b_1) + b_2$ es otra vez una matriz por $x$ más un vector, o sea una sola capa<Cita f="gf-mlp" loc="§6.1" />. La no linealidad es lo que permite doblar la frontera.
+
+Los pesos para XOR del simulador, a mano: h1 con $(20, 20, -10)$, h2 con $(-20, -20, 30)$ y salida con $(20, 20, -30)$, donde el tercer número es el sesgo. Las salidas dan prácticamente 0, 1, 1, 0. Los números son grandes para que la sigmoide actúe casi como un interruptor.
+
+### Pérdida, gradiente y retropropagación
+
+Entrenar es bajar la **pérdida** (*loss*), como en [descenso por gradiente](/campus-personal/matematica-fisica/derivadas-y-gradiente/). El **gradiente** dice cuánto cambia la pérdida al mover cada peso. **Retropropagación** (*backpropagation*) es la forma barata de calcularlo: la regla de la cadena aplicada desde la salida hacia atrás, reusando resultados<Cita f="rumelhart-1986" loc="ecs. 4 a 7" />. El **descenso** es otra cosa: el algoritmo que usa ese gradiente para mover los pesos<Cita f="gf-mlp" loc="§6.5" />.
+
+Con dos pesos se ve entero. Entrada $x = 1$, etiqueta $t = 1$, $w_1 = 0$, $w_2 = 3$:
+
+$$h = \sigma(w_1 x) = 0{,}5 \qquad \hat y = w_2 h = 1{,}5 \qquad L = (\hat y - t)^2 = 0{,}25$$
+
+Hacia atrás:
+
+- $\partial L / \partial \hat y = 2(\hat y - t) = 1$
+- $\partial L / \partial w_2 = 1 \cdot h = 0{,}5$
+- $\partial L / \partial w_1 = 1 \cdot w_2 \cdot h(1-h) \cdot x = 3 \cdot 0{,}25 = 0{,}75$
+
+Se puede comprobar sin derivar: movés $w_1$ a 0,0001 y a −0,0001, calculás $L$ en los dos y dividís la diferencia por 0,0002. Da 0,75. Esa prueba de **diferencias finitas** sirve para cazar errores en un gradiente programado a mano.
+
+Con tasa de aprendizaje 0,1, cada peso se mueve en contra de su gradiente: $w_1 = -0{,}075$ y $w_2 = 2{,}95$. La pérdida baja de 0,25 a 0,176.
+
+```python
+import math
+s = lambda z: 1 / (1 + math.exp(-z))
+L = lambda w1, w2: (w2 * s(w1) - 1) ** 2
+e = 1e-4
+print(round((L(e, 3) - L(-e, 3)) / (2 * e), 4))   # 0.75
+print(round((L(0, 3 + e) - L(0, 3 - e)) / (2 * e), 4))  # 0.5
+```
+
+### Lo que complica el entrenamiento
+
+- **Minilotes** (*minibatches*): en vez de calcular el gradiente con todos los datos, se usa una muestra chica por paso. Es más ruidoso y mucho más barato<Cita f="gf-opt" loc="§8.1.3" />.
+- **Inicialización:** dos neuronas de la misma capa con los mismos pesos, de entrada y de salida, reciben las mismas correcciones y siguen siendo gemelas. Por eso se arranca al azar<Cita f="gf-opt" loc="§8.4" />.
+- **Saturación:** la sigmoide es casi plana en las puntas, así que ahí el gradiente es casi nulo<Cita f="gf-mlp" loc="§6.3.2" />. Su derivada vale como mucho 0,25: diez sigmoides encadenadas aportan un factor de a lo sumo $0{,}25^{10} \approx 0{,}00000095$ (sin contar los pesos).
+- **Gradientes que se apagan** (*vanishing gradients*): en redes profundas con tangente hiperbólica, inicializadas de la forma habitual en ese momento, Glorot y Bengio midieron que la señal de error que se retropropaga llegaba más chica cuanto más cerca de la entrada. El gradiente de los pesos, en cambio, arrancaba parejo entre capas, y la situación cambiaba rápido al entrenar<Cita f="glorot-2010" loc="§4.3" />. Con sigmoides vieron además que la última capa oculta se saturaba y frenaba el aprendizaje de las de abajo<Cita f="glorot-2010" loc="§3.1" />. La ReLU, que no se satura del lado positivo, suele ser más fácil de optimizar<Cita f="gf-mlp" loc="§6.3.1" />.
+
+### Sobreajuste
+
+Vale lo de [evaluación](/campus-personal/ia/evaluacion-y-sobreajuste/): mirá validación. La **parada temprana** (*early stopping*) corta el entrenamiento cuando el error de validación deja de mejorar<Cita f="gf-reg" loc="§7.8" />. El **dropout** apaga neuronas al azar en cada paso del entrenamiento, para que ninguna dependa demasiado de otra<Cita f="gf-reg" loc="§7.12" />.
+
+### Convolución, en una idea
+
+En una imagen, un borde es un borde esté donde esté. Una capa **convolucional** usa un mismo filtro chico en todas las posiciones (**compartir parámetros**)<Cita f="gf-conv" loc="§9.2" />. Conectar 100×100 píxeles a 100 neuronas pide un millón de pesos; un filtro de 3×3 tiene 9.
+
+### Qué promete la aproximación universal
+
+Una red con una capa oculta y suficientes neuronas puede **aproximar** cualquier función continua en una región acotada, con el error que pidas. No promete que la red sea de un tamaño razonable, ni que el entrenamiento encuentre esos pesos, ni que lo aprendido funcione con datos nuevos<Cita f="gf-mlp" loc="§6.4.1" />.
+
+<Profundizar titulo="Por qué ninguna recta resuelve XOR">
+
+Una neurona que decide por umbral contesta 1 si $w_1 x_1 + w_2 x_2 + b > 0$. XOR pide cuatro cosas: $b \le 0$, $w_2 + b > 0$, $w_1 + b > 0$ y $w_1 + w_2 + b \le 0$. Sumando las dos del medio, $w_1 + w_2 + 2b > 0$, o sea $w_1 + w_2 + b > -b \ge 0$. Eso contradice la cuarta. No hay pesos que sirvan.
+
+La capa oculta esquiva el problema cambiando de coordenadas: en el plano (h1, h2) los dos casos "sí" caen en el mismo punto, (1, 1), y ahí una recta alcanza<Cita f="gf-mlp" loc="§6.1" />.
+
+</Profundizar>
+
+</Formal>

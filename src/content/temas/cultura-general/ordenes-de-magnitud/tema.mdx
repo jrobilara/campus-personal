@@ -1,0 +1,172 @@
+---
+titulo: "Órdenes de magnitud: estimar sin miedo"
+area: cultura-general
+orden: 8
+resumen: "Cómo sacar una cuenta gruesa en dos minutos: notación científica, prefijos, estimación a la Fermi, unidades que cierran y unos pocos números de memoria para detectar un disparate."
+materias:
+  - { carrera: ing-informatica, codigo: "3628", nombre: "Física I" }
+prerrequisitos: []
+nivel: basico
+minutos: 15
+fuentes:
+  - id: openstax
+    tipo: libro
+    autor: William Moebs, Samuel J. Ling y Jeff Sanny
+    titulo: "University Physics, volumen 1"
+    edicion: "OpenStax, 2016 (versión web)"
+    ubicacion: "§1.2 a §1.6"
+    url: https://openstax.org/books/university-physics-volume-1/pages/1-5-estimates-and-fermi-calculations
+  - id: bipm
+    tipo: doc-oficial
+    autor: Bureau International des Poids et Mesures
+    titulo: "The International System of Units (SI Brochure)"
+    edicion: "9.ª ed., actualizada con los prefijos de 2022"
+    ubicacion: "cap. 3 (prefijos) y tabla 8 (unidad astronómica)"
+    url: https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf
+  - id: nist-binarios
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "Prefixes for binary multiples"
+    url: https://physics.nist.gov/cuu/Units/binary.html
+  - id: nist-811
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "Guide for the Use of the SI (SP 811), capítulo 7"
+    url: https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values
+  - id: deis
+    tipo: doc-oficial
+    autor: "Ministerio de Salud de la Nación, DEIS"
+    titulo: "Estadísticas vitales. Información básica, Argentina, año 2023"
+    edicion: "Serie 5, número 67"
+    url: https://argentina.gob.ar/sites/default/files/serie_5_nro_67_anuario_vitales_2023-version_final.pdf
+  - id: natalidad
+    tipo: doc-oficial
+    autor: "Dirección Nacional de Población (RENAPER)"
+    titulo: "Informe sobre la natalidad en la Argentina"
+    edicion: "2023"
+    url: https://argentina.gob.ar/sites/default/files/2023/10/informe_natalidad_2023.pdf
+  - id: nist-si
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "CODATA Value: lattice parameter of silicon"
+    url: "https://physics.nist.gov/cgi-bin/cuu/Value?asil"
+  - id: asml-euv
+    tipo: doc-oficial
+    autor: ASML
+    titulo: "EUV lithography systems"
+    url: https://www.asml.com/en/products/euv-lithography-systems
+  - id: nasa-luna
+    tipo: doc-oficial
+    autor: NASA
+    titulo: "Moon Fact Sheet"
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+  - id: nasa-tierra
+    tipo: doc-oficial
+    autor: NASA
+    titulo: "Earth Fact Sheet"
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Quinientos terabytes por año">
+
+En una reunión, alguien pide presupuesto para guardar **500 TB de logs por año**. La aplicación atiende en promedio 1000 pedidos por segundo y cada pedido deja unos 500 bytes de registro (números de ejemplo).
+
+Nadie tiene la factura a mano ni una planilla. ¿Es un pedido razonable o está errado por un factor enorme? En dos minutos, con una cuenta de servilleta, deberías poder contestarlo.
+
+</CasoReal>
+
+<Intuicion>
+
+Estimar no es adivinar. Es **partir una pregunta difícil en factores fáciles**, ponerle a cada uno un número redondo y multiplicar. Se la suele llamar **estimación de Fermi**, por el físico Enrico Fermi, que era famoso por hacerlas<Cita f="openstax" loc="§1.5" />. El clásico es «¿cuántos afinadores de piano hay en una ciudad?», donde no hay censo al que recurrir.
+
+Para los logs:
+
+| Factor | Valor | Unidad |
+|---|---|---|
+| Pedidos por segundo | $10^3$ | pedidos/s |
+| Bytes por pedido | $5 \times 10^2$ | B/pedido |
+| Segundos en un año | $\approx 3{,}15 \times 10^7$ | s/año |
+
+El producto da $1{,}6 \times 10^{13}$ B por año, unos **16 TB** (con una sola cifra, unos 20 TB). El pedido de 500 TB es unas 30 veces más. Puede haber razones (copias, índices, picos), pero ahora hay que explicarlas.
+
+<Analogia titulo="Mirar un mapa antes de la calle">
+
+Una estimación es como el mapa de una ciudad entera: no te dice en qué puerta golpear, pero sí si el lugar queda a diez cuadras o a otra provincia. La analogía se queda corta en que un mapa lo dibujó alguien, y acá el dibujo sale de tus propios supuestos: si uno está mal, todo se corre.
+
+</Analogia>
+
+**Orden de magnitud** es, a grandes rasgos, en qué potencia de 10 cae un número. Cuando las cosas van de átomos a planetas, una escala normal no sirve y se usa una **logarítmica**, donde cada paso multiplica.
+
+<SimEscala
+  consigna="Dejá el eje entero y compará la distancia al Sol con la de la Luna: ¿cuántas veces más lejos? Después compará la Luna con lo que avanza la luz en un nanosegundo y leé los órdenes de magnitud."
+  titulo="Del cristal al Sol"
+  unidad="m"
+  items={[
+    { nombre: "Celda del cristal de silicio", valor: 0.0000000005431, f: "nist-si" },
+    { nombre: "Luz ultravioleta extrema (longitud de onda)", valor: 0.0000000135, f: "asml-euv" },
+    { nombre: "La luz en 1 nanosegundo", valor: 0.2998, f: "bipm" },
+    { nombre: "El sonido en 1 segundo (aire, 20 °C)", valor: 343, f: "openstax" },
+    { nombre: "Radio medio de la Tierra", valor: 6371000, f: "nasa-tierra" },
+    { nombre: "Distancia Tierra-Luna (media)", valor: 384400000, f: "nasa-luna" },
+    { nombre: "Distancia Tierra-Sol (unidad astronómica)", valor: 149597870700, f: "bipm" }
+  ]}
+/>
+
+El Sol está unas 389 veces más lejos que la Luna. Entre la Luna y un nanosegundo de luz hay unos 9 órdenes de magnitud.
+
+</Intuicion>
+
+<Formal>
+
+### Notación y prefijos
+
+En **notación científica** un número se escribe como $a \times 10^n$, con $a$ entre 1 y 10<Cita f="openstax" loc="§1.2" />. Los **prefijos del SI** van de a potencias de 10, desde quecto ($10^{-30}$) hasta quetta ($10^{30}$). Los cuatro extremos (ronna, quetta, ronto y quecto) se agregaron en 2022<Cita f="bipm" loc="cap. 3" />.
+
+En informática, además, existen los **prefijos binarios**: 1 KiB son 1024 B, 1 MiB son $1024^2$ B, y así<Cita f="nist-binarios" />. Un disco vendido como 2 TB tiene $2 \times 10^{12}$ B, que son 1,82 TiB.
+
+Ojo con la minúscula: **MB** son megabytes y **Mb** megabits, y un byte son 8 bits<Cita f="nist-binarios" />. Una conexión de 300 Mb/s baja como mucho 37,5 MB/s.
+
+### Millón, billón, billion
+
+En castellano un **billón** es un millón de millones ($10^{12}$). En inglés de Estados Unidos, *billion* es $10^9$, «mil millones». NIST avisa que esos nombres no son iguales en todos los países y recomienda potencias de 10<Cita f="nist-811" />.
+
+### Cuántas cifras decir
+
+Una cuenta no puede ser más precisa que sus datos. Al multiplicar o dividir, el resultado se informa con tantas **cifras significativas** como el factor que menos tiene<Cita f="openstax" loc="§1.6" />. Si tus factores son de una cifra, decir «15.768.000.000.000 B» es inventar precisión: decí «unos $2 \times 10^{13}$ B», o sea unos 20 TB.
+
+### Que las unidades cierren
+
+El **análisis dimensional** exige que las dos puntas de una ecuación tengan las mismas unidades<Cita f="openstax" loc="§1.4" />. En los logs, pedidos se cancela con pedidos y segundos con segundos, y queda B por año. Si te quedaba B·s, te equivocaste antes de mirar el número.
+
+<Formula nombre="Estimación como producto" tex="N \approx f_1 \times f_2 \times \dots \times f_k">
+
+Cada $f_i$ es un factor que podés justificar, con su unidad. Si un factor está mal por 10, el resultado también.
+
+</Formula>
+
+### Estimar y después mirar el dato
+
+¿Cuántos nacimientos hubo por día en la Argentina en 2023? Supuestos: unos 46 millones de habitantes y que cada persona vive unos 75 años. Si la población se renovara siempre al mismo ritmo, nacería 1 de cada 75 por año:
+
+$$\frac{46 \times 10^6}{75} \approx 6 \times 10^5 \text{ por año} \approx 1700 \text{ por día}$$
+
+El dato: 460.902 nacidos vivos en 2023, sobre una población de 46,7 millones<Cita f="deis" />, o sea unos **1260 por día**. La estimación acertó el orden, pero quedó un 30 % arriba. El supuesto flojo era la renovación pareja: los nacimientos cayeron un 35,6 % entre 2014 y 2021<Cita f="natalidad" />. Comparar con el dato sirve justamente para descubrir qué supuesto falla.
+
+### Números para tener a mano
+
+| Qué | Valor redondo |
+|---|---|
+| Luz en el vacío | $3 \times 10^8$ m/s<Cita f="bipm" /> |
+| Sonido en el aire a 20 °C | 343 m/s<Cita f="openstax" loc="§17.2" /> |
+| Radio de la Tierra | 6400 km<Cita f="nasa-tierra" /> |
+| Población argentina (2023) | 47 millones<Cita f="deis" /> |
+| Segundos en un año | $3 \times 10^7$ (365 × 86.400) |
+
+<Profundizar titulo="Acotar y tomar el medio geométrico">
+
+Si no tenés intuición de un número, acotalo: «seguro es más que esto y menos que aquello». Con las dos cotas, tomá la **media geométrica**, que es el punto medio en potencias de 10<Cita f="openstax" loc="§1.5" />. Entre 10 y 1000 da $\sqrt{10 \times 1000} = 100$, mientras que el promedio común (505) queda pegado al extremo grande.
+
+</Profundizar>
+
+</Formal>

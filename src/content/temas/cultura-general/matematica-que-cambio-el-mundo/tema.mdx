@@ -1,0 +1,256 @@
+---
+titulo: "Matemática que cambió el mundo"
+area: cultura-general
+orden: 6
+resumen: "El cero, los logaritmos, el cálculo, Fourier, RSA y Noether: qué problema resolvía cada idea, para qué terminó sirviendo y una cuenta que podés rehacer."
+materias: []
+prerrequisitos:
+  - matematica-fisica/derivadas-y-gradiente
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mt-cero
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "A history of Zero"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/HistTopics/Zero/
+  - id: mt-napier
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "John Napier"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Napier/
+  - id: mt-briggs
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "Henry Briggs"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Briggs/
+  - id: dnb-wright
+    tipo: articulo
+    autor: "Oxford Dictionary of National Biography (reproducido en MacTutor)"
+    titulo: "Wright, Edward"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/DNB/Wright.html
+  - id: mt-calculo
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "A history of the calculus"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/
+  - id: mt-newton
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "Isaac Newton"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Newton/
+  - id: mt-leibniz
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "Gottfried Wilhelm von Leibniz"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/
+  - id: mt-fourier
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "Jean Baptiste Joseph Fourier"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/
+  - id: heideman
+    tipo: articulo
+    autor: M. T. Heideman, D. H. Johnson y C. S. Burrus
+    titulo: "Gauss and the History of the Fast Fourier Transform"
+    edicion: "Archive for History of Exact Sciences 34, 1985"
+    ubicacion: "introducción y sección sobre Gauss"
+    url: https://doi.org/10.1007/BF00348431
+    academica: true
+  - id: schneier
+    tipo: articulo
+    autor: Bruce Schneier
+    titulo: "The Secret Story of Nonsecret Encryption"
+    edicion: "Dr. Dobb's Journal, abril de 1998 (versión web del autor)"
+    url: https://www.schneier.com/essays/archives/1998/04/the_secret_story_of.html
+  - id: noether18
+    tipo: articulo
+    autor: Emmy Noether (traducción al inglés de M. A. Tavel)
+    titulo: "Invariant Variation Problems"
+    edicion: "Original de 1918; traducción de 1971, arXiv physics/0503066"
+    ubicacion: "resumen y §1"
+    url: https://arxiv.org/abs/physics/0503066
+    academica: true
+  - id: rsa78
+    tipo: articulo
+    autor: R. L. Rivest, A. Shamir y L. Adleman
+    titulo: "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems"
+    edicion: "Communications of the ACM 21(2), 1978 (copia del autor, MIT)"
+    ubicacion: "secciones I, II, VI, VII y IX"
+    url: https://people.csail.mit.edu/rivest/Rsapaper.pdf
+    academica: true
+  - id: gchq-ellis
+    tipo: doc-oficial
+    autor: GCHQ
+    titulo: "James Ellis"
+    url: https://www.gchq.gov.uk/person/james-ellis
+  - id: rfc8017
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 8017: PKCS #1, RSA Cryptography Specifications, versión 2.2"
+    edicion: "2016"
+    ubicacion: "§7 y §8"
+    url: https://www.rfc-editor.org/rfc/rfc8017
+  - id: mt-noether
+    tipo: articulo
+    autor: J. J. O'Connor y E. F. Robertson (MacTutor, University of St Andrews)
+    titulo: "Emmy Amalie Noether"
+    edicion: "versión web"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Noether_Emmy/
+  - id: mit-mecanica
+    tipo: curso-abierto
+    autor: Iain Stewart (MIT OpenCourseWare)
+    titulo: "8.09 Classical Mechanics III, capítulo 1 de las notas"
+    edicion: Fall 2014
+    ubicacion: "§1.3, Symmetry and Conservation Laws"
+    url: https://ocw.mit.edu/courses/8-09-classical-mechanics-iii-fall-2014/pages/lecture-notes/
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Un teorema que no tenía apuro">
+
+Entre los siglos XVII y XVIII, Fermat y Euler estudiaron qué resto queda al dividir potencias muy grandes. No había ninguna máquina esperando ese resultado. En 1978, tres investigadores publicaron, apoyándose en él, un sistema con el que cualquiera puede mandarte un secreto sin haber acordado antes una clave<Cita f="rsa78" />. Se llama RSA.
+
+¿Cuántas ideas de las que usás todos los días nacieron para otra cosa? Acá van seis, y en cada una hay una cuenta que podés hacer vos.
+
+</CasoReal>
+
+<Intuicion>
+
+Una buena idea matemática casi siempre **cambia un problema difícil por uno fácil**. El cero permite escribir cualquier número con pocos signos. El logaritmo cambia multiplicar por sumar. Fourier cambia una señal enredada por una lista de ondas simples.
+
+<Analogia titulo="La caja de herramientas heredada">
+
+Es como encontrar en lo de tu abuelo una herramienta que nadie sabe para qué sirve, y que años después es justo la que entra en un tornillo nuevo. La analogía deja de valer en un punto: no todas esperaron. Los logaritmos se usaron enseguida, porque nacieron para ahorrar cuentas que ya dolían<Cita f="mt-napier" />.
+
+</Analogia>
+
+Probá la de Fourier. Una onda cuadrada se arma sumando senoidales:
+
+<SimFuncion
+  modo="senal"
+  consigna="Subí «Amplitud 2» a 0,40 y mirá la forma. Después subí «Amplitud 3» a 0,25. ¿A qué figura se va pareciendo y cuántas barras quedan en el espectro?"
+  titulo="Armar una onda casi cuadrada"
+  componentes={[{ frecuencia: 1, amplitud: 1.25 }, { frecuencia: 3, amplitud: 0 }, { frecuencia: 5, amplitud: 0 }]}
+/>
+
+Arriba ves la señal en el tiempo y abajo su **receta**: cuánto hay de cada frecuencia. Son dos descripciones de lo mismo.
+
+</Intuicion>
+
+<Formal>
+
+### El cero y la posición
+
+En una notación **posicional**, lo que vale una cifra depende de dónde está. Los babilonios ya la usaban, en base 60, y vivieron más de mil años sin un signo para la posición vacía; hay tablillas de hacia el 700 a. C. con una marca, y hacia el 400 a. C. usaban dos cuñas, siempre solo entre cifras<Cita f="mt-cero" />. El cero como **número**, con reglas para operar, aparece en la India: Brahmagupta las escribió en el siglo VII, aunque con la división por cero no acertó<Cita f="mt-cero" />. Los mayas también tuvieron su cero, por su cuenta<Cita f="mt-cero" />.
+
+Rehacela: $2106 = 2\cdot1000 + 1\cdot100 + 0\cdot10 + 6$. Sacá el cero y 2106 se confunde con 216.
+
+### Logaritmos: multiplicar sumando
+
+John Napier publicó sus tablas en 1614 para sacarse de encima multiplicaciones, divisiones y raíces con números grandes<Cita f="mt-napier" />. Henry Briggs las pasó a la base 10<Cita f="mt-briggs" />. La clave es $\log(ab) = \log a + \log b$: buscás dos números en la tabla, sumás y volvés.
+
+Con $\log_{10} 2 \approx 0{,}30103$ y $\log_{10} 3 \approx 0{,}47712$, la suma da $0{,}77815$, que es el logaritmo de 6. Los navegantes fueron de los primeros interesados: Edward Wright, que enseñaba navegación, tradujo el libro de Napier al inglés (salió en 1616)<Cita f="dnb-wright" />. Kepler los usó para reducir sus observaciones astronómicas<Cita f="mt-napier" />.
+
+### Cálculo: el cambio en un instante
+
+¿Con qué pendiente crece $x^2$ justo en $x = 3$? Tomá un paso $h$ chiquito:
+
+$$\frac{(3+h)^2 - 9}{h} = 6 + h$$
+
+Con $h = 0{,}1$ da 6,1; con $0{,}001$, 6,001. El límite es 6: la **derivada**. La otra mitad del cálculo suma rectángulos: el área bajo $x^2$ entre 0 y 1 con 1000 rectángulos queda entre 0,3328 y 0,3338, y tiende a $1/3$ (calculado con un script). Que derivar y sumar áreas sean operaciones inversas es el **teorema fundamental**.
+
+Newton llegó a sus métodos en 1665 y 1666 y no los publicó entonces; Leibniz llegó por otro camino, fijó en 1675 la notación $d$ y $\int$ que usás hoy y publicó en 1684<Cita f="mt-calculo" />. La pelea por quién fue primero fue fea: la comisión de la Royal Society que falló a favor de Newton no era imparcial, y el informe lo había escrito él<Cita f="mt-leibniz" />. El descubrimiento de Leibniz fue independiente del de Newton<Cita f="mt-newton" />.
+
+### Fourier y la FFT
+
+Estudiando cómo se propaga el calor, Joseph Fourier propuso en 1807 escribir funciones como sumas de senos y cosenos. Lagrange y Laplace no quedaron convencidos; su libro salió en 1822<Cita f="mt-fourier" />.
+
+Para calcularlo con muestras se usa la **transformada discreta**: con $N$ muestras, la cuenta directa pide del orden de $N^2$ operaciones. La **transformada rápida** (FFT) la baja al orden de $N \log N$<Cita f="heideman" />. Acá van 8 muestras de una onda de frecuencia 1 más media onda de frecuencia 3 (Python 3.12.3):
+
+```python
+import cmath, math
+def dft(x):
+    n = len(x)
+    return [sum(x[t] * cmath.exp(-2j * math.pi * k * t / n) for t in range(n)) for k in range(n)]
+
+x = [math.sin(2*math.pi*t/8) + 0.5*math.sin(2*math.pi*3*t/8) for t in range(8)]
+print([round(abs(v), 2) for v in dft(x)])
+# [0.0, 4.0, 0.0, 2.0, 0.0, 2.0, 0.0, 4.0]
+```
+
+Aparecen la frecuencia 1 (valor 4) y la 3 (valor 2, la mitad). Los casilleros 5 y 7 son su reflejo, propio de señales reales.
+
+La FFT se hizo famosa con Cooley y Tukey en 1965. Pero Gauss ya había usado un método de ese tipo, probablemente en 1805, para calcular órbitas; quedó en sus papeles y se publicó después de su muerte, en 1866<Cita f="heideman" />. Las dos cosas son ciertas: Gauss llegó antes, y la de 1965 fue la que cambió la práctica.
+
+### RSA: fácil de ida, difícil de vuelta
+
+El ingrediente viejo es el teorema de Euler y Fermat<Cita f="rsa78" loc="sección VI" />: si $m$ no comparte factores con $n$, entonces $m^{\varphi(n)}$ deja resto 1 al dividir por $n$. Se eligen dos primos $p$ y $q$, $n = pq$, $\varphi = (p-1)(q-1)$, un exponente $e$ sin factores comunes con $\varphi$, y $d$ tal que $e\,d$ deje resto 1 al dividir por $\varphi$<Cita f="rsa78" />. Entonces $(m^e)^d = m^{ed}$ vuelve a dar $m$.
+
+A mano: $p = 3$, $q = 11$, $n = 33$, $\varphi = 20$, $e = 3$, $d = 7$ (porque $21 = 20 + 1$). El mensaje 4 se cifra como $4^3 = 64$, resto **31**. Y $31^7$ dividido 33 deja resto **4**.
+
+```python
+p, q, e = 3, 11, 3
+n, phi = p * q, (p - 1) * (q - 1)
+d = pow(e, -1, phi)
+c = pow(4, e, n)
+print(n, phi, d, c, pow(c, d, n))  # 33 20 7 31 4
+```
+
+Lo público es $(n, e)$; lo secreto, $d$. Para sacar $d$ hace falta conocer $p$ y $q$, y factorizar un $n$ enorme es impracticable con lo que se sabe<Cita f="rsa78" loc="sección IX" />.
+
+<SimCripto
+  modo="rsa"
+  consigna="Con 61 × 53 anotá el cifrado de 65. Pasá a 11 × 13 y poné el mensaje en 9: ¿qué sale cifrado y qué vuelve al descifrar? Juguete: así no protege nada."
+  titulo="RSA con primos de juguete"
+/>
+
+<Ojo titulo="Así no protege nada">
+
+Con primos chicos cualquiera factoriza $n$. Y aun con primos grandes, la cuenta "de libro" no se usa tal cual: se le agrega un relleno normalizado<Cita f="rfc8017" loc="§7 y §8" />. Más en el tema de [criptografía](/campus-personal/redes-seguridad/criptografia/), que cuenta también qué le pasaría a RSA con una computadora cuántica grande.
+
+</Ojo>
+
+Una vuelta de la historia: el servicio británico GCHQ cuenta que James Ellis concibió la idea de la clave pública y que, con Clifford Cocks, en 1973 llegaron a lo que después se conocería como RSA<Cita f="gchq-ellis" />. Según Bruce Schneier, el método lo describió Cocks<Cita f="schneier" />. Quedó clasificado. Afuera, la idea de clave pública la publicaron Diffie y Hellman en 1976, y Rivest, Shamir y Adleman le dieron este método<Cita f="rsa78" loc="secciones I y II" />.
+
+### Noether: de la simetría a la conservación
+
+En Gotinga, hacia 1915-1918, Emmy Noether estudió los sistemas que se describen con un principio de acción (se mueven haciendo estacionaria una integral, sin rozamiento en el caso que vemos) y probó que a cada simetría **continua** de esa acción le corresponde una ley de conservación<Cita f="noether18" loc="§1" /><Cita f="mt-noether" />. Si da lo mismo **dónde** está el sistema (podés correrlo entero y nada cambia), se conserva la cantidad de movimiento<Cita f="mit-mecanica" />.
+
+Comprobalo: dos masas de 1 kg, sin rozamiento, unidas por un resorte, que solo mira la distancia entre ellas. La suma de velocidades no puede cambiar. Si atás una a un punto fijo, ya importa dónde estás, y cambia (Python 3.12.3):
+
+```python
+def simular(pared, pasos=1000, dt=0.01):
+    x1, x2, v1, v2 = 0.0, 1.5, 0.3, -0.1
+    valores = []
+    for paso in range(pasos + 1):
+        f = 4.0 * ((x2 - x1) - 1.0)          # el resorte: depende solo de la distancia
+        f1, f2 = f, -f
+        if pared:
+            f1 += -2.0 * x1                  # además, algo atado a un punto fijo
+        if paso % 250 == 0:
+            valores.append(round(v1 + v2, 6))  # masas de 1 kg
+        v1 += f1 * dt; v2 += f2 * dt
+        x1 += v1 * dt; x2 += v2 * dt
+    return valores
+
+print(simular(False))  # [0.2, 0.2, 0.2, 0.2, 0.2]
+print(simular(True))   # [0.2, -0.305291, 0.562051, -0.379093, -0.312358]
+```
+
+<Profundizar titulo="Por qué descifrar devuelve el mensaje">
+
+Como $e\,d = 1 + k\varphi$ para algún entero $k$, resulta $m^{ed} = m \cdot (m^{\varphi})^k$. Si $m$ no comparte factores con $n$, cada $m^{\varphi}$ deja resto 1 y queda $m$. El artículo original muestra que también vale cuando sí comparten un factor, usando que $p$ y $q$ son primos distintos<Cita f="rsa78" loc="sección VI" />.
+
+</Profundizar>
+
+</Formal>
