@@ -1,5 +1,5 @@
 titulo: Tu propio lenguaje de programación
-resumen: Inventar un lenguaje chico, escribir en Python el programa que lo entiende y lo ejecuta, con errores claros, y dejar de ver al compilador como magia.
+resumen: Inventar un lenguaje chico, escribir en Python el programa que lo entiende y lo ejecuta, con errores claros, y dejar de ver al compilador como magia. Las horas suponen que intentás cada paso antes de mirar el código.
 area: informatica
 temas:
   - informatica/automatas-y-gramaticas
@@ -44,7 +44,7 @@ pasos:
       mostrar "¡Era " + secreto + "! Lo sacaste en " + veces + " intentos"
       ```
 
-      Reglas: enteros, textos, `verdadero`/`falso`; `+ - * / %` (`/` redondea hacia abajo; `+` también une textos), `== != < <= > >=`, `y o no`; `sea` crea una variable y `=` la cambia; las llaves son obligatorias y no abren variables; `si` y `mientras` exigen verdadero o falso; `funcion` va fuera de todo bloque y siempre termina en `devolver`; adentro ve sus variables y las de afuera (no las de quien la llamó); `=` cambia la propia o, si no hay, la de afuera; internas `preguntar(texto)`, `numero(texto)`, `azar(a, b)`; `#` comenta. Sin punto y coma. Las horas suponen intentar antes de copiar.
+      Reglas: enteros, textos, `verdadero`/`falso`; `+ - * / %` (`/` redondea hacia abajo; `+` también une textos), `== != < <= > >=`, `y o no`; `sea` crea una variable y `=` la cambia; `mostrar x` escribe; `si` admite `sino { }`; las llaves son obligatorias y no abren variables; `si` y `mientras` exigen verdadero o falso; `funcion` va fuera de todo bloque y siempre termina en `devolver`; adentro ve sus variables y las de afuera (no las de quien la llamó); `=` cambia la propia o, si no hay, la de afuera; internas `preguntar(texto)`, `numero(texto)`, `azar(a, b)`; `#` comenta. Sin punto y coma.
     fuente: ci-scan
   - id: s-gramatica
     titulo: "Escribí la gramática"
@@ -481,7 +481,7 @@ pasos:
 
       def main():
         if len(sys.argv) != 2:
-          sys.exit("Uso: python chispa.py PROGRAMA.chispa")
+          sys.exit("Uso: python3 chispa.py PROGRAMA.chispa")
         sys.setrecursionlimit(10_000)        # para que tu recursión llegue más hondo
         try:
           with open(sys.argv[1], encoding="utf-8-sig") as f:

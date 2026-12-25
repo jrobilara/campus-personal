@@ -67,3 +67,8 @@ H1, H2 y H3: **cerrados**. Quedan dos de redacción en `s-python` (con ambos cam
 **H5 (menor, nuevo): no dice que hay que guardar el programa.** actual «se usa `multiprocessing`. Probalo con `python3 hilos.py` (en Windows, `py`):»; nuevo «se usa `multiprocessing`. Para verlo, guardá esto como `hilos.py` y corré `python3 hilos.py` (en Windows, `py`):».
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)
+
+## Cierre final (2026-12-25, director)
+Los hallazgos menores de la ronda 2: aplicados con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

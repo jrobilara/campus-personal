@@ -376,7 +376,7 @@ pasos:
   - id: s-python
     titulo: "¿Y en Python?"
     detalle: |-
-      Depende de la versión. El CPython habitual tiene un candado global (GIL): un solo hilo ejecuta Python a la vez, así que el cálculo puro no acelera; se usa `multiprocessing`. Probalo con `python3 hilos.py` (en Windows, `py`):
+      Depende de la versión. El CPython habitual tiene un candado global (GIL): un solo hilo ejecuta Python a la vez, así que el cálculo puro no acelera; se usa `multiprocessing`. Para verlo, guardá esto como `hilos.py` y corré `python3 hilos.py` (en Windows, `py`):
 
       ```python
       import threading
@@ -401,7 +401,7 @@ pasos:
           print(h, "hilos", round(time.time() - t0, 2), "s")
       ```
 
-      Con 3.12.3 dio 0,93 s con 1 hilo y 1,20 s con 4. Desde 3.13 hay una compilación aparte sin GIL, soportada desde 3.14 pero no la de siempre. `python3 -c "import sysconfig; print(sysconfig.get_config_var('Py_GIL_DISABLED'))"` da `1` en esa; `0` o `None` en la habitual. Ahí, `sys._is_gil_enabled()` dice si el candado está puesto ahora: una extensión no preparada lo reactiva. Sin GIL no se probó.
+      Con 3.12.3 dio 0,93 s con 1 hilo y 1,20 s con 4. Desde 3.13 hay una compilación aparte sin GIL, soportada desde 3.14 pero no la de siempre. `python3 -c "import sysconfig; print(sysconfig.get_config_var('Py_GIL_DISABLED'))"` da `1` en esa; `0` o `None` en la habitual. En la sin GIL, `sys._is_gil_enabled()` dice si el candado está puesto ahora: una extensión no preparada lo reactiva. Sin GIL no se probó.
     fuente: freethreading
 listoCuando:
   - java Pruebas muestra ocho líneas con "bien", incluidas las de varios hilos tras 1000 generaciones

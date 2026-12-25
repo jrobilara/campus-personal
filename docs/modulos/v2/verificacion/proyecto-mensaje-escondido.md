@@ -59,3 +59,8 @@ H1 a H6: **cerrados**.
 **H7 (menor, nuevo): `s-leer` ya no dice a qué archivo agregar el código.** actual «Al final, agregá:»; nuevo «Sumá a `esconder.py`:» (el detalle queda en 1197 caracteres, tope 1200).
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)
+
+## Cierre final (2026-12-25, director)
+Los hallazgos menores de la ronda 2: aplicados con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

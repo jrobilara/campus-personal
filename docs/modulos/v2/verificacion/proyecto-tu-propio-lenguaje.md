@@ -68,3 +68,8 @@ H1 a H7: **cerrados**.
 **H10 (menor, nuevo): el mensaje de uso dice `python`.** En `chispa.py` (`s-arrancar`): actual «Uso: python chispa.py PROGRAMA.chispa»; nuevo «Uso: python3 chispa.py PROGRAMA.chispa».
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 3 menores abiertos)
+
+## Cierre final (2026-12-25, director)
+Los hallazgos menores de la ronda 2: aplicados con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos
