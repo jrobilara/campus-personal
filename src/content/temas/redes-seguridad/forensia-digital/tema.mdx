@@ -21,7 +21,7 @@ fuentes:
     titulo: "SP 800-86, Guide to Integrating Forensic Techniques into Incident Response"
     edicion: "agosto de 2006"
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf
-    ubicacion: "§3, §4.2 y §4.3"
+    ubicacion: "§2, §3 y §4"
   - id: nist-800-61
     tipo: doc-oficial
     autor: NIST
@@ -85,7 +85,7 @@ fuentes:
     titulo: "Protocolo para la identificación, recolección, preservación, procesamiento y presentación de evidencia digital (anexo de la Resolución 232/2023)"
     edicion: "2023"
     url: https://www.argentina.gob.ar/sites/default/files/infoleg/res232-382307.pdf
-    ubicacion: "puntos 1.2, 2.4, 3.3 y 5.10"
+    ubicacion: "puntos 1.2, 2.11, 3.3, 5.15 y 5.16"
   - id: ley-26388
     tipo: doc-oficial
     autor: Congreso de la Nación Argentina (InfoLEG)
@@ -108,7 +108,7 @@ En esos minutos el sistema arrancó servicios, escribió registros y tocó fecha
 
 <Intuicion>
 
-**Evidencia digital** es información guardada o transmitida en forma digital que sirve para sostener o descartar lo que se dice que pasó. La **forensia** es el trabajo de identificarla, juntarla, examinarla y analizarla cuidando que no cambie y sabiendo en todo momento quién la tuvo<Cita f="nist-800-86" loc="§3" />.
+**Evidencia digital** es información sacada de un medio informático (una computadora, un celular) que se puede juntar y analizar para sostener o descartar lo que se dice que pasó, y que puede tener valor de prueba en un juicio<Cita f="res-232" loc="2.11" />. La **forensia digital** es el trabajo de identificarla, juntarla, examinarla y analizarla cuidando que no cambie y sabiendo en todo momento quién la tuvo<Cita f="nist-800-86" loc="§2" />.
 
 Dos ideas ordenan casi todo. La primera: **lo que se pierde antes, se junta antes**. La memoria se borra al apagar; un disco aguanta; una copia en un estante aguanta más<Cita f="rfc3227" loc="§2.1" />. La segunda: **no trabajás sobre el original**. Hacés una copia, comprobás que es igual y analizás la copia<Cita f="rfc3227" loc="§2" />.
 
@@ -152,7 +152,9 @@ El ejemplo de la RFC 3227, de lo más volátil a lo menos<Cita f="rfc3227" loc="
 6. Configuración física y topología de red.
 7. Medios de archivo.
 
-¿Apagar o no apagar? No hay regla fija. La RFC pide no apagar hasta terminar de recolectar, y avisa que desconectar la red puede disparar un mecanismo que borre cosas<Cita f="rfc3227" loc="§2.2" />. La guía de CISA contra ransomware dice apagar solo si no podés desconectar el equipo, sabiendo que se pierde lo que estaba en memoria<Cita f="cisa-ransomware" />. Con discos cifrados, apagar puede dejarte sin acceso a los datos<Cita f="anderson" loc="cap. 26, §26.5.1" />. La decisión pesa el daño que sigue ocurriendo contra la evidencia que vas a perder, según un procedimiento escrito antes<Cita f="nist-800-86" loc="§3.1.3" />.
+¿Apagar o no apagar? No hay regla fija. La RFC pide no apagar hasta terminar de recolectar, y avisa que desconectar la red puede disparar un mecanismo que borre cosas<Cita f="rfc3227" loc="§2.2" />. La guía de CISA contra ransomware dice apagar solo si no podés desconectar el equipo, sabiendo que se pierde lo que estaba en memoria<Cita f="cisa-ransomware" />. Con discos cifrados, apagar puede dejarte sin acceso a los datos<Cita f="anderson" loc="cap. 26, §26.5.1" />. La decisión pesa el daño que sigue ocurriendo contra la evidencia que vas a perder, según un procedimiento escrito antes<Cita f="nist-800-86" loc="§3.1.3" />. Desconectar la red frena que el daño llegue a otros equipos, pero no un programa que ya corre adentro y cifra sus propios discos.
+
+Y si ya está **apagado, no lo prendas**: al arrancar escribe en el disco y cambia fechas y registros. Desenchufalo, anotá marca, modelo y número de serie, guardalo bajo llave y empezá la custodia. Con una portátil apagada, el protocolo para fuerzas federales pasa directo a desenchufar, documentar y embalar<Cita f="res-232" loc="5.16" />.
 
 ### Cadena de custodia
 
@@ -196,7 +198,7 @@ Para armar la **línea de tiempo** se lleva todo a una misma zona, idealmente UT
 
 ### Borrado no siempre es destruido
 
-Al borrar un archivo, muchas veces solo se marca la entrada como libre y el contenido queda hasta que otro lo pise<Cita f="nist-800-86" loc="§4.1.3" />. En un SSD es distinto. El sistema avisa con **TRIM** qué bloques dejaron de usarse<Cita f="man-fstrim" />, y el propio disco reordena y limpia por dentro (*garbage collection*), lo que puede volver irrecuperable lo borrado<Cita f="swgde-movil" loc="estado sólido" />. Tampoco es seguro que se haya destruido: un SSD puede conservar copias viejas en sus chips<Cita f="wei" />.
+Al borrar un archivo, muchas veces solo se marca la entrada como libre y el contenido queda hasta que otro lo pise<Cita f="nist-800-86" loc="§4.1.3" />. En un SSD es distinto. El sistema avisa con **TRIM** qué bloques dejaron de usarse<Cita f="man-fstrim" />, y el propio disco reordena y limpia por dentro (*garbage collection*), lo que puede volver irrecuperable lo borrado(la guía que lo dice es de teléfonos; el mecanismo, la limpieza interna de la memoria flash, es el de un SSD)<Cita f="swgde-movil" loc="§12, Artifact Analysis, almacenamiento de estado sólido en móviles" />. Tampoco es seguro que se haya destruido: un SSD puede conservar copias viejas en sus chips<Cita f="wei" />.
 
 <Profundizar titulo="Comprobalo en un disco de juguete">
 
@@ -222,12 +224,12 @@ NIST reemplazó en abril de 2025 su guía de incidentes: la revisión 3 ordena t
 
 Los registros en el mismo equipo pueden desaparecer. En el ataque a la British Library, el informe cuenta que el grupo que se lo atribuyó suele borrar registros, y que por el daño y esas maniobras no se puede saber con certeza por dónde entraron<Cita f="bl-informe" loc="pp. 6 y 8" />. Mandá los registros a otra máquina **antes** de necesitarlos.
 
-El informe final tiene que permitir que otro repita tus pasos: qué herramientas y versiones, qué comandos, qué hashes, qué viste y qué es interpretación tuya<Cita f="rfc3227" loc="§3.1" />.
+El informe final tiene que permitir que otro repita tus pasos: qué herramientas y versiones, qué comandos, qué hashes, qué viste y qué es interpretación tuya. La RFC pide métodos transparentes y reproducibles<Cita f="rfc3227" loc="§3.1" />, y NIST, registrar cada herramienta usada y considerar explicaciones alternativas al informar<Cita f="nist-800-86" loc="§3.1.2 y §3.4" />.
 
 ### Hasta dónde llegás vos (Argentina)
 
 Esto **no es asesoramiento legal**. El Código Penal castiga a quien entra a sabiendas, sin autorización o pasándose de la que tiene, a un sistema o dato informático de acceso restringido (artículo 153 bis, incorporado por la Ley 26.388)<Cita f="ley-26388" />. Que seas el que administra no te habilita a mirar cualquier cosa: trabajá con autorización escrita y alcance definido. La RFC pide además no juntar datos personales que no hacen falta<Cita f="rfc3227" loc="§2.3" />.
 
-Para las fuerzas federales hay un protocolo de evidencia digital (Resolución 232/2023 del Ministerio de Seguridad): es obligatorio para ellas<Cita f="res-232" loc="1.2" />, reserva el procesamiento a personal capacitado<Cita f="res-232" loc="3.3" /> y, con una computadora de escritorio encendida, supedita la captura de memoria o la imagen a lo que disponga la autoridad judicial<Cita f="res-232" loc="5.10" />. No verifiqué si se modificó después. Si puede haber una denuncia o un juicio, frená, preservá y consultá a un abogado: ahí interviene un perito.
+Para las fuerzas federales hay un protocolo de evidencia digital (Resolución 232/2023 del Ministerio de Seguridad): es obligatorio para ellas<Cita f="res-232" loc="1.2" />, reserva el procesamiento a personal capacitado<Cita f="res-232" loc="3.3" /> y, con una portátil encendida, supedita la captura de memoria o la imagen a la autoridad judicial, y para secuestrarla le corta la energía<Cita f="res-232" loc="5.15" />. Al 24/12/2026, argentina.gob.ar registra una sola norma que la complementa o modifica, la Resolución 117/2025 (criptoactivos); no revisé más allá de esa ficha. Si puede haber una denuncia o un juicio, frená, preservá y consultá a un abogado: ahí interviene un perito.
 
 </Formal>

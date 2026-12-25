@@ -123,17 +123,17 @@ casos:
         tipo: decision
         texto: El parche de la B pide reiniciar el acceso remoto y puede fallar. ¿Qué hacés?
         opciones:
-          - texto: Aviso, guardo una copia de la configuración, aplico el parche y pruebo que se pueda entrar.
+          - texto: "Aviso, copio configuración y registros a otra máquina, miro si ya entraron y, si no hay señales, parcheo y pruebo."
             va: revisar
-            consecuencia: El servicio queda cortado unos minutos con aviso y tenés cómo volver atrás.
+            consecuencia: No ves señales, así que seguís. El servicio queda cortado unos minutos con aviso, tenés cómo volver atrás y los registros de antes del reinicio quedan a salvo.
           - texto: Aplico el parche directo, sin avisar ni copiar nada.
             va: final-sin-red
-            consecuencia: El servicio no levanta y la gente que trabajaba de forma remota queda afuera sin saber por qué.
+            consecuencia: El servicio no levanta, la gente queda afuera sin saber por qué y no guardaste nada de lo que había antes de reiniciar.
       - id: revisar
         tipo: decision
-        texto: El parche quedó aplicado. Como la falla ya se explotaba antes, ¿qué más hacés?
+        texto: El parche quedó aplicado. Como la falla ya se explotaba y antes miraste por arriba, ¿qué más hacés?
         opciones:
-          - texto: Reviso los registros de acceso buscando entradas raras y anoto lo que miré.
+          - texto: Reviso con calma la copia de los registros buscando entradas raras y anoto lo que miré.
             va: final-bien
             consecuencia: Parchear cierra la puerta, pero no saca a quien ya entró. Ahora sabés si hay que escalar.
           - texto: Nada, con el parche ya está.
@@ -160,7 +160,7 @@ casos:
         resultado: regular
         texto: Cerraste la puerta sin comprobar si ya había alguien adentro.
     leccion: |
-      El puntaje ordena severidad; la exposición, la explotación en curso y lo que hay detrás ordenan el riesgo. Y parchear no reemplaza revisar si ya pasó algo.
+      El puntaje ordena severidad; la exposición, la explotación en curso y lo que hay detrás ordenan el riesgo. Antes de reiniciar, guardá los registros, y parchear no reemplaza revisar si ya pasó algo. Si ves señales de que ya entraron, no sigas tocando: aislá, conservá lo que haya y avisá (ver Forensia digital).
     fuente: first-guia
 
 problemas:

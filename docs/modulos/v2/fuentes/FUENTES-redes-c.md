@@ -51,6 +51,14 @@ commons.erau.edu (Bell y Boddington, SSD) y dfrws.org (Garfinkel): reemplazados 
 ### Números inventados
 Caso de la notebook, horas y adelanto del reloj, contenidos de los archivos de prueba, caso de guardia.
 
+## Correcciones tras la verificación (ronda 1)
+| Tema | Cambio | Fuente y ubicación |
+|---|---|---|
+| amenazas | spear phishing en §2.2.2; caso guarda registros antes de reiniciar; rango de factura falsa 0,1 a 0,5 (recalculado con script: doble factor 1 040; curso −570 / 1 230) | anderson; cálculo |
+| forensia | evidencia digital desde el glosario del protocolo; equipo apagado no se prende (el porqué es propio) | res-232 2.11, 5.15, 5.16 |
+| forensia | informe: herramientas y explicaciones alternativas | nist-800-86 §3.1.2, §3.4 |
+| forensia | normas modificatorias de la Res. 232 (ficha en argentina.gob.ar, 24/12/2026) | argentina.gob.ar, normas-modifican |
+
 ## Pedidos al director
 - SimMatrizPrioridad solo trae tickets de mesa de ayuda (impacto × urgencia): se usa como contraste con riesgo, no como matriz de riesgo.
 - forensia-digital: el plan pedía SimLineaTiempo para la secuencia del incidente; solo maneja años, así que no sirve para horas. Se reemplazó por los dos ejercicios `ordenar` y el numérico de relojes.
