@@ -203,7 +203,7 @@ juntalos y reemplazá cada `?` por `ham` o `spam`, leyéndolos: en la carpeta de
 
 ## Lo que no comprobé
 
-- *Forecasting: Principles and Practice*: el sitio cortó las cinco conexiones y no insistí. Por eso clima-y-demanda queda con una sola fuente abierta (CAMMESA) y tu-luz-en-graficos con una (Wilke).
+- *Forecasting: Principles and Practice*: el sitio cortó las cuatro conexiones y no insistí. Por eso clima-y-demanda queda con una sola fuente abierta (CAMMESA) y tu-luz-en-graficos con una (Wilke).
 - La página de BA Data respondió 502 en los dos intentos de hoy.
 - La carga completa de los dos años (2.242.679) y los tiempos publicados: los corrió el verificador.
 - Pruebas con personas, una fila real, un correo real, Excel, Windows y los gráficos en la planilla.
