@@ -1,0 +1,297 @@
+---
+titulo: "Lógica programable: FPGA y descripción de hardware"
+area: electronica
+orden: 17
+resumen: Escribir Verilog no es programar, es describir un circuito. Qué hay dentro de una FPGA, cómo se simula, por qué hay una frecuencia máxima y cuándo conviene otra cosa.
+materias:
+  - carrera: ing-electronica
+    codigo: E29
+    nombre: Técnicas Digitales III
+prerrequisitos: [electronica/logica-digital, electronica/logica-secuencial]
+nivel: avanzado
+minutos: 40
+fuentes:
+  - id: mit6111-fpga
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.111 Introductory Digital Systems Laboratory, clase 12, arquitecturas reconfigurables"
+    url: https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/pages/lecture-notes/
+    edicion: Spring 2006
+    ubicacion: "L12: LUT, acarreo dedicado, memorias, multiplicadores, síntesis, ubicación y ruteo"
+    academica: true
+  - id: mit6111-verilog
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.111, clases 5, 6 y 8-9: Verilog, máquinas de estados y aritmética"
+    url: https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/pages/lecture-notes/
+    edicion: Spring 2006
+    ubicacion: "L5 (asignaciones y latches), L6 (sincronizadores y FSM), L8-9 (retardo del acarreo)"
+    academica: true
+  - id: cummings-nba
+    tipo: articulo
+    autor: Clifford E. Cummings
+    titulo: "Nonblocking Assignments in Verilog Synthesis, Coding Styles That Kill!"
+    edicion: SNUG San Jose, 2000
+    ubicacion: "pautas 1 a 5 y sección de lógica combinacional"
+    url: https://rfsoc.mit.edu/6S965/_static/F24/lectures/CummingsSNUG2000SJ_NBA.pdf
+  - id: mit6884-verilog
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.884 Complex Digital Systems, clase 2, Verilog"
+    url: https://ocw.mit.edu/courses/6-884-complex-digital-systems-spring-2005/resources/l02_verilog/
+    edicion: Spring 2005
+    ubicacion: "banco de pruebas (test harness), diapositiva 49"
+    academica: true
+  - id: mit6004-pipe
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 7, segmentación"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c7/c7s1/
+    edicion: Spring 2017
+    ubicacion: "latencia, caudal y registros de segmentación"
+    academica: true
+  - id: lattice-ice40
+    tipo: doc-oficial
+    autor: Lattice Semiconductor
+    titulo: iCE40 LP/HX Family Data Sheet (FPGA-DS-02029-4.3)
+    url: https://www.latticesemi.com/view_document?document_id=49312
+    edicion: febrero 2025
+    ubicacion: "tabla 2.1 y tabla 4.21"
+  - id: yosys-doc
+    tipo: doc-oficial
+    autor: YosysHQ
+    titulo: Yosys, Synthesis starter
+    url: https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html
+    edicion: 0.72-dev
+    ubicacion: "synth_ice40 y sus pasos"
+  - id: nextpnr-doc
+    tipo: doc-oficial
+    autor: YosysHQ
+    titulo: nextpnr, README
+    url: https://raw.githubusercontent.com/YosysHQ/nextpnr/master/README.md
+    ubicacion: "ubicación y ruteo guiados por tiempo"
+  - id: cong-gpu
+    tipo: articulo
+    autor: J. Cong, Z. Fang, M. Lo, H. Wang, J. Xu y S. Zhang
+    titulo: Understanding Performance Differences of FPGAs and GPUs
+    edicion: FCCM 2018, pp. 93-96
+    ubicacion: "resumen e introducción"
+    url: https://vast.cs.ucla.edu/sites/default/files/publications/FCCM2018-paper120-final.pdf
+    academica: true
+  - id: catapult
+    tipo: articulo
+    autor: A. Putnam y otros (Microsoft)
+    titulo: A Reconfigurable Fabric for Accelerating Large-Scale Datacenter Services
+    edicion: ISCA 2014
+    ubicacion: "resumen"
+    url: https://www.microsoft.com/en-us/research/publication/a-reconfigurable-fabric-for-accelerating-large-scale-datacenter-services/
+    academica: true
+  - id: uw-cdc
+    tipo: curso-abierto
+    autor: V. Iyer, University of Washington
+    titulo: "CSE 371 Design of Digital Circuits and Systems, clase 13, Clock Domain Crossing"
+    url: https://courses.cs.washington.edu/courses/cse371/25sp/lectures/13/EECSE371-Sp25-13-CDC.pdf
+    edicion: Spring 2025
+    ubicacion: "pérdida e incoherencia de datos, y métodos de sincronización"
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Treinta líneas y ninguna se ejecuta">
+
+Escribís un archivo de treinta líneas, lo pasás por unas herramientas y lo cargás en una placa. A partir de ahí no hay ningún procesador leyendo esas líneas: se **convirtieron en circuitos**.
+
+Si el archivo describe ocho contadores, hay ocho contadores funcionando a la vez, sin turnarse, porque son ocho. Y si te olvidás un caso, no salta ningún error en tiempo de ejecución: aparece una memoria que no pediste.
+
+¿Qué es lo que estás escribiendo, si no es un programa?
+
+</CasoReal>
+
+<Intuicion>
+
+Una **FPGA** (*field-programmable gate array*) es una grilla de piezas genéricas y cables que se pueden configurar después de fabricada. La pieza básica es la **tabla de búsqueda** (*LUT*, *look-up table*): una tabla de verdad grabada en memoria. Las entradas son la dirección y la salida es lo que haya guardado ahí, así que puede ser cualquier función de esas entradas.
+
+<Analogia titulo="La cocina por estaciones">
+
+Un procesador es un solo cocinero que lee la receta de arriba abajo, muy rápido, un paso a la vez. Una FPGA es una cocina donde armás estaciones a medida: una corta, otra hierve, otra emplata, y todas trabajan al mismo tiempo. La analogía falla en que acá las "estaciones" son cables y compuertas, y no hay nadie que camine entre ellas.
+
+</Analogia>
+
+Dentro de una FPGA hay LUT, flip-flops que guardan un bit, bloques de memoria, caminos especiales para el acarreo de las sumas y, en muchas, multiplicadores ya hechos<Cita f="mit6111-fpga" />. No en todas: la familia iCE40 LP/HX tiene celdas lógicas, memoria embebida y PLL, pero no lista multiplicadores<Cita f="lattice-ice40" loc="tabla 2.1" />.
+
+<SimLogica
+  modo="sumador"
+  consigna="Con A = 255 y B = 1, avanzá el acarreo paso a paso: ¿cuántas etapas hay que esperar para que el resultado esté completo?"
+  bits={8}
+  a={255}
+  b={1}
+/>
+
+Ocho etapas, una detrás de otra: el acarreo tiene que viajar de punta a punta. Ese recorrido más largo es el **camino crítico**, y decide cuán rápido puede ir el reloj.
+
+<SimLogica
+  modo="contador"
+  consigna="Apretá el flanco de reloj varias veces. ¿Qué bit cambia en cada flanco y cuál cambia cada cuatro?"
+  bits={3}
+/>
+
+Todos los flip-flops miran el mismo reloj y cambian juntos. No hay "primera línea".
+
+<Ojo titulo="Leerlo como un programa es la trampa">
+
+En Verilog, dos bloques escritos uno debajo del otro no se ejecutan en ese orden: existen a la vez. El orden de las líneas en el archivo no es el orden en el tiempo.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Describir, no programar
+
+En Verilog (o VHDL) se escriben **módulos** con entradas y salidas. Hay dos clases de lógica:
+
+- **Combinacional:** la salida depende solo de las entradas de ahora.
+- **Secuencial:** guarda estado y cambia en un flanco del reloj, como lo viste en [lógica secuencial](/campus-personal/electronica/logica-secuencial/).
+
+La regla práctica: en bloques secuenciales usá asignación **no bloqueante** (`<=`) y en los combinacionales la **bloqueante** (`=`), y no las mezcles en el mismo `always`<Cita f="cummings-nba" loc="pautas 1, 3 y 5" />. La diferencia se ve así:
+
+```verilog
+// Dos flip-flops en cadena: q2 recibe lo que q1 tenía antes del flanco
+always @(posedge clk) begin
+  q1 <= d;
+  q2 <= q1;
+end
+
+// Con "=", q2 recibe el valor nuevo de q1: en el mismo flanco quedan los dos con d
+always @(posedge clk) begin
+  q1 = d;
+  q2 = q1;
+end
+```
+
+### El caso sin cubrir: un latch sin querer
+
+```verilog
+// Si habilitar es 0, nadie dice qué vale salida: hay que recordar el anterior
+always @(*) begin
+  if (habilitar) salida = dato;
+end
+
+// Con un valor por defecto, es combinacional
+always @(*) begin
+  salida = 1'b0;
+  if (habilitar) salida = dato;
+end
+```
+
+El primero infiere un **latch**, una memoria sensible al nivel que casi nunca querés<Cita f="mit6111-verilog" loc="L5" />.
+
+### Botones: sincronizar y quitar rebotes
+
+Un botón cambia cuando quiere, no cuando lo indica el reloj. Si cambia justo en el flanco, un flip-flop puede quedar un rato en un estado intermedio (**metaestabilidad**). Se resuelve pasándolo por dos registros en serie, que le dan tiempo a estabilizarse<Cita f="mit6111-verilog" loc="L6" />. Y además rebota, como en [capacitores, RC y RL](/campus-personal/electronica/capacitores-rc-y-rl/): acá se filtra contando.
+
+```verilog
+module antirrebote #(parameter N = 4) (
+  input  wire clk,
+  input  wire boton,
+  output reg  estado = 0
+);
+  reg s0 = 0, s1 = 0;
+  reg [N-1:0] cuenta = 0;
+
+  always @(posedge clk) begin
+    s0 <= boton;          // sincronizador de dos etapas
+    s1 <= s0;
+    if (s1 == estado)
+      cuenta <= 0;
+    else begin
+      cuenta <= cuenta + 1'b1;
+      if (&cuenta)        // todos los bits en 1
+        estado <= s1;
+    end
+  end
+endmodule
+```
+
+`estado` solo cambia si la entrada ya sincronizada se mantiene distinta durante $2^N$ flancos seguidos. Con `N = 4` son 16 (ideal para simular). Con `N = 18` y un reloj de 12 MHz son unos 22 ms.
+
+### Simular antes de cargar
+
+Un **banco de pruebas** (*testbench*) es otro módulo, que no se convierte en circuito: genera el reloj y las entradas, y mira las salidas<Cita f="mit6884-verilog" />.
+
+```verilog
+module banco;
+  reg clk = 0, boton = 0;
+  wire estado;
+
+  antirrebote #(.N(4)) dut (.clk(clk), .boton(boton), .estado(estado));
+
+  always #5 clk = ~clk;                        // un flanco de subida cada 10
+
+  initial begin
+    repeat (3) @(negedge clk) boton = ~boton;  // rebotes: 1, 0, 1
+    repeat (30) @(negedge clk);                // queda apretado
+    $display("estado = %b", estado);
+    $finish;
+  end
+endmodule
+```
+
+El resultado esperado es `estado = 1`: cambia en el flanco 18 contado desde que el botón queda quieto (2 del sincronizador y 16 de la cuenta). Con un simulador libre como Icarus Verilog se compila y se corre antes de tocar la placa.
+
+### Máquina de estados
+
+```verilog
+localparam VERDE = 2'd0, AMARILLO = 2'd1, ROJO = 2'd2;
+reg [1:0] estado = VERDE;
+
+always @(posedge clk)
+  if (tic)                       // un pulso, por ejemplo una vez por segundo
+    case (estado)
+      VERDE:    estado <= AMARILLO;
+      AMARILLO: estado <= ROJO;
+      default:  estado <= VERDE; // cubre ROJO y el código que sobra
+    endcase
+```
+
+El `default` cubre el valor que no usás (`2'd3`)<Cita f="mit6111-verilog" loc="L6, máquinas de estados" />.
+
+### De la descripción a la placa
+
+1. **Síntesis:** traduce el código a LUT, flip-flops y bloques. En el flujo libre la hace Yosys (`synth_ice40` para iCE40)<Cita f="yosys-doc" />.
+2. **Ubicación y ruteo:** decide dónde va cada pieza y por qué cables; nextpnr lo hace guiándose por los tiempos<Cita f="nextpnr-doc" />.
+3. **Informe de tiempos:** dice la frecuencia máxima. Después se genera el archivo que se carga.
+
+### Camino crítico y segmentación
+
+Entre un registro y el siguiente, la señal tiene que llegar antes del próximo flanco:
+
+<Formula nombre="Frecuencia máxima" tex="f_{max} = \frac{1}{t_{cq} + t_{logica} + t_{setup}}">
+
+$t_{cq}$ es lo que tarda el flip-flop en sacar el dato, $t_{logica}$ el camino más lento de compuertas y cables, y $t_{setup}$ lo que el siguiente necesita antes del flanco<Cita f="mit6111-verilog" loc="L5" />.
+
+</Formula>
+
+Con números de ejemplo, $0{,}5 + 6 + 0{,}5 = 7$ ns, unos 143 MHz. Si partís la lógica en dos mitades de 3 ns con un registro en el medio, el período baja a 4 ns: 250 MHz. Eso es **segmentar** (*pipeline*): sube cuántos resultados salen por segundo, pero cada uno tarda dos ciclos (8 ns en vez de 7)<Cita f="mit6004-pipe" />.
+
+En un sumador simple el acarreo se propaga bit a bit y el retardo crece en forma lineal con los bits; hay sumadores que lo anticipan para acortarlo<Cita f="mit6111-verilog" loc="L8-9" />. En los números de Lattice para la serie HX, un contador de 16 bits llega a 255 MHz y uno de 64 bits a 105 MHz<Cita f="lattice-ice40" loc="tabla 4.21" />.
+
+### FPGA, micro, GPU o ASIC
+
+| Opción | Cuándo conviene |
+|---|---|
+| Microcontrolador | Tareas en secuencia, poco costo y cambios fáciles |
+| FPGA | Muchas cosas a la vez, tiempos exactos o interfaces a medida |
+| GPU | La misma operación sobre montañas de datos, con mucha memoria rápida |
+| ASIC | Volúmenes grandes: caro de diseñar y después no se cambia<Cita f="mit6111-fpga" /> |
+
+**Una FPGA no es "siempre más rápida".** En una comparación con 15 núcleos de cálculo pensados para GPU, la FPGA igualó o superó a la GPU en 6, consumiendo en promedio un 28 % de su potencia; en el resto pesaron el reloj más lento y, sobre todo, mucho menos ancho de banda de memoria<Cita f="cong-gpu" />. Como ejemplo real, Microsoft puso FPGA en 1.632 servidores de su buscador Bing y el caudal de ordenamiento de resultados subió un 95 % a igual latencia<Cita f="catapult" />.
+
+<Profundizar titulo="Cruzar dos relojes">
+
+Si una señal nace con un reloj y la lee otro, es asíncrona para el segundo, igual que un botón. Para **un solo bit** que se mantiene el tiempo suficiente, dos flip-flops en serie suelen alcanzar. Para varios bits juntos no: cada uno puede resolverse en un ciclo distinto y leerías una combinación que nunca existió<Cita f="uw-cdc" loc="incoherencia de datos" />. Se usa código Gray (cambia un bit por vez), un protocolo de aviso y respuesta o una memoria FIFO<Cita f="uw-cdc" loc="sincronización de buses" />.
+
+</Profundizar>
+
+</Formal>
