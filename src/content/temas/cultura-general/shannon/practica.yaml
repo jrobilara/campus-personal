@@ -64,8 +64,7 @@ ejercicios:
     enunciado: Ordená los pasos para armar un código de Huffman.
     pasos:
       - Anotar cada símbolo con su probabilidad.
-      - Unir por primera vez los dos menos probables en un grupo que suma sus probabilidades.
-      - Seguir uniendo de a dos los menores, contando los grupos, hasta que quede uno solo.
+      - Unir de a dos los menos probables, sumando sus probabilidades y contando cada grupo como un símbolo, hasta que quede uno solo.
       - Leer el código de cada símbolo bajando desde ese grupo final hasta él.
     explicacion: El árbol se arma desde las hojas y los códigos se leen desde la raíz.
     fuente: mackay
@@ -89,7 +88,7 @@ ejercicios:
 
 problemas:
   - id: p-zlib
-    enunciado: "Con el módulo zlib de Python, comprimí (nivel 9) tres cosas de 30000 bytes: el texto abc repetido 10000 veces, bytes al azar (random.getrandbits) y el resultado de comprimir los primeros. Anotá los largos. El primero tiene que bajar muchísimo y el azar tiene que salir algo más largo que como entró. El tercero todavía se achica un poco, porque la primera pasada dejó repeticiones; pensá por qué eso no puede seguir para siempre."
+    enunciado: "Con el módulo zlib de Python, comprimí (nivel 9) tres cosas: el texto abc repetido 10000 veces, 30000 bytes al azar (random.getrandbits) y el resultado de comprimir el texto. Anotá los largos. El primero tiene que bajar muchísimo y el azar tiene que salir algo más largo que como entró. El tercero todavía se achica un poco, porque la primera pasada dejó repeticiones; pensá por qué eso no puede seguir para siempre."
     fuente: mackay
     ubicacion: cap. 4, compresión
     dificultad: basico
@@ -141,11 +140,11 @@ trivia:
     dificultad: basico
     fuente: hamming
   - id: q-sobre-capacidad
-    pregunta: Querés transmitir a una velocidad mayor que la capacidad del canal. ¿Qué dice el teorema?
+    pregunta: Querés transmitir información (entropía, ya comprimida) a una velocidad mayor que la capacidad del canal. ¿Qué dice el teorema?
     opciones:
       - { texto: "No se puede lograr un error tan chico como quieras", correcta: true }
       - { texto: "Se puede, con bloques mucho más largos" }
-      - { texto: "Se puede, usando Huffman antes de enviar" }
+      - { texto: "Se puede, usando paridad en cada bloque" }
       - { texto: "Se puede, repitiendo cada bit tres veces" }
     explicacion: La capacidad es el techo. Repetir baja la velocidad útil, no la sube.
     dificultad: avanzado

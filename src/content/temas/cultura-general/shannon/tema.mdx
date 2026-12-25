@@ -34,7 +34,7 @@ fuentes:
     autor: David J. C. MacKay
     titulo: "Information Theory, Inference, and Learning Algorithms"
     edicion: "Cambridge University Press, 2003 (copia libre del autor)"
-    ubicacion: "cap. 1, 4, 5, 9 y 10"
+    ubicacion: "cap. 1, 2, 4, 5, 9, 10 y 11"
     url: https://www.inference.org.uk/itprnn/book.pdf
   - id: hamming
     tipo: articulo
@@ -148,7 +148,7 @@ Con la moneda 90/10 eso se ve feo: con un símbolo por vez no podés gastar meno
 
 Se acerca a 0,469 sin pasar por abajo. El formato DEFLATE, el de `zip` y `gzip`, combina Huffman con otra técnica (LZ77) que aprovecha las repeticiones<Cita f="rfc1951" />.
 
-¿Se puede achicar **cualquier** archivo? No. Un compresor sin pérdida manda archivos distintos a resultados distintos; si achica algunos, tiene que agrandar otros<Cita f="mackay" loc="§4.2" />. Probado con `zlib` en Python 3.12.3: 30 000 bytes al azar salieron de 30 016, o sea más grandes; la moneda cargada, escrita como un byte por tirada, bajó de 30 000 a 2525 (la entropía marca un piso de unos 1760).
+¿Se puede achicar **cualquier** archivo? No. Para reconstruir sin pérdida, dos originales distintos no pueden terminar en el mismo comprimido; como hay menos archivos cortos que largos, lo que unos ganan en tamaño otros lo pagan<Cita f="mackay" loc="§4.2" />. Probado con `zlib` en Python 3.12.3: 30 000 bytes al azar salieron de 30 016, o sea más grandes; la moneda cargada, escrita como un byte por tirada, bajó de 30 000 a 2525 (la entropía marca un piso de unos 1760).
 
 ### Canal con ruido
 
@@ -156,7 +156,7 @@ Tomá un canal que invierte cada bit con probabilidad $f$, **independientemente*
 
 El teorema de Shannon promete esto: a una velocidad menor que $C$ **existen** códigos con probabilidad de error tan chica como quieras; por encima de $C$, no<Cita f="shannon48" loc="§13, teorema 11" />. Y esto **no** promete:
 
-- No dice cómo construir el código: la demostración no da una receta práctica<Cita f="shannon48" loc="§14" />.
+- No dice cómo construir el código: la demostración no da una receta práctica<Cita f="shannon48" loc="§14" />. Encontrar códigos prácticos cercanos a C llevó décadas: los códigos turbo se publicaron en 1993, y los LDPC, que Gallager había inventado en 1962, se redescubrieron en 1995<Cita f="mackay" loc="§11.5" />.
 - Para acercarse a $C$ hacen falta bloques cada vez más largos, o sea demora<Cita f="shannon48" loc="§14" />.
 - No asegura error cero con un bloque corto.
 

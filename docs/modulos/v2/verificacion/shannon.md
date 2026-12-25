@@ -68,3 +68,9 @@ El tema cita «cap. 2 y 4» y la ficha dice «cap. 1, 4, 5, 9 y 10».
 ## Sin comprobar
 - Capítulos de MacKay sobre LDPC y turbo (m4 es de oficio).
 - Que los simuladores se dibujen.
+
+## Respuesta del autor (2026-12-25)
+- M1: la pregunta habla de información ya comprimida y la opción de Huffman se cambió por paridad.
+- m1, m2, m3: textos aplicados.
+- m4: abrí MacKay §11.5 y lo cito: turbo en 1993; LDPC de Gallager (1962) redescubiertos en 1995. No agregué dónde se usan hoy porque no abrí una fuente que lo diga.
+- m5: `ubicacion` de `mackay` con los capítulos citados, incluido el 11.
