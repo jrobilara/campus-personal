@@ -1,0 +1,561 @@
+titulo: "Tu propio motor de física en dos dimensiones"
+resumen: "Programar caída, choques, resortes y una soga desde las ecuaciones, comprobarlos contra soluciones conocidas y armar un jueguito. Las horas suponen que intentás cada paso antes de mirar el código."
+area: matematica-fisica
+temas:
+  - matematica-fisica/mecanica
+  - matematica-fisica/metodos-numericos
+  - matematica-fisica/vectores-y-matrices
+  - matematica-fisica/derivadas-y-gradiente
+  - matematica-fisica/integrales-y-edo
+  - matematica-fisica/autovalores
+tipo: simulacion
+magnitud: grande
+horas: { min: 35, max: 50 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Node.js y un navegador; se supone que ya tenés PC" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Node.js 18 o posterior", nota: "Sin instalar paquetes. Probado en Linux con Node 25.9, no en Windows" }
+  - { nombre: "Navegador con Canvas", nota: "Probado en el navegador integrado de una herramienta, con los archivos unidos en uno" }
+prerrequisitos:
+  - "Programar funciones, objetos y bucles en JavaScript"
+  - "Vectores, producto escalar y segunda ley de Newton"
+  - "Saber qué es una ecuación diferencial y qué es un autovalor"
+pasos:
+  - id: s-integrador
+    titulo: "Elegí cómo avanzar el tiempo, midiendo"
+    detalle: |-
+      `pendulo.js`:
+
+      ```js
+      const g = 9.81, acel = (a) => -g * Math.sin(a);      // péndulo de 1 m
+      const energia = ([a, v]) => v * v / 2 + g * (1 - Math.cos(a));
+      const metodos = {
+        euler: ([a, v], h) => [a + h * v, v + h * acel(a)],
+        semiimplicito: ([a, v], h) => {
+          const w = v + h * acel(a);                       // primero la velocidad
+          return [a + h * w, w];
+        },
+        verlet: ([a, v], h) => {
+          const na = a + h * v + h * h * acel(a) / 2;
+          return [na, v + h * (acel(a) + acel(na)) / 2];
+        },
+      };
+
+      for (const [nombre, paso] of Object.entries(metodos)) {
+        for (const n of [30, 240]) {                       // pasos por segundo
+          let p = [Math.PI / 2, 0], peor = 0;              // soltado a 90°
+          const e0 = energia(p), error = () => 100 * (energia(p) / e0 - 1);
+          for (let i = 0; i < 60 * n; i++) {
+            p = paso(p, 1 / n);
+            peor = Math.max(peor, Math.abs(error()));
+          }
+          console.log(nombre, `h=1/${n}: peor ${peor.toPrecision(3)} %, final ${error().toPrecision(3)} %`);
+        }
+      }
+      ```
+
+      `node pendulo.js`. A 30 pasos por segundo, la energía al minuto: Euler +960 %, semiimplícito +4,7 %, Verlet −0,08 %.
+    fuente: cotter
+  - id: s-mundo
+    titulo: "Definí el mundo, los cuerpos y las fuerzas"
+    detalle: |-
+      `fisica.js`. Masa 0 es un punto clavado; `w` es 1/masa.
+
+      ```js
+      // Unidades: metros, segundos, kilos. El eje y apunta hacia ARRIBA.
+      function crearMundo(opciones = {}) {
+        return { g: 9.81, roce: 0, rebote: 1, iteraciones: 20, quieto: 0,
+                 cuerpos: [], resortes: [], varas: [], paredes: [], ...opciones };
+      }
+
+      function agregar(m, x, y, masa = 1, r = 0.1) {       // masa 0 = clavado
+        const c = { x, y, vx: 0, vy: 0, ax: 0, ay: 0, r, masa, w: masa ? 1 / masa : 0 };
+        m.cuerpos.push(c);
+        return c;
+      }
+
+      const distancia = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+      function resorte(m, a, b, k, c = 0, largo = distancia(a, b)) {
+        m.resortes.push({ a, b, k, c, largo });
+      }
+
+      function aceleraciones(m) {
+        for (const p of m.cuerpos) { p.ax = 0; p.ay = p.w ? -m.g : 0; }
+        for (const { a, b, k, c, largo } of m.resortes) {
+          const d = distancia(a, b);
+          if (d === 0) continue;
+          const nx = (b.x - a.x) / d, ny = (b.y - a.y) / d;
+          const f = k * (d - largo) + c * ((b.vx - a.vx) * nx + (b.vy - a.vy) * ny);
+          a.ax += f * nx * a.w; a.ay += f * ny * a.w;
+          b.ax -= f * nx * b.w; b.ay -= f * ny * b.w;
+        }
+      }
+      ```
+  - id: s-varas
+    titulo: "Varas: un largo que no cambia"
+    detalle: |-
+      Seguí `fisica.js`. SHAKE corre las puntas a lo largo de la vara, según su masa, hasta recuperar el largo. La soga es una cadena de varas, que no se afloja. Con latigazos o `h` grande pierde energía o no converge.
+
+      ```js
+      function vara(m, a, b, largo = distancia(a, b)) {
+        m.varas.push({ a, b, largo });
+      }
+
+      function impulsar(m, h) {   // medio paso de velocidad
+        aceleraciones(m);
+        for (const p of m.cuerpos) if (p.w) { p.vx += p.ax * h / 2; p.vy += p.ay * h / 2; }
+      }
+
+      function ajustarVaras(m, h) {   // SHAKE
+        const antes = m.cuerpos.map((p) => [p.x, p.y]);
+        const viejas = m.varas.map(({ a, b }) =>
+          [b.x - b.vx * h - a.x + a.vx * h, b.y - b.vy * h - a.y + a.vy * h]);
+        for (let n = 0; n < m.iteraciones; n++) {
+          m.varas.forEach(({ a, b, largo }, i) => {
+            const dx = b.x - a.x, dy = b.y - a.y, [ox, oy] = viejas[i];
+            const s = 2 * (a.w + b.w) * (dx * ox + dy * oy);
+            if (s === 0) return;
+            const l = (dx * dx + dy * dy - largo * largo) / s;
+            a.x += a.w * l * ox; a.y += a.w * l * oy;
+            b.x -= b.w * l * ox; b.y -= b.w * l * oy;
+          });
+        }
+        m.cuerpos.forEach((p, i) => {
+          p.vx += (p.x - antes[i][0]) / h; p.vy += (p.y - antes[i][1]) / h;
+        });
+      }
+      ```
+    fuente: cotter
+  - id: s-paso
+    titulo: "Armá el paso completo"
+    detalle: |-
+      Me quedo con Verlet de velocidades: su error de energía oscila sin acumularse en el péndulo (es simpléctico), y con la corrección de velocidades de las varas se llama RATTLE. El paso `h` es siempre el mismo: cambiarlo según los cuadros que dibuja la PC rompe esa propiedad.
+
+      ```js
+      function frenarVaras(m) {                            // RATTLE: sin velocidad a lo largo
+        for (let n = 0; n < m.iteraciones; n++) {
+          for (const { a, b } of m.varas) {
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const s = (a.w + b.w) * (dx * dx + dy * dy);
+            if (s === 0) continue;
+            const u = ((b.vx - a.vx) * dx + (b.vy - a.vy) * dy) / s;
+            a.vx += a.w * u * dx; a.vy += a.w * u * dy;
+            b.vx -= b.w * u * dx; b.vy -= b.w * u * dy;
+          }
+        }
+      }
+
+      function paso(m, h) {                                // Verlet de velocidades
+        impulsar(m, h);
+        for (const p of m.cuerpos) if (p.w) { p.x += p.vx * h; p.y += p.vy * h; }
+        ajustarVaras(m, h);
+        impulsar(m, h);
+        frenarVaras(m);
+        const queda = Math.exp(-m.roce * h);
+        for (const p of m.cuerpos) { p.vx *= queda; p.vy *= queda; }
+        chocar(m);
+      }
+      ```
+    fuente: cotter
+  - id: s-choques
+    titulo: "Choques por impulsos"
+    detalle: |-
+      El impulso `j` hace que se alejen a `rebote` veces lo que se acercaban. Separar contra algo fijo cambia la altura: se ajusta la rapidez, o la pelota rebota cada vez más.
+
+      ```js
+      function chocarCirculos(m, a, b) {
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), w = a.w + b.w;
+        const solape = a.r + b.r - d;
+        if (solape <= 0 || d === 0 || w === 0) return;
+        const nx = dx / d, ny = dy / d;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        const e = -vn < m.quieto ? 0 : m.rebote;
+        let dv = vn < 0 ? -(1 + e) * vn : 0;               // solo si se acercan
+        if (!a.w || !b.w) {                                // contra algo clavado
+          const sube = (a.w ? -ny : ny) * solape;          // separar cambia la altura
+          const alTocar = Math.sqrt(Math.max(0, vn * vn - 2 * m.g * sube));
+          dv = (vn < 0 ? e : 1) * alTocar - vn;
+        }
+        const j = dv / w;                                  // impulso
+        a.vx -= j * a.w * nx; a.vy -= j * a.w * ny;
+        b.vx += j * b.w * nx; b.vy += j * b.w * ny;
+        const s = solape / w;                              // separar lo superpuesto
+        a.x -= s * a.w * nx; a.y -= s * a.w * ny;
+        b.x += s * b.w * nx; b.y += s * b.w * ny;
+      }
+      ```
+    fuente: openstax-choques
+  - id: s-energia
+    titulo: "Paredes, pares y energía"
+    detalle: |-
+      Terminá `fisica.js`. Sin giros ni fricción. Con vara se pierde energía; con rebote 1, pilas y resortes la suman.
+
+      ```js
+      // una pared es un punto clavado, sin radio, en el lugar del tramo más cercano
+      function chocarPared(m, p, { x1, y1, x2, y2 }) {
+        const sx = x2 - x1, sy = y2 - y1;
+        let t = ((p.x - x1) * sx + (p.y - y1) * sy) / (sx * sx + sy * sy);
+        t = Math.max(0, Math.min(1, t));
+        chocarCirculos(m, { x: x1 + t * sx, y: y1 + t * sy, vx: 0, vy: 0, r: 0, w: 0 }, p);
+      }
+
+      function chocar(m) {
+        const c = m.cuerpos;
+        for (let i = 0; i < c.length; i++) {
+          for (let j = i + 1; j < c.length; j++) chocarCirculos(m, c[i], c[j]);
+          if (c[i].w) for (const pared of m.paredes) chocarPared(m, c[i], pared);
+        }
+      }
+
+      function energia(m) {
+        let cinetica = 0, potencial = 0;
+        for (const p of m.cuerpos) {
+          cinetica += p.masa * (p.vx * p.vx + p.vy * p.vy) / 2;
+          potencial += p.masa * m.g * p.y;
+        }
+        for (const { a, b, k, largo } of m.resortes) potencial += k * (distancia(a, b) - largo) ** 2 / 2;
+        return { cinetica, potencial, total: cinetica + potencial };
+      }
+
+      if (typeof module !== "undefined") {
+        module.exports = { crearMundo, agregar, resorte, vara, distancia, paso, energia };
+      }
+      ```
+  - id: s-nivel
+    titulo: "Armá la primera escena"
+    detalle: |-
+      Para PC (960 px); en celular, recargá para reiniciar. `nivel.js`:
+
+      ```js
+      const H = 1 / 240;                                   // paso fijo de la física
+
+      function crearNivel() {
+        const m = crearMundo({ roce: 0.05, rebote: 0.7, quieto: 0.3 });
+        for (const [x1, y1, x2, y2] of [[0, 0, 16, 0], [0, 0, 0, 9], [16, 0, 16, 9],
+             [9.5, 3, 11.5, 3], [13, 0, 13, 1]]) {         // piso, lados, repisa, canasto
+          m.paredes.push({ x1, y1, x2, y2 });
+        }
+        const objetivo = agregar(m, 11, 3.3, 0.5, 0.3);
+        let antes = agregar(m, 8, 7, 0, 0.05);             // soga con un peso
+        for (let i = 1; i <= 5; i++) {
+          const nudo = agregar(m, 8, 7 - 0.6 * i, i < 5 ? 0.4 : 2, i < 5 ? 0.08 : 0.35);
+          vara(m, antes, nudo);
+          antes = nudo;
+        }
+        const techo = agregar(m, 4.5, 8, 0, 0.05);         // bola colgada de un resorte
+        resorte(m, techo, agregar(m, 4.5, 6, 1, 0.3), 30, 1, 2 - m.g / 30);
+        return { m, objetivo, tiros: 3 };
+      }
+      ```
+
+      `index.html`:
+
+      ```html
+      <!doctype html>
+      <meta charset="utf-8">
+      <canvas id="lienzo" width="960" height="540" style="border:1px solid;touch-action:none"></canvas>
+      <script src="fisica.js"></script><script src="nivel.js"></script><script src="pantalla.js"></script>
+      ```
+  - id: s-verlo
+    titulo: "Miralo moverse"
+    detalle: |-
+      Abrí `index.html`: la amarilla sale rodando. `pantalla.js`:
+
+      ```js
+      const lienzo = document.getElementById("lienzo"), ctx = lienzo.getContext("2d");
+      const S = 60, extras = [];                           // píxeles por metro
+      const X = (x) => x * S, Y = (y) => lienzo.height - y * S;
+      let nivel = crearNivel(), antes = null, resto = 0;
+      nivel.objetivo.vx = -3;                    // un empujón de prueba
+
+      function linea(x1, y1, x2, y2) {
+        ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke();
+      }
+
+      function cuadro(t) {             // milisegundos
+        resto += antes === null ? 0 : Math.min(0.1, (t - antes) / 1000);
+        antes = t;
+        for (; resto >= H; resto -= H) paso(nivel.m, H);
+        const { m, objetivo } = nivel;
+        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+        for (const p of m.paredes) linea(p.x1, p.y1, p.x2, p.y2);
+        for (const { a, b } of [...m.varas, ...m.resortes]) linea(a.x, a.y, b.x, b.y);
+        for (const p of m.cuerpos) {
+          ctx.fillStyle = p === objetivo ? "#f9a825" : "#1565c0";
+          ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r * S, 0, 7); ctx.fill();
+        }
+        for (const f of extras) f();
+        requestAnimationFrame(cuadro);
+      }
+      requestAnimationFrame(cuadro);
+      ```
+    fuente: mdn
+  - id: s-exactos
+    titulo: "Casos con respuesta conocida"
+    detalle: |-
+      `pruebas.js`. Caída libre y resorte; después de cada paso corré `node pruebas.js`.
+
+      ```js
+      const assert = require("node:assert");
+      const F = require("./fisica.js");
+      const h = 1 / 240;
+
+      function correr(m, segundos, mirar) {
+        for (let i = 1; i <= Math.round(segundos / h); i++) { F.paso(m, h); if (mirar) mirar(i * h); }
+      }
+
+      function periodo(m, valor) {                         // entre cruces por cero, 30 s
+        const c = [];
+        let antes = valor();
+        correr(m, 30, (t) => {
+          const v = valor();
+          if (antes < 0 && v >= 0) c.push(t - h * v / (v - antes));
+          antes = v;
+        });
+        return (c.at(-1) - c[0]) / (c.length - 1);
+      }
+
+      // 1. caída libre: con aceleración constante, Verlet es exacto
+      let m = F.crearMundo(), p = F.agregar(m, 0, 10);
+      correr(m, 1);
+      assert(Math.abs(p.y - (10 - 9.81 / 2)) < 1e-9);
+
+      // 2. resorte: T = 2π√(m/k)
+      m = F.crearMundo({ g: 0 });
+      p = F.agregar(m, 1.2, 0, 2);
+      F.resorte(m, F.agregar(m, 0, 0, 0), p, 50, 0, 1);
+      const T = periodo(m, () => p.x - 1);
+      console.log("resorte:", T.toFixed(5), "s");
+      assert(Math.abs(T / (2 * Math.PI * Math.sqrt(2 / 50)) - 1) < 1e-3);
+      ```
+    fuente: openstax-oscilar
+  - id: s-pendulo
+    titulo: "El péndulo: energía y período"
+    detalle: |-
+      Sumá a `pruebas.js`. El período exacto a cualquier amplitud sale de la media aritmético-geométrica.
+
+      ```js
+      function pendulo(grados) {
+        const m = F.crearMundo(), a = (grados * Math.PI) / 180;
+        const bola = F.agregar(m, Math.sin(a), -Math.cos(a));
+        F.vara(m, F.agregar(m, 0, 0, 0), bola, 1);
+        return { m, bola };
+      }
+
+      for (const grados of [10, 90]) {
+        const { m, bola } = pendulo(grados);
+        const e0 = F.energia(m).total, escala = 9.81 * (1 - Math.cos(grados * Math.PI / 180));
+        let peor = 0;
+        correr(m, 60, () => { peor = Math.max(peor, Math.abs(F.energia(m).total - e0) / escala); });
+        const medido = periodo(m, () => bola.x);
+        let a = 1, b = Math.cos((grados * Math.PI) / 360);
+        for (let i = 0; i < 8; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)];
+        const exacto = (2 * Math.PI * Math.sqrt(1 / 9.81)) / a;
+        console.log(`${grados}°: energía ${(100 * peor).toPrecision(2)} %, T ${medido.toFixed(5)}, exacto ${exacto.toFixed(5)}`);
+        assert(peor < 0.01 && Math.abs(medido / exacto - 1) < 1e-3);
+      }
+      ```
+
+      Me dio menos de 0,01 % de variación de energía en 60 s.
+  - id: s-choques-prueba
+    titulo: "Choques, y la pared que se atraviesa"
+    detalle: |-
+      Sumá a `pruebas.js`. Si v × h supera el radio, el choque puede no verse.
+
+      ```js
+      for (const [rebote, desvio] of [[1, 0], [1, 0.25], [0.5, 0.25], [0, 0.25]]) {
+        m = F.crearMundo({ g: 0, rebote });
+        const a = F.agregar(m, -1, desvio, 1, 0.2), b = F.agregar(m, 0, 0, 3, 0.2);
+        a.vx = 2;                                          // antes: p = (2, 0), K = 2 J
+        correr(m, 1);
+        const px = a.vx + 3 * b.vx, py = a.vy + 3 * b.vy, k = F.energia(m).cinetica;
+        console.log(`rebote ${rebote}, desvío ${desvio}: vx ${a.vx.toFixed(3)} y ${b.vx.toFixed(3)}, K ${k.toFixed(3)}`);
+        assert(Math.hypot(px - 2, py) < 1e-9 && (rebote === 1 ? Math.abs(k - 2) < 1e-9 : k < 2));
+        if (!desvio) assert(Math.abs(a.vx + 1) < 1e-9 && Math.abs(b.vx - 1) < 1e-9);   // teoría: -1 y 1
+      }
+
+      for (const v of [10, 40]) {                          // ¿atraviesa una pared fina?
+        m = F.crearMundo({ g: 0 });
+        m.paredes.push({ x1: 5, y1: -1, x2: 5, y2: 1 });
+        const bala = F.agregar(m, 0, 0, 1, 0.05);
+        bala.vx = v;
+        for (let i = 0; i < 60; i++) F.paso(m, 1 / 60);    // paso grande
+        console.log(`${v} m/s: ${(v / 60).toFixed(3)} m por paso,`, bala.x > 5 ? "ATRAVESÓ" : "rebotó");
+      }
+      ```
+    fuente: openstax-choques
+  - id: s-modos
+    titulo: "Dos masas acopladas y sus autovalores"
+    detalle: |-
+      Sumá a `pruebas.js`. Cada autovalor de K/m es un ω² de un modo.
+
+      ```js
+      // dos masas m = 1 entre paredes: pared-resorte-masa-resorte-masa-resorte-pared
+      const k = 40;
+      const traza = 4 * k, det = (2 * k) ** 2 - k ** 2;    // de K = [[2k, -k], [-k, 2k]]
+      const raiz = Math.sqrt(traza ** 2 - 4 * det);
+      const omega2 = [(traza - raiz) / 2, (traza + raiz) / 2];
+
+      [0.1, -0.1].forEach((d2, modo) => {                  // autovectores (1, 1) y (1, -1)
+        m = F.crearMundo({ g: 0 });
+        const izq = F.agregar(m, 0, 0, 0), der = F.agregar(m, 3, 0, 0);
+        const a = F.agregar(m, 1, 0, 1), b = F.agregar(m, 2, 0, 1);
+        for (const [u, v] of [[izq, a], [a, b], [b, der]]) F.resorte(m, u, v, k);
+        a.x += 0.1; b.x += d2;
+        const medido = periodo(m, () => a.x - 1), teoria = 2 * Math.PI / Math.sqrt(omega2[modo]);
+        console.log(`ω² = ${omega2[modo]}: T teoría ${teoria.toFixed(5)}, simulado ${medido.toFixed(5)}`);
+        assert(Math.abs(medido / teoria - 1) < 1e-3);
+      });
+      ```
+    fuente: modos
+  - id: s-rebotes
+    titulo: "Cinco minutos de rebotes"
+    detalle: |-
+      `rebotes.js` (acá, 20 s). Con 12 bolas a 60 pasos/s se desvía 0,06 %. No prueba pilas ni resortes: ahí el rebote 1 suma; usá 0,7.
+
+      ```js
+      const assert = require("node:assert");
+      const F = require("./fisica.js");
+
+      for (const pasos of [60, 240, 1000]) {
+        for (const bolas of [1, 12]) {
+          let peor = 0;
+          for (let semilla = 1; semilla <= 2; semilla++) { // cambian alturas y velocidades
+            const m = F.crearMundo();                      // rebote 1, con gravedad
+            m.paredes.push({ x1: 0, y1: 0, x2: 4, y2: 0 }, { x1: 0, y1: 0, x2: 0, y2: 30 },
+                           { x1: 4, y1: 0, x2: 4, y2: 30 });
+            for (let i = 0; i < bolas; i++) {
+              const alto = 1 + Math.floor(i / 6) + (semilla * (i + 1) * 0.73) % 3;
+              F.agregar(m, 0.4 + (i % 6) * 0.62, alto, 1 + (i % 3) / 2, 0.2).vx = ((i * semilla) % 5) - 2;
+            }
+            const e0 = F.energia(m).total;
+            for (let i = 0; i < 300 * pasos; i++) {        // 5 minutos simulados
+              F.paso(m, 1 / pasos);
+              peor = Math.max(peor, Math.abs(F.energia(m).total / e0 - 1));
+            }
+          }
+          console.log(`${pasos} pasos/s, ${bolas} bolas: peor cambio ${(100 * peor).toPrecision(2)} %`);
+          assert(peor < 0.01);
+        }
+      }
+      ```
+  - id: s-tirar
+    titulo: "Apuntar y tirar"
+    detalle: |-
+      Al final de `nivel.js`:
+
+      ```js
+
+      function tirar(nivel, vx, vy) {
+        const v = Math.hypot(vx, vy);
+        if (nivel.tiros === 0 || v < 1) return;
+        const recorte = Math.min(1, 12 / v);               // tope: que no atraviese nada
+        const bola = agregar(nivel.m, 1.5, 1.5, 1, 0.2);
+        bola.vx = vx * recorte; bola.vy = vy * recorte;
+        nivel.tiros--;
+      }
+
+      const gano = ({ objetivo }) => objetivo.x > 13 && objetivo.y < 1;
+      ```
+
+      Y de `pantalla.js`:
+
+      ```js
+
+      let desde = null, hasta, ganado = false;
+      const historia = [];
+
+      function reiniciar() {
+        nivel = crearNivel(); desde = null; ganado = false; historia.length = 0;
+      }
+
+      function enMetros(e) {
+        const r = lienzo.getBoundingClientRect();
+        return [(e.clientX - r.left) / S, (r.bottom - e.clientY) / S];
+      }
+
+      lienzo.onpointerdown = (e) => { desde = hasta = enMetros(e); lienzo.setPointerCapture(e.pointerId); };
+      lienzo.onpointermove = (e) => { if (desde) hasta = enMetros(e); };
+      lienzo.onpointerup = () => {
+        if (desde) tirar(nivel, 4 * (desde[0] - hasta[0]), 4 * (desde[1] - hasta[1]));
+        desde = null;
+      };
+      addEventListener("keydown", (e) => { if (e.key.toLowerCase() === "r") reiniciar(); });
+      reiniciar();                       // saca el empujón
+      ```
+  - id: s-jugar
+    titulo: "Marcador, gráfico de energía y a jugar"
+    detalle: |-
+      Sumá a `pantalla.js`, y dale el juego a alguien sin explicarle nada.
+
+      ```js
+
+      extras.push(() => {
+        ganado ||= gano(nivel);
+        ctx.fillStyle = "#000"; ctx.font = "16px sans-serif";
+        ctx.fillText(ganado ? "¡Adentro! Ganaste (R)" : `Tiros: ${nivel.tiros}. Arrastrá desde cualquier lado y soltá; R reinicia`, 20, 30);
+        ctx.strokeRect(X(1.2), Y(1.8), 36, 36);            // de acá salen
+        ctx.fillText("canasto", X(14.2), Y(0.3));
+        if (desde) linea(...desde, ...hasta);
+
+        historia.push(energia(nivel.m));                   // el gráfico, abajo a la derecha
+        if (historia.length > 300) historia.shift();
+        const tope = Math.max(...historia.flatMap((e) => Object.values(e)));
+        Object.entries({ cinetica: "#c62828", potencial: "#1565c0", total: "#000" })
+          .forEach(([clave, color], n) => {
+            ctx.strokeStyle = ctx.fillStyle = color; ctx.beginPath();
+            historia.forEach((e, i) => ctx.lineTo(640 + i, 130 - 110 * e[clave] / tope));
+            ctx.stroke();
+            ctx.fillText(`${clave} ${historia.at(-1)[clave].toFixed(1)} J`, 500, 40 + 20 * n);
+          });
+        ctx.strokeStyle = "#000";
+      });
+      ```
+listoCuando:
+  - "node pruebas.js y node rebotes.js terminan sin errores, con el péndulo sin rozamiento variando menos de 1 % de energía en un minuto"
+  - "Cambiaste un número de fisica.js a propósito (un signo del impulso), viste fallar una prueba y lo deshiciste"
+  - "index.html abre con doble clic y ganaste el nivel al menos una vez"
+  - "Otra persona jugó 10 minutos; anotaste qué intentó, qué no entendió o se rompió y si pidió otra partida, y arreglaste una cosa"
+seguir:
+  - "Sumar Runge-Kutta 4 a pendulo.js y comparar precisión, costo por paso y deriva de la energía"
+  - "Cuerpos que giran: ángulo, momento de inercia y rozamiento en el contacto"
+  - "Contra el atravesado: subdividir el paso según la velocidad o calcular el instante del choque"
+  - "Diseñar un segundo nivel y buscar por programa con qué tiros se gana"
+fuentes:
+  - id: cotter
+    tipo: articulo
+    autor: "Colin J. Cotter y Sebastian Reich"
+    titulo: "Time Stepping Algorithms for Classical Molecular Dynamics"
+    edicion: "Versión del autor, Imperial College, 2004"
+    url: https://www.math.uni-potsdam.de/~sreich/03_6.pdf
+    ubicacion: "Störmer-Verlet y §2.2 (SHAKE/RATTLE)"
+    academica: true
+  - id: openstax-choques
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 1: Types of Collisions"
+    edicion: "OpenStax (versión web libre)"
+    url: https://openstax.org/books/university-physics-volume-1/pages/9-4-types-of-collisions
+    ubicacion: "§9.4"
+  - id: openstax-oscilar
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 1: Pendulums"
+    edicion: "OpenStax (versión web libre)"
+    url: https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums
+    ubicacion: "§15.4"
+  - id: modos
+    tipo: curso-abierto
+    autor: "Caltech, Physics 12a"
+    titulo: "Waves, Lecture 6: Coupled Harmonic Oscillators, Normal Modes"
+    edicion: "2021"
+    url: https://xiechen.caltech.edu/documents/30656/Ph12-lecture1014.pdf
+    ubicacion: "§3.1"
+    academica: true
+  - id: mdn
+    tipo: doc-oficial
+    autor: "MDN Web Docs"
+    titulo: "Window: requestAnimationFrame()"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
+fechaVerificacion: 2026-12-25
