@@ -16,7 +16,7 @@ fuentes:
     autor: Cleve Moler
     titulo: Numerical Computing with MATLAB
     edicion: MathWorks, capítulos libres (versión web)
-    ubicacion: "cap. 2 (§2.9), cap. 3 (§3.1), cap. 4 (§4.1 a §4.4) y cap. 7 (§7.4)"
+    ubicacion: "cap. 2 (§2.9), cap. 3 (§3.1), cap. 4 (§4.1 a §4.4) y cap. 7 (§7.4); un PDF por capítulo, el enlace abre el cap. 4"
     url: https://www.mathworks.com/content/dam/mathworks/mathworks-dot-com/moler/zeros.pdf
   - id: ocw-raices
     tipo: curso-abierto
@@ -32,7 +32,7 @@ fuentes:
     titulo: "18.330 Introduction to Numerical Analysis, cap. 3: Interpolation"
     edicion: Spring 2012
     url: https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/fd3b0e48e1babfcc36db7c012078318d_MIT18_330S12_Chapter3.pdf
-    ubicacion: "§3.1 a §3.3"
+    ubicacion: "§3.1 a §3.4"
     academica: true
   - id: fnc
     tipo: libro
@@ -122,7 +122,7 @@ Medido sobre $f(x) = x^3 - x - 2$ (raíz $1{,}5213797\ldots$), desde $x_0 = 1{,}
 ### Cuándo fallan
 
 - **Bisección** no se puede usar sin cambio de signo: $(x-1)^2$ toca el cero sin cruzarlo. Y si $f$ no es continua el signo miente: con $1/x$ en $[-1, 2]$ converge a 0, donde no hay raíz.
-- **Newton** necesita arrancar cerca<Cita f="moler" loc="§4.2" />. Con $\arctan x$, desde 1,3 converge y desde 1,4 se escapa<Cita f="ocw-raices" loc="§4.1" />.
+- **Newton** necesita arrancar cerca<Cita f="moler" loc="§4.2" />. Con $\arctan x$ diverge si arranca lejos<Cita f="ocw-raices" loc="§4.1" />: medido, desde 1,3 converge y desde 1,4 se escapa.
 - Con $x^3 - 2x + 2$ y $x_0 = 0$ salta a 1, vuelve a 0 y sigue así.
 - Con una raíz doble, como $(x-1)^2$, el error apenas se divide por 2 en cada paso: se pierde el orden cuadrático.
 - La secante hereda el problema de arrancar lejos<Cita f="ocw-raices" loc="§4.1" />.
@@ -131,7 +131,7 @@ Para cortar: pedí que el paso $\lvert x_{n+1}-x_n\rvert$ sea chico **relativo**
 
 ### Restar números casi iguales
 
-Cuando restás dos números muy parecidos que ya venían redondeados, las cifras buenas se cancelan y queda el ruido: es la **cancelación** (*cancellation*)<Cita f="goldberg" loc="Cancellation" />. En $x^2 - 10^8x + 1 = 0$, la fórmula de siempre da para la raíz chica $7{,}45\cdot10^{-9}$, con 25 % de error. Calculando la grande y después $x_2 = c/(a\,x_1)$ sale $10^{-8}$<Cita f="goldberg" loc="Cancellation" />.
+Cuando restás dos números muy parecidos que ya venían redondeados, las cifras buenas se cancelan y queda el ruido: es la **cancelación** (*cancellation*)<Cita f="goldberg" loc="Cancellation" />. En $x^2 - 10^8x + 1 = 0$, la fórmula de siempre da para la raíz chica $7{,}45\cdot10^{-9}$, con 25 % de error. Calculando la grande y después $x_2 = c/(a\,x_1)$ (el producto de las raíces es $c/a$) sale $10^{-8}$. Es equivalente a racionalizar la fórmula<Cita f="goldberg" loc="Cancellation" />.
 
 ### Derivar: el paso más chico no es el mejor
 
@@ -149,7 +149,7 @@ El mejor paso se midió con la mediana del error sobre 401 puntos al azar en $[0
 
 ### Integrar y simular
 
-**Trapecios** une puntos vecinos con rectas; su error va como $h^2$. **Simpson** usa parábolas de a dos tramos (cantidad **par**) con pesos $1, 4, 2, 4, \ldots, 4, 1$ y factor $h/3$; va como $h^4$<Cita f="ocw-interp" loc="§3.2" />.
+**Trapecios** une puntos vecinos con rectas; con una función suave, su error va como $h^2$. **Simpson** usa parábolas de a dos tramos (cantidad **par**) con pesos $1, 4, 2, 4, \ldots, 4, 1$ y factor $h/3$; va como $h^4$<Cita f="ocw-interp" loc="§3.2" />.
 
 Para una ecuación $y' = f(t,y)$, **Euler** avanza con la pendiente actual y su error es proporcional a $h$. **Runge-Kutta 4** promedia cuatro pendientes por paso y es de orden 4<Cita f="moler" loc="§7.4" />.
 
@@ -166,7 +166,7 @@ Es el tanque de [integrales y EDO](/campus-personal/matematica-fisica/integrales
 
 <Ojo>
 
-Con un paso grande Euler no solo es impreciso: puede explotar. En $y' = -15y$ con $h = 0{,}2$ cada paso multiplica por $-2$, y en $t = 1$ da $-32$ cuando la respuesta es casi 0. RK4 con ese paso también se dispara (da 4,9).
+Con un paso grande Euler no solo es impreciso: puede explotar. En $y' = -15y$ con $y(0) = 1$ y $h = 0{,}2$ cada paso multiplica por $-2$, y en $t = 1$ da $-32$ cuando la respuesta es casi 0. RK4 con ese paso también se dispara (da 4,9).
 
 </Ojo>
 

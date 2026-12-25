@@ -189,7 +189,7 @@ $$
 
 La solución es proporcional a $(12, 4, 9, 6)$: la página 1 gana, aunque la 3 recibe más enlaces.
 
-Con webs desconectadas puede haber más de un ranking posible. El arreglo es mezclar con saltos al azar, $M = (1-m)A + mS$, donde $S$ tiene $1/n$ en todos lados; el artículo cuenta que el valor original habría sido $m = 0{,}15$<Cita f="bryan" loc="§3.1" />. Acá supone que ninguna página se queda sin enlaces salientes. Para calcularlo se multiplica por $M$ una y otra vez (**método de las potencias**)<Cita f="bryan" loc="§4" />:
+Con webs desconectadas puede haber más de un ranking posible. El arreglo es mezclar con saltos al azar, $M = (1-m)A + mS$, donde $S$ tiene $1/n$ en todos lados; el artículo cuenta que el valor original habría sido $m = 0{,}15$<Cita f="bryan" loc="§3.1" />. El artículo supone además que ninguna página se queda sin enlaces salientes. Para calcularlo se multiplica por $M$ una y otra vez (**método de las potencias**)<Cita f="bryan" loc="§4" />:
 
 ```python
 A = [[0, 0, 1, 1/2], [1/3, 0, 0, 0], [1/3, 1/2, 0, 1/2], [1/3, 1/2, 0, 0]]

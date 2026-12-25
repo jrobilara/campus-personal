@@ -25,7 +25,7 @@ fuentes:
     titulo: Convex Optimization
     edicion: Cambridge University Press, 2004 (PDF libre)
     editorial: Cambridge University Press
-    ubicacion: "§3.1, §4.2, §4.3, §5.2 y §5.6"
+    ubicacion: "§1.4, §3.1, §4.2, §4.3, §5.2 y §5.6"
     url: https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf
   - id: amp
     tipo: libro
@@ -55,7 +55,7 @@ Optimizar es elegir **variables** (cuántas de cada una) para que una **función
 Hay dos clases de "mejor". Un **mínimo local** es el mejor de su vecindario. El **global** es el mejor de todos.
 
 <SimFuncion
-  consigna="Con x₀ = 0,15 apretá '10 pasos' cinco veces y anotá en qué pozo termina. Repetí con x₀ = 0,2. ¿Qué hay entre esos dos puntos? ¿Cuál de los dos pozos es el global?"
+  consigna="Con tasa 0,05 y x₀ = 0,15 apretá '10 pasos' cinco veces y anotá en qué pozo termina. Repetí con x₀ = 0,2. ¿Qué hay entre esos dos puntos? ¿Cuál de los dos pozos es el global?"
   titulo="Un pasito al costado cambia el resultado"
   modo="descenso"
   funcion="doble-pozo"
@@ -63,7 +63,7 @@ Hay dos clases de "mejor". Un **mínimo local** es el mejor de su vecindario. El
   tasa={0.05}
 />
 
-Entre 0,15 y 0,2 está la cima que separa los dos valles. El que baja mirando solo la pendiente termina donde lo dejó su punto de partida.
+Entre 0,15 y 0,2 está la cima que separa los dos valles. Con tasa 0,08 o menos (probadas varias, desde 81 puntos entre −2 y 2), el que baja mirando solo la pendiente termina en el pozo que le tocó por su arranque: hasta 0,15 en el global y desde 0,2 en el local. Con pasos grandes puede saltar la cima o quedarse rebotando: con tasa 0,15, partiendo de −2 termina en el local.
 
 <Analogia titulo="Un bol y una huevera">
 
@@ -108,13 +108,13 @@ Para buscar extremos de $f$ sobre la curva $g(x,y) = 0$, en un extremo con $\nab
 
 <Formula nombre="Multiplicador de Lagrange" tex="\nabla f = \lambda\,\nabla g, \qquad g = 0">
 
-$\lambda$ es el **multiplicador**. El sistema da candidatos: cuál es máximo y cuál mínimo se decide comparando $f$<Cita f="openstax-calc3" loc="§4.8" />.
+$\lambda$ es el **multiplicador**. El sistema da candidatos: cuál es máximo y cuál mínimo se decide comparando $f$<Cita f="openstax-calc3" loc="§4.8" />. Eso supone que los extremos existen (lo asegura una curva cerrada y acotada); los puntos con $\nabla g = 0$ se miran aparte.
 
 </Formula>
 
 Ejercicio tipo parcial: extremos de $f = x + 2y$ sobre $x^2 + y^2 = 5$. De $(1,2) = \lambda(2x, 2y)$ salen $x = \frac{1}{2\lambda}$, $y = \frac1\lambda$. En la restricción: $\frac{5}{4\lambda^2} = 5$, así que $\lambda = \pm\frac12$. Con $\lambda = \frac12$ es $(1,2)$, $f = 5$ (máximo). Con $\lambda = -\frac12$ es $(-1,-2)$, $f = -5$ (mínimo). Un círculo es cerrado y acotado, así que los dos existen.
 
-**Qué significa $\lambda$:** cuánto cambia el valor óptimo por unidad que aflojás la restricción<Cita f="boyd" loc="§5.6.3" />. Con $x^2 + y^2 = c$ el máximo es $\sqrt{5c}$, y su derivada en $c = 5$ es $\frac12 = \lambda$. El signo depende de cómo escribas la restricción.
+**Qué significa $\lambda$:** cuando el valor óptimo varía de forma suave (derivable), cuánto cambia por unidad que aflojás la restricción<Cita f="boyd" loc="§5.6.3" />. Con $x^2 + y^2 = c$ el máximo es $\sqrt{5c}$, y su derivada en $c = 5$ es $\frac12 = \lambda$. El signo depende de cómo escribas la restricción.
 
 ### Programación lineal
 
