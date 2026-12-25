@@ -215,6 +215,8 @@ Los métodos **seguros** (GET, HEAD, OPTIONS, TRACE) no piden cambiar nada. Los 
 
 Fuentes de la tabla<Cita f="rfc9110" loc="§15" />. Un 403 no siempre tiene que ver con quién sos, y un servidor puede contestar 404 para ocultar que el recurso existe<Cita f="rfc9110" loc="§15.5.4" />.
 
+En el **caché**, `Cache-Control: no-store` pide no guardar; `no-cache`, pese al nombre, deja guardar pero obliga a revalidar antes de reutilizar<Cita f="rfc9111" loc="§5.2.2.4 y §5.2.2.5" />.
+
 ### HTTP/1.1, 2 y 3
 
 Las tres comparten el significado (métodos, códigos, cabeceras) y cambian cómo viajan.
@@ -235,6 +237,8 @@ En el caso normal (sin certificado de cliente), los mensajes son estos<Cita f="r
 2. **ServerHello** (servidor): lo elegido y su parte pública. Desde acá ya hay claves.
 3. **EncryptedExtensions**, **Certificate**, **CertificateVerify** y **Finished** (servidor), todos cifrados y en ese orden<Cita f="rfc9846" loc="§4.4 y §4.5" />.
 4. **Finished** (cliente). Recién entonces el cliente manda datos de la aplicación.
+
+**CertificateVerify** es una firma del saludo hecha con la clave privada del certificado: copiar el certificado no alcanza<Cita f="rfc9846" loc="§4.5.2" />. **Finished** confirma que los dos tienen las mismas claves<Cita f="rfc9846" loc="§4.5.3" />.
 
 Cada versión cuesta idas y vueltas (*round trips*) antes de ver la primera respuesta. TLS 1.3 completo suma una a la de abrir TCP, y QUIC junta las dos<Cita f="rfc9000" loc="§7" />. Con 80 ms por ida y vuelta, sin contar el DNS:
 
@@ -263,7 +267,7 @@ El máximo que las CA públicas pueden emitir viene bajando, según cuándo se e
 | 15 de marzo de 2027 | 100 días |
 | 15 de marzo de 2029 | 47 días |
 
-Let's Encrypt emite hoy a 90 días y va a pasar a 64 el 10 de febrero de 2027 y a 45 el 16 de febrero de 2028<Cita f="le-proximos" />. Recomienda renovar solo, cuando queda un tercio de la vida<Cita f="le-integracion" loc="When to Renew" />. Monitoreá que la renovación haya pasado. Renovar a mano dejó de ser un plan.
+Let's Encrypt emite hoy a 90 días<Cita f="le-integracion" loc="When to Renew" /> y va a pasar a 64 el 10 de febrero de 2027 y a 45 el 16 de febrero de 2028<Cita f="le-proximos" />. Recomienda renovar solo, cuando queda un tercio de la vida<Cita f="le-integracion" loc="When to Renew" />. Monitoreá que la renovación haya pasado. Renovar a mano dejó de ser un plan.
 
 La renovación se automatiza con **ACME**: un programa en tu servidor demuestra que controla el dominio y pide el certificado<Cita f="aas-le" loc="§4" />. Hay dos desafíos habituales<Cita f="le-desafios" />:
 
@@ -311,10 +315,6 @@ Cache-Control: no-cache
 Todo el intercambio de claves de clave pública da **secreto hacia adelante** (*forward secrecy*): los modos de RSA y Diffie-Hellman estáticos se quitaron<Cita f="rfc9846" loc="§1.3" />. Existe además **0-RTT**, para mandar datos en el primer viaje a un servidor ya visitado, con menos garantías: esos datos se pueden **repetir** (*replay*)<Cita f="rfc9846" loc="§2.3" />.
 
 HTTP no recuerda entre un pedido y otro. Las **cookies** le agregan estado: el servidor manda `Set-Cookie` y el navegador la devuelve en los pedidos siguientes<Cita f="rfc6265" loc="§3" />. Dos marcas que conviene poner a la cookie de sesión: `Secure` (solo viaja por canal seguro) y `HttpOnly` (los scripts de la página no la leen)<Cita f="rfc6265" loc="§4.1.2.5 y §4.1.2.6" />.
-
-El **caché** se gobierna con `Cache-Control`. `no-store` dice que no se guarde. `no-cache`, a pesar del nombre, permite guardar pero obliga a revalidar con el servidor antes de volver a usar la copia<Cita f="rfc9111" loc="§5.2.2.4 y §5.2.2.5" />.
-
-Dos piezas hacen el trabajo de autenticar. **CertificateVerify** es una firma sobre el saludo, hecha con la clave privada que corresponde al certificado: prueba que el servidor la tiene, no solo que copió el certificado<Cita f="rfc9846" loc="§4.5.2" />. **Finished** es un MAC sobre todo el saludo: confirma que los dos tienen las mismas claves y vieron lo mismo<Cita f="rfc9846" loc="§4.5.3" />.
 
 </Profundizar>
 

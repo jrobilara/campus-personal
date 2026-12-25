@@ -123,3 +123,8 @@ En "El saludo de TLS 1.3", después de la lista numerada:
 > Let's Encrypt emite hoy a 90 días<Cita f="le-integracion" loc="When to Renew" /> y va a pasar a 64 el 10 de febrero de 2027 y a 45 el 16 de febrero de 2028<Cita f="le-proximos" />.
 
 **Estado del tema: OBSERVADO** · 2 abiertos (0 graves, 1 medio, 1 menor)
+
+## Cierre final (2026-12-24, director)
+H9 y H10: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
