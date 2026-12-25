@@ -25,8 +25,8 @@ Inventado o supuesto: nada de números de medición; 2.000 W y 2.450 W son ejemp
 | 1n5817 | hoja Vishay 88525 | VRRM 20 V, IF(AV) 1 A, banda = cátodo | |
 | cpsc-imanes | centro de seguridad | ingestión de imanes | |
 
-Supuestos: Φ = 50 µWb (no medido; la tensión real puede ser la mitad o el doble), caída de 0,2 a 0,3 V por Schottky a mA. Calculado con script: 62,8 m y 34 Ω (0,2 mm), 0,503 V de pico por vuelta/s, 5,5 y 27,5 mA en los LED a 4 y 12 V, 0,25 W en 330 Ω a 12 V, 0,59 W en 220 Ω, 53 mW a 3,4 V, 0,12 A en corto.
-Precios (12/2026): imán Adafruit 9 (12 mm) USD 2,50; LED Adafruit 299 (25) USD 4; multímetro Adafruit 2034 USD 17,50; alambre 0,18 mm 22 m ARS 6.470 (resultado de buscador). Diodos, capacitor, taladro e imanes de 20 mm: estimados, sin relevar.
+Ronda 2: cuatro bobinas de 400 e imanes de 20 × 5 mm. Φ calculado con script (imán como lámina de corriente, Br 1,17 a 1,2 T, inductancia mutua entre espiras coaxiales; no es medición): 52, 45 y 34 µWb a 2, 3 y 5 mm; 29 con 18 mm a 5 mm. Pico 0,57 a 1,04 V por vuelta/s; 69 Ω; 5 y 25 mA en los LED a 4 y 12 V.
+Precios (12/2026): LED Adafruit 299 (25) USD 4; multímetro Adafruit 2034 USD 17,50; alambre 0,18 mm 22 m ARS 6.470 (resultado de buscador; seis rollos, unos USD 23). Imanes, diodos, capacitor, madera y taladro: estimados, sin relevar.
 **El circuito no se armó.**
 
 ## cargador-solar
@@ -40,7 +40,7 @@ Precios (12/2026): imán Adafruit 9 (12 mm) USD 2,50; LED Adafruit 299 (25) USD 
 | enre-consumo | tabla | heladera 2.160 Wh por día | |
 
 Las tensiones de la curva salen de un modelo de un diodo ajustado a los cuatro datos de la hoja (script): 2,2 Ω 0,81 V; 10 Ω 3,70 V; 22 Ω 7,58 V y 2,61 W; 47 Ω 8,45 V; a un quinto de sol el máximo cae cerca de 100 Ω. No son mediciones.
-Precios (12/2026): P126 USD 21 (voltaicsystems.com); medidor USB Adafruit 4232 USD 24,95; panel USB de 10 W entre USD 14 y 92 en un resultado de buscador, sin abrir publicaciones ni confirmar regulación. Power bank no relevado.
+Precios (12/2026): P126 USD 21 (voltaicsystems.com); medidor USB Adafruit 4232 USD 24,95; panel USB de 10 W entre USD 14 y 92 en un resultado de buscador, sin abrir publicaciones ni confirmar regulación (máximo del proyecto: 21 + 24,95 + 92 + resistencias y conector estimados = 145). Power bank no relevado.
 **El circuito no se armó.** Los 8 Wh y 6 de 10 Wh son ejemplos.
 
 ## tablero-red-argentina
@@ -54,12 +54,10 @@ Precios (12/2026): P126 USD 21 (voltaicsystems.com); medidor USB Adafruit 4232 U
 | nerc | índice y pasajes de inercia y droop (la usa el tema) | estatismo e inercia | |
 
 datos.energia.gob.ar: robots.txt prohíbe `/api/`; no se usó. El dataset "publicaciones-cammesa" termina en febrero de 2020: no sirve para esto.
-Código: corrido con Python 3.12 en esta PC contra la API real; la página se miró en Chromium sin cabeza. No probados: cron, GitHub Pages, teléfono.
+Código: corrido con Python 3.12 en esta PC contra la API real; la página se miró en Chromium sin cabeza. No probados: cron ni teléfono. Ronda 2: el proyecto ya no publica la página; cammesaweb.cammesa.com cierra con «Todos los derechos reservados».
 Parámetros del modelo elegidos a mano (H = 5 s, reserva 600 MW, cortes 2.300 MW, segunda salida 600 MW a los 21 s).
 
 ## Pedidos al director
-Enlaces a temas que no están en esta rama, para sumar en `temas` cuando estén:
-- radiografía: `electronica/ohm-y-kirchhoff`
-- generador: `matematica-fisica/campos-electromagneticos`, `electronica/diodos-y-fuentes`
-- ventana: `electronica/ohm-y-kirchhoff`
+Enlaces a temas que no están en esta rama:
+- generador: `matematica-fisica/campos-electromagneticos`
 - tablero: `servidores/scripting`

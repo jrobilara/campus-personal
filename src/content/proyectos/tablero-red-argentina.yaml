@@ -14,7 +14,6 @@ costo: { usdMin: 0, usdMax: 0, fecha: "2026-12" }
 dificultad: avanzado
 materiales:
   - { nombre: "Una PC con Python 3.12 o parecido, sin bibliotecas extra, y conexión a internet" }
-  - { nombre: "Un lugar para publicar una página estática, como GitHub Pages", opcional: true }
 prerrequisitos:
   - Escribir y correr scripts de Python en una terminal
   - Saber qué es JSON y algo de HTML
@@ -24,14 +23,14 @@ pasos:
     detalle: |-
       Por ejemplo: ¿a qué hora fue el pico?, ¿con qué se cubrió?, ¿cuánto aportó cada fuente?, ¿cuánto CO2 salió?, ¿qué pasa si cae un corredor?
 
-      Las cuatro primeras salen de datos; la quinta, solo de un modelo. La API web de CAMMESA tiene una parte abierta, documentada, que no pide trámite: demanda y generación cada 5 minutos. Leé la documentación y citá la fuente. No encontré una licencia explícita para esa API: usala para tu tablero, con pocas consultas, y no revendas los datos. Si algún día pide clave o te rechaza, no la esquives.
+      Las cuatro primeras salen de datos; la quinta, solo de un modelo. La API web de CAMMESA tiene una parte abierta, documentada, que no pide trámite: demanda y generación cada 5 minutos. Leé la documentación y citá la fuente. No encontré licencia ni términos para ella; el sitio de CAMMESA dice «Todos los derechos reservados» y la documentación la presenta para los agentes del mercado. Usala para vos, con pocas consultas. Si pide clave o te rechaza, no la esquives.
 
       Armá una carpeta para el proyecto; todos los archivos de los pasos van ahí.
     fuente: cammesa-api
   - id: s-bajar
     titulo: Bajá los datos del día y guardalos
     detalle: |-
-      `bajar.py`. Con una fecha (`python3 bajar.py 2026-12-22`) baja solo demanda.
+      `bajar.py` (con fecha, solo demanda):
 
       ```
       import json, pathlib, sys, time, urllib.request
@@ -42,24 +41,25 @@ pasos:
           with urllib.request.urlopen(url, timeout=60) as r:
               return json.load(r)
 
-      def guardar(dia, clave, filas):
-          archivo = pathlib.Path("datos") / f"{dia}.json"
-          archivo.parent.mkdir(exist_ok=True)
-          todo = json.loads(archivo.read_text()) if archivo.exists() else {}
-          viejas = todo.get(clave, {})
+      def guardar(clave, filas):
+          viejas = todo.setdefault(clave, {})
           for f in filas:
               if f["fecha"].startswith(dia):
                   viejas.setdefault(f["fecha"][11:16], {}).update(f)
-          todo[clave] = dict(sorted(viejas.items()))
           todo["consultado"] = time.strftime("%Y-%m-%d %H:%M")
-          archivo.write_text(json.dumps(todo))
+          copia.write_text(json.dumps(todo))
           print(dia, clave, len(viejas))
 
       hoy = str(date.today())
       dia = sys.argv[1] if len(sys.argv) > 1 else hoy
-      guardar(dia, "demanda", pedir("demanda/ObtieneDemandaYTemperaturaRegionByFecha", f"&fecha={dia}"))
-      if dia == hoy:  # solo hay de hoy
-          guardar(dia, "generacion", pedir("generacion/ObtieneGeneracioEnergiaPorRegion"))
+      copia = pathlib.Path(f"datos/{dia}.json")
+      copia.parent.mkdir(exist_ok=True)
+      todo = json.loads(copia.read_text()) if copia.exists() else {}
+      if dia != hoy and len(todo.get("demanda", {})) >= 288:
+          sys.exit("Ya guardado")
+      guardar("demanda", pedir("demanda/ObtieneDemandaYTemperaturaRegionByFecha", f"&fecha={dia}"))
+      if dia == hoy:
+          guardar("generacion", pedir("generacion/ObtieneGeneracioEnergiaPorRegion"))
       ```
     fuente: cammesa-api
   - id: s-diario
@@ -95,7 +95,7 @@ pasos:
           return {"pico_hora": pico, "pico_mw": dem[pico], "horas": horas, "mwh": mwh,
                   "hora_en_pico": cerca, "en_pico": gen[cerca],
                   "fp": {k: mwh[k] / (mw * horas) for k, mw in INSTALADA.items()},
-                  # 34,02 Mt de CO2 / 73.018 GWh térmicos en 2023 (Secretaría de Energía)
+                  # cuenta propia: 34,02 Mt CO2 / 73.018 GWh térmicos (planilla 2023, S. de Energía)
                   "tco2": mwh["termico"] * 0.466}
       ```
     fuente: cammesa-2025
@@ -139,11 +139,12 @@ pasos:
   - id: s-portada
     titulo: Armá la parte de datos de la página
     detalle: |-
-      `portada.py`, con la fuente y la hora de consulta debajo del gráfico.
+      `portada.py`, con la fuente y la hora de consulta debajo del gráfico. Usa `notas.py`, del paso siguiente.
 
       ```
       from cuentas import FUENTES, resumen
       from grafico import apilado, COLOR
+      from notas import notas
 
       def datos_html(dia, datos):
           r = resumen(datos)
@@ -157,10 +158,23 @@ pasos:
       <p>Fuente: CAMMESA, API de demanda y generación. Consultado {datos["consultado"]}.</p>
       <table border="1" cellpadding="4"><tr><th>Fuente<th>En el pico ({r["hora_en_pico"]})
       <th>Energía<th>Factor de planta{filas}</table>
-      <p>Potencia instalada: diciembre de 2025 (CAMMESA, Informe Anual 2025).</p>
-      <p>CO2 estimado por quemar combustible: <b>{r["tco2"]:.0f} t</b> = MWh térmicos × 0,466
-      (2023, Secretaría de Energía; sin importación ni ciclo de vida).</p>"""
+      {notas(r)}"""
       ```
+  - id: s-rotulos
+    titulo: Rotulá en la página lo que es cuenta tuya
+    detalle: |-
+      `notas.py` escribe en la página lo que es supuesto o cálculo propio, para que no parezca dato oficial.
+
+      ```
+      def notas(r):
+          return f"""<p>Potencia instalada: diciembre de 2025 (CAMMESA, Informe Anual 2025). El factor de planta
+      supone que los grupos de la API son los del informe (renovable: Ley 27.191, con hidro de hasta
+      50 MW; hidráulico: más de 50 MW).</p>
+      <p>CO2 estimado por quemar combustible: <b>{r["tco2"]:.0f} t</b> = MWh térmicos × 0,466
+      (cuenta propia con la planilla 2023 de la Secretaría de Energía; sin importación ni ciclo de vida).</p>
+      <p>Uso personal: datos de CAMMESA, sin licencia de publicación.</p>"""
+      ```
+    fuente: factor-co2
   - id: s-modelo
     titulo: Programá un modelo de frecuencia
     detalle: |-
@@ -196,7 +210,7 @@ pasos:
       from modelo import simular
 
       # 16/6/2019: {segundos desde 07:06:24: Hz}, leído a ojo de la figura 39 del informe FIUBA
-      REAL = {2: 48.9, 5: 48.55, 7: 48.27, 12: 48.33, 17: 48.42, 21: 48.5, 25: 48.07, 27: 47.8}
+      REAL = {2: 48.9, 5: 48.35, 7: 48.27, 12: 48.33, 17: 48.42, 21: 48.5, 25: 48.07, 27: 47.8}
       x = lambda t: 40 + t * 24
       y = lambda f: 220 - (f - 47) * 60
 
@@ -207,7 +221,8 @@ pasos:
           svg += "".join(f'<text x="{x(s)}" y="245">{s} s</text>' for s in (0, 10, 20, 30))
           return f"""<h2>Modelo (línea: NO es un dato) y registro del 16/6/2019 (puntos rojos)</h2>
       <svg viewBox="0 0 800 250" font-size="12">{svg}<polyline fill="none" stroke="black" points="{curva}"/></svg>
-      <p>Un solo nodo con parámetros elegidos a mano. Puntos: informe FIUBA para el ENRE, figura 39.</p>"""
+      <p>Un solo nodo con parámetros elegidos a mano. Puntos: leídos a ojo de la figura 39
+      del informe FIUBA para el ENRE (aproximados).</p>"""
       ```
     fuente: fiuba-2019
   - id: s-pagina
@@ -220,18 +235,23 @@ pasos:
       from portada import datos_html
       from comparar import modelo_svg
 
-      archivo = sorted(pathlib.Path("datos").glob(f"{sys.argv[1] if len(sys.argv) > 1 else '*'}.json"))[-1]
+      patron = f"{sys.argv[1] if len(sys.argv) > 1 else '*'}.json"
+      con_gen = [p for p in sorted(pathlib.Path("datos").glob(patron))
+                 if "generacion" in json.loads(p.read_text())]
+      if not con_gen:
+          sys.exit("No hay un día con generación guardada")
+      archivo = con_gen[-1]
       dia, datos = archivo.stem, json.loads(archivo.read_text())
       pathlib.Path("index.html").write_text(f"""<!doctype html><meta charset="utf-8">
       <meta name="viewport" content="width=device-width">
       <title>La red argentina, {dia}</title>
       <body style="max-width:820px;margin:auto;font-family:sans-serif">
       {datos_html(dia, datos)}
-      {modelo_svg()}""")
+      {modelo_svg()}""", encoding="utf-8")
       print("index.html listo:", dia)
       ```
 
-      El 24/12/2026 a las 20:54 me dio, con el día incompleto: pico de 24.153 MW a las 16:00, cubierto con 10.616 MW térmicos, 5.719 renovables, 5.239 hidráulicos, 1.378 nucleares y 1.202 importados. La probé en mi PC, no publicada ni en teléfono.
+      Con el día incompleto, el 24/12/2026 me dio pico de 24.153 MW a las 16:00: 10.616 MW térmicos, 5.719 renovables, 5.239 hidráulicos, 1.378 nucleares y 1.202 importados. La probé solo en mi PC.
   - id: s-romper
     titulo: Jugá con el modelo y rotulalo
     detalle: |-
@@ -239,12 +259,12 @@ pasos:
 
       Escribí en la página qué no tiene: líneas, tensiones, pérdida de sincronismo ni islas. Que la curva se parezca después de ajustar a mano no valida el modelo ni explica las causas del apagón.
     fuente: fiuba-2019
-  - id: s-publicar
-    titulo: Publicá y ponela a prueba
+  - id: s-mostrar
+    titulo: Mostrala en tu PC y ponela a prueba
     detalle: |-
-      Subí solo `index.html` (y tus scripts si querés) a un repositorio con GitHub Pages, o mandala como archivo. La página no se actualiza sola: regenerala y volvé a subirla.
+      Este tablero queda para uso personal: **no lo publiques**. El sitio de CAMMESA dice «Todos los derechos reservados» y no publica términos para la API, así que no hay permiso claro para republicar sus datos. Si querés publicar algo, hacé un gráfico aparte solo con datos de licencia abierta, como los CC BY de datos.energia.gob.ar (su serie mensual de CAMMESA termina en febrero de 2020: decilo en el gráfico).
 
-      Pedile a alguien que no sea del tema que la abra y conteste, sin ayuda: ¿a qué hora fue el pico?, ¿con qué se cubrió?, ¿qué parte es un dato y qué parte un modelo? Si falla alguna, cambiá la página, no la explicación.
+      La página no se actualiza sola: regenerala con `python3 pagina.py`. Pedile a alguien que no sea del tema que la mire en tu PC y conteste, sin ayuda: ¿a qué hora fue el pico?, ¿con qué se cubrió?, ¿qué parte es un dato y qué parte un modelo? Si falla alguna, cambiá la página, no la explicación.
 listoCuando:
   - "Alguien que no es del tema te dice a qué hora fue el pico y con qué se cubrió"
   - "Cada gráfico dice su fuente y fecha, y el modelo está rotulado como modelo"
@@ -252,10 +272,9 @@ listoCuando:
 seguridad:
   - "La simulación va rotulada como simulación: no la compartas como dato ni como explicación oficial de un apagón."
   - "Consultá la API pocas veces; si un sitio bloquea o pide credenciales, no lo esquives."
-  - "No subas claves ni archivos personales al repositorio público."
+  - "No publiques la página ni la carpeta datos/: son datos de CAMMESA sin licencia abierta."
 seguir:
   - "Compará un día de enero con uno de julio"
-  - "Sumá el pronóstico de demanda del proyecto sobre clima y demanda"
   - "Mostrá la curva de la semana con el mínimo y el máximo de cada día"
 fuentes:
   - id: cammesa-api

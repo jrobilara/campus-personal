@@ -4,10 +4,11 @@ area: energia
 temas:
   - energia/instalacion-y-protecciones
   - energia/trifasica-y-factor-de-potencia
+  - electronica/ohm-y-kirchhoff
 tipo: hardware
 magnitud: chico
 horas: { min: 3, max: 5 }
-costo: { usdMin: 25, usdMax: 45, fecha: "2026-12", nota: "Medidor enchufable: ARS 47.200 a 68.600 en publicaciones argentinas vistas en un buscador, al dólar BNA venta 1.655 del 24/12/2026" }
+costo: { usdMin: 25, usdMax: 45, fecha: "2026-12", nota: "Orientativo: ARS 47.200 a 68.600 según un buscador, sin abrir las publicaciones; dólar BNA venta 1.655 del 24/12/2026" }
 dificultad: basico
 alimentacion: medidor-comercial
 materiales:
@@ -43,13 +44,15 @@ pasos:
       El medidor va directo al toma de la pared y el aparato al medidor. Nada de zapatillas ni adaptadores entre el medidor y la pared, ni dos medidores encadenados.
 
       Calculá la corriente de cada aparato resistivo: W / 220. Una pava de 2.000 W son 9,1 A: entra justo en 10 A. Un horno de 2.450 W son 11,1 A: **no se mide**. Tampoco aires, termotanques conectados fijos ni motores grandes (bomba, compresor de aire): al arrancar pueden tomar varias veces su corriente normal. Esos se calculan con chapa y horas. Si el medidor o la ficha se calientan o huelen, apagá el aparato y sacalo sin tocar partes derretidas.
+
+      Lavarropas y microondas: medilos solo si la chapa declara menos de 2.200 W. Si para llegar al enchufe hay que arrastrar un mueble pesado, sacar un panel o desarmar algo, no se mide: va calculado con la chapa.
     fuente: enre-consejos
   - id: s-medir
     titulo: Medí diez aparatos de enchufe
     detalle: |-
       De cada uno anotá: W andando, factor de potencia, Wh acumulados y minutos medidos. Para lo que se usa en tandas (pava, microondas, lavarropas) medí un uso completo y multiplicá los Wh por los usos del mes. Para lo parejo (router, PC, ventilador) alcanza con W × horas.
 
-      Un factor de potencia bajo (una fuente barata puede dar 0,5) significa más corriente para los mismos watts. En un hogar monofásico se paga la energía activa, en kWh: no la confundas con los VA.
+      Un factor de potencia bajo (una fuente barata puede dar 0,5) significa más corriente para los mismos watts. En una casa monofásica del área de EDENOR y EDESUR no hay recargo por factor de potencia y se cobra la energía activa, en kWh (en otro lado, mirá tu cuadro tarifario): no la confundas con los VA.
     fuente: enre-consumo
   - id: s-heladera
     titulo: Dejá la heladera 24 horas
@@ -63,7 +66,7 @@ pasos:
     detalle: |-
       Apagá con el control o el botón (sin desenchufar) el televisor, el decodificador, la consola, el microondas, los cargadores sin teléfono. Medí los W de cada uno. kWh por mes = W × 24 × 30 / 1000: 1 W permanente son 0,72 kWh.
 
-      Cerca de cero el medidor se equivoca mucho: uno de ejemplo declara ±1 % o ±0,2 W y no mide por debajo de 0,2 W. Para cosas chiquitas, enchufá una zapatilla con varias (solo consumos chicos) y medí el conjunto.
+      Cerca de cero el medidor se equivoca mucho: uno de ejemplo declara ±1 % o ±0,2 W y no mide por debajo de 0,2 W. Para cosas chiquitas, enchufá en el medidor (no entre el medidor y la pared) una zapatilla con varias, solo consumos chicos, y medí el conjunto.
     fuente: brennenstuhl
   - id: s-sumar
     titulo: Sumá todo y comparalo con la factura

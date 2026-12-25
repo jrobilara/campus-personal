@@ -4,16 +4,17 @@ area: energia
 temas:
   - energia/solar-y-eolica
   - energia/almacenamiento-de-energia
+  - electronica/ohm-y-kirchhoff
 tipo: hardware
 magnitud: mediano
 horas: { min: 8, max: 12 }
-costo: { usdMin: 25, usdMax: 110, fecha: "2026-12", nota: "Lo mínimo: panel de 6 V (USD 21) y resistencias. Con panel USB y medidor USB (USD 25) llega al máximo; el power bank, el que tengas" }
+costo: { usdMin: 25, usdMax: 145, fecha: "2026-12", nota: "Panel 6 V USD 21; medidor USB USD 25; panel USB USD 14 a 92 (buscador, sin abrir); resistencias y conector estimados; sin power bank" }
 dificultad: intermedio
 alimentacion: usb
 materiales:
   - { nombre: "Panel solar de 6 V nominales y hasta 3 W (ejemplo: Voltaic P126, 2,6 W)", nota: "El P126 da 8,7 V sin carga. Anotá los datos de la chapa o la hoja del tuyo" }
-  - { nombre: "Resistencias de 2,2 · 10 · 18 · 22 · 27 · 33 · 47 · 100 Ω, de 5 W; y 1 kΩ de 1/4 W o más" }
-  - { nombre: "Cables con pinzas, o ficha que entre en el panel (el P126 trae una de 3,5 × 1,1 mm)" }
+  - { nombre: "Resistencias de 2,2 · 10 · 18 · 22 · 27 · 33 · 47 · 100 Ω, de 5 W" }
+  - { nombre: "Cables con pinzas y un conector hembra que reciba la ficha del panel", nota: "El P126 termina en una ficha de 3,5 × 1,1 mm: mirá la hoja o el panel antes de comprar" }
   - { nombre: Multímetro }
   - { nombre: "Panel solar plegable con salida USB de 5 V, de unos 10 W", opcional: true }
   - { nombre: "Power bank comercial certificado, cerrado", opcional: true }
@@ -24,16 +25,16 @@ pasos:
   - id: s-conectar
     titulo: Conectá el panel y medí sin carga
     detalle: |-
-      Leé la hoja: el P126 declara, con sol pleno de laboratorio, 8,74 V sin carga, 0,37 A en corto y 2,62 W en el mejor punto (7,48 V, 0,35 A).
+      Leé la hoja: el P126 declara, con sol pleno de laboratorio, 8,74 V sin carga, 0,37 A en corto y 2,62 W en el mejor punto (7,48 V, 0,35 A). La misma hoja da aparte lo esperable con pérdidas reales: 8,48 V, 0,31 A en corto y 2,21 W (7,21 V, 0,31 A).
 
-      Poné el multímetro en tensión continua: punta negra en COM, roja en V. **No se usa la escala de corriente en todo el proyecto.** Tocá los dos cables del panel con las puntas: si el número sale negativo, el cable de la punta roja es el negativo; marcá la polaridad. Medí la tensión sin carga a la mañana, al mediodía y a la tarde. Vas a ver que casi no cambia aunque haya mucho menos sol.
+      Poné el multímetro en tensión continua: punta negra en COM, roja en V. **No se usa la escala de corriente en todo el proyecto.** Enchufá el conector hembra al panel y tocá sus dos cables con las puntas: si sale negativo, el de la punta roja es el negativo; marcá la polaridad. Medí la tensión sin carga a la mañana, al mediodía y a la tarde. Vas a ver que casi no cambia aunque haya mucho menos sol.
     fuente: p126
   - id: s-curva
     titulo: Levantá la curva I-V con resistencias
     detalle: |-
-      Conectá una resistencia entre los dos cables y medí la tensión en sus patas. Calculá I = V / R y P = V × I. Pasá por todas en menos de cinco minutos, con cielo parejo. Para el P126 a sol pleno el modelo calcula: 2,2 Ω ≈ 0,8 V y 370 mA; 10 Ω ≈ 3,7 V; 22 Ω ≈ 7,6 V y 2,6 W; 47 Ω ≈ 8,5 V. Lo tuyo va a dar menos.
+      Conectá una resistencia entre los dos cables del conector y medí la tensión en sus patas. Calculá I = V / R y P = V × I. Pasá por todas en menos de cinco minutos, con cielo parejo. No son mediciones: ajusté un modelo de celda de un diodo a los datos nominales de la hoja del P126, y a sol pleno calcula: 2,2 Ω ≈ 0,8 V y 370 mA; 10 Ω ≈ 3,7 V; 22 Ω ≈ 7,6 V y 2,6 W; 47 Ω ≈ 8,5 V. Lo tuyo va a dar menos.
 
-      Con 2,2 Ω la corriente es casi la de cortocircuito. **Las resistencias queman**: con 2,6 W pueden pasar de sobra la temperatura que aguantan los dedos. Apoyalas sobre cerámica o madera, nunca papel ni tela, tomalas por los cables del panel desconectado y dejalas enfriar.
+      Con 2,2 Ω la corriente es casi la de cortocircuito. **Las resistencias queman**: con 2,6 W pueden pasar de sobra la temperatura que aguantan los dedos. Apoyalas sobre cerámica o madera, nunca papel ni tela, desconectá el panel antes de sacarlas y dejalas enfriar.
     fuente: pveducation
   - id: s-mpp
     titulo: Dibujá las dos curvas y ubicá el máximo
@@ -51,7 +52,7 @@ pasos:
   - id: s-dia
     titulo: Juntá los Wh de un día entero
     detalle: |-
-      Dejá el panel en su mejor lugar, con la resistencia del MPP, y anotá V una vez por hora desde que amanece hasta que oscurece. Energía de cada hora en Wh = V² / R. Sumá todas.
+      Dejá el panel en su mejor lugar, con la resistencia del MPP apoyada sobre un plato de cerámica, lejos de cortinas y papeles y fuera del alcance de chicos y mascotas (queda caliente horas), y anotá V una vez por hora desde que amanece hasta que oscurece. Energía de cada hora en Wh = V² / R. Sumá todas.
 
       Es una aproximación: entre lectura y lectura pasan nubes, y con una resistencia fija quedás debajo del máximo cuando hay poca luz. Hacelo un día despejado y otro nublado.
   - id: s-usb
@@ -59,7 +60,7 @@ pasos:
     detalle: |-
       Panel USB → medidor USB → power bank. El power bank va **a la sombra** y cerrado, con un cable que llegue desde el panel; nunca al sol ni detrás del vidrio. Si está hinchado, golpeado o caliente al tacto, desconectalo y no lo uses.
 
-      Anotá mAh o Wh al final del día (si el medidor da solo mAh: Wh ≈ mAh × 5 / 1000). Mirá también si la carga se cortó con cada nube. El número de la caja es en condiciones ideales: un fabricante de un panel de 10 W midió unos 3 W reales.
+      Anotá mAh o Wh antes de que se vaya el sol: muchos medidores se apagan y pueden perder la cuenta. Si el tuyo da solo mAh, Wh ≈ mAh × 5 / 1000. Mirá también si la carga se cortó con cada nube. El número de la caja es en condiciones ideales: un fabricante de un panel de 10 W midió unos 3 W reales.
     fuente: sparkfun-10w
   - id: s-devolver
     titulo: Medí cuánto te devuelve
