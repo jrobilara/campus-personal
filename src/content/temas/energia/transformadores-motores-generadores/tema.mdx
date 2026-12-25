@@ -1,0 +1,135 @@
+---
+titulo: Transformadores, motores y generadores
+area: energia
+orden: 3
+resumen: "Por qué el cargador nuevo pesa diez veces menos, qué hace el transformador y por qué no anda con continua, cómo gira un motor y por qué arrancarlo pide tanta corriente."
+materias:
+  - carrera: ing-informatica
+    codigo: "3634"
+    nombre: Física II
+prerrequisitos:
+  - energia/como-se-genera
+  - electronica/alterna-y-rlc
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: openstax-up2
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§9.5 (potencia), §13.1, §13.6 (fcem) y §15.6 (transformadores)"
+    url: https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers
+  - id: mit-6061
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare (James L. Kirtley Jr.)
+    titulo: "6.061 Introduction to Electric Power Systems, apuntes del curso"
+    edicion: Spring 2011
+    ubicacion: "cap. 8 (§6.3 corrientes parásitas y §7, pérdidas en el hierro), cap. 9 (máquina sincrónica), cap. 10 (inducción), cap. 11 (conmutador) y cap. 12 (sin escobillas)"
+    url: https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/6_061_s11_textbook.pdf
+    academica: true
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: versión 2.0.10, 2026 (libro abierto)
+    ubicacion: "cap. 15, reguladores conmutados (frecuencias de 100 kHz o más)"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: doe-motores
+    tipo: doc-oficial
+    autor: U.S. Department of Energy (Industrial Technologies Program)
+    titulo: "Improving Motor and Drive System Performance: A Sourcebook for Industry"
+    ubicacion: "apartado Soft-Starting Devices"
+    url: https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/motor.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Dos cargadores">
+
+El cargador viejo de un teléfono fijo pesa 500 gramos, zumba y entrega 5 W. El nuevo de tu celular pesa 50 gramos y entrega 20 W (números ilustrativos). Los dos tienen adentro un transformador. ¿Cómo puede uno diez veces más liviano dar cuatro veces más potencia? Lo que cambió no es la física: es la **frecuencia**.
+
+</CasoReal>
+
+<Intuicion>
+
+Un **transformador** (*transformer*) son dos bobinas enrolladas sobre el mismo núcleo de hierro o de ferrita. La primera crea un flujo magnético que cambia y ese flujo atraviesa la segunda, donde induce tensión (**inducción mutua**). La relación de vueltas define la relación de tensiones<Cita f="openstax-up2" loc="§15.6" />.
+
+<Analogia titulo="La caja de cambios">
+
+Es parecido a la caja de cambios de una bici: podés cambiar fuerza por velocidad, pero no fabricás energía. Acá se cambia tensión por corriente: si sube una, baja la otra. La analogía deja de valer en un punto clave: en la bici alcanza con pedalear parejo, y el transformador **necesita que el flujo cambie**; con corriente continua constante no hace nada en la salida.
+
+</Analogia>
+
+Un **motor** es la otra mitad de la historia: corriente en un campo magnético produce fuerza, y la fuerza hace girar. Un **generador** es lo mismo al revés: se hace girar y sale tensión<Cita f="openstax-up2" loc="§13.6" />.
+
+Para la red hay una consecuencia enorme. Mandá la misma potencia a mayor tensión y va menos corriente, y el calor del cable depende de la corriente **al cuadrado**<Cita f="openstax-up2" loc="§15.6" />.
+
+<SimRedElectrica modo="transporte" consigna="Transportá 100 MW a 13,2 kV, 132 kV y 500 kV. ¿Cuál es inviable y por cuánto caen las pérdidas al subir la tensión?" />
+
+<Ojo>
+
+Un cargador o una fuente conectados a 220 V tienen adentro capacitores que pueden quedar cargados **aun desenchufados**, y partes que dan contacto directo con la red. No se abren. Lo que aprendés acá es para entender, no para meterle mano.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### El transformador ideal
+
+<Formula nombre="Relación de transformación" tex="\frac{V_2}{V_1} = \frac{N_2}{N_1},\qquad \frac{I_2}{I_1} = \frac{N_1}{N_2}">
+
+$N_1$ y $N_2$ son las vueltas del primario y del secundario. Vale para alterna, con todo el flujo confinado en el núcleo y sin pérdidas<Cita f="openstax-up2" loc="§15.6" />.
+
+</Formula>
+
+En el ideal, la potencia que entra es igual a la que sale: $V_1 I_1 = V_2 I_2$<Cita f="openstax-up2" loc="§15.6" />. La relación de vueltas se aplica a tensiones y corrientes, **no** a la potencia. Con 220 V, 1 000 vueltas en el primario y 50 en el secundario salen 11 V; si la carga toma 2 A (22 W), el primario toma 0,1 A.
+
+Con una batería no funciona: la inducción aparece mientras el flujo cambia<Cita f="openstax-up2" loc="§13.1" />. Y **no lo pruebes**: al desconectar, el flujo cae de golpe y puede aparecer un pico de tensión alto en los bobinados, sobre todo si alimentaste el de baja<Cita f="openstax-up2" loc="§13.1" />. Además, sin ese cambio nada se opone a la corriente salvo la resistencia del cobre, que es chica: el primario se calienta y puede quemarse.
+
+Los reales pierden algo en el **cobre** (calor en el alambre, $I^2R$) y en el **hierro**: la histéresis y las corrientes parásitas que induce el propio flujo en el núcleo. Por eso el núcleo se arma con chapas finas aisladas, a menudo de acero al silicio<Cita f="mit-6061" loc="cap. 8, §6.3 y §7" />. Uno bueno puede perder apenas 1 % de la potencia que pasa<Cita f="openstax-up2" loc="§15.6" />.
+
+### Por qué la frecuencia achica el transformador
+
+De la ley de inducción para una bobina con flujo senoidal sale $V_{ef} = 4{,}44\, f\, N\, B_{max}\, A$ (cuenta propia a partir de $\varepsilon = NBA\omega$<Cita f="openstax-up2" loc="§13.6" />; $A$ es la sección del núcleo). Vale solo para tensiones senoidales. Para la misma tensión y el mismo campo máximo, más frecuencia permite achicar el producto $N \cdot A$: menos vueltas, menos núcleo, o las dos cosas.
+
+Como orden de magnitud (valores supuestos): a 50 Hz, con $B = 1{,}2$ T y 2 cm² de núcleo, cada vuelta da 53 mV y 220 V piden unas 4 100 vueltas. A 100 kHz, con ferrita, $B = 0{,}1$ T y 1 cm², cada vuelta da 4,4 V y alcanzan 50. Un cargador moderno primero **rectifica** los 220 V a continua y después la corta y la reconecta a alta frecuencia (la conmuta) para alimentar un transformador chico. Su onda no es senoidal, así que las cuentas de arriba sirven solo como orden de magnitud. En reguladores conmutados elevadores es común trabajar a 100 kHz o más, para achicar el inductor y el capacitor<Cita f="fiore-semi" loc="cap. 15" />; que lo mismo achica un transformador es una deducción a partir de la fórmula.
+
+### Motores: cuatro familias que vas a ver
+
+- **De continua con escobillas:** un conmutador va cambiando la corriente en las bobinas del rotor. Barato y simple; las escobillas se gastan<Cita f="mit-6061" loc="cap. 11" />.
+- **Sin escobillas (BLDC):** el imán va en el rotor y la electrónica conmuta las bobinas del estátor.<Cita f="mit-6061" loc="cap. 12" />.
+- **De inducción:** el estátor alimentado con trifásica crea un campo **giratorio** que induce corrientes en el rotor y lo arrastra. Es de los más usados en la industria<Cita f="mit-6061" loc="cap. 10, §1 y §2" />.
+- **Sincrónico:** el rotor gira exactamente con el campo; es la máquina de los turbogeneradores de las centrales<Cita f="mit-6061" loc="cap. 9" />.
+
+En el de inducción el rotor nunca alcanza al campo: si lo hiciera, no habría flujo cambiante en él y no habría par. La diferencia relativa es el **deslizamiento** (*slip*)<Cita f="mit-6061" loc="cap. 10, ec. 33-34" />:
+
+<Formula nombre="Velocidad sincrónica y deslizamiento" tex="n_s = \frac{60\,f}{p},\qquad s = \frac{n_s - n}{n_s}">
+
+$f$ la frecuencia de la red (Hz), $p$ los pares de polos, $n$ la velocidad del rotor (rpm). A 50 Hz y 2 pares de polos, $n_s = 1\,500$ rpm; girando a 1 440 rpm, $s = 4\,\%$.
+
+</Formula>
+
+Si desde afuera lo hacés girar **más rápido** que $n_s$, el deslizamiento es negativo y entrega potencia: funciona como generador<Cita f="mit-6061" loc="cap. 10, §3" />.
+
+### La fuerza contraelectromotriz y el arranque
+
+Mientras gira, el motor genera una tensión que se opone a la que lo alimenta, la **fcem** (*back emf*), proporcional a la velocidad<Cita f="openstax-up2" loc="§13.6" />.
+
+La potencia eléctrica que el motor convierte en movimiento es $P = E \cdot I$ (la tensión que "se opone" por la corriente), por $P = V\,I$<Cita f="openstax-up2" loc="§9.5" />; parte se va después en rozamientos.
+
+<Formula nombre="Motor de continua (modelo simple)" tex="I = \frac{V - E}{R}">
+
+$V$ la tensión aplicada, $E$ la fcem y $R$ la resistencia del bobinado. Vale en régimen, sin la inductancia.
+
+</Formula>
+
+Quieto, $E = 0$. Ejemplo de libro: un motor de 48 V con 0,4 Ω toma **120 A** al encender y, ya en marcha con 40 V de fcem, **20 A**<Cita f="openstax-up2" loc="§13.6" />. En motores de inducción arrancados directo a la línea, la corriente de arranque suele ser de 6 a 8 veces la normal, y por eso existen los arrancadores suaves y los variadores<Cita f="doe-motores" loc="Soft-Starting Devices" />.
+
+<SimTransitorio modo="rl" consigna="Bajá la resistencia de 10 Ω a 1 Ω: ¿cuánto cambian la corriente final y el tiempo en llegar al 63 %?" tension={12} resistencia={10} inductanciaMh={100} />
+
+Ojo con el simulador: muestra una bobina con resistencia, sin rotor. Sirve para ver que la corriente no salta de golpe, pero **no** tiene la fcem que aparece cuando el motor empieza a girar, así que no es el arranque de un motor completo.
+
+</Formal>

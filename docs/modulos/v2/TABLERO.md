@@ -14,12 +14,13 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 23:15; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Informática 7-9, corrigiendo (1-6 aprobados) | contenido/informatica | autor a185a6ebd99bdce0e · verif. a3503d13ed12f02e0 | ronda 2; validación Opus del área entera |
-| Proyectos de energía (4), ronda 2 | contenido/energia | verif. a7c2d7627262aaa74 · autor ac43a8ddaed3aafbd | seguridad con Opus; publicar energía |
-| Redes 1-3, verificando | contenido/redes | verif. a0cbfdc0e3f936704 · autor a031b2d21dc4cc8bc | corregir |
-| Redes 4-5, verificando | contenido/redes | verif. "Verificar redes b" · autor aa16104b0575ce394 | corregir |
-| Redes 6-7, verificando | contenido/redes | verif. ae626e56f87deaf4a · autor a4d804d95c7de5410 | corregir |
+| Energía: todo APROBADO; chequeo completo corriendo | contenido/energia | director | publicar |
+| Informática: 9 temas APROBADOS y validados | contenido/informatica | proyectos: a8869532b1df7d7c4 (Sonnet) | verificar proyectos, seguridad, publicar |
+| Redes 1-3, 6-7 APROBADOS; 4-5 en ronda 2 | contenido/redes | verif. ae30936bfce9d1497 · autor aa16104b0575ce394 | validación Opus del área y proyectos |
+| IA 1-3, escribiendo | contenido/ia (worktree contenido-ia, node_modules es enlace) | a97c39030f8bcbc3d | verificar |
+| IA 4-6, escribiendo | contenido/ia | ac4a2cf8e1a9c44a2 | verificar |
 
+`energia-centro-de-datos` no tiene proyecto propio: lo cubre `laboratorio-en-una-pc-vieja` (servidores). Hasta que exista, energia no entra en la lista `proyectos` de cobertura.
 Energía e informática ya tienen main mergeado y compilan en estricto (24/12, 21:55).
 
 ## Tramo 1: PUBLICADO (24/12, 21:39, 5c0c89c)
