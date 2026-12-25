@@ -119,3 +119,8 @@ Nuevo:
 > Si está hinchada o perforada, dejá de usarla<Cita f="usfa-litio" />; lo mismo si se golpeó o se calienta (criterio de oficio). Si silba, humea o se prende, salí del lugar, avisá y llamá a los bomberos, sin agarrarla (criterio de oficio; el detalle está en [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/)).
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos

@@ -146,3 +146,8 @@ Nuevo:
 > **Tormenta:** si se anuncia una, desconectá la antena **antes** de que llegue (criterio de oficio).
 
 **Estado del tema: OBSERVADO · 2 abiertos**
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos
