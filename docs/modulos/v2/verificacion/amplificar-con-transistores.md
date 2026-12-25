@@ -64,3 +64,8 @@ Se me pasó en la ronda 1: una opción de trivia sin comillas se cortaba en la c
 **N2 (menor): polaridad del 470 µF.** «un capacitor grande, por ejemplo **470 µF**» → «un capacitor grande, por ejemplo un electrolítico de **470 µF** con la pata + en el emisor».
 
 **Estado del tema: OBSERVADO · 2 abiertos**
+
+## Cierre final (2026-12-25, director)
+N1 y N2, aplicados con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos
