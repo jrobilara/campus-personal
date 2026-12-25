@@ -115,3 +115,12 @@ test('el menú lleva al desafío y lo marca como la página actual', async ({ pa
   await expect(page).toHaveURL(/desafio\/$/);
   await expect(enlace).toHaveAttribute('aria-current', 'page');
 });
+
+test('un tema previo de otra área se nombra con su título, en la lista del área y en el tema', async ({ page }) => {
+  await page.goto('matematica-fisica/integrales-y-edo/');
+  const titulo = await page.locator('h1').innerText();
+  for (const ruta of ['senales-control/', 'senales-control/senales-y-sistemas/']) {
+    await page.goto(ruta);
+    await expect(page.locator('main a[href$="/matematica-fisica/integrales-y-edo/"]').first()).toHaveText(titulo);
+  }
+});

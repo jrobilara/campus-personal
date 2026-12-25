@@ -12,15 +12,15 @@ export async function getStaticPaths() {
     params: { area: area.id },
     props: {
       area,
+      titulos: Object.fromEntries(campus.temas.map((t) => [t.id, t.data.titulo])),
       temas: campus.temas.filter((t) => t.area === area.id).sort((a, b) => a.data.orden - b.data.orden),
       proyectos: campus.proyectos.filter((p) => p.data.area === area.id).length,
     },
   }));
 }
-const { area, temas, proyectos } = Astro.props;
+const { area, temas, proyectos, titulos } = Astro.props;
 const NIVELES = ['basico', 'intermedio', 'avanzado'] as const;
 const NIVEL_TEXTO = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' } as const;
-const tituloDe = (id: string) => temas.find((t) => t.id === id)?.data.titulo ?? id.split('/')[1]!.replace(/-/g, ' ');
 ---
 <Base titulo={`${area.nombre} · Campus personal`} descripcion={area.descripcion} colorArea={area.color} colorAreaOscuro={area.colorOscuro}>
   <main id="contenido" class="angosto">
@@ -53,7 +53,7 @@ const tituloDe = (id: string) => temas.find((t) => t.id === id)?.data.titulo ?? 
                 <span class="nivel">{NIVELES.map((_n, k) => <i class:list={{ on: k <= NIVELES.indexOf(t.data.nivel) }} />)}<span>{NIVEL_TEXTO[t.data.nivel]}</span></span>
                 <span>{t.data.minutos} min</span>
                 {t.data.prerrequisitos.length > 0 && (
-                  <span>Antes: {t.data.prerrequisitos.map((pr, k) => (<>{k > 0 && ', '}<a href={url(`${pr}/`)}>{tituloDe(pr)}</a></>))}</span>
+                  <span>Antes: {t.data.prerrequisitos.map((pr, k) => (<>{k > 0 && ', '}<a href={url(`${pr}/`)}>{titulos[pr]}</a></>))}</span>
                 )}
               </div>
               <AvanceTema client:visible temaId={t.id} />
