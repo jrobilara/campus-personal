@@ -1,0 +1,410 @@
+---
+titulo: "HTTP y TLS: qué hay detrás del candado"
+area: redes-seguridad
+orden: 4
+resumen: "Cómo se piden las páginas, qué garantiza TLS 1.3 y qué no, cómo se valida un certificado y por qué un vencimiento olvidado deja afuera a toda la oficina un lunes."
+materias:
+  - { carrera: ing-informatica, codigo: "3643", nombre: "Redes de Computadoras" }
+  - { carrera: ing-informatica, codigo: "3650", nombre: "Seguridad de la Información" }
+prerrequisitos: [redes-seguridad/dns-y-dhcp]
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: rfc9110
+    tipo: doc-oficial
+    autor: IETF (R. Fielding, M. Nottingham, J. Reschke, eds.)
+    titulo: "RFC 9110: HTTP Semantics"
+    edicion: junio de 2022
+    ubicacion: "§4.3.4, §9 y §15"
+    url: https://www.rfc-editor.org/rfc/rfc9110.html
+  - id: rfc9111
+    tipo: doc-oficial
+    autor: IETF (R. Fielding, M. Nottingham, J. Reschke, eds.)
+    titulo: "RFC 9111: HTTP Caching"
+    edicion: junio de 2022
+    ubicacion: "§5.2.2"
+    url: https://www.rfc-editor.org/rfc/rfc9111.html
+  - id: rfc6265
+    tipo: doc-oficial
+    autor: IETF (A. Barth)
+    titulo: "RFC 6265: HTTP State Management Mechanism"
+    edicion: abril de 2011
+    ubicacion: "§3 y §4.1"
+    url: https://www.rfc-editor.org/rfc/rfc6265.html
+  - id: rfc9113
+    tipo: doc-oficial
+    autor: IETF (M. Thomson, C. Benfield, eds.)
+    titulo: "RFC 9113: HTTP/2"
+    edicion: junio de 2022
+    ubicacion: "§1"
+    url: https://www.rfc-editor.org/rfc/rfc9113.html
+  - id: rfc9114
+    tipo: doc-oficial
+    autor: IETF (M. Bishop, ed.)
+    titulo: "RFC 9114: HTTP/3"
+    edicion: junio de 2022
+    ubicacion: "§1.2 y §3.1"
+    url: https://www.rfc-editor.org/rfc/rfc9114.html
+  - id: rfc9846
+    tipo: doc-oficial
+    autor: IETF (E. Rescorla)
+    titulo: "RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3 (reemplaza a la RFC 8446)"
+    edicion: julio de 2026
+    ubicacion: "§1, §2, §4.4, §4.5 y apéndices C y F"
+    url: https://www.rfc-editor.org/rfc/rfc9846.html
+  - id: rfc9000
+    tipo: doc-oficial
+    autor: IETF (J. Iyengar, M. Thomson, eds.)
+    titulo: "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
+    edicion: mayo de 2021
+    ubicacion: "§7"
+    url: https://www.rfc-editor.org/rfc/rfc9000.html
+  - id: rfc8996
+    tipo: doc-oficial
+    autor: IETF (K. Moriarty, S. Farrell)
+    titulo: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
+    edicion: marzo de 2021
+    url: https://www.rfc-editor.org/rfc/rfc8996.html
+  - id: rfc7568
+    tipo: doc-oficial
+    autor: IETF (R. Barnes, M. Thomson, A. Pironti, A. Langley)
+    titulo: "RFC 7568: Deprecating Secure Sockets Layer Version 3.0"
+    edicion: junio de 2015
+    url: https://www.rfc-editor.org/rfc/rfc7568.html
+  - id: rfc9849
+    tipo: doc-oficial
+    autor: IETF (E. Rescorla, K. Oku, N. Sullivan, C. A. Wood)
+    titulo: "RFC 9849: TLS Encrypted Client Hello"
+    edicion: marzo de 2026
+    ubicacion: "§1"
+    url: https://www.rfc-editor.org/rfc/rfc9849.html
+  - id: rfc5280
+    tipo: doc-oficial
+    autor: IETF (D. Cooper y otros)
+    titulo: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile"
+    edicion: mayo de 2008
+    ubicacion: "§4.2.1.6 y §6"
+    url: https://www.rfc-editor.org/rfc/rfc5280.html
+  - id: rfc6797
+    tipo: doc-oficial
+    autor: IETF (J. Hodges, C. Jackson, A. Barth)
+    titulo: "RFC 6797: HTTP Strict Transport Security (HSTS)"
+    edicion: noviembre de 2012
+    ubicacion: "§8, §12 y §14.6"
+    url: https://www.rfc-editor.org/rfc/rfc6797.html
+  - id: cabf-br
+    tipo: doc-oficial
+    autor: CA/Browser Forum
+    titulo: "Baseline Requirements for TLS Server Certificates"
+    edicion: "versión 2.3.2, 3 de diciembre de 2026"
+    ubicacion: "§6.3.2"
+    url: https://github.com/cabforum/servercert/blob/main/docs/BR.md
+  - id: le-45
+    tipo: doc-oficial
+    autor: "Let's Encrypt (Matthew McPherrin)"
+    titulo: "Decreasing Certificate Lifetimes to 45 Days (anuncio oficial)"
+    edicion: 2 de diciembre de 2025
+    url: https://letsencrypt.org/2025/12/02/from-90-to-45
+  - id: le-desafios
+    tipo: doc-oficial
+    autor: "Let's Encrypt"
+    titulo: "Challenge Types"
+    url: https://letsencrypt.org/docs/challenge-types/
+  - id: aas-le
+    tipo: articulo
+    autor: Josh Aas, Richard Barnes, Benton Case, Zakir Durumeric y otros
+    titulo: "Let's Encrypt: An Automated Certificate Authority to Encrypt the Entire Web"
+    edicion: "ACM CCS 2019"
+    ubicacion: "§2.3 y §4"
+    url: https://abetterinternet.org/documents/letsencryptCCS2019.pdf
+    academica: true
+  - id: durumeric-interception
+    tipo: articulo
+    autor: Zakir Durumeric, Zane Ma, Drew Springall, Richard Barnes y otros
+    titulo: "The Security Impact of HTTPS Interception"
+    edicion: "NDSS 2017"
+    ubicacion: "resumen, §I y §II"
+    url: https://jhalderm.com/pub/papers/interception-ndss17.pdf
+    academica: true
+  - id: sp800-52
+    tipo: doc-oficial
+    autor: NIST (K. McKay, D. Cooper)
+    titulo: "SP 800-52 Rev. 2: Guidelines for TLS Implementations (con revisión anunciada en noviembre de 2026)"
+    edicion: agosto de 2019
+    url: https://csrc.nist.gov/pubs/sp/800/52/r2/final
+  - id: chromium-candado
+    tipo: doc-oficial
+    autor: Proyecto Chromium (Google)
+    titulo: "An update on the lock icon (anuncio oficial)"
+    edicion: mayo de 2023
+    url: https://blog.chromium.org/2023/05/an-update-on-lock-icon.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Lunes 8:00, «la conexión no es privada»">
+
+Llegás y toda la oficina te está esperando: la intranet muestra en todos los navegadores una pantalla de advertencia que dice que la conexión no es privada. El viernes andaba. Nadie tocó el servidor y el `ping` responde.
+
+Abrís el detalle del error: el certificado venció el domingo a la noche. Nadie atacó nada. Una fecha se cumplió, como estaba escrito desde el día en que se emitió.
+
+Alguien ya propone la solución rápida: «decile a la gente que toque en *continuar de todos modos*». ¿Qué pierde la oficina si hacés eso? Y antes: ¿qué estaba asegurando ese certificado?
+
+</CasoReal>
+
+<Intuicion>
+
+**HTTP** es la conversación: el cliente manda un pedido y el servidor devuelve una respuesta<Cita f="rfc9110" loc="§3" />. Escrita en texto plano, se la puede leer o cambiar cualquiera que esté en el camino. **TLS** es un canal protegido que va por debajo: HTTPS es HTTP adentro de TLS.
+
+<Analogia titulo="El sobre lacrado y el documento del cartero">
+
+TLS te da un sobre que nadie abre ni altera en el viaje sin que se note, y la comprobación de que quien lo recibe tiene la llave que corresponde a **ese nombre de dominio**. Donde la analogía deja de valer: no dice nada sobre si el destinatario es buena gente. Un estafador puede tener su propio dominio y su propio certificado, perfectamente válidos.
+
+</Analogia>
+
+TLS 1.3 promete tres cosas, incluso contra alguien que controle toda la red<Cita f="rfc9846" loc="§1" />:
+
+- **Autenticación** del servidor (la del cliente es opcional).
+- **Confidencialidad**: lo enviado solo lo ven los dos extremos.
+- **Integridad**: nadie lo modifica sin que se note.
+
+El primer problema es acordar una clave secreta hablando delante de todos. Se resuelve con **Diffie-Hellman**: cada lado manda un número público, guarda uno secreto, y los dos calculan lo mismo. En el [tema de criptografía](/campus-personal/redes-seguridad/criptografia/) está el detalle.
+
+<SimCripto
+  modo="diffie-hellman"
+  consigna="Con p = 23, secreto de Ana 6 y de Beto 15, anotá la clave que calculan los dos y los dos números que ve quien escucha. Después cambiá solo el secreto de Ana: ¿cambia la clave? Los números son de juguete y no protegen nada."
+  titulo="Acordar una clave a la vista de todos (de juguete)"
+  p={23}
+  secretoA={6}
+  secretoB={15}
+/>
+
+Fijate lo que el dibujo **no** muestra: cómo sabe Ana que del otro lado está Beto y no un intermediario que hace un intercambio con cada uno. Para eso está el certificado.
+
+</Intuicion>
+
+<Formal>
+
+### HTTP: pedido y respuesta
+
+Un pedido lleva un **método** y un destino, **cabeceras** (*headers*) y a veces un cuerpo. La respuesta, un **código de estado**, cabeceras y cuerpo<Cita f="rfc9110" loc="§6, §9 y §15" />.
+
+```text
+GET /horarios HTTP/1.1
+Host: intranet.test
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Cache-Control: no-cache
+```
+
+Los métodos **seguros** (GET, HEAD, OPTIONS, TRACE) no piden cambiar nada. Los **idempotentes** (los seguros, más PUT y DELETE) tienen el mismo efecto pedido una vez o varias, así que se pueden reintentar si se cortó la conexión<Cita f="rfc9110" loc="§9.2.1 y §9.2.2" />. POST no está en ninguna de las dos listas: por eso el navegador pregunta antes de reenviar un formulario.
+
+| Código | Familia o caso | Qué dice |
+|---|---|---|
+| 2xx | éxito | Se recibió y se aceptó |
+| 3xx | redirección | Falta otro paso |
+| 401 | error del cliente | Faltan credenciales válidas |
+| 403 | error del cliente | Te entendí y me niego; repetir las mismas credenciales no sirve |
+| 404 | error del cliente | No lo encuentro (o no quiero decir que existe) |
+| 5xx | error del servidor | El pedido parecía bien y el servidor falló |
+
+Fuentes de la tabla<Cita f="rfc9110" loc="§15" />. Un 403 no siempre tiene que ver con quién sos, y un servidor puede contestar 404 para ocultar que el recurso existe<Cita f="rfc9110" loc="§15.5.4" />.
+
+HTTP no recuerda entre un pedido y otro. Las **cookies** le agregan estado: el servidor manda `Set-Cookie` y el navegador la devuelve en los pedidos siguientes<Cita f="rfc6265" loc="§3" />. Dos marcas que conviene poner a la cookie de sesión: `Secure` (solo viaja por canal seguro) y `HttpOnly` (los scripts de la página no la leen)<Cita f="rfc6265" loc="§4.1.2.5 y §4.1.2.6" />.
+
+El **caché** se gobierna con `Cache-Control`. `no-store` dice que no se guarde. `no-cache`, a pesar del nombre, permite guardar pero obliga a revalidar con el servidor antes de volver a usar la copia<Cita f="rfc9111" loc="§5.2.2.4 y §5.2.2.5" />.
+
+### HTTP/1.1, 2 y 3
+
+Las tres comparten el significado (métodos, códigos, cabeceras) y cambian cómo viajan.
+
+| Versión | Sobre qué va | Varios pedidos a la vez |
+|---|---|---|
+| HTTP/1.1 | TCP (con TLS si es HTTPS) | Se abren varias conexiones |
+| HTTP/2 | TCP (con TLS si es HTTPS) | Mezclados en una conexión, en formato binario |
+| HTTP/3 | QUIC sobre UDP, con TLS 1.3 integrado | Flujos independientes dentro de QUIC |
+
+En HTTP/1.x un pedido lento traba a los de atrás; HTTP/2 mezcla los pedidos en una sola conexión<Cita f="rfc9113" loc="§1" />. HTTP/3 delega el transporte en QUIC, que entrega en orden **por flujo** y ya trae TLS 1.3<Cita f="rfc9114" loc="§1.2" />. Un servidor puede anunciar que habla HTTP/3 con la cabecera `Alt-Svc`<Cita f="rfc9114" loc="§3.1.1" />.
+
+### El saludo de TLS 1.3
+
+En el caso normal (sin certificado de cliente), los mensajes son estos<Cita f="rfc9846" loc="§2" />:
+
+1. **ClientHello** (cliente): versiones y algoritmos que acepta, y su parte pública de Diffie-Hellman.
+2. **ServerHello** (servidor): lo elegido y su parte pública. Desde acá ya hay claves.
+3. **EncryptedExtensions**, **Certificate**, **CertificateVerify** y **Finished** (servidor), todos cifrados y en ese orden<Cita f="rfc9846" loc="§4.4 y §4.5" />.
+4. **Finished** (cliente). Recién entonces el cliente manda datos de la aplicación.
+
+Dos piezas hacen el trabajo de autenticar. **CertificateVerify** es una firma sobre el saludo, hecha con la clave privada que corresponde al certificado: prueba que el servidor la tiene, no solo que copió el certificado<Cita f="rfc9846" loc="§4.5.2" />. **Finished** es un MAC sobre todo el saludo: confirma que los dos tienen las mismas claves y vieron lo mismo<Cita f="rfc9846" loc="§4.5.3" />.
+
+Todo el intercambio de claves de clave pública da **secreto hacia adelante** (*forward secrecy*): los modos de RSA y Diffie-Hellman estáticos se quitaron<Cita f="rfc9846" loc="§1.3" />. Existe además **0-RTT**, para mandar datos en el primer viaje a un servidor ya visitado, con menos garantías: esos datos se pueden **repetir** (*replay*)<Cita f="rfc9846" loc="§2.3" />.
+
+La versión cuesta idas y vueltas (*round trips*). Antes de ver la respuesta: una para abrir TCP, una para TLS 1.3 y una para el pedido. QUIC junta las dos primeras<Cita f="rfc9000" loc="§7" />.
+
+<SimFlujo
+  modo="cadena"
+  consigna="Cada cajita es una ida y vuelta, no un servidor. Con 3 (TCP, TLS, pedido) de 80 ms, ¿cuánto suma? Bajá a 2 (QUIC y pedido) y compará. Ignorá la disponibilidad; el DNS no está contado."
+  titulo="Idas y vueltas antes de la primera respuesta"
+  saltos={3}
+  latenciaPorSalto={80}
+/>
+
+### El certificado, la cadena y la autoridad
+
+Un **certificado** une un nombre de dominio con una clave pública, firmado por una **autoridad certificadora** (*CA*). Tu navegador no conoce a cada sitio: trae una lista de anclas de confianza y arma una **cadena** desde el certificado del sitio, pasando por las intermedias, hasta una de ellas<Cita f="rfc5280" loc="§6" />. Los nombres válidos van en el campo **Subject Alternative Name**<Cita f="rfc5280" loc="§4.2.1.6" />. El cliente tiene que comprobar que el nombre que pidió coincide con alguno<Cita f="rfc9110" loc="§4.3.4" />, además de la cadena, las fechas y los usos permitidos.
+
+<Ojo titulo="El candado no dice que el sitio sea honesto">
+
+En un certificado **DV** (validación de dominio), la CA confirma que quien lo pidió **controla el dominio**, y nada más<Cita f="aas-le" loc="§2.3" />. Un sitio de phishing con un dominio parecido al de tu banco puede tener el candado. Por eso Chrome cambió el candado por un ícono neutro: su propio equipo explica que no indica que el sitio sea confiable y que casi todos los sitios de phishing usan HTTPS<Cita f="chromium-candado" />. Los certificados **OV** y **EV** agregan una verificación de la organización<Cita f="aas-le" loc="§2.3" />, que tampoco es un juicio sobre lo que hace.
+
+</Ojo>
+
+### Cuánto dura un certificado (a diciembre de 2026)
+
+El máximo que las CA públicas pueden emitir viene bajando, según cuándo se emite<Cita f="cabf-br" loc="§6.3.2" />:
+
+| Emitido desde | Vida máxima |
+|---|---|
+| 15 de marzo de 2026 | 200 días |
+| 15 de marzo de 2027 | 100 días |
+| 15 de marzo de 2029 | 47 días |
+
+Let's Encrypt emite hoy a 90 días y anunció 64 desde febrero de 2027 y 45 desde febrero de 2028 en su perfil por defecto; recomienda renovar más o menos a los dos tercios de la vida del certificado y monitorear que haya pasado<Cita f="le-45" />. Renovar a mano dejó de ser un plan.
+
+La renovación se automatiza con el protocolo **ACME**: un programa en tu servidor demuestra que controla el dominio y pide el certificado<Cita f="aas-le" loc="§4" />. Con el desafío **HTTP-01** publica un archivo en el sitio (puerto 80); con **DNS-01** crea un registro TXT, sirve sin exponer el servidor web y permite certificados comodín<Cita f="le-desafios" />. Para una intranet con un nombre que no existe en el DNS público, una CA pública no puede validar nada: se usa una CA propia, instalada en los equipos.
+
+### HSTS: que el navegador no ofrezca atajos
+
+Con la cabecera `Strict-Transport-Security: max-age=31536000; includeSubDomains`, enviada por HTTPS, el navegador recuerda que ese sitio va siempre cifrado<Cita f="rfc6797" loc="§8.1" />. Y ante **cualquier** error de la conexión segura, la corta<Cita f="rfc6797" loc="§8.4" />, idealmente sin botón para seguir<Cita f="rfc6797" loc="§12.1" />. Queda un hueco en la primera visita por `http://`, que se tapa con listas precargadas en el navegador<Cita f="rfc6797" loc="§12.3 y §14.6" />.
+
+Antes de activarlo con `includeSubDomains`, revisá que **todos** los subdominios tengan HTTPS: durante `max-age`, el que no lo tenga queda inaccesible.
+
+### Qué se sigue viendo desde afuera
+
+- **Las direcciones IP** de los dos extremos, porque sin ellas el paquete no llega.
+- **Tamaños y tiempos**: TLS no oculta el largo de lo que transmite, y con eso se puede inferir bastante<Cita f="rfc9846" loc="apéndice F.3" />.
+- **El nombre del sitio**, en el campo **SNI** del ClientHello, que viaja en claro. **ECH** (marzo de 2026) permite cifrarlo, si cliente y servidor lo soportan<Cita f="rfc9849" loc="§1" />.
+- **La consulta DNS**, si no va cifrada. Y aun con ECH y DNS cifrado, la IP puede delatar el destino<Cita f="rfc9849" loc="§1" />.
+
+La ruta, las cabeceras, las cookies y el cuerpo van cifrados.
+
+### El proxy corporativo
+
+Algunos firewalls y antivirus **interceptan** TLS: terminan la conexión del navegador, miran el HTTP y abren otra hacia el sitio. Funciona porque los administradores (o el instalador del antivirus) agregan la CA del equipo intermediario a la lista de confianza de las máquinas<Cita f="durumeric-interception" loc="§II" />. Entonces el candado garantiza el tramo **hasta el proxy**, no hasta el sitio. Un estudio de 2017 encontró que la mayoría de los productos probados **bajaba** la seguridad de la conexión, y algunos validaban mal los certificados<Cita f="durumeric-interception" loc="resumen" />. Es un dato de ese año y de esos productos, pero deja la pregunta que hay que hacerle al tuyo.
+
+### ¿Y «SSL»?
+
+Se sigue diciendo «certificado SSL» por costumbre. SSL 3.0 está prohibido desde 2015<Cita f="rfc7568" />, y TLS 1.0 y 1.1 quedaron formalmente dados de baja en 2021<Cita f="rfc8996" />. TLS 1.3 es la versión vigente; su especificación de julio de 2026 declara obsoleta también a la 1.2<Cita f="rfc9846" loc="§1.2" />, que todavía vas a encontrar en uso. La guía de NIST pedía soportar 1.3 desde enero de 2024 y tiene anunciada una revisión<Cita f="sp800-52" />.
+
+<Profundizar titulo="Armá el lunes a las 8 en tu propia PC">
+
+Este script crea una CA de juguete, levanta un servidor TLS en `127.0.0.1` y se conecta tres veces. No toca el almacén de certificados de tu máquina: solo ese cliente confía en la CA. Las claves se generan al correr, son de ejemplo y el archivo temporal se borra. Necesita Python 3 y la biblioteca `cryptography`.
+
+```python
+"""Laboratorio en tu propia PC: una CA de juguete, un servidor en 127.0.0.1 y tres certificados."""
+import datetime as dt
+import socket, ssl, tempfile, threading, time
+from pathlib import Path
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import NameOID
+
+AHORA = dt.datetime.now(dt.timezone.utc)
+DIA = dt.timedelta(days=1)
+
+
+def certificado(nombre, clave, desde, hasta, ca=None, clave_ca=None):
+    sujeto = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, nombre)])
+    es_ca = ca is None
+    b = (x509.CertificateBuilder()
+         .subject_name(sujeto)
+         .issuer_name(sujeto if es_ca else ca.subject)
+         .public_key(clave.public_key())
+         .serial_number(x509.random_serial_number())
+         .not_valid_before(desde)
+         .not_valid_after(hasta)
+         .add_extension(x509.BasicConstraints(ca=es_ca, path_length=None), critical=True)
+         .add_extension(x509.SubjectKeyIdentifier.from_public_key(clave.public_key()), critical=False)
+         .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(
+             (clave_ca or clave).public_key()), critical=False)
+         .add_extension(x509.KeyUsage(
+             digital_signature=True, key_cert_sign=es_ca, crl_sign=es_ca,
+             content_commitment=False, key_encipherment=False, data_encipherment=False,
+             key_agreement=False, encipher_only=False, decipher_only=False), critical=True))
+    if not es_ca:
+        b = b.add_extension(x509.SubjectAlternativeName([x509.DNSName(nombre)]), critical=False)
+    return b.sign(clave_ca or clave, hashes.SHA256())
+
+
+def probar(titulo, hoja, clave, ca, pedido):
+    pem = lambda c: c.public_bytes(serialization.Encoding.PEM)
+    with tempfile.TemporaryDirectory() as carpeta:
+        archivo = Path(carpeta) / "servidor.pem"  # se borra al salir
+        archivo.write_bytes(clave.private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption()) + pem(hoja))
+        servidor = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        servidor.load_cert_chain(archivo)
+
+    escucha = socket.create_server(("127.0.0.1", 0))
+
+    def atender():
+        conexion, _ = escucha.accept()
+        try:
+            with servidor.wrap_socket(conexion, server_side=True) as s:
+                s.recv(1)
+        except OSError:
+            pass  # el cliente cortó: es lo esperado cuando rechaza el certificado
+
+    hilo = threading.Thread(target=atender)
+    hilo.start()
+    cliente = ssl.create_default_context()  # verifica cadena, fechas y nombre
+    cliente.load_verify_locations(cadata=pem(ca).decode())  # confía en NUESTRA CA, solo acá
+    try:
+        with socket.create_connection(escucha.getsockname()) as c:
+            with cliente.wrap_socket(c, server_hostname=pedido) as s:
+                vence = ssl.cert_time_to_seconds(s.getpeercert()["notAfter"])
+                quedan = (vence - time.time()) / 86400
+                print(f"{titulo}: OK, {s.version()}, le quedan {quedan:.0f} días")
+                s.sendall(b"x")
+    except ssl.SSLCertVerificationError as e:
+        print(f"{titulo}: RECHAZADO, {e.verify_message}")
+    hilo.join()
+    escucha.close()
+
+
+clave_ca, clave = ec.generate_private_key(ec.SECP256R1()), ec.generate_private_key(ec.SECP256R1())
+ca = certificado("CA de juguete (solo para este ejemplo)", clave_ca, AHORA - DIA, AHORA + 365 * DIA)
+bueno = certificado("intranet.test", clave, AHORA - DIA, AHORA + 45 * DIA, ca, clave_ca)
+vencido = certificado("intranet.test", clave, AHORA - 46 * DIA, AHORA - DIA, ca, clave_ca)
+
+probar("Al día       ", bueno, clave, ca, "intranet.test")
+probar("Vencido      ", vencido, clave, ca, "intranet.test")
+probar("Otro nombre  ", bueno, clave, ca, "banco.test")
+```
+
+Salida (corrida con Python 3.12):
+
+```text
+Al día       : OK, TLSv1.3, le quedan 45 días
+Vencido      : RECHAZADO, certificate has expired
+Otro nombre  : RECHAZADO, Hostname mismatch, certificate is not valid for 'banco.test'.
+```
+
+Los tres servidores usan la misma clave y el cifrado sería igual de bueno en los tres. Lo que cambia es si el cliente puede creer **con quién** está hablando.
+
+Para mirar un servidor tuyo desde la terminal (cambiá el nombre):
+
+```bash
+h=intranet.example.com
+openssl s_client -connect $h:443 -servername $h -verify_hostname $h </dev/null 2>/dev/null > salida.txt
+grep 'Verify return code' salida.txt
+openssl x509 -in salida.txt -noout -subject -issuer -dates -ext subjectAltName
+openssl x509 -in salida.txt -noout -checkend $((14*86400))   # avisa si vence en 14 días
+```
+
+</Profundizar>
+
+</Formal>

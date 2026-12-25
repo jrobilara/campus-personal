@@ -1,0 +1,271 @@
+tarjetas:
+  - id: t-tls-tres-garantias
+    frente: ¿Qué tres cosas busca dar el canal de TLS 1.3?
+    dorso: Autenticación (del servidor siempre, del cliente opcional), confidencialidad e integridad. No juzga si el sitio es honesto.
+    fuente: rfc9846
+  - id: t-dv
+    frente: ¿Qué comprueba una CA al emitir un certificado DV?
+    dorso: Que quien lo pide controla el dominio. Nada sobre su identidad real ni sobre el contenido del sitio.
+    fuente: aas-le
+  - id: t-401-403
+    frente: ¿401 o 403? ¿Cuál es cuál?
+    dorso: 401, faltan credenciales válidas. 403, el servidor entendió y se niega.
+    fuente: rfc9110
+  - id: t-no-cache
+    frente: ¿Qué diferencia hay entre Cache-Control no-cache y no-store?
+    dorso: no-cache permite guardar pero obliga a revalidar antes de reutilizar; no-store pide no guardar.
+    fuente: rfc9111
+  - id: t-idempotente
+    frente: ¿Qué significa que un método HTTP sea idempotente?
+    dorso: Que pedirlo varias veces tiene el mismo efecto previsto que pedirlo una. PUT y DELETE lo son; POST no está definido como tal.
+    fuente: rfc9110
+  - id: t-certificateverify
+    frente: En TLS 1.3, ¿qué prueba el mensaje CertificateVerify?
+    dorso: Que el servidor tiene la clave privada del certificado, firmando el saludo hasta ese punto.
+    fuente: rfc9846
+  - id: t-hsts
+    frente: ¿Qué cambia HSTS cuando el certificado falla?
+    dorso: El navegador corta la conexión a ese sitio; la norma pide no ofrecer "continuar igual".
+    fuente: rfc6797
+  - id: t-se-ve
+    frente: Nombrá tres cosas que un observador puede ver de una conexión HTTPS.
+    dorso: Las direcciones IP, los tamaños y tiempos, y el nombre del sitio en el SNI (salvo que se use ECH) o en una consulta DNS sin cifrar.
+    fuente: rfc9849
+  - id: t-http3
+    frente: ¿Sobre qué viaja HTTP/3?
+    dorso: Sobre QUIC, que corre sobre UDP y trae TLS 1.3 integrado.
+    fuente: rfc9114
+
+ejercicios:
+  - id: e-orden-saludo
+    tipo: ordenar
+    enunciado: >-
+      Saludo completo de TLS 1.3, sin certificado de cliente y sin datos 0-RTT. Ordená los mensajes como van en la conexión.
+      Varios viajan juntos, pero la norma fija su orden.
+    pasos:
+      - ClientHello, del cliente
+      - ServerHello, del servidor
+      - EncryptedExtensions, del servidor
+      - Certificate, del servidor
+      - CertificateVerify, del servidor
+      - Finished, del servidor
+      - Finished, del cliente
+    explicacion: >-
+      El ServerHello permite derivar las claves; justo después va EncryptedExtensions, ya cifrado. CertificateVerify va
+      inmediatamente después de Certificate y antes de Finished. El cliente manda su Finished tras recibir los del servidor.
+    fuente: rfc9846
+  - id: e-idas-y-vueltas
+    tipo: numerico
+    enunciado: >-
+      La ida y vuelta (RTT) hasta un servidor es de 80 ms. Abrís una conexión nueva: TCP, saludo completo de TLS 1.3 y un
+      pedido HTTP. Sin contar DNS ni tiempo de proceso, ¿cuántos milisegundos pasan hasta que empieza a llegar la respuesta?
+    respuesta: 240
+    tolerancia: { absoluta: 1 }
+    unidad: ms
+    explicacion: Una ida y vuelta para TCP, una para TLS 1.3 y una para el pedido, o sea 3 × 80 = 240 ms.
+    erroresComunes:
+      - valor: 160
+        explicacion: Te faltó una de las tres. Son el saludo de TCP, el de TLS y el pedido con su respuesta.
+      - valor: 320
+        explicacion: Contaste dos idas y vueltas para TLS. El saludo completo de TLS 1.3 cuesta una.
+    fuente: rfc9846
+  - id: e-margen-renovacion
+    tipo: numerico
+    enunciado: >-
+      Un certificado vale 45 días y tu tarea lo renueva a los dos tercios de su vida. Si la renovación empieza a fallar ese
+      día, ¿cuántos días tenés antes de que venza?
+    respuesta: 15
+    tolerancia: { absoluta: 0.5 }
+    unidad: días
+    explicacion: Dos tercios de 45 son 30 días; quedan 45 − 30 = 15 para enterarte y arreglarlo.
+    erroresComunes:
+      - valor: 30
+        explicacion: Ese es el día en que se intenta renovar. La pregunta pide lo que queda.
+    fuente: le-45
+  - id: e-parejas-codigos
+    tipo: emparejar
+    enunciado: Uní cada situación con el código de estado que mejor la describe.
+    pares:
+      - { izquierda: Pedís un recurso protegido sin mandar credenciales, derecha: "401" }
+      - { izquierda: "Iniciaste sesión, pero tu usuario no tiene permiso", derecha: "403" }
+      - { izquierda: La ruta que escribiste no existe en el servidor, derecha: "404" }
+      - { izquierda: El pedido estaba bien y el programa del servidor se rompió, derecha: "500" }
+    distractores: ["200"]
+    explicacion: 401 es por falta de credenciales válidas, 403 es una negativa, 404 es que no se encontró y los 5xx son fallas del servidor.
+    fuente: rfc9110
+  - id: e-proxy
+    tipo: opcion-multiple
+    enunciado: >-
+      En la PC del trabajo, el certificado de cualquier sitio aparece emitido por una CA que lleva el nombre de la empresa.
+      ¿Qué es lo correcto de concluir?
+    opciones:
+      - texto: Algo en el medio termina TLS, y el equipo confía en él porque le instalaron esa CA
+        correcta: true
+        explicacion: Es la forma de funcionar de la interceptación. Lo que sigue hasta el sitio depende de ese intermediario.
+      - texto: Los sitios cambiaron todos de autoridad certificadora
+        explicacion: Una CA con el nombre de tu empresa no emite para sitios ajenos en la web pública.
+      - texto: La conexión ya no va cifrada en ningún tramo
+        explicacion: Va cifrada en dos tramos. En el intermediario el contenido está en claro.
+      - texto: El candado sigue garantizando un canal directo con el sitio
+        explicacion: El canal de tu navegador termina en el intermediario.
+    fuente: durumeric-interception
+  - id: e-vf-secreto
+    tipo: verdadero-falso
+    enunciado: Con ECH activado, quien mira la red ya no puede saber de ninguna manera a qué servicio te conectás.
+    respuesta: false
+    justificacion: ECH cifra el ClientHello, pero la dirección IP y las consultas DNS sin cifrar pueden seguir delatando el destino.
+    fuente: rfc9849
+
+casos:
+  - id: c-lunes-certificado
+    titulo: La intranet amaneció con el certificado vencido
+    rol: Administrás la red y los servidores de una oficina de 30 personas.
+    contexto: >-
+      Lunes 8:00. Todos los navegadores rechazan la intranet. El certificado, de una CA pública y renovado "solo" por una
+      tarea programada, venció el domingo a las 23:00. La intranet tiene HSTS. Hay gente que necesita cargar pedidos antes de las 10.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: Te piden que la gente pueda entrar ya. ¿Qué hacés primero?
+        opciones:
+          - texto: Confirmar con openssl qué certificado entrega el servidor, sus fechas y sus nombres
+            va: diagnostico
+            consecuencia: En un minuto sabés que entrega el certificado viejo y que no hay otro problema de nombre ni de cadena.
+          - texto: Pedir que toquen "continuar de todos modos"
+            va: atajo
+            consecuencia: Con HSTS ese botón ni aparece, y además estarías enseñando a ignorar la única alarma contra un impostor.
+          - texto: Atrasar el reloj de las PC al sábado
+            va: reloj
+            consecuencia: La validación de fechas "pasa", y se rompen registros, sesiones y todo lo que dependa de la hora.
+      - id: atajo
+        tipo: desenlace
+        resultado: mal
+        texto: Nadie entra, y tres personas quedaron buscando en internet cómo saltearse el aviso. Volvés al principio con una hora menos.
+      - id: reloj
+        tipo: desenlace
+        resultado: mal
+        texto: Entran un rato, fallan otros sitios y los registros del lunes quedan con fecha del sábado. El certificado sigue vencido.
+      - id: diagnostico
+        tipo: decision
+        texto: >-
+          El registro de la tarea muestra que la renovación falla hace un mes: el desafío HTTP-01 no llega porque se cerró el
+          puerto 80 en el firewall. ¿Cómo seguís?
+        opciones:
+          - texto: Permitir el puerto 80 hacia la ruta del desafío, renovar, recargar el servidor web y verificar
+            va: bien
+            consecuencia: La renovación sale y el servidor empieza a entregar el certificado nuevo después de la recarga.
+          - texto: Poner un certificado autofirmado nuevo, por un año
+            va: autofirmado
+            consecuencia: Los navegadores no confían en quien lo firmó, así que siguen rechazándolo.
+          - texto: Renovar el certificado y dar el tema por cerrado sin recargar nada
+            va: sin-recarga
+            consecuencia: El archivo nuevo está en el disco, pero el servidor sigue usando el que cargó en memoria.
+      - id: autofirmado
+        tipo: desenlace
+        resultado: mal
+        texto: El error cambia de "vencido" a "autoridad desconocida" y la intranet sigue caída.
+      - id: sin-recarga
+        tipo: desenlace
+        resultado: regular
+        texto: Los usuarios siguen viendo el error hasta que alguien recarga el servicio. Verificar desde un cliente te lo habría mostrado.
+      - id: bien
+        tipo: decision
+        texto: La intranet volvió a las 9:10. ¿Qué dejás hecho para que no se repita?
+        opciones:
+          - texto: Una alerta por días restantes medida desde un cliente, y aviso si la renovación falla
+            va: cerrado
+            consecuencia: La próxima falla se ve con semanas de margen.
+          - texto: Un recordatorio en el calendario para renovar a mano
+            va: calendario
+            consecuencia: Funciona hasta que coincide con vacaciones, y los certificados duran cada vez menos.
+      - id: cerrado
+        tipo: desenlace
+        resultado: bien
+        texto: Quedan la tarea corregida, la alerta y una nota de qué puerto necesita y por qué.
+      - id: calendario
+        tipo: desenlace
+        resultado: regular
+        texto: El servicio anda, pero la próxima renovación depende de que alguien lea un aviso a tiempo.
+    leccion: >-
+      Un certificado vencido se arregla renovándolo y recargando, no saltando la verificación. Lo que faltó fue enterarse de
+      que la renovación fallaba: monitoreá los días restantes desde afuera.
+    fuente: le-45
+
+problemas:
+  - id: p-medir-vencimientos
+    enunciado: >-
+      Hacé una lista de los servicios HTTPS que administrás y escribí un script que, para cada uno, muestre emisor, nombres y
+      días que le quedan al certificado, y avise por debajo de un umbral. Probalo contra equipos tuyos.
+    fuente: le-45
+    ubicacion: recomendaciones de renovación y monitoreo
+    dificultad: intermedio
+  - id: p-hsts-plan
+    enunciado: >-
+      Leé la sección de errores y la de primera visita de HSTS y escribí el plan para activarlo en un dominio con tres
+      subdominios, uno de ellos sin HTTPS. Decí qué pasa con cada uno y cómo volvés atrás.
+    fuente: rfc6797
+    ubicacion: §8, §12 y §14.6
+    dificultad: avanzado
+
+trivia:
+  - id: q-candado
+    pregunta: ¿Qué te asegura el candado de un sitio con certificado DV?
+    opciones:
+      - { texto: "Canal cifrado con quien controla ese dominio", correcta: true }
+      - { texto: "Que la empresa detrás del sitio es legítima" }
+      - { texto: "Que el sitio no distribuye programas maliciosos" }
+      - { texto: "Que nadie puede saber a qué servidor entraste" }
+    explicacion: La CA valida el control del dominio, no la honestidad ni el contenido. La IP del servidor se sigue viendo.
+    dificultad: basico
+    fuente: aas-le
+  - id: q-403
+    pregunta: Iniciaste sesión bien y el servidor entiende el pedido, pero se niega a cumplirlo. ¿Qué código corresponde?
+    opciones:
+      - { texto: "403", correcta: true }
+      - { texto: "401" }
+      - { texto: "302" }
+      - { texto: "503" }
+    explicacion: 401 es para cuando faltan credenciales válidas. 403 es una negativa a un pedido que se entendió.
+    dificultad: basico
+    fuente: rfc9110
+  - id: q-nocache
+    pregunta: "¿Qué pide `Cache-Control: no-cache` en una respuesta?"
+    opciones:
+      - { texto: "Revalidar con el servidor antes de reutilizarla", correcta: true }
+      - { texto: "No guardar ninguna copia en ningún lado" }
+      - { texto: "Guardarla solo en el navegador del usuario" }
+      - { texto: "Borrar la copia al cerrar la pestaña" }
+    explicacion: Lo de no guardar es no-store.
+    dificultad: intermedio
+    fuente: rfc9111
+  - id: q-sni
+    pregunta: En una conexión TLS 1.3 sin ECH, ¿cuál de estos datos viaja sin cifrar?
+    opciones:
+      - { texto: "El nombre del sitio, en el SNI", correcta: true }
+      - { texto: "La ruta de la página pedida" }
+      - { texto: "La cookie de sesión" }
+      - { texto: "El certificado del servidor" }
+    explicacion: El ClientHello va en claro y lleva el SNI. El certificado, en TLS 1.3, ya viaja cifrado.
+    dificultad: intermedio
+    fuente: rfc9849
+  - id: q-firma-saludo
+    pregunta: Alguien copia el certificado público de un sitio y lo presenta desde su servidor. ¿Qué lo delata en TLS 1.3?
+    opciones:
+      - { texto: "No puede firmar el saludo sin la clave privada", correcta: true }
+      - { texto: "El certificado copiado deja de estar vigente" }
+      - { texto: "La firma de la CA cambia al copiar el archivo" }
+      - { texto: "El nombre del certificado no coincide" }
+    explicacion: El certificado es público. Lo que prueba la identidad es CertificateVerify, firmado con la clave privada.
+    dificultad: avanzado
+    fuente: rfc9846
+  - id: q-cien-dias
+    pregunta: Según las reglas vigentes en diciembre de 2026, ¿cuánto puede durar como máximo un certificado público emitido en abril de 2027?
+    opciones:
+      - { texto: "100 días", correcta: true }
+      - { texto: "398 días" }
+      - { texto: "200 días" }
+      - { texto: "47 días" }
+    explicacion: 200 días rige desde marzo de 2026, 100 desde el 15 de marzo de 2027 y 47 desde marzo de 2029.
+    dificultad: avanzado
+    fuente: cabf-br
