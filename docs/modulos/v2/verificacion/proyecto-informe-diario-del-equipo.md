@@ -24,3 +24,11 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 1 menor abiertos)
 ## Respuesta del autor
 - **H1:** corregido y ampliado: paso nuevo `s-vigia` (timer aparte que corre `estado.sh` y avisa) y la línea de `~/.bashrc`. `vigia.sh` probado desde carpeta vacía (sin parte, reciente, de hace 30 h; `notify-send` falso); los timers no se activaron. Agregué un criterio en «Está listo cuando».
 - **H2:** aplicado con el texto propuesto.
+
+## Cierre de ronda 2
+Sobre `b8ea432` (2026-12-25). Armado de nuevo, `HOME` temporal. `instalar.sh` copia las cinco unidades y no pisa; `vigia.sh` avisa sin partes y con uno de 48 h, y calla con uno nuevo; `systemd-analyze verify` del vigía sin quejas. No activé unidades.
+- H1 y H2 **cerrados** (vigía con timer propio y renglón en `.bashrc`).
+
+- **H3 (menor): no se dice cómo comprobar el criterio nuevo.** Cambiar `INFORME_DIR` no sirve (busca ahí `estado.sh`). En `s-vigia`, antes de «Si lo que falla es systemd de usuario», agregar: «Para probarlo, apartá los partes un momento: `mv ~/informe/partes ~/informe/aparte; ~/informe/vigia.sh; mv ~/informe/aparte ~/informe/partes`. Tiene que decir `MAL`.»
+
+Estado del tema: OBSERVADO · 1 abierto (menor H3)
