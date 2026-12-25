@@ -119,11 +119,7 @@ pasos:
   - id: s-copia
     titulo: "Generá la base y respaldala antes de tocarla"
     detalle: |-
-      ```
-      python3 generar.py mesa.db
-      python3 copia.py mesa.db mesa-original.db
-      ```
-      `copia.py` no pisa y comprueba que la copia se puede leer:
+      Guardá `copia.py`, que no pisa y comprueba que la copia se puede leer:
       ```
       # copia.py ORIGEN DESTINO_NUEVO
       import os, sqlite3, sys
@@ -137,6 +133,11 @@ pasos:
       estado = b.execute("PRAGMA integrity_check").fetchone()[0]
       cuantos = b.execute("SELECT count(*) FROM tickets").fetchone()[0]
       print(f"integridad: {estado}; tickets en la copia: {cuantos}")
+      ```
+      Después, en la carpeta del proyecto:
+      ```
+      python3 generar.py mesa.db
+      python3 copia.py mesa.db mesa-original.db
       ```
       Tiene que decir `integridad: ok; tickets en la copia: 200`. Para probar que la copia sirve, corré el informe sobre ella cuando lo tengas. Es la primera práctica de cambio: antes de tocar, poder volver.
     fuente: py-sqlite
@@ -253,7 +254,7 @@ pasos:
   - id: s-problema
     titulo: "Encontrá el problema detrás de los tickets"
     detalle: |-
-      En «Candidatos a problema» hay algo que no parece azar. Antes de concluir, mirá: ¿desde qué semana? ¿reabre más que el resto? ¿es el equipo, el sector o el síntoma? Con `SELECT` propios, compará contra los otros equipos.
+      En «Candidatos a problema» hay algo que no parece azar. Antes de concluir, mirá: ¿desde qué semana? ¿reabre más que el resto? ¿es el equipo, el sector o el síntoma? Con `SELECT` propios, compará contra los otros equipos: `python3 -m sqlite3 mesa.db "SELECT ..."` (desde Python 3.12; en 3.11, con `python3 -c` como en la muestra de quince).
       Escribí `problema.md`: identificador, tickets vinculados, qué se sabe, **causa probable** (inventada y marcada como hipótesis), cómo la confirmarías, solución temporal y cómo vas a saber que se resolvió (por ejemplo, ningún `no imprime` de ese equipo en dos semanas). Mientras la causa no se elimine, queda como error conocido y abierto.
       La base es de mentira y la «falla» está puesta a propósito en `generar.py`: el valor está en el método, no en haberla encontrado.
     fuente: itil-glosario
@@ -271,7 +272,7 @@ pasos:
   - id: s-tablero
     titulo: "Tres decisiones tomadas con los datos"
     detalle: |-
-      `tablero.md`, con la salida del informe pegada y tres decisiones. Cada una: el número que la motiva, qué se cambia, qué esperás que pase y con qué consulta lo vas a revisar. Por ejemplo: un artículo más para el síntoma sin cubrir; renovar primero las garantías vencidas del sector que más reclama; mover una prioridad cuyo plazo nunca se cumple. Un porcentaje sobre muy pocos tickets no alcanza para decidir: mirá la columna de cantidad.
+      `tablero.md`, con la salida del informe pegada y tres decisiones. Cada una: el número que la motiva, qué se cambia, qué esperás que pase y con qué consulta lo vas a revisar. Por ejemplo: un artículo más para el síntoma sin cubrir; renovar primero las garantías vencidas del sector que más reclama; cambiar cómo se reparte la atención si una prioridad casi no llega a su plazo (bajarle la prioridad a los tickets solo maquilla el número). Un porcentaje sobre muy pocos tickets no alcanza para decidir: mirá la columna de cantidad.
       Practicá contarlo en tres minutos: problema, dato, decisión, cómo lo verificás. Y decí que los datos son simulados.
 listoCuando:
   - El informe dice que los artículos cubren al menos 150 de los 200 tickets

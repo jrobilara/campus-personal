@@ -39,6 +39,7 @@ pasos:
       touch "/media/TU_USUARIO/NOMBRE/respaldos/.destino-backup"
       ```
       La marca es el permiso: sin ella el script no escribe, y así, con el disco desconectado, no llena el interno. Si `lsblk -f` dice `vfat`, no sirve para copias de más de 4 GB.
+      **Un destino por cada carpeta tuya:** `respaldos` es para Documentos; para las fotos creá `respaldos-fotos`, con su propia marca. Mezcladas, las copias solo se distinguen por la fecha, y al limpiar podrías borrar la única de las fotos.
   - id: s-clave
     titulo: "Elegí la frase y guardala aparte"
     detalle: |-
@@ -220,12 +221,13 @@ pasos:
       [Install]
       WantedBy=timers.target
       ```
-      Activá con `systemctl --user daemon-reload`, `systemctl --user enable --now respaldo.timer` y probá con `systemctl --user start respaldo.service`; la próxima hora sale en `systemctl --user list-timers`. Con el disco desconectado tiene que avisar. Estas unidades no se activaron al escribir el proyecto.
+      Activá con `systemctl --user daemon-reload`, `systemctl --user enable --now respaldo.timer` y probá con `systemctl --user start respaldo.service`; la próxima hora sale en `systemctl --user list-timers`. Por cada carpeta más, sumá otro renglón `ExecStart=` con su origen y su destino; si uno falla, los de abajo no se hacen.
+      Con el disco desconectado tiene que avisar. Como no conviene dejarlo siempre enchufado (último paso), conectalo antes de las 20 y expulsalo cuando `systemctl --user status respaldo.service` muestre `copia completa`. Si avisó, conectalo y repetí el `start`. Estas unidades no se activaron al escribir el proyecto.
     fuente: timer
   - id: s-comprobar
     titulo: "Preguntá si hay una copia reciente"
     detalle: |-
-      Que no haya avisos no prueba que haya copias. Guardá `comprobar.sh` y corrélo una vez por semana:
+      Que no haya avisos no prueba que haya copias. Guardá `~/respaldo/comprobar.sh` y corrélo una vez por semana con cada destino (`bash ~/respaldo/comprobar.sh "/media/TU_USUARIO/NOMBRE/respaldos"`):
       ```
       #!/usr/bin/env bash
       # comprobar.sh DESTINO
@@ -241,7 +243,7 @@ pasos:
       medias=("$1"/copias/.parcial-*)
       ((${#medias[@]} == 0)) || echo "ojo: hay ${#medias[@]} a medias"
       ```
-      Cada copia es completa, así que el disco se llena: cuando el script diga que falta lugar, sacá las más viejas a mano, después de comprobar que una nueva se restaura y dejando al menos tres. El script no borra ninguna.
+      Cada copia es completa, así que el disco se llena: cuando el script diga que falta lugar, sacá las más viejas a mano, después de comprobar que una nueva se restaura y dejando al menos tres **en cada destino**. El script no borra ninguna.
   - id: s-afuera
     titulo: "La copia de afuera y el recordatorio"
     detalle: |-
@@ -252,7 +254,7 @@ pasos:
     fuente: cisa-321
 listoCuando:
   - Perdiste a propósito una carpeta de práctica, la restauraste y `diff` dijo que es igual
-  - Restauraste una copia real en una carpeta nueva y anotaste cuántos minutos tardó
+  - Restauraste en una carpeta nueva una copia real de cada carpeta de tu inventario y anotaste cuántos minutos tardó
   - Cortaste una copia por la mitad y viste que no queda como si estuviera completa
   - Abriste una copia tipeando la frase desde el papel; el papel está en un lugar distinto de la PC y del disco, y hay una copia fuera de tu casa
 seguridad:

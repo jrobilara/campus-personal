@@ -87,7 +87,7 @@ pasos:
   - id: s-crear-1
     titulo: "La plantilla y el script que no pisa"
     detalle: |-
-      Bajá `noble-server-cloudimg-amd64.img` de `cloud-images.ubuntu.com/noble/current/` con sus `SHA256SUMS` y `.gpg`; verificá igual que antes, con `ubuntu-cloudimage-keyring.gpg`, y copiala (`sudo cp -n`) a `/var/lib/libvirt/images/`. Es la base: no la muevas ni la modifiques. En `~/lab/crear-vm.sh`:
+      Bajá `noble-server-cloudimg-amd64.img` de `cloud-images.ubuntu.com/noble/current/` con sus `SHA256SUMS` y `.gpg`; verificá igual que antes, con `ubuntu-cloudimage-keyring.gpg`, y copiala (`sudo cp -n`) a `/var/lib/libvirt/images/`. Es la base: no la muevas ni la modifiques. En la PC vieja, `mkdir ~/lab` y ahí `crear-vm.sh`:
       ```
       #!/usr/bin/env bash
       # sudo ./crear-vm.sh NOMBRE MAC MEMORIA_MB  (nunca pisa una VM ni un disco)
@@ -257,7 +257,7 @@ pasos:
   - id: s-restaurar
     titulo: "Restaurá en una máquina de prueba"
     detalle: |-
-      Sacá una copia (`sudo bash respaldar-vm.sh servicios /mnt/copias`), apagá la original (`sudo virsh shutdown servicios`) y restaurá con:
+      Sacá una copia (`cd ~/lab && sudo bash respaldar-vm.sh servicios /mnt/copias`), apagá la original (`sudo virsh shutdown servicios`) y restaurá con:
       ```
       #!/usr/bin/env bash
       # sudo bash probar-restauracion.sh COPIA

@@ -294,3 +294,9 @@ cambiar cómo se reparte la atención si una prioridad casi no llega a su plazo 
 - Unidades de systemd: ninguna se activó. Que un `ExecStart=` fallido saltea los siguientes sale del manual.
 - Los scripts del laboratorio, `copiar.py` y `mesa.py` los leí; no repetí las corridas del verificador.
 - Que existan las etiquetas de las imágenes de Prometheus y Grafana que pide el laboratorio.
+
+## Cierre (2026-12-25, director)
+
+Los 17 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos

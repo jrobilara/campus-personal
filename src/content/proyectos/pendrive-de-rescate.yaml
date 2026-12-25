@@ -60,7 +60,7 @@ pasos:
   - id: s-script
     titulo: "Opcional: grabar por terminal, con frenos"
     detalle: |-
-      En `grabar.sh`, con frenos:
+      `grabar.sh`:
       ```
       #!/usr/bin/env bash
       # sudo bash grabar.sh IMAGEN.iso /dev/sdX    BORRA TODO el pendrive
@@ -78,7 +78,7 @@ pasos:
       ((tam < 129 * 1000 ** 3)) || fallar "más de 128 GB"
       ((tam > $(stat -c %s -- "$iso"))) || fallar "la imagen no entra"
       montado=$(lsblk -no MOUNTPOINT "$dev" | tr -d ' \n')
-      [[ -z $montado ]] || fallar "está montado"
+      [[ -z $montado ]] || fallar "montado: hacé umount"
       lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL "$dev"
       echo "Se borra TODO eso. Escribí: BORRAR ${dev##*/}"
       read -r resp || resp=
@@ -126,7 +126,7 @@ pasos:
   - id: s-copiar
     titulo: "Copiar y comprobar"
     detalle: |-
-      Guardá `copiar.py` en el pendrive o en el externo. Crea una carpeta nueva, compara cada archivo y lista lo que no pudo:
+      Guardá `copiar.py` en el disco externo, antes de salir de tu casa: el pendrive ya grabado suele quedar de solo lectura. Crea una carpeta nueva, compara cada archivo y lista lo que no pudo:
       ```
       # copiar.py ORIGEN CARPETA_NUEVA: copia y comprueba; no borra ni pisa nada
       import hashlib, os, shutil, sys

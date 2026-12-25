@@ -115,6 +115,7 @@ pasos:
       ```
       chmod +x informe.sh
       ./informe.sh
+      sleep 2
       LIM_DISCO=0 ./informe.sh | head -n 8
       ls -l partes
       ```
@@ -217,7 +218,7 @@ pasos:
       [Install]
       WantedBy=timers.target
       ```
-      Para probarlo, apartá los partes un momento: `mv ~/informe/partes ~/informe/aparte; ~/informe/vigia.sh; mv ~/informe/aparte ~/informe/partes`. Tiene que decir `MAL`. Si lo que falla es systemd de usuario, este tampoco corre: por eso, además, la línea de `.bashrc` del paso que sigue.
+      Para probarlo, dales permiso (`chmod +x ~/informe/*.sh`) y apartá los partes un momento: `mv ~/informe/partes ~/informe/aparte; ~/informe/vigia.sh; mv ~/informe/aparte ~/informe/partes`. Tiene que decir `MAL`. Si lo que falla es systemd de usuario, este tampoco corre: por eso, además, la línea de `.bashrc` del paso que sigue.
     fuente: timer
   - id: s-activar
     titulo: "Activalo y comprobá que corrió"
