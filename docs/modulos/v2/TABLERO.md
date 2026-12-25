@@ -14,12 +14,14 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 23:15; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Energía: todo APROBADO; chequeo completo corriendo | contenido/energia | director | publicar |
-| Informática: 9 temas APROBADOS y validados | contenido/informatica | proyectos: a8869532b1df7d7c4 (Sonnet) | verificar proyectos, seguridad, publicar |
-| Redes 1-3, 6-7 APROBADOS; 4-5 en ronda 2 | contenido/redes | verif. ae30936bfce9d1497 · autor aa16104b0575ce394 | validación Opus del área y proyectos |
-| IA 1-3, escribiendo | contenido/ia (worktree contenido-ia, node_modules es enlace) | a97c39030f8bcbc3d | verificar |
-| IA 4-6, escribiendo | contenido/ia | ac4a2cf8e1a9c44a2 | verificar |
+| Energía: pusheada (45477c1), workflow 51712230878; falta prueba en vivo (`scratchpad/vivo.mjs <páginas> <palabra> <sin conexión>`) | main | director | probar en vivo |
+| Informática: 9 temas validados, cobertura encendida, pantallas miradas | contenido/informatica | proyectos: a8869532b1df7d7c4 (Sonnet) | verificar proyectos, seguridad, chequeo completo, publicar |
+| Redes: 7 temas validados | contenido/redes | proyectos: a5fea390c15934862 (Sonnet) | verificar proyectos, seguridad, publicar |
+| IA 1-3, corrigiendo | contenido/ia | autor a97c39030f8bcbc3d · verif. a99766c795ffe40eb | ronda 2 |
+| IA 4-6, corrigiendo | contenido/ia | autor ac4a2cf8e1a9c44a2 · verif. a5fb9a20c5fe22e9b | ronda 2 |
+| Mate-física: lógica, mecánica, integrales APROBADOS; autovalores, numéricos, optimización escribiéndose | contenido/ampliacion | autor a35fc1bed4a6b130b · (a: autor aecd8cda2b741c259, verif. adad44a8c942ee684) | verificar; falta campos-electromagneticos |
 
+Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).
 `energia-centro-de-datos` no tiene proyecto propio: lo cubre `laboratorio-en-una-pc-vieja` (servidores). Hasta que exista, energia no entra en la lista `proyectos` de cobertura.
 Energía e informática ya tienen main mergeado y compilan en estricto (24/12, 21:55).
 
