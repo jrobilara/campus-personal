@@ -28,3 +28,17 @@
 - La semana de ejemplo y los precios son inventados. Números: 20 semillas (0 a 19) de la corrida; "cruzar por actividad" se probó con las semillas 100 a 105.
 - El caso de 21 sesiones con el exacto (80 a los 150 s, sin terminar) es una corrida aparte, con `limite=150`.
 - Temas del plan que no existen hoy: `probabilidad-estadistica/combinatoria`, `matematica-fisica/optimizacion`, `matematica-fisica/logica-e-induccion`.
+
+## asistente-de-tus-apuntes
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | Índice invertido; BM25, k 1,2 a 2 y b 0,75; vectores densos; RAG | s-indice, s-bm25, s-vectores | jm11 | §11.1, §11.3, §11.4 | PDF leído con pdftotext |
+| 2 | Qué es RAG | proyecto | lewis | resumen | WebFetch |
+| 3 | Inyección indirecta; no hay prevención infalible conocida | s-trampa | owasp | LLM01 | WebFetch, cita literal |
+| 4 | POST /api/chat, stream, format, options | s-modelo | ollama-api | Generate a chat message | WebFetch; no probado con Ollama |
+| 5 | OLLAMA_NO_CLOUD=1 y dirección 127.0.0.1:11434 | s-modelo, seguridad | ollama-faq | FAQ | WebFetch; no probado |
+
+- Apuntes y 18 preguntas de ejemplo: inventados. `modelo.py` se corrió solo contra un servidor de mentira escrito para la prueba.
+- La parte sin modelo no "genera": copia una frase. Los "vectores" son de trigramas de letras, no embeddings.
+- Temas del plan que no existen hoy: `arquitecturas/apis`.
