@@ -41,3 +41,11 @@ Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
 - **H2, aceptado, con fuente:** `s-recta` cita ahora las notas de PHYS 109 (UBC), que dan el ajuste con pesos 1/δy² y δm; la abrí (PDF, «Weighted fit to a line with a non-zero intercept»). H.3 salió de las fuentes. El agrandado por chi² sigue dicho como elección propia.
 - **H3, aceptado:** 17, 14, 10 y 7 cm.
 - Vuelto a correr desde carpeta vacía: `analisis.py` (mismas cifras, no pisa) y `grande.py`.
+
+## Cierre de ronda 2
+Sobre `7fda635` (2026-12-25). Armado de nuevo desde una carpeta vacía: `analisis.py` da las mismas cifras y no pisa; `grande.py` igual.
+- **H1 cerrado:** la cifra salió.
+- **H2 cerrado:** abrí las notas de PHYS 109 (UBC), texto del PDF, «Weighted fit to a line with a non-zero intercept»: m, b, Δ y las incertidumbres con peso 1/δy² coinciden con `ajustar` (la raíz no sale en el texto extraído).
+- **H3 cerrado:** 17, 14, 10 y 7 cm dan 9,6 a 10,1°.
+
+Estado del tema: APROBADO · 0 abiertos
