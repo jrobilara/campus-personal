@@ -42,3 +42,16 @@ archivo = con_gen[-1]
 **H7 (menor):** `seguir` nombra «el proyecto sobre clima y demanda», que está en el plan y no en esta rama. Publicarlo junto o sacar la línea.
 
 Estado del proyecto: OBSERVADO (0 graves, 3 medios, 4 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `d79c7f2` (2026-12-24). Volví a extraer los bloques de código (ahora con `notas.py`) y los corrí: tres pedidos a la API. No miré la página en un navegador ni probé cron.
+
+H1 a H7: **cerrados**.
+- Sin datos, con un día de solo demanda y con `pagina.py 2026-12-22`: «No hay un día con generación guardada», sin traceback. Repetir `bajar.py 2026-12-22` dice «Ya guardado» sin consultar.
+- Con el día de hoy genera la página: 0,466 rotulado como cuenta propia, supuesto de los grupos, «Uso personal», modelo como «NO es un dato» y puntos «leídos a ojo».
+- El proyecto ya no publica; la línea de clima y demanda salió.
+- «La serie mensual de CAMMESA termina en febrero de 2020»: comprobado en los CSV de generación histórica y de generación y demanda de los últimos años (último mes 2020-02); la página del conjunto dice CC BY.
+
+Sigue sin verificar que los grupos de la API sean los del informe; el proyecto y la página lo dicen como supuesto.
+
+Estado del proyecto: APROBADO · 0 abiertos

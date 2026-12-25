@@ -46,3 +46,24 @@ No propongo más vueltas: con 600 por bobina el diámetro pasa de unos 40 mm y e
 **H5 (menor): avisos en el paso.** Agregar al principio de `s-senal`: «Los imanes de neodimio, lejos de chicos y de personas con marcapasos: tragar dos o más es una urgencia médica.» Y al final de `s-rotor`: «Solo taladro de mano, nunca eléctrico.»
 
 Estado del proyecto: OBSERVADO (0 graves, 4 medios, 1 menor abiertos)
+
+## Cierre de ronda 2
+Sobre `d79c7f2` (2026-12-24). Armado entero otra vez en papel, con cuentas por script; no se construyó.
+
+H1, H2, H4 y H5: **cerrados**. H3: cerrado en lo principal (bulón de 100 mm, apoyos en materiales, solo la cabeza del lado de los imanes); queda H7.
+
+**Lo armo de verdad**
+- Serie: las bobinas vecinas ven polos opuestos; con fin 1–fin 2, inicio 2–inicio 3, fin 3–fin 4 queda e1 − e2 + e3 − e4 = 4·e1. ✅ suman.
+- Centros a 27 mm, cada 90°: 38,2 mm entre vecinas; con 0,2 mm (32–35 mm) sobran 3 mm o más. Borde interior a 9,5 mm del eje, la cabeza M6 no roza. Imanes hasta 37 mm en un disco de 40, separados 18 mm entre sí.
+- Φ con mi modelo: 51, 44 y 34 µWb a 2, 3 y 5 mm: coincide con el texto. Pico 0,53–0,78 V por vuelta/s con 20×5.
+- Caso malo (5 mm, imán flojo), taladro 3:1 a 2 vueltas: unos 3 V de pico, el LED prende. Un solo imán de 3 mm no alcanzaría (19 µWb) y la lista manda apilar dos.
+- Diagnóstico: con 6 vueltas/s, 3 a 6 V en continua es alcanzable a 2–3 mm.
+- 12 V: capacitor de 25 V; LED ≤26 mA con 12,5 V; `m / 20.000` y 69 Ω ✅.
+
+**H6 (medio, nuevo): con alambre de 0,25 mm las cuatro bobinas no entran.** Salen de unos 41 mm y entre centros hay 38. En materiales: «Alambre de cobre esmaltado de 0,2 mm (0,18 a 0,22 sirve; con 0,25 las cuatro bobinas no entran)». En `s-bobinas`: «(cerca de 21 Ω con 0,18 y 14 Ω con 0,22)».
+
+**H7 (menor): falta la altura del eje y un tope.** La bobina de abajo llega a 44,5 mm bajo el eje, y suelto en los apoyos el disco puede correrse contra las bobinas. En materiales: «dos apoyos de 15 mm de espesor, con el agujero de 7 mm a 50 mm de la base». En `s-freno`, tras «a 2 o 3 mm de los imanes»: «Poné una tuerca a cada lado del apoyo más lejano, sin apretarlas contra él, para que el disco no se corra hacia las bobinas».
+
+**H8 (menor): dos huecos del diagnóstico.** En `s-diagnostico`, punto 5, «Más de 3 V» → «Más de 2,5 V» (entre 2,5 y 3 V no había indicación). Al final de `s-antiparalelo`: «Si no prenden, armá el puente del paso siguiente y seguí «Si no prende, medí antes de tocar».»
+
+Estado del proyecto: OBSERVADO (0 graves, 1 medio, 2 menores abiertos)

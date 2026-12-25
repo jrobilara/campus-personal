@@ -31,3 +31,12 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 **H7 (menor, oficio):** algunos medidores USB pierden el acumulado al quedarse sin alimentación. En `s-usb`, tras «al final del día»: «(antes de que se vaya el sol: muchos medidores se apagan y pueden perder la cuenta)».
 
 Estado del proyecto: OBSERVADO (0 graves, 4 medios, 3 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `d79c7f2` (2026-12-24). Leído el diff; ningún panel se midió.
+
+H1 a H7: **cerrados** (modelo declarado; columna de pérdidas reales igual a la hoja: 8,48 V, 0,31 A, 2,21 W, 7,21 V; aviso de la resistencia en `s-dia`; USD 145 cubre 21 + 24,95 + 92 y unos 7 para resistencias y conector, estimados; 1 kΩ fuera; conector hembra; lectura antes del anochecer).
+
+**H8 (menor): el multímetro está en la lista y el costo no dice que quedó afuera.** En `costo.nota`: «Panel 6 V USD 21; medidor USB USD 25; panel USB USD 14 a 92 (buscador, sin abrir); resistencias y conector estimados; sin power bank ni multímetro».
+
+Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)

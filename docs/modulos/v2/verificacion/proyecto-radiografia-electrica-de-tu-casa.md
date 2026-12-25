@@ -26,3 +26,10 @@ Verificador distinto del autor · 2026-12-24 · método: `diseno/ENCARGO-VERIFIC
 **H4 (menor):** en `s-espera`, «enchufá una zapatilla con varias» → «enchufá en el medidor (no entre el medidor y la pared) una zapatilla con varias».
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 2 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `d79c7f2` (2026-12-24). Leído el diff; no se midió nada.
+
+H1 a H4: **cerrados** (recargo acotado a EDENOR y EDESUR; lavarropas, microondas y enchufe inaccesible en `s-preparar`; precios como orientativos; zapatilla en el medidor). El costo cierra con la lista (el único gasto es el medidor) y los avisos están en su paso. El tema agregado `electronica/ohm-y-kirchhoff` existe en la rama.
+
+Estado del proyecto: APROBADO · 0 abiertos
