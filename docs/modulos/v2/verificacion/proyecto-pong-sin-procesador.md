@@ -111,3 +111,12 @@ endmodule
 **H7 (menor, de oficio): faltan el comando de instalación y el permiso USB.** `s-led`: «En Debian o Ubuntu: `sudo apt install yosys nextpnr-ice40 fpga-icestorm iverilog gtkwave`. Si `iceprog` no encuentra la placa, probalo con `sudo`.»
 
 **Estado del tema: OBSERVADO** (7 abiertos).
+
+## Respuesta del autor
+
+Aplicados los 7. Sigue sin haber simulador en esta PC: **ningún Verilog se compiló**. Banco del juego y recorrido del de fotos comprobados con la traducción a Python (bueno: bien; sin `toca_i` o sin `toca_d`: falla).
+
+- **H1:** orden nuevo, `CARGAR=1`, paso `s-cargar` al final y aviso en el resumen. `tb_cuadro.v` rehecho: usa `paleta`, `juego`, `digito` y `pintor` y saca 16 fotos de una partida, no una sola.
+- **H2, H3, H6, H7:** como se propuso. **H5:** cubiertos `paleta`, `pintor` y `digito` mirando las fotos; `pong` sigue sin prueba.
+- **H4:** citas a `icepll.cc`, `vga_timing.v`, `blink_count_shift.v` y 6.111 L6 (los cuatro abiertos); `s-pong` sin cita.
+- Patas contra el `icebreaker.pcf` oficial: coinciden las nueve.

@@ -1,5 +1,5 @@
 titulo: "Un Pong sin procesador"
-resumen: "Jugar a un videojuego que no corre en ninguna computadora: es un circuito, descripto por vos en Verilog, que dibuja la pantalla punto por punto."
+resumen: "Un videojuego que es un circuito: lo describís en Verilog y primero lo ves en un simulador. Este código nunca se sintetizó ni se probó en una placa: comprobalo antes de comprarla."
 area: electronica
 temas:
   - electronica/logica-programable
@@ -9,7 +9,7 @@ temas:
 tipo: hardware
 magnitud: mediano
 horas: { min: 16, max: 20 }
-costo: { usdMin: 75, usdMax: 110, fecha: "2026-12", nota: "Estimado: el precio de la placa no se relevó. Sin monitor ni PC" }
+costo: { usdMin: 75, usdMax: 110, fecha: "2026-12", nota: "Estimado. Comprá la placa al final, cuando la simulación ande. Sin monitor ni PC" }
 dificultad: avanzado
 alimentacion: usb
 materiales:
@@ -19,7 +19,7 @@ materiales:
   - { nombre: "Resistencias de 330 Ω", cantidad: "3" }
   - { nombre: "Protoboard y cables macho-hembra" }
   - { nombre: "Soldador, si tu placa trae el conector PMOD suelto", opcional: true }
-  - { nombre: "PC con Linux y yosys, nextpnr-ice40, fpga-icestorm, iverilog y gtkwave", nota: "Herramientas libres. El código no se sintetizó ni se cargó: verificalo vos con las pruebas" }
+  - { nombre: "PC con Linux y yosys, nextpnr-ice40, fpga-icestorm, iverilog y gtkwave", nota: "Herramientas libres. El código no se sintetizó ni se cargó" }
 prerrequisitos:
   - "Compuertas, flip-flops, contadores y máquinas de estados"
   - "Números binarios y hexadecimales"
@@ -29,6 +29,8 @@ pasos:
     titulo: "Un contador, en el simulador"
     detalle: |-
       En Verilog no escribís órdenes que se ejecutan: describís circuitos que existen todos a la vez. `posedge clk` es un flip-flop; dentro de él se usa `<=` (todos cambian juntos). Creá los dos archivos.
+
+      En Debian o Ubuntu: `sudo apt install yosys nextpnr-ice40 fpga-icestorm iverilog gtkwave`. Todo es gratis y por ahora no hace falta placa.
 
       `contador.v`:
 
@@ -61,48 +63,6 @@ pasos:
 
       `iverilog -o tb tb_contador.v contador.v && vvp tb`, y `gtkwave contador.vcd` para ver el diagrama de tiempos. ¿Por qué 20 pulsos dan 4?
     fuente: cummings
-  - id: s-led
-    titulo: "Que titile un LED de verdad"
-    detalle: |-
-      El cristal de la placa da 12 MHz: el bit 23 de un contador cambia cada 0,7 s. `pines.pcf` dice a qué pata va cada nombre.
-
-      `blink.v`:
-
-      ```verilog
-      module blink(input wire CLK, output wire LEDG_N);
-        reg [23:0] n = 0;
-        always @(posedge CLK) n <= n + 1;
-        assign LEDG_N = n[23];
-      endmodule
-      ```
-
-      `pines.pcf`:
-
-      ```
-      set_io -nowarn CLK 35
-      set_io -nowarn LEDG_N 37
-      set_io -nowarn BTN1 20
-      set_io -nowarn BTN3 18
-      set_io -nowarn P1A1 4
-      set_io -nowarn P1A2 2
-      set_io -nowarn P1A3 47
-      set_io -nowarn P1A4 45
-      set_io -nowarn P1A7 3
-      ```
-
-      `armar.sh`:
-
-      ```sh
-      set -e
-      top=$1; shift
-      yosys -q -p "synth_ice40 -top $top -json $top.json" "$@"
-      nextpnr-ice40 --up5k --package sg48 --json $top.json --pcf pines.pcf --asc $top.asc --freq 25.125 -l $top.log
-      icepack $top.asc $top.bin
-      iceprog $top.bin
-      ```
-
-      Con la placa conectada: `sh armar.sh blink blink.v`.
-    fuente: pcf
   - id: s-vga
     titulo: "Los tiempos del video"
     detalle: |-
@@ -163,53 +123,6 @@ pasos:
 
       `iverilog -o tb tb_vga.v vga.v && vvp tb`.
     fuente: vga-mit
-  - id: s-color
-    titulo: "Pintá la pantalla de rojo"
-    detalle: |-
-      Armá el cable: pines 4, 2 y 47 (rojo, verde, azul), cada uno por una resistencia de 330 Ω a las patas 1, 2 y 3 del VGA; pin 45 a la 13 (horizontal) y pin 3 a la 14 (vertical); la masa del PMOD a las patas 5, 6, 7, 8 y 10. Con los 75 Ω del monitor, los 3,3 V quedan en unos 0,6 V (la señal llega a 0,7). No conectes la pata 9.
-
-      El PLL de la FPGA convierte 12 MHz en 25,125 MHz. `reloj` además mantiene el reinicio hasta que el PLL se estabiliza.
-
-      `reloj.v`:
-
-      ```verilog
-      module reloj(input wire CLK, output wire clk, output wire reset);
-        wire listo;
-        SB_PLL40_PAD #(.FEEDBACK_PATH("SIMPLE"), .DIVR(4'd0), .DIVF(7'd66),
-                       .DIVQ(3'd5), .FILTER_RANGE(3'd1))
-          pll(.PACKAGEPIN(CLK), .PLLOUTGLOBAL(clk), .LOCK(listo), .RESETB(1'b1), .BYPASS(1'b0));
-        reg [7:0] arranque = 0;
-        always @(posedge clk)
-          if (!listo) arranque <= 0;
-          else if (!arranque[7]) arranque <= arranque + 1;
-        assign reset = !arranque[7];
-      endmodule
-      ```
-    fuente: icebreaker
-  - id: s-color2
-    titulo: "El primer circuito de video"
-    detalle: |-
-      Este módulo usa `reloj` y `vga`: rojo dentro de la zona visible y apagado fuera. Las salidas pasan por un flip-flop para que no haya destellos.
-
-      `color.v`:
-
-      ```verilog
-      module color(input wire CLK, output reg P1A1, output reg P1A2, output reg P1A3,
-                   output reg P1A4, output reg P1A7);
-        wire clk, reset, activo, hsync, vsync, cuadro;
-        wire [9:0] x, y;
-        reloj r(.CLK(CLK), .clk(clk), .reset(reset));
-        vga v(.clk(clk), .reset(reset), .x(x), .y(y), .activo(activo),
-              .hsync(hsync), .vsync(vsync), .cuadro(cuadro));
-        always @(posedge clk) begin
-          P1A1 <= activo; P1A2 <= 0; P1A3 <= 0;
-          P1A4 <= hsync; P1A7 <= vsync;
-        end
-      endmodule
-      ```
-
-      `sh armar.sh color reloj.v vga.v color.v`. Si el monitor dice «sin señal», revisá sincronismos y masa; si queda negro, los colores.
-    fuente: icebreaker
   - id: s-paleta
     titulo: "La paleta y los botones"
     detalle: |-
@@ -233,7 +146,7 @@ pasos:
         end
       endmodule
       ```
-    fuente: cummings
+    fuente: mit-l6
   - id: s-juego
     titulo: "La pelota: una máquina de estados"
     detalle: |-
@@ -297,45 +210,47 @@ pasos:
   - id: s-tbjuego
     titulo: "Jugá miles de cuadros en el simulador"
     detalle: |-
-      Las paletas siguen la pelota; luego la derecha se aparta.
-
       `tb_juego.v`:
 
       ```verilog
       `timescale 1ns/1ns
       module tb_juego;
-        reg clk = 0, reset = 1, cuadro = 0, nuevo = 0, sigue_d = 1;
-        reg [9:0] pal_i, pal_d;
-        wire [9:0] px, py;
-        wire [3:0] pi, pd;
-        wire [1:0] estado;
-        integer i, mal = 0;
-        juego dut(clk, reset, cuadro, nuevo, pal_i, pal_d, px, py, pi, pd, estado);
-        always #20 clk = !clk;
-        always @* begin
-          pal_i = (py < 36) ? 0 : (py > 436) ? 400 : py - 36;
-          pal_d = sigue_d ? pal_i : (py < 240) ? 400 : 0;
-        end
-        task un_cuadro;
-          begin @(negedge clk) cuadro = 1; @(negedge clk) cuadro = 0;
-            if (px > 632 || py > 472) mal = 1; end
-        endtask
-        initial begin
-          @(negedge clk) reset = 0;
-          for (i = 0; i < 600; i = i + 1) un_cuadro;
-          if (pi || pd || estado != 1) mal = 2;
-          sigue_d = 0;
-          for (i = 0; i < 4000 && estado != 2; i = i + 1) un_cuadro;
-          if (pi != 9 || pd || estado != 2) mal = 3;
-          nuevo = 1; un_cuadro;
-          if (pi || estado) mal = 4;
-          if (mal == 0) $display("juego: bien"); else $display("juego: FALLA %0d", mal);
-          $finish;
-        end
+      reg clk = 0, reset = 1, cuadro = 0, nuevo = 0, si = 1, sd = 1;
+      reg [9:0] s, pal_i, pal_d;
+      wire [9:0] px, py;
+      wire [3:0] pi, pd;
+      wire [1:0] estado;
+      integer mal = 0;
+      juego dut(clk, reset, cuadro, nuevo, pal_i, pal_d, px, py, pi, pd, estado);
+      always #20 clk = !clk;
+      always @* begin
+        s = (py < 36) ? 0 : (py > 436) ? 400 : py - 36;
+        pal_i = si ? s : (py < 240) ? 400 : 0;
+        pal_d = sd ? s : (py < 240) ? 400 : 0;
+      end
+      task un_cuadro;
+        begin @(negedge clk) cuadro = 1; @(negedge clk) cuadro = 0;
+          if (px > 632 || py > 472) mal = 1; end
+      endtask
+      initial begin
+        @(negedge clk) reset = 0;
+        repeat (600) un_cuadro;
+        if (pi || pd || estado != 1) mal = 2;
+        sd = 0;
+        repeat (4000) if (estado != 2) un_cuadro;
+        if (pi != 9 || pd || estado != 2) mal = 3;
+        nuevo = 1; un_cuadro;
+        if (pi || estado) mal = 4;
+        nuevo = 0; si = 0; sd = 1;
+        repeat (4000) if (estado != 2) un_cuadro;
+        if (pd != 9 || pi) mal = 5;
+        if (mal == 0) $display("juego: bien"); else $display("juego: FALLA %0d", mal);
+        $finish;
+      end
       endmodule
       ```
 
-      `iverilog -o tb tb_juego.v juego.v && vvp tb`. Borrá `&& toca_d` en `juego.v`: tiene que fallar.
+      `iverilog -o tb tb_juego.v juego.v && vvp tb`. Borrá `&& toca_d` o `&& toca_i`: tiene que fallar.
   - id: s-digito
     titulo: "Los números del marcador"
     detalle: |-
@@ -379,9 +294,136 @@ pasos:
         assign red = x >= 318 && x < 322 && y[4];
       endmodule
       ```
-    fuente: cummings
+  - id: s-cuadro
+    titulo: "Mirá el juego andando, sin placa"
+    detalle: |-
+      La izquierda sigue la pelota y la derecha se queda arriba: hay un punto. Salen 16 fotos.
+
+      `tb_cuadro.v`:
+
+      ```verilog
+      `timescale 1ns/1ns
+      module tb_cuadro;
+      reg clk = 0, reset = 1, cuadro = 0, b = 0;
+      reg [9:0] x, y; reg [8*12:1] nom;
+      wire [9:0] pi, pd, px, py; wire [3:0] m, n; wire [1:0] e; wire si, sd, bl, red;
+      integer i, j, k, f;
+      paleta izq(clk, reset, cuadro, b, pi, si);
+      paleta der(clk, reset, cuadro, 1'b1, pd, sd);
+      juego g(clk, reset, cuadro, 1'b0, pi, pd, px, py, m, n, e);
+      pintor p(x, y, pi, pd, px, py, m, n, bl, red);
+      always #20 clk = !clk;
+      initial begin
+        @(negedge clk) reset = 0;
+        for (k = 0; k < 400; k = k + 1) begin
+          b = pi + 40 > py;
+          @(negedge clk) cuadro = 1; @(negedge clk) cuadro = 0;
+          if (k % 25 == 24) begin
+            $sformat(nom, "cuadro%0d.ppm", k / 25);
+            f = $fopen(nom, "w"); $fwrite(f, "P3 320 240 1\n");
+            for (j = 0; j < 480; j = j + 2)
+              for (i = 0; i < 640; i = i + 2) begin
+                x = i; y = j; #1 $fwrite(f, "%0d %0d %0d\n", bl, bl | red, bl);
+              end
+            $fclose(f);
+          end
+        end
+        $finish;
+      end
+      endmodule
+      ```
+
+      `iverilog -o tb tb_cuadro.v paleta.v juego.v digito.v pintor.v && vvp tb`. Mirá `cuadro0.ppm` a `cuadro15.ppm` en orden.
+  - id: s-led
+    titulo: "Sintetizá, todavía sin placa"
+    detalle: |-
+      Las mismas herramientas convierten Verilog en el archivo que iría a la FPGA y calculan tiempos, sin tener nada conectado. El cristal da 12 MHz: el bit 23 de un contador cambia cada 0,7 s. `pines.pcf` dice a qué pata de la FPGA va cada nombre.
+
+      `blink.v`:
+
+      ```verilog
+      module blink(input wire CLK, output wire LEDG_N);
+        reg [23:0] n = 0;
+        always @(posedge CLK) n <= n + 1;
+        assign LEDG_N = n[23];
+      endmodule
+      ```
+
+      `pines.pcf`:
+
+      ```
+      set_io -nowarn CLK 35
+      set_io -nowarn LEDG_N 37
+      set_io -nowarn BTN1 20
+      set_io -nowarn BTN3 18
+      set_io -nowarn P1A1 4
+      set_io -nowarn P1A2 2
+      set_io -nowarn P1A3 47
+      set_io -nowarn P1A4 45
+      set_io -nowarn P1A7 3
+      ```
+
+      `armar.sh`:
+
+      ```sh
+      set -e
+      top=$1; shift
+      yosys -q -p "synth_ice40 -top $top -json $top.json" "$@"
+      nextpnr-ice40 --up5k --package sg48 --json $top.json --pcf pines.pcf --asc $top.asc --freq 25.125 -l $top.log
+      icepack $top.asc $top.bin
+      if [ -n "$CARGAR" ]; then iceprog $top.bin; fi
+      ```
+
+      Corré `sh armar.sh blink blink.v`: tiene que terminar sin errores y dejar `blink.bin`.
+    fuente: pcf
+  - id: s-color
+    titulo: "El reloj del video"
+    detalle: |-
+      El PLL de la FPGA convierte 12 MHz en 25,125 MHz. `reloj` mantiene el reinicio hasta que el PLL se estabiliza; `listo` no viene sincronizado con ese reloj, así que pasa antes por dos flip-flops.
+
+      `reloj.v`:
+
+      ```verilog
+      module reloj(input wire CLK, output wire clk, output wire reset);
+        wire listo;
+        SB_PLL40_PAD #(.FEEDBACK_PATH("SIMPLE"), .DIVR(4'd0), .DIVF(7'd66),
+                       .DIVQ(3'd5), .FILTER_RANGE(3'd1))
+          pll(.PACKAGEPIN(CLK), .PLLOUTGLOBAL(clk), .LOCK(listo), .RESETB(1'b1), .BYPASS(1'b0));
+        reg [7:0] arranque = 0;
+        reg [1:0] l = 0;
+        always @(posedge clk) l <= {l[0], listo};
+        always @(posedge clk)
+          if (!l[1]) arranque <= 0;
+          else if (!arranque[7]) arranque <= arranque + 1;
+        assign reset = !arranque[7];
+      endmodule
+      ```
+    fuente: icepll
+  - id: s-color2
+    titulo: "El primer circuito de video"
+    detalle: |-
+      Usa `reloj` y `vga`: rojo dentro de la zona visible y apagado fuera. Las salidas pasan por un flip-flop para que no haya destellos.
+
+      `color.v`:
+
+      ```verilog
+      module color(input wire CLK, output reg P1A1, output reg P1A2, output reg P1A3,
+                   output reg P1A4, output reg P1A7);
+        wire clk, reset, activo, hsync, vsync, cuadro;
+        wire [9:0] x, y;
+        reloj r(.CLK(CLK), .clk(clk), .reset(reset));
+        vga v(.clk(clk), .reset(reset), .x(x), .y(y), .activo(activo),
+              .hsync(hsync), .vsync(vsync), .cuadro(cuadro));
+        always @(posedge clk) begin
+          P1A1 <= activo; P1A2 <= 0; P1A3 <= 0;
+          P1A4 <= hsync; P1A7 <= vsync;
+        end
+      endmodule
+      ```
+
+      `sh armar.sh color reloj.v vga.v color.v`.
   - id: s-pong
-    titulo: "Juntá todo"
+    titulo: "Juntá todo y leé los tiempos"
     detalle: |-
       `pong.v` conecta los bloques. Lo blanco enciende los tres colores; la red central, solo el verde.
 
@@ -410,16 +452,20 @@ pasos:
       endmodule
       ```
 
-      `sh armar.sh pong reloj.v vga.v paleta.v juego.v digito.v pintor.v pong.v`. BTN1 mueve la izquierda y BTN3 la derecha; al final, apretá los dos.
-  - id: s-tiempos
-    titulo: "Leé el informe de tiempos y jugá"
+      `sh armar.sh pong reloj.v vga.v paleta.v juego.v digito.v pintor.v pong.v`. En `pong.log`, «Max frequency for clock» es hasta dónde llega el camino más lento: tiene que decir PASS a 25,12 MHz.
+  - id: s-cargar
+    titulo: "Recién ahora, comprá la placa"
     detalle: |-
-      En `pong.log` buscá «Max frequency for clock»: es la velocidad a la que el camino más lento entre dos flip-flops todavía llega. Tiene que decir PASS a 25,12 MHz. Anotá la cifra y el **camino crítico** que muestra (¿qué compuertas atraviesa?). Si falla, partí el camino: registrá las condiciones de `pintor` en un flip-flop intermedio y atrasá un ciclo los sincronismos igual.
+      **Este código nunca se sintetizó ni se probó en una placa.** Comprala solo si las pruebas dicen «bien», viste las fotos, `sh armar.sh pong …` termina sin errores y `pong.log` dice PASS. Si algo falla, arreglalo antes. Aun así puede no andar en la placa real.
 
-      Jugá una partida entera a 9 y anotá qué cambiarías.
-    fuente: nextpnr
+      Con el USB desconectado, armá el cable desde el PMOD 1A guiándote por los nombres impresos: P1A1 (rojo), P1A2 (verde) y P1A3 (azul), cada uno por 330 Ω a las patas 1, 2 y 3 del VGA; P1A4 a la 13 y P1A7 a la 14; un GND del PMOD a las patas 5, 6, 7, 8 y 10. No uses las de 3V3 ni conectes la 9. (Los números de `pines.pcf` son patas de la FPGA, no del conector.) Con los 75 Ω del monitor, 3,3 V quedan en unos 0,6 V.
+
+      Cargá de a uno: `CARGAR=1 sh armar.sh blink blink.v` (titila el LED), `CARGAR=1 sh armar.sh color reloj.v vga.v color.v` (pantalla roja) y el `pong`, igual. Si `iceprog` no encuentra la placa, probá con `sudo`. «Sin señal»: revisá sincronismos y masa.
+
+      BTN1 mueve la izquierda y BTN3 la derecha; al terminar, apretá los dos. Jugá una partida a 9 y anotá qué cambiarías.
+    fuente: vga-ej
 listoCuando:
-  - "Las tres pruebas en simulación dicen «bien», y la del juego falla si rompés el rebote"
+  - "Las tres pruebas en simulación dicen «bien», la del juego falla si rompés cualquiera de los dos rebotes y las fotos muestran la partida"
   - "El informe de nextpnr dice PASS a la frecuencia del video y anotaste el máximo"
   - "Dos personas juegan una partida a 9 puntos en el monitor y pueden empezar otra sin desenchufar"
 seguridad:
@@ -460,4 +506,24 @@ fuentes:
     autor: YosysHQ
     titulo: "nextpnr, README (iCE40)"
     url: https://github.com/YosysHQ/nextpnr
+  - id: mit-l6
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.111, clase 6: FSMs and Synchronization"
+    url: https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/resources/l6_fsm/
+  - id: icepll
+    tipo: doc-oficial
+    autor: YosysHQ
+    titulo: "icepll.cc, cálculo de los valores del PLL (rangos y fórmula)"
+    url: https://github.com/YosysHQ/icestorm/blob/master/icepll/icepll.cc
+  - id: vga-ej
+    tipo: doc-oficial
+    autor: "1BitSquared (ejemplos oficiales, código de Black Mesa Labs)"
+    titulo: "dvi-4bit/vga_timing.v, encabezado: conector VGA y 75 Ω del monitor"
+    url: https://github.com/icebreaker-fpga/icebreaker-verilog-examples/blob/main/icebreaker/dvi-4bit/vga_timing.v
+  - id: botones
+    tipo: doc-oficial
+    autor: 1BitSquared
+    titulo: "blink_count_shift.v: BTN1 a BTN3 activos en 1"
+    url: https://github.com/icebreaker-fpga/icebreaker-verilog-examples/blob/main/icebreaker/blink_count_shift/blink_count_shift.v
 fechaVerificacion: 2026-12-25
