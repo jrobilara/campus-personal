@@ -41,3 +41,21 @@ No se pudieron abrir (403) y no se esquivaron: guía de CISA de acceso remoto, p
 Inventado: la escena de la llamada, los números de sesiones maliciosas, el caso de guardia.
 Prerrequisito `redes-seguridad/amenazas-y-riesgo`: no existe en esta rama; queda como dice el plan.
 Materias: 3650; no se sumó 3643 porque el tema apenas roza VPN.
+
+## soporte/activos-y-capacidad
+| # | Afirmación | Dónde | Fuente | Ubicación | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Activo de TI, ciclo de vida, costo total | Formal, t-para-que, q-inventario-util | atlassian-itam | What is ITAM, lifecycle | HTML leído |
+| 2 | Elemento de configuración (cita de ITIL 4) y diferencia con activo | Formal, t-ci | atlassian-cmdb | definición y comparación | HTML |
+| 3 | Clear, purge, destroy; desmagnetizado y SSD; verificación, validación, constancia | Formal, ejercicios de baja | nist-800-88 | §3.1, §4.5, §4.6 | PDF Rev. 2 |
+| 4 | Curva de bañera y exponencial | Formal, t-banera | nist-ehandbook | §8.1.2.4, §8.1.6.1 | HTML |
+| 5 | 0,88 % de hoja de datos, 2 a 4 % y hasta 13 % en campo, crece con la edad, rachas, Poisson ajusta mal | Formal, trivia | schroeder-gibson | Resumen, §4, §5, §7 | PDF |
+| 6 | Disponibilidad como tiempo arriba sobre total | Formal | sre-riesgo | cap. 3 | HTML; la forma con MTBF y MTTR es la reescritura habitual, la fórmula del libro es una imagen |
+| 7 | Pronóstico más allá del plazo, demanda no orgánica, pruebas de carga | Formal, t-plazo, q-salto | sre-intro | cap. 1 | HTML |
+| 8 | Remuestreo para intervalos | Formal, t-rango | fpp3 | §5.5 | HTML |
+| 9 | Poisson | ejercicio, repuestos | grinstead-snell | §5.1 | mismo PDF del tema 1 |
+
+Corridas propias (Python 3.12.3): proy.py y cob.py publicados en el tema; repuestos λ=0,5 → 0,607/0,910/0,986; práctica p-proyectar corrida con salto 2,0 (p10=3, p50=4) y −1,0. SimSerieTemporal: 20:00 y 18:01 (lo mismo que series-de-tiempo).
+Orden de la baja: probados los cambios de vecinos (listar/migrar, migrar/apagar, apagar/borrar, borrar/entregar); ninguno queda válido. El de asistencia remota (tema 2), igual.
+Inventado: la escena, los 18 meses de crecimiento, MTBF/MTTR de los ejemplos, el caso de guardia.
+Materias: [] (la "gestión de configuración" de 3665 es la de software, no el inventario). PeopleCert: el glosario abierto solo define la práctica de configuración, por eso se citó Atlassian.

@@ -1,0 +1,246 @@
+---
+titulo: "Activos y capacidad: saber qué tenés y cuándo no alcanza"
+area: soporte
+orden: 6
+resumen: "Un inventario que sirve para decidir, vencimientos y bajas con borrado, repuestos, disponibilidad y una proyección de capacidad que dice cuánto puede errar."
+materias: []
+prerrequisitos:
+  - soporte/prioridad-y-sla
+  - servidores/monitoreo-y-alertas
+nivel: intermedio
+minutos: 22
+fuentes:
+  - id: schroeder-gibson
+    tipo: articulo
+    autor: Bianca Schroeder y Garth A. Gibson (Carnegie Mellon University)
+    titulo: "Disk Failures in the Real World: What Does an MTTF of 1,000,000 Hours Mean to You?"
+    edicion: "5th USENIX Conference on File and Storage Technologies (FAST), 2007"
+    ubicacion: "Resumen, §4 (tasas de reemplazo y edad), §5 (supuesto de Poisson) y §7"
+    url: https://www.usenix.org/legacy/events/fast07/tech/schroeder/schroeder.pdf
+    academica: true
+  - id: nist-ehandbook
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, capítulo 8 (Assessing Product Reliability)"
+    ubicacion: "§8.1.2.4 (curva de la bañera) y §8.1.6.1 (modelo exponencial)"
+    url: https://www.itl.nist.gov/div898/handbook/apr/section1/apr124.htm
+  - id: nist-800-88
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-88 Rev. 2, Guidelines for Media Sanitization"
+    edicion: "septiembre de 2025"
+    ubicacion: "§3.1 (clear, purge, destroy), §4.5 (verificación y validación) y §4.6"
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf
+  - id: atlassian-itam
+    tipo: doc-oficial
+    autor: Atlassian
+    titulo: "IT asset management (ITAM)"
+    ubicacion: "What is IT asset management? y The IT asset lifecycle"
+    url: https://www.atlassian.com/itsm/it-asset-management
+  - id: atlassian-cmdb
+    tipo: doc-oficial
+    autor: Atlassian
+    titulo: "What is a configuration management database (CMDB)?"
+    ubicacion: "definición de configuration item (cita ITIL 4) y la comparación con ITAM"
+    url: https://www.atlassian.com/itsm/it-asset-management/cmdb
+  - id: sre-intro
+    tipo: libro
+    autor: Benjamin Treynor Sloss (en Beyer, Jones, Petoff y Murphy, eds.)
+    titulo: Site Reliability Engineering. How Google Runs Production Systems
+    edicion: 1.ª ed., 2016
+    editorial: O'Reilly Media
+    ubicacion: "cap. 1, Demand Forecasting and Capacity Planning"
+    url: https://sre.google/sre-book/introduction/
+  - id: sre-riesgo
+    tipo: libro
+    autor: Marc Alvidrez (en Beyer, Jones, Petoff y Murphy, eds.)
+    titulo: Site Reliability Engineering. How Google Runs Production Systems
+    edicion: 1.ª ed., 2016
+    editorial: O'Reilly Media
+    ubicacion: "cap. 3, Measuring Service Risk"
+    url: https://sre.google/sre-book/embracing-risk/
+  - id: fpp3
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: 3.ª ed.
+    editorial: OTexts
+    ubicacion: "§5.5 (intervalos de predicción, con remuestreo)"
+    url: https://otexts.com/fpp3/prediction-intervals.html
+  - id: grinstead-snell
+    tipo: libro
+    autor: Charles M. Grinstead y J. Laurie Snell
+    titulo: Introduction to Probability
+    edicion: American Mathematical Society (texto libre en línea)
+    ubicacion: "§5.1, distribución de Poisson"
+    url: https://math.dartmouth.edu/~prob/prob/prob.pdf
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Tres problemas, una pregunta">
+
+La misma semana (escena inventada): el lunes vence una licencia y el programa de diseño deja de abrir; el miércoles muere un disco del servidor de archivos; el viernes piden presupuesto para renovar notebooks. Las tres respuestas empiezan igual: **"¿alguien sabe cuántas tenemos?"**.
+
+Hay una planilla. La actualizó alguien que ya no trabaja ahí.
+
+</CasoReal>
+
+<Intuicion>
+
+Un inventario sirve si permite **decidir** algo. Para cada dato preguntate qué decisión cambia: quién lo tiene (a quién avisar), cuándo vence la garantía o la licencia (qué comprar), dónde está (a dónde ir). Lo que nadie consulta, nadie lo mantiene, y un inventario que miente es peor que ninguno.
+
+<Analogia titulo="La heladera y la lista de compras">
+
+No anotás cada grano de arroz: mirás lo que, si falta, te arruina la cena, y comprás antes de que se termine porque el súper no está al lado. Capacidad es eso: **cuánto queda, a qué ritmo baja y cuánto tarda en llegar lo nuevo**. La analogía falla en que tu consumo de leche no se duplica porque entre un sector nuevo a la casa.
+
+</Analogia>
+
+Mirá un disco que se está llenando. Una alerta por umbral avisa al llegar a un porcentaje; una predictiva, cuando la tendencia dice que se llena pronto.
+
+<SimSerieTemporal
+  modo="alertas"
+  escenario="disco-llenandose"
+  consigna="Con umbral 90 %, ¿a qué hora avisa? Activá la alerta predictiva y compará. Si conseguir otro disco tarda tres días, ¿alguna de las dos sirve para decidir la compra?"
+/>
+
+Avisan a las 20:00 y a las 18:01 (el disco se llena a las 22:00): sirven para apagar el incendio, no para comprar. Para comprar hace falta mirar **meses**, no horas.
+
+</Intuicion>
+
+<Formal>
+
+### Qué anotar
+
+Un **activo de TI** es hardware, software o información que la organización valora, y tiene un ciclo: planear, adquirir, poner en uso, mantener y retirar<Cita f="atlassian-itam" />. Un **elemento de configuración** es un componente que hay que gestionar para entregar un servicio, y lo que importa ahí son sus **relaciones**: qué depende de qué<Cita f="atlassian-cmdb" />. Un mouse es un activo; el servidor de archivos es además un elemento de configuración, porque si se apaga arrastra cosas.
+
+Mínimo útil: identificador, qué es, quién responde, dónde está, fecha de compra, fin de garantía, licencia asociada y estado. En licencias, cuántas se compraron, cuántas están en uso y cuándo vencen. Lo que se pueda descubrir automáticamente, mejor que tipearlo; el resto se actualiza **en el mismo acto** de entregar, mover o dar de baja.
+
+El costo no termina en la compra: sumá soporte, licencias, energía, tiempo de mantenimiento y la baja. Ese es el **costo total de propiedad** (*TCO*)<Cita f="atlassian-itam" />. Para no renovar todo de golpe, repartí por tandas: un cuarto del parque por año, por ejemplo (número ilustrativo).
+
+### La baja: borrar de verdad
+
+Antes de regalar, vender o tirar un equipo, se sanitiza el almacenamiento. NIST distingue tres niveles: **clear** (borrado lógico con las órdenes normales del dispositivo), **purge** (hace inviable recuperar aun con técnicas de laboratorio y deja el medio reutilizable) y **destroy** (lo vuelve inservible)<Cita f="nist-800-88" loc="§3.1" />. El desmagnetizado no sirve en un SSD. Se verifica que la técnica haya terminado bien, se decide si el resultado es aceptable y se deja constancia<Cita f="nist-800-88" loc="§4.5 y §4.6" />.
+
+### Cuándo se rompe
+
+La tasa de fallas de muchos productos dibuja una **curva de bañera**: alta al principio, plana en el medio y creciente al final<Cita f="nist-ehandbook" loc="§8.1.2.4" />. En el tramo plano se la modela con una exponencial de tasa constante<Cita f="nist-ehandbook" loc="§8.1.6.1" />. Los datos de unos 100.000 discos fueron menos prolijos: las hojas de datos sugerían a lo sumo 0,88 % de reemplazos por año, en campo lo común fue 2 a 4 % y hasta 13 %, y la tasa **creció con la edad** desde temprano<Cita f="schroeder-gibson" loc="Resumen y §4" />.
+
+Un tiempo medio entre fallas (**MTBF**, o MTTF si no se repara) de 1.000.000 de horas no significa que el disco dure 114 años: describe una tasa sobre muchas unidades, dentro de su vida útil.
+
+<Formula nombre="Disponibilidad" tex="A = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}" />
+
+**MTTR** es el tiempo medio de reparación: la disponibilidad es tiempo arriba sobre tiempo total<Cita f="sre-riesgo" />. Con MTBF de 1.000 h y MTTR de 4 h da 99,60 %. Bajar la reparación a 1 h (repuesto en el estante) sube a 99,90 % sin que nada falle menos.
+
+### Cuántos repuestos
+
+Si las fallas son independientes y a ritmo constante, las que caen mientras esperás la reposición siguen una distribución de Poisson<Cita f="grinstead-snell" loc="§5.1" />. Con 200 discos, 3 % anual y un mes de espera, λ = 0,5:
+
+<SimDistribucion
+  distribucion="poisson"
+  parametros={{ lambda: 0.5 }}
+  consigna="Con λ = 0,5, ¿cuál es la probabilidad de 0 a 1 fallas en el mes? ¿Y de 0 a 2? ¿Cuántos repuestos guardás? Después duplicá λ y volvé a decidir."
+/>
+
+Da 0,910 con un repuesto y 0,986 con dos. Pero en esos datos los reemplazos venían **en rachas**, correlacionados, y Poisson ajustó mal<Cita f="schroeder-gibson" loc="§5" />: tomalo como piso.
+
+### Capacidad: proyectar con un rango
+
+Planear capacidad es pronosticar la demanda **más allá del plazo que tarda en llegar el recurso**, sumar los saltos que no salen de la historia (un sistema o un sector nuevo) y medir con pruebas de carga cuánto aguanta cada cosa<Cita f="sre-intro" />.
+
+El límite no es 100 %. En un disco se fija un margen. En algo que atiende pedidos, la espera se dispara antes, como viste en [colas](/campus-personal/temas/probabilidad-estadistica/monte-carlo-markov-y-colas/): el umbral sale de la demora que tolerás.
+
+Con 18 meses de crecimiento, en vez de una recta se sortean miles de futuros repitiendo meses ya vistos (**remuestreo**, *bootstrap*)<Cita f="fpp3" loc="§5.5" />. Supone meses independientes y sin cambio de ritmo ni estación; con estacionalidad hay que modelarla, como en [series de tiempo](/campus-personal/temas/analisis-datos/series-de-tiempo/). Probado con Python 3.12.3, datos inventados:
+
+```python
+import random
+
+# TB que creció el almacenamiento en cada uno de los últimos 18 meses (inventado)
+CRECIO = [0.2, 0.1, 0.4, 0.2, 0.3, 0.0, 0.5, 0.2, 0.1,
+          0.3, 0.6, 0.2, 0.1, 0.2, 0.4, 0.3, 0.1, 0.3]
+HOY, LIMITE = 14.0, 17.0        # usado y 85 % de un volumen de 20 TB
+
+def meses_hasta(limite, pasado, rng, salto=0.0):
+    usado, mes = HOY + salto, 0
+    while usado < limite:
+        usado += rng.choice(pasado)     # remuestrea un mes ya visto
+        mes += 1
+    return mes
+
+print("recta:", round((LIMITE - HOY) / (sum(CRECIO) / len(CRECIO)), 1), "meses")
+for semilla in (1, 2, 3):
+    rng = random.Random(semilla)
+    for nombre, salto in (("igual", 0.0), ("sector nuevo +1,5 TB", 1.5)):
+        m = sorted(meses_hasta(LIMITE, CRECIO, rng, salto) for _ in range(10000))
+        antes = sum(x <= 9 for x in m) / len(m)
+        print(f"semilla {semilla}, {nombre}: p10={m[1000]} p50={m[5000]} "
+              f"p90={m[9000]} | llega en 9 meses o antes: {antes:.0%}")
+```
+
+```text
+recta: 12.0 meses
+semilla 1, igual: p10=10 p50=12 p90=15 | llega en 9 meses o antes: 6%
+semilla 1, sector nuevo +1,5 TB: p10=5 p50=6 p90=9 | llega en 9 meses o antes: 97%
+semilla 2, igual: p10=10 p50=12 p90=15 | llega en 9 meses o antes: 6%
+semilla 2, sector nuevo +1,5 TB: p10=5 p50=6 p90=8 | llega en 9 meses o antes: 97%
+semilla 3, igual: p10=10 p50=12 p90=15 | llega en 9 meses o antes: 6%
+semilla 3, sector nuevo +1,5 TB: p10=5 p50=6 p90=9 | llega en 9 meses o antes: 97%
+```
+
+La recta dice "12 meses". El rango dice entre 10 y 15, y un sector nuevo lo parte a la mitad. Si la compra tarda 3 meses, se pide mirando el **borde temprano**: p10 menos 3.
+
+<Profundizar titulo="¿Ese rango acierta? Probarlo en un mundo donde se sabe la verdad">
+
+Se inventan historias, se calcula el intervalo de p10 a p90 (debería acertar cerca del 80 %) y se mira dónde cayó el futuro. Tarda alrededor de medio minuto.
+
+```python
+import random
+
+def cruce(rng, sortear, falta=3.0):
+    usado, mes = 0.0, 0
+    while usado < falta:
+        usado += sortear()
+        mes += 1
+    return mes
+
+def cobertura(semilla, meses=18, factor=1.0, historias=1000):
+    rng = random.Random(semilla)
+    mes = lambda media: max(0.0, rng.gauss(media, 0.15))
+    dentro = tarde = 0
+    for _ in range(historias):
+        pasado = [mes(0.25) for _ in range(meses)]
+        m = sorted(cruce(rng, lambda: rng.choice(pasado)) for _ in range(500))
+        real = cruce(rng, lambda: mes(0.25 * factor))
+        dentro += m[50] <= real <= m[450]
+        tarde += real < m[50]
+    return dentro / historias, tarde / historias
+
+for meses, factor in ((18, 1.0), (6, 1.0), (18, 1.5)):
+    for semilla in (1, 2, 3):
+        d, t = cobertura(semilla, meses, factor)
+        print(f"historia {meses:2} meses, futuro x{factor}, semilla {semilla}: "
+              f"dentro {d:.0%}, se llenó antes del p10 {t:.0%}")
+```
+
+```text
+historia 18 meses, futuro x1.0, semilla 1: dentro 75%, se llenó antes del p10 14%
+historia 18 meses, futuro x1.0, semilla 2: dentro 76%, se llenó antes del p10 12%
+historia 18 meses, futuro x1.0, semilla 3: dentro 74%, se llenó antes del p10 13%
+historia  6 meses, futuro x1.0, semilla 1: dentro 57%, se llenó antes del p10 22%
+historia  6 meses, futuro x1.0, semilla 2: dentro 57%, se llenó antes del p10 21%
+historia  6 meses, futuro x1.0, semilla 3: dentro 57%, se llenó antes del p10 24%
+historia 18 meses, futuro x1.5, semilla 1: dentro 23%, se llenó antes del p10 77%
+historia 18 meses, futuro x1.5, semilla 2: dentro 22%, se llenó antes del p10 78%
+historia 18 meses, futuro x1.5, semilla 3: dentro 22%, se llenó antes del p10 78%
+```
+
+Con 18 meses acierta algo menos de lo prometido; con 6, bastante menos, porque el remuestreo no incluye la duda sobre el ritmo promedio. Si el ritmo sube 50 %, el rango deja de valer. Por eso se vuelve a proyectar todos los meses.
+
+</Profundizar>
+
+<Ojo>
+
+No lleves una tendencia recta sobre datos con estación (matrícula, cierre de mes, fin de año): según dónde empiece y termine la ventana, da cualquier cosa.
+
+</Ojo>
+
+</Formal>
