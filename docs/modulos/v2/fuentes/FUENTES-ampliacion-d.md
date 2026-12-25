@@ -16,3 +16,18 @@
 | 10 | Regresión espuria; diferenciar. | Formal | fpp3 | §7.3, §9.1 | Leída. |
 
 Números: Python 3.12, stdlib. Inventados: todas las ventas, el índice de precios y los generadores. La comparación de 200 semillas favorece por construcción al método con crecimiento, y el tema lo dice. Los valores de los simuladores salen de correr `datasets.ts` y `series.ts` con Node 24 (semilla 42).
+
+## modelo-relacional
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Anomalías, redundancia y bloqueo, DF, 1FN, 2FN, 3FN, BCNF, ACID. | Intuición, Formal, práctica | cambridge | diapositivas de las clases 4, 5 y 6 | PDF descargado y leído. |
+| 2 | Entidad-relación, superclave, clave candidata, BCNF, sin pérdida, preservación de dependencias. | Formal, BCNF | cs186-diseno | nota 13 | Leída. |
+| 3 | Relaciones como conjuntos; selección, proyección, junta. | Formal, emparejar | cs186-algebra | nota 6 | Leída. |
+| 4 | Árbol balanceado con muchas entradas por nodo. | Intuición | cs186-arboles | nota 4 | Leída la parte de propiedades. |
+| 5 | PK crea B-tree único; foránea no indexa la columna que referencia. | Formal, trivia | pg-restricciones | §5.5.4, §5.5.5 | Leída. |
+| 6 | NULL y IS NULL; vista sin filas; CREATE PROCEDURE. | Formal, trivia | pg-comparacion, pg-vista, pg-procedimiento | §9.2; Description | Leídas. |
+| 7 | Niveles, anomalías, default, reintento. | Formal, práctica | pg-aislamiento | §13.2 | Leída. El ejemplo de la guardia es propio; no se corrió en PostgreSQL (no está instalado). |
+| 8 | Seq/Index Scan; índice multicolumna; costo de mantener índices. | Formal | pg-explain, pg-indices | §14.1, §11.1, §11.3 | Leídas. |
+| 9 | Foráneas apagadas; NULL en PK; ABORT deja la transacción abierta; un escritor, serializable; SCAN y SEARCH. | Formal, práctica | sqlite-fk, sqlite-tabla, sqlite-conflicto, sqlite-aislamiento, sqlite-plan | ver frontmatter | Leídas y probadas en 3.45.1. |
+
+Todo el SQL corrió en sqlite3 3.45.1. Inventados: clientes, pedidos, precios, vendedores y técnicos. La 1FN que muestra la tabla es hipotética. No usé Silberschatz (no lo abrí como libro) ni Codd 1970 (no hizo falta citarlo).
