@@ -40,3 +40,12 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 4 menores abiertos)
 - **H2, H3, H4, H5:** aplicados.
 
 Probado desde carpeta vacía con `lsblk` y `dd` falsos (RM 0 y 1, 120 GB, SATA, partición, sin confirmar, 500 GB, montado) y `copiar.py`. Sin disco ni pendrive real.
+
+## Cierre de ronda 2
+Sobre `aa22a46` (2026-12-25). `grabar.sh` con `lsblk` y `dd` falsos: `RM=1` llega a `dd` con la confirmación y no sin ella; `RM=0` → `no es extraíble`. `copiar.py` compila. Sin disco real.
+- H1: el freno está **cerrado**. Falta decir su límite (H6).
+- H2, H3, H4, H5 **cerrados**.
+
+- **H6 (menor):** un disco o tarjeta que se declare extraíble, de menos de 129 GB, pasa igual, y el texto no lo dice. En `s-script`, actual «No reconocen todo: leé modelo y etiquetas.» → nuevo «Un disco o una tarjeta que se declare extraíble pasa igual, aunque tenga tus fotos: antes de escribir `BORRAR`, leé modelo, tamaño y etiquetas.»
+
+Estado del tema: OBSERVADO · 1 abierto (menor H6)
