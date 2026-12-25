@@ -7,7 +7,7 @@ materias:
   - { carrera: ing-informatica, codigo: "3643", nombre: "Redes de Computadoras" }
 prerrequisitos: [soporte/troubleshooting-metodico]
 nivel: intermedio
-minutos: 25
+minutos: 15
 fuentes:
   - id: pd-redes
     tipo: libro
@@ -222,7 +222,7 @@ ss -tin state established          # por conexión: rtt, cwnd, mss, pmtu
 ss -tulnp                          # quién escucha (procesos ajenos: hace falta ser root)
 ip neigh                           # tabla de vecinos (ARP y Neighbor Discovery)
 tracepath -n example.com           # MTU del camino, sin privilegios
-ping -c 3 -4 -M do -s 1472 192.0.2.10   # 1472 + 8 + 20 = 1500, sin fragmentar
+ping -c 3 -4 -M do -s 1472 192.0.2.10   # 1472 + 8 + 20 = 1500, sin fragmentar. Cambiá la IP: esta es de ejemplo y no contesta
 ```
 
 Las opciones de `ss` y el `-M do` están en sus manuales<Cita f="man-ss" /><Cita f="man-ping" />, igual que `tracepath`<Cita f="man-tracepath" />. Una salida real de `ss -tin` en una conexión sobre IPv6, recortada:

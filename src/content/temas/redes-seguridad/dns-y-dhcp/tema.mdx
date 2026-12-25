@@ -7,7 +7,7 @@ materias:
   - { carrera: ing-informatica, codigo: "3643", nombre: "Redes de Computadoras" }
 prerrequisitos: [redes-seguridad/subredes-vlan-y-ruteo]
 nivel: intermedio
-minutos: 30
+minutos: 15
 fuentes:
   - id: pd-redes
     tipo: libro
@@ -218,7 +218,7 @@ ip -br address                       # ¿tengo dirección? ¿es 169.254?
 ip route                             # ¿hay puerta de enlace?
 resolvectl status                    # qué resolutor uso (si hay systemd-resolved)
 dig www.example.com A                # pregunta a mi resolutor
-dig @192.0.2.53 www.example.com A    # a otro resolutor, para comparar
+dig @192.0.2.53 www.example.com A    # a otro resolutor, para comparar (cambiá la IP: esta es de ejemplo y no contesta)
 dig +trace example.com               # desde la raíz, sin usar la recursión
 ```
 

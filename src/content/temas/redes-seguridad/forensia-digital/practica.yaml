@@ -117,7 +117,7 @@ casos:
         opciones:
           - texto: La dejo alimentada, bajo llave, y firmo un registro de quién tiene acceso.
             va: final-bien
-            consecuencia: Se mantiene encendida y la custodia no tiene huecos.
+            consecuencia: Se mantiene encendida y la custodia no tiene huecos. No le bajás la tapa, porque puede suspenderse, y le preguntás al perito por teléfono qué hacer si se bloquea sola.
           - texto: La dejo en el escritorio con un cartel que dice "no tocar".
             va: final-sin-custodia
             consecuencia: No vas a poder asegurar que nadie la tocó.
@@ -152,7 +152,7 @@ problemas:
     ubicacion: §4.1, Chain of Custody
     dificultad: basico
   - id: p-linea-tiempo
-    enunciado: En una máquina virtual tuya, creá, modificá, copiá y borrá un archivo de prueba anotando la hora de cada acción. Después compará tus notas con lo que muestran stat y el registro del sistema, y explicá cada diferencia.
+    enunciado: En una máquina virtual tuya, creá, modificá, copiá y borrá un archivo de prueba anotando la hora de cada acción. Corré stat sobre el archivo y la copia después de cada paso, porque una vez borrado ya no hay qué mirar. Compará tus notas con esas fechas y explicá cada diferencia. Después buscá el nombre del archivo con journalctl. Lo normal es que no aparezca, porque el registro del sistema no anota por defecto lo que hacés con tus archivos. Decí qué otra fuente te habría servido.
     fuente: nist-800-86
     ubicacion: §4.2.3, tiempos de archivo
     dificultad: intermedio

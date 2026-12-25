@@ -185,7 +185,7 @@ problemas:
   - id: p-ecb
     enunciado: >-
       Ejercicio propio a partir de la sección de ECB: cifrá con ECB y con GCM un archivo de prueba con bloques de 16 bytes
-      repetidos, con una clave generada para la ocasión, y compará los cifrados bloque por bloque.
+      repetidos, con una clave generada para la ocasión, y compará los cifrados bloque por bloque. Partí del código de Profundizar (para ECB, createCipheriv con aes-256-ecb y null en lugar del nonce), porque la orden openssl enc hace ECB pero no GCM.
     fuente: boneh-shoup
     ubicacion: §4.1.4
     dificultad: avanzado

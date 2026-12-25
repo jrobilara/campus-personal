@@ -149,7 +149,7 @@ casos:
 
 problemas:
   - id: p-mtu-propio
-    enunciado: En tu propia red, buscá con ping -M do el mayor -s que llega a tu puerta de enlace, en IPv4 y en IPv6. Sumale los encabezados y compará con la MTU que muestra ip link.
+    enunciado: En tu propia red, buscá con ping -M do el mayor -s que llega a tu puerta de enlace, en IPv4 y, si ip -6 route muestra una, también en IPv6 (si empieza con fe80, agregale la interfaz, como en fe80::1%eth0). Sumale los encabezados y compará con la MTU que muestra ip link.
     fuente: man-ping
     ubicacion: opciones -M y -s
     dificultad: basico

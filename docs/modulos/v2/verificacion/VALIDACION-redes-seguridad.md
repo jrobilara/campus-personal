@@ -140,3 +140,9 @@ La guía de estilo de v1 fija la cuenta (palabras / 200, más 2 por simulador y 
 **Cierre:** aplicados R1 a R11 con esta redacción, el área queda aprobada sin otra vuelta. Si se cambia el texto de R1 a R6, que lo mire otro agente.
 
 Estado del área: APROBADA CON ARREGLOS · 11 abiertos (0 graves, 6 medios, 5 menores)
+
+## Cierre (2026-12-24, director)
+
+R1 a R11 aplicados con el texto exacto (13 reemplazos por script).
+
+Estado: APROBADA · 0 abiertos
