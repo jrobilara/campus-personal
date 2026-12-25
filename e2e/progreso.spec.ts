@@ -46,6 +46,12 @@ test('exportar → importar en un contexto limpio da los mismos números del pan
   // deshacer devuelve el progreso vacío
   await limpio.goto('ajustes/');
   await limpio.getByRole('button', { name: 'Deshacer la importación' }).click();
+  // no se deshace de un clic: pisa lo estudiado desde que se importó
+  await expect(limpio.getByTestId('confirmar-deshacer')).toContainText('se pierde');
+  await limpio.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(limpio.getByTestId('confirmar-deshacer')).toHaveCount(0);
+  await limpio.getByRole('button', { name: 'Deshacer la importación' }).click();
+  await limpio.getByRole('button', { name: 'Sí, deshacer' }).click();
   await expect(limpio.getByTestId('mensaje-ajustes')).toContainText('Volví a tu progreso de antes');
   expect((await numerosDelPanel(limpio)).dias30).toBe('0');
   await ctx.close();

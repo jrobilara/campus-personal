@@ -21,12 +21,12 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Tanda de 12 proyectos + cultura 9 y 10: PUBLICADA y probada en vivo (8d6e325). En línea: 103 temas y 34 proyectos | main | — | — |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
-| TANDA FINAL (13 proyectos + carrera Electrónica en Materias): 376/377 e2e; la que falló es una carrera de tiempo de la prueba (12/12 al repetir), arreglada con e2e/hidratada.ts; falta correr esas specs, commitear y publicar | publica/proyectos-finales (worktree contenido-electronica) | director | publicar (47 proyectos) |
-| TRAMO 5: SimSenal y SimControl HECHOS y REVISADOS (0785f83; con retardo 0 el PID usa Euler implícito, se aparta del plan (d) a propósito) | app/simuladores-senal | — | integrar con los temas |
-| TRAMO 5: temas 1 a 4 (señales, Fourier, filtros, PID): VALIDADOS y con arreglos aplicados | contenido/senales (worktree contenido-refuerzo) | director | integrar con los otros 7 |
-| TRAMO 5: temas modulación, líneas y antenas, química: APROBADOS (4a975ee), en validación Opus | contenido/senales | Opus ab08e7ffb646aceeb | aplicar VALIDACION-senales-b con aplicarb.py |
-| TRAMO 5: temas semiconductores, amplificar, potencia, FPGA: 0 graves, 12 medios, corrigiendo | contenido/senales | autor a2984b265cb1926d3 · verif. a45d2f90aa488cba4 | ronda 2, Opus |
-| TRAMO 5: los 7 proyectos de PLAN-spec2 (b) | contenido/proyectos-senales (worktree contenido-ampliacion) | escritor adf57326a4f3b01cc | contraste |
+| TANDA FINAL (13 proyectos + Electrónica en Materias): PUBLICADA y probada en vivo (c6b6154). En línea: 103 temas y 47 proyectos, todos los temas con proyecto. Sin conexión: 482 archivos, 20,8 MB, 122 s | main | — | — |
+| TRAMO 5: integración: simuladores + 11 temas unidos, build en borrador OK (`CAMPUS_BORRADOR=senales-control`), capturas miradas; con retardo 0 el PID usa Euler implícito a propósito | publica/senales (worktree contenido-energia) | director | sumar contenido/proyectos-senales, encender el área en visibles, trivia y proyectos |
+| TRAMO 5: los 11 TEMAS, VALIDADOS y con arreglos aplicados (780b867) | contenido/senales, unidos en publica/senales | director | — |
+| TRAMO 5: los 7 proyectos: 4 corrigiendo (3 graves), 3 en contraste | contenido/proyectos-senales (worktree contenido-ampliacion) | autor adf57326a4f3b01cc · verif. ae1fce5a4105ac3a9 (eco, pelota, radio, parlante) y a1e2f1888d6da03bf (12 a 5 V, Pong, limones) | ronda 2, Opus |
+| CIERRE: revisión de código de la app v2 | app/revision-final (worktree contenido-electronica) | revisor (05:55) | integrar antes de la última publicación |
+| CIERRE: medir y proponer cómo achicar la descarga sin conexión (informe en /home/juan/.cache/campus-borradores/peso/INFORME.md) | — | investigador (05:55) | llevarle la decisión al dueño |
 | TRAMO 5: carrera Ingeniería Electrónica y área senales-control: HECHA, unida a la tanda final | publica/proyectos-finales | — | falta encender el área y sumar los códigos E de los 11 temas nuevos |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
