@@ -7,6 +7,7 @@ import { construirCola } from '../progreso/repaso';
 import { crearPlanificador, intervalosPrevistos, type Nota, type Planificador } from '../progreso/fsrs';
 import { leerAjustes } from '../progreso/ajustes';
 import { useAhora } from '../progreso/hooks';
+import { useNoCortar } from '../lib/recarga';
 
 const BOTONES: { nota: Nota; texto: string; clase: string }[] = [
   { nota: 1, texto: 'Otra vez', clase: 'n1' },
@@ -40,6 +41,8 @@ export default function Repaso() {
   const actual = cola ? (cola.vencidas[0] ?? cola.nuevas[0]) : undefined;
   const restantes = cola ? cola.vencidas.length + cola.nuevas.length : 0;
   const mostrada = !!actual && mostradaDe === actual.id;
+  // repaso empezado: la versión nueva entra al cambiar de página. `mostradaDe` y no `mostrada`, que se apaga antes de sumar `hechas`
+  useNoCortar(mostradaDe !== null || hechas > 0);
   const intervalos = useMemo(() => (plan && p && actual ? intervalosPrevistos(plan, p, actual.id, ahora) : null), [plan, p, actual, ahora]);
 
   const calificar = async (nota: Nota) => {

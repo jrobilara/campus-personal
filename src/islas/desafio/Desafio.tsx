@@ -15,6 +15,7 @@ import Ronda, { type Partida } from './Ronda';
 import Simulacro from './Simulacro';
 import { deposito } from './deposito';
 import { nombreTema, Titulo, type Datos } from './comun';
+import { useNoCortar } from '../../lib/recarga';
 import { useAhora } from '../../progreso/hooks';
 
 type Pantalla = { tipo: 'menu' } | { tipo: 'ronda'; partida: Partida } | { tipo: 'simulacro'; estado: EstadoSimulacro };
@@ -47,6 +48,7 @@ export default function Desafio() {
   useEffect(cargar, [cargar]);
 
   const progreso = useProgreso();
+  useNoCortar(pantalla.tipo !== 'menu'); // ronda, simulacro o su resultado a la vista
 
   const abrir = (p: Pantalla) => { setVez((v) => v + 1); setPantalla(p); window.scrollTo(0, 0); };
   const volver = () => abrir({ tipo: 'menu' });
