@@ -1,0 +1,208 @@
+tarjetas:
+  - id: t-coulomb-distancia
+    frente: Si triplicás la distancia entre dos cargas puntuales quietas, ¿qué pasa con la fuerza?
+    dorso: Queda en la novena parte, porque va con uno sobre la distancia al cuadrado.
+    fuente: openstax-up2
+  - id: t-linea-campo
+    frente: ¿Qué indica la tangente a una línea de campo eléctrico?
+    dorso: La dirección del campo en ese punto, o sea la de la fuerza sobre una carga positiva; no la de la velocidad.
+    fuente: openstax-up2
+  - id: t-gauss-simetria
+    frente: ¿Cuándo sirve la ley de Gauss para despejar el campo?
+    dorso: Cuando hay simetría esférica, cilíndrica o plana.
+    fuente: openstax-up2
+  - id: t-potencial-cero
+    frente: ¿Puede haber un punto con potencial cero y campo distinto de cero?
+    dorso: Sí, por ejemplo en el medio de dos cargas iguales y opuestas, con el cero en el infinito.
+    fuente: openstax-up2
+  - id: t-fuerza-trabajo
+    frente: ¿Por qué un campo magnético no le cambia la rapidez a una carga?
+    dorso: Porque su fuerza es siempre perpendicular a la velocidad y no hace trabajo.
+    fuente: openstax-up2
+  - id: t-solenoide
+    frente: ¿Qué hipótesis pide la fórmula $B = \mu_0 n I$?
+    dorso: Un solenoide largo frente a su radio y un punto en el interior.
+    fuente: openstax-up2
+  - id: t-lenz
+    frente: ¿A qué se opone la corriente inducida?
+    dorso: Al cambio de flujo magnético, no al campo en sí.
+    fuente: openstax-up2
+  - id: t-faraday-constante
+    frente: Un campo magnético muy fuerte y constante atraviesa una bobina quieta. ¿Qué tensión induce?
+    dorso: Ninguna, porque el flujo no cambia.
+    fuente: openstax-up2
+  - id: t-capacitor-d
+    frente: En un capacitor de placas paralelas, ¿qué le pasa a la capacidad si duplicás la separación?
+    dorso: Cae a la mitad, mientras siga siendo chica frente al tamaño de las placas.
+    fuente: openstax-up2
+  - id: t-alta-frecuencia
+    frente: ¿Por qué una frecuencia alta induce más tensión en la misma bobina con el mismo flujo pico?
+    dorso: Porque el flujo cambia más rápido, y la tensión es proporcional a esa velocidad de cambio.
+    fuente: openstax-up2
+
+ejercicios:
+  - id: e-fem-bobina
+    tipo: numerico
+    enunciado: Una bobina quieta de 200 vueltas y 5 cm² está atravesada en forma perpendicular por un campo parejo de 0,4 T, que baja a cero de manera pareja en 20 ms. ¿Cuánto vale la tensión inducida, en volts y en módulo?
+    respuesta: 2
+    tolerancia:
+      absoluta: 0.05
+    unidad: V
+    explicacion: |
+      $\Delta\Phi = 0{,}4\ \text{T} \times 5\times10^{-4}\ \text{m}^2 = 2\times10^{-4}$ Wb por vuelta. Entonces $|\varepsilon| = 200 \times 2\times10^{-4}\ \text{Wb} / 0{,}020\ \text{s} = 2$ V.
+    erroresComunes:
+      - valor: 0.01
+        explicacion: Te faltó multiplicar por las 200 vueltas.
+      - valor: 20000
+        explicacion: Usaste el área en cm². Son 5 × 10⁻⁴ m².
+      - valor: 0.002
+        explicacion: Usaste 20 como segundos. Son 0,020 s.
+    fuente: openstax-up2
+  - id: e-campo-cable
+    tipo: numerico
+    enunciado: Por un cable recto muy largo circulan 4 A. ¿Cuánto vale el campo magnético a 2 cm del cable? Respondé en microteslas (µT).
+    respuesta: 40
+    tolerancia:
+      absoluta: 0.5
+    unidad: µT
+    explicacion: |
+      $B = \dfrac{\mu_0 I}{2\pi r} = \dfrac{4\pi\times10^{-7}\times 4}{2\pi\times 0{,}02} = 4\times10^{-5}$ T, o sea 40 µT.
+    erroresComunes:
+      - valor: 251.3
+        explicacion: Te faltó el 2π del denominador.
+      - valor: 0.4
+        explicacion: Usaste la distancia en cm. Son 0,02 m.
+    fuente: openstax-up2
+  - id: e-energia-capacitor
+    tipo: numerico
+    enunciado: Un capacitor de placas paralelas con aire tiene placas de 100 cm² separadas 0,5 mm y se conecta a 12 V. ¿Cuánta energía guarda, en nanojoules? Usá ε₀ = 8,85 × 10⁻¹² F/m.
+    respuesta: 12.7
+    tolerancia:
+      absoluta: 0.2
+    unidad: nJ
+    explicacion: |
+      $C = \varepsilon_0 A/d = 8{,}85\times10^{-12}\times 0{,}01 / 5\times10^{-4} = 1{,}77\times10^{-10}$ F. Después, $U = \tfrac12 CV^2 = \tfrac12\times 1{,}77\times10^{-10}\times 144 = 1{,}27\times10^{-8}$ J $= 12{,}7$ nJ.
+    erroresComunes:
+      - valor: 25.5
+        explicacion: Te faltó el un medio de la fórmula de la energía.
+      - valor: 1.06
+        explicacion: Usaste V en lugar de V al cuadrado.
+    fuente: openstax-up2
+  - id: e-orden-lenz
+    tipo: ordenar
+    enunciado: Un imán baja hacia una espira apoyada en la mesa, con el polo norte hacia abajo. Ordená el razonamiento de Lenz para hallar el sentido de la corriente.
+    pasos:
+      - Ver hacia dónde apunta el campo del imán a través de la espira y si ese flujo crece o se achica.
+      - Con eso, decidir hacia dónde apunta el campo de la corriente inducida para oponerse al cambio.
+      - Con la mano derecha, hallar qué sentido de corriente produce ese campo inducido.
+    explicacion: El campo sale del polo norte, así que atraviesa la espira hacia abajo y crece. El inducido apunta hacia arriba, y para eso la corriente es antihoraria vista desde arriba.
+    fuente: openstax-up2
+  - id: e-fuerza-electron
+    tipo: opcion-multiple
+    enunciado: Un **electrón** se mueve hacia el este en una zona con campo magnético parejo hacia el norte. ¿Hacia dónde es la fuerza?
+    opciones:
+      - texto: Hacia abajo
+        correcta: true
+        explicacion: Con la mano derecha, este por norte da arriba. Como la carga es negativa, se invierte.
+      - texto: Hacia arriba
+        explicacion: Ese es el resultado para una carga positiva.
+      - texto: Hacia el norte
+        explicacion: La fuerza magnética es perpendicular al campo, no va en su dirección.
+      - texto: Hacia el oeste
+        explicacion: La fuerza magnética es perpendicular a la velocidad, así que no puede frenarlo de frente.
+    fuente: openstax-up2
+  - id: e-parejas-campo-potencial
+    tipo: emparejar
+    enunciado: Uní cada punto con lo que pasa ahí con el campo E y el potencial V. Tomá V = 0 en el infinito.
+    pares:
+      - { izquierda: A mitad de camino entre dos cargas positivas iguales, derecha: E es cero y V no es cero }
+      - { izquierda: A mitad de camino entre una carga +q y una −q, derecha: V es cero y E no es cero }
+      - { izquierda: Entre las placas de un capacitor cargado y lejos de los bordes, derecha: E es parejo y V cambia en forma lineal }
+    distractores: [E y V son cero]
+    explicacion: El campo es un vector y puede cancelarse; el potencial es un número y suma con signo. El campo mide cómo cambia V, no cuánto vale.
+    fuente: openstax-up2
+
+problemas:
+  - id: p-brujula-cable
+    enunciado: "Con una pila AA en portapila, una resistencia de 10 Ω y al menos 1 W, y cable aislado fino, armá 5 vueltas de un rectángulo grande (unos 30 cm de lado) y poné en serie la resistencia. Apoyá un lado del rectángulo, con sus 5 cables juntos, a 1 cm arriba de una brújula, alineado con la aguja, lejos de objetos de hierro. Conectá la pila unos segundos, anotá para qué lado gira la aguja, desconectá, invertí la pila y repetí. Nunca conectes la pila sin la resistencia. Antes de conectar, predecí el giro con la mano derecha y la cuenta: unos 0,15 A y unos 15 µT."
+    fuente: openstax-up2
+    ubicacion: "§12.2"
+    dificultad: basico
+  - id: p-capacitor-casero
+    enunciado: "Poné una hoja A4 entre dos hojas de papel de aluminio de 18 × 25 cm, centradas para que no se toquen entre sí, con un libro encima, sin conectar nada más. Medí la capacidad con un multímetro que tenga esa función, con las puntas en los dos aluminios. Compará con κ·ε₀·A/d (κ del papel: 3,7; d: el grosor de la hoja, que podés sacar midiendo 100 hojas juntas y dividiendo por 100) y explicá la diferencia."
+    fuente: openstax-up2
+    ubicacion: "§8.1 y §8.5 (tabla 8.1)"
+    dificultad: intermedio
+  - id: p-solenoide-diseno
+    enunciado: Querés 2 mT en el interior de un solenoide de 20 cm de largo y 2 cm de radio con 0,5 A. Calculá cuántas vueltas necesitás, su inductancia y la energía que guarda, y decí qué hipótesis usaste.
+    fuente: openstax-up2
+    ubicacion: "§12.6, §14.2 y §14.3"
+    dificultad: avanzado
+
+trivia:
+  - id: q-unidad-b
+    pregunta: ¿En qué unidad del SI se mide el campo magnético B?
+    opciones:
+      - { texto: Tesla, correcta: true }
+      - { texto: Weber }
+      - { texto: Henrio }
+      - { texto: Faradio }
+    explicacion: El weber es de flujo, el henrio de inductancia y el faradio de capacidad.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §11.2
+  - id: q-cable-doble-distancia
+    pregunta: Al doble de distancia de un cable recto muy largo, el campo magnético es
+    opciones:
+      - { texto: La mitad, correcta: true }
+      - { texto: La cuarta parte }
+      - { texto: Igual }
+      - { texto: El doble }
+    explicacion: Va como uno sobre r. La cuarta parte es lo que pasa con una carga puntual.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §12.2
+  - id: q-cables-paralelos
+    pregunta: Dos cables paralelos llevan corriente en el mismo sentido. ¿Qué hacen?
+    opciones:
+      - { texto: Se atraen, correcta: true }
+      - { texto: Se repelen }
+      - { texto: No se ejercen fuerza }
+      - { texto: Giran hasta quedar cruzados }
+    explicacion: Con sentidos iguales se atraen y con sentidos opuestos se repelen, al revés de lo que pasa con las cargas.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §12.3
+  - id: q-flujo-carga-afuera
+    pregunta: Una carga está justo afuera de una caja cerrada que no tiene cargas adentro. ¿Cuánto vale el flujo eléctrico neto por la caja?
+    opciones:
+      - { texto: Cero, correcta: true }
+      - { texto: "q/ε₀" }
+      - { texto: "q/(6ε₀)" }
+      - { texto: Depende de qué tan cerca esté }
+    explicacion: Todo lo que entra vuelve a salir. El campo en las caras no es cero, pero el flujo neto sí.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §6.2
+  - id: q-desplazamiento
+    pregunta: ¿Qué le agregó Maxwell a la ley de Ampère?
+    opciones:
+      - { texto: Que un campo eléctrico que cambia produce campo magnético, correcta: true }
+      - { texto: Que un campo magnético que cambia produce campo eléctrico }
+      - { texto: Que existen polos magnéticos sueltos }
+      - { texto: Que la carga eléctrica se conserva solo en conductores }
+    explicacion: El campo eléctrico inducido por uno magnético que cambia es la ley de Faraday.
+    dificultad: avanzado
+    fuente: openstax-up2
+    ubicacion: §16.1
+  - id: q-capacitor-energia
+    pregunta: Si duplicás la tensión de un capacitor, la energía guardada
+    opciones:
+      - { texto: Se multiplica por cuatro, correcta: true }
+      - { texto: Se duplica }
+      - { texto: No cambia }
+      - { texto: Se reduce a la mitad }
+    explicacion: La capacidad no cambia y la energía va con la tensión al cuadrado.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §8.3
