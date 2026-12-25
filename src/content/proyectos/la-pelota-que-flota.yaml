@@ -35,7 +35,7 @@ pasos:
   - id: s-mecanica
     titulo: "Que el aire levante la pelota"
     detalle: |-
-      Armá el ventilador abajo, soplando hacia arriba, con la rejilla puesta; encima el embudo y el tubo vertical. Dejá libre la entrada de aire y la salida de arriba. Con la fuente **desenchufada**, conectá el ventilador directo a los 12 V respetando la polaridad, meté la pelota y enchufá, con la cara apartada de la boca del tubo.
+      Armá el ventilador abajo, soplando hacia arriba, con la rejilla puesta; encima el embudo y el tubo vertical. Dejá libre la entrada de aire y la salida de arriba. Medí primero la fuente sola con el multímetro: unos 12 V de continua, y marcá cuál es el positivo. Con la fuente **desenchufada**, conectá el ventilador directo a los 12 V respetando la polaridad, meté la pelota y enchufá, con la cara apartada de la boca del tubo.
 
       La pelota tiene que subir con ganas, aunque salga del tubo (poné un tope que no cruce el centro, un aro o dos alambres pegados a la pared, porque ahí arriba va a mirar el sensor). Si apenas vibra: sellá las juntas con cinta, probá un tubo más ajustado o un ventilador con más presión. No sigas hasta lograrlo.
   - id: s-circuito
@@ -47,7 +47,7 @@ pasos:
 
       El diodo 1N5822 va en paralelo con el ventilador, con la franja (cátodo) hacia +12 V: se come el pico de tensión que genera el motor al cortar.
 
-      El ESP32 se alimenta por USB; los 12 V **nunca** tocan una pata de la placa. Ventilador de 4 cables: usá solo alimentación y negativo. Antes de enchufar, medí con el multímetro que no haya continuidad entre +12 V y GND.
+      El ESP32 se alimenta por USB; los 12 V **nunca** tocan una pata de la placa. Ventilador de 4 cables: usá solo alimentación y negativo. Sin enchufar, medí que no haya continuidad entre +12 V y GND. Eso no descubre un diodo al revés: ponelo a prueba con el tester en modo diodo, punta roja en el drenador y negra en +12 V. Tiene que marcar entre 0,1 y 0,4 V; si no, está al revés o flojo, y al arrancar el ventilador sería un corto.
     fuente: ao3400
   - id: s-sensor
     titulo: "Medí la distancia a la pelota"
@@ -78,7 +78,7 @@ pasos:
       }
       ```
 
-      Con la pelota apoyada abajo anotá la lectura: es `CERO_MM`. Movela con un alambre a alturas conocidas (10, 20, 30 cm) y compará. El tubo puede reflejar: si la lectura no sigue a la pelota, probá otro tubo o acercá más el sensor.
+      Con la pelota apoyada abajo anotá la lectura: es `CERO_MM`. Con los 12 V desenchufados, movela con un alambre a alturas conocidas (10, 20, 30 cm) y compará. El tubo puede reflejar: si la lectura no sigue a la pelota, probá otro tubo o acercá más el sensor.
     fuente: vl53-lib
   - id: s-filtro
     titulo: "Sacá el ruido sin agregar mucho retardo"
@@ -251,7 +251,7 @@ pasos:
         if (c == 'p') pid.kp = v;
         if (c == 'i') { pid.ki = v; pid.integral = 0; }
         if (c == 'd') pid.kd = v;
-        if (c == 'b') { pid.base = v; pid.minimo = v - 0.15f; pid.maximo = v + 0.15f; }
+        if (c == 'b') { pid.base = v; pid.minimo = mayor(v - 0.15f, 0); pid.maximo = menor(v + 0.15f, 1); }
         if (c == 'a') manual = acotar(v, 0, 1);
         if (c == 'c') { manual = -1; pid.integral = 0; pid.primera = true; }
         if (c == 'r') fija = v;
@@ -293,6 +293,7 @@ pasos:
         if (Serial.available()) {
           String l = Serial.readStringUntil('\n');
           l.trim();
+          l.replace(',', '.');   // «0,47» también vale
           if (l.length()) comando(l[0], l.substring(1).toFloat());
         }
         uint16_t mm = sensor.readRangeContinuousMillimeters();
@@ -315,7 +316,7 @@ pasos:
   - id: s-abierto
     titulo: "Lazo abierto: mirá cómo se escapa"
     detalle: |-
-      Cargá `pelota.ino`, abrí el monitor serie a 115200 con «Nueva línea» (sin fin de línea, cada comando frena el lazo un segundo) y probá `a 0.3`, `a 0.4`, `a 0.5`… hasta encontrar el ciclo con el que la pelota flota más o menos quieta. Ese es tu **base**. Anotá cuánto aguanta sin ir al piso o al techo, y cuánto hay que moverlo para cambiar de altura: casi nada.
+      Con los 12 V todavía desenchufados, cargá `pelota.ino`. Recién entonces enchufalos: el ventilador tiene que quedar **quieto**. Si gira solo, desenchufá: fuente y drenador del MOSFET están cruzados. Abrí el monitor serie a 115200 con «Nueva línea» (sin fin de línea, cada comando frena el lazo un segundo) y probá `a 0.3`, `a 0.4`, `a 0.5`… hasta encontrar el ciclo con el que la pelota flota más o menos quieta. Ese es tu **base**. Anotá cuánto aguanta sin ir al piso o al techo, y cuánto hay que moverlo para cambiar de altura: casi nada.
 
       Si el ventilador zumba o no responde parejo con 25 kHz, probá 100 Hz en `ledcAttach` (algunos no toleran que se les corte la alimentación tan rápido). Si no arranca por debajo de cierto ciclo, anotalo: la base menos 0,15 tiene que quedar por encima.
   - id: s-ajuste
@@ -335,7 +336,7 @@ pasos:
       Terminá mostrándola: girá la perilla y que la pelota la siga.
 listoCuando:
   - "`prueba.cpp` pasa, y falla si invertís el signo de la derivada o sacás el tope de salida"
-  - "La pelota sigue una altura entre 5 y 35 cm que cambiás con la perilla, sin tocar el piso ni el techo del tubo"
+  - "La pelota sigue una altura entre 5 y 35 cm que cambiás girando despacio la perilla, sin tocar el piso ni el techo del tubo"
   - "Tras un soplido vuelve sola a menos de 2 cm en menos de 5 segundos, tres veces seguidas"
   - "Tenés la tabla de tres ajustes con su tiempo de vuelta"
 seguridad:

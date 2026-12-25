@@ -246,3 +246,9 @@ y coaxil con conector SMA macho"
 ## Sin comprobar
 
 Nada armado: ni sonido real, ni ventilador, sensor en el tubo, receptor, antena o amplificador. Tampoco la compilación para ESP32, los precios ni Windows. La disposición de patas del BD139 vista de frente y del AO3400A sale de oficio y del dibujo de las hojas, no de una pieza en la mano.
+
+## Cierre (2026-12-25, director)
+
+Los 14 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
