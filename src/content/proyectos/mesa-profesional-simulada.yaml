@@ -173,7 +173,7 @@ pasos:
   - id: s-informe-2
     titulo: "Parte 2: problemas, tendencia, garantías y artículos"
     detalle: |-
-      Sigue (con funciones de ventana):
+      Sigue:
       ```
       tabla("Candidatos a problema", """SELECT equipo, sintoma, count(*) AS veces,
         sum(reabierto) AS reabiertos FROM tickets WHERE tipo = 'incidente'
@@ -183,7 +183,9 @@ pasos:
         entran - lag(entran) OVER (ORDER BY semana) AS contra_anterior,
         sum(entran) OVER (ORDER BY semana) AS acumulado FROM s""")
       tabla("Garantías por vencer", """SELECT id, sector, garantia FROM equipos
-        WHERE garantia <= date('now', '+60 days') ORDER BY garantia LIMIT 10""")
+        WHERE garantia BETWEEN date('now') AND date('now', '+60 days')""")
+      tabla("Vencidas por sector", """SELECT sector, count(*) AS vencidas FROM equipos
+        WHERE garantia < date('now') GROUP BY sector ORDER BY vencidas DESC""")
       cubiertos = {l.split(":", 1)[1].strip()
                    for f in pathlib.Path("articulos").glob("*.md")
                    for l in f.read_text(encoding="utf-8").splitlines()
@@ -191,8 +193,6 @@ pasos:
       sintomas = [s for (s,) in db.execute("SELECT sintoma FROM tickets")]
       con = sum(s in cubiertos for s in sintomas)
       print(f"\nartículos cubren {con} de {len(sintomas)} tickets")
-      tabla("Artículos usados", """SELECT articulo, count(*) AS usos,
-        sum(alcanzo = 'si') AS alcanzaron FROM atencion GROUP BY articulo""")
       ```
   - id: s-articulos
     titulo: "Escribí artículos para lo que más se repite"
@@ -243,7 +243,11 @@ pasos:
           sys.exit("ese ticket ya está registrado")
       print("anotado")
       ```
-      Ejemplo: `python3 registrar.py mesa.db 13 KB-01 no "faltaba revisar la cola"`, usando el número y el artículo de un ticket con el mismo síntoma. Cada `no` es una corrección al artículo, en el momento. Volvé a correr el informe y mirá «Artículos usados»: cuántas veces alcanzó cada uno.
+      Ejemplo: `python3 registrar.py mesa.db 26 KB-01 no "faltaba revisar la cola"`, con un ticket del mismo síntoma que el artículo (el 26 es `no imprime`). Cada `no` es una corrección al artículo, en el momento. Te faltarán artículos para otros síntomas: escribilos. Al final de `informe.py` agregá esto y corrélo: cuántas veces alcanzó cada uno.
+      ```
+      tabla("Artículos usados", """SELECT articulo, count(*) AS usos,
+        sum(alcanzo = 'si') AS alcanzaron FROM atencion GROUP BY articulo""")
+      ```
   - id: s-problema
     titulo: "Encontrá el problema detrás de los tickets"
     detalle: |-
@@ -268,9 +272,9 @@ pasos:
       `tablero.md`, con la salida del informe pegada y tres decisiones. Cada una: el número que la motiva, qué se cambia, qué esperás que pase y con qué consulta lo vas a revisar. Por ejemplo: un artículo más para el síntoma sin cubrir; renovar primero las garantías vencidas del sector que más reclama; mover una prioridad cuyo plazo nunca se cumple. Un porcentaje sobre muy pocos tickets no alcanza para decidir: mirá la columna de cantidad.
       Practicá contarlo en tres minutos: problema, dato, decisión, cómo lo verificás. Y decí que los datos son simulados.
 listoCuando:
-  - El informe corre sobre la base y muestra plazos, espera, reaperturas y cobertura de artículos
-  - Atendiste quince tickets y corregiste al menos un artículo que no alcanzó
-  - Tenés el problema, el cambio con vuelta atrás y el post-mortem escritos
+  - El informe dice que los artículos cubren al menos 150 de los 200 tickets
+  - La suma de `usos` en «Artículos usados» da 15, y cada `no` terminó en un cambio escrito en su artículo
+  - "Otra persona leyó el cambio y el post-mortem y pudo decir cómo se vuelve atrás, quién hace cada acción, cuándo y cómo se comprueba"
   - Mostrás un tablero con tres decisiones, cada una con su número y cómo se revisa
 seguridad:
   - Datos inventados; nada de tickets, nombres ni equipos de un lugar real

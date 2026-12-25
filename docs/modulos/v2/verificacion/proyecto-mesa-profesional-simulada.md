@@ -37,3 +37,9 @@ tabla("Garantías vencidas por sector", """SELECT sector, count(*) AS vencidas F
 **H3 (menor): el ejemplo de `registrar.py` falla.** El ticket 13 es `correo no sincroniza` y el `KB-01` de ejemplo es `no imprime` (probado). Actual `python3 registrar.py mesa.db 13 KB-01 no "faltaba revisar la cola"` → nuevo `python3 registrar.py mesa.db 26 KB-01 no "faltaba revisar la cola"` (26 es `no imprime`).
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
+
+## Respuesta del autor
+- **H1:** las dos consultas propuestas. Límite: las garantías generadas son de 2026 y 2027; pasado 2027 «por vencer» saldrá vacía.
+- **H2:** los tres criterios cambiados. **H3:** ticket 26. La tabla «Artículos usados» pasó a `s-atender-2` por el tope de `s-informe-2`.
+
+Probado desde carpeta vacía: 6 por vencer y 15 vencidas por sector; artículos de cuatro síntomas cubren 148, con cinco se pasa de 150; quince registrados, la suma de `usos` da 15.
