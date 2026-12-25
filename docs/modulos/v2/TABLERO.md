@@ -18,13 +18,13 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| Proyectos de datos y probabilidad (6): APROBADOS, en validación Opus | contenido/ampliacion | Opus a3c0fab610ebc33bc | aplicar con aplicarp.py, publicar |
+| Proyectos de datos y probabilidad (6): VALIDADOS y con arreglos aplicados (8e09353) | contenido/ampliacion | director | publicar junto con los 6 de servidores |
 | Proyectos de servidores y soporte (6): contraste con 1 grave, 12 medios; el autor corrige (04:21) | contenido/ampliacion | autor a31bf6d740006b267 · verif. a79893c862a695eb2 | ronda 2 |
-| Proyectos de matemática y física (3), escribiéndose | contenido/proyectos-matematica (worktree contenido-redes) | escritor nuevo (04:21) | verificar |
+| Proyectos de matemática y física (3), escribiéndose | contenido/proyectos-matematica (worktree contenido-redes) | autor ae8bd034721390f02 | verificar |
 | Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | autor afb14e41d34124285 | verificar |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: VALIDADOS, área encendida; check/build/unit/enlaces/capturas OK, e2e corriendo (04:20) | publica/cultura-8 (worktree contenido-electronica) | director | si da verde: merge a main, push, publicado.sh |
-| Cultura general 9 y 10: 9 escrito (ceb3259, SIN contraste), 10 escribiéndose. La rama publica/cultura quedó descartada porque arrastraba el 9 | contenido/cultura | autor a656af111a0df5c42 | verificar |
+| Cultura general 9 y 10: 9 escrito (ceb3259, SIN contraste), 10 escribiéndose; el 9 en contraste (a234ac2f8b2c03429, 04:23). La rama publica/cultura quedó descartada porque arrastraba el 9 | contenido/cultura | autor a656af111a0df5c42 | verificar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: proyectos de cultura (4) · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
@@ -58,3 +58,5 @@ Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya m
 - El `cwd` de la sesión cambia de worktree con cada `cd`: usar rutas absolutas.
 - Los nombres de los informes: `<slug>.md` en temas nuevos, `refuerzo-<slug>.md` en los de v1, `proyecto-<slug>.md` en proyectos.
 - Relojito: cron horario con el parte al dueño.
+
+Borradores: `/tmp` vive en RAM. Los terminados se pasaron a `/home/juan/.cache/campus-borradores/` (con enlace desde el scratchpad); los borra el director al cerrar la v2. Si falta memoria, mirar primero `df -h /tmp`.
