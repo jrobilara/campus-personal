@@ -17,6 +17,7 @@ export function useCaso(id: string) {
     intentos: c?.intentos ?? 0,
     mejor: c?.mejorResultado as ResultadoCaso | undefined,
     ultimo: c?.ultimoResultado as ResultadoCaso | undefined,
-    registrar: (r: ResultadoCaso) => void registrarCaso(id, r).catch((e) => console.warn('[caso] no pude guardar el resultado', e)),
+    /** Devuelve la promesa, igual que en los ejercicios. */
+    registrar: (r: ResultadoCaso) => registrarCaso(id, r),
   };
 }

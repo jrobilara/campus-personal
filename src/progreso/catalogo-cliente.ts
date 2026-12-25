@@ -31,6 +31,16 @@ function unaVez<T>(archivo: string, convertir: (x: unknown) => T): () => Promise
 export const cargarCatalogo = unaVez('catalogo.json', (x) => expandirCatalogo(x as CatalogoRed));
 export const cargarTarjetas = unaVez('tarjetas.json', (x) => x as TarjetasRed);
 
+/**
+ * El catálogo publicado ahora, sin pasar por la caché (`al-dia` no está entre los parámetros que el service worker ignora).
+ * Para borrar no alcanza con lo que conoce esta copia de la app. Sin conexión, falla.
+ */
+export async function cargarCatalogoPublicado(): Promise<Catalogo> {
+  const r = await fetch(url(`catalogo.json?al-dia=${Date.now()}`), { cache: 'no-store' });
+  if (!r.ok) throw new Error(`catalogo.json: ${r.status}`);
+  return expandirCatalogo((await r.json()) as CatalogoRed);
+}
+
 /** `null` mientras carga; `undefined` si falló. */
 function useCargado<T>(cargar: () => Promise<T>): T | null | undefined {
   const [c, setC] = useState<T | null | undefined>(null);

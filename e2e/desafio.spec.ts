@@ -97,3 +97,15 @@ test('sin red, el desafío y la trivia de un tema abren', async ({ page, context
   await page.goto('desafio/?tema=ejemplo/media-y-mediana');
   await expect(page.getByText('Solo del tema')).toBeVisible();
 });
+
+test('desafío: al volver a la pestaña después de medianoche se ofrece el de hoy', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-03-10T23:50:00-03:00'));
+  await page.goto('desafio/');
+  await page.getByRole('button', { name: 'Jugar el de hoy' }).press('Enter');
+  for (let i = 0; i < 5; i++) await responderConTeclado(page);
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page.getByTestId('desafio-hecho')).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-03-11T08:00:00-03:00'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByRole('button', { name: 'Jugar el de hoy' })).toBeVisible({ timeout: 5000 });
+});

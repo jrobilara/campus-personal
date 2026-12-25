@@ -94,3 +94,30 @@ test('antes de hidratar, los ejercicios no se pueden usar (enviar el formulario 
   await expect(page.locator('.ejercicio[data-tipo=emparejar]').getByRole('combobox').first()).toBeDisabled();
   await ctx.close();
 });
+
+test('caso de guardia: si no se puede guardar el resultado, se avisa', async ({ page }) => {
+  await page.goto('ejemplo/');
+  const caso = page.getByTestId('caso-guardia');
+  await hidratado(caso);
+  await expect(caso.getByTestId('intentos-caso')).toHaveText('Intentos: 0');
+  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; });
+  for (let i = 0; i < 8 && (await caso.getByTestId('desenlace').count()) === 0; i++) {
+    await caso.locator('.decision-opciones button').first().click();
+    await caso.getByRole('button', { name: 'Seguir' }).click();
+  }
+  await expect(caso.getByRole('alert')).toContainText('No pude guardar este resultado');
+});
+
+test('"Probar de nuevo" deja el foco dentro del ejercicio (opción múltiple y verdadero/falso)', async ({ page }) => {
+  for (const tipo of ['opcion-multiple', 'verdadero-falso']) {
+    await page.goto('ejemplo/');
+    const ej = page.locator(`.ejercicio[data-tipo=${tipo}]`).first();
+    await hidratado(ej);
+    if (tipo === 'opcion-multiple') {
+      await ej.getByRole('radio').first().check();
+      await ej.getByRole('button', { name: 'Corregir' }).click();
+    } else await ej.getByRole('button', { name: 'Verdadero' }).click();
+    await ej.getByRole('button', { name: 'Probar de nuevo' }).click();
+    await expect(tipo === 'opcion-multiple' ? ej.getByRole('radio').first() : ej.getByRole('button', { name: 'Verdadero' }), tipo).toBeFocused();
+  }
+});

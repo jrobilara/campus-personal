@@ -1,6 +1,6 @@
 // SimMaquinaEstados (SIMULADORES.md §2.9): diagrama de estados con el estado actual resaltado, eventos válidos, log con hora simulada y controles propios de cada preset.
 // La lógica de cada máquina vive en ./maquina-estados/*.ts (módulos puros, con tests); acá solo se dibuja.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Boton, Botones, Interruptor, Lecturas, Leyenda, Selector, Slider, useBucle, useVisible } from './ui';
 import { num } from './formato';
@@ -138,6 +138,7 @@ function Diagrama({ preset, sim }: { preset: PropsSimMaquinaEstados['preset']; s
   const idxViva = ult ? plano.flechas.findIndex((f) => f.de === ult.de && f.a === ult.a) : -1;
   const viva = idxViva >= 0 ? plano.flechas[idxViva] : undefined;
   const nodos = new Map<string, NodoDef>(def.diagrama.nodos.map((n) => [n.id, n]));
+  const idSombra = `sm-sombra-${useId()}`; // dos diagramas en una página no pueden compartir el id
 
   return (
     <div className="sim-lienzo sm-lienzo" ref={caja}>
@@ -146,7 +147,7 @@ function Diagrama({ preset, sim }: { preset: PropsSimMaquinaEstados['preset']; s
         aria-label={`Diagrama de estados. Estado actual: ${estado}.`}
       >
         <defs>
-          <filter id="sm-sombra" x="-20%" y="-20%" width="140%" height="150%">
+          <filter id={idSombra} x="-20%" y="-20%" width="140%" height="150%">
             <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="currentColor" floodOpacity="0.18" />
           </filter>
         </defs>
@@ -175,7 +176,7 @@ function Diagrama({ preset, sim }: { preset: PropsSimMaquinaEstados['preset']; s
           const x0 = c.cx - c.w / 2, y0 = c.cy - c.h / 2;
           return (
             <g key={c.id} className={clases} data-nodo={c.id} data-activo={es ? 'true' : 'false'} aria-current={es ? 'true' : undefined}>
-              <rect x={x0} y={y0} width={c.w} height={c.h} rx={10} ry={10} filter={es ? 'url(#sm-sombra)' : undefined} />
+              <rect x={x0} y={y0} width={c.w} height={c.h} rx={10} ry={10} filter={es ? `url(#${idSombra})` : undefined} />
               <NodoTexto n={n} cx={c.cx} cy={c.cy} />
               {notas[c.id] && <text className="sm-nota-nodo" x={c.cx} y={y0 + c.h + 14} textAnchor="middle">{notas[c.id]}</text>}
             </g>

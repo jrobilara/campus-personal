@@ -175,6 +175,20 @@ export function contarHuerfanos(p: Progreso, c: Catalogo): number {
     }, 0)
   );
 }
+/** Lo que conoce cualquiera de los dos catálogos: la copia instalada y la publicada pueden ir desfasadas. */
+export function unirCatalogos(a: Catalogo, b: Catalogo): Catalogo {
+  const proyectos = new Map(a.proyectos.map((x) => [x.id, x]));
+  for (const x of b.proyectos) proyectos.set(x.id, { ...x, pasos: [...new Set([...(proyectos.get(x.id)?.pasos ?? []), ...x.pasos])] });
+  return {
+    areas: a.areas,
+    temas: a.temas,
+    tarjetas: [...a.tarjetas, ...b.tarjetas],
+    ejercicios: [...a.ejercicios, ...b.ejercicios],
+    casos: [...a.casos, ...b.casos],
+    preguntas: [...a.preguntas, ...b.preguntas],
+    proyectos: [...proyectos.values()],
+  };
+}
 /** El historial (simulacros, récords, desafíos) no se limpia. */
 export function limpiarHuerfanos(p: Progreso, c: Catalogo): Progreso {
   const ids = idsDelCatalogo(c);
