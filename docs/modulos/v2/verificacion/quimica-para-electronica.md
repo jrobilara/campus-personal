@@ -88,3 +88,34 @@ Aplicados los 9.
 - **H4 y H8:** aplicados.
 - **H5:** en vez de solo enlazar, plomo, lavado, anteojos y quemaduras van en el tema, citados a MIT EHS-0167 §3.3 (abierto), y además el enlace.
 - **H6:** aplicado; para la cinta cito EPA, "Used Household Batteries" (abierta), y Energizer preg. 8 para el cortocircuito.
+
+## Cierre de ronda 2
+
+Leído sobre el tema actual (commit d452c6e).
+
+| # | Estado | Cómo se comprobó |
+|---|---|---|
+| H1 | Cerrado | Intuición, cuenta, `p-tabla-pares`, `p-limon-interna` y `e-orden-celda` dicen lo mismo: en el limón reacciona H⁺ y da cerca de 0,9 V (Goodisman). El ejemplo de la práctica da 60 µA y 5 kΩ. Ninguna trivia dependía. |
+| H2 | Cerrado | No recargar lo que no diga «recargable» y cargador aprobado: Energizer preg. 3, releída. |
+| H3 | Cerrado | 15 minutos en piel (Energizer 13); ojos y limpieza con vinagre al 50 % (FAQ de Duracell, releída). Lo demás está marcado como oficio. |
+| H4 | Cerrado | Serie galvánica separada de la tabla estándar. |
+| H5 | Cerrado | Plomo, lavado, papel húmedo, anteojos, punta, pinzas, soporte y espera: MIT EHS-0167 §3.3, releído. El enlace a `del-esquema-a-la-placa` existe en esta rama y en `contenido-electronica`. |
+| H6 | Cerrado | Cinta o bolsa (EPA, «Handling precautions») y cortocircuito (Energizer 8). |
+| H7 | Cerrado | El `<Ojo>` tiene citas y el enlace existe; ver N1 por lo que quedó corto. |
+| H8 y H9 | Cerrados | La costra está marcada como oficio; no abrir ni perforar, con el manual de Energizer. |
+
+Qué pudo romper: 15 fórmulas y YAML pasan; sin fuentes sin declarar; 7 de trivia, 6 ejercicios, 3 problemas. No corrí build.
+
+### Nuevo, abierto
+
+**N1 (medio): con una batería que humea, el tema solo dice «dejá de usarla».** Además el arreglo sacó «golpeada» y «caliente», que estaban antes. El tema enlazado dice que si silba, humea o se prende hay que salir y llamar a los bomberos, pero lo presenta acá como algo para cuando «se prende».
+
+Actual:
+
+> Si humea, silba, está perforada o hinchada, dejá de usarla<Cita f="usfa-litio" />; qué hacer si se prende está en [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/).
+
+Nuevo:
+
+> Si está hinchada o perforada, dejá de usarla<Cita f="usfa-litio" />; lo mismo si se golpeó o se calienta (criterio de oficio). Si silba, humea o se prende, salí del lugar, avisá y llamá a los bomberos, sin agarrarla (criterio de oficio; el detalle está en [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/)).
+
+**Estado del tema: OBSERVADO · 1 abierto**
