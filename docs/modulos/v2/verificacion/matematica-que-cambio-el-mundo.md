@@ -69,3 +69,17 @@ El sistema es de 1977 y el artículo de 1978 (el año 1977 es de oficio).
 - G2: Noether con sus condiciones (principio de acción, simetría continua de la acción), citando la traducción del artículo de 1918 (`noether18`, leídos resumen y §1); tarjeta, trivia, resorte y `p-pared` aclaran el rozamiento.
 - M1: abrí el ensayo de Schneier; crédito a Cocks, y Diffie y Hellman por la idea de clave pública (`rsa78`, secciones I y II).
 - m1, m2: aplicados.
+
+## Cierre de ronda 2 (2026-12-25, `git diff 61f319e..ff1e927`)
+
+Releí solo lo cambiado y busqué en el tema las otras menciones de cero, Noether y RSA. Abrí en esta ronda la traducción de Noether en arXiv (resumen y §1), el ensayo de Schneier y las secciones I y II del artículo de RSA. `chk.py`: 1133 palabras, sin campos YAML cortados; `practica.yaml` se lee sin error.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| G1 marcas del cero | cerrado | 700 a. C. (marca) y 400 a. C. (dos cuñas), solo entre cifras, como MacTutor (ronda 1). La trivia sobre la marca babilónica sigue coherente. |
+| G2 Noether | cerrado | §1, teorema I: invariancia de una integral de acción ante un grupo continuo finito da relaciones de conservación. Tema, `t-noether`, `q-noether`, resorte y `p-pared` piden la condición; `p-pared` es coherente: con rozamiento contra el piso el sistema deja de estar en las condiciones del texto aunque correr las masas no cambie las ecuaciones. |
+| M1 crédito de RSA | cerrado | GCHQ: Ellis con Cocks. Schneier: Cocks describió en 1973 lo que en esencia es RSA. El artículo de 1978 atribuye el concepto de clave pública a Diffie y Hellman (referencia de noviembre de 1976) y dice que no dieron una implementación. |
+| m1 `loc` | cerrado | «sección IX»; `ubicacion` actualizada. |
+| m2 «lo usaron» | cerrado | «publicaron, apoyándose en él». |
+
+**Estado del tema: APROBADO · 0 abiertos**
