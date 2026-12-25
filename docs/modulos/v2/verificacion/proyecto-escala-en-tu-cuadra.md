@@ -58,3 +58,8 @@ Sobre `9d8c756` (2026-12-25). Armado de nuevo desde una carpeta vacía; el paso 
 - nuevo: `elif "." not in dicho or not input(f"Entiendo {f'{valor:.10g}'.replace('.', ',')}. Enter si está bien, n si no: "):`
 
 Estado del tema: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
+
+## Cierre final (2026-12-25, director)
+E4, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos

@@ -156,7 +156,7 @@ pasos:
               valor = leer_numero(dicho)
               if not valor:
                   print("No me queda claro: 6000 o 6.000 es seis mil; decimales con coma")
-              elif "." not in dicho or not input(f"Entiendo {valor:.10g}. Enter si está bien, n si no: "):
+              elif "." not in dicho or not input(f"Entiendo {f'{valor:.10g}'.replace('.', ',')}. Enter si está bien, n si no: "):
                   return valor, dicho
       ```
 
