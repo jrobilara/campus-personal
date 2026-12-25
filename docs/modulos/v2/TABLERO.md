@@ -19,13 +19,13 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
 | TANDA: 6 proyectos de datos + 6 de servidores + cultura 9 y 10, VALIDADOS; check/unit/build/enlaces/capturas OK, e2e corriendo (04:56) | contenido/ampliacion (2d9ff06) | director | si da verde: merge a main, push, publicado.sh |
-| Proyectos de matemática y física (3): contraste con 1 grave, 4 medios; el autor corrige | contenido/proyectos-matematica (worktree contenido-redes) | autor ae8bd034721390f02 · verif. a5280b0d7a70aab63 | ronda 2 |
-| Proyectos de arquitecturas y software (6): escritos, en contraste | contenido/ia | verif. ae84f9a1beb69070f · autor afb14e41d34124285 | corregir |
+| Proyectos de matemática y física (3): corregidos, en ronda 2 | contenido/proyectos-matematica (worktree contenido-redes) | verif. a5280b0d7a70aab63 · autor ae8bd034721390f02 | Opus de proyectos |
+| Proyectos de arquitecturas y software (6): corregidos, en ronda 2 | contenido/ia | verif. ae84f9a1beb69070f · autor afb14e41d34124285 | Opus de proyectos |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
-| Proyectos de cultura general (4): escritos, en contraste | contenido/proyectos-cultura (worktree contenido-informatica) | verif. a653a3a5ec3244bcc · autor a5bf0f9710d2862d2 | corregir |
-| TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor (05:00) | revisar, integrar |
-| TRAMO 5: mapa de fuentes de los 11 temas | contenido/senales (worktree contenido-refuerzo) | investigador (05:00) | 3 escritores de temas |
+| Proyectos de cultura general (4): VALIDADOS y con arreglos aplicados | contenido/proyectos-cultura (worktree contenido-informatica) | director | publicar con los de matemática y software |
+| TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
+| TRAMO 5: mapa de fuentes de los 11 temas | contenido/senales (worktree contenido-refuerzo) | investigador af2e9a2cd14853222 | 3 escritores de temas |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: materias y cierre del tramo 4 · tramo 5 (SPEC-2).
