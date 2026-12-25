@@ -1,0 +1,184 @@
+tarjetas:
+  - id: t-pot-llave
+    frente: ¿Por qué una llave ideal no disipa potencia?
+    dorso: Abierta no tiene corriente y cerrada no tiene tensión; el producto es cero en los dos estados.
+    fuente: fiore-semi
+  - id: t-pot-lineal
+    frente: ¿Cuánto calor hace un regulador lineal?
+    dorso: La diferencia de tensión entre entrada y salida por la corriente de salida.
+    fuente: ti-7805
+  - id: t-pot-buck
+    frente: ¿Cuánto vale la salida de un reductor en conducción continua?
+    dorso: $V_o = D V_i$, con $D$ el ciclo útil.
+    fuente: ti-slva057
+  - id: t-pot-boost
+    frente: ¿Cuánto vale la salida ideal de un elevador en conducción continua?
+    dorso: $V_o = V_i / (1 - D)$.
+    fuente: ti-slva372
+  - id: t-pot-pico
+    frente: ¿Qué corriente tienen que soportar la llave, el diodo y la bobina?
+    dorso: La de pico, que es la media más la mitad del rizado.
+    fuente: ti-slva477
+  - id: t-pot-dcm
+    frente: ¿Qué es la conducción discontinua?
+    dorso: La corriente de la bobina llega a cero en parte del ciclo; ocurre con poca carga.
+    fuente: ti-slva057
+  - id: t-pot-frecuencia
+    frente: ¿Qué pérdidas crecen al subir la frecuencia de conmutación?
+    dorso: Las de conmutación, en forma lineal; las de conducción no dependen de ella.
+    fuente: ti-slpa009
+  - id: t-pot-muerto
+    frente: ¿Para qué sirve el tiempo muerto en un puente H?
+    dorso: Para que las dos llaves de una rama no queden cerradas a la vez y cortocircuiten la fuente.
+    fuente: ti-slaa602
+  - id: t-pot-lazo
+    frente: ¿Por qué importa el área de los lazos de corriente en la placa?
+    dorso: Las corrientes bruscas en lazos grandes irradian interferencia.
+    fuente: ti-an1149
+
+ejercicios:
+  - id: e-pot-ciclo
+    tipo: numerico
+    enunciado: |
+      Un elevador ideal tiene que sacar 9 V a partir de 6 V, en conducción continua. ¿Qué ciclo útil pide, en %?
+    respuesta: 33.3
+    tolerancia:
+      absoluta: 0.5
+    unidad: "%"
+    explicacion: |
+      $D = 1 - V_i/V_o = 1 - 6/9 = 0{,}333$.
+    erroresComunes:
+      - valor: 66.7
+        explicacion: Ese es $V_i/V_o$. El ciclo útil es lo que falta para llegar a uno.
+      - valor: 150
+        explicacion: Es el cociente $V_o/V_i$, y además un ciclo útil no puede pasar de 100 %.
+    fuente: ti-slva372
+  - id: e-pot-rizado
+    tipo: numerico
+    enunciado: |
+      Un reductor ideal de 12 V a 5 V trabaja a 200 kHz. Querés un rizado de corriente de 0,4 A. ¿Qué inductancia mínima necesitás, en µH?
+    respuesta: 36.5
+    tolerancia:
+      relativa: 0.03
+    unidad: µH
+    explicacion: |
+      $D = 5/12$. $L = (12-5) \cdot D / (f \, \Delta I_L) = 7 \cdot 0{,}417 / (2 \cdot 10^5 \cdot 0{,}4) = 36{,}5$ µH.
+    erroresComunes:
+      - valor: 87.5
+        explicacion: Te olvidaste de multiplicar por el ciclo útil.
+      - valor: 26
+        explicacion: Usaste la tensión de salida en vez de la diferencia entre entrada y salida.
+    fuente: ti-slva477
+  - id: e-pot-lineal
+    tipo: opcion-multiple
+    enunciado: Un regulador lineal baja 9 V a 5 V con 0,5 A. ¿Cuánto calor disipa?
+    opciones:
+      - texto: 2 W
+        correcta: true
+        explicacion: (9 − 5) V por 0,5 A.
+      - texto: 2,5 W
+        explicacion: Es la potencia que recibe la carga.
+      - texto: 4,5 W
+        explicacion: Es la potencia total que entrega la fuente.
+    fuente: ti-7805
+  - id: e-pot-orden
+    tipo: ordenar
+    enunciado: En un reductor con diodo en conducción continua, la llave está cerrada y está por abrirse. Ordená lo que ocurre a partir de ahí hasta que vuelve a cerrarse.
+    pasos:
+      - La llave se abre y la entrada deja de alimentar la bobina.
+      - La bobina invierte su tensión y el diodo empieza a conducir.
+      - La corriente de la bobina va bajando mientras circula por el diodo.
+      - La llave vuelve a cerrarse y el diodo queda en inversa.
+    explicacion: La bobina no deja cortar la corriente de golpe, así que se abre camino por el diodo y decae hasta el ciclo siguiente.
+    fuente: ti-slva057
+  - id: e-pot-parejas
+    tipo: emparejar
+    enunciado: Uní cada componente con su trabajo en el reductor.
+    pares:
+      - { izquierda: Llave, derecha: Conecta y desconecta la entrada }
+      - { izquierda: Bobina, derecha: Se opone a los cambios de corriente }
+      - { izquierda: Diodo, derecha: Da camino cuando la llave está abierta }
+      - { izquierda: Capacitor de salida, derecha: Alisa la tensión que ve la carga }
+    distractores: [Sube la tensión por encima de la entrada]
+    explicacion: Cada pieza hace una sola cosa y sin cualquiera de ellas no hay salida estable.
+    fuente: ti-slva477
+  - id: e-pot-dcm
+    tipo: verdadero-falso
+    enunciado: En un reductor con diodo, si la carga casi no consume, la salida sigue siendo exactamente D por la entrada.
+    respuesta: false
+    justificacion: Por debajo de la corriente crítica entra en conducción discontinua y esa relación ya no vale.
+    fuente: ti-slva057
+
+problemas:
+  - id: p-pot-buck
+    enunciado: Diseñá en papel un reductor de 12 V a 3,3 V y 0,5 A a 300 kHz. Calculá D, L para un rizado del 30 %, el capacitor para 30 mV con una ESR de 50 mΩ y la corriente crítica.
+    fuente: ti-slva477
+    ubicacion: pasos de cálculo de la etapa de potencia
+    dificultad: avanzado
+  - id: p-pot-promedios
+    enunciado: Deducí con el método de promedios la relación de tensiones del reductor y del elevador y comparalas.
+    fuente: mit6334
+    ubicacion: cap. 5, análisis por promedios en régimen periódico
+    dificultad: avanzado
+
+trivia:
+  - id: q-pot-calor
+    pregunta: Un 7805 entrega 1 A con 12 V de entrada. ¿Cuánto calor hace?
+    opciones:
+      - { texto: 7 W, correcta: true }
+      - { texto: 5 W }
+      - { texto: 12 W }
+      - { texto: 1 W }
+    explicacion: Disipa la diferencia de tensión por la corriente, (12 − 5) por 1.
+    dificultad: basico
+    fuente: ti-7805
+  - id: q-pot-buck
+    pregunta: Un reductor ideal en conducción continua tiene 10 V de entrada y ciclo útil 30 %. ¿Cuánto entrega?
+    opciones:
+      - { texto: 3 V, correcta: true }
+      - { texto: 7 V }
+      - { texto: 13 V }
+      - { texto: "14,3 V" }
+    explicacion: La salida es D por la entrada, 0,3 por 10 V.
+    dificultad: basico
+    fuente: ti-slva057
+  - id: q-pot-conmutacion
+    pregunta: Al duplicar la frecuencia de conmutación, las pérdidas de conmutación de la llave tienden a…
+    opciones:
+      - { texto: Duplicarse, correcta: true }
+      - { texto: Reducirse a la mitad }
+      - { texto: Quedar iguales }
+      - { texto: Desaparecer }
+    explicacion: Cada encendido y apagado pierde energía, y ahora hay el doble por segundo.
+    dificultad: intermedio
+    fuente: ti-slpa009
+  - id: q-pot-rama
+    pregunta: ¿Qué pasa si se cierran a la vez las dos llaves de una rama de un puente H?
+    opciones:
+      - { texto: Cortocircuitan la fuente, correcta: true }
+      - { texto: Se duplica la tensión sobre la carga }
+      - { texto: La salida queda senoidal }
+      - { texto: La carga recibe la tensión invertida }
+    explicacion: Quedan en serie entre positivo y masa. Por eso se deja tiempo muerto.
+    dificultad: intermedio
+    fuente: ti-slaa602
+  - id: q-pot-spwm
+    pregunta: ¿Cómo genera una senoide un inversor de onda senoidal pura de este tipo?
+    opciones:
+      - { texto: Con PWM de ancho variable y un filtro, correcta: true }
+      - { texto: Con un puente H que solo cambia de signo, sin filtro }
+      - { texto: Con un regulador lineal en la salida }
+      - { texto: Con un rectificador y un capacitor grande }
+    explicacion: El ancho de los pulsos sigue una senoide y el filtro deja pasar la fundamental.
+    dificultad: avanzado
+    fuente: ti-slaa602
+  - id: q-pot-lazos
+    pregunta: Para bajar la interferencia de una fuente conmutada en la placa, los lazos de corriente deben ser…
+    opciones:
+      - { texto: Cortos y de poca área, correcta: true }
+      - { texto: Largos y separados }
+      - { texto: Circulares y grandes }
+      - { texto: Lo más finos posible y largos }
+    explicacion: Las corrientes que cambian bruscamente en lazos grandes irradian más.
+    dificultad: intermedio
+    fuente: ti-an1149

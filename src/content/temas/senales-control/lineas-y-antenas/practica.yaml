@@ -1,0 +1,191 @@
+tarjetas:
+  - id: t-cuando-linea
+    frente: ¿Cuándo un cable deja de comportarse como un simple conductor?
+    dorso: Cuando su largo no es chico frente a la longitud de onda, o cuando el viaje de la señal no es mucho menor que el tiempo de subida del flanco.
+    fuente: ellingson1
+  - id: t-z0
+    frente: ¿Qué es la impedancia característica?
+    dorso: La relación entre tensión y corriente de una onda que viaja en un solo sentido por la línea. Depende de su geometría y sus materiales, no de su largo.
+    fuente: ellingson1
+  - id: t-multimetro
+    frente: ¿Por qué el multímetro no marca 50 ohm en un cable coaxil de 50 ohm?
+    dorso: Porque mide en continua, con todo quieto, y la impedancia característica es de una onda que viaja.
+    fuente: ellingson1
+  - id: t-gamma
+    frente: ¿Cuánto valen el coeficiente de reflexión de una punta abierta y el de una en corto?
+    dorso: "Abierta, +1. En corto, -1. Adaptada, 0."
+    fuente: tek-tdr
+  - id: t-tdr
+    frente: ¿Cómo dice un reflectómetro dónde está la falla?
+    dorso: Con el tiempo de ida y vuelta del eco, distancia igual a velocidad por tiempo sobre dos.
+  - id: t-cuarto
+    frente: ¿Qué impedancia debe tener un tramo de cuarto de onda para adaptar una carga resistiva?
+    dorso: La media geométrica de la impedancia de la línea y la de la carga. Sirve en una frecuencia y cerca de ella.
+    fuente: ellingson1
+  - id: t-ganancia
+    frente: ¿Qué hace una antena con más ganancia?
+    dorso: Concentra más la potencia en una dirección. No la crea.
+    fuente: ellingson2
+  - id: t-friis-supuestos
+    frente: ¿Qué supone la ecuación de Friis?
+    dorso: Campo lejano, espacio libre sin obstáculos, polarizaciones alineadas y antenas adaptadas.
+    fuente: ellingson2
+
+ejercicios:
+  - id: e-gamma-75
+    tipo: numerico
+    enunciado: Un cable de 50 ohm termina en una resistencia de 75 ohm. ¿Cuánto vale la ROE?
+    respuesta: 1.5
+    tolerancia:
+      absoluta: 0.02
+    unidad: ""
+    explicacion: |
+      $\Gamma = (75-50)/(75+50) = 0{,}2$ y $\text{ROE} = (1+0{,}2)/(1-0{,}2) = 1{,}5$.
+    erroresComunes:
+      - valor: 0.2
+        explicacion: Ese es el coeficiente de reflexión. La ROE es (1 + 0,2) sobre (1 - 0,2).
+    fuente: ellingson1
+  - id: e-potencia-75
+    tipo: numerico
+    enunciado: En esa misma línea (50 ohm con carga de 75 ohm), ¿qué porcentaje de la potencia incidente llega a la carga?
+    respuesta: 96
+    tolerancia:
+      absoluta: 0.5
+    unidad: "%"
+    explicacion: |
+      $1 - |\Gamma|^2 = 1 - 0{,}04 = 0{,}96$.
+    erroresComunes:
+      - valor: 80
+        explicacion: Restaste el coeficiente sin elevarlo al cuadrado. La potencia va con el cuadrado.
+      - valor: 4
+        explicacion: Ese es el porcentaje que vuelve, no el que llega.
+    fuente: ellingson1
+  - id: e-fspl
+    tipo: numerico
+    enunciado: Calculá la pérdida en espacio libre de un enlace de 5800 MHz a 2 km, en dB.
+    respuesta: 113.7
+    tolerancia:
+      absoluta: 0.3
+    unidad: dB
+    explicacion: |
+      $L = 32{,}4 + 20\log_{10}5800 + 20\log_{10}2 = 32{,}4 + 75{,}27 + 6{,}02 \approx 113{,}7$ dB.
+    erroresComunes:
+      - valor: 173.7
+        explicacion: Usaste la distancia en metros. Va en km.
+      - valor: 73.0
+        explicacion: Usaste 10 log en vez de 20 log en los dos términos.
+    fuente: itu-525
+  - id: e-orden-tdr
+    tipo: ordenar
+    enunciado: Buscás dónde está cortado un cable enterrado usando un reflectómetro. Ordená lo que hacés.
+    pasos:
+      - "Desconectás los equipos de las dos puntas y comprobás que el cable de datos no tenga tensión."
+      - Conectás el reflectómetro en una punta y enviás el flanco.
+      - Medís el tiempo entre el flanco enviado y su eco.
+      - Calculás la distancia con la velocidad en ese cable, dividiendo el recorrido por dos.
+    explicacion: Hay que aislar el cable antes de medir, y sin el tiempo del eco no hay cuenta.
+    fuente: tek-tdr
+  - id: e-parejas-medios
+    tipo: emparejar
+    enunciado: Uní cada medio con su característica.
+    pares:
+      - { izquierda: Par trenzado diferencial, derecha: El ruido externo pega casi igual en los dos hilos }
+      - { izquierda: Cable coaxil, derecha: Conductor central rodeado por una malla }
+      - { izquierda: Fibra óptica, derecha: La luz queda atrapada por reflexión total }
+    distractores: [Necesita una antena en cada extremo]
+    explicacion: "Cada uno guía la señal de una forma distinta. El par trenzado está en la guía de RS-485 de TI, el coaxil en Ellingson y la fibra en OpenStax, volumen 3."
+    fuente: ti-rs485
+  - id: e-antena-ganancia
+    tipo: opcion-multiple
+    enunciado: Cambiás un dipolo por una antena de 9 dBi, sin amplificadores. ¿Qué pasa?
+    opciones:
+      - texto: Concentra más la potencia en una dirección, a costa de otras
+        correcta: true
+        explicacion: La ganancia es una redistribución, descontadas las pérdidas.
+      - texto: Amplifica la señal y aumenta la potencia total emitida
+        explicacion: Una antena pasiva no agrega potencia.
+      - texto: Mejora en todas las direcciones por igual
+        explicacion: Si sube en una dirección, baja en otras.
+    fuente: ellingson2
+
+problemas:
+  - id: p-tabla-roe
+    enunciado: "Extendé el programa del tema para imprimir una tabla de Γ, ROE y potencia entregada para cargas de 0, 25, 50, 75, 100, 200 y 1000 Ω en un cable de 50 Ω. Mirá que 25 y 100 Ω dan la misma ROE y explicá por qué el signo de Γ es distinto. Cuidado con la división por cero cuando |Γ| es 1."
+    fuente: ellingson1
+    ubicacion: "§3.12 y §3.14"
+    dificultad: basico
+  - id: p-dipolo-fm
+    enunciado: "Calculá y armá, solo para recibir, un dipolo de media onda para 98 MHz (cortalo cerca del 95 % de la media onda) con dos varillas o alambre rígido y cable coaxil, adentro de tu casa y lejos de cables eléctricos. Probá la recepción de FM girándolo de vertical a horizontal y anotá qué posición anda mejor en tu casa. No conectes nada que transmita, y no la armes ni la toques con tormenta."
+    fuente: ellingson2
+    ubicacion: "§10.13 y §10.14"
+    dificultad: intermedio
+  - id: p-presupuesto
+    enunciado: "Un enlace de 2,4 GHz a 3 km: antenas de 14 dBi en cada punta, 17 dBm de salida y un receptor que necesita -85 dBm. Calculá el margen en dB y el radio de la primera zona de Fresnel en el punto medio. Decí cuántos metros alrededor de la línea recta tienen que quedar libres en el punto medio para cumplir el 60 %."
+    fuente: itu-526
+    ubicacion: "§2.1, ec. (3), y §2.5"
+    dificultad: avanzado
+
+trivia:
+  - id: q-abierto
+    pregunta: ¿Cuánto vale el coeficiente de reflexión de una línea con la punta abierta?
+    opciones:
+      - { texto: "+1", correcta: true }
+      - { texto: "0" }
+      - { texto: "-1" }
+      - { texto: "Infinito" }
+    explicacion: Vuelve toda la onda sin darse vuelta. En corto vale -1.
+    dificultad: basico
+    fuente: tek-tdr
+  - id: q-roe-adaptada
+    pregunta: ¿Qué ROE tiene una línea perfectamente adaptada?
+    opciones:
+      - { texto: "1", correcta: true }
+      - { texto: "0" }
+      - { texto: "Infinita" }
+      - { texto: "50" }
+    explicacion: Sin reflexión, Γ vale 0 y la ROE vale 1.
+    dificultad: basico
+    fuente: ellingson1
+    ubicacion: §3.14
+  - id: q-dipolo
+    pregunta: ¿Cuánto mide, aproximadamente, un dipolo de media onda para 300 MHz?
+    opciones:
+      - { texto: "50 cm", correcta: true }
+      - { texto: "1 m" }
+      - { texto: "25 cm" }
+      - { texto: "3 m" }
+    explicacion: La longitud de onda es de 1 m, y la mitad son 50 cm.
+    dificultad: intermedio
+    fuente: ellingson2
+  - id: q-doble-distancia
+    pregunta: En espacio libre, ¿cuánto crece la pérdida al duplicar la distancia?
+    opciones:
+      - { texto: "Unos 6 dB", correcta: true }
+      - { texto: "Unos 3 dB" }
+      - { texto: "Unos 20 dB" }
+      - { texto: "Unos 2 dB" }
+    explicacion: La distancia entra como 20 log, y 20 log de 2 es 6,02.
+    dificultad: intermedio
+    fuente: itu-525
+  - id: q-dbm
+    pregunta: "Dos señales independientes llegan a la vez, cada una con 10 dBm. ¿Qué potencia suman entre las dos?"
+    opciones:
+      - { texto: "13 dBm", correcta: true }
+      - { texto: "20 dBm" }
+      - { texto: "10 dBm" }
+      - { texto: "100 dBm" }
+    explicacion: Se suman los miliwatts (10 más 10 son 20 mW), y 20 mW son 13 dBm.
+    dificultad: avanzado
+    fuente: ellingson2
+    ubicacion: §3.8
+  - id: q-cuarto
+    pregunta: Para adaptar 50 ohm con 200 ohm mediante un tramo de cuarto de onda, el tramo debe tener
+    opciones:
+      - { texto: "100 ohm", correcta: true }
+      - { texto: "125 ohm" }
+      - { texto: "250 ohm" }
+      - { texto: "150 ohm" }
+    explicacion: Es la raíz de 50 por 200.
+    dificultad: avanzado
+    fuente: ellingson1
+    ubicacion: §3.19

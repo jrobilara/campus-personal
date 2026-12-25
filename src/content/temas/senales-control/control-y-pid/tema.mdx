@@ -1,0 +1,177 @@
+---
+titulo: "Control realimentado y PID"
+area: senales-control
+orden: 4
+resumen: Por qué mirar el resultado y corregir funciona aunque no sepas todo de antemano, qué arregla y qué rompe cada parte de un PID, y por qué un retardo puede hacer oscilar al mejor controlador.
+materias:
+  - carrera: ing-electronica
+    codigo: "E31"
+    nombre: Sistemas de Control
+prerrequisitos: [senales-control/senales-y-sistemas, matematica-fisica/integrales-y-edo]
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: astrom
+    tipo: libro
+    autor: Karl J. Åström y Richard M. Murray
+    titulo: "Feedback Systems: An Introduction for Scientists and Engineers"
+    edicion: versión electrónica 2.10b, 2009
+    editorial: Princeton University Press
+    ubicacion: '§1.4 y §1.5; cap. 9 (§9.3 márgenes y §9.4 retardo); cap. 10 (§10.1, §10.2, §10.3, §10.4 y §10.5)'
+    url: https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-complete_22Feb09.pdf
+  - id: mit-6007
+    tipo: curso-abierto
+    autor: Alan V. Oppenheim (MIT OpenCourseWare)
+    titulo: "Signals and Systems, RES.6-007"
+    edicion: Spring 2011
+    ubicacion: Lecture 26, "Feedback Example, the Inverted Pendulum"
+    url: https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/pages/lecture-notes/
+    academica: true
+  - id: microchip-pid
+    tipo: doc-oficial
+    autor: Chris Valenti (Microchip Technology)
+    titulo: "AN937, Implementing a PID Controller Using a PIC18 MCU"
+    edicion: "2004"
+    ubicacion: secciones de control integral, período de muestreo y sintonía
+    url: https://ww1.microchip.com/downloads/en/AppNotes/00937a.pdf
+  - id: klipper-pid
+    tipo: doc-oficial
+    autor: Klipper
+    titulo: Configuration checks
+    ubicacion: '"Calibrate PID settings"'
+    url: https://www.klipper3d.org/Config_checks.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La ducha que te quema">
+
+Abrís la ducha y sale fría. Girás la caliente. Sigue fría. Girás más. Sigue fría. Girás bastante más. A los diez segundos llega, junta, toda el agua caliente que pediste y saltás para atrás.
+
+Ahora cerrás de golpe, se enfría demasiado, y empezás de nuevo en la otra dirección. No fuiste torpe: estabas corrigiendo con información **vieja**, porque el agua tarda en recorrer el caño.
+
+Una máquina que regula temperatura, velocidad o altura tiene el mismo problema. ¿Cómo se corrige sin pasarse, y sin quedarse corto para siempre?
+
+</CasoReal>
+
+<Intuicion>
+
+Hay dos maneras de mandar. En **lazo abierto** (*open loop*) decidís la orden de antemano: "20 segundos de microondas". En **lazo cerrado** (*closed loop*) medís el resultado y corregís según cuánto falta.
+
+<Analogia titulo="Caminar con los ojos abiertos">
+
+Caminar hasta la puerta con los ojos cerrados contando pasos es lazo abierto: cualquier silla corrida te arruina la cuenta. Con los ojos abiertos vas corrigiendo y la silla te importa poco. La analogía falla en que vos ves de lejos; muchos controladores solo ven el error cuando ya está.
+
+</Analogia>
+
+Los nombres: la **referencia** es lo que querés; el **error** es referencia menos lo medido; el **controlador** decide, el **actuador** empuja (la válvula, el motor), la **planta** es lo que se gobierna y la **perturbación** es lo que no planeaste (la silla, el viento, alguien que abre otra canilla).
+
+<SimControl modo="lazo" consigna="Con el lazo cerrado, subí la ganancia. ¿El error llega a cero alguna vez?" lazo="cerrado" kp={4} perturbacion={-10} />
+
+La referencia es 50. A lazo abierto, sin perturbación, clavás 50 porque conocés la planta exacta; con una perturbación de −10 quedás en 40. Con el lazo cerrado y $K_p = 4$ quedás en 40 sin perturbación y en 38 con ella: la perturbación ya no pesa 10 sino 2, pero aparece un error propio del control proporcional. Subiendo a $K_p = 49$ el error total baja a 1,2. Se achica, **no llega a cero**: en una planta como esta, para sostener la salida hace falta una orden, y una orden proporcional solo existe si hay error.
+
+<Analogia titulo="Las tres voces del que maneja">
+
+Manejando a velocidad fija: la voz del presente dice "vas lento, acelerá según cuánto" (**proporcional**). La de la memoria dice "hace rato que vas corto, sumá un poco más cada segundo" (**integral**). La del futuro dice "estás llegando muy rápido, aflojá" (**derivativa**). Falla en que una persona además anticipa la curva que ve; el PID solo mira el número.
+
+</Analogia>
+
+<SimControl modo="pid" consigna="Poné ki en cero y mirá dónde se queda. Después subí kp de a poco hasta que las oscilaciones dejen de apagarse." kp={3} ki={0.3} kd={0} />
+
+Con los valores de arranque el sistema se pasa 11,8 % de lo pedido (el **sobrepico**, *overshoot*) y se asienta en unos 11,4 s: desde ahí queda siempre a menos del 2 % de la referencia. Sin integral se queda en 0,750. Con $k_i = 0$ y $k_p = 9$ ya no se asienta: la planta responde con 2 s de retardo, como el caño.
+
+<Ojo titulo="Más ganancia no es más precisión">
+
+Subir $k_p$ achica el error que queda hasta que las oscilaciones dejan de apagarse. A partir de ahí es peor que no controlar.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Por qué realimentar
+
+Comparar lo deseado con lo real da **robustez**: si la planta cambia (un auto más cargado, una pendiente), el error lo delata y el controlador corrige, aunque nadie lo haya previsto<Cita f="astrom" loc="§1.4" />. El precio es que un lazo mal diseñado puede ser **inestable**, y que el ruido del sensor entra al sistema<Cita f="astrom" loc="§1.4" />.
+
+### Las tres partes
+
+<Formula nombre="PID" tex="u(t) = k_p\, e(t) + k_i \int_0^t e(\tau)\, d\tau + k_d\, \frac{de(t)}{dt}">
+
+$e = r - y$ es el error (referencia menos salida), $u$ la orden al actuador y $k_p$, $k_i$, $k_d$ las tres ganancias<Cita f="astrom" loc="§1.5 y §10.1" />.
+
+</Formula>
+
+- **P**: reacciona al error presente. Sola, suele dejar error permanente<Cita f="astrom" loc="§1.5" />.
+- **I**: acumula el pasado y, si el sistema se asienta, deja el error en cero<Cita f="astrom" loc="§1.5" />. Con $k_i$ grande se vuelve oscilatorio<Cita f="astrom" loc="§10.1" />.
+- **D**: anticipa con la pendiente del error y amortigua, pero en exceso empeora<Cita f="astrom" loc="§10.1" />.
+
+En el simulador, agregar $k_d = 2$ (el simulador deriva la medición, no el error) baja el sobrepico de 11,8 % a 4,0 %, y el asentamiento pasa de 11,4 s a 20,5 s: se pasa menos, pero tarda más en entrar en la banda. No hay mejora gratis.
+
+Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Eso no quiere decir que sirva para cualquier planta: el libro lo diseña sobre modelos simples, de primer o segundo orden<Cita f="astrom" loc="§10.2" />, y hay controladores más elaborados, que predicen mejor que la parte derivativa<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte. Un péndulo invertido (una escoba en la mano) es inestable a lazo abierto, y en el ejemplo del MIT ni la proporcional sola ni la derivativa sola lo estabilizan: hay que combinarlas y elegir bien las dos ganancias<Cita f="mit-6007" loc="Lecture 26" />.
+
+### Retardo y estabilidad
+
+Un retardo de $L$ segundos no cambia cuánto pasa de cada frecuencia, pero atrasa la fase en $\omega L$<Cita f="astrom" loc="§9.4" />. Cuando la corrección llega media vuelta tarde, empuja en la dirección equivocada: si además llega con fuerza suficiente, la oscilación no se apaga. El **margen de fase** mide cuánto atraso extra aguanta el lazo antes de eso<Cita f="astrom" loc="§9.3" />.
+
+Por eso, a más retardo, menos ganancia. En el simulador, pasar el retardo de 2 a 4 s baja el «Kp crítico» de 8,50 a 4,59. En la ducha es lo mismo: girá poco y esperá a que llegue el agua antes de volver a corregir. La otra salida es acortar el retardo, por ejemplo midiendo más cerca del actuador.
+
+### Saturación y windup
+
+Un actuador tiene tope: la válvula no abre más que del todo. Mientras está en el tope, el lazo no puede corregir, pero el integral sigue sumando error. Después, aunque el error cambie de signo, tarda en descargarse: hay un gran sobrepico. Es el **windup**<Cita f="astrom" loc="§10.4" />. Se evita no integrando mientras está saturado o limitando el acumulador<Cita f="microchip-pid" loc="control integral" />.
+
+<SimControl modo="pid" consigna="Apagá el anti-windup y compará el sobrepico. ¿Qué hace la acción de control mientras la salida ya se pasó?" kp={3} ki={0.6} limite={1.5} />
+
+### En código, con período fijo
+
+Un PID digital se calcula cada $\Delta t$ constante, por ejemplo con la interrupción de un temporizador<Cita f="microchip-pid" loc="período de muestreo" />: la integral es la suma de $e\,\Delta t$ y la derivada, la diferencia dividida por $\Delta t$. Este es el mismo algoritmo que el simulador, sin derivada:
+
+```python
+def simular(kp, ki, limite, anti_windup, dt=0.01, segundos=60, tau=10, retardo=2):
+    y = integral = y_ant = 0.0
+    cola = [0.0] * round(retardo / dt)   # la planta recibe la orden 2 s tarde
+    maximo = 0.0
+    for _ in range(round(segundos / dt)):
+        error = 1 - y
+        nueva = integral + ki * error * dt
+        v = kp * error + nueva
+        u = max(-limite, min(limite, v))   # el actuador tiene un tope
+        inflando = u != v and (v - u) * error >= 0
+        if not (anti_windup and inflando):
+            integral = nueva
+        cola.append(u)
+        y_ant, y = y, y + dt * (-y + cola.pop(0)) / tau
+        maximo = max(maximo, y)
+    return round(100 * (maximo - 1), 1), round(y, 3)
+
+print("con lugar de sobra:", simular(3, 0.3, 10, True))
+print("tope 1,5 con anti-windup:", simular(3, 0.6, 1.5, True))
+print("tope 1,5 sin anti-windup:", simular(3, 0.6, 1.5, False))
+```
+
+Salida:
+
+```text
+con lugar de sobra: (11.8, 1.0)
+tope 1,5 con anti-windup: (0.1, 1.0)
+tope 1,5 sin anti-windup: (37.3, 1.0)
+```
+
+El primer número de cada par es el sobrepico en %.
+
+La derivada amplifica el ruido del sensor. Se filtra (con una constante $T_f = T_d/N$, con $N$ entre 2 y 20, donde $T_d = k_d/k_p$)<Cita f="astrom" loc="§10.5" />, y muchas veces se deriva solo la medición, para que un cambio brusco de referencia no dé un golpe<Cita f="astrom" loc="§10.5" />.
+
+### Ajustar: Ziegler-Nichols y sus límites
+
+Método de frecuencia: con $k_i = k_d = 0$, se sube $k_p$ hasta que oscile sin parar. Esa es la ganancia crítica $k_c$, con período $T_c$. La regla para PID es $k_p = 0{,}6\,k_c$, $T_i = 0{,}5\,T_c$ y $T_d = 0{,}125\,T_c$<Cita f="astrom" loc="§10.3, tabla 10.1" />, donde $k_i = k_p/T_i$ y $k_d = k_p T_d$.
+
+En la planta del simulador, $k_c = 8{,}50$ y $T_c = 7{,}44$ s, así que salen $k_p \approx 5{,}1$, $k_i \approx 1{,}37$ y $k_d \approx 4{,}75$. Probalo (en el simulador, poné 5,1, 1,35 y 4,7): se asienta, pero con un sobrepico de cerca del 54 %. El libro advierte justo eso: usa muy poca información de la planta y deja lazos poco robustos<Cita f="astrom" loc="§10.3" />. Tomalo como punto de partida, y cambiá una ganancia por vez para saber qué hizo cada una.
+
+Ojo: llevar una planta real hasta la oscilación puede ser peligroso o romper algo. Existe el autoajuste por relé, que mantiene la oscilación chica<Cita f="astrom" loc="§10.3, Relay Feedback" />. Y algunos firmwares traen su propio comando de calibración, como `PID_CALIBRATE` de Klipper para el extrusor y la cama de una impresora 3D<Cita f="klipper-pid" />.
+
+<Profundizar titulo="Lazo cerrado como función de transferencia">
+
+Con $P(s)$ la planta y $C(s) = k_p + k_i/s + k_d s$ el controlador, de referencia a salida queda $PC/(1+PC)$<Cita f="astrom" loc="§10.1, ec. 10.2" />. Con proporcional sola, el error ante un escalón es $1/(1 + k_p P(0))$: para la planta del simulador, $P(0) = 1$ y con $k_p = 3$ da 0,25. Si la planta ya acumula por su cuenta, como la posición de un motor, $P(0)$ es infinito y ese error se anula aun sin parte integral. Las raíces de $1 + PC = 0$ (los polos del lazo cerrado) deciden la estabilidad. Cómo se leen está en [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/).
+
+</Profundizar>
+
+</Formal>

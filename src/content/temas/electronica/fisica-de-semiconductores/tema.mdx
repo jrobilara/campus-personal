@@ -1,0 +1,281 @@
+---
+titulo: "Física de los semiconductores: por qué el silicio"
+area: electronica
+orden: 14
+resumen: Bandas, huecos, dopaje y juntura, contados desde abajo. Por qué una impureza mínima cambia todo y de dónde salen la exponencial del diodo, el LED y el canal del MOSFET.
+materias:
+  - carrera: ing-electronica
+    codigo: E13
+    nombre: Física Electrónica
+  - carrera: ing-electronica
+    codigo: E17
+    nombre: Dispositivos Electrónicos
+prerrequisitos: [electronica/diodos-y-fuentes, electronica/transistores-como-llave, matematica-fisica/campos-electromagneticos]
+nivel: avanzado
+minutos: 40
+fuentes:
+  - id: mit-l2
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012 Microelectronic Devices and Circuits, clase 2, Semiconductor Physics I"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec02/
+    edicion: Spring 2009
+    ubicacion: "enlaces, huecos, generación, n·p = ni², donores, aceptores y neutralidad"
+    academica: true
+  - id: mit-l3
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012, clase 3, Semiconductor Physics II: transporte de portadores"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec03/
+    edicion: Spring 2009
+    ubicacion: "arrastre, movilidad y su dependencia, difusión y relación de Einstein"
+    academica: true
+  - id: mit-l4
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012, clase 4, electrostática en equilibrio térmico"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec04/
+    edicion: Spring 2009
+    ubicacion: "relaciones de Boltzmann y regla de los 60 mV"
+    academica: true
+  - id: mit-l5
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012, clase 5, la juntura PN en equilibrio"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec05/
+    edicion: Spring 2009
+    ubicacion: "zona de carga espacial, potencial interno y potenciales de contacto"
+    academica: true
+  - id: mit-l7
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012, clase 7, la estructura MOS"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec07/
+    edicion: Spring 2009
+    ubicacion: "deserción, umbral e inversión"
+    academica: true
+  - id: mit-l14
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012, clase 14, el diodo PN: característica corriente-tensión"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec14/
+    edicion: Spring 2009
+    ubicacion: "juntura polarizada, inyección de minoritarios y ley de la juntura"
+    academica: true
+  - id: openstax-up3
+    tipo: libro
+    autor: Ling, Moebs y Sanny (OpenStax)
+    titulo: University Physics, volumen 3
+    edicion: "2016 (libro abierto)"
+    ubicacion: "cap. 9, §9.5 a §9.7"
+    url: https://openstax.org/books/university-physics-volume-3/pages/9-5-band-theory-of-solids
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: 2.ª ed., versión 2.0.10, 2026 (libro abierto)
+    ubicacion: "cap. 2: juntura, ecuación de Shockley, LED y fotodiodo"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: pve-ni
+    tipo: curso-abierto
+    autor: PVEducation (C. Honsberg y S. Bowden)
+    titulo: Intrinsic Carrier Concentration
+    url: https://www.pveducation.org/pvcdrom/pn-junctions/intrinsic-carrier-concentration
+    ubicacion: "valor de ni a 300 K y fórmula contra la temperatura"
+  - id: ross-luz
+    tipo: curso-abierto
+    autor: C. A. Ross, MIT OpenCourseWare
+    titulo: "3.15 Electrical, Optical and Magnetic Materials, clase 9"
+    url: https://ocw.mit.edu/courses/3-15-electrical-optical-magnetic-materials-and-devices-fall-2006/110ed969f7442b8ed4f4ff7a8e3d9026_lecture9.pdf
+    edicion: Fall 2006
+    ubicacion: "celda solar y salto directo o indirecto"
+    academica: true
+  - id: fonstad-led
+    tipo: curso-abierto
+    autor: C. G. Fonstad, MIT OpenCourseWare
+    titulo: "6.772 Compound Semiconductor Devices, clase 18"
+    url: https://ocw.mit.edu/courses/6-772-compound-semiconductor-devices-spring-2003/b269f8ff713e1d735dd800caef32c97d_Lecture18v2.pdf
+    edicion: Spring 2003
+    ubicacion: "coeficiente de recombinación radiativa B"
+    academica: true
+  - id: ti-diodo-temp
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Methods to Calibrate Temperature Monitoring Systems (SBOA277A)
+    url: https://www.ti.com/lit/pdf/sboa277
+    edicion: rev. 2019
+    ubicacion: "introducción y sección del diodo"
+  - id: nobel-2014
+    tipo: doc-oficial
+    autor: The Royal Swedish Academy of Sciences
+    titulo: "Premio Nobel de Física 2014, información para el público"
+    url: https://www.nobelprize.org/prizes/physics/2014/popular-information/
+    edicion: "2014"
+    ubicacion: "LED azul y nitruro de galio"
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Un intruso cada diez millones">
+
+Un pedazo de silicio puro, a temperatura ambiente, casi no conduce. Ahora cambiás **un átomo de cada diez millones** por uno de fósforo, y el mismo pedazo pasa a conducir unas 300.000 veces mejor (la cuenta está más abajo, con números redondos).
+
+No pasa con el cobre ni con el vidrio. Toda la electrónica que ya usaste (el diodo de la fuente, el transistor que prende el motor, el LED, el panel solar) vive de esa impureza puesta a propósito.
+
+¿Qué tiene de especial el silicio, y cómo puede tan poco cambiar tanto?
+
+</CasoReal>
+
+<Intuicion>
+
+Pensá los electrones de un sólido como autos en un edificio de cocheras. No pueden estacionar a cualquier altura: hay **pisos permitidos** (las *bandas* de energía) y entre ellos hay huecos sin lugar para estacionar.
+
+<Analogia titulo="El piso lleno">
+
+Si un piso está completo, ningún auto puede moverse: no hay lugar adonde ir. Subí un auto al piso de arriba, que está vacío, y ahora pasan dos cosas: ese auto circula libre, y abajo quedó un **lugar vacío** que los demás van ocupando uno por uno, así que el vacío "camina" en sentido contrario a los autos. Ese lugar vacío es el **hueco** (*hole*). La analogía falla en que los electrones no son autos con posición exacta: se reparten sobre muchos átomos a la vez.
+
+</Analogia>
+
+En un metal el piso de arriba está **a medio llenar**: hay libertad de sobra. En un aislante está lleno, y el próximo piso está lejos. En un semiconductor está lleno, pero el próximo queda lo bastante cerca como para que el calor suba unos pocos autos.
+
+El **dopaje** es traer autos de más (o sacar algunos) desde afuera, sin depender del calor. Y si pegás un trozo con autos de más contra uno con lugares de más, aparece una **juntura**: la base del diodo.
+
+<SimSemiconductor
+  modo="diodo"
+  consigna="Con 5 V y 330 Ω anotá tensión y corriente del diodo. Cambiá a 3300 Ω: ¿por cuánto se dividió la corriente, y cuánto bajó la tensión?"
+  tension={5}
+  resistencia={330}
+/>
+
+La corriente cae a la décima parte (de unos 13 mA a 1,35 mA) y la tensión apenas baja de 0,60 a 0,54 V. Unos 60 mV por cada factor diez: esa es la marca de una **exponencial**, y abajo vas a ver de dónde sale.
+
+<Analogia titulo="Dos habitaciones y una puerta">
+
+Abrís la puerta entre una habitación llena de gente y una vacía: la gente se desparrama (**difusión**). Pero cada uno que cruza deja en su cuarto un cartel fijo con signo contrario, que lo tira de vuelta (**arrastre**). En algún momento los que cruzan y los que vuelven se compensan. Falla en que acá cruzan dos tipos de portadores, electrones y huecos, en sentidos opuestos.
+
+</Analogia>
+
+El MOSFET usa otra idea: un campo eléctrico, sin tocar, **crea** el camino por donde pasa la corriente.
+
+<SimSemiconductor
+  modo="mosfet"
+  consigna="Subí la puerta desde 1,5 V: ¿a partir de qué valor aparece corriente? Bajá el umbral a 1 V y repetí."
+  tensionPuerta={1.5}
+  tensionUmbral={2}
+  k={0.05}
+/>
+
+Por debajo del umbral no hay canal y no pasa nada. El umbral lo fija cómo está hecho el transistor.
+
+<Ojo titulo="Dopar no carga el material">
+
+Un trozo de silicio dopado sigue siendo **neutro**: cada átomo de fósforo que entrega un electrón móvil queda como ion positivo, quieto en la red<Cita f="mit-l2" loc="neutralidad" />. Hay portadores de más, no carga de más.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Bandas
+
+En un cristal, los niveles de energía de los átomos se juntan en bandas separadas por **saltos prohibidos** (*band gap*). En un conductor la banda ocupada más alta está parcialmente llena; en un aislante está completa<Cita f="openstax-up3" loc="§9.5" />. Un semiconductor tiene la misma estructura que un aislante pero con un salto chico, del orden de 1 eV: en el silicio, 1,14 eV<Cita f="openstax-up3" loc="§9.5, tabla 9.4" />. El diamante, con varios eV, es aislante.
+
+El electrón que salta a la banda de conducción deja en la de valencia un estado vacío, que se comporta como una carga positiva móvil<Cita f="openstax-up3" loc="§9.6" />. Ese es el hueco. **No es una partícula nueva como el protón**: es la ausencia de un electrón, contada como si fuera una cosa porque así las cuentas salen fáciles. Que actúa como carga positiva se comprueba con el efecto Hall<Cita f="openstax-up3" loc="§9.6" />.
+
+### Portadores intrínsecos y temperatura
+
+El silicio tiene unos $5 \cdot 10^{22}$ átomos por cm³. A 300 K, en el silicio puro (**intrínseco**) hay alrededor de $10^{10}$ electrones libres por cm³, y la misma cantidad de huecos<Cita f="mit-l2" loc="semiconductor intrínseco" />. Es un electrón libre cada $5 \cdot 10^{12}$ átomos. Un valor más fino a 300 K es $9{,}65 \cdot 10^9$<Cita f="pve-ni" />.
+
+<Formula nombre="Producto en equilibrio" tex="n \cdot p = n_i^2(T)">
+
+$n$ y $p$ son las concentraciones de electrones y huecos en equilibrio, y $n_i$ la intrínseca, que depende solo del material y de la temperatura<Cita f="mit-l2" loc="equilibrio térmico" />.
+
+</Formula>
+
+$n_i$ crece muy rápido con la temperatura<Cita f="mit-l2" loc="semiconductor intrínseco" />. Con el ajuste que reproduce PVEducation, de 300 K a 350 K (unos 50 grados más) se multiplica por 36<Cita f="pve-ni" />.
+
+### Dopaje N y P
+
+Un átomo del grupo V (fósforo, arsénico) tiene cinco electrones de valencia: cuatro arman enlaces y el quinto se suelta muy fácil. Es un **donor** y deja silicio **tipo N**. Uno del grupo III (boro) tiene tres: le falta un enlace y "acepta" un electrón vecino, lo que deja un hueco móvil. Es un **aceptor**, y el material es **tipo P**<Cita f="mit-l2" loc="donores y aceptores" />.
+
+Un átomo de cada diez millones son $N_D = 5 \cdot 10^{15}$ cm⁻³. Como es muchísimo más que $n_i$, a temperatura ambiente $n \approx N_D$<Cita f="mit-l2" loc="dopaje" />, y los huecos se desploman: $p = n_i^2 / n = 10^{20} / (5 \cdot 10^{15}) = 2 \cdot 10^4$ cm⁻³. Los electrones son **mayoritarios** y los huecos **minoritarios**.
+
+### Arrastre, difusión y movilidad
+
+Los portadores se mueven de dos maneras<Cita f="mit-l3" />: **arrastre** (*drift*), empujados por un campo eléctrico, y **difusión** (*diffusion*), de donde hay muchos hacia donde hay pocos. En arrastre, la velocidad media es proporcional al campo, y la constante es la **movilidad** (*mobility*) $\mu$.
+
+<Formula nombre="Conductividad" tex="\sigma = q\,(n\,\mu_n + p\,\mu_p)">
+
+$q = 1{,}6 \cdot 10^{-19}$ C<Cita f="mit-l3" loc="corriente de arrastre" />.
+
+</Formula>
+
+En silicio poco dopado, $\mu_n$ ronda 1400 cm²/(V·s) y la de los huecos es bastante menor; con $5 \cdot 10^{15}$ de dopantes la de electrones ya bajó a unos 1270<Cita f="mit-l3" loc="gráfico de movilidad" />. Con $\mu_p \approx 500$ a dopaje bajo (leído del mismo gráfico):
+
+| Muestra | Cuenta | $\sigma$ |
+|---|---|---|
+| Intrínseca | $1{,}6 \cdot 10^{-19} \cdot 10^{10} \cdot (1400 + 500)$ | $3 \cdot 10^{-6}$ S/cm |
+| Con 1 en $10^7$ | $1{,}6 \cdot 10^{-19} \cdot 5 \cdot 10^{15} \cdot 1270$ | 1,0 S/cm |
+
+La segunda conduce unas $3 \cdot 10^5$ veces mejor. Ese es el caso del principio.
+
+Difusión y arrastre son dos caras de los mismos choques, y los une la **relación de Einstein**, $D/\mu = kT/q$, unos 25 mV a temperatura ambiente<Cita f="mit-l3" loc="relación de Einstein" />.
+
+#### ¿Y con calor?
+
+Depende de cuál silicio:
+
+- **Intrínseco:** conduce **más**, porque $n_i$ se dispara. La movilidad baja, pero mucho menos de lo que suben los portadores.
+- **Dopado, cerca de temperatura ambiente:** la cantidad de portadores la fijan los dopantes y casi no cambia. Con poco dopaje, la movilidad **baja** al calentar porque la red vibra más<Cita f="mit-l3" loc="movilidad y temperatura" />, y entonces la resistencia **sube**. Con dopaje alto mandan los choques contra las impurezas y el comportamiento es otro.
+
+Así que ni "como un metal" ni "siempre al revés que un metal": hay que decir qué material y en qué rango.
+
+### La juntura en equilibrio
+
+Al juntar P y N, los electrones difunden hacia P y los huecos hacia N. Detrás quedan iones fijos sin compensar: positivos del lado N y negativos del lado P. Es la **zona de carga espacial** o de deserción<Cita f="openstax-up3" loc="§9.7" />. Esos iones crean un campo que arrastra portadores en sentido contrario, hasta que arrastre y difusión se cancelan y la corriente neta es cero<Cita f="mit-l5" loc="equilibrio" />.
+
+<Formula nombre="Potencial interno" tex="\phi_B = \frac{kT}{q}\,\ln\frac{N_a N_d}{n_i^2}">
+
+$N_a$ y $N_d$ son los dopajes de cada lado<Cita f="mit-l5" loc="potencial interno" />.
+
+</Formula>
+
+Con $10^{16}$ cm⁻³ de cada lado: $0{,}02585 \cdot \ln(10^{12}) = 0{,}71$ V.
+
+Si le ponés un multímetro a un diodo suelto, ¿lee 0,71 V? No: lee cero. En las uniones entre el semiconductor y los terminales metálicos aparecen **potenciales de contacto** que, sumados, anulan el interno de punta a punta<Cita f="mit-l5" loc="potenciales de contacto" />.
+
+### De dónde sale la exponencial
+
+En equilibrio, la concentración de portadores y el potencial se relacionan con una exponencial (Boltzmann): cada 60 mV de diferencia de potencial, a temperatura ambiente, son un factor diez en concentración<Cita f="mit-l4" />.
+
+Una tensión $V$ en directa **baja la barrera** de $\phi_B$ a $\phi_B - V$. Entonces cruzan muchos más portadores, que del otro lado son minoritarios: su concentración en el borde de la zona de deserción queda multiplicada por $e^{qV/kT}$<Cita f="mit-l14" loc="ley de la juntura" />. La corriente la limita la difusión de esos minoritarios<Cita f="mit-l14" />, así que hereda la exponencial.
+
+<Formula nombre="Ecuación de Shockley" tex="I = I_S\left(e^{\,qV/(nkT)} - 1\right)">
+
+$I_S$ es la corriente de saturación inversa y $n$ un factor entre 1 y 2<Cita f="fiore-semi" loc="ecuación 2.1" />.
+
+</Formula>
+
+#### Por qué la caída baja con la temperatura
+
+Mirando solo $kT/q$ en el exponente parecería al revés. Lo que manda es $I_S$, que aproximadamente **se duplica cada 10 °C**<Cita f="fiore-semi" loc="ecuación de Shockley" />. Con más $I_S$, hace falta menos tensión para la misma corriente: cerca de **−2 mV por grado**<Cita f="ti-diodo-temp" />. Es tan regular que se usa de termómetro: un diodo que da 650 mV a 25 °C da unos 530 mV a 85 °C con la misma corriente (números de ejemplo).
+
+### Luz: celda solar y LED
+
+**Entra luz.** Un fotón con energía igual o mayor que el salto puede crear un par electrón-hueco<Cita f="fiore-semi" loc="fotodiodo" />. Si eso pasa cerca de una juntura, su campo separa las cargas y hay corriente: la celda solar es, en el fondo, un fotodiodo grande<Cita f="ross-luz" />.
+
+**Sale luz.** En directa, electrones y huecos se encuentran y se recombinan, y parte de esa energía puede salir como fotón: el LED. No cualquier semiconductor sirve. En los de **salto directo** (arseniuro de galio) la recombinación emite fácil; en los de **salto indirecto** (silicio, germanio) además del fotón tiene que participar una vibración de la red (un *fonón*), y es mucho menos probable<Cita f="ross-luz" loc="salto directo e indirecto" />. El coeficiente de recombinación con luz va de $10^{-11}$ a $10^{-9}$ cm³/s en los directos y de $10^{-15}$ a $10^{-13}$ en los indirectos<Cita f="fonstad-led" />.
+
+El color lo decide el salto. El azul pide uno grande: se logró con nitruro de galio, y por eso Akasaki, Amano y Nakamura recibieron el Nobel de Física 2014<Cita f="nobel-2014" />.
+
+### El canal del MOSFET
+
+La compuerta, el óxido aislante y el silicio P forman un capacitor. Con tensión positiva, primero empuja los huecos lejos de la superficie y deja una zona de deserción. Si la tensión sigue subiendo, junta electrones pegados al óxido: la superficie, que era P, pasa a comportarse como N. Es la **inversión**, y se define el **umbral** como el punto en que hay tantos electrones en la superficie como aceptores en el material<Cita f="mit-l7" loc="umbral e inversión" />. Esa lámina de electrones es el canal que viste abrirse en el simulador.
+
+<Profundizar titulo="¿A qué temperatura deja de estar dopado?">
+
+El dopaje manda mientras $N_D \gg n_i$. Como $n_i$ crece rápido, en algún momento lo alcanza. Si se extrapola el ajuste de PVEducation<Cita f="pve-ni" />, $n_i$ llega a $5 \cdot 10^{15}$ cm⁻³ cerca de 608 K (unos 335 °C): ahí la pieza del caso se parece otra vez a silicio intrínseco y las junturas dejan de funcionar como tales. Es una estimación lejos del rango donde suele usarse el ajuste, buena para el orden de magnitud.
+
+</Profundizar>
+
+</Formal>

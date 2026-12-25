@@ -1,0 +1,256 @@
+---
+titulo: "Modulación: mandar información por el aire o por un cable"
+area: senales-control
+orden: 5
+resumen: "Por qué la voz viaja montada en otra onda, qué separa a AM de FM, cuánto ancho de banda ocupa cada una y cómo se mandan varios bits en cada símbolo."
+materias:
+  - carrera: ing-electronica
+    codigo: "E26"
+    nombre: Sistemas de Comunicaciones
+prerrequisitos:
+  - senales-control/fourier-y-laplace
+  - matematica-fisica/senales-frecuencia-ruido
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: mit-602
+    tipo: curso-abierto
+    autor: "MIT OpenCourseWare, 6.02 Introduction to EECS II: Digital Communication Systems"
+    titulo: "Draft Lecture Notes"
+    edicion: "Fall 2012"
+    ubicacion: "cap. 5 (§5.1 a §5.3), cap. 14 (§14.1 a §14.3) y cap. 15 (introducción y §15.3)"
+    url: https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/pages/readings/
+    academica: true
+  - id: pauly-am-fm
+    tipo: curso-abierto
+    autor: "John M. Pauly, Stanford University"
+    titulo: "EE179, Lecture 6 (AM y receptores) y Lecture 9 (FM y regla de Carson)"
+    edicion: "2021"
+    ubicacion: "Lecture 6 y Lecture 9"
+    url: https://web.stanford.edu/class/ee179/lectures/notes06.pdf
+    academica: true
+  - id: pauly-digital
+    tipo: curso-abierto
+    autor: "John M. Pauly, Stanford University"
+    titulo: "EE179, Lecture 10 (OFDM), Lecture 17 (modulación M-aria) y Lecture 19 (radar y CDMA)"
+    ubicacion: "Lecture 10, Lecture 17 y Lecture 19"
+    url: https://web.stanford.edu/~pauly/ee179/notes/Lecture_10.pdf
+    academica: true
+  - id: sfu-carson
+    tipo: curso-abierto
+    autor: "Simon Fraser University, ENSC 327"
+    titulo: "Lecture Notes 10: ancho de banda de FM"
+    edicion: "2018"
+    ubicacion: "Bessel Function y Carson's Rule"
+    url: https://coursys.sfu.ca/2018sp-ensc-327-d1/pages/Notes10_pdf/view
+    academica: true
+  - id: montana-fm
+    tipo: curso-abierto
+    autor: "Montana State University, EE446"
+    titulo: "FM and PM"
+    ubicacion: "comparación entre AM y FM y efecto captura"
+    url: https://www.montana.edu/aolson/ee446/FMnotes.pdf
+  - id: pysdr-dig
+    tipo: doc-oficial
+    autor: "Marc Lichtman"
+    titulo: "PySDR, Digital Modulation"
+    url: https://pysdr.org/content/digital_modulation.html
+  - id: pysdr-cod
+    tipo: doc-oficial
+    autor: "Marc Lichtman"
+    titulo: "PySDR, Channel Coding"
+    url: https://pysdr.org/content/channel_coding.html
+  - id: johnson-ber
+    tipo: libro
+    autor: "Don H. Johnson"
+    titulo: "Electrical Engineering"
+    edicion: "Engineering LibreTexts (CC BY)"
+    ubicacion: "§6.17, Digital Communication in the Presence of Noise"
+    url: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Introductory_Electrical_Engineering/Electrical_Engineering_(Johnson)/06%3A_Information_Communication/6.17%3A_Digital_Communication_in_the_Presence_of_Noise
+  - id: cfr-fm
+    tipo: doc-oficial
+    autor: "Estados Unidos, Code of Federal Regulations"
+    titulo: "47 CFR § 73.1570, Modulation levels (copia de Cornell LII)"
+    ubicacion: "(b)"
+    url: https://www.law.cornell.edu/cfr/text/47/73.1570
+  - id: ley-27078
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 27.078, Argentina Digital (texto actualizado)"
+    ubicacion: "art. 12 y art. 28"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-27078-239771/actualizacion
+  - id: ley-19798
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 19.798, Nacional de Telecomunicaciones (texto actualizado)"
+    ubicacion: "art. 6"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-19798-31922/actualizacion
+  - id: ieee-8023ab
+    tipo: doc-oficial
+    autor: "IEEE 802.3ab, grupo de trabajo"
+    titulo: "Presentación sobre la codificación de 1000BASE-T"
+    edicion: "noviembre de 1997"
+    url: https://www.ieee802.org/3/ab/public/nov97/geoff1.pdf
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La licuadora y la radio">
+
+Tenés la radio puesta en una emisora de AM y prendés la licuadora. El motor tapa al locutor con un ronquido. Cambiás a FM, volvés a prender la licuadora y casi no se nota.
+
+Las dos emisoras mandan lo mismo, una voz. Lo que cambia es **en qué parte de la onda la esconden**. ¿Cuál es esa parte en cada caso, y por qué a una le pega el motor y a la otra no tanto?
+
+</CasoReal>
+
+<Intuicion>
+
+Primero, por qué no se manda la voz tal cual. Una antena eficiente mide alrededor de un cuarto de la longitud de onda<Cita f="mit-602" loc="§14.1" />. La cuenta, con una onda que viaja a 300 000 000 m/s:
+
+| Frecuencia | Longitud de onda | Cuarto de onda |
+|---|---|---|
+| 5 kHz (un tono de voz) | 60 km | 15 km |
+| 1 MHz (radio AM) | 300 m | 75 m |
+| 100 MHz (radio FM) | 3 m | 75 cm |
+
+Hay un segundo motivo: el aire es uno solo. Si todos hablaran en las mismas frecuencias, se escucharía todo encima. Moviendo cada mensaje a su propia franja se comparte el medio<Cita f="mit-602" loc="§14.1" />.
+
+La solución es usar una onda rápida y pareja, la **portadora** (*carrier*), y deformarla al ritmo del mensaje, la **moduladora**. Eso es **modular**.
+
+<Analogia titulo="Hablar con una linterna">
+
+De noche podés mandar un mensaje con una linterna de dos formas: subiendo y bajando el brillo, o cambiando el color sin tocar el brillo. La primera es como AM y la segunda como FM. Si alguien agita una rama delante de la luz, el brillo que ves salta y el mensaje de la primera se arruina; el color sigue ahí. La analogía se queda corta en que un color no se "corre" de a poco para dibujar una voz, y una portadora en FM sí.
+
+</Analogia>
+
+En **AM** (*amplitude modulation*) el mensaje es la altura de la onda. En **FM** (*frequency modulation*) es la frecuencia: la altura queda fija. El ruido de un motor se suma sobre todo como cambios de altura. El receptor de FM recorta la altura antes de leer el mensaje (con un **limitador**), así que buena parte de ese ruido se va<Cita f="montana-fm" />.
+
+<SimSenal modo="modulacion" consigna="Con AM, subí el índice de 0,5 a 1,5 y mirá cuándo se rompe el dibujo. Pasá a FM, buscá cerca de 2,4 dónde desaparece la portadora y comprobalo con «Ir al primer cero de J₀»." tipo="am" indice={0.5} portadoraKhz={1000} moduladoraKhz={5} />
+
+En el espectro de AM con un tono aparecen tres rayas: la portadora y una a cada lado, las **bandas laterales**. La portadora no cambia con el mensaje: la información está en las laterales<Cita f="pauly-am-fm" loc="Lecture 6" />.
+
+<Ojo titulo="«La FM llega más lejos porque es FM»">
+
+El tipo de modulación solo no fija el alcance. Influyen la frecuencia, la potencia, las antenas, el terreno y el ancho de banda. Comparar dos radios comerciales es comparar varias de esas cosas a la vez.
+
+</Ojo>
+
+Los datos digitales usan la misma idea, pero con una lista cerrada de formas posibles, los **símbolos**. Se puede cambiar la amplitud (**ASK**), la frecuencia (**FSK**), la fase (**PSK**) o amplitud y fase juntas (**QAM**)<Cita f="pysdr-dig" />.
+
+</Intuicion>
+
+<Formal>
+
+### AM: índice y sobremodulación
+
+Con un tono de frecuencia $f_m$ y una portadora $f_c$:
+
+<Formula nombre="AM con un tono" tex="s(t) = A_c\,[1 + m\cos(2\pi f_m t)]\cos(2\pi f_c t)">
+
+$m$ es el **índice de modulación**: cuánto del alto de la portadora usa el mensaje<Cita f="pauly-am-fm" loc="Lecture 6" />.
+
+</Formula>
+
+Cada lateral mide $m/2$ de la portadora, y la franja ocupada es $2 f_m$. Con portadora de 10 V y $m = 0{,}5$: la altura oscila entre 5 V y 15 V, y cada lateral es de 2,5 V.
+
+El receptor más simple sigue el contorno de la onda (**detector de envolvente**). Eso funciona mientras $m$ no pase de 1. Si pasa, el contorno cruza el cero, la fase se da vuelta y lo que se recupera sale deformado: **sobremodulación**<Cita f="pauly-am-fm" loc="Lecture 6" />.
+
+La parte de la potencia que lleva el mensaje es $m^2/(2+m^2)$: con $m = 0{,}5$ es el 11,1 % y con $m = 1$, el 33,3 %. El resto es portadora<Cita f="pauly-am-fm" loc="Lecture 6" />.
+
+### FM: desviación y regla de Carson
+
+La frecuencia instantánea se aparta de $f_c$ hasta un máximo $\Delta f$, la **desviación**. Con un tono, el índice es $\beta = \Delta f / f_m$<Cita f="pauly-am-fm" loc="Lecture 9" />.
+
+En teoría, una señal de FM tiene infinitas rayas y ancho infinito<Cita f="pauly-am-fm" loc="Lecture 9" />. En la práctica las lejanas son diminutas, y se usa una estimación:
+
+<Formula nombre="Regla de Carson" tex="B \approx 2\,(\Delta f + f_m) = 2\,(\beta + 1)\,f_m">
+
+Es una **aproximación**, no un borde: para $\beta$ entre 1 y 20 se queda algo corta<Cita f="sfu-carson" />.
+
+</Formula>
+
+Con $\Delta f = 75$ kHz y audio de hasta 15 kHz: $\beta = 5$ y $B \approx 180$ kHz. Los 75 kHz son el 100 % de modulación que fija la norma de Estados Unidos<Cita f="cfr-fm" loc="(b)" />.
+
+La altura de cada raya la da una **función de Bessel** $J_n(\beta)$: la portadora es $J_0$<Cita f="sfu-carson" />. Con $\beta \approx 2{,}405$, $J_0 = 0$ y la raya central desaparece, aunque la señal sigue ahí, repartida en las laterales.
+
+En FM pasa además el **efecto captura**: si dos emisoras usan la misma frecuencia, el receptor tiende a quedarse con la más fuerte y trata a la otra como ruido<Cita f="montana-fm" />.
+
+### El receptor superheterodino
+
+Hacer un filtro angosto que además se pueda mover por toda la banda es difícil. El truco: multiplicar la señal por un oscilador local que ajustás al sintonizar, de modo que la emisora elegida caiga siempre en la misma **frecuencia intermedia**. El filtro exigente queda fijo ahí<Cita f="pauly-am-fm" loc="Lecture 6" />. Es la conversión de frecuencia por producto, la **heterodinación**<Cita f="mit-602" loc="§14.2" />.
+
+### Símbolos y bits
+
+Con $M$ símbolos distintos, cada uno vale $\log_2 M$ bits<Cita f="pysdr-dig" />:
+
+<Formula nombre="Velocidad de bits" tex="R_b = R_s \cdot \log_2 M">
+
+$R_s$ son símbolos por segundo (**baudios**) y $R_b$ bits por segundo.
+
+</Formula>
+
+Con 1000 baudios y 16 símbolos salen 4000 bit/s. Ejemplo real: en Ethernet 1000BASE-T un símbolo dura 8 ns (125 millones por segundo) y lleva 2 bits de datos en cada par de hilos<Cita f="pysdr-dig" />, o sea 250 Mbit/s por par. Usa los cuatro pares a la vez, en los dos sentidos, y así llega a 1000 Mbit/s. Cada par maneja 5 niveles de tensión y no solo 4: el quinto nivel da margen para corregir errores<Cita f="ieee-8023ab" />.
+
+El dibujo de los símbolos posibles en un plano (amplitud y fase) es la **constelación**. El ruido convierte cada punto en una nube. Con 16QAM los puntos están más apretados que con 4 (QPSK): llevan el doble de bits y necesitan una señal mucho más limpia<Cita f="pysdr-dig" />. Con la misma señal y el mismo ruido, más puntos no siempre es más rápido: si los errores se disparan, se pierde lo ganado. Se suele repartir los bits de modo que puntos vecinos difieran en uno solo (**código Gray**)<Cita f="pauly-digital" loc="Lecture 17" />.
+
+### Eb/N0 y tasa de error
+
+Para comparar modulaciones se usa $E_b/N_0$: la energía que llega por cada bit dividida por la densidad del ruido. Para BPSK (dos fases opuestas) con ruido blanco gaussiano y un receptor ideal<Cita f="johnson-ber" loc="§6.17" />:
+
+<Formula nombre="Probabilidad de error en BPSK" tex="p_e = Q\!\left(\sqrt{2E_b/N_0}\right) = \tfrac12\,\mathrm{erfc}\!\left(\sqrt{E_b/N_0}\right)">
+
+$Q(x)$ es la probabilidad de que una gaussiana normal supere $x$.
+
+</Formula>
+
+Este programa en Python puro simula un millón de bits y compara con la fórmula:
+
+```python
+import math, random
+
+def tasa_de_error(ebn0_db, bits=1_000_000, semilla=1):
+    azar = random.Random(semilla)
+    ebn0 = 10 ** (ebn0_db / 10)
+    sigma = math.sqrt(1 / (2 * ebn0))   # ruido, con Eb = 1
+    errores = 0
+    for _ in range(bits):
+        enviado = azar.choice((-1, 1))  # BPSK: la fase es el bit
+        recibido = enviado + azar.gauss(0, sigma)
+        errores += (recibido > 0) != (enviado > 0)
+    return errores / bits
+
+for db in (0, 4, 7):
+    teoria = 0.5 * math.erfc(math.sqrt(10 ** (db / 10)))
+    print(f"{db} dB: medida {tasa_de_error(db):.5f}  teoría {teoria:.5f}")
+```
+
+```text
+0 dB: medida 0.07851  teoría 0.07865
+4 dB: medida 0.01247  teoría 0.01250
+7 dB: medida 0.00082  teoría 0.00077
+```
+
+Con 7 dB hay menos de un error cada mil bits; con 0 dB, casi 8 cada cien. El techo absoluto de bits para un ancho de banda y un ruido dados es la capacidad de Shannon, que ya viste en [señales, frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).
+
+### Compartir el medio
+
+| Forma | Cómo separa | Fuente |
+|---|---|---|
+| Frecuencia (**FDM**) | cada uno en su franja, todo el tiempo; las emisoras de radio | <Cita f="mit-602" loc="§14.1 y cap. 15" /> |
+| Tiempo (**TDM**, **TDMA**) | cada uno usa todo el canal por turnos | <Cita f="mit-602" loc="§15.3" /> |
+| Código (**CDMA**) | todos a la vez y en la misma franja, cada uno con un código que el receptor sabe separar; los códigos ortogonales simples piden estar sincronizados | <Cita f="pauly-digital" loc="Lecture 19" /> |
+
+**OFDM** parte un canal ancho en muchas subportadoras angostas, separadas justo para no pisarse (**ortogonales**). Cada una sufre el canal casi parejo y se corrige fácil. Lo usan WiFi y LTE<Cita f="pauly-digital" loc="Lecture 10" />. Las cuentas de un WiFi 802.11a: canal de 20 MHz con 64 subportadoras, separadas 312,5 kHz; 48 llevan datos. Con 64QAM (6 bits) y 3/4 de bits útiles, un símbolo de 80 muestras a 20 MHz (64 más 16 de prefijo de guarda), o sea 4 µs, da $48 \times 6 \times 0{,}75 / 4\,\mu s = 54$ Mbit/s<Cita f="pauly-digital" loc="Lecture 10" />.
+
+### Corregir sin pedir de nuevo
+
+Un **código corrector** agrega bits de más, calculados a partir de los datos, para que el receptor arregle algunos errores solo<Cita f="pysdr-cod" />. El más tonto es repetir cada bit tres veces y votar: corrige un error por grupo, pero la **tasa de código** (bits útiles sobre bits enviados) cae a 1/3<Cita f="mit-602" loc="§5.2" />. Si cada bit se invierte con probabilidad 1 %, después de votar fallan 0,03 de cada 100. Códigos como Hamming(7,4) logran corregir un error gastando mucho menos: 4 bits útiles de cada 7<Cita f="pysdr-cod" />. La regla: con distancia mínima $D$ entre palabras válidas se corrigen $\lfloor (D-1)/2 \rfloor$ errores<Cita f="mit-602" loc="§5.3" />.
+
+<Ojo titulo="Recibir sí, transmitir con permiso">
+
+Escuchar y simular lo podés hacer. **Transmitir** es otra cosa: en Argentina, instalar y usar un medio o sistema de telecomunicaciones pide autorización previa, salvo los cableados que quedan dentro de tu propiedad<Cita f="ley-19798" loc="art. 6" />, y usar frecuencias pide además autorización o permiso<Cita f="ley-27078" loc="arts. 12 y 28" />. Que un equipo comprado, como el router WiFi, no te pida ningún trámite no significa que puedas emitir lo que quieras. No armes ni modifiques un transmisor sin averiguar antes en ENACOM en qué banda, con qué potencia y con qué permiso.
+
+</Ojo>
+
+La historia de la radio y cómo GPS modula sus señales está en [radio, satélites y GPS](/campus-personal/cultura-general/radio-satelites-y-gps/).
+
+</Formal>

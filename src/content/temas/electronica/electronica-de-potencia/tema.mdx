@@ -1,0 +1,216 @@
+---
+titulo: "Electrónica de potencia: fuentes conmutadas e inversores"
+area: electronica
+orden: 16
+resumen: Cómo bajar o subir una tensión sin tirar la mitad en calor. Reductor, elevador, rizado, pérdidas y qué hay dentro de un inversor, con todo lo que se arma hasta 12 V.
+materias:
+  - carrera: ing-electronica
+    codigo: E34
+    nombre: Electrónica de Potencia
+prerrequisitos: [electronica/transistores-como-llave, electronica/diodos-y-fuentes, electronica/capacitores-rc-y-rl]
+nivel: avanzado
+minutos: 40
+fuentes:
+  - id: mit6334
+    tipo: curso-abierto
+    autor: D. Perreault, MIT OpenCourseWare
+    titulo: "6.334 Power Electronics, apuntes de clase"
+    url: https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/pages/lecture-notes/
+    edicion: Spring 2007
+    ubicacion: "cap. 5, convertidores CC/CC: análisis por promedios y conducción discontinua"
+    academica: true
+  - id: ti-slva057
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Understanding Buck Power Stages in Switchmode Power Supplies (SLVA057)
+    url: https://www.ti.com/lit/pdf/slva057
+    ubicacion: "§2.1 a §2.3, conducción continua, discontinua e inductancia crítica"
+  - id: ti-slva477
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Basic Calculation of a Buck Converter's Power Stage (SLVA477C)
+    url: https://www.ti.com/lit/pdf/slva477
+    ubicacion: "ciclo útil, rizado, corriente de pico y capacitor de salida"
+  - id: ti-slva372
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Basic Calculation of a Boost Converter's Power Stage (SLVA372D)
+    url: https://www.ti.com/lit/pdf/slva372
+    edicion: rev. 2022
+    ubicacion: "ecuación 1, ciclo útil del elevador"
+  - id: ti-slpa009
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Power Loss Calculation With Common Source Inductance Consideration for Synchronous Buck Converters (SLPA009A)
+    url: https://www.ti.com/lit/pdf/slpa009
+    edicion: rev. 2011
+    ubicacion: "secciones 1 a 3, pérdidas de conducción y de conmutación"
+  - id: ti-slaa602
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: 800VA Pure Sine Wave Inverter's Reference Design (SLAA602A)
+    url: https://www.ti.com/lit/pdf/slaa602
+    edicion: rev. 2017
+    ubicacion: "introducción, puente H y banda muerta"
+  - id: ti-an1149
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: AN-1149 Layout Guidelines for Switching Power Supplies (SNVA021C)
+    url: https://www.ti.com/lit/pdf/snva021
+    edicion: rev. 2013
+    ubicacion: "lazos de corriente y EMI"
+  - id: ti-7805
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos LM340 y LM7805, reguladores lineales
+    url: https://www.ti.com/lit/ds/symlink/lm7800.pdf
+    edicion: SNOSBT0L, rev. 2016
+    ubicacion: "§6.1, máximos absolutos y nota 3, y §6.4, información térmica"
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: 2.ª ed., versión 2.0.10, 2026 (libro abierto)
+    ubicacion: "§6.3, distorsión armónica total, y §14.2, la llave ideal"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: ti-slyt490
+    tipo: doc-oficial
+    autor: J. Caldwell y G. Amidon, Texas Instruments
+    titulo: Simple open-circuit protection for boost converters in LED driver applications (SLYT490)
+    url: https://www.ti.com/lit/pdf/slyt490
+    edicion: Analog Applications Journal, 4Q 2012
+    ubicacion: "introducción, falla de circuito abierto"
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Siete watts de estufa">
+
+Tenés una fuente comercial de 12 V y querés alimentar algo que pide 5 V y 1 A. Ponés un regulador lineal, un 7805, y funciona. A los pocos segundos no lo podés tocar, y al rato se apaga solo.
+
+Las cuentas: entran 12 W, a tu circuito le llegan 5 W y los otros **7 W se vuelven calor** en el regulador. Más de la mitad.
+
+Con una llave, una bobina, un diodo y un capacitor se hace lo mismo perdiendo una fracción de eso. ¿Cómo puede un circuito que prende y apaga de golpe entregar 5 V parejos?
+
+</CasoReal>
+
+<Intuicion>
+
+Un regulador lineal hace de **resistencia que se ajusta sola**: deja la tensión justa del otro lado y se come la diferencia. Una llave ideal no disipa: abierta no tiene corriente, cerrada no tiene tensión, y el producto de ambas es cero en los dos casos<Cita f="fiore-semi" loc="§14.2" />. Así que en vez de frenar, se conmuta rápido y se **promedia**.
+
+<Analogia titulo="La bicicleta a pedaleos">
+
+Para ir a media velocidad no hace falta frenar mientras pedaleás: pedaleás un rato, dejás de pedalear y la rueda sigue por inercia. La bobina es esa inercia (mantiene la corriente) y el capacitor alisa lo que queda. La analogía falla en que acá el pedaleo se repite cientos de miles de veces por segundo y el diodo hace de camino de retorno cuando no pedaleás.
+
+</Analogia>
+
+<SimMuestreo
+  modo="pwm"
+  consigna="Con 12 V, buscá el ciclo útil que deja el promedio en 5 V. Después cambiá la frecuencia: ¿cambia el promedio?"
+  cicloUtil={25}
+  frecuencia={1000}
+  tension={12}
+/>
+
+Con 42 % el promedio es 5,04 V, y la frecuencia no lo mueve. Pero la salida del interruptor sigue siendo una onda rectangular que salta entre 0 y 12 V: el promedio solo sirve si algo filtra lo demás.
+
+<SimTransitorio
+  modo="rl"
+  consigna="Con 100 µH y 5 Ω, τ es 20 µs. Subí la bobina a 1 mH: ¿cuánto pasa a ser τ, y con cuál de las dos cambia menos la corriente en los primeros 20 µs?"
+  tension={5}
+  resistencia={5}
+  inductanciaMh={0.1}
+/>
+
+Una bobina más grande tarda más en cambiar de corriente. Si conmutás mucho más rápido que τ, la corriente casi no se entera de los cortes: ese resto que sí se nota es el **rizado** (*ripple*).
+
+Un **inversor** hace el camino contrario: fabrica alterna desde continua, dando vuelta la tensión con llaves.
+
+<SimSenal
+  modo="espectro"
+  consigna="Bajá «Armónicos hasta el» a 1: ¿qué queda de la onda cuadrada? Subilo de a poco hasta 49 y mirá cuánto se parece."
+/>
+
+Cada senoide cuya frecuencia es un múltiplo entero de la fundamental es un **armónico**. Una onda cuadrada está llena de ellos.
+
+<Ojo titulo="Lo que se arma acá">
+
+Todo lo de este tema se prueba con fuentes comerciales cerradas de hasta 12 V o pilas. Los inversores a 220 V y las fuentes de pared se **explican y simulan**, no se arman ni se abren: tienen tensiones que matan y capacitores que siguen cargados.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Por qué el lineal calienta
+
+En un regulador lineal toda la corriente de salida pasa por él, así que $P_{calor} = (V_{in} - V_{out}) \cdot I = (12 - 5) \cdot 1 = 7$ W, con un rendimiento del 42 %. El 7805 en TO-220 sin disipador tiene, según el texto de la hoja, 54 °C/W (su tabla térmica da 23,9 en otras condiciones de medición) y una juntura máxima de 150 °C<Cita f="ti-7805" loc="§6.1, nota 3, y §6.4" />: con 7 W el salto es de unos 380 °C con el primer número y 167 °C con el segundo. Con cualquiera de los dos, **sin disipador se protege cortando**.
+
+### El reductor (*buck*)
+
+Una llave conecta la entrada a una bobina; cuando abre, un diodo le da camino a la corriente; un capacitor filtra la salida. En régimen permanente, la tensión media sobre la bobina es cero: lo que sube la corriente con la llave cerrada lo baja con la llave abierta<Cita f="mit6334" loc="cap. 5, análisis por promedios" />. De ahí sale:
+
+<Formula nombre="Reductor en conducción continua" tex="V_o = D \cdot V_i">
+
+$D$ es el **ciclo útil** (fracción del período con la llave cerrada). Vale mientras la corriente de la bobina **no llega a cero**<Cita f="ti-slva057" loc="§2.1" />.
+
+</Formula>
+
+El rizado de corriente, con $f$ la frecuencia y $L$ la inductancia:
+
+<Formula nombre="Rizado y corriente de pico" tex="\Delta I_L = \frac{(V_i - V_o)\,D}{f\,L}, \qquad I_{pico} = I_o + \frac{\Delta I_L}{2}">
+
+La llave, el diodo y la bobina tienen que aguantar el pico, no la corriente media<Cita f="ti-slva477" />.
+
+</Formula>
+
+Con $V_i = 12$ V, $V_o = 5$ V, $f = 100$ kHz y $L = 100$ µH: $D = 0{,}417$, $\Delta I_L = 0{,}29$ A. A 1 A de salida, el pico es 1,15 A. Un rizado entre el 20 y el 40 % de la corriente es un buen punto de partida para elegir $L$<Cita f="ti-slva477" loc="elección del inductor" />.
+
+El capacitor fija cuánto tiembla la salida: $C \geq \Delta I_L / (8 f \, \Delta V_o)$, más lo que agrega su resistencia serie (ESR)<Cita f="ti-slva477" loc="capacitor de salida" />. Los dos efectos se cuentan juntos, sumados en el peor caso. Para no pasar de 50 mV con una ESR de 50 mΩ, la ESR sola ya gasta $0{,}29 \cdot 0{,}05 \approx 15$ mV y al capacitor le quedan 35 mV: $C \geq 10{,}3$ µF. Con uno de 22 µF y esa misma ESR son unos 17 + 15 mV, 31 en total como máximo. Sin capacitor no hay 5 V estables.
+
+#### Cuando la corriente llega a cero
+
+Si la carga pide menos que $\Delta I_L / 2$ (acá, unos 146 mA), la corriente de la bobina toca cero en cada ciclo y el diodo la retiene ahí: es **conducción discontinua**, y $V_o = D V_i$ **deja de valer**<Cita f="ti-slva057" loc="§2.2 y §2.3" />.
+
+### El elevador (*boost*)
+
+Acá la llave carga la bobina contra masa y, al abrir, la tensión de la bobina se suma a la entrada:
+
+<Formula nombre="Elevador en conducción continua" tex="V_o = \frac{V_i}{1 - D}">
+
+Un cálculo real agrega el rendimiento $\eta$: $D = 1 - \eta V_i / V_o$<Cita f="ti-slva372" loc="ecuación 1" />.
+
+</Formula>
+
+De 5 V a 12 V: $D = 0{,}58$ ideal. **No multiplica potencia**: con 85 % de rendimiento, sacar 0,2 A a 12 V (2,4 W) pide a la entrada unos 0,56 A a 5 V.
+
+Y cuidado con la carga: si el lazo de control mide a través de ella y se corta, el control sube el ciclo útil al máximo y la salida puede subir hasta dañar el circuito<Cita f="ti-slyt490" loc="introducción" />. No pongas a andar un elevador sin lazo de control, ni sin su carga cuando el lazo depende de ella.
+
+### Pérdidas y frecuencia
+
+Las hay de dos tipos<Cita f="ti-slpa009" loc="secciones 2 y 3" />:
+
+- **De conducción:** la llave cerrada tiene resistencia, $P = I_{ef}^2 R_{DS(on)}$. No dependen de la frecuencia.
+- **De conmutación:** durante cada encendido y apagado la llave tiene tensión y corriente a la vez, además de cargar y descargar la compuerta. **Crecen en forma lineal con la frecuencia**.
+
+Con $12$ V, $1$ A y 40 ns en total de transición (número inventado para el ejemplo), la cuenta aproximada $\tfrac12 V I \, t_{tr} f$ da 24 mW a 100 kHz y 240 mW a 1 MHz. Elegir la frecuencia es un equilibrio: más alta permite bobinas y capacitores chicos, más baja pierde menos.
+
+Con un rendimiento de 90 % en el reductor del caso se perderían 0,56 W en total, contra 7 W del lineal, y de la fuente de 12 V saldrían unos 0,46 A en vez de 1 A.
+
+### Regular
+
+El ciclo útil no se fija a mano: un lazo mide la salida y corrige $D$ cuando cambian la carga o la entrada. Es control realimentado, el tema de [control y PID](/campus-personal/senales-control/control-y-pid/). La carga y descarga de baterías se hace con un módulo comercial con su protección; no con celdas sueltas.
+
+### Inversores
+
+Un **puente H** son cuatro llaves que permiten poner la tensión sobre la carga en un sentido o en el otro. Las dos llaves de una misma rama nunca pueden cerrarse juntas, porque sería un cortocircuito de la fuente: se deja un **tiempo muerto** (*dead time*) entre apagar una y prender la otra<Cita f="ti-slaa602" loc="banda muerta" />.
+
+Según cómo se muevan las llaves hay tres salidas<Cita f="ti-slaa602" loc="introducción" />: **cuadrada**, **modificada** (cuadrada con huecos en cero, a veces vendida como "senoidal modificada") y **senoidal pura**, hecha con PWM cuyo ancho sigue una senoide (**SPWM**) y filtrada. No todos los inversores dan una senoide.
+
+El contenido de armónicos se mide con la **distorsión armónica total** (THD), que junta todos los armónicos y los compara con la señal<Cita f="fiore-semi" loc="§6.3" />. En este tema se calcula como la tensión eficaz de todos los armónicos dividida por la de la fundamental. Para una cuadrada ideal, los armónicos impares tienen amplitud $4/(\pi k)$ y la THD es $\sqrt{\pi^2/8 - 1} \approx 48\,\%$.
+
+### El camino de la corriente en la placa
+
+Una llave que conmuta en nanosegundos mueve corrientes muy bruscas. Los lazos por donde circulan, en cada estado, tienen que ser **cortos y de poca área**; si no, irradian interferencia (EMI)<Cita f="ti-an1149" />. Por eso un reductor con cables largos en una protoboard puede andar mal aunque el esquema esté bien.
+
+</Formal>

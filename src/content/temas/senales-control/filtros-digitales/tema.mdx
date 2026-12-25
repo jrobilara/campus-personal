@@ -1,0 +1,222 @@
+---
+titulo: "Filtros y procesamiento digital"
+area: senales-control
+orden: 3
+resumen: Promedio móvil, promedio exponencial, mediana, filtros diseñados por ventana y FFT. Cuál usar según lo que quieras cuidar, y cuánto retardo y cuánto redondeo te cuesta cada uno.
+materias:
+  - carrera: ing-electronica
+    codigo: "E29"
+    nombre: Técnicas Digitales III
+prerrequisitos: [senales-control/senales-y-sistemas, senales-control/fourier-y-laplace, electronica/adc-dac-y-pwm]
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: smith-dsp
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: California Technical Publishing, © 1997-2026 (versión web libre)
+    editorial: California Technical Publishing
+    ubicacion: 'cap. 3 "The Sampling Theorem"; cap. 12 "How the FFT works" y "Speed and Precision Comparisons"; cap. 15 (promedio móvil); cap. 16 "Windowed-Sinc"; cap. 19 "Single Pole Recursive Filters", "Phase Response" y "Using Integers"; cap. 33 (transformada Z, en PDF)'
+    url: https://www.dspguide.com/ch15/2.htm
+  - id: hx711
+    tipo: doc-oficial
+    autor: Avia Semiconductor
+    titulo: "HX711, 24-Bit Analog-to-Digital Converter for Weigh Scales (hoja de datos)"
+    edicion: copia distribuida por SparkFun
+    ubicacion: características, tasa de salida de 10 u 80 muestras por segundo
+    url: https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf
+  - id: scipy-medfilt
+    tipo: doc-oficial
+    autor: SciPy
+    titulo: "scipy.signal.medfilt"
+    edicion: SciPy 1.18.0
+    ubicacion: descripción
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.medfilt.html
+  - id: scipy-firwin
+    tipo: doc-oficial
+    autor: SciPy
+    titulo: "scipy.signal.firwin"
+    edicion: SciPy 1.18.0
+    ubicacion: descripción (método de la ventana y fase lineal)
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.firwin.html
+  - id: arnold-patriot
+    tipo: articulo
+    autor: Douglas N. Arnold
+    titulo: The Patriot Missile Failure
+    edicion: Universidad de Minnesota, actualizado en agosto de 2000 (resume el informe GAO/IMTEC-92-26)
+    url: https://www-users.cse.umn.edu/~arnold/disasters/patriot.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La balanza que no se queda quieta">
+
+Armaste una balanza casera con una celda de carga y un conversor HX711. Sin tocar nada, el número baila entre 498 y 503 gramos.
+
+Promediás las últimas 50 lecturas y queda clavada. Pero ahora ponés una taza encima y el número sube en cámara lenta: el HX711, configurado en 10 por segundo (también puede dar 80), entrega esa cantidad de lecturas<Cita f="hx711" loc="características" />, así que 50 lecturas son **5 segundos** de memoria.
+
+Querés que esté quieta y que responda rápido. ¿Se puede tener las dos cosas?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **filtro digital** es un programa que toma la lista de muestras y devuelve otra. Casi todos calculan cada salida combinando muestras recientes.
+
+<Analogia titulo="El clima de la última semana">
+
+"¿Hace calor?" Si contestás con el promedio de los últimos 7 días, un día raro no te mueve. Pero cuando cambia la estación, tardás días en darte cuenta. Eso es un **promedio móvil** (*moving average*): suaviza y atrasa. La analogía falla en que el clima cambia solo; tu filtro puede elegir cuántos días mirar.
+
+</Analogia>
+
+Hay una segunda receta que no guarda la semana entera: el **promedio exponencial** (*exponential moving average*), con la salida anterior como única memoria.
+
+<Analogia titulo="El balde de pintura">
+
+Tenés un balde de pintura y cada vez tirás un quinto y agregás un quinto de color nuevo. El color viejo nunca desaparece del todo, pero cada vez pesa menos. La analogía falla en que la pintura no se desmezcla: el filtro sí podés reiniciarlo.
+
+</Analogia>
+
+A mano, con $a = 0{,}8$ ("me quedo con 80 % de lo viejo") y la entrada saltando de 0 a 100: la salida es 20, 36, 48,8, 59,0, 67,2… Se acerca a 100 sin llegar.
+
+<SimSenal modo="convolucion" consigna="Con un escalón, ¿en qué muestra llega a 1 el promedio de 5? Cambiá a exponencial (a = 0,8) y mirá las muestras 4 y 9." entrada="escalon" respuesta="promedio" largoRespuesta={5} />
+
+El promedio de 5 llega a 1 en la muestra 4 y ahí se queda. El exponencial va por 0,672 en la 4 y por 0,893 en la 9: el 95 % lo alcanza recién en la muestra 13.
+
+Para la balanza: con 20 lecturas la ventana baja a 2 segundos, a cambio de bailar más. Y ningún filtro arregla lo que se rompió **antes**, al muestrear.
+
+<SimMuestreo modo="aliasing" consigna="La balanza vibra a 9 Hz y la leés 10 veces por segundo. ¿Qué frecuencia aparece? Subí el muestreo hasta ver la real." frecuencia={9} frecuenciaMuestreo={10} />
+
+La vibración de 9 Hz aparece como una de 1 Hz, igual a un peso que sube y baja despacio. En los números ya no hay forma de distinguirlas<Cita f="smith-dsp" loc="cap. 3" />.
+
+<Ojo titulo="Muestras no son segundos">
+
+"Retardo de 25 muestras" no dice nada hasta que dividís por la frecuencia de muestreo: a 10 por segundo son 2,5 s, y a 80 por segundo, 0,31 s.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### FIR e IIR: la ecuación en diferencias
+
+Todos estos filtros lineales se escriben como una **ecuación en diferencias**: la salida de ahora en función de entradas y, a veces, salidas anteriores.
+
+- **FIR** (*finite impulse response*): solo usa entradas. $y[n] = \sum_{k=0}^{M-1} h[k]\,x[n-k]$. Es la convolución de [Señales y sistemas](/campus-personal/senales-control/senales-y-sistemas/).
+- **IIR** (*infinite impulse response*): además usa salidas anteriores (es **recursivo**). El exponencial es $y[n] = a\,y[n-1] + (1-a)\,x[n]$<Cita f="smith-dsp" loc="cap. 19" />.
+
+En el exponencial, el número de muestras en que la respuesta decae al 36,8 % es $d = -1/\ln a$: con $a = 0{,}86$ son 6,63<Cita f="smith-dsp" loc="cap. 19" />, y con $0{,}8$, 4,48. Es el primo del filtro RC analógico<Cita f="smith-dsp" loc="cap. 19" />.
+
+### El promedio móvil, en el tiempo y en frecuencia
+
+Entre los filtros lineales con un flanco igual de abrupto (igual de rápidos para subir ante un escalón), el promedio móvil es el que menos ruido blanco deja: lo divide por $\sqrt{M}$<Cita f="smith-dsp" loc="cap. 15" />. Con 50 lecturas, unas 7 veces.
+
+Como separador de frecuencias es malo<Cita f="smith-dsp" loc="cap. 15, Frequency Response" />:
+
+<Formula nombre="Promedio móvil de M muestras" tex="|H(f)| = \left|\frac{\sin(\pi f M / f_s)}{M\,\sin(\pi f / f_s)}\right|">
+
+$f$ es la frecuencia en Hz, $f_s$ la de muestreo y $M$ la cantidad de muestras. En $f = 0$ vale 1.
+
+</Formula>
+
+Con $M = 5$ y $f_s = 10$ Hz: borra por completo 2 y 4 Hz, pero deja pasar el 25 % de 3 Hz. El exponencial con $a = 0{,}8$ deja pasar 34 % a 1 Hz y 14 % a 3 Hz: baja parejo, sin ceros, pero lento.
+
+### Retardo y fase lineal
+
+Si los coeficientes de un FIR son simétricos, todas las frecuencias salen atrasadas lo mismo, $(M-1)/2$ muestras: eso es **fase lineal**, y la forma de la señal no se deforma por el retardo<Cita f="smith-dsp" loc="cap. 19, Phase Response" />. El promedio móvil de 50 a 10 Hz atrasa 2,45 s. Un IIR como el exponencial no tiene fase lineal.
+
+### Diseñar un pasabajos por ventana
+
+El pasabajos ideal tiene una respuesta al impulso con forma de **sinc** ($\sin x / x$) que no termina nunca. Recortarla de golpe deja ondulaciones (Gibbs otra vez). Multiplicar el recorte por una **ventana** suave, como la de Blackman, las baja muchísimo<Cita f="smith-dsp" loc="cap. 16" />.
+
+```python
+import math, cmath
+
+fs, fc, M = 1000, 50, 100          # Hz, Hz, orden (101 coeficientes)
+
+def sinc_recortada(ventana):
+    h = []
+    for i in range(M + 1):
+        k = i - M / 2
+        v = 2 * fc / fs if k == 0 else math.sin(2 * math.pi * fc / fs * k) / (math.pi * k)
+        h.append(v * ventana(i))
+    total = sum(h)
+    return [c / total for c in h]  # ganancia 1 en continua
+
+def sin_ventana(i):
+    return 1
+
+def blackman(i):
+    return 0.42 - 0.5 * math.cos(2 * math.pi * i / M) + 0.08 * math.cos(4 * math.pi * i / M)
+
+def ganancia_db(h, f):
+    s = sum(c * cmath.exp(-2j * math.pi * f / fs * n) for n, c in enumerate(h))
+    return 20 * math.log10(abs(s))
+
+for nombre, v in [("recortada", sin_ventana), ("blackman", blackman)]:
+    h = sinc_recortada(v)
+    peor = max(ganancia_db(h, f) for f in range(80, 501))
+    print(nombre, "a 20 Hz:", round(ganancia_db(h, 20), 3), "dB | peor entre 80 y 500 Hz:", round(peor, 1), "dB")
+```
+
+Salida:
+
+```text
+recortada a 20 Hz: 0.061 dB | peor entre 80 y 500 Hz: -32.2 dB
+blackman a 20 Hz: 0.0 dB | peor entre 80 y 500 Hz: -75.6 dB
+```
+
+Los dos dejan pasar 20 Hz. Con ventana, lo que está lejos del corte queda unos 40 dB más abajo que recortando a secas. El precio está cerca del corte: la ganancia tarda unos 24 Hz en caer de 0,9 a 0,1, contra unos 9 Hz sin ventana. Para angostar esa **transición** hacen falta más coeficientes, o sea más cuentas y más retardo. Librerías como SciPy ya traen este método<Cita f="scipy-firwin" />.
+
+### La transformada Z, en dos párrafos
+
+La **transformada Z** es el Laplace de las señales discretas. Atrasar una muestra es multiplicar por $z^{-1}$, así que el exponencial queda $H(z) = \dfrac{1-a}{1 - a z^{-1}}$, con un **polo** en $z = a$.
+
+La regla cambia de dibujo: el semiplano izquierdo de $s$ se vuelve el interior del **círculo unidad**. Un sistema causal es estable si sus polos están adentro<Cita f="smith-dsp" loc="cap. 33, figura 33-2" />. Con $a = 0{,}8$, estable. Con $a$ mayor que 1, la salida crece hasta desbordar<Cita f="smith-dsp" loc="cap. 19" />.
+
+### La FFT
+
+La **FFT** no es otra transformada: es una manera rápida de calcular la DFT (la de [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/)). Parte el problema a la mitad en $\log_2 N$ etapas<Cita f="smith-dsp" loc="cap. 12" />. La cuenta directa crece como $N^2$ y la FFT como $N\log_2 N$: con $N = 1024$, del orden de un millón de operaciones contra unas diez mil<Cita f="smith-dsp" loc="cap. 12, Speed and Precision Comparisons" />.
+
+### Contra los picos: la mediana
+
+La **mediana móvil** toma $M$ lecturas seguidas (acá, las últimas $M$), las ordena y devuelve la del medio<Cita f="scipy-medfilt" />. No es lineal. Con 500, 501, 499, 650, 500, el promedio da 530 y la mediana, 500: el pico aislado desaparece.
+
+### Enteros y redondeo
+
+En un microcontrolador sin punto flotante, el redondeo puede degradar o desestabilizar un IIR<Cita f="smith-dsp" loc="cap. 19, Using Integers" />. Este programa aplica un exponencial con $a = 7/8$ a un escalón de 1000:
+
+```python
+def con_redondeo(entrada):
+    y = 0
+    for x in entrada:
+        y = y + (x - y) // 8
+    return y
+
+def con_acumulador(entrada):
+    acc = 0
+    for x in entrada:
+        acc = acc + x - acc // 8
+    return acc // 8
+
+escalon = [1000] * 200
+print(con_redondeo(escalon), con_acumulador(escalon))
+```
+
+Salida: `993 1000`. El primero se traba: cuando la diferencia es positiva y menor que 8, la división entera da 0. El segundo guarda el valor multiplicado por 8 y no pierde los restos.
+
+Un error chico multiplicado por un número enorme puede costar caro. En 1991 una batería Patriot llevaba unas 100 horas encendida y convertía su reloj de décimas a segundos con un 1/10 recortado en un registro de 24 bits. El desfase fue de unos 0,34 s y no interceptó un misil: murieron 28 soldados<Cita f="arnold-patriot" />.
+
+### Cómo elegir
+
+| Querés cuidar… | Probá |
+|---|---|
+| un flanco abrupto y poco ruido blanco | promedio móvil |
+| poca memoria y poco código | exponencial |
+| sacar picos aislados | mediana |
+| separar frecuencias sin deformar | FIR por ventana |
+
+Para la balanza: una mediana corta contra los golpes y después un promedio. Si el número tiene que saltar al poner la taza, podés reiniciar el promedio cuando la diferencia sea grande (una idea de diseño, a ajustar probando).
+
+</Formal>
