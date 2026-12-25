@@ -42,3 +42,28 @@
 - Paso de dos pesos y diferencias finitas: corrido en Python 3.12 (el bloque del tema imprime 0.75 y 0.5). Pérdida 0,25 → 0,176.
 - Pesos XOR a mano: corridos con `adelante` del simulador.
 - Simulador (semilla 42, tasa 2): 4 neuronas, 100 épocas 3/4 (ECM 0,249), 500 → 4/4; 1 neurona queda en 3/4 (ECM 0,167 a 10 000 épocas).
+
+## modelos-de-lenguaje
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Predice el próximo token y repite | Intuición; t-que-predice, q-salida, e-orden-generacion | jm-intro | §1.2, §1.7 | Leí el PDF. |
+| 2 | Token no es palabra | Intuición; t-token-palabra | jm-tokens §2.4; anthropic-glosario Tokens | | Leído. |
+| 3 | Bigramas; conteo | Intuición, e-bigrama | jm-ngramas | §3.1, §3.6 | Leído (índice y secciones). Corpus propio, contado con script. |
+| 4 | Embedding, atención, transformer, decodificación, top-p | Formal | jm-transformers | §7.1, §7.2, §7.4, §7.6 | Leí el PDF. |
+| 5 | Fórmula de atención, cabezas, raíz de d_k, solo atención en traducción | Formal, Profundizar; q-raiz-dk | vaswani-2017 | resumen, §3.2.1, §3.2.2, nota al pie | Leí el PDF de arXiv. |
+| 6 | Top-p | Formal; t-top-p | holtzman-2020 | §3.1 | Leí el PDF de arXiv. |
+| 7 | Greedy es determinista con mismo contexto y modelo; un servicio puede variar con temperatura 0 | Formal; q-temp-cero | jm-transformers §7.6.1; anthropic-glosario | | Leído el 2026-12-24. |
+| 8 | Alucinación y mala calibración | Formal | jm-rag | intro cap. 11 | Leído. |
+| 9 | 58 % a 88 % de respuestas inventadas en consultas sobre casos federales | Caso real | dahl-2024 | resumen e introducción | Leí el PDF de arXiv v2 (dice "forthcoming"); la cita de revista sale de la ficha de arXiv. |
+| 10 | RAG busca y genera; reduce, no elimina | Formal; t-rag, e-rag-invencion, q-rag-efecto | lewis-2020, jm-rag | §1-2; §11.4 | Leído. |
+| 11 | Contaminación de benchmarks; inyección de instrucciones | Formal; t-inyeccion | jm-intro | §1.9, §1.10 | Leído. |
+
+### Números e inventos
+- Softmax y top-p con mate/café/té (2, 1, 0): calculados con la función `temperatura` del simulador (Node 24.22); el bloque Python del tema corre en 3.12 y da lo mismo.
+- Vectores de atención inventados; pesos 0,045 / 0,768 / 0,187 y salida (7,68; 1,87) por script.
+- Intervalo de Wilson al 95 % para 18/20: 69,9 % a 97,2 %.
+- No se publica ninguna salida de un modelo. El caso del fallo inventado es ilustrativo.
+- Privacidad y "permisos mínimos" son criterio, marcado o sin cifra.
+
+## Pedidos al director
+- `busqueda-y-geneticos` lleva de prerrequisito `informatica/complejidad-algoritmica`, que está en otra rama: hasta que se junte, I4/I26 lo marcan.

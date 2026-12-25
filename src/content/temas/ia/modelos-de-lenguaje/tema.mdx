@@ -1,0 +1,202 @@
+---
+titulo: "Modelos de lenguaje: tokens, atención y temperatura"
+area: ia
+orden: 6
+resumen: "Cómo se genera texto prediciendo el próximo token: n-gramas, embeddings, atención y temperatura con números chicos, y qué esperar (y qué no) de un modelo de lenguaje."
+materias:
+  - { carrera: ing-informatica, codigo: "3668", nombre: "Inteligencia Artificial Aplicada" }
+prerrequisitos: [ia/redes-neuronales]
+nivel: avanzado
+minutos: 20
+fuentes:
+  - id: jm-intro
+    tipo: libro
+    autor: "Daniel Jurafsky y James H. Martin"
+    titulo: "Speech and Language Processing, cap. 1: Introduction"
+    edicion: "3.ª ed., borrador del 19 de agosto de 2026"
+    ubicacion: "cap. 1"
+    url: https://web.stanford.edu/~jurafsky/slp3/1.pdf
+  - id: jm-tokens
+    tipo: libro
+    autor: "Daniel Jurafsky y James H. Martin"
+    titulo: "Speech and Language Processing, cap. 2: Words and Tokens"
+    edicion: "3.ª ed., borrador del 19 de agosto de 2026"
+    ubicacion: "cap. 2"
+    url: https://web.stanford.edu/~jurafsky/slp3/2.pdf
+  - id: jm-ngramas
+    tipo: libro
+    autor: "Daniel Jurafsky y James H. Martin"
+    titulo: "Speech and Language Processing, cap. 3: N-gram Language Models"
+    edicion: "3.ª ed., borrador del 19 de agosto de 2026"
+    ubicacion: "cap. 3"
+    url: https://web.stanford.edu/~jurafsky/slp3/3.pdf
+  - id: jm-transformers
+    tipo: libro
+    autor: "Daniel Jurafsky y James H. Martin"
+    titulo: "Speech and Language Processing, cap. 7: Transformers and Pretraining"
+    edicion: "3.ª ed., borrador del 19 de agosto de 2026"
+    ubicacion: "cap. 7"
+    url: https://web.stanford.edu/~jurafsky/slp3/7.pdf
+  - id: jm-rag
+    tipo: libro
+    autor: "Daniel Jurafsky y James H. Martin"
+    titulo: "Speech and Language Processing, cap. 11: Information Retrieval and Retrieval-Augmented Generation"
+    edicion: "3.ª ed., borrador del 19 de agosto de 2026"
+    ubicacion: "cap. 11"
+    url: https://web.stanford.edu/~jurafsky/slp3/11.pdf
+  - id: vaswani-2017
+    tipo: articulo
+    autor: "Ashish Vaswani y otros"
+    titulo: "Attention Is All You Need"
+    edicion: "Advances in Neural Information Processing Systems 30 (NeurIPS), 2017"
+    url: https://arxiv.org/abs/1706.03762
+    ubicacion: "§3"
+    academica: true
+  - id: holtzman-2020
+    tipo: articulo
+    autor: "Ari Holtzman y otros"
+    titulo: "The Curious Case of Neural Text Degeneration"
+    edicion: "ICLR 2020"
+    url: https://arxiv.org/abs/1904.09751
+    ubicacion: "§3.1"
+    academica: true
+  - id: lewis-2020
+    tipo: articulo
+    autor: "Patrick Lewis y otros"
+    titulo: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+    edicion: "Advances in Neural Information Processing Systems 33 (NeurIPS), 2020"
+    url: https://arxiv.org/abs/2005.11401
+    ubicacion: "§1-2"
+    academica: true
+  - id: dahl-2024
+    tipo: articulo
+    autor: "Matthew Dahl, Varun Magesh, Mirac Suzgun y Daniel E. Ho"
+    titulo: "Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models"
+    edicion: "Journal of Legal Analysis 16(1), 2024"
+    url: https://arxiv.org/abs/2401.01301
+    ubicacion: "resumen e introducción"
+    academica: true
+  - id: anthropic-glosario
+    tipo: doc-oficial
+    autor: Anthropic
+    titulo: "Claude Platform Docs, Glossary (consultado en diciembre de 2026)"
+    url: https://platform.claude.com/docs/en/about-claude/glossary
+    ubicacion: "Temperature, Context window, Tokens"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El fallo con número, fecha y jueces que no existe">
+
+Le pedís a un asistente un antecedente judicial para un escrito. Te contesta al toque: carátula, número, año, tribunal y una frase textual. Suena perfecto. Lo buscás en la base oficial y no está.
+
+No es una rareza. Un estudio de 2024 hizo preguntas verificables sobre casos federales de Estados Unidos a los modelos de ese momento y encontró respuestas inventadas entre el 58 % y el 88 % de las veces, según el modelo<Cita f="dahl-2024" />. Los modelos cambian y esos porcentajes no valen para el de hoy. El mecanismo que lo permite sigue ahí.
+
+¿Cómo puede un programa escribir algo tan bien formado y tan falso? ¿Y qué podés hacer antes de confiar en lo que te devuelve?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **modelo de lenguaje** (*language model*) hace una sola cosa: dado el texto anterior, reparte probabilidades sobre lo que puede venir. Se elige una continuación, se agrega al texto y se repite<Cita f="jm-intro" loc="§1.2 y §1.7" />. Una respuesta larga son cientos de esas vueltas.
+
+Lo que predice no son palabras sino **tokens**: pedazos que pueden ser una palabra entera, parte de una, un signo o bytes sueltos<Cita f="jm-tokens" loc="§2.4" />. Cuántos caracteres entran en un token depende del modelo y del idioma<Cita f="anthropic-glosario" loc="Tokens" />.
+
+La versión más vieja y chica cuenta pares (**bigrama**, *bigram*). Con este corpus de tres oraciones: «el gato come pescado. el gato duerme. el perro come carne.», después de «el» viene «gato» 2 de 3 veces y «perro» 1 de 3<Cita f="jm-ngramas" loc="§3.1" />. No sabe qué es un gato: cuenta.
+
+<Analogia titulo="El autocompletado del teléfono, con mucha más memoria">
+
+El teclado sugiere la palabra siguiente mirando lo que venís escribiendo. Un modelo grande hace la misma tarea, mirando miles de palabras hacia atrás y habiendo aprendido de muchísimo más texto. La analogía se corta ahí: por dentro no es una tabla de frecuencias.
+
+</Analogia>
+
+El modelo da un **puntaje** por cada opción. La **temperatura** decide cuánto se respeta la ventaja de la favorita al sortear. Probá con tres opciones para «Me tomo un…»:
+
+<SimAprendizaje
+  modo="temperatura"
+  consigna="Con temperatura 1, anotá la probabilidad de cada palabra. Bajala a 0,5 y subila a 2. Volvé a 1 y poné top-p en 0,9: ¿cuál desaparece?"
+  titulo="Sortear la próxima palabra"
+  opciones={[{ texto: 'mate', puntaje: 2 }, { texto: 'café', puntaje: 1 }, { texto: 'té', puntaje: 0 }]}
+/>
+
+Con temperatura 1 salen 66,5 %, 24,5 % y 9 %. A 0,5 el mate sube a 86,7 %; a 2 baja a 50,6 %. Con top-p 0,9 el té queda afuera y los otros dos se reparten 73,1 % y 26,9 %.
+
+<Ojo titulo="Probable no es verdadero">
+
+El sorteo usa qué tan probable es cada continuación, no qué tan cierta. Por eso no conviene leer "el modelo sabe" ni "el modelo miente": produce texto verosímil, que muchas veces coincide con los hechos y a veces no.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### De contar a una red
+
+Contar secuencias largas no escala: casi todas las frases nunca aparecieron antes<Cita f="jm-ngramas" loc="§3.6" />. El modelo neuronal representa cada token como un vector de números aprendidos (**embedding**) y calcula la distribución siguiente con una [red](/campus-personal/ia/redes-neuronales/)<Cita f="jm-transformers" loc="§7.4" />.
+
+### Atención: un promedio ponderado
+
+El significado de un token depende de otros que pueden estar lejos. La **atención** (*attention*) arma una representación nueva de cada uno mezclando las anteriores, con distintos pesos<Cita f="jm-transformers" loc="§7.1" />. De cada token salen tres vectores: una **consulta** $q$ (lo que busca), una **clave** $k$ (con qué se lo encuentra) y un **valor** $v$ (lo que aporta).
+
+<Formula nombre="Atención por producto escalado" tex="\text{salida} = \sum_i a_i v_i, \qquad a = \text{softmax}\left(\frac{q \cdot k_i}{\sqrt{d_k}}\right)">
+
+donde $d_k$ es el tamaño de las claves y **softmax** convierte puntajes en pesos positivos que suman 1<Cita f="vaswani-2017" loc="§3.2.1" />.
+
+</Formula>
+
+Con números inventados y $d_k = 2$. Procesando «cayó» en «el servidor cayó», su consulta es $q = (2, 0)$:
+
+| Token | Clave | Puntaje $q \cdot k / \sqrt 2$ | Peso | Valor |
+|---|---|---|---|---|
+| el | (0, 1) | 0 | 0,045 | (0, 0) |
+| servidor | (2, 1) | 2,83 | 0,768 | (10, 0) |
+| cayó | (1, 0) | 1,41 | 0,187 | (0, 10) |
+
+La salida es $0{,}045 \cdot (0,0) + 0{,}768 \cdot (10,0) + 0{,}187 \cdot (0,10) \approx (7{,}68;\ 1{,}87)$. La representación de «cayó» quedó cargada de «servidor». En un modelo real, consultas, claves y valores salen de matrices aprendidas y hay varias atenciones en paralelo (**cabezas**)<Cita f="vaswani-2017" loc="§3.2.2" />.
+
+El **transformer** apila bloques de atención y capas densas, con información de la posición de cada token<Cita f="jm-transformers" loc="§7.2 y §7.4" />. El artículo que lo presentó mostró, en traducción automática, que alcanzaba con atención y sin redes recurrentes<Cita f="vaswani-2017" loc="resumen" />.
+
+### Preentrenar y ajustar
+
+El **preentrenamiento** enseña a predecir el token siguiente sobre muchísimo texto. Después se **ajusta** con ejemplos de instrucciones y con preferencias de personas, para que responda como asistente<Cita f="jm-intro" loc="§1.6" />.
+
+### Temperatura y top-p
+
+Con puntajes $z_i$ (*logits*) y temperatura $T$, $p_i = e^{z_i/T} / \sum_j e^{z_j/T}$. Con $T$ menor que 1 se acentúa la ventaja; con $T$ mayor, se aplana<Cita f="jm-transformers" loc="§7.6.3" />. **Top-p** (*nucleus sampling*) se queda con el grupo más chico de opciones más probables que suma al menos $p$, y sortea entre ellas<Cita f="holtzman-2020" loc="§3.1" />.
+
+Elegir siempre la más probable (**greedy**) da lo mismo si el contexto y el modelo son idénticos<Cita f="jm-transformers" loc="§7.6.1" />. En un servicio por internet no lo des por hecho: la documentación de Anthropic avisa que, aun con temperatura 0, la salida puede cambiar entre llamadas<Cita f="anthropic-glosario" loc="Temperature" />. Y repetir la misma respuesta no la hace correcta.
+
+```python
+import math
+def sortear(z, T):
+    e = [math.exp(v / T) for v in z]
+    return [round(v / sum(e), 3) for v in e]
+for T in (0.5, 1, 2):
+    print(T, sortear([2, 1, 0], T))
+```
+
+Imprime `0.5 [0.867, 0.117, 0.016]`, `1 [0.665, 0.245, 0.09]` y `2 [0.506, 0.307, 0.186]`.
+
+### Ventana de contexto e invención
+
+La **ventana de contexto** (*context window*) es cuánto texto puede mirar el modelo al generar<Cita f="anthropic-glosario" loc="Context window" />. No es lo mismo que los datos con los que se entrenó.
+
+Cuando genera algo que no es fiel a los hechos se habla de **alucinación** (*hallucination*). La confianza del texto no sirve de alarma: estos modelos no están bien calibrados, o sea que la seguridad con la que afirman no acompaña a cuánto aciertan<Cita f="jm-rag" loc="introducción del cap. 11" />.
+
+### Buscar y después generar (RAG)
+
+**RAG** (*retrieval-augmented generation*) primero busca pasajes en tus documentos y después se los da al modelo junto con la pregunta<Cita f="lewis-2020" loc="§1-2" />. Sirve para datos privados o recientes y puede **reducir** las invenciones<Cita f="jm-rag" loc="§11.4" />. No las elimina: la búsqueda puede traer el pasaje equivocado y el modelo puede decir algo que el pasaje no dice. Pedí la cita y abrila.
+
+### Antes de usarlo en serio
+
+- **Evaluá con casos tuyos.** Un puntaje público puede estar inflado si las preguntas entraron en el entrenamiento<Cita f="jm-intro" loc="§1.9" />. Juntá preguntas reales con respuesta conocida. Y cuidado con las muestras chicas: con 18 aciertos de 20, el intervalo del 95 % va de 70 % a 97 %.
+- **Inyección de instrucciones** (*prompt injection*): un texto escondido en un correo, una web o un documento puede traer órdenes que el modelo siga. Si además puede ejecutar acciones, el daño es mayor<Cita f="jm-intro" loc="§1.10" />. Dale solo los permisos que hagan falta y que lo irreversible lo confirme una persona.
+- **Privacidad:** antes de pegar datos de clientes, mirá en las condiciones qué se guarda y para qué se usa. Es criterio de trabajo: cambia según el servicio y el contrato.
+
+<Profundizar titulo="¿Por qué se divide por la raíz de d_k?">
+
+Si las componentes de $q$ y $k$ son independientes, con media 0 y varianza 1, el producto escalar tiene varianza $d_k$: crece con el tamaño. Puntajes muy grandes llevan la softmax a una zona donde casi todo el peso va a uno y el gradiente es casi nulo. Dividir por $\sqrt{d_k}$ lo compensa<Cita f="vaswani-2017" loc="§3.2.1, nota al pie" />. Es la misma saturación que viste en las [redes](/campus-personal/ia/redes-neuronales/).
+
+</Profundizar>
+
+</Formal>
