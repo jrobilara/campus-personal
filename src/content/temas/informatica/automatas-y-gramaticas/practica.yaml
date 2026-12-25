@@ -1,0 +1,163 @@
+tarjetas:
+  - id: t-memoria-afd
+    frente: ¿Cuál es toda la memoria de un autómata finito?
+    dorso: El estado en el que está.
+    fuente: mit-toc
+  - id: t-afn-afd
+    frente: ¿Un autómata no determinista reconoce más lenguajes que uno determinista?
+    dorso: No, reconocen los mismos; el determinista puede necesitar muchos más estados.
+    fuente: mit-toc
+  - id: t-bombeo
+    frente: ¿Para qué sirve el lema de bombeo de los lenguajes regulares?
+    dorso: Para demostrar que un lenguaje no es regular.
+    fuente: mit-toc
+  - id: t-cero-n-uno-n
+    frente: ¿Por qué no hay autómata finito para n ceros seguidos de n unos?
+    dorso: Tendría que contar sin límite y solo tiene una cantidad finita de estados.
+    fuente: mit-toc
+  - id: t-backreference
+    frente: ¿Qué agrega una referencia hacia atrás que la expresión regular teórica no tiene?
+    dorso: Exigir que se repita el texto que capturó un grupo.
+    fuente: python-re
+  - id: t-fullmatch
+    frente: En Python querés validar que todo el texto cumpla el patrón. ¿Qué función usás?
+    dorso: re.fullmatch.
+    fuente: python-re
+  - id: t-redos
+    frente: "¿Qué forma de patrón, como (a+)+, puede disparar un tiempo exponencial?"
+    dorso: Una repetición dentro de otra repetición sobre el mismo texto, en un motor con vuelta atrás.
+    fuente: owasp-redos
+  - id: t-ambigua
+    frente: ¿Cuándo es ambigua una gramática?
+    dorso: Cuando alguna palabra tiene dos árboles de derivación distintos.
+    fuente: mit-toc
+  - id: t-pila
+    frente: ¿Qué le agrega un autómata de pila a un autómata finito?
+    dorso: Una pila sin límite de tamaño.
+    fuente: mit-toc
+
+ejercicios:
+  - id: e-estados-cuarto
+    tipo: numerico
+    enunciado: "El autómata determinista mínimo para 'el cuarto símbolo desde el final es un 1' (sobre 0 y 1) tiene que recordar los últimos cuatro símbolos leídos. ¿Cuántos estados tiene?"
+    respuesta: 16
+    tolerancia: { absoluta: 0 }
+    unidad: estados
+    explicacion: Cada combinación de los últimos 4 bits es un estado distinto, y son 2 a la cuarta, 16.
+    erroresComunes:
+      - valor: 5
+        explicacion: Ese es el número de estados del autómata no determinista. El determinista tiene que guardar la combinación entera.
+      - valor: 8
+        explicacion: Esa es la cuenta para el tercer símbolo desde el final.
+    fuente: mit-toc
+  - id: e-orden-bombeo
+    tipo: ordenar
+    enunciado: Ordená los pasos para demostrar con el lema de bombeo que un lenguaje no es regular.
+    pasos:
+      - Suponer que el lenguaje es regular.
+      - Tomar el largo p que el lema garantiza bajo esa suposición.
+      - Elegir, en función de p, una palabra del lenguaje de largo al menos p.
+      - Considerar cualquier forma de partirla en x, y, z que cumpla las condiciones.
+      - Mostrar que, en cada una de esas particiones, alguna repetición de y saca la palabra del lenguaje.
+      - Concluir que la suposición era falsa.
+    explicacion: La palabra depende de p, y la partición es de esa palabra. Vos elegís la palabra, no la partición.
+    fuente: mit-toc
+  - id: e-regex-fecha
+    tipo: opcion-multiple
+    enunciado: "Con re.fullmatch y el patrón [0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]), ¿cuál de estos textos es aceptado?"
+    opciones:
+      - { texto: "2026-02-31", correcta: true, explicacion: "El formato cumple. El patrón no sabe que febrero no tiene 31." }
+      - { texto: "2026-13-01", explicacion: "El mes 13 no entra en 0[1-9] ni en 1[0-2]." }
+      - { texto: "2026-1-05", explicacion: "El mes necesita dos dígitos." }
+      - { texto: "2026-00-10", explicacion: "El grupo del mes no admite 00." }
+    fuente: python-re
+  - id: e-regular-o-no
+    tipo: emparejar
+    enunciado: "Uní cada lenguaje con la clase más chica, entre estas, que lo incluye."
+    pares:
+      - { izquierda: "Palabras de 0 y 1 con una cantidad par de unos", derecha: Regular }
+      - { izquierda: "n ceros seguidos de n unos", derecha: Libre de contexto }
+      - { izquierda: "n letras a, n letras b y n letras c, en ese orden", derecha: Sensible al contexto }
+    distractores: [Ninguna gramática lo genera]
+    explicacion: La paridad entra en dos estados; emparejar dos bloques pide una pila; emparejar tres ya no alcanza con una.
+    fuente: uiuc-chomsky
+  - id: e-gramatica-ambigua
+    tipo: verdadero-falso
+    enunciado: Si una gramática es ambigua, el lenguaje que genera no se puede describir con ninguna gramática sin ambigüedad.
+    respuesta: false
+    justificacion: La ambigüedad es de la gramática. El lenguaje de las sumas y productos tiene una gramática ambigua y otra por capas que no lo es.
+    fuente: mit-toc
+
+problemas:
+  - id: p-regex-propia
+    enunciado: "Elegí una validación de un proyecto tuyo (un código, un legajo, una patente). Escribí primero 5 textos que deben entrar y 5 que no, incluidos uno con salto de línea final y uno con espacios, y después la regex. Corré los 10 en un test."
+    fuente: python-re
+    ubicacion: fullmatch y sintaxis de patrones
+    dificultad: basico
+  - id: p-afn-afd
+    enunciado: "Dibujá un autómata no determinista para las palabras de 0 y 1 que terminan en 01. Convertilo a mano a determinista con conjuntos de estados y comprobalo con un script contra la regex [01]*01."
+    fuente: mit-toc
+    ubicacion: clase 2, NFA a DFA
+    dificultad: intermedio
+
+trivia:
+  - id: q-memoria
+    pregunta: ¿Cuál de estos lenguajes NO puede reconocer un autómata finito?
+    opciones:
+      - { texto: "Paréntesis balanceados de cualquier profundidad", correcta: true }
+      - { texto: "Números binarios terminados en 0" }
+      - { texto: "Textos que contienen 11" }
+      - { texto: "Palabras con cantidad par de letras" }
+    explicacion: Para la profundidad ilimitada hace falta contar sin techo. Los otros tres se resuelven con pocos estados.
+    dificultad: basico
+    fuente: mit-toc
+  - id: q-subconjuntos
+    pregunta: Al convertir un autómata no determinista en determinista, ¿qué representa cada estado nuevo?
+    opciones:
+      - { texto: "Un conjunto de estados del original", correcta: true }
+      - { texto: "Una transición del original" }
+      - { texto: "Un símbolo del alfabeto" }
+      - { texto: "Una palabra aceptada" }
+    explicacion: Es el conjunto de lugares donde el original podría estar después de lo leído.
+    dificultad: intermedio
+    fuente: mit-toc
+  - id: q-dolar
+    pregunta: "En Python, ¿qué devuelve re.search(r\"^\\d{8}$\", \"30111222\\n\")?"
+    opciones:
+      - { texto: "Una coincidencia", correcta: true }
+      - { texto: "None" }
+      - { texto: "Un error de sintaxis" }
+      - { texto: "Una lista vacía" }
+    explicacion: Sin MULTILINE, el signo de fin de texto también admite la posición antes de un salto de línea final.
+    dificultad: intermedio
+    fuente: python-re
+  - id: q-lastindex
+    pregunta: "En JavaScript, const g = /a/g. ¿Qué devuelve el segundo g.test(\"a\") seguido?"
+    opciones:
+      - { texto: "false", correcta: true }
+      - { texto: "true" }
+      - { texto: "undefined" }
+      - { texto: "Lanza una excepción" }
+    explicacion: Con la bandera g, la segunda búsqueda arranca en lastIndex, que quedó al final.
+    dificultad: avanzado
+    fuente: mdn-test
+  - id: q-pila-pda
+    pregunta: ¿Qué máquina reconoce los lenguajes libres de contexto?
+    opciones:
+      - { texto: "Autómata de pila no determinista", correcta: true }
+      - { texto: "Autómata finito determinista" }
+      - { texto: "Autómata finito no determinista" }
+      - { texto: "Un circuito combinacional" }
+    explicacion: Los finitos se quedan en los lenguajes regulares.
+    dificultad: basico
+    fuente: mit-toc
+  - id: q-detencion
+    pregunta: ¿Qué dice el problema de la detención?
+    opciones:
+      - { texto: "Ningún algoritmo decide siempre si otro terminará", correcta: true }
+      - { texto: "Todo programa termina si tiene memoria finita y entrada" }
+      - { texto: "Los bucles se detectan mirando el código fuente" }
+      - { texto: "Una máquina de Turing siempre termina" }
+    explicacion: Vale para el caso general; para programas particulares a veces sí se puede saber.
+    dificultad: intermedio
+    fuente: sep-turing

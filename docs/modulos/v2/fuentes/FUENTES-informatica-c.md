@@ -22,3 +22,27 @@
 ### Sin ejecutar y propio
 - Prolog (dos fragmentos): no había intérprete; el texto lo dice.
 - La tabla "Cómo elegir", los datos de clientes y los porcentajes son propios o inventados.
+
+## automatas-y-gramaticas
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Alfabeto, palabra, lenguaje, AFD | Intuición, t-memoria-afd, q-memoria | mit-toc | clase 1 | PDF (pdftotext) |
+| 2 | AFN, equivalencia por conjuntos, regex → AFN | Formal, t-afn-afd, q-subconjuntos, e-estados-cuarto, p-afn-afd | mit-toc | clase 2 | PDF |
+| 3 | AFD → regex, lema de bombeo, 0ⁿ1ⁿ | Formal, t-bombeo, t-cero-n-uno-n, e-orden-bombeo | mit-toc | clase 3 | PDF |
+| 4 | Gramáticas, ambigüedad, autómata de pila | Formal, t-ambigua, t-pila, q-pila-pda, e-gramatica-ambigua | mit-toc | clases 3 y 4 | PDF |
+| 5 | ww no es libre de contexto; máquina de Turing | Formal | mit-toc | clase 5 | PDF |
+| 6 | HTML anidado no es regular | Formal | mit-regex | Reading 17 | Leída |
+| 7 | Jerarquía de Chomsky, máquina de cada tipo | Formal, e-regular-o-no | uiuc-chomsky | §1 a §3, tabla final | PDF |
+| 8 | Backreference, fullmatch, $, \d, codiciosos, posesivos | Formal, t-backreference, t-fullmatch, q-dolar | python-re | sintaxis y funciones | Leída y ejecutada |
+| 9 | lastIndex con g | Formal, q-lastindex | mdn-test | página | Leída y ejecutada en Node 24.22.3 |
+| 10 | Patrones recursivos | Formal | perlre | (?PARNO) | Leída y ejecutada en Perl 5.38.2 |
+| 11 | ReDoS | Ojo, t-redos | owasp-redos | página | Leída; tiempos medidos |
+| 12 | Problema de la detención | Formal, q-detencion | sep-turing | Halting problem | Leída |
+
+### Comprobado con script
+- AFD de decimales contra la regex: todas las palabras de hasta 8 símbolos de {7, ., x}.
+- "k-ésimo desde el final" (k = 1..6): construcción por conjuntos, minimización y comparación hasta largo 10.
+- `([01]*)\1` = ww hasta largo 12.
+- Gramáticas: las 2.441.405 cadenas de hasta 9 símbolos; mismo lenguaje (257 cadenas), máximo 1 árbol con capas, 14 con la ambigua. Es una comprobación acotada, no una demostración.
+- Tiempo del ReDoS: una corrida, (a+)+ con 24 a: 4,6 s.
+- Las diapositivas de MIT se bajaron con curl a una carpeta temporal del scratchpad.
