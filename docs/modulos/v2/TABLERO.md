@@ -20,7 +20,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
 | Proyectos de datos y probabilidad (6), ESCRITOS, sin contraste (mirar: clima y la licencia de CAMMESA, tiempos del warehouse, «listo cuando» de la fila, umbral del spam, citas) | contenido/ampliacion | autor ad9c1fa4a9dc62a31 | lanzar verificador |
 | Proyectos de servidores y soporte (6), ESCRITOS, sin contraste | contenido/ampliacion | autor a31bf6d740006b267 | lanzar verificador (mirar: laboratorio sin máquina real, frase del backup, `grabar.sh`) |
-| IA: 6 temas validados; 4 proyectos OBSERVADOS (1 grave, 6 medios), main traído, área armada en borrador | contenido/ia | reactivar autor a46516bccb9e770dc al renovar el cupo; verif. a4db0c3bdb2e08eff | corregir, ronda 2, Opus de proyectos, cobertura, publicar |
+| IA: 6 temas validados y 4 proyectos APROBADOS por el contraste | contenido/ia | Opus de proyectos corriendo | aplicar, cobertura, publicar |
 | Cultura general 1 a 8: APROBADOS, área armada en borrador, capturas y enlaces bien, main traído | contenido/cultura | — | validación Opus |
 
 EL DUEÑO AUTORIZÓ (25/12, ~03:06) SEGUIR DE A UN SUBAGENTE POR VEZ aunque el cupo pase el 80 %; los frenos de 88 y 92 % siguen. A las 4:10 se renueva y vuelve el tope de 5. En este orden (el 1 ya corre): 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
