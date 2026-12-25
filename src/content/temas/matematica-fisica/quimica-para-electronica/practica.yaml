@@ -1,0 +1,203 @@
+tarjetas:
+  - id: t-anodo
+    frente: ¿Qué define al ánodo de una celda?
+    dorso: Es donde ocurre la oxidación, sea la celda galvánica o electrolítica. Su signo sí cambia.
+    fuente: openstax-quim
+  - id: t-metalico
+    frente: ¿Por qué un metal conduce bien?
+    dorso: Porque sus electrones de valencia quedan compartidos y sueltos por todo el sólido.
+    fuente: openstax-quim
+  - id: t-ionico
+    frente: ¿Cuándo conduce un compuesto iónico?
+    dorso: Fundido o disuelto, porque los iones se pueden mover. Sólido, no.
+    fuente: openstax-quim
+  - id: t-tension-capacidad
+    frente: ¿De qué dependen la tensión y la capacidad de una pila?
+    dorso: La tensión, de los materiales. La capacidad, de la cantidad de material.
+    fuente: openstax-quim
+  - id: t-galvanica
+    frente: ¿Qué dos cosas hacen falta para la corrosión galvánica entre dos metales distintos?
+    dorso: Contacto eléctrico entre ellos y un electrolito.
+    fuente: nasa-galv
+  - id: t-flux
+    frente: ¿Para qué sirve el flux al soldar?
+    dorso: Saca el óxido superficial, evita que se forme más y favorece la capa intermetálica.
+    fuente: nasa-flux
+  - id: t-alcalina-derrame
+    frente: ¿Qué factores aumentan el riesgo de que una alcalina derrame?
+    dorso: Cargarla, mezclar pilas nuevas y usadas o de distinta química, golpearla, calentarla o descargarla hasta el fondo.
+    fuente: energizer-faq
+  - id: t-galvanizado
+    frente: ¿Por qué el zinc protege al acero galvanizado?
+    dorso: Porque se oxida antes que el hierro, y actúa como ánodo.
+    fuente: openstax-quim
+
+ejercicios:
+  - id: e-celda-mg-cu
+    tipo: numerico
+    enunciado: Con los potenciales estándar Cu²⁺/Cu = +0,34 V y Mg²⁺/Mg = −2,37 V, ¿cuánto vale la tensión estándar de una celda de magnesio y cobre? Respondé en volts.
+    respuesta: 2.71
+    tolerancia:
+      absoluta: 0.02
+    unidad: V
+    explicacion: |
+      El magnesio es el ánodo. $E = 0{,}34 - (-2{,}37) = 2{,}71$ V.
+    erroresComunes:
+      - valor: -2.03
+        explicacion: Sumaste los dos potenciales. Se restan, cátodo menos ánodo.
+      - valor: 2.03
+        explicacion: Restaste los valores sin respetar el signo negativo del magnesio.
+    fuente: openstax-quim
+  - id: e-metalizado
+    tipo: numerico
+    enunciado: "Metalizás con cobre (masa molar 63,55 g/mol, 2 electrones por átomo) con 0,2 A durante 1 hora. ¿Cuántos gramos se depositan, en el ideal? Usá F = 96485 C/mol."
+    respuesta: 0.237
+    tolerancia:
+      absoluta: 0.003
+    unidad: g
+    explicacion: |
+      $Q = 0{,}2 \times 3600 = 720$ C. Moles de electrones $= 720/96485 = 0{,}00746$. De cobre, la mitad: $0{,}00373$ mol, o sea $0{,}237$ g.
+    erroresComunes:
+      - valor: 0.474
+        explicacion: Te faltó dividir por 2. Cada átomo de cobre necesita 2 electrones.
+      - valor: 0.0040
+        explicacion: Usaste 60 segundos como si fueran la hora entera. Son 3600 s.
+    fuente: openstax-quim
+  - id: e-resistencia-cable
+    tipo: numerico
+    enunciado: "La resistividad del cobre es 1,68 × 10⁻⁸ Ω·m. ¿Cuánta resistencia tiene un cable de 20 m de 0,5 mm² de sección? Respondé en ohms."
+    respuesta: 0.672
+    tolerancia:
+      absoluta: 0.005
+    unidad: Ω
+    explicacion: |
+      $R = \rho L / A = 1{,}68\times10^{-8} \times 20 / (0{,}5\times10^{-6}) = 0{,}672$ Ω.
+    erroresComunes:
+      - valor: 0.000000672
+        explicacion: Usaste la sección en mm² como si fueran m². 0,5 mm² son 0,5 × 10⁻⁶ m².
+      - valor: 0.336
+        explicacion: Te faltó dividir por 0,5; la sección está en el denominador.
+    fuente: openstax-up2
+  - id: e-orden-celda
+    tipo: ordenar
+    enunciado: Conectás con un cable una tira de zinc y una de cobre, cada una en su solución y unidas por un puente salino. Ordená lo que le pasa a un par de electrones.
+    pasos:
+      - Un átomo de zinc pasa a la solución como ion y deja dos electrones en la tira.
+      - Los dos electrones viajan por el cable desde el zinc hacia el cobre.
+      - En la superficie del cobre, un ion de cobre de la solución los toma y se deposita como metal.
+    explicacion: Primero se liberan, después viajan y al final los toma el ion. El puente salino mueve iones para que no se acumule carga.
+    fuente: openstax-quim
+  - id: e-parejas-enlaces
+    tipo: emparejar
+    enunciado: Uní cada sólido con cómo se comporta frente a la corriente.
+    pares:
+      - { izquierda: Cobre sólido, derecha: Conduce con electrones libres }
+      - { izquierda: Sal de mesa seca, derecha: No conduce porque los iones están fijos }
+      - { izquierda: Diamante, derecha: No conduce porque los electrones están en enlaces fijos }
+    distractores: [Conduce con protones libres]
+    explicacion: Conducir pide cargas que se puedan mover.
+    fuente: openstax-quim
+  - id: e-anodo-carga
+    tipo: opcion-multiple
+    enunciado: Estás cargando una batería. ¿Cuál es el ánodo en ese momento?
+    opciones:
+      - texto: El electrodo donde hay oxidación, que es el polo positivo
+        correcta: true
+        explicacion: Se invierte la reacción y con ella qué electrodo oxida, pero la definición no cambia.
+      - texto: El polo negativo, siempre
+        explicacion: Vale para una celda que entrega energía, no para una que se carga.
+      - texto: El electrodo donde hay reducción
+        explicacion: Ese es el cátodo.
+    fuente: openstax-quim
+
+problemas:
+  - id: p-tabla-pares
+    enunciado: "Con la tabla de potenciales del tema, escribí un programa en Python que calcule la tensión estándar para cada par de metales, diga cuál es el ánodo y ordene las parejas de mayor a menor tensión. Compará la primera de la lista con lo que daría un limón real y explicá por qué difieren."
+    fuente: openstax-quim
+    ubicacion: "§17.3, Selected Standard Reduction Potentials"
+    dificultad: basico
+  - id: p-limon-interna
+    enunciado: "Con un limón, un tornillo galvanizado y un alambre de cobre, medí la tensión en vacío y después con una resistencia de 10 kΩ. Calculá la resistencia interna con la diferencia de tensión y la corriente. Ejemplo inventado: 0,90 V en vacío y 0,60 V con 10 kΩ dan 60 µA y 5 kΩ. No comas el limón después."
+    fuente: openstax-quim
+    ubicacion: "§17.2"
+    dificultad: intermedio
+  - id: p-capacidad-zinc
+    enunciado: "Calculá cuántos gramos de zinc hacen falta, en el ideal, para entregar 2000 mAh. Compará con la capacidad de una pila AA alcalina en su hoja de datos a dos corrientes distintas y explicá por qué el resultado real depende de cuánta corriente se le pide."
+    fuente: openstax-quim
+    ubicacion: "§17.5 y §17.7"
+    dificultad: avanzado
+
+trivia:
+  - id: q-anodo
+    pregunta: ¿En qué electrodo de una celda ocurre la oxidación?
+    opciones:
+      - { texto: En el ánodo, correcta: true }
+      - { texto: En el cátodo }
+      - { texto: En el puente salino }
+      - { texto: En el cable de afuera }
+    explicacion: Esa es la definición de ánodo, para cualquier tipo de celda.
+    dificultad: basico
+    fuente: openstax-quim
+    ubicacion: §17.2
+  - id: q-tamano
+    pregunta: ¿Qué cambia entre una pila seca AAA y una D del mismo tipo?
+    opciones:
+      - { texto: La D guarda más carga, correcta: true }
+      - { texto: La D da más tensión }
+      - { texto: La D usa otros materiales }
+      - { texto: La AAA da más tensión }
+    explicacion: Los materiales son los mismos, así que la tensión es igual; cambia la cantidad.
+    dificultad: basico
+    fuente: openstax-quim
+    ubicacion: §17.5
+  - id: q-alcalina-electrolito
+    pregunta: ¿Cuál es el electrolito habitual de la pila alcalina?
+    opciones:
+      - { texto: Hidróxido de potasio, correcta: true }
+      - { texto: Ácido sulfúrico }
+      - { texto: Cloruro de sodio }
+      - { texto: Agua destilada sola }
+    explicacion: De ahí el nombre. El ácido sulfúrico es el de las baterías de plomo.
+    dificultad: intermedio
+    fuente: openstax-quim
+    ubicacion: §17.5
+  - id: q-galvanica
+    pregunta: Un tornillo de acero en una chapa de aluminio, con agua salada encima. ¿Qué metal se corroe más rápido?
+    opciones:
+      - { texto: El aluminio, correcta: true }
+      - { texto: El acero }
+      - { texto: Los dos por igual }
+      - { texto: El agua salada }
+    explicacion: El aluminio es más activo que el acero y hace de ánodo.
+    dificultad: intermedio
+    fuente: nasa-galv
+  - id: q-flux-agua
+    pregunta: ¿Qué flux obliga a limpiar los restos después de soldar?
+    opciones:
+      - { texto: El soluble en agua, correcta: true }
+      - { texto: El no-clean }
+      - { texto: Ninguno obliga }
+      - { texto: El de la soldadura con plomo solamente }
+    explicacion: Sus residuos son corrosivos y conducen.
+    dificultad: intermedio
+    fuente: indium-flux
+  - id: q-intermetalico
+    pregunta: Al soldar estaño sobre cobre, ¿qué se forma en la unión?
+    opciones:
+      - { texto: Una capa de compuesto de estaño y cobre, correcta: true }
+      - { texto: Una capa de óxido de cobre que sostiene la unión }
+      - { texto: Una capa de resina que conduce }
+      - { texto: Un vacío entre los dos metales }
+    explicacion: Es el intermetálico, con fases como Cu6Sn5.
+    dificultad: avanzado
+    fuente: nist-soldadura
+  - id: q-ley-pilas
+    pregunta: ¿Qué hace la ley argentina 26.184 con las pilas primarias?
+    opciones:
+      - { texto: Limita su contenido de mercurio, cadmio y plomo, correcta: true }
+      - { texto: Prohíbe tirarlas a la basura }
+      - { texto: Obliga a recargarlas }
+      - { texto: Fija su precio máximo }
+    explicacion: Regula la composición de las que se fabrican, importan y venden.
+    dificultad: avanzado
+    fuente: ley-pilas
