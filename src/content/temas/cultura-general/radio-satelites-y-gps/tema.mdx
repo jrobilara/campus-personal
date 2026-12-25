@@ -1,0 +1,241 @@
+---
+titulo: "Radio, satélites y GPS"
+area: cultura-general
+orden: 9
+resumen: "Cómo una onda lleva información, qué tan lejos giran los satélites y cómo tu teléfono calcula dónde está escuchando relojes, con dos correcciones de relatividad incluidas."
+materias: []
+prerrequisitos:
+  - matematica-fisica/campos-electromagneticos
+  - matematica-fisica/senales-frecuencia-ruido
+nivel: intermedio
+minutos: 18
+fuentes:
+  - id: openstax-em
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: "University Physics Volume 2"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§16.1 y §16.5"
+    url: https://openstax.org/books/university-physics-volume-2/pages/16-5-the-electromagnetic-spectrum
+  - id: openstax-orb
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: "University Physics Volume 1"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§13.4, Satellite Orbits and Energy"
+    url: https://openstax.org/books/university-physics-volume-1/pages/13-4-satellite-orbits-and-energy
+  - id: ashby
+    tipo: articulo
+    autor: Neil Ashby
+    titulo: "Relativity in the Global Positioning System"
+    edicion: "Living Reviews in Relativity 6, 2003"
+    ubicacion: "Introduction y Relativistic Effects on Satellite Clocks"
+    url: https://doi.org/10.12942/lrr-2003-1
+    academica: true
+  - id: is-gps
+    tipo: doc-oficial
+    autor: "Gobierno de Estados Unidos, Global Positioning System"
+    titulo: "IS-GPS-200N, interfaz entre el segmento espacial y el usuario"
+    edicion: "agosto de 2022"
+    ubicacion: "§3.3.1.1, Frequency Plan"
+    url: https://www.gps.gov/sites/default/files/2025-07/IS-GPS-200N.pdf
+  - id: gps-orbitas
+    tipo: doc-oficial
+    autor: GPS.gov
+    titulo: "Space Segment"
+    url: https://www.gps.gov/space-segment
+  - id: gps-precision
+    tipo: doc-oficial
+    autor: GPS.gov
+    titulo: "GPS Accuracy"
+    url: https://www.gps.gov/gps-accuracy
+  - id: gps-faq
+    tipo: doc-oficial
+    autor: GPS.gov
+    titulo: "Frequently Asked Questions"
+    ubicacion: "I lost my mobile phone/device"
+    url: https://www.gps.gov/faq
+  - id: esa-posicion
+    tipo: doc-oficial
+    autor: "Agencia Espacial Europea (Navipedia)"
+    titulo: "An intuitive approach to the GNSS positioning"
+    url: https://gssc.esa.int/navipedia/index.php/An_intuitive_approach_to_the_GNSS_positioning
+  - id: esa-mensaje
+    tipo: doc-oficial
+    autor: "Agencia Espacial Europea (Navipedia)"
+    titulo: "GPS Navigation Message"
+    url: https://gssc.esa.int/navipedia/index.php/GPS_Navigation_Message
+  - id: esa-iono
+    tipo: doc-oficial
+    autor: "Agencia Espacial Europea (Navipedia)"
+    titulo: "Ionospheric Delay"
+    url: https://gssc.esa.int/navipedia/index.php/Ionospheric_Delay
+  - id: esa-multi
+    tipo: doc-oficial
+    autor: "Agencia Espacial Europea (Navipedia)"
+    titulo: "Multipath"
+    url: https://gssc.esa.int/navipedia/index.php/Multipath
+  - id: etsi
+    tipo: doc-oficial
+    autor: ETSI (3GPP)
+    titulo: "TS 136 305, posicionamiento del equipo de usuario en redes LTE"
+    edicion: "versión 14.1.0, 2017"
+    ubicacion: "§4.3.3 y §8.1"
+    url: https://www.etsi.org/deliver/etsi_ts/136300_136399/136305/14.01.00_60/ts_136305v140100p.pdf
+  - id: nobel-1909
+    tipo: doc-oficial
+    autor: "H. Hildebrand, Real Academia Sueca de Ciencias"
+    titulo: "Discurso de entrega del Premio Nobel de Física 1909"
+    url: https://www.nobelprize.org/prizes/physics/1909/ceremony-speech/
+  - id: corte-1943
+    tipo: doc-oficial
+    autor: "Corte Suprema de Estados Unidos"
+    titulo: "Marconi Wireless Telegraph Co. of America v. United States, 320 U.S. 1"
+    edicion: "1943"
+    url: https://www.law.cornell.edu/supremecourt/text/320/1
+  - id: patente-lamarr
+    tipo: doc-oficial
+    autor: "Hedy Kiesler Markey y George Antheil"
+    titulo: "US 2292387, Secret communication system"
+    edicion: "otorgada el 11 de agosto de 1942"
+    url: https://patents.google.com/patent/US2292387A/en
+  - id: nihf-lamarr
+    tipo: doc-oficial
+    autor: National Inventors Hall of Fame
+    titulo: "Hedy Lamarr"
+    url: https://www.invent.org/inductees/hedy-lamarr
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="El teléfono no dice nada">
+
+Abrís el mapa en el medio del campo y aparece un punto: estás ahí. Tu celular no le mandó nada al satélite para saberlo. Los satélites de GPS emiten en un solo sentido, como faros, y no siguen a nadie en el suelo<Cita f="gps-faq" />.
+
+Lo que viaja hacia abajo es, sobre todo, **la hora** y los datos de la órbita. Y para que esa hora sirva, a los relojes de arriba se les cambia el ritmo: allá el tiempo corre distinto<Cita f="ashby" />. ¿Cómo se saca una posición de un reloj? ¿Y cómo viaja la hora por el aire?
+
+</CasoReal>
+
+<Intuicion>
+
+Una **onda electromagnética** es un campo eléctrico y uno magnético que se sostienen mutuamente y avanzan, sin necesitar un medio<Cita f="openstax-em" loc="§16.1" />. Lo viste en [campos electromagnéticos](/campus-personal/matematica-fisica/campos-electromagneticos/). En el vacío va a la velocidad de la luz, así que **frecuencia** y **longitud de onda** van atadas: $\lambda = c/f$<Cita f="openstax-em" loc="§16.5" />. Una **antena** es un conductor: con corriente alterna emite, y la onda que llega produce en otra antena una corriente chiquita<Cita f="openstax-em" loc="§16.5" />.
+
+<SimEscala
+  consigna="Compará la longitud de onda de una radio AM con la de GPS: ¿cuántas veces más larga es? Después compará GPS con la luz visible."
+  titulo="Longitudes de onda"
+  unidad="m"
+  items={[
+    { nombre: "Luz visible (dentro de 400 a 750 nm)", valor: 5e-7, f: "openstax-em" },
+    { nombre: "Señal GPS L1 (1575,42 MHz)", valor: 0.1903, f: "is-gps" },
+    { nombre: "Radio FM (100 MHz)", valor: 3, f: "openstax-em" },
+    { nombre: "Radio AM (1000 kHz)", valor: 300, f: "openstax-em" }
+  ]}
+/>
+
+Una onda pareja y eterna no dice nada. Para mandar información hay que **modularla**: cambiarle algo. En **AM** cambia la amplitud; en **FM**, la frecuencia; también se puede cambiar la fase<Cita f="openstax-em" loc="§16.5" />.
+
+<SimFuncion
+  consigna="Mirá cómo la onda se agranda y se achica. Poné en 0 las amplitudes 2 y 3: ¿qué se pierde? Devolvelas a 0,5 y mirá el espectro: ¿cuántas frecuencias forman la señal?"
+  titulo="Una onda en AM, por dentro"
+  modo="senal"
+  componentes={[
+    { frecuencia: 10, amplitud: 1 },
+    { frecuencia: 9, amplitud: 0.5 },
+    { frecuencia: 11, amplitud: 0.5 }
+  ]}
+/>
+
+Con las tres, la altura de la onda dibuja una subida y bajada por segundo: ese dibujo es el mensaje, y la de 10 Hz es la **portadora** (*carrier*). Con una sola queda una onda de altura fija. O sea: una señal en AM no ocupa una frecuencia sola, ocupa una franja angosta alrededor de la portadora<Cita f="openstax-em" loc="§16.5" />. Acá son 10 Hz para que se vea; una radio AM real usa entre 540 y 1600 kHz<Cita f="openstax-em" loc="§16.5" />.
+
+**Digital** es la misma idea con una cantidad fija de cambios posibles. GPS, por ejemplo, da vuelta la fase de la portadora según el bit (o *chip*) que toca mandar<Cita f="is-gps" />.
+
+<Analogia titulo="Faros que cantan la hora">
+
+Cada satélite es un faro que repite «salí a tal hora desde tal lugar». Vos comparás con tu reloj y sacás cuánto tardó, o sea, a qué distancia está. La analogía se queda corta en lo más importante: tu reloj es malo comparado con el de ellos, así que ese atraso hay que calcularlo también<Cita f="esa-posicion" />.
+
+</Analogia>
+
+<SimEscala
+  consigna="Compará la altura de la Estación Espacial con la de un satélite GPS y con la geoestacionaria: ¿cuántas veces más lejos están?"
+  titulo="A qué distancia giran"
+  unidad="m"
+  items={[
+    { nombre: "Estación Espacial (órbita baja)", valor: 4e5, f: "openstax-orb" },
+    { nombre: "Radio de la Tierra", valor: 6.378e6, f: "ashby" },
+    { nombre: "Satélite GPS (órbita media)", valor: 2.02e7, f: "gps-orbitas" },
+    { nombre: "Geoestacionaria", valor: 3.5786e7, f: "openstax-orb", nota: "Altura calculada para un período igual a un día sidéreo" },
+    { nombre: "Luna (desde el centro de la Tierra)", valor: 3.84e8, f: "openstax-orb" }
+  ]}
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Órbitas y retardo
+
+En órbita circular la gravedad hace de fuerza centrípeta, y la masa del satélite se cancela: $v = \sqrt{GM/r}$ y $T = 2\pi r/v$, con $r$ medido desde el **centro** de la Tierra<Cita f="openstax-orb" />. Más alto, más lento y más largo el período.
+
+| Órbita | Altura | Velocidad | Vuelta | Ida de la señal (mínimo) |
+|---|---|---|---|---|
+| Baja (estación espacial) | 400 km | 7,7 km/s | 93 min | 1,3 ms |
+| Media (GPS) | 20 200 km | 3,9 km/s | 11 h 58 min | 67 ms |
+| Geoestacionaria | 35 786 km | 3,1 km/s | 23 h 56 min | 119 ms |
+
+Las velocidades y los tiempos salen de esas fórmulas; la altura de GPS es la publicada<Cita f="gps-orbitas" />. La **geoestacionaria** está sobre el ecuador y tarda lo mismo que la Tierra en girar, por eso una antena fija puede apuntarle siempre<Cita f="openstax-orb" />. El precio es el retardo: una pregunta y su respuesta pasando por ese satélite hacen cuatro tramos, unos **477 ms** como piso. A 400 km serían unos 5 ms. Son mínimos, con el satélite justo encima y sin contar equipos.
+
+### Cuatro satélites
+
+El receptor mide cuándo llega cada señal y multiplica la demora por $c$. Como su reloj tiene un error desconocido, lo que obtiene no es la distancia sino una **pseudodistancia**<Cita f="esa-posicion" />. Las incógnitas son cuatro: tres coordenadas y la hora. Hacen falta cuatro ecuaciones, o sea, **cuatro satélites**<Cita f="ashby" />:
+
+$$
+c^2 (t - t_j)^2 = \lvert \mathbf r - \mathbf r_j \rvert^2, \qquad j = 1, 2, 3, 4
+$$
+
+Con tres se puede salir del paso solo si se sabe otra cosa de antemano (por ejemplo la altura). El error del reloj importa muchísimo: en **1 microsegundo** la luz recorre **300 m**, y en 1 nanosegundo, 30 cm<Cita f="ashby" />. El reloj de cuarzo del receptor es mucho peor que los atómicos de los satélites, y por eso se lo resuelve como incógnita<Cita f="esa-posicion" />.
+
+GPS mantiene al menos 24 satélites en seis planos para que se vean cuatro desde casi cualquier lugar<Cita f="gps-orbitas" />. No es el único sistema de este tipo (**GNSS**): existen también Galileo, europeo, y GLONASS, ruso<Cita f="ashby" />.
+
+### Los relojes y la relatividad
+
+Comparado con uno en el suelo, el reloj de un satélite GPS sufre dos efectos opuestos<Cita f="ashby" />:
+
+- **Relatividad especial:** como se mueve rápido, **atrasa** unos 7 µs por día.
+- **Relatividad general:** como está donde la gravedad pesa menos, **adelanta** unos 46 µs por día.
+
+Neto: **adelanta unos 38,5 µs por día** (una parte en 4,4647 × 10⁻¹⁰). Por eso el reloj, visto desde el satélite, se hace andar un poco más lento: la frecuencia base de 10,23 MHz se baja a 10,229999995433 MHz, y desde el suelo se la ve en 10,23<Cita f="is-gps" />. Ashby cuenta que en los relojes de rubidio se solía mandar la corrección como dato en vez de fijarla antes del lanzamiento<Cita f="ashby" />. Queda además un término chico porque la órbita no es un círculo perfecto, que calcula el receptor<Cita f="ashby" />.
+
+<Ojo titulo="«Sin relatividad erraría 11 km por día», con matiz">
+
+La cuenta $38{,}5\ \mu s \times c \approx 11{,}5$ km es correcta como distancia que recorre la luz. Pero no es, sin más, el error de tu punto en el mapa: el desvío es casi el mismo en todos los satélites, y un error común de reloj se cancela al restar pseudodistancias, igual que el de tu receptor<Cita f="esa-posicion" />. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite. Sin modelar estos efectos, el GPS no serviría como está diseñado<Cita f="ashby" />.
+
+</Ojo>
+
+### Lo que ensucia la señal
+
+- **Ionósfera:** la capa con electrones libres retrasa la señal, hasta varias decenas de metros. El retraso depende de la frecuencia, así que un receptor de dos frecuencias lo elimina casi todo; el de una sola usa un modelo<Cita f="esa-iono" />.
+- **Rebotes** (*multipath*): la señal llega también reflejada en paredes, por un camino más largo<Cita f="esa-multi" />.
+- **Edificios y árboles** tapan satélites. A cielo abierto, un teléfono suele acertar dentro de unos 4,9 m<Cita f="gps-precision" />.
+
+El satélite manda sus datos despacio, a 50 bits por segundo; el paquete completo tarda 12,5 minutos<Cita f="esa-mensaje" />. Un teléfono puede pedir los datos de órbita a la red móvil y arrancar mucho antes (**GNSS asistido**)<Cita f="etsi" loc="§8.1" />.
+
+<Ojo titulo="Quién puede saber dónde estás">
+
+El GPS no te rastrea: el receptor solo escucha<Cita f="gps-faq" />. El que sí puede ubicar el equipo es el teléfono como emisor: la red móvil sabe a qué antena está conectado y puede medir sus señales<Cita f="etsi" loc="§4.3.3" />. Y una aplicación con permiso puede leer la posición y enviarla. Son cosas distintas del GPS.
+
+</Ojo>
+
+### Quién hizo la radio
+
+No hay un nombre solo. **Maxwell** escribió la teoría que predice las ondas<Cita f="openstax-em" loc="§16.1" />. **Hertz**, hacia 1888, demostró en el laboratorio que se propagan a la velocidad de la luz<Cita f="nobel-1909" />. **Marconi** empezó sus ensayos en 1895 y armó un sistema práctico de telegrafía sin hilos; **Braun** mejoró los circuitos para llegar lejos y sintonizar. Los dos compartieron el Nobel de 1909<Cita f="nobel-1909" />.
+
+En 1943 la Corte Suprema de Estados Unidos dejó firme que eran inválidas casi todas las reivindicaciones examinadas de una patente de Marconi sobre sintonía con cuatro circuitos: **Lodge, Tesla y Stone** ya habían mostrado sus partes<Cita f="corte-1943" />. Fue un fallo sobre una patente, no un decreto sobre quién inventó la radio.
+
+<Profundizar titulo="Hedy Lamarr, sin el cuento del wifi">
+
+La actriz **Hedy Lamarr** y el compositor **George Antheil** patentaron en 1942 un control por radio para torpedos que saltaba entre frecuencias, sincronizado en las dos puntas con rollos como los de una pianola; el ejemplo usa 88. La idea era que el enemigo no pudiera interferirlo<Cita f="patente-lamarr" />. Se reconoce como un aporte importante a las comunicaciones inalámbricas, y sus autores no ganaron plata con él<Cita f="nihf-lamarr" />. Lo que la patente describe es el manejo de un arma, no una red de computadoras: decir que «inventó el wifi» es estirarla.
+
+</Profundizar>
+
+</Formal>

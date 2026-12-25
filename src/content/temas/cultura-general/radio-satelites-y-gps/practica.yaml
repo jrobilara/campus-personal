@@ -1,0 +1,177 @@
+tarjetas:
+  - id: t-modulacion
+    frente: ¿Qué se cambia en una onda en AM y en FM?
+    dorso: En AM la amplitud; en FM la frecuencia.
+    fuente: openstax-em
+  - id: t-lambda
+    frente: ¿Cómo se relacionan longitud de onda y frecuencia de una onda electromagnética?
+    dorso: "λ = c / f: a más frecuencia, onda más corta."
+    fuente: openstax-em
+  - id: t-cuatro
+    frente: ¿Cuáles son las cuatro incógnitas que resuelve un receptor GPS?
+    dorso: Las tres coordenadas de su posición y la hora (el error de su reloj).
+    fuente: ashby
+  - id: t-microsegundo
+    frente: ¿Cuánta distancia representa un error de 1 microsegundo en la hora?
+    dorso: Unos 300 m.
+    fuente: ashby
+  - id: t-relatividad
+    frente: Signo de cada efecto relativista en el reloj de un satélite GPS
+    dorso: "Por velocidad atrasa (unos 7 µs por día); por menor gravedad adelanta (unos 46). Neto: adelanta unos 38,5."
+    fuente: ashby
+  - id: t-geo
+    frente: ¿Por qué una antena puede quedar fija apuntando a un satélite geoestacionario?
+    dorso: Está sobre el ecuador y da una vuelta en lo que tarda la Tierra en girar.
+    fuente: openstax-orb
+  - id: t-pasivo
+    frente: ¿Qué le transmite un receptor GPS al satélite?
+    dorso: Nada. Solo escucha.
+    fuente: gps-faq
+  - id: t-ionosfera
+    frente: ¿Cómo corrige la ionósfera un receptor de dos frecuencias?
+    dorso: Como el retraso depende de la frecuencia, comparando las dos lo elimina casi todo.
+    fuente: esa-iono
+
+ejercicios:
+  - id: e-orden-posicion
+    tipo: ordenar
+    enunciado: Ordená lo que pasa para que un receptor calcule dónde está.
+    pasos:
+      - El satélite transmite una señal marcada con su hora de salida.
+      - La señal cruza el espacio y la atmósfera.
+      - El receptor registra con su propio reloj cuándo le llegó.
+      - Resta las dos horas y multiplica por la velocidad de la luz, y obtiene una distancia con error.
+      - Combina cuatro de esas distancias y resuelve juntas la posición y la falla de su reloj.
+    explicacion: Sin hora de llegada no hay resta, y sin las distancias no hay sistema de ecuaciones que resolver.
+    fuente: esa-posicion
+  - id: e-retardo-geo
+    tipo: numerico
+    enunciado: Un satélite geoestacionario está a 35 786 km de altura. Tomando c = 300 000 km/s y el satélite justo encima, ¿cuántos milisegundos tarda como mínimo una pregunta en llegar al otro extremo y la respuesta en volver?
+    respuesta: 477
+    tolerancia: { absoluta: 3 }
+    unidad: ms
+    explicacion: "Son cuatro tramos (subir, bajar, subir, bajar): 4 × 35 786 / 300 000 s = 0,477 s."
+    erroresComunes:
+      - valor: 119
+        explicacion: Ese es un solo tramo, desde el suelo hasta el satélite.
+      - valor: 239
+        explicacion: Ese es el viaje de ida. Falta la respuesta, que hace el mismo recorrido.
+    fuente: openstax-orb
+  - id: e-neto-relojes
+    tipo: numerico
+    enunciado: El reloj de un satélite GPS adelanta 45,7 µs por día por la gravedad y atrasa 7,2 µs por día por la velocidad. Si nadie lo corrigiera, ¿cuántos kilómetros recorre la luz en el desfase neto de un día? Usá c = 300 000 km/s.
+    respuesta: 11.55
+    tolerancia: { absoluta: 0.15 }
+    unidad: km
+    explicacion: "Los efectos son opuestos: 45,7 − 7,2 = 38,5 µs. 38,5 × 10⁻⁶ s × 300 000 km/s = 11,55 km. Es una distancia, no directamente el error en el mapa."
+    erroresComunes:
+      - valor: 15.87
+        explicacion: Sumaste los dos efectos. Tienen signo contrario y se restan.
+      - valor: 13.71
+        explicacion: Usaste solo el efecto de la gravedad y te olvidaste del de la velocidad.
+    fuente: ashby
+  - id: e-por-que-cuatro
+    tipo: opcion-multiple
+    enunciado: ¿Por qué un receptor GPS necesita, en general, cuatro satélites?
+    opciones:
+      - texto: Porque además de tres coordenadas tiene que averiguar la hora.
+        correcta: true
+        explicacion: Son cuatro incógnitas y cada satélite aporta una ecuación.
+      - texto: Porque uno de los cuatro queda de repuesto.
+        explicacion: Los cuatro entran en el cálculo.
+      - texto: Porque cada satélite calcula una de las coordenadas.
+        explicacion: Los satélites no calculan tu posición; las cuentas las hace el receptor.
+      - texto: Porque el reloj del receptor es atómico y hay que comprobarlo.
+        explicacion: El receptor usa un reloj de cuarzo, mucho menos estable.
+    fuente: ashby
+  - id: e-quien-radio
+    tipo: emparejar
+    enunciado: Uní cada nombre con lo que hizo.
+    pares:
+      - { izquierda: Maxwell, derecha: "Teoría que predice las ondas" }
+      - { izquierda: Hertz, derecha: "Las produjo y midió en el laboratorio" }
+      - { izquierda: Marconi, derecha: "Sistema práctico de telegrafía sin hilos" }
+      - { izquierda: Braun, derecha: "Circuitos para emitir más fuerte y sintonizar" }
+      - { izquierda: Lamarr y Antheil, derecha: "Salto de frecuencias para guiar torpedos" }
+    explicacion: Cada paso se apoyó en los anteriores y ninguno alcanza para decir «inventó la radio» sin aclarar qué.
+    fuente: nobel-1909
+  - id: e-vf-rastreo
+    tipo: verdadero-falso
+    enunciado: Los satélites GPS reciben la señal de tu teléfono y con eso saben dónde estás.
+    respuesta: false
+    justificacion: Emiten en un solo sentido. La posición la calcula el propio receptor; otra cosa es lo que la red móvil o una aplicación puedan saber.
+    fuente: gps-faq
+
+problemas:
+  - id: p-periodo
+    enunciado: "Con la velocidad y el período de órbita circular, y GM = 3,986 × 10¹⁴ m³/s² y radio terrestre de 6378 km, calculá cuánto tarda en dar una vuelta un satélite a 20 200 km de altura y compará con «dos vueltas por día»."
+    fuente: openstax-orb
+    ubicacion: "§13.4"
+    dificultad: intermedio
+  - id: p-mensaje
+    enunciado: "El mensaje de navegación tiene 25 tramas de 1500 bits y viaja a 50 bits por segundo. Calculá cuánto tarda entero y una sola trama, y explicá por qué un teléfono con datos móviles puede ubicarse antes."
+    fuente: esa-mensaje
+    ubicacion: "estructura del mensaje LNAV"
+    dificultad: basico
+
+trivia:
+  - id: q-pasivo
+    pregunta: ¿Qué hace tu receptor GPS para calcular dónde está?
+    opciones:
+      - { texto: "Escucha señales de varios satélites", correcta: true }
+      - { texto: "Le pregunta su posición a un satélite" }
+      - { texto: "Manda un pulso y espera el eco" }
+      - { texto: "Mide hacia dónde apunta el norte magnético" }
+    explicacion: Los satélites transmiten en un solo sentido; la cuenta la hace el receptor.
+    dificultad: basico
+    fuente: gps-faq
+  - id: q-signo
+    pregunta: Comparado con uno en el suelo y sin corregirlo, ¿qué hace el reloj de un satélite GPS?
+    opciones:
+      - { texto: "Adelanta, porque pesa más el efecto de la gravedad", correcta: true }
+      - { texto: "Atrasa, porque pesa más el efecto de la velocidad" }
+      - { texto: "Adelanta, porque pesa más el efecto de la velocidad" }
+      - { texto: "Marcha igual, porque los dos efectos se anulan" }
+    explicacion: Por velocidad atrasa unos 7 µs por día y por gravedad adelanta unos 46.
+    dificultad: intermedio
+    fuente: ashby
+  - id: q-fm
+    pregunta: En una radio FM, ¿qué característica de la onda lleva el sonido?
+    opciones:
+      - { texto: "Las variaciones de frecuencia", correcta: true }
+      - { texto: "Las variaciones de amplitud" }
+      - { texto: "La velocidad con que viaja la onda" }
+      - { texto: "El largo de la antena emisora" }
+    explicacion: FM es modulación de frecuencia; la de amplitud es AM.
+    dificultad: basico
+    fuente: openstax-em
+  - id: q-baja
+    pregunta: ¿Qué ventaja tiene un satélite de órbita baja frente a uno geoestacionario para una videollamada?
+    opciones:
+      - { texto: "Menos retardo, porque está mucho más cerca", correcta: true }
+      - { texto: "Se queda quieto sobre el mismo punto" }
+      - { texto: "Cubre desde arriba una zona más grande" }
+      - { texto: "Sus señales viajan más rápido que la luz" }
+    explicacion: La señal va a la misma velocidad, pero recorre mucho menos.
+    dificultad: basico
+    fuente: openstax-orb
+  - id: q-ionosfera
+    pregunta: ¿Para qué le sirve a un receptor GNSS escuchar dos frecuencias?
+    opciones:
+      - { texto: "Para eliminar casi todo el retraso de la ionósfera", correcta: true }
+      - { texto: "Para necesitar la mitad de los satélites" }
+      - { texto: "Para responderle al satélite por la segunda" }
+      - { texto: "Para atravesar paredes de hormigón" }
+    explicacion: El retraso ionosférico depende de la frecuencia, así que comparar dos lo deja al descubierto.
+    dificultad: avanzado
+    fuente: esa-iono
+  - id: q-marconi
+    pregunta: ¿Qué resolvió la Corte Suprema de Estados Unidos en 1943 sobre una patente de Marconi?
+    opciones:
+      - { texto: "Que partes de su sintonía ya las habían mostrado otros", correcta: true }
+      - { texto: "Que Marconi nunca había transmitido por radio" }
+      - { texto: "Que Hertz era el dueño legal de la radio" }
+      - { texto: "Que la patente era de Lamarr y Antheil" }
+    explicacion: Citó trabajos anteriores de Lodge, Tesla y Stone. Fue un fallo sobre reivindicaciones de una patente.
+    dificultad: avanzado
+    fuente: corte-1943
