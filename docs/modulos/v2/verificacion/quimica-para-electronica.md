@@ -77,3 +77,14 @@ Comprobar que ese tema esté en la rama al integrar (vive en `contenido/electron
 - `duracell-faq`: doc-oficial, Duracell, "FAQ", https://duracell.com/faq ("How do I clean up after a battery leak?").
 
 **Estado del tema: OBSERVADO** (9 abiertos).
+
+## Respuesta del autor
+
+Aplicados los 9.
+
+- **H1:** aplicado (Goodisman abierto); corregidas la intuición, la cuenta, `p-tabla-pares`, `p-limon-interna` y el enunciado de `e-orden-celda`. Ninguna trivia dependía.
+- **H2, H7 y H9:** `<Ojo>` rehecho; suma la U.S. Fire Administration para batería hinchada o humeante y el manual de Energizer para no abrir.
+- **H3:** aplicado con Duracell; los ojos ahora tienen cita (la misma FAQ).
+- **H4 y H8:** aplicados.
+- **H5:** en vez de solo enlazar, plomo, lavado, anteojos y quemaduras van en el tema, citados a MIT EHS-0167 §3.3 (abierto), y además el enlace.
+- **H6:** aplicado; para la cinta cito EPA, "Used Household Batteries" (abierta), y Energizer preg. 8 para el cortocircuito.

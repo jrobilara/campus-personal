@@ -69,7 +69,7 @@ fuentes:
     autor: Energizer
     titulo: "Non-Rechargeable Batteries, Frequently Asked Questions"
     edicion: "versión 6.2, 2012"
-    ubicacion: "preguntas 3 y 13"
+    ubicacion: "preguntas 3, 8, 13 y 18"
     url: https://data.energizer.com/pdfs/non-rechargeable_faq.pdf
   - id: ley-pilas
     tipo: doc-oficial
@@ -84,6 +84,38 @@ fuentes:
     edicion: "1.ª ed., 2022"
     ubicacion: "§5.6"
     url: https://www.inti.gob.ar/assets/uploads/files/ambiente/Guia-de-gestion-integral-PILAS-y-BATERIAS-EN-DESUSO.pdf
+  - id: goodisman
+    tipo: articulo
+    autor: "Jerry Goodisman"
+    titulo: "Observations on Lemon Cells"
+    edicion: "Journal of Chemical Education 78(4), 2001"
+    ubicacion: "introducción, Table 1 y Discussion"
+    url: https://surface.syr.edu/che/2
+    academica: true
+  - id: duracell-faq
+    tipo: doc-oficial
+    autor: Duracell
+    titulo: "Frequently Asked Questions"
+    ubicacion: "How do I clean up after a battery leak?"
+    url: https://duracell.com/faq
+  - id: usfa-litio
+    tipo: doc-oficial
+    autor: "U.S. Fire Administration"
+    titulo: "Lithium-Ion Batteries: Everyday Convenience, Hidden Fire Risks"
+    url: https://www.usfa.fema.gov/blog/lithium-ion-batteries/
+  - id: epa-pilas
+    tipo: doc-oficial
+    autor: "U.S. Environmental Protection Agency"
+    titulo: "Used Household Batteries"
+    ubicacion: "Handling precautions"
+    url: https://www.epa.gov/recycle/used-household-batteries
+  - id: mit-ehs
+    tipo: doc-oficial
+    autor: "MIT Environment, Health and Safety"
+    titulo: "EHS-0167, Soldering Safety and Health Guidelines"
+    edicion: "rev. 1.0, revisada en 2020"
+    ubicacion: "§3.1 y §3.3"
+    url: https://ehs.mit.edu/wp-content/uploads/EHS-0167.pdf
 fechaVerificacion: 2026-12-25
 ---
 
@@ -131,7 +163,7 @@ Una pila es como una persona que quiere tirar pelotas (electrones) y otra que la
 
 </Analogia>
 
-Eso es una **celda galvánica**: dos materiales distintos, un **electrolito** (algo que conduce con iones) y un circuito afuera<Cita f="openstax-quim" loc="§17.2" />. La energía no está en el limón de una pila de limón: la ponen los metales. El jugo es el electrolito.
+Eso es una **celda galvánica**: dos materiales distintos, un **electrolito** (algo que conduce con iones) y un circuito afuera<Cita f="openstax-quim" loc="§17.2" />. En una pila de limón, lo que se gasta para dar energía es el zinc; el jugo conduce y además pone los iones H⁺ del ácido, que son los que reciben los electrones sobre el cobre<Cita f="goodisman" />.
 
 </Intuicion>
 
@@ -163,13 +195,21 @@ Valores en condiciones estándar (soluciones 1 M, 25 °C).
 | Zn²⁺/Zn | −0,76 V |
 | Al³⁺/Al | −1,66 V |
 
-Con zinc y cobre: $0{,}34 - (-0{,}76) = 1{,}10$ V. Una pila real con jugo de limón no está en condiciones estándar y suele dar menos.
+Con zinc y cobre, cada uno en una solución con sus iones: $0{,}34 - (-0{,}76) = 1{,}10$ V. La pila de limón es otra celda: en el jugo no hay iones de cobre, la reacción es $\text{Zn} + 2\text{H}^+ \to \text{Zn}^{2+} + \text{H}_2$ y el cobre solo hace de contacto<Cita f="goodisman" />. Por eso no le corresponde ese 1,10 V; en la práctica suele dar cerca de 0,9 V<Cita f="goodisman" />.
 
 La **tensión** depende de qué materiales son. La **capacidad**, de cuánto hay: más material, más carga. Por eso una pila seca D y una AAA dan lo mismo, unos 1,5 V, y la grande dura más<Cita f="openstax-quim" loc="§17.5" />. Ejemplo: 1 g de zinc que entrega 2 electrones por átomo da, en el ideal, $\frac{1}{65{,}38} \times 2 \times 96485 = 2951$ C, o sea 820 mAh.
 
 ### Pila alcalina e ion-litio
 
-La **alcalina** usa zinc (ánodo) y dióxido de manganeso (cátodo), con hidróxido de potasio como electrolito. Es propensa a perder ese electrolito, así que conviene sacarla si el aparato va a quedar guardado<Cita f="openstax-quim" loc="§17.5" />. Lo más probable es que la costra de tu linterna sea resto de un derrame así. Es muy cáustico: no lo toques con la piel; si pasa, mucha agua y consultá<Cita f="energizer-faq" loc="pregunta 13" />.
+La **alcalina** usa zinc (ánodo) y dióxido de manganeso (cátodo), con hidróxido de potasio como electrolito. Es propensa a perder ese electrolito, así que conviene sacarla si el aparato va a quedar guardado<Cita f="openstax-quim" loc="§17.5" />. La costra blanca de una linterna guardada así suele ser resto de ese electrolito ya seco (criterio de oficio): tratala como si fuera el líquido. Es muy cáustico. Si cae en la piel, enjuagá con mucha agua durante 15 minutos y consultá a un médico<Cita f="energizer-faq" loc="pregunta 13" />. Si entra en los ojos, enjuagalos con agua corriente al menos 15 minutos y buscá atención médica ya<Cita f="duracell-faq" />.
+
+Para limpiar el aparato<Cita f="duracell-faq" loc="How do I clean up after a battery leak?" />:
+
+1. Trabajá en un lugar ventilado, con guantes y anteojos.
+2. Sacá las pilas y limpiá los contactos con un hisopo o un cepillo de dientes apenas mojado en vinagre mezclado con agua en partes iguales.
+3. Dejá que el aparato se seque del todo antes de poner pilas nuevas.
+
+No rasques en seco ni soples el polvo, no te toques la cara, y tirá el hisopo o el cepillo (criterio de oficio).
 
 El riesgo sube si se la carga, se mezclan pilas nuevas con usadas o de distinta química, se la golpea, se la calienta o se la descarga hasta el fondo<Cita f="energizer-faq" loc="pregunta 13" />. Además, toda alcalina genera algo de hidrógeno, y en una caja estanca (una linterna de buceo) puede juntarse<Cita f="energizer-manual" />.
 
@@ -177,13 +217,13 @@ La **ion-litio** es recargable porque la reacción se invierte: iones de litio v
 
 <Ojo titulo="Con pilas y baterías, nada de experimentos">
 
-No abras, puentees ni recargues una pila común: recargarla aumenta mucho el riesgo de derrame y rotura<Cita f="energizer-faq" loc="pregunta 3" />. Las de litio se cargan solo con el cargador hecho para ellas, y una hinchada, golpeada o caliente se deja de usar.
+No abras ni perfores ninguna pila o batería<Cita f="energizer-manual" />, no la puentees<Cita f="energizer-faq" loc="pregunta 8" />, y no recargues la que no diga «recargable»: aumenta mucho el riesgo de derrame y rotura<Cita f="energizer-faq" loc="pregunta 3" />. Hay pilas de litio que **no** se recargan<Cita f="energizer-faq" loc="pregunta 18" />, como muchas de botón (criterio de oficio). Una batería de litio recargable va solo con un cargador aprobado para ella<Cita f="energizer-faq" loc="pregunta 3" />. Si humea, silba, está perforada o hinchada, dejá de usarla<Cita f="usfa-litio" />; qué hacer si se prende está en [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/).
 
 </Ojo>
 
 ### Corrosión
 
-La herrumbre es una celda en la superficie del hierro, con oxígeno y agua<Cita f="openstax-quim" loc="§17.6" />. Con dos metales distintos se llama **corrosión galvánica** y necesita las dos cosas: contacto eléctrico entre ellos y un electrolito (agua con sales, condensación). El más "activo" (más abajo en la tabla) hace de ánodo y se come<Cita f="nasa-galv" />. Por eso un aluminio atornillado con acero en un lugar húmedo es mala idea. Se evita aislando, eligiendo metales parecidos o dejando todo seco<Cita f="nasa-galv" />.
+La herrumbre es una celda en la superficie del hierro, con oxígeno y agua<Cita f="openstax-quim" loc="§17.6" />. Con dos metales distintos se llama **corrosión galvánica** y necesita las dos cosas: contacto eléctrico entre ellos y un electrolito (agua con sales, condensación). El más "activo" hace de ánodo y se come. Cuál es se mira en la **serie galvánica** del ambiente, medida con los metales reales, que no siempre coincide con la tabla de arriba: en agua de mar el zinc queda más activo que el aluminio<Cita f="nasa-galv" />. Por eso un aluminio atornillado con acero en un lugar húmedo es mala idea. Se evita aislando, eligiendo metales parecidos o dejando todo seco<Cita f="nasa-galv" />.
 
 La idea también se usa a favor. El **galvanizado** cubre el acero con zinc, que se oxida primero; un **ánodo de sacrificio** hace lo mismo en un tanque enterrado<Cita f="openstax-quim" loc="§17.6" />. La pátina verde de la Estatua de la Libertad es cobre corroído que, a diferencia de la herrumbre, protege lo de abajo<Cita f="openstax-quim" loc="§17.6" />. Si el resorte de tu linterna tiene cobre, el verde puede ser algo parecido; sin analizarlo no se sabe.
 
@@ -203,10 +243,16 @@ Soldar no es pegar con metal fundido sin más. El **flux** saca los óxidos de l
 | Resina activada suave (RMA) | conviene limpiar |
 | Soluble en agua | hay que limpiar |
 
-El humo del flux de resina puede causar asma<Cita f="hse-humo" />. Soldá con buena ventilación o extracción, sin poner la cara sobre el humo<Cita f="hse-humo" />, y lavate las manos al terminar.
+Antes de soldar, con la placa sin alimentación:
+
+- **Humo:** el del flux de resina puede causar asma. Soldá con buena ventilación o extracción y sin poner la cara sobre el humo<Cita f="hse-humo" />.
+- **Plomo:** preferí estaño sin plomo y lavate las manos con agua y jabón al terminar, antes de comer o de fumar; limpiá la mesa con un papel húmedo<Cita f="mit-ehs" loc="§3.3" />.
+- **Quemaduras y ojos:** usá anteojos, porque el estaño fundido salpica. No toques la punta ni la resistencia del soldador, sostené los cables con pinzas, dejalo siempre en su soporte, desenchufalo al terminar y esperá un par de minutos antes de tocar lo soldado<Cita f="mit-ehs" loc="§3.3" />.
+
+Más sobre el armado, en [del esquema a la placa](/campus-personal/electronica/del-esquema-a-la-placa/).
 
 ### Qué hacer con las pilas gastadas
 
-La ley 26.184 **no** dice que esté prohibido tirarlas: limita el mercurio (0,0005 % en peso), el cadmio (0,015 %) y el plomo (0,200 %) de las pilas primarias de carbón-zinc y alcalinas que se fabrican, importan y venden<Cita f="ley-pilas" loc="arts. 1 y 2" />. La guía del INTI dice que la disposición final de pilas y baterías solo puede hacerse en sitios registrados y habilitados<Cita f="inti-pilas" loc="§5.6" />. Juntalas aparte y preguntá en tu municipio dónde las reciben.
+La ley 26.184 **no** dice que esté prohibido tirarlas: limita el mercurio (0,0005 % en peso), el cadmio (0,015 %) y el plomo (0,200 %) de las pilas primarias de carbón-zinc y alcalinas que se fabrican, importan y venden<Cita f="ley-pilas" loc="arts. 1 y 2" />. La guía del INTI dice que la disposición final de pilas y baterías solo puede hacerse en sitios registrados y habilitados<Cita f="inti-pilas" loc="§5.6" />. Juntalas aparte y tapá los bornes con cinta aislante (en las de botón, envolvé toda la pila) o poné cada una en su bolsita<Cita f="epa-pilas" />: sueltas, con llaves, monedas u otras pilas, pueden hacer cortocircuito y calentarse<Cita f="energizer-faq" loc="pregunta 8" />. Guardalas lejos de los chicos (criterio de oficio) y preguntá en tu municipio dónde las reciben.
 
 </Formal>
