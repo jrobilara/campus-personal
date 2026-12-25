@@ -24,9 +24,9 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | TANDA FINAL (13 proyectos + Electrónica en Materias): PUBLICADA y probada en vivo (c6b6154). En línea: 103 temas y 47 proyectos, todos los temas con proyecto. Sin conexión: 482 archivos, 20,8 MB, 122 s | main | — | — |
 | TRAMO 5: integración: simuladores + 11 temas unidos, build en borrador OK (`CAMPUS_BORRADOR=senales-control`), capturas miradas; con retardo 0 el PID usa Euler implícito a propósito | publica/senales (worktree contenido-energia) | director | sumar contenido/proyectos-senales, encender el área en visibles, trivia y proyectos |
 | TRAMO 5: los 11 TEMAS, VALIDADOS y con arreglos aplicados (780b867) | contenido/senales, unidos en publica/senales | director | — |
-| TRAMO 5: los 7 proyectos: 4 corrigiendo (3 graves), 3 en contraste | contenido/proyectos-senales (worktree contenido-ampliacion) | autor adf57326a4f3b01cc · verif. ae1fce5a4105ac3a9 (eco, pelota, radio, parlante) y a1e2f1888d6da03bf (12 a 5 V, Pong, limones) | ronda 2, Opus |
-| CIERRE: revisión de código de la app v2 | app/revision-final (worktree contenido-electronica) | revisor (05:55) | integrar antes de la última publicación |
-| CIERRE: medir y proponer cómo achicar la descarga sin conexión (informe en /home/juan/.cache/campus-borradores/peso/INFORME.md) | — | investigador (05:55) | llevarle la decisión al dueño |
+| TRAMO 5: los 7 proyectos: contrastados (4 graves en total), corrigiendo los 7 | contenido/proyectos-senales (worktree contenido-ampliacion) | autor adf57326a4f3b01cc · verif. ae1fce5a4105ac3a9 (eco, pelota, radio, parlante) y a1e2f1888d6da03bf (12 a 5 V, Pong, limones) | ronda 2, Opus |
+| CIERRE: revisión de código de la app v2 | app/revision-final (worktree contenido-electronica) | revisor aa5d4623b759388b2 | integrar antes de la última publicación |
+| CIERRE: medir y proponer cómo achicar la descarga sin conexión (informe en /home/juan/.cache/campus-borradores/peso/INFORME.md) | — | investigador a41c427114c86a586 | llevarle la decisión al dueño |
 | TRAMO 5: carrera Ingeniería Electrónica y área senales-control: HECHA, unida a la tanda final | publica/proyectos-finales | — | falta encender el área y sumar los códigos E de los 11 temas nuevos |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
