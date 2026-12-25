@@ -82,3 +82,11 @@ Estado del proyecto: OBSERVADO · 5 abiertos (1 grave, 1 medio, 3 menores)
 - **H3, H4 y H5, aceptados** (H4: `except (OSError, ValueError)` en los tres lugares; sigue sin reproducirse).
 - Ensayo con `CORTE=1` tras los cambios: 195 ventas, 0 sin avisar, 0 repetidos.
 - Pedido del director: línea en `seguir` hacia el tema datos-distribuidos (tiene simulador de réplica; el quórum ahí es un programa, `quorum.py`, no un simulador).
+
+## Cierre de ronda 2
+Sobre `03e8fe0` (2026-12-25), extraído de nuevo a una carpeta vacía.
+Recorrido en orden: venta por la cola (0 sin avisar); experimento de `s-mirar` (500, 1 sin avisar); limpieza; `test_mudanza` OK; `ensayo.py` con `CORTE=1`: 203 ventas, 0 sin avisar, 0 repetidos; después, a mano por la cola con el servicio parado (4 sin avisar) y prendido (0 y 0). La caída fue de segundos, no de una hora. Con el relevo que marca sin publicar, `test_mudanza` falla. `s-mirar` 1188 y `s-prueba-mudanza` 1182 caracteres. Sin procesos ni puertos abiertos al terminar.
+Línea de `seguir` sobre réplicas y quórum: el simulador del tema (leído el código de `VistaSincrono.tsx`, no abierto en el navegador) compara esperar o no a B, con B caído: sirve para réplica y no hace quórum; el quórum lo pone `quorum.py`, que corrí (28 s). La línea no promete otra cosa.
+H1 a H5: **cerrados** (H4 sigue sin reproducirse).
+
+Estado del tema: APROBADO · 0 abiertos
