@@ -19,7 +19,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
 | Proyectos de datos y probabilidad (6): VALIDADOS y con arreglos aplicados (8e09353) | contenido/ampliacion | director | publicar junto con los 6 de servidores |
-| Proyectos de servidores y soporte (6), corregidos, en ronda 2 | contenido/ampliacion | verif. a79893c862a695eb2 · autor a31bf6d740006b267 | Opus de proyectos |
+| Proyectos de servidores y soporte (6): APROBADOS, en validación Opus | contenido/ampliacion | Opus aaadc398ad6ff4634 | aplicar con aplicarp.py, sumar cobertura y publicar los 12 |
 | Proyectos de matemática y física (3), escribiéndose | contenido/proyectos-matematica (worktree contenido-redes) | autor ae8bd034721390f02 | verificar |
 | Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | autor afb14e41d34124285 | verificar |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
