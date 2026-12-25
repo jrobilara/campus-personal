@@ -82,3 +82,12 @@ Estado del proyecto: OBSERVADO (0 graves, 2 medios, 3 menores abiertos)
 - **H3, H4 y H5, aceptados** (más de 50 nodos; `foot=permissive`; aviso de que las ediciones son públicas).
 - Por el tope de 1200 acorté el texto de `s-exacta` y `s-central`.
 - Vuelto a correr desde carpeta vacía: mapa inventado (mismas cifras) y tu recorte real (785 nodos, Bellman-Ford igual, cinco lugares distintos; paradas buenas andan y una lejana corta).
+
+## Cierre de ronda 2
+Sobre `4f4b86f` (2026-12-25). Armado de nuevo desde una carpeta vacía; mismo recorte real, sin volver a descargar.
+- Mapa inventado: mismas cifras. Recorte real: 785 nodos, Bellman-Ford igual.
+- **H1 cerrado:** la parada lejana corta con «lejos: no hay calle a menos de 150 m»; las buenas dan 2457 m.
+- **H2 cerrado:** cinco lugares a más de 50 m entre sí. En un mapa de un solo cruce imprime uno; sin ningún cruce no imprime nada y no corta.
+- **H3, H4 y H5 cerrados** (`foot=permissive` pasa; `private` y `foot=no` siguen afuera).
+
+Estado del tema: APROBADO · 0 abiertos
