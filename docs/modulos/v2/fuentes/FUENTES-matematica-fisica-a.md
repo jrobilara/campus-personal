@@ -36,3 +36,21 @@ Ejecutado: `suma_impares` (imprime 100).
 Fuentes: OpenStax University Physics vol. 1 (versión web, leída por página); NIST CODATA.
 Inventado: las cinco mediciones de caída, los autos y carros de los choques, las consignas. El ángulo de 11° y 12° sale de arctan 0,2 = 11,31°.
 Para el verificador: §9.4 dice "se conserva en todo sistema cerrado"; el texto usa la condición de §9.3.
+
+## integrales-y-edo
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Integral como límite de sumas, área con signo y total, valor promedio. | Intuición, Formal, e-caudal-neto, q-seno-un-periodo | openstax-calc1 | §5.2 | Leída; Simpson propio. |
+| 2 | Teorema fundamental; primitivas y ln abs x; sustitución. | Formal, q-primitiva-inversa | openstax-calc1 | §5.3, §4.10, §5.5 | Leídas; derivada numérica. |
+| 3 | Partes; impropias. | Formal, Profundizar, q-partes, q-impropia-diverge | openstax-calc2 | §3.1, §3.7 | Leídas. |
+| 4 | Área entre curvas, discos, doble y orden de integración. | Profundizar, e-area-entre-curvas | openstax-calc1, openstax-calc3 | §6.1, §6.2; §5.1 | Leídas; Simpson. |
+| 5 | Separables y soluciones constantes; enfriamiento. | Formal, t-solucion-constante, p-cafe | openstax-calc2 | §4.3 | Leída; RK4 propio. |
+| 6 | Lineal de primer orden y factor integrante. | Formal, e-orden-lineal | openstax-calc2 | §4.5 | Leída; sustitución. |
+| 7 | Campo de pendientes, equilibrio, Euler. | Formal, p-euler-paso, q-equilibrio-tanque | openstax-calc2 | §4.2 | Leída; código ejecutado (420,8). |
+
+Fuentes: OpenStax Calculus vol. 1, 2 y 3 (versión web, leída por página).
+Inventado: el caso de la sala de bombas, el tanque (pérdida proporcional: hipótesis del modelo, declarada) y los caudales.
+Para el verificador: la frase de la probabilidad como área (normal y exponencial) se apoya en el tema variables-y-distribuciones, sin cita propia.
+
+## Pedidos al director
+- Sin pedidos. Sin sympy ni pip en la PC: las cuentas se verificaron con Simpson, RK4 y derivada numérica en Python puro.

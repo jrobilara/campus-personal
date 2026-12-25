@@ -1,0 +1,164 @@
+---
+titulo: "Integrales y ecuaciones diferenciales"
+area: matematica-fisica
+orden: 7
+resumen: De un caudal a los litros que entraron, y de una regla sobre cómo cambia algo a cuánto va a haber mañana. Integrar, resolver una ecuación diferencial a mano y comprobar que está bien.
+materias:
+  - carrera: ing-informatica
+    codigo: "3633"
+    nombre: Análisis Matemático II
+  - carrera: ing-informatica
+    codigo: "3639"
+    nombre: Análisis Matemático III
+prerrequisitos: [matematica-fisica/derivadas-y-gradiente]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: openstax-calc1
+    tipo: libro
+    autor: Gilbert Strang y Edwin Herman
+    titulo: Calculus Volume 1
+    edicion: OpenStax, 2016 (versión libre)
+    editorial: OpenStax
+    ubicacion: "§4.10, cap. 5 (§5.2, §5.3 y §5.5) y cap. 6 (§6.1 y §6.2)"
+    url: https://openstax.org/books/calculus-volume-1/pages/5-2-the-definite-integral
+  - id: openstax-calc2
+    tipo: libro
+    autor: Gilbert Strang y Edwin Herman
+    titulo: Calculus Volume 2
+    edicion: OpenStax, 2016 (versión libre)
+    editorial: OpenStax
+    ubicacion: "§3.1, §3.7, §4.2, §4.3 y §4.5"
+    url: https://openstax.org/books/calculus-volume-2/pages/4-3-separable-equations
+  - id: openstax-calc3
+    tipo: libro
+    autor: Gilbert Strang y Edwin Herman
+    titulo: Calculus Volume 3
+    edicion: OpenStax, 2016 (versión libre)
+    editorial: OpenStax
+    ubicacion: "§5.1"
+    url: https://openstax.org/books/calculus-volume-3/pages/5-1-double-integrals-over-rectangular-regions
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El caudalímetro dice litros por minuto y te piden litros">
+
+En la sala de bombas hay un caudalímetro. Te muestra, a cada instante, cuántos litros por minuto están entrando a un tanque. El jefe no quiere eso: quiere saber cuántos litros entraron en la última hora.
+
+Y después complica: el tanque tiene 100 litros, le entran 30 por minuto y además pierde. Cuanto más lleno está, más pierde. "¿Cuánto va a haber dentro de 20 minutos? ¿Se desborda algún día?"
+
+La primera pregunta es sumar un caudal que cambia. En la segunda ni siquiera sabés el caudal neto, porque depende de lo que hay adentro, que es justo lo que buscás.
+
+</CasoReal>
+
+<Intuicion>
+
+Si el caudal fuera fijo, multiplicás: 30 L/min por 10 minutos son 300 litros. Si cambia, cortás el tiempo en pedacitos en los que casi no cambia, multiplicás en cada uno y sumás. Con pedacitos cada vez más chicos, la suma se acerca a un número: la **integral** (*integral*)<Cita f="openstax-calc1" loc="§5.2" />.
+
+<Analogia titulo="El velocímetro y el cuentakilómetros">
+
+El velocímetro dice a qué ritmo avanzás; el cuentakilómetros acumula. Derivar es pasar del segundo al primero, integrar es el camino de vuelta. La analogía falla en un detalle: el cuentakilómetros del auto suma también cuando vas marcha atrás, y la integral ahí **resta**.
+
+</Analogia>
+
+En un gráfico, esa suma es el área bajo la curva, con signo. En una distribución de probabilidad, el área entre dos valores es la probabilidad de caer ahí.
+
+<SimDistribucion
+  consigna="Arranca entre -1 y 1. Llevá los bordes a -2 y 2 y compará las dos áreas: ¿se duplicó?"
+  distribucion="normal"
+  mostrarIntervalo={true}
+/>
+
+Una **ecuación diferencial** (*differential equation*) da vuelta la pregunta. No te dice cuánto hay: te dice **cómo cambia** según cuánto hay. "El tanque sube 30 litros por minuto menos un 5 % de lo que tiene". Resolverla es encontrar la función que cumple esa regla y arranca donde tiene que arrancar.
+
+El ejemplo que ya viste en electrónica es el capacitor: sube tanto más rápido cuanto más le falta.
+
+<SimTransitorio
+  modo="rc"
+  consigna="Poné el cursor en 1τ, 2τ y 3τ y anotá cuánto falta para el 100 % en cada uno. ¿Por cuánto se divide lo que falta?"
+  tension={12}
+  resistencia={100000}
+  capacidadUf={47}
+/>
+
+Lo que falta se divide por $e \approx 2{,}72$ en cada $\tau$: 36,8 %, 13,5 %, 5,0 %.
+
+<Ojo>
+
+Integral no es lo mismo que área. Si la curva pasa por debajo del eje, ese tramo resta. Para "cuánta superficie hay" o "cuánta agua pasó por el caño, en cualquier sentido" se integra el valor absoluto<Cita f="openstax-calc1" loc="§5.2" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### La integral y el teorema fundamental
+
+$\int_a^b f(x)\,dx$ es el límite de las sumas de rectángulos. Es un **área neta con signo**<Cita f="openstax-calc1" loc="§5.2" />. Si $q(t) = 12 - 3t$ L/min (negativo es que sale), entre 0 y 6 min el cambio neto es $\int_0^6 q\,dt = 18$ L, pero circularon $\int_0^6 \lvert q \rvert\,dt = 30$ L: entraron 24 y salieron 6. El **valor promedio** es la integral dividida por el largo: $18/6 = 3$ L/min<Cita f="openstax-calc1" loc="§5.2" />.
+
+<Formula nombre="Teorema fundamental del cálculo" tex="\int_a^b f(x)\,dx = F(b) - F(a) \quad \text{con } F' = f">
+
+Vale si $f$ es continua en $[a, b]$. $F$ es cualquier **primitiva**<Cita f="openstax-calc1" loc="§5.3" />.
+
+</Formula>
+
+La integral **indefinida** es la familia entera de primitivas: $\int f\,dx = F(x) + C$, en un intervalo. Por ejemplo, $\int \frac{dx}{x} = \ln\lvert x \rvert + C$, con $x \neq 0$<Cita f="openstax-calc1" loc="§4.10" />.
+
+Dos técnicas cubren casi todo lo de parcial:
+
+- **Sustitución:** si adentro aparece una función y afuera su derivada. Con $u = x^2$: $\int 2x\,e^{x^2} dx = \int e^u du = e^{x^2} + C$. En una definida, los límites cambian con la variable<Cita f="openstax-calc1" loc="§5.5" />.
+- **Partes:** $\int u\,dv = uv - \int v\,du$<Cita f="openstax-calc2" loc="§3.1" />. Con $u = x$ y $dv = e^x dx$: $\int x e^x dx = (x - 1)e^x + C$.
+
+Se comprueba siempre igual: derivás el resultado y tiene que volver lo de adentro.
+
+<Profundizar titulo="Áreas, volúmenes, colas e integrales dobles">
+
+**Entre curvas:** $A = \int_a^b \lvert f - g \rvert\,dx$; hay que partir donde se cruzan<Cita f="openstax-calc1" loc="§6.1" />. Entre $y = x$ e $y = x^2$, de 0 a 2: $\tfrac16 + \tfrac56 = 1$.
+
+**Volumen de revolución** (discos): si $f \ge 0$ gira alrededor del eje $x$, $V = \int_a^b \pi f(x)^2 dx$<Cita f="openstax-calc1" loc="§6.2" />. Con $f = \sqrt{x}$ de 0 a 4, da $8\pi$.
+
+**Impropia:** $\int_a^{\infty} f$ es el límite de $\int_a^{t} f$ cuando $t \to \infty$, si existe<Cita f="openstax-calc2" loc="§3.7" />. $\int_1^\infty x^{-2} dx = 1$ converge; $\int_1^\infty x^{-1} dx$ diverge. La cola de una exponencial, $\int_{10}^{\infty} 0{,}2\,e^{-0{,}2t} dt = e^{-2} \approx 0{,}135$, es la probabilidad de esperar más de 10.
+
+**Doble:** si $f \ge 0$, $\iint_R f\,dA$ es el volumen bajo la superficie. En un rectángulo y con $f$ continua se integra de a una variable, en cualquier orden<Cita f="openstax-calc3" loc="§5.1" />: $\int_0^2\!\int_0^1 (x + 2y)\,dy\,dx = 4$.
+
+</Profundizar>
+
+### Ecuaciones diferenciales
+
+Si una ecuación tiene la forma $y' = f(x)\,g(y)$ es de **variables separables**: se manda todo lo de $y$ a un lado y lo de $x$ al otro, y se integra<Cita f="openstax-calc2" loc="§4.3" />. Antes de dividir por $g(y)$, anotá las soluciones **constantes** donde $g(y) = 0$<Cita f="openstax-calc2" loc="§4.3" />.
+
+Mirá $y' = y^2$. La constante $y = 0$ es solución y al dividir por $y^2$ la perdés. Para $y \neq 0$: $-1/y = x + C$. Con $y(0) = 1$ queda $y = \frac{1}{1 - x}$, y vale solo para $x < 1$: la solución explota en $x = 1$. El **dominio** es parte de la respuesta.
+
+Una ecuación **lineal de primer orden**, $y' + p(x)\,y = q(x)$, se resuelve multiplicando por el **factor integrante** $\mu = e^{\int p\,dx}$, que convierte la izquierda en $(\mu y)'$<Cita f="openstax-calc2" loc="§4.5" />.
+
+### El tanque, de punta a punta
+
+Supongamos que la pérdida es proporcional a lo que hay (es una hipótesis del modelo): $V' = 30 - V/20$, con $V$ en litros, $t$ en minutos y $V(0) = 100$.
+
+1. Forma lineal: $V' + V/20 = 30$, y $\mu = e^{t/20}$.
+2. $(V e^{t/20})' = 30\,e^{t/20}$, así que $V e^{t/20} = 600\,e^{t/20} + C$.
+3. $V = 600 + C e^{-t/20}$. Con $V(0) = 100$, $C = -500$:
+
+$$V(t) = 600 - 500\,e^{-t/20} \qquad (t \ge 0)$$
+
+**Por sustitución:** $V' = 25\,e^{-t/20}$, y $30 - V/20 = 25\,e^{-t/20}$. Coinciden, y $V(0) = 100$.
+
+**Respuesta al jefe:** $V(20) = 416{,}1$ L. Nunca pasa de 600 L: si el tanque aguanta eso, no desborda.
+
+**Contra una cuenta numérica.** El método de Euler avanza de a pasos usando la pendiente actual<Cita f="openstax-calc2" loc="§4.2" />:
+
+```python
+v, h = 100.0, 1.0        # litros, paso en minutos
+for _ in range(20):
+    v += h * (30 - v / 20)
+print(round(v, 1))       # 420.8
+```
+
+Con paso de 1 minuto da 420,8 L; con paso de 5, 441,8. Al achicar el paso se acerca a 416,1.
+
+Ese "pendiente en cada punto" se puede dibujar: es el **campo de pendientes** (*direction field*)<Cita f="openstax-calc2" loc="§4.2" />. Con 100 L la pendiente es +25, con 600 es 0 (equilibrio) y con 800 es -10. Todo tiende a 600.
+
+La misma ecuación describe un café que se enfría ($T' = k\,(T - T_{\text{amb}})$, con $k < 0$)<Cita f="openstax-calc2" loc="§4.3" /> y un capacitor que se carga por una resistencia: $v' = (V_{\text{fuente}} - v)/(RC)$. De ahí sale $v = V_{\text{fuente}}(1 - e^{-t/RC})$ si arranca descargado, la curva de [circuitos RC](/campus-personal/electronica/capacitores-rc-y-rl/).
+
+</Formal>
