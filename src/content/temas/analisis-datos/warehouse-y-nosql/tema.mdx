@@ -1,0 +1,280 @@
+---
+titulo: "Data warehouse, NoSQL y el resto del zoológico"
+area: analisis-datos
+orden: 7
+resumen: "Separar la base que opera de la que analiza, armar un esquema estrella que no mienta al sumar y elegir un tipo de base por cómo se la va a consultar."
+materias:
+  - carrera: ing-informatica
+    codigo: "3641"
+    nombre: Bases de Datos Aplicada
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+prerrequisitos:
+  - analisis-datos/modelo-relacional
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: cs186-nosql
+    tipo: curso-abierto
+    autor: CS W186, University of California, Berkeley
+    titulo: "Database Systems, nota NoSQL"
+    ubicacion: "OLTP and OLAP; NoSQL Data Models; CAP"
+    url: https://cs186berkeley.net/notes/note17/
+    academica: true
+  - id: cambridge-nosql
+    tipo: curso-abierto
+    autor: Timothy G. Griffin, University of Cambridge
+    titulo: "Databases, Lecture 12: Beyond ACID/Relational databases"
+    edicion: "Lent 2016"
+    url: https://www.cl.cam.ac.uk/teaching/1516/Databases/db2016_L12.pdf
+    academica: true
+  - id: kimball-grano
+    tipo: doc-oficial
+    autor: Kimball Group
+    titulo: "Dimensional Modeling Techniques: Grain"
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/
+  - id: kimball-estrella
+    tipo: doc-oficial
+    autor: Kimball Group
+    titulo: "Dimensional Modeling Techniques: Star Schemas and OLAP Cubes"
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/
+  - id: kimball-aditivos
+    tipo: doc-oficial
+    autor: Kimball Group
+    titulo: "Dimensional Modeling Techniques: Additive, Semi-Additive, and Non-Additive Facts"
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/
+  - id: kimball-scd2
+    tipo: doc-oficial
+    autor: Kimball Group
+    titulo: "Dimensional Modeling Techniques: Type 2"
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/
+  - id: ms-etl
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: "Azure Architecture Center, Extract, transform, load (ETL)"
+    url: https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl
+    edicion: "consultada el 25 de diciembre de 2026"
+  - id: ms-lake
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: "Azure Architecture Center, What is a data lake?"
+    url: https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake
+    edicion: "consultada el 25 de diciembre de 2026"
+  - id: abadi
+    tipo: articulo
+    autor: Daniel J. Abadi, Samuel R. Madden y Nabil Hachem
+    titulo: "Column-Stores vs. Row-Stores: How Different Are They Really?"
+    edicion: "Actas de ACM SIGMOD 2008"
+    url: https://www.cs.umd.edu/~abadi/papers/abadi-sigmod08.pdf
+    ubicacion: "resumen, introducción y §5.2 (materialización tardía)"
+    academica: true
+  - id: fayyad
+    tipo: articulo
+    autor: Usama Fayyad, Gregory Piatetsky-Shapiro y Padhraic Smyth
+    titulo: "From Data Mining to Knowledge Discovery in Databases"
+    edicion: "AI Magazine 17 (3), 1996"
+    url: https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/download/1230/1131
+    ubicacion: "pp. 39-43"
+    academica: true
+  - id: mongo-modelado
+    tipo: doc-oficial
+    autor: MongoDB
+    titulo: "Database Manual, Best Practices for Data Modeling"
+    url: https://www.mongodb.com/docs/manual/data-modeling/best-practices/
+    edicion: "consultada el 25 de diciembre de 2026"
+  - id: mongo-documento
+    tipo: doc-oficial
+    autor: MongoDB
+    titulo: "Database Manual, Documents"
+    url: https://www.mongodb.com/docs/manual/core/document/
+    ubicacion: Document Size Limit
+    edicion: "consultada el 25 de diciembre de 2026"
+  - id: neo4j
+    tipo: doc-oficial
+    autor: Neo4j
+    titulo: "Getting Started, What is a graph database"
+    url: https://neo4j.com/docs/getting-started/graph-database/
+  - id: pg-mvcc
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, MVCC Introduction"
+    url: https://www.postgresql.org/docs/18/mvcc-intro.html
+    ubicacion: "§13.1"
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="A las 11 se abre el tablero y se congelan las cajas">
+
+Lunes, 11:00. El directorio abre su tablero: ventas de dos años por sucursal, categoría y mes. A los pocos segundos suena el teléfono del local: las cajas tardan medio minuto en cerrar un ticket.
+
+El tablero y las cajas usan la misma base. Nada está roto, y a las 11:10 todo vuelve a la normalidad, hasta la semana que viene.
+
+¿Le ponés una máquina más grande, le prohibís el tablero al directorio o hay otra cosa que hacer?
+
+</CasoReal>
+
+<Intuicion>
+
+Una base puede tener dos trabajos muy distintos. **Operar** (OLTP, *online transaction processing*): muchas operaciones cortas, cada una sobre pocas filas. **Analizar** (OLAP): pocas consultas que leen muchísimas filas para resumirlas<Cita f="cs186-nosql" loc="OLTP and OLAP" />.
+
+<Analogia titulo="La caja y la oficina de estadísticas">
+
+La cajera atiende un cliente por vez, rápido y sin parar. El analista quiere todos los tickets de dos años sobre la mesa. Si el analista se sienta en el mostrador a revisarlos, la fila se frena aunque ninguno haga nada mal. La solución es darle una copia de los tickets en otra oficina, sabiendo que la copia llega un rato tarde.
+
+</Analogia>
+
+En PostgreSQL, leer no bloquea a quien escribe<Cita f="pg-mvcc" />, pero las dos cargas igual se pelean el disco, la memoria y el procesador. La salida habitual es pasar los datos cada tanto a otra base pensada para analizar, el **data warehouse**<Cita f="cs186-nosql" loc="OLTP and OLAP" />.
+
+Analizar es, sobre todo, agrupar y sumar.
+
+<SimTablaSQL
+  consigna="Agrupá las ventas por región con SUM, y después cambiá la función a AVG. Si promediás los tres promedios regionales, ¿te da el promedio general? ¿Seguiría dando lo mismo si una región tuviera muchas más ventas?"
+  tabla="ventas"
+  operacion="group-by"
+  funcion="sum"
+  particionarPor="region"
+  editable
+/>
+
+Las sumas son 4650 (Norte), 4050 (Sur) y 6400 (Centro), y se pueden volver a sumar: 15100. Los promedios (1162,50, 1012,50 y 1600) promediados dan 1258,33, igual que el general, **solo porque** cada región tiene 4 ventas.
+
+</Intuicion>
+
+<Formal>
+
+### Operar contra analizar
+
+| | Operar (OLTP) | Analizar (OLAP) |
+|---|---|---|
+| Consulta típica | pocas filas, por clave | agregados sobre muchas |
+| Escritura | la del usuario, en el momento | cargas por lotes o flujo de eventos |
+| Qué guarda | el estado actual | la historia |
+
+La comparación es de Kleppmann, citada en la nota de Berkeley<Cita f="cs186-nosql" loc="OLTP and OLAP" />.
+
+### Esquema estrella
+
+Una tabla de **hechos** (lo que pasó, con sus medidas) rodeada de tablas de **dimensiones** (quién, qué, dónde, cuándo), unidas por claves<Cita f="kimball-estrella" />. Antes de elegir columnas se declara el **grano**: qué representa exactamente una fila de hechos; no se mezclan granos en la misma tabla<Cita f="kimball-grano" />. Datos inventados, en SQLite:
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE dim_fecha    (fecha_id INTEGER PRIMARY KEY, dia TEXT, mes TEXT);
+CREATE TABLE dim_sucursal (sucursal_id INTEGER PRIMARY KEY, sucursal TEXT);
+CREATE TABLE dim_producto (producto_key INTEGER PRIMARY KEY, codigo TEXT,
+                           producto TEXT, categoria TEXT);
+-- grano: un producto dentro de un ticket
+CREATE TABLE fact_venta (
+  fecha_id     INTEGER NOT NULL REFERENCES dim_fecha,
+  sucursal_id  INTEGER NOT NULL REFERENCES dim_sucursal,
+  producto_key INTEGER NOT NULL REFERENCES dim_producto,
+  ticket TEXT NOT NULL, unidades INTEGER, venta INTEGER, costo INTEGER,
+  UNIQUE (ticket, producto_key));
+INSERT INTO dim_fecha VALUES (20260305,'2026-03-05','2026-03'), (20260404,'2026-04-04','2026-04');
+INSERT INTO dim_sucursal VALUES (1,'Centro'), (2,'Oeste');
+INSERT INTO dim_producto VALUES (1,'YER','Yerba','Almacén'), (2,'DET','Detergente','Limpieza');
+INSERT INTO fact_venta VALUES
+ (20260305,1,1,'A1', 2, 8000, 6000),
+ (20260305,1,2,'A1', 1, 1000,  400),
+ (20260305,2,1,'B1',10,40000,30000),
+ (20260404,1,2,'A2', 4, 4000, 1600);
+
+SELECT f.mes, s.sucursal, sum(v.venta)
+FROM fact_venta v JOIN dim_fecha f USING (fecha_id)
+     JOIN dim_sucursal s USING (sucursal_id)
+GROUP BY f.mes, s.sucursal ORDER BY 1, 2;
+-- 2026-03 Centro 9000 · 2026-03 Oeste 40000 · 2026-04 Centro 4000
+```
+
+El `UNIQUE` sirve para algo concreto: si la carga de la noche corre dos veces, la segunda falla en vez de duplicar las ventas. Vale mientras cada recarga encuentre la misma `producto_key`: cuando un producto tenga varias versiones (más abajo), la carga debe buscar la vigente en la fecha de la venta, no la actual.
+
+### No todo se suma
+
+Hay medidas **aditivas** (la venta), **semiaditivas** (un saldo o un stock: se suman entre sucursales, no a lo largo del tiempo) y **no aditivas** (un porcentaje)<Cita f="kimball-aditivos" />.
+
+El margen de cada fila de arriba es 25, 60, 25 y 60 %. Su promedio da 42,5 %, pero el margen real es (53 000 − 38 000) / 53 000 = 28,3 %. Se guardan venta y costo, se suman, y recién ahí se divide<Cita f="kimball-aditivos" />.
+
+Con un stock de 100 y 50 unidades en marzo y 80 y 40 en abril, `sum` da 270, que no es stock de nada. Lo correcto es 150 en marzo, 120 en abril y, si querés uno solo, el promedio: 135.
+
+### ETL, ELT y data lake
+
+En **ETL** (*extract, transform, load*) los datos se transforman antes de cargarlos al destino; en **ELT** se cargan crudos y se transforman adentro<Cita f="ms-etl" />. Un **data lake** guarda archivos en su formato original y les aplica estructura al leerlos; un warehouse la exige al escribir. Sin catálogo ni reglas de calidad, el lago termina siendo un pantano donde nadie encuentra nada<Cita f="ms-lake" />.
+
+### Filas o columnas
+
+Un motor por filas guarda junta cada fila. Uno por columnas guarda junta cada columna: en una consulta que usa pocas columnas de una tabla ancha lee menos del disco<Cita f="abadi" />. A cambio, hay que rearmar cada fila a partir de sus columnas<Cita f="abadi" loc="§5.2" />. El artículo muestra además que imitarlo en un motor por filas (partiendo en tablas de una columna o indexando todo) no da el mismo resultado<Cita f="abadi" />.
+
+### NoSQL: por patrón de acceso
+
+No es "sin reglas" ni "más rápido": son modelos de datos distintos que cambian qué consultas salen baratas.
+
+| Modelo | Sale fácil | Cuesta |
+|---|---|---|
+| Clave-valor | traer o guardar por clave<Cita f="cs186-nosql" loc="Key-Value Stores" /> | buscar por el contenido |
+| Documento | leer junto lo que está anidado (JSON)<Cita f="cs186-nosql" loc="Document Stores" /> | relaciones cruzadas entre documentos |
+| Columna ancha | por fila, con columnas que varían<Cita f="cs186-nosql" loc="Wide-Column Stores" /> | consultas no previstas |
+| Grafo | recorrer relaciones entre nodos<Cita f="neo4j" /> | no es el primer candidato para sumar toda una tabla |
+| Relacional | consultas nuevas con `JOIN` y restricciones | repartir en muchas máquinas pide más diseño<Cita f="cs186-nosql" loc="Methods for Scaling Databases" /> |
+
+La columna "Cuesta" es criterio nuestro (salvo el dato de repartir una base relacional, que está citado): tomala como guía, cambia según el producto. Ojo con el nombre: "columna ancha" no es lo mismo que un motor por columnas.
+
+**ACID contra BASE** (*basically available, soft state, eventual consistency*): BASE prioriza responder aunque las copias tarden en ponerse de acuerdo. Los sistemas reales suelen mezclar ambos<Cita f="cambridge-nosql" />. Qué se sacrifica cuando la red se parte es el teorema CAP, que está en *Resiliencia* (área Arquitecturas).
+
+### Embeber o referenciar
+
+En una base de documentos, el manual de MongoDB sugiere **embeber** lo que se consulta y actualiza junto, y **referenciar** cuando los hijos son muchos o crecen sin límite, cuando duplicar es difícil de mantener o cuando existen por sí solos<Cita f="mongo-modelado" />. Un pedido embebe sus renglones; los clics de un usuario, que crecen para siempre, van aparte. Un documento tiene además un tope de 16 MiB (consultado en diciembre de 2026)<Cita f="mongo-documento" />. "Flexible" no quita que se puedan exigir reglas de validación<Cita f="mongo-modelado" />.
+
+<Profundizar titulo="Cuando el producto cambia de categoría">
+
+En mayo la yerba pasa de Almacén a Desayuno. Si pisás la categoría, las ventas de marzo cambian de categoría retroactivamente. La técnica **tipo 2** agrega una fila nueva en la dimensión, con otra clave sustituta, y las ventas viejas siguen apuntando a la anterior<Cita f="kimball-scd2" />. En la práctica se agregan también las fechas de vigencia y una marca de fila actual<Cita f="kimball-scd2" />. Acá van las fechas, sobre la misma base:
+
+```sql
+ALTER TABLE dim_producto ADD COLUMN vigente_desde TEXT NOT NULL DEFAULT '1900-01-01';
+ALTER TABLE dim_producto ADD COLUMN vigente_hasta TEXT NOT NULL DEFAULT '9999-12-31';
+UPDATE dim_producto SET vigente_hasta = '2026-05-01' WHERE producto_key = 1;
+INSERT INTO dim_producto VALUES (3,'YER','Yerba','Desayuno','2026-05-01','9999-12-31');
+INSERT INTO dim_fecha VALUES (20260502,'2026-05-02','2026-05');
+INSERT INTO fact_venta VALUES (20260502,1,3,'A3',1,4500,3300);
+
+SELECT p.categoria, sum(v.venta) FROM fact_venta v
+JOIN dim_producto p USING (producto_key) GROUP BY p.categoria ORDER BY 1;
+-- Almacén 48000 · Desayuno 4500 · Limpieza 5000
+```
+
+Se une por `producto_key`. Si unís por `codigo`, cada venta de yerba encuentra dos filas y el total salta de 57 500 a 110 000.
+
+Ahora alguien vuelve a cargar la venta de marzo del ticket A1. Si la carga busca la versión **actual**, el `UNIQUE` no la frena, porque la clave ya es otra:
+
+```sql
+CREATE TABLE carga (fecha_id INTEGER, sucursal_id INTEGER, codigo TEXT,
+                    ticket TEXT, unidades INTEGER, venta INTEGER, costo INTEGER);
+INSERT INTO carga VALUES (20260305,1,'YER','A1',2,8000,6000);
+
+-- MAL: toma la versión actual
+INSERT INTO fact_venta
+SELECT c.fecha_id, c.sucursal_id, p.producto_key, c.ticket, c.unidades, c.venta, c.costo
+FROM carga c JOIN dim_producto p
+  ON p.codigo = c.codigo AND p.vigente_hasta = '9999-12-31';
+SELECT sum(venta) FROM fact_venta;   -- 65500: la venta queda dos veces, la copia como Desayuno
+DELETE FROM fact_venta WHERE ticket = 'A1' AND producto_key = 3;
+
+-- BIEN: toma la versión vigente el día de la venta; falla por el UNIQUE
+INSERT INTO fact_venta
+SELECT c.fecha_id, c.sucursal_id, p.producto_key, c.ticket, c.unidades, c.venta, c.costo
+FROM carga c
+JOIN dim_fecha f USING (fecha_id)
+JOIN dim_producto p ON p.codigo = c.codigo
+ AND f.dia >= p.vigente_desde AND f.dia < p.vigente_hasta;
+```
+
+El último `INSERT` da `UNIQUE constraint failed`, que es lo que se buscaba, y el total queda en 57 500.
+
+</Profundizar>
+
+<Profundizar titulo="Minería de datos y KDD">
+
+Descubrir conocimiento en bases de datos (KDD) es un proceso con varios pasos: entender el problema, elegir los datos, limpiarlos, reducirlos, elegir el método, explorar, minar, interpretar y actuar. La **minería de datos** es uno de esos pasos, el de aplicar algoritmos para sacar patrones, y el proceso es iterativo: se vuelve atrás<Cita f="fayyad" loc="pp. 41-42" />. El artículo pide además que los patrones hallados valgan en datos nuevos<Cita f="fayyad" loc="p. 41" />.
+
+</Profundizar>
+
+</Formal>

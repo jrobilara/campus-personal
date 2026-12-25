@@ -1,0 +1,317 @@
+---
+titulo: "Virtualización y nube"
+area: servidores
+orden: 6
+resumen: Qué aísla de verdad una máquina virtual y un contenedor, qué cubre cada RAID, qué sigue siendo tu responsabilidad en la nube y de qué está hecha la factura, para elegir con criterio.
+materias:
+  - carrera: ing-informatica
+    codigo: "3654"
+    nombre: Virtualización de Hardware
+prerrequisitos:
+  - servidores/contenedores-docker
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: ostep-vmm
+    tipo: libro
+    autor: Remzi H. y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, apéndice Virtual Machine Monitors"
+    edicion: versión libre en la web del autor, consultada el 2026-12-25
+    ubicacion: apéndice de máquinas virtuales
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vmm-intro.pdf
+  - id: ostep-raid
+    tipo: libro
+    autor: Remzi H. y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 38 (RAID)"
+    edicion: versión libre en la web del autor, consultada el 2026-12-25
+    ubicacion: cap. 38
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/file-raid.pdf
+  - id: kvm-paper
+    tipo: articulo
+    autor: Avi Kivity y otros
+    titulo: "kvm: the Linux Virtual Machine Monitor"
+    edicion: Ottawa Linux Symposium, 2007
+    url: https://www.kernel.org/doc/ols/2007/ols2007v1-pages-225-230.pdf
+  - id: nist-800-125
+    tipo: doc-oficial
+    autor: NIST (Scarfone, Souppaya y Hoffman)
+    titulo: "SP 800-125, Guide to Security for Full Virtualization Technologies"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-125.pdf
+    edicion: enero de 2011
+    ubicacion: cap. 2
+  - id: ns-man
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: namespaces(7)
+    url: https://man7.org/linux/man-pages/man7/namespaces.7.html
+  - id: cgroup-v2
+    tipo: doc-oficial
+    autor: The Linux Kernel documentation
+    titulo: Control Group v2
+    url: https://docs.kernel.org/admin-guide/cgroup-v2.html
+    ubicacion: memory.max
+  - id: proxmox-qm
+    tipo: doc-oficial
+    autor: Proxmox
+    titulo: Qemu/KVM Virtual Machines
+    url: https://pve.proxmox.com/pve-docs/chapter-qm.html
+    ubicacion: CPU y Memory
+  - id: clark-migracion
+    tipo: articulo
+    autor: Christopher Clark y otros
+    titulo: Live Migration of Virtual Machines
+    url: https://www.usenix.org/legacy/event/nsdi05/tech/full_papers/clark/clark.pdf
+    edicion: USENIX NSDI 2005
+    academica: true
+  - id: qemu-img
+    tipo: doc-oficial
+    autor: QEMU
+    titulo: QEMU disk image utility
+    url: https://www.qemu.org/docs/master/tools/qemu-img.html
+  - id: md-man
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: md(4)
+    url: https://man7.org/linux/man-pages/man4/md.4.html
+    ubicacion: secciones RAID6 y RAID10
+  - id: snia-dic
+    tipo: doc-oficial
+    autor: SNIA
+    titulo: "Online Dictionary: Network Attached Storage y Storage Area Network"
+    url: https://www.snia.org/education/online-dictionary/term/network-attached-storage
+    edicion: consultado el 2026-12-25
+    ubicacion: "entradas Network Attached Storage y Storage Area Network (esta, en https://www.snia.org/education/online-dictionary/term/storage-area-network)"
+  - id: nist-800-145
+    tipo: doc-oficial
+    autor: Peter Mell y Timothy Grance (NIST)
+    titulo: "SP 800-145, The NIST Definition of Cloud Computing"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf
+    edicion: septiembre de 2011
+  - id: azure-responsabilidad
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Shared responsibility in the cloud
+    url: https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility
+    edicion: documentación consultada el 2026-12-25
+  - id: aws-responsabilidad
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: Shared Responsibility Model
+    url: https://aws.amazon.com/compliance/shared-responsibility-model/
+    edicion: documentación consultada el 2026-12-25
+  - id: aws-zonas
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: Regions and Zones (Amazon EC2)
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html
+    edicion: documentación consultada el 2026-12-25
+  - id: terraform
+    tipo: doc-oficial
+    autor: HashiCorp
+    titulo: What is Terraform?
+    url: https://developer.hashicorp.com/terraform/intro
+    edicion: documentación consultada el 2026-12-25
+  - id: aws-precios
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: Amazon EC2 On-Demand Pricing
+    url: https://aws.amazon.com/ec2/pricing/on-demand/
+    edicion: consultada el 2026-12-25
+  - id: aws-detener
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: How EC2 instance stop and start works
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ec2-instance-stop-start-works.html
+    edicion: documentación consultada el 2026-12-25
+  - id: aws-presupuestos
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: Managing your costs with AWS Budgets
+    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html
+    edicion: documentación consultada el 2026-12-25
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La PC de contabilidad que nadie se anima a apagar">
+
+El sistema de contabilidad corre en una PC de 2012 debajo de un escritorio. No hay instalador, el proveedor cerró y el disco hace ruido. Nadie se anima a apagarla. (Caso ilustrativo.)
+
+Se puede copiar ese disco a un archivo y arrancar la máquina dentro de otra. Antes de hacerlo conviene saber qué ganás, qué no y quién responde si falla.
+
+</CasoReal>
+
+<Intuicion>
+
+Virtualizar es poner una capa que le hace creer a un sistema que tiene su propio hardware. Entonces el "equipo" se vuelve un archivo y una configuración: se copia, se mueve y se le pone un tope.
+
+<Analogia titulo="Casa, departamento y hotel">
+
+Una máquina virtual es una casa con sus propias cañerías: aislada y más pesada. Un contenedor es un departamento: paredes propias, cañerías compartidas con el edificio. Un servicio administrado es un hotel: no arreglás nada, pero las reglas son del hotel y seguís cuidando tus cosas.
+
+</Analogia>
+
+Los recursos prometidos pueden ser más que los reales, mientras no los pidan todos a la vez:
+
+<SimSerieTemporal
+  modo="alertas"
+  escenario="carga-sostenida"
+  nucleos={4}
+  titulo="Cuando todos piden CPU a la vez"
+  consigna="Pensá en 4 núcleos físicos compartidos por varias máquinas. Compará 'Load 1 min' y 'Load 5 min' como métrica y subí la duración sostenida a 5 minutos."
+/>
+
+Los picos cortos casi no importan; la hora entre las 13 y las 14, con unos 6 trabajos para 4 núcleos, sí: ahí hay espera. El simulador es una sola máquina; en un anfitrión compiten los procesadores virtuales de todas.
+
+Y se puede crecer agregando máquinas, que se pagan:
+
+<SimFlujo
+  modo="balanceador"
+  servidores={2}
+  tasaLlegada={30}
+  titulo="Escalar y pagar"
+  consigna="Apretá Pausar y Reiniciar, después Adelantar 10 s seis veces, y mirá p95 y rechazados. Poné 4 servidores, reiniciá, repetí y compará. Después hacé lo mismo con 6."
+/>
+
+Con 2 servidores entra más de lo que sale y se rechazan pedidos. Con 4 el p95 queda en unos 500 ms. Con 6 baja a unos 320 ms: mucho menos que lo que ganaste de 2 a 4, y pagás dos máquinas más.
+
+</Intuicion>
+
+<Formal>
+
+### Máquina virtual
+
+El **hipervisor** reparte el hardware entre sistemas invitados. Tipo 1 (*bare metal*) corre directo sobre el hardware; tipo 2 (*hosted*) corre sobre un sistema operativo, como los de escritorio<Cita f="nist-800-125" loc="cap. 2" />. La idea clásica es **atrapar y emular**: el invitado corre con menos privilegios y, al intentar algo privilegiado, el control pasa al hipervisor, que lo simula<Cita f="ostep-vmm" />. El x86 no atrapaba todo lo necesario; las extensiones de Intel (VT-x) y AMD (AMD-V) agregan un modo invitado, que KVM usa junto con QEMU para los dispositivos<Cita f="kvm-paper" />.
+
+Se puede **sobreasignar**: entre todas las máquinas, más procesadores virtuales que núcleos es válido y se reparten por turnos<Cita f="proxmox-qm" loc="CPU" />; la memoria se puede ajustar con un controlador dentro del invitado (*balloon*), y si el anfitrión se queda corto puede terminar matando procesos<Cita f="proxmox-qm" loc="Memory" />. La **migración en vivo** copia la memoria mientras la máquina sigue andando, con una pausa final corta<Cita f="clark-migracion" />. Para pasar un disco de formato se usa `qemu-img convert`<Cita f="qemu-img" />; con la PC apagada o sobre una copia, y revisando licencias y controladores antes de dar por hecho el traslado.
+
+### Qué aísla un contenedor
+
+Los **espacios de nombres** dan a un proceso su propia vista de procesos, red, montajes o usuarios<Cita f="ns-man" />; los **cgroups** ponen topes<Cita f="cgroup-v2" />. El núcleo es el mismo. Probado sin root (puede fallar si tu distribución restringe los espacios de usuario):
+
+```bash
+# ¿Qué separa un espacio de nombres y qué no? Sin root y sin tocar nada.
+set -euo pipefail
+mirar='echo "  usuario (uid): $(id -u)"
+       echo "  procesos visibles: $(ps -e --no-headers | wc -l)"
+       echo "  kernel: $(uname -r)"'
+echo "afuera:"
+sh -c "$mirar"
+echo "adentro:"
+unshare --user --map-root-user --pid --fork --mount-proc sh -c "$mirar"
+```
+
+Salida, sin los datos propios de la máquina:
+
+```text
+afuera:
+  usuario (uid): 1000
+  procesos visibles: (cientos)
+  kernel: (tu versión)
+adentro:
+  usuario (uid): 0
+  procesos visibles: 4
+  kernel: (la misma)
+```
+
+Adentro se ve "root" y casi ningún proceso, pero el kernel es el de afuera: una falla del núcleo alcanza a todos. Y el tope de memoria se puede probar con systemd 255:
+
+```bash
+systemd-run --user --scope -q -p MemoryMax=50M -p MemorySwapMax=0 python3 -c 'x = bytearray(200*1024*1024); print("entró")'
+echo $?     # 137: el kernel mató al proceso; no imprime "entró"
+```
+
+Una máquina virtual aísla más, pero no del todo: depende del hipervisor y del mismo equipo físico. Una falla del hipervisor puede permitir que un invitado se escape, y si se rompe el equipo caen todas<Cita f="nist-800-125" loc="§3.1" />.
+
+### Instantáneas y capas
+
+Un disco virtual puede apoyarse en otro y guardar solo las diferencias<Cita f="qemu-img" />. Probé con qemu-img 8.2.2:
+
+```bash
+# Una "máquina" es un archivo; una capa encima depende de él. Trabaja en una carpeta nueva.
+set -euo pipefail
+zona=$(mktemp -d)
+cd "$zona"
+qemu-img create -q -f qcow2 base.qcow2 64M
+qemu-io -c 'write -q -P 0x11 0 1M' base.qcow2      # "datos de antes"
+qemu-img create -q -f qcow2 -b base.qcow2 -F qcow2 capa.qcow2
+qemu-io -c 'write -q -P 0x22 0 1M' capa.qcow2      # se escribe en la capa
+qemu-io -c 'read -q -P 0x11 0 1M' base.qcow2 && echo "la base quedó como estaba"
+qemu-io -c 'read -q -P 0x22 0 1M' capa.qcow2 && echo "la capa muestra lo nuevo"
+echo "tocando lo que la capa no cambió:"
+qemu-io -c 'read -q -P 0x00 1M 1M' capa.qcow2 && echo "  se lee de la base"
+mv base.qcow2 base.en-otro-lado                    # se pierde la base
+echo "sin la base:"
+qemu-io -c 'read -q -P 0x22 0 1M' capa.qcow2 || echo "  la capa sola no sirve"
+echo "carpeta de la prueba: $zona"
+```
+
+Sin la base, la capa no abre. Una instantánea sirve para volver atrás en un cambio; vive junto al original y **no es un backup**.
+
+### RAID, NAS y SAN
+
+| Nivel | Qué hace | Fallas de disco que aguanta |
+|---|---|---|
+| RAID 0 | reparte en franjas | ninguna |
+| RAID 1 | espejo | todas menos una de las copias<Cita f="ostep-raid" loc="§38.5" /> |
+| RAID 5 | paridad repartida | una<Cita f="ostep-raid" loc="§38.7" /> |
+| RAID 6 | doble paridad | dos<Cita f="md-man" loc="RAID6" /> |
+| RAID 10 | franjas de espejos | una seguro; más, si no caen las dos copias<Cita f="ostep-raid" loc="§38.5" /> |
+
+El RAID sirve para seguir funcionando cuando muere un disco. Un borrado o un cifrado malicioso se escribe en todos. Un **NAS** ofrece archivos por la red<Cita f="snia-dic" />; una **SAN** es una red dedicada al almacenamiento, que por lo general entrega bloques que el servidor usa como discos<Cita f="snia-dic" />.
+
+<Profundizar titulo="Paridad y combinaciones, con código">
+
+```python
+"""Paridad y qué pares de discos puede perder cada arreglo de 4 discos."""
+from itertools import combinations
+
+# Paridad (RAID 5): el bloque perdido sale de los otros tres
+datos = [b"HOLA", b"PERA", b"CHAU"]
+xor = lambda bloques: bytes(a ^ b ^ c for a, b, c in zip(*bloques))
+paridad = xor(datos)
+recuperado = xor([datos[0], datos[2], paridad])
+print("se perdió", datos[1], "y se reconstruye", recuperado)
+
+# RAID 10: pares espejo (0,1) y (2,3). Sobrevive si cada par conserva un disco.
+arreglos = {
+    "RAID 0": lambda caidos: not caidos,
+    "RAID 5": lambda caidos: len(caidos) <= 1,
+    "RAID 6": lambda caidos: len(caidos) <= 2,
+    "RAID 10": lambda caidos: not ({0, 1} <= caidos or {2, 3} <= caidos),
+}
+pares = [set(p) for p in combinations(range(4), 2)]
+for nombre, vive in arreglos.items():
+    uno = sum(vive({d}) for d in range(4))
+    dos = sum(vive(p) for p in pares)
+    print(f"{nombre:8}: sobrevive {uno} de 4 fallas de un disco y {dos} de 6 fallas de dos")
+```
+
+```text
+se perdió b'PERA' y se reconstruye b'PERA'
+RAID 0  : sobrevive 0 de 4 fallas de un disco y 0 de 6 fallas de dos
+RAID 5  : sobrevive 4 de 4 fallas de un disco y 0 de 6 fallas de dos
+RAID 6  : sobrevive 4 de 4 fallas de un disco y 6 de 6 fallas de dos
+RAID 10 : sobrevive 4 de 4 fallas de un disco y 4 de 6 fallas de dos
+```
+
+</Profundizar>
+
+### Nube
+
+NIST pide cinco características: autoservicio a demanda, acceso por red, recursos compartidos, elasticidad rápida y servicio medido<Cita f="nist-800-145" />. **IaaS** te da máquinas y vos manejás desde el sistema operativo; **PaaS**, una plataforma donde subís tu aplicación; **SaaS**, la aplicación lista<Cita f="nist-800-145" />. Elástico no es infinito: hay cupos, demoras de arranque y factura.
+
+**Responsabilidad compartida:** el proveedor cuida las instalaciones y la infraestructura; en una máquina IaaS, el sistema invitado, sus parches y el cortafuegos son tuyos<Cita f="aws-responsabilidad" />. En cualquier modelo seguís respondiendo por tus datos, cuentas y accesos<Cita f="azure-responsabilidad" />. Una **región** agrupa **zonas de disponibilidad**, ubicaciones aisladas entre sí<Cita f="aws-zonas" />; repartir en zonas es decisión y costo tuyos.
+
+Con **infraestructura como código** describís el estado deseado en archivos que se versionan<Cita f="terraform" />. Acá no se corrió ningún ejemplo de Terraform.
+
+### La factura
+
+Instancia por tiempo, disco reservado y datos que salen<Cita f="aws-precios" />. Apagar una máquina deja de cobrar su uso, pero el disco asociado se sigue cobrando<Cita f="aws-detener" />. No hace falta abrir una cuenta para este tema. Si abrís una, **puede cobrarte**: un aviso de presupuesto llega con demora y no frena el gasto por sí solo<Cita f="aws-presupuestos" />.
+
+| Elegí | Cuando |
+|---|---|
+| Máquina virtual | necesitás otro sistema operativo o núcleo, software heredado, o un aislamiento más fuerte que el de un contenedor |
+| Contenedor | es tu aplicación sobre Linux y querés desplegar igual en todos lados |
+| Servicio administrado | no querés operar la pieza (base, cola) y aceptás sus límites, costo y dependencia |
+
+</Formal>

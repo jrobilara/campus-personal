@@ -1,0 +1,229 @@
+tarjetas:
+  - id: t-sc-comillas
+    frente: ¿Qué le pasa a una variable sin comillas con un nombre de archivo que tiene espacios?
+    dorso: Se parte en varias palabras, y el comando recibe varios argumentos en lugar de un nombre.
+    fuente: man-bash
+  - id: t-sc-salida-cero
+    frente: ¿Qué código de salida significa que un comando anduvo bien?
+    dorso: El 0; cualquier otro número indica alguna falla.
+    fuente: mit-shell
+  - id: t-sc-pipefail
+    frente: ¿Qué código devuelve una tubería sin pipefail?
+    dorso: El del último comando, aunque uno anterior haya fallado.
+    fuente: man-bash
+  - id: t-sc-e-en-if
+    frente: ¿Por qué set -e no corta dentro de una función llamada en la condición de un if?
+    dorso: Porque en ese contexto Bash ignora -e, incluidos los comandos del cuerpo de la función.
+    fuente: man-bash
+  - id: t-sc-vacia-u
+    frente: "DIR está definida pero vacía. ¿La frena set -u?"
+    dorso: No; -u solo frena variables sin definir. Para vacía o sin definir se usa la forma con dos puntos y signo de pregunta.
+    fuente: man-bash
+  - id: t-sc-dos-puntos
+    frente: En un script, ¿qué hace `${DIR:?}` cuando DIR está vacía?
+    dorso: Escribe un error y corta el script antes de ejecutar la línea.
+    fuente: sc2115
+  - id: t-sc-powershell
+    frente: ¿Qué viaja por la tubería de PowerShell, a diferencia de la de Bash?
+    dorso: Objetos con propiedades, no solo texto.
+    fuente: ps-pipelines
+  - id: t-sc-persistent
+    frente: ¿Qué hace Persistent=true en un temporizador de systemd con hora de calendario?
+    dorso: Si la hora pasó mientras el temporizador estaba inactivo, dispara la tarea al activarse.
+    fuente: systemd-timer
+
+ejercicios:
+  - id: e-sc-codigo-tuberia
+    tipo: numerico
+    enunciado: |
+      En un script con set -o pipefail corre una tubería de tres comandos que terminan con códigos 2, 0 y 0, en ese orden. ¿Qué código devuelve la tubería?
+    respuesta: 2
+    tolerancia:
+      absoluta: 0
+    unidad: ""
+    explicacion: |
+      Con pipefail vale el código del último comando (de derecha) que falló. El único que falló es el primero, con 2.
+    erroresComunes:
+      - valor: 0
+        explicacion: Ese es el resultado sin pipefail, que mira solo el último comando.
+    fuente: man-bash
+  - id: e-sc-orden-archivar
+    tipo: ordenar
+    enunciado: Ordená los pasos para archivar un log sin escribir en una carpeta que no corresponde, sin que dos corridas trabajen a la vez sobre los mismos archivos y sin quedarte nunca sin una copia completa con su nombre definitivo.
+    pasos:
+      - 'Comprobar que la carpeta tiene la marca de permiso'
+      - 'Tomar el candado, un archivo dentro de la carpeta'
+      - 'Comprimir en un archivo temporal'
+      - 'Renombrar el temporal con el nombre final'
+      - 'Borrar el log original'
+    explicacion: |
+      El candado se crea dentro de la carpeta, así que antes hay que saber que es la correcta. La compresión va después del candado, para que no haya dos corridas sobre el mismo log. El original se borra al final, cuando la copia ya está completa y con su nombre.
+    fuente: man-flock
+  - id: e-sc-que-frena
+    tipo: opcion-multiple
+    enunciado: "Un script tiene `set -euo pipefail` y la línea que borra usa `\"$DIR/\"*`. ¿Qué cambio evita el desastre si DIR llega vacía?"
+    opciones:
+      - texto: 'Escribir la variable como `${DIR:?}` para que el script corte si está vacía o sin definir.'
+        correcta: true
+        explicacion: Los dos puntos hacen que también cuente como error la cadena vacía.
+      - texto: Confiar en set -u, que ya está puesto.
+        explicacion: La variable está definida, aunque vacía, así que -u no hace nada.
+      - texto: Agregar set -x para ver la línea antes de ejecutarla.
+        explicacion: Muestra lo que se ejecuta, pero lo ejecuta igual.
+      - texto: Sacar las comillas de alrededor de la variable.
+        explicacion: Empeora, porque además se parte por espacios y el borrado sigue apuntando a la raíz.
+    fuente: sc2115
+  - id: e-sc-parejas
+    tipo: emparejar
+    enunciado: Uní cada riesgo con la protección que lo ataca.
+    pares:
+      - { izquierda: 'Dos corridas al mismo tiempo', derecha: 'Candado con flock' }
+      - { izquierda: 'Un corte deja un archivo comprimido a medias', derecha: 'Temporal y renombrado al final' }
+      - { izquierda: 'Queda basura temporal al fallar', derecha: 'Limpieza con trap' }
+      - { izquierda: 'No sabés qué va a borrar', derecha: 'Modo simulacro' }
+      - { izquierda: 'Un nombre con espacios se parte', derecha: 'Comillas en la variable' }
+    distractores: ['Correrlo como root']
+    explicacion: |
+      Correr como root no protege de nada: agranda el daño posible.
+    fuente: man-bash
+  - id: e-sc-vf-e
+    tipo: verdadero-falso
+    enunciado: Con set -e, cualquier comando que devuelva un código distinto de cero termina el script.
+    respuesta: false
+    justificacion: |
+      Hay excepciones: las condiciones de `if`, `elif`, `while` y `until`; en una lista con `&&` u `||`, todos los comandos menos el que va después del último operador; en una tubería, los que no son el último (salvo que `pipefail` haga fallar el conjunto); y un resultado negado con `!`.
+    fuente: man-bash
+
+casos:
+  - id: c-sc-limpieza-nocturna
+    titulo: La limpieza nocturna borró de más
+    rol: Sos quien administra un servidor de archivos de una oficina.
+    contexto: |
+      Lunes 8:00. Faltan carpetas del recurso compartido. El registro muestra que la limpieza de las 3:30 corrió con una variable de ruta vacía y terminó con muchos errores de permiso.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: ¿Qué hacés primero?
+        opciones:
+          - texto: Desactivo la tarea programada y dejo de escribir en el disco afectado todo lo que pueda.
+            va: restaurar
+            consecuencia: La tarea no vuelve a correr y el daño queda quieto.
+          - texto: Corrijo el script y lo corro de nuevo para ver si ahora anda.
+            va: final-mal
+            consecuencia: Probás en producción, sobre un servidor ya dañado, sin saber qué más falla.
+          - texto: Recreo a mano las carpetas vacías para que la gente pueda trabajar.
+            va: tapado
+            consecuencia: La gente guarda archivos nuevos y la tarea sigue activa para esta noche.
+      - id: tapado
+        tipo: decision
+        texto: Se acerca la noche. ¿Qué hacés?
+        opciones:
+          - texto: Desactivo la tarea y restauro desde el backup a una carpeta aparte.
+            va: final-regular
+            consecuencia: Recuperás los datos, pero hay que mezclar a mano con lo creado durante el día.
+          - texto: Dejo la tarea como está, fue un caso raro.
+            va: final-mal
+            consecuencia: La causa sigue ahí y puede repetirse.
+      - id: restaurar
+        tipo: decision
+        texto: Restaurás del backup de anoche. ¿Cómo dejás la tarea antes de reactivarla?
+        opciones:
+          - texto: Simulacro por defecto, variable obligatoria no vacía, marca de permiso en la carpeta y una cuenta sin permisos sobre lo ajeno. La pruebo en una copia.
+            va: final-bien
+            consecuencia: Con la ruta vacía, ahora el script termina sin tocar nada y avisa.
+          - texto: Le agrego set -euo pipefail y la reactivo.
+            va: final-regular
+            consecuencia: Ayuda con otras fallas, pero la variable vacía sigue pasando.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Los datos vuelven y el mismo error ya no puede borrar nada.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Recuperaste los datos, pero quedó trabajo manual o la puerta entreabierta.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: El servidor queda peor y la confianza en el backup se pone a prueba dos veces.
+    leccion: |
+      Un script que borra tiene que comprobar dónde está parado antes de actuar, y la falta de un dato tiene que detenerlo.
+    fuente: sc2115
+
+problemas:
+  - id: p-sc-practicar-archivar
+    enunciado: |
+      En una carpeta vacía tuya, guardá `archivar.sh` y `preparar.sh` del desplegable y corré `chmod +x archivar.sh`. Creá la zona con `Z=$(bash preparar.sh)`. Después, en orden: `./archivar.sh "$Z/logs"` (simulacro), `ls -A "$Z/logs"` (nada cambió), `./archivar.sh --aplicar "$Z/logs"`, otra vez la misma orden, `./archivar.sh --aplicar "$Z/vacia"` y `./archivar.sh --aplicar "$Z"`. Anotá qué hizo cada una y su código con `echo $?`.
+    fuente: man-bash
+    ubicacion: "SHELL BUILTIN COMMANDS"
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    dificultad: basico
+  - id: p-sc-cortar
+    enunciado: |
+      Con los mismos scripts, creá otra zona con `Z=$(bash preparar.sh)` y corré `PAUSA=5 ./archivar.sh --aplicar "$Z/logs" & sleep 7; kill -KILL $!`; luego `ls -A "$Z/logs"`. Buscá el archivo `.parcial` y comprobá que hay un log ya comprimido y otro intacto. Volvé a correr `./archivar.sh --aplicar "$Z/logs"` y verificá con `gzip -t "$Z"/logs/*.gz` que todo quedó entero. Repetí en una zona nueva con `kill -TERM` y explicá la diferencia.
+    fuente: man-bash
+    ubicacion: "trap y SIGNALS"
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    dificultad: intermedio
+  - id: p-sc-limites
+    enunciado: |
+      Guardá el primer bloque de código del tema como `limites.sh` y corré `bash limites.sh`. Primero separá en el caso 2 la declaración de la asignación, corré y explicá por qué ahora se corta ahí. Después comentá la línea que llama a `con_local`, reemplazá `((i++))` por `i=$((i+1))`, corré de nuevo y comprobá que llega a "no se llega acá".
+    fuente: man-bash
+    ubicacion: "set -e"
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    dificultad: intermedio
+
+trivia:
+  - id: q-sc-sin-definir
+    pregunta: '¿Qué opción de set hace fallar el uso de una variable que nunca se definió?'
+    opciones:
+      - { texto: 'set -u', correcta: true }
+      - { texto: 'set -e' }
+      - { texto: 'set -x' }
+      - { texto: 'set -f' }
+    explicacion: '-u trata como error las variables sin definir; -x muestra lo que se ejecuta y -f desactiva los patrones.'
+    dificultad: basico
+    fuente: man-bash
+  - id: q-sc-kill9
+    pregunta: 'Matás un script con SIGKILL (kill -9). ¿Qué pasa con su trap de salida?'
+    opciones:
+      - { texto: 'No se ejecuta', correcta: true }
+      - { texto: 'Se ejecuta antes de morir' }
+      - { texto: 'Se ejecuta en la próxima corrida' }
+      - { texto: 'Se ejecuta solo si el script usa set -e' }
+    explicacion: 'SIGKILL no se puede atrapar, así que la limpieza tiene que poder hacerse en la corrida siguiente.'
+    dificultad: intermedio
+    fuente: man-bash
+    ubicacion: 'SIGNALS y trap'
+  - id: q-sc-flock-n
+    pregunta: '¿Qué hace flock con la opción -n si el candado ya está tomado?'
+    opciones:
+      - { texto: 'Falla en el momento, sin esperar', correcta: true }
+      - { texto: 'Espera hasta que se libere' }
+      - { texto: 'Le quita el candado al otro proceso' }
+      - { texto: 'Borra el archivo de candado' }
+    explicacion: 'Sin -n, flock espera. Con -n (nonblock) devuelve error enseguida.'
+    dificultad: basico
+    fuente: man-flock
+  - id: q-sc-cron-shell
+    pregunta: 'En una tarea de cron, ¿qué intérprete ejecuta la línea si no se configura otro?'
+    opciones:
+      - { texto: '/bin/sh', correcta: true }
+      - { texto: 'El intérprete con el que entrás a la terminal' }
+      - { texto: 'Siempre bash' }
+      - { texto: 'Ninguno: ejecuta el programa sin intérprete' }
+    explicacion: 'Cron fija SHELL en /bin/sh y un entorno reducido; por eso un comando que anda en tu terminal puede fallar ahí.'
+    dificultad: intermedio
+    fuente: man-crontab
+  - id: q-sc-ansible
+    pregunta: '¿Qué se entiende por una tarea idempotente en Ansible?'
+    opciones:
+      - { texto: 'Si el estado ya es el pedido, repetirla no cambia nada', correcta: true }
+      - { texto: 'Que se ejecuta una sola vez en la vida del servidor' }
+      - { texto: 'Que nunca puede fallar' }
+      - { texto: 'Que deshace sola los cambios si falla otra tarea' }
+    explicacion: 'Muchos módulos comprueban el estado antes de actuar, pero no todos.'
+    dificultad: basico
+    fuente: ansible-playbooks
+    ubicacion: 'Desired state and idempotency'

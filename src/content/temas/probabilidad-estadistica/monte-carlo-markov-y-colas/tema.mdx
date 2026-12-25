@@ -1,0 +1,275 @@
+---
+titulo: "Monte Carlo, Markov y colas"
+area: probabilidad-estadistica
+orden: 7
+resumen: "Estimar simulando, predecir en qué estado va a estar un sistema y entender por qué la espera se dispara mucho antes de llegar al 100 % de uso."
+materias: []
+prerrequisitos:
+  - probabilidad-estadistica/variables-y-distribuciones
+  - matematica-fisica/vectores-y-matrices
+nivel: avanzado
+minutos: 25
+fuentes:
+  - id: grinstead-snell
+    tipo: libro
+    autor: Charles M. Grinstead y J. Laurie Snell
+    titulo: "Introduction to Probability"
+    edicion: "2.ª ed. revisada (American Mathematical Society), versión libre GNU FDL del 4 de julio de 2006"
+    editorial: American Mathematical Society
+    ubicacion: "§2.1 (Monte Carlo) y §11.1, §11.3 y §11.4 (cadenas de Markov)"
+    url: https://math.dartmouth.edu/~prob/prob/prob.pdf
+  - id: mit6041-l14
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.041SC Probabilistic Systems Analysis, clase 14: proceso de Poisson (diapositivas)"
+    ubicacion: "Definition of the Poisson process e Interarrival Times"
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/9135c378ced3fd5f2709ab80d7d67818_MIT6_041SCF13_L14.pdf
+    academica: true
+  - id: mit6041-l17
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.041SC Probabilistic Systems Analysis, clase 17: cadenas de Markov II (transcripción)"
+    ubicacion: "Teorema de convergencia al estado estacionario, ecuaciones de balance y cadenas de nacimiento y muerte"
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/0c7babf5725ef87aa95cf623253a68e4_MIT6_041SCF13_lec17_300k.pdf
+    academica: true
+  - id: stanford-colas
+    tipo: curso-abierto
+    autor: Stanford University (curso EE384X)
+    titulo: "Packet Switch Architectures I, apunte sobre teoría de colas"
+    ubicacion: "The M/M/1 Queue, Little's Law y PASTA"
+    url: https://web.stanford.edu/class/ee384x/EE384X/handouts/H10.pdf
+    academica: true
+  - id: adan-resing
+    tipo: curso-abierto
+    autor: Ivo Adan y Jacques Resing (Eindhoven University of Technology)
+    titulo: "Queueing Systems (apuntes del curso)"
+    edicion: "26 de marzo de 2015"
+    ubicacion: "§3.2, §3.4, §4.4 y §5.1 a §5.2"
+    url: https://www.win.tue.nl/~iadan/queueing.pdf
+    academica: true
+  - id: little-2011
+    tipo: articulo
+    autor: John D. C. Little
+    titulo: "Little's Law as Viewed on Its 50th Anniversary"
+    edicion: "Operations Research, vol. 59, n.º 3, 2011, pp. 536-549"
+    ubicacion: "§1 y §2"
+    url: https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf
+    academica: true
+  - id: python-random
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "Documentación de Python 3.12, módulo random"
+    ubicacion: "Notes on Reproducibility y expovariate"
+    url: https://docs.python.org/3.12/library/random.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Al 90 % de uso, y todavía le queda un 10 %">
+
+Jueves, 15:30. Un servidor de reportes atiende, como máximo, 10 pedidos por segundo: cada uno le lleva 100 ms en promedio, unos más y otros menos. Le están llegando 9 por segundo (números inventados).
+
+En el tablero se ve 90 % de uso. Alguien dice: "Tranquilos, queda un 10 % libre".
+
+Los usuarios dicen otra cosa: un pedido que se procesa en 100 ms les tarda, en promedio, un segundo. Diez veces más.
+
+Nadie tocó el código y la máquina no está rota. ¿De dónde salen los otros 900 ms? ¿Y qué pasa si el tráfico sube otro 5 %?
+
+</CasoReal>
+
+<Intuicion>
+
+La respuesta está en que los pedidos **no llegan en fila ordenada**. Vienen amontonados por azar, con huecos en el medio. En un hueco el servidor se queda sin trabajo, y ese tiempo libre no se guarda para después. En un amontonamiento, el que llega espera.
+
+<Analogia titulo="Un solo cajero y clientes sin turno">
+
+Si cada cliente llegara justo cada 111 ms y tardara justo 100 ms, nunca habría fila. Como llegan cuando quieren y cada trámite dura distinto, se arman tandas. Con el cajero casi siempre libre, una tanda se disuelve enseguida. Con el cajero ocupado el 90 % del tiempo, casi no hay ratos para ponerse al día. La analogía falla en un punto: la gente se cansa y se va; los pedidos de esta lección se quedan hasta que los atienden.
+
+</Analogia>
+
+Probalo. Ojo: el número que muestra es la **espera en la cola** (sin contar el servicio) de los últimos 40 mensajes atendidos.
+
+<SimFlujo
+  modo="cola"
+  consumidores={1}
+  tiempoProceso={0.1}
+  tasaLlegada={5}
+  consigna="Un consumidor atiende 10/s. Con 5/s, apretá 'Adelantar 10 s' varias veces y anotá 'Espera media'. Repetí con 9/s: ¿cuánto salta entre lecturas? Con 11/s, ¿qué pasa con los perdidos?"
+/>
+
+Con 9 por segundo la lectura salta muchísimo. No es un error del simulador: cerca del límite las rachas duran mucho, y 40 mensajes no alcanzan para promediar. **Una sola corrida no es un resultado.**
+
+Cuando la cuenta exacta es difícil, se puede **estimar simulando**: es el método de Monte Carlo<Cita f="grinstead-snell" loc="§2.1" />. El ejemplo clásico: tirás puntos al azar en un cuadrado de lado 1 y contás cuántos caen dentro del cuarto de círculo. Esa fracción se parece a $\pi/4$.
+
+El precio es que mejora despacio: para partir el error al medio hacen falta cuatro veces más datos.
+
+<SimInferencia
+  modo="tcl"
+  poblacion="uniforme"
+  n={4}
+  consigna="Con n = 4 sacá 100 muestras y anotá 'Desvío de las medias'. Repetí con n = 16 y n = 64. ¿Por cuánto se divide cada vez que cuadruplicás n?"
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Monte Carlo: el error baja como 1 sobre raíz de n
+
+Para estimar una proporción con $n$ puntos independientes, el error queda por debajo de $1/\sqrt n$ al menos 95 veces de cada 100<Cita f="grinstead-snell" loc="§2.1" />. Para $\pi = 4p$, el error típico es $\sqrt{\pi(4-\pi)/n}$ (cuenta propia, a partir de la varianza de una proporción). Corrido en Python 3.12.3:
+
+```python
+import math, random, statistics
+
+def estimar_pi(n, semilla):
+    azar = random.Random(semilla)
+    dentro = sum(azar.random()**2 + azar.random()**2 <= 1 for _ in range(n))
+    return 4 * dentro / n
+
+for n in (100, 1_000, 10_000, 100_000):
+    errores = [estimar_pi(n, s) - math.pi for s in range(100)]
+    rmse = math.sqrt(statistics.fmean(e*e for e in errores))
+    teorico = math.sqrt(math.pi * (4 - math.pi) / n)
+    peor = max(abs(e) for e in errores)
+    print(f"n={n:>6}  error típico={rmse:.4f}  teórico={teorico:.4f}  peor de 100={peor:.4f}")
+```
+
+```text
+n=   100  error típico=0.1625  teórico=0.1642  peor de 100=0.4984
+n=  1000  error típico=0.0427  teórico=0.0519  peor de 100=0.1504
+n= 10000  error típico=0.0148  teórico=0.0164  peor de 100=0.0420
+n=100000  error típico=0.0043  teórico=0.0052  peor de 100=0.0128
+```
+
+La **semilla** (*seed*) fija la secuencia: con la misma semilla `random()` repite los mismos números<Cita f="python-random" loc="Notes on Reproducibility" />. Sirve para depurar. Para saber cuánto confiar, se hace al revés: muchas semillas y se mira la dispersión.
+
+### Cadenas de Markov
+
+Una **cadena de Markov** salta entre estados, y la probabilidad del próximo salto depende solo del estado actual, no del camino por el que llegaste<Cita f="grinstead-snell" loc="§11.1" />. Se escribe como una **matriz de transición** $P$: la fila $i$ dice a dónde se va desde $i$. Si $v$ es el vector de probabilidades de hoy, el de mañana es $vP$<Cita f="grinstead-snell" loc="§11.1" />. (En [PageRank](/campus-personal/matematica-fisica/autovalores/) es la misma idea con la matriz traspuesta: ahí suman 1 las columnas y el vector va a la derecha.)
+
+Una **distribución estacionaria** $\pi$ es la que no cambia: $\pi P = \pi$ y sus componentes suman 1<Cita f="mit6041-l17" />. Dos preguntas distintas, para cadenas con finitos estados:
+
+| Pregunta | Condición | Qué garantiza |
+|---|---|---|
+| ¿Hay una sola $\pi$? | **Irreducible**: desde cualquier estado se llega a cualquier otro | Existe una única $\pi$, con todos sus valores positivos<Cita f="grinstead-snell" loc="§11.3" /> |
+| ¿$vP^n$ se acerca a $\pi$ desde cualquier arranque? | Irreducible **y además aperiódica** | Sí<Cita f="mit6041-l17" /> |
+
+**Periódica** quiere decir que los estados se reparten en grupos que se visitan en ronda fija. La que alterna A, B, A, B es irreducible y tiene $\pi = (0{,}5;\ 0{,}5)$, pero arrancando en A la probabilidad de estar en A oscila 0, 1, 0, 1 y no converge. Aun así, la **fracción del tiempo** en cada estado sí tiende a $\pi$<Cita f="grinstead-snell" loc="§11.3" />. Un estado que puede repetirse de un paso al otro ya rompe la periodicidad de una cadena irreducible<Cita f="mit6041-l17" />. Y si hay dos grupos que no se comunican y de los que no se sale, el arranque decide para siempre<Cita f="mit6041-l17" />. (Que sea irreducible alcanza para la unicidad, pero no es necesario: basta con un único grupo sin salida<Cita f="mit6041-l17" />.)
+
+Un servidor observado cada minuto, con probabilidades inventadas:
+
+```python
+ESTADOS = ["normal", "degradado", "caído"]
+P = [[0.95, 0.04, 0.01],
+     [0.30, 0.60, 0.10],
+     [0.50, 0.00, 0.50]]
+
+def paso(v):
+    return [sum(v[i] * P[i][j] for i in range(3)) for j in range(3)]
+
+for v in ([1, 0, 0], [0, 0, 1]):
+    for _ in range(100):
+        v = paso(v)
+    print([round(x, 4) for x in v])
+```
+
+```text
+[0.8772, 0.0877, 0.0351]
+[0.8772, 0.0877, 0.0351]
+```
+
+Arrancar sano o caído da lo mismo. La solución exacta es $(50/57,\ 5/57,\ 2/57)$. Simulando 100 000 pasos desde el estado normal, con 20 semillas, la fracción de tiempo caído quedó cerca de 0,035, el valor de $2/57$ (cuenta propia).
+
+### Llegadas al azar y la cola M/M/1
+
+El **proceso de Poisson** con tasa $\lambda$ supone que las llegadas en intervalos que no se pisan son independientes, que en un intervalo cortísimo la chance de una llegada es proporcional a su largo (con la misma $\lambda$ a toda hora) y que la de dos o más es despreciable. Entonces la cantidad en un tiempo $t$ es Poisson de media $\lambda t$, el tiempo entre llegadas es **exponencial** de media $1/\lambda$, y no tiene memoria<Cita f="mit6041-l14" />.
+
+**M/M/1** es una cola con estas hipótesis, todas juntas<Cita f="stanford-colas" loc="The M/M/1 Queue" />:
+
+- llegadas de Poisson con tasa $\lambda$;
+- tiempos de servicio exponenciales de tasa $\mu$, independientes entre sí y de las llegadas;
+- un solo servidor, por orden de llegada, lugar ilimitado y nadie que abandone<Cita f="adan-resing" loc="cap. 4" />.
+
+Con $\rho = \lambda/\mu$ menor que 1 (la fracción del tiempo ocupado), en régimen la probabilidad de que haya $n$ pedidos adentro es $(1-\rho)\rho^n$<Cita f="stanford-colas" loc="The M/M/1 Queue" />. De ahí<Cita f="stanford-colas" loc="Little's Law, Similarly for the M/M/1 queue" />:
+
+<Formula nombre="Tiempos y cantidades en M/M/1" tex="L=\frac{\rho}{1-\rho},\qquad W=\frac{1}{\mu-\lambda},\qquad W_q=\frac{\lambda}{\mu(\mu-\lambda)}">
+
+$L$ es la cantidad promedio en el sistema, $W$ el tiempo total promedio (espera más servicio) y $W_q$ solo la espera en la cola. No los confundas: $W = W_q + 1/\mu$.
+
+</Formula>
+
+Con $\lambda \ge \mu$ no hay régimen: la cola crece sin techo<Cita f="stanford-colas" loc="The M/M/1 Queue: Equilibrium or steady-state" />. Y cerca de 1, como $W = (1/\mu)/(1-\rho)$, cada punto de uso pesa más que el anterior:
+
+| $\rho$ | 0,50 | 0,80 | 0,90 | 0,95 | 0,99 |
+|---|---|---|---|---|---|
+| $W$ con 100 ms de servicio | 200 ms | 500 ms | 1 s | 2 s | 10 s |
+
+Eso es el caso: con $\rho = 0{,}9$, $W$ es diez veces el servicio. Y subir de 9 a 9,5 pedidos por segundo lo duplica.
+
+```python
+import random, statistics
+
+def mm1(lam, mu, pedidos, semilla):
+    """Cola de un servidor: espera de cada pedido por la recursión de Lindley."""
+    azar = random.Random(semilla)
+    espera, total_espera, total_en_sistema = 0.0, 0.0, 0.0
+    for _ in range(pedidos):
+        servicio = azar.expovariate(mu)
+        total_espera += espera
+        total_en_sistema += espera + servicio
+        llega_el_siguiente = azar.expovariate(lam)
+        espera = max(0.0, espera + servicio - llega_el_siguiente)
+    return total_espera / pedidos, total_en_sistema / pedidos
+
+mu = 10          # pedidos por segundo que puede atender
+for lam in (5, 8, 9, 9.5):
+    corridas = [mm1(lam, mu, 200_000, s) for s in range(20)]
+    W = [w for _, w in corridas]
+    print(f"rho={lam/mu:.2f}  W teórico={1/(mu-lam):.3f} s  "
+          f"simulado={statistics.fmean(W):.3f} s  (entre {min(W):.3f} y {max(W):.3f})")
+```
+
+```text
+rho=0.50  W teórico=0.200 s  simulado=0.200 s  (entre 0.198 y 0.203)
+rho=0.80  W teórico=0.500 s  simulado=0.503 s  (entre 0.484 y 0.525)
+rho=0.90  W teórico=1.000 s  simulado=1.004 s  (entre 0.935 y 1.096)
+rho=0.95  W teórico=2.000 s  simulado=1.988 s  (entre 1.731 y 2.232)
+```
+
+Fijate cómo se abre el rango al subir $\rho$, con la misma cantidad de pedidos.
+
+### La ley de Little
+
+<Formula nombre="Ley de Little" tex="L=\lambda W">
+
+Cantidad promedio adentro = tasa de llegada por tiempo promedio adentro.
+
+</Formula>
+
+No pide Poisson ni exponenciales<Cita f="stanford-colas" loc="Little's Law" />. En un período que empieza y termina vacío, con los promedios medidos sobre ese período, es una identidad exacta<Cita f="little-2011" loc="§2" />. A largo plazo pide que la cola no crezca sin límite<Cita f="adan-resing" loc="§3.4" />. Sirve al derecho y al revés: 9 pedidos por segundo y $W = 1$ s son 9 pedidos adentro.
+
+<Ojo titulo="Antes de usar M/M/1">
+
+Si las llegadas vienen en ráfagas, la fórmula se queda corta. En una simulación propia, con la misma tasa y $\rho = 0{,}9$ pero llegando en tandas de 10 (las tandas, al azar por Poisson, 0,9 por segundo), $W_q$ dio en promedio 5,4 s contra 0,9 s (10 semillas de 200 000 pedidos, de 5,0 a 6,1). Otro cambio, sin tandas: con llegadas de Poisson y servicio fijo en vez de exponencial, la espera cae a la mitad, de 0,9 a 0,45 s.
+
+</Ojo>
+
+<Profundizar titulo="Varios servidores, percentiles y por qué conviene una sola cola">
+
+Con $c$ servidores iguales y una cola común (M/M/c), $\rho = \lambda/(c\mu)$ y la probabilidad de tener que esperar, $\Pi_W$ (fórmula de Erlang C), es<Cita f="adan-resing" loc="§5.1" />:
+
+$$\Pi_W=\frac{\frac{(c\rho)^c}{c!}}{(1-\rho)\sum_{n=0}^{c-1}\frac{(c\rho)^n}{n!}+\frac{(c\rho)^c}{c!}},\qquad W_q=\frac{\Pi_W}{c\mu(1-\rho)}$$
+
+La segunda es la espera media en cola<Cita f="adan-resing" loc="§5.2" />. Todos a $\rho = 0{,}9$ y 100 ms de servicio (teoría y simulación propia: 10 semillas de 200 000 pedidos, llegadas de Poisson y servicio exponencial):
+
+| Servidores $c$ | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| $W_q$ teórica | 900 ms | 426 ms | 197 ms | 88 ms |
+| $W_q$ simulada | 894 ms | 423 ms | 195 ms | 87 ms |
+
+Mismo porcentaje de uso y diez veces menos espera: "90 %" solo no dice nada si no sabés cuántos atienden. Con una cola separada por servidor y cada pedido asignado al azar, cada una es otra M/M/1 y la espera vuelve a ser la de $c = 1$. Repartiendo por turnos mejora algo (cada cola recibe las llegadas más parejas), pero sigue perdiendo contra la cola común.
+
+El promedio tampoco es lo peor que ve alguien. En M/M/1 por orden de llegada el tiempo total es exponencial de parámetro $\mu - \lambda$<Cita f="adan-resing" loc="§4.4" />, así que el percentil 95 es $\ln 20/(\mu-\lambda)$: 3,0 s en el caso, con un promedio de 1 s.
+
+</Profundizar>
+
+</Formal>

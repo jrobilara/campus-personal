@@ -1,0 +1,247 @@
+---
+titulo: "TCP/IP: cómo llega un paquete"
+area: redes-seguridad
+orden: 1
+resumen: "Qué le pasa a un dato entre tu programa y el de la otra punta: capas, direcciones, puertos, TCP contra UDP y por qué a veces lo chico pasa y lo grande se cuelga."
+materias:
+  - { carrera: ing-informatica, codigo: "3643", nombre: "Redes de Computadoras" }
+prerrequisitos: [soporte/troubleshooting-metodico]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: pd-redes
+    tipo: libro
+    autor: Larry L. Peterson y Bruce S. Davie
+    titulo: "Computer Networks: A Systems Approach"
+    edicion: "6.ª ed., versión web libre"
+    ubicacion: "§1.3, §1.5, §2.6 y §5.2"
+    url: https://book.systemsapproach.org/index.html
+  - id: rfc9293
+    tipo: doc-oficial
+    autor: IETF (W. Eddy, ed.)
+    titulo: "RFC 9293, Transmission Control Protocol (TCP)"
+    url: https://www.rfc-editor.org/rfc/rfc9293.html
+    ubicacion: "§2.2, §3.5, §3.7 y §3.8"
+  - id: rfc768
+    tipo: doc-oficial
+    autor: IETF (J. Postel)
+    titulo: "RFC 768, User Datagram Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc768.html
+  - id: rfc791
+    tipo: doc-oficial
+    autor: IETF (J. Postel, ed.)
+    titulo: "RFC 791, Internet Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc791.html
+    ubicacion: "§2.3 y §3.2"
+  - id: rfc8200
+    tipo: doc-oficial
+    autor: IETF (S. Deering y R. Hinden)
+    titulo: "RFC 8200, Internet Protocol, Version 6 (IPv6) Specification"
+    url: https://www.rfc-editor.org/rfc/rfc8200.html
+    ubicacion: "§3, §4.5 y §5"
+  - id: rfc826
+    tipo: doc-oficial
+    autor: IETF (D. Plummer)
+    titulo: "RFC 826, An Ethernet Address Resolution Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc826.html
+  - id: rfc4861
+    tipo: doc-oficial
+    autor: IETF (T. Narten y otros)
+    titulo: "RFC 4861, Neighbor Discovery for IP version 6"
+    url: https://www.rfc-editor.org/rfc/rfc4861.html
+    ubicacion: "§3 y §3.1"
+  - id: rfc894
+    tipo: doc-oficial
+    autor: IETF (C. Hornig)
+    titulo: "RFC 894, A Standard for the Transmission of IP Datagrams over Ethernet Networks"
+    url: https://www.rfc-editor.org/rfc/rfc894.html
+  - id: rfc5681
+    tipo: doc-oficial
+    autor: IETF (M. Allman, V. Paxson y E. Blanton)
+    titulo: "RFC 5681, TCP Congestion Control"
+    url: https://www.rfc-editor.org/rfc/rfc5681.html
+    ubicacion: "§2 y §3"
+  - id: rfc2923
+    tipo: doc-oficial
+    autor: IETF (K. Lahey)
+    titulo: "RFC 2923, TCP Problems with Path MTU Discovery"
+    url: https://www.rfc-editor.org/rfc/rfc2923.html
+    ubicacion: "§2.1"
+  - id: rfc8201
+    tipo: doc-oficial
+    autor: IETF (J. McCann y otros)
+    titulo: "RFC 8201, Path MTU Discovery for IP version 6"
+    url: https://www.rfc-editor.org/rfc/rfc8201.html
+    ubicacion: "§1, §3 y §6"
+  - id: rfc8085
+    tipo: doc-oficial
+    autor: IETF (L. Eggert, G. Fairhurst y G. Shepherd)
+    titulo: "RFC 8085, UDP Usage Guidelines"
+    url: https://www.rfc-editor.org/rfc/rfc8085.html
+    ubicacion: "§3.1"
+  - id: rfc9000
+    tipo: doc-oficial
+    autor: IETF (J. Iyengar y M. Thomson, eds.)
+    titulo: "RFC 9000, QUIC: A UDP-Based Multiplexed and Secure Transport"
+    url: https://www.rfc-editor.org/rfc/rfc9000.html
+    ubicacion: "§1 y §2"
+  - id: rfc7323
+    tipo: doc-oficial
+    autor: IETF (D. Borman y otros)
+    titulo: "RFC 7323, TCP Extensions for High Performance"
+    url: https://www.rfc-editor.org/rfc/rfc7323.html
+    ubicacion: "§1.1 y §2"
+  - id: man-ping
+    tipo: doc-oficial
+    autor: Proyecto iputils
+    titulo: "ping(8), página de manual"
+    url: https://man7.org/linux/man-pages/man8/ping.8.html
+    ubicacion: "opciones -M y -s"
+  - id: man-ss
+    tipo: doc-oficial
+    autor: Proyecto iproute2
+    titulo: "ss(8), página de manual"
+    url: https://man7.org/linux/man-pages/man8/ss.8.html
+    ubicacion: "opciones -t, -i, -u, -l, -n y -p"
+  - id: man-tracepath
+    tipo: doc-oficial
+    autor: Proyecto iputils
+    titulo: "tracepath(8), página de manual"
+    url: https://man7.org/linux/man-pages/man8/tracepath.8.html
+  - id: rfc4459
+    tipo: doc-oficial
+    autor: IETF (P. Savola)
+    titulo: "RFC 4459, MTU and Fragmentation Issues with In-the-Network Tunneling"
+    url: https://www.rfc-editor.org/rfc/rfc4459.html
+    ubicacion: "§3.2"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="La videollamada se corta y la descarga llega perfecta">
+
+Martes, 11:10. En la reunión por video la voz del cliente llega a los saltos. En la misma notebook, por el mismo cable, bajás una imagen de instalación de 3 GB y termina con la suma de control correcta.
+
+"Si la red anduviera mal, la descarga también fallaría", dice alguien. No necesariamente. La descarga puede frenar, repetir lo perdido y seguir: nadie nota un retraso de medio segundo. La voz que llega medio segundo tarde ya no sirve.
+
+Las dos usan la misma red y piden cosas distintas. ¿Quién decide qué se repite y qué se deja caer? ¿Y en qué parte del viaje mirás cuando algo no llega?
+
+</CasoReal>
+
+<Intuicion>
+
+Cada dato baja por una pila de **capas** en tu equipo, viaja y sube por la misma pila en el otro. En cada capa que baja se le agrega un encabezado (*header*): eso es el **encapsulamiento**<Cita f="pd-redes" loc="§1.3" />.
+
+<Analogia titulo="La encomienda con sobres anidados">
+
+Metés la carta en un sobre que dice a qué oficina y escritorio va (el puerto). Ese sobre va en otro con la dirección de la ciudad (IP). Y ese viaja en la bolsa del camión, con la etiqueta del próximo depósito (MAC). En cada depósito cambian la bolsa; la dirección de la ciudad sigue igual (salvo que haya NAT, tema siguiente). Donde la analogía falla: un router también toca un poco el sobre del medio, porque descuenta un contador de saltos (TTL en IPv4, *Hop Limit* en IPv6)<Cita f="rfc791" loc="§3.2" /><Cita f="rfc8200" loc="§3" />.
+
+</Analogia>
+
+La pila que usa Internet se cuenta en cuatro capas y el modelo OSI en siete; los números de OSI son los que se usan al hablar: "capa 2" es el enlace (Ethernet), "capa 3" es IP, "capa 4" es TCP o UDP, "capa 7" es la aplicación<Cita f="pd-redes" loc="§1.3" />.
+
+El mismo truco de "encabezado alrededor del dato" aparece en el escalón más bajo de una línea serie. El simulador no dibuja Ethernet: muestra una trama UART, con un bit de arranque, los datos, un control opcional y un bit de parada.
+
+<SimBits
+  modo="trama"
+  consigna="Con la letra A, pasá la paridad de 'ninguna' a 'par'. ¿Cuántos bits viajan ahora para llevar los mismos 8 de dato, y cuántos bytes por segundo perdiste?"
+  titulo="Todo encabezado se paga"
+  caracter="A"
+  baudios={9600}
+/>
+
+Lo que tenés que notar: lo que envuelve al dato ocupa lugar en el cable. La analogía llega hasta ahí: una trama Ethernet lleva direcciones y una suma de control mucho más fuerte que un bit de paridad. Y sobre todo: en UART el recargo se paga en cada byte; en Ethernet, una vez por trama, así que pesa menos cuanto más grande es la trama<Cita f="pd-redes" loc="§2.6" />.
+
+Ahora el camino. Cada salto agrega demora:
+
+<SimFlujo
+  modo="cadena"
+  consigna="Leé cada caja como un equipo del camino (está pensado para servicios). Con 4 saltos de 20 ms, ¿cuánto suma? Subí a 8 saltos y después bajá a 5 ms por salto: ¿cuánto cambió con cada ajuste, y cuál de los dos la bajó?"
+  titulo="La demora se suma salto a salto"
+  saltos={4}
+  latenciaPorSalto={20}
+/>
+
+Ignorá las lecturas de disponibilidad: acá interesa la latencia.
+
+</Intuicion>
+
+<Formal>
+
+### Tres direcciones para tres preguntas
+
+- **MAC** (48 bits): a qué placa del mismo enlace le entrego la trama<Cita f="pd-redes" loc="§2.6" />.
+- **IP**: a qué equipo, aunque esté en otra red. IPv4 usa 32 bits e IPv6 128.
+- **Puerto** (16 bits): a qué programa dentro del equipo. Va en el encabezado de TCP y de UDP<Cita f="rfc768" />.
+
+Para armar la trama hace falta la MAC del próximo salto. En IPv4 la consigue **ARP**: el equipo pregunta por difusión (*broadcast*) "quién tiene esta IP" y el dueño le contesta directo<Cita f="rfc826" />. En IPv6 no hay ARP ni difusión: **Neighbor Discovery** pregunta por multicast y usa mensajes ICMPv6<Cita f="rfc4861" loc="§3.1" />. Si el destino está en otra red, la MAC que buscás es la de la puerta de enlace (*gateway*), no la del servidor.
+
+### TCP: un flujo de bytes, en orden
+
+TCP ofrece a la aplicación un flujo de bytes confiable y ordenado<Cita f="rfc9293" loc="§2.2" />. Antes de mandar datos hace el **saludo de tres vías** (*three-way handshake*): SYN, SYN-ACK, ACK, donde cada lado anuncia su número de secuencia inicial<Cita f="rfc9293" loc="§3.5" />.
+
+Los números de secuencia cuentan bytes. El receptor confirma lo que le llegó; lo que no se confirma a tiempo se retransmite<Cita f="rfc9293" loc="§3.8.1" />. Si el segmento sigue sin respuesta, TCP termina por cerrar la conexión y avisarle a la aplicación<Cita f="rfc9293" loc="§3.8.3" />. O sea: **no garantiza que llegue**; garantiza que no te va a entregar bytes desordenados ni con huecos, y que, si se rinde mientras seguís usando la conexión, te devuelve un error. Una conexión sin nada para mandar no se entera sola de que el otro lado murió<Cita f="rfc9293" loc="§2.2" />. Un `write` que volvió bien solo dice que tu sistema aceptó los bytes, no que el otro programa los procesó.
+
+Tampoco respeta tus cortes: no hay relación entre cada `write` y cada segmento<Cita f="rfc9293" loc="§3.7" />. Si tu protocolo tiene mensajes, el límite lo marcás vos (una longitud, un fin de línea).
+
+Dos frenos deciden cuánto puede haber "en vuelo" sin confirmar:
+
+- **Ventana de recepción** (*rwnd*): la anuncia el receptor para no ahogarse<Cita f="pd-redes" loc="§5.2.4" />.
+- **Ventana de congestión** (*cwnd*): la calcula el emisor para no ahogar la red. Arranca chica, crece (*slow start* y después *congestion avoidance*) y baja ante pérdidas. Con tres confirmaciones repetidas retransmite sin esperar el temporizador<Cita f="rfc5681" loc="§3" />.
+
+Manda el menor de los dos<Cita f="rfc5681" loc="§3.1" />.
+
+### UDP: casi nada, a propósito
+
+UDP agrega puertos, longitud y suma de control. No promete entrega ni evita duplicados<Cita f="rfc768" />. No es "más rápido" por arte de magia: no hay saludo previo, no retiene datos nuevos esperando una retransmisión y no frena por su cuenta, y por eso la aplicación tiene que regular su envío para no saturar la red<Cita f="rfc8085" loc="§3.1" />. Sirve cuando un dato viejo no vale (voz, video en vivo), en preguntas cortas como DNS, o cuando la aplicación arma sus propias reglas. **QUIC** hace eso: corre sobre UDP, integra TLS y maneja varios flujos sin orden entre sí<Cita f="rfc9000" loc="§1 y §2" />.
+
+### Latencia no es ancho de banda
+
+El **ancho de banda** es cuántos bits por segundo entran al enlace; la **latencia**, cuánto tarda un mensaje en cruzarlo (propagación, transmisión y colas)<Cita f="pd-redes" loc="§1.5" />. Su producto dice cuántos datos caben en el camino:
+
+$$\text{datos en vuelo} = \text{ancho de banda} \times RTT$$
+
+Con 100 Mbit/s y un ida y vuelta (*RTT*) de 200 ms son 2,5 MB. Un emisor limitado a 65.535 bytes en vuelo no pasa de unos 2,6 Mbit/s en ese camino, por más rápido que sea el enlace. El campo de ventana es de 16 bits y por eso existe la opción *Window Scale*<Cita f="rfc7323" loc="§1.1 y §2" />.
+
+### MTU: lo chico pasa, lo grande no
+
+La **MTU** es el paquete IP más grande que entra en un enlace. En Ethernet son 1500 bytes<Cita f="rfc894" />. TCP parte los datos en segmentos de tamaño máximo **MSS**<Cita f="rfc9293" loc="§3.7.1" />: con encabezados sin opciones, 1500 − 40 = 1460 en IPv4 y 1500 − 60 = 1440 en IPv6.
+
+Si en el medio hay un enlace con menos MTU (un túnel, una VPN):
+
+- **IPv4**: un router puede **fragmentar**, salvo que el paquete lleve la marca *Don't Fragment*; ahí lo descarta<Cita f="rfc791" loc="§2.3" />.
+- **IPv6**: los routers no fragmentan nunca, solo el origen; todo enlace debe admitir 1280 bytes<Cita f="rfc8200" loc="§4.5 y §5" />.
+
+En los dos casos se espera un aviso ICMP para achicar. Si un firewall se lo come, queda un **agujero negro**: el saludo y lo corto pasan, la transferencia se cuelga<Cita f="rfc2923" loc="§2.1" /><Cita f="rfc8201" loc="§1" />.
+
+En un túnel propio conviene además configurar la MTU real o ajustar el MSS en sus extremos (*MSS clamping*, que solo sirve para TCP)<Cita f="rfc4459" loc="§3.2" />.
+
+### Comandos para mirar (solo leen)
+
+```bash
+ss -tin state established          # por conexión: rtt, cwnd, mss, pmtu
+ss -tulnp                          # quién escucha (procesos ajenos: hace falta ser root)
+ip neigh                           # tabla de vecinos (ARP y Neighbor Discovery)
+tracepath -n example.com           # MTU del camino, sin privilegios
+ping -c 3 -4 -M do -s 1472 192.0.2.10   # 1472 + 8 + 20 = 1500, sin fragmentar. Cambiá la IP: esta es de ejemplo y no contesta
+```
+
+Las opciones de `ss` y el `-M do` están en sus manuales<Cita f="man-ss" /><Cita f="man-ping" />, igual que `tracepath`<Cita f="man-tracepath" />. Una salida real de `ss -tin` en una conexión sobre IPv6, recortada:
+
+```text
+cubic wscale:8,10 rtt:16.617/18.996 mss:1428 pmtu:1500 cwnd:10
+```
+
+El 1428 sale de 1500 − 40 (IPv6) − 20 (TCP) − 12 de opciones TCP. Y pedir un byte de más en IPv4 da esto:
+
+```text
+$ ping -c 1 -4 -M do -s 1473 example.com
+ping: local error: message too long, mtu=1500
+```
+
+<Profundizar titulo="Cuando el camino real mide menos que tu placa">
+
+En la PC donde se probó esto, `tracepath` por IPv6 informó `pmtu 1480` a partir del segundo salto, con la placa en 1500. No es un error: algún enlace del camino es más angosto y el aviso ICMPv6 llegó bien<Cita f="rfc8201" loc="§3" />. Las direcciones se omiten a propósito. Corré el tuyo y compará IPv4 (`-4`) con IPv6 (`-6`): pueden ir por caminos distintos.
+
+</Profundizar>
+
+</Formal>

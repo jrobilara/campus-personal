@@ -1,0 +1,242 @@
+tarjetas:
+  - id: t-dd-async-perdida
+    frente: Replicación asíncrona y se muere la principal. ¿Qué escrituras confirmadas podés perder?
+    dorso: Las que todavía no habían llegado a la réplica que promovés; cuanto mayor el retraso, más.
+    fuente: pg-standby
+  - id: t-dd-sync-caida
+    frente: ¿Qué precio tiene exigir que la réplica confirme antes de cada commit?
+    dorso: Más latencia, y si las réplicas requeridas no responden los commits quedan esperando.
+    fuente: pg-standby
+  - id: t-dd-monotonas
+    frente: ¿Qué promete una lectura monótona?
+    dorso: Que después de ver un valor no vas a ver uno anterior en una lectura siguiente.
+    fuente: vogels-eventual
+  - id: t-dd-lww-reloj
+    frente: ¿Qué riesgo tiene resolver conflictos con "gana la última marca de tiempo"?
+    dorso: Con un reloj adelantado, una escritura anterior puede tapar a una posterior sin avisar.
+    fuente: cass-dynamo
+  - id: t-dd-clave-creciente
+    frente: ¿Por qué particionar por rango sobre la fecha crea un punto caliente?
+    dorso: Porque todas las altas nuevas caen en el último rango, o sea en un solo nodo.
+    fuente: mongo-clave
+  - id: t-dd-2pc-bloqueo
+    frente: En 2PC, ¿cuándo quedan bloqueados los participantes?
+    dorso: Cuando ya votaron que sí y el coordinador cae antes de comunicarles la decisión.
+    fuente: cs186-2pc
+  - id: t-dd-saga-aislamiento
+    frente: ¿Qué propiedad de una transacción común se pierde con una saga?
+    dorso: El aislamiento, porque otros pueden ver los pasos intermedios antes de que termine o se compense.
+    fuente: sagas
+  - id: t-dd-raft-mayoria
+    frente: Un grupo Raft de 5 nodos, ¿cuántos pueden estar caídos y seguir avanzando?
+    dorso: Dos, porque necesita una mayoría (3) viva y comunicada.
+    fuente: raft
+
+ejercicios:
+  - id: e-dd-quorum-caidas
+    tipo: numerico
+    enunciado: |
+      Un almacén sin líder tiene N = 5 réplicas fijas, con W = 3 y R = 3. ¿Cuántas réplicas caídas tolera sin dejar de aceptar escrituras ni lecturas?
+    respuesta: 2
+    tolerancia:
+      absoluta: 0
+    unidad: réplicas
+    explicacion: |
+      Tanto escribir como leer necesitan 3 respuestas de 5, así que se pueden perder $5 - 3 = 2$.
+    erroresComunes:
+      - valor: 3
+        explicacion: Con 3 caídas quedan 2 respuestas y no se llega a W ni a R.
+      - valor: 4
+        explicacion: Eso sería con W = 1 y R = 1, que no se cruzan.
+    fuente: dynamo
+  - id: e-dd-que-garantiza
+    tipo: opcion-multiple
+    enunciado: Con quórum estricto, N = 3, W = 2, R = 2, un solo escritor y sin reparación, ¿qué podés asegurar?
+    opciones:
+      - texto: Una lectura que empieza después de confirmada la escritura ve esa versión.
+        correcta: true
+        explicacion: Los dos conjuntos comparten al menos una réplica, y la versión más alta gana.
+      - texto: Todas las lecturas forman una sola historia, como si hubiera una sola copia.
+        explicacion: Mientras la escritura está en curso, una lectura puede ver la nueva y la siguiente la vieja.
+      - texto: Una escritura que dio error no dejó rastro en ninguna réplica.
+        explicacion: Pudo haber llegado a una sola; nada la deshace por sí solo.
+      - texto: Las tres réplicas tienen la versión nueva cuando el escritor recibe la confirmación.
+        explicacion: Solo se esperaron dos respuestas.
+    fuente: cass-dynamo
+  - id: e-dd-orden-2pc
+    tipo: ordenar
+    enunciado: Ordená los pasos de una confirmación en dos fases que termina bien.
+    pasos:
+      - 'El coordinador pide a los participantes que se preparen'
+      - 'Cada participante guarda en disco que puede confirmar y responde que sí'
+      - 'El coordinador, con todos los sí, deja asentada la decisión de confirmar'
+      - 'El coordinador comunica la decisión a los participantes'
+      - 'Cada participante confirma y libera sus bloqueos'
+    explicacion: |
+      Cada paso necesita el anterior: no se vota sin que lo pidan, ni se decide sin los votos, ni se avisa una decisión que no quedó asentada.
+    fuente: cs186-2pc
+  - id: e-dd-parejas
+    tipo: emparejar
+    enunciado: Uní cada problema con la herramienta que lo ataca.
+    pares:
+      - { izquierda: 'Publicar un evento sin que se pierda si el proceso cae tras guardar', derecha: 'Outbox' }
+      - { izquierda: 'Deshacer un pago cuando falla la reserva de otro servicio', derecha: 'Saga con compensación' }
+      - { izquierda: 'Agregar un nodo sin mover casi todas las claves', derecha: 'Hash consistente' }
+      - { izquierda: 'Que varios nodos acuerden un único orden de operaciones', derecha: 'Consenso (Raft)' }
+      - { izquierda: 'Numerar eventos para que un efecto nunca quede antes que su causa, sin mirar la hora', derecha: 'Reloj lógico' }
+    distractores: ['Replicación asíncrona']
+    explicacion: |
+      La replicación asíncrona mejora la latencia, pero no resuelve ninguno de estos problemas.
+    fuente: raft
+  - id: e-dd-vf-backup
+    tipo: verdadero-falso
+    enunciado: Si la base tiene una réplica al día, un borrado equivocado de una tabla se recupera leyendo la réplica.
+    respuesta: false
+    justificacion: |
+      La réplica aplica los mismos cambios que la principal, borrado incluido. Para volver atrás hace falta un backup y restaurarlo.
+    fuente: pg-standby
+
+casos:
+  - id: c-dd-promover-replica
+    titulo: Se cayó la principal
+    rol: Estás de guardia de la base de pedidos, con una principal y una réplica asíncrona.
+    contexto: |
+      Domingo 3:10. La principal dejó de responder; no sabés si se apagó o si se cortó su red. La última medición de retraso de la réplica, a las 3:08, decía 40 segundos.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: ¿Qué hacés antes de promover la réplica?
+        opciones:
+          - texto: Me aseguro de que la principal no pueda volver a recibir escrituras (la apago o la aíslo).
+            va: perdida
+            consecuencia: Tarda unos minutos, pero queda claro quién puede escribir.
+          - texto: Promuevo ya y después veo qué pasó con la principal.
+            va: dos-lideres
+            consecuencia: La principal seguía viva detrás del corte y parte de la aplicación le sigue escribiendo.
+          - texto: Espero a que vuelva sola, sin tocar nada.
+            va: final-regular
+            consecuencia: No perdés datos, pero la tienda sigue sin tomar pedidos mientras dure.
+      - id: dos-lideres
+        tipo: decision
+        texto: Las dos aceptan pedidos distintos. ¿Qué hacés?
+        opciones:
+          - texto: Aíslo la vieja, guardo una copia de sus datos y concilio los pedidos que quedaron solo ahí.
+            va: final-regular
+            consecuencia: Se recupera casi todo, con horas de trabajo manual.
+          - texto: Borro la vieja y la recreo como réplica sin mirar.
+            va: final-mal
+            consecuencia: Los pedidos que solo estaban en la vieja desaparecen.
+      - id: perdida
+        tipo: decision
+        texto: Promoviste. Faltan los pedidos de los últimos segundos. ¿Qué hacés?
+        opciones:
+          - texto: Aviso, cruzo con los cobros del proveedor de pagos y con la vieja cuando se pueda leer.
+            va: final-bien
+            consecuencia: Se identifican los pedidos cobrados que la base nueva no tiene.
+          - texto: No digo nada; 40 segundos es poco.
+            va: final-mal
+            consecuencia: Aparecen clientes cobrados sin pedido y nadie sabe por qué.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: El servicio vuelve con un solo líder y la pérdida queda acotada y conciliada.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Se evitó o se reparó casi toda la pérdida, a costa de tiempo sin servicio o de arreglo a mano.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Hay datos confirmados a clientes que ya no existen en ningún lado.
+    leccion: |
+      Antes de promover, asegurate de que el líder viejo no pueda escribir; después, asumí que falta lo que no había llegado y buscalo.
+    fuente: pg-failover
+
+problemas:
+  - id: p-dd-quorum-probar
+    enunciado: |
+      Guardá el programa del desplegable como quorum.py. Antes de tocarlo, corré python3 quorum.py. Después, en la lista de configuraciones del final, agregá (1, 3, False) y (1, 2, False), anotá qué esperás de cada columna y volvé a correr. Explicá por qué con R = 3 ninguna lectura retrocede y por qué con W = 1, R = 2 hay lecturas viejas después del "listo".
+    fuente: vogels-eventual
+    ubicacion: "sección Server-side Consistency"
+    url: https://www.allthingsdistributed.com/2008/12/eventually_consistent.html
+    dificultad: intermedio
+  - id: p-dd-anillo
+    enunciado: |
+      Escribí un programa que reparta las claves usuario-0 a usuario-99999 con SHA-256 de dos formas: hash módulo cantidad de nodos, y un anillo con 100 puntos por nodo (cada clave va al primer punto que la sigue). Pasá de 4 a 5 nodos y contá qué porcentaje de claves cambia de nodo en cada forma. El módulo tiene que dar cerca de 80 % y el anillo, entre 15 y 25 %.
+    fuente: dynamo
+    ubicacion: "§4.2"
+    url: https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+    dificultad: intermedio
+  - id: p-dd-raft-figura
+    enunciado: |
+      Leé las secciones 5.4.2 y 8 del artículo de Raft. Dibujá con tus palabras el caso en que una entrada guardada en una mayoría todavía puede ser pisada, y explicá por qué el líder solo da por confirmadas contando réplicas las entradas de su propio mandato.
+    fuente: raft
+    ubicacion: "§5.4.2 y §8"
+    url: https://raft.github.io/raft.pdf
+    dificultad: avanzado
+
+trivia:
+  - id: q-dd-sync-lectura
+    pregunta: 'En PostgreSQL, ¿qué valor de synchronous_commit hace que el commit espere a que la réplica sincrónica ya muestre el cambio?'
+    opciones:
+      - { texto: 'remote_apply', correcta: true }
+      - { texto: 'remote_write' }
+      - { texto: 'local' }
+      - { texto: 'off' }
+    explicacion: 'remote_write espera que la réplica lo haya escrito a su sistema operativo; visible para consultas recién con remote_apply.'
+    dificultad: avanzado
+    fuente: pg-standby
+    ubicacion: '§26.2.8'
+  - id: q-dd-cruce
+    pregunta: 'Con N = 3, ¿qué par de valores NO asegura que lectura y escritura se crucen?'
+    opciones:
+      - { texto: 'W = 1 y R = 2', correcta: true }
+      - { texto: 'W = 2 y R = 2' }
+      - { texto: 'W = 3 y R = 1' }
+      - { texto: 'W = 1 y R = 3' }
+    explicacion: 'Hace falta R + W mayor que N, y 2 + 1 es igual a 3, no mayor.'
+    dificultad: basico
+    fuente: vogels-eventual
+  - id: q-dd-sloppy
+    pregunta: '¿Qué hace el quórum flojo (sloppy quorum) de Dynamo si una réplica habitual no responde?'
+    opciones:
+      - { texto: 'Escribe en otro nodo sano, con una pista para entregarlo después', correcta: true }
+      - { texto: 'Rechaza la escritura hasta que vuelva' }
+      - { texto: 'Baja W a 1 de forma permanente' }
+      - { texto: 'Elige un líder nuevo para esa clave' }
+    explicacion: 'Gana disponibilidad a costa de que las lecturas puedan no cruzarse con esa escritura.'
+    dificultad: intermedio
+    fuente: dynamo
+    ubicacion: '§4.6'
+  - id: q-dd-raft-bizantino
+    pregunta: '¿Qué falla NO está cubierta por las hipótesis de Raft?'
+    opciones:
+      - { texto: 'Un nodo que manda datos falsos a propósito', correcta: true }
+      - { texto: 'Un nodo que se apaga y vuelve' }
+      - { texto: 'Mensajes que llegan desordenados' }
+      - { texto: 'Una partición de red' }
+    explicacion: 'Raft supone fallas no bizantinas: los nodos pueden detenerse, pero siguen el protocolo.'
+    dificultad: intermedio
+    fuente: raft
+    ubicacion: '§2'
+  - id: q-dd-outbox
+    pregunta: 'Con el patrón outbox, ¿qué tiene que hacer quien consume los eventos?'
+    opciones:
+      - { texto: 'Tolerar que el mismo evento llegue más de una vez', correcta: true }
+      - { texto: 'Confiar en que llega exactamente una vez' }
+      - { texto: 'Pedir el evento directo a la base del productor' }
+      - { texto: 'Abrir una transacción en las dos bases' }
+    explicacion: 'El publicador puede caer después de publicar y antes de marcar el evento, y lo manda de nuevo.'
+    dificultad: intermedio
+    fuente: azure-outbox
+  - id: q-dd-lamport
+    pregunta: 'Según Lamport, ¿qué orden define "pasó antes" entre eventos de un sistema distribuido?'
+    opciones:
+      - { texto: 'Un orden parcial: hay eventos que no se pueden comparar', correcta: true }
+      - { texto: 'Un orden total dado por la hora de cada máquina' }
+      - { texto: 'El orden en que llegan al servidor más rápido' }
+      - { texto: 'Ninguno: sin reloj físico no hay orden' }
+    explicacion: 'Si ni uno ni otro pudo causar al otro, son concurrentes.'
+    dificultad: basico
+    fuente: lamport-relojes

@@ -1,0 +1,204 @@
+---
+titulo: "Soporte remoto y seguro"
+area: soporte
+orden: 5
+resumen: "Cómo ayudar a distancia sin convertirte en la puerta de entrada: verificar en los dos sentidos, dar el acceso justo, cerrarlo y reconocer al falso soporte."
+materias:
+  - carrera: ing-informatica
+    codigo: "3650"
+    nombre: Seguridad de la Información
+prerrequisitos:
+  - soporte/itil-incidente-problema-cambio
+  - redes-seguridad/amenazas-y-riesgo
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: miramirkhani-2017
+    tipo: articulo
+    autor: Najmeh Miramirkhani, Oleksii Starov y Nick Nikiforakis (Stony Brook University)
+    titulo: "Dial One for Scam: A Large-Scale Analysis of Technical Support Scams"
+    edicion: "Network and Distributed System Security Symposium (NDSS), 2017; preprint arXiv 1607.06891v3"
+    ubicacion: "Resumen, §II (Background) y el estudio de 60 llamadas (herramientas y técnicas)"
+    url: https://arxiv.org/pdf/1607.06891
+    academica: true
+  - id: saltzer-schroeder
+    tipo: articulo
+    autor: Jerome H. Saltzer y Michael D. Schroeder
+    titulo: "The Protection of Information in Computer Systems"
+    edicion: "Proceedings of the IEEE, vol. 63, n.º 9, 1975"
+    ubicacion: "§I.A.3, Design Principles (least privilege)"
+    url: https://web.mit.edu/Saltzer/www/publications/protection/Basic.html
+    academica: true
+  - id: nist-800-46
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-46 Rev. 2, Guide to Enterprise Telework, Remote Access, and BYOD Security"
+    edicion: "julio de 2016"
+    ubicacion: "§2.2.1, §2.2.3 y §3.3.1"
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-46r2.pdf
+  - id: nist-800-63b
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management"
+    edicion: "julio de 2025"
+    ubicacion: "§1 (responsabilidad sobre los secretos), §3.2.5 (Phishing Resistance) y §4.2 (Account Recovery)"
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf
+  - id: ms-quick-assist
+    tipo: doc-oficial
+    autor: Microsoft Learn
+    titulo: "Use Quick Assist to help users"
+    edicion: "actualizada el 30 de septiembre de 2025"
+    ubicacion: "How it works, Working with Quick Assist, Data and privacy y Report Abuse"
+    url: https://learn.microsoft.com/en-us/windows/client-management/client-tools/quick-assist
+  - id: ms-rdp
+    tipo: doc-oficial
+    autor: Microsoft Learn
+    titulo: "Enable Remote Desktop on your PC"
+    edicion: "actualizada el 16 de febrero de 2026"
+    ubicacion: "Introducción y Network Level Authentication"
+    url: https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access
+  - id: ms-rdp-afuera
+    tipo: doc-oficial
+    autor: Microsoft Learn
+    titulo: "Remote Desktop, Allow access to your PC from outside your PC's network"
+    ubicacion: "Enable port forwarding (advertencia) y Use a VPN"
+    url: https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-outside-access
+  - id: openssh-ssh
+    tipo: doc-oficial
+    autor: OpenBSD / OpenSSH
+    titulo: "ssh(1), página de manual"
+    ubicacion: "Authentication, Verifying host keys y opción -G"
+    url: https://man.openbsd.org/ssh
+  - id: openssh-sshd
+    tipo: doc-oficial
+    autor: OpenBSD / OpenSSH
+    titulo: "sshd_config(5), página de manual"
+    ubicacion: "PasswordAuthentication, KbdInteractiveAuthentication, PermitRootLogin, AllowUsers y ClientAliveInterval"
+    url: https://man.openbsd.org/sshd_config
+  - id: openssh-sshd8
+    tipo: doc-oficial
+    autor: OpenBSD / OpenSSH
+    titulo: "sshd(8), página de manual"
+    ubicacion: "Descripción (relectura con SIGHUP) y opciones -t y -T"
+    url: https://man.openbsd.org/sshd
+  - id: openssh-keygen
+    tipo: doc-oficial
+    autor: OpenBSD / OpenSSH
+    titulo: "ssh-keygen(1), página de manual"
+    ubicacion: "Descripción (passphrase) y opciones -t, -l, -y y -p"
+    url: https://man.openbsd.org/ssh-keygen
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Hola, soy de sistemas, dictame el código">
+
+Miércoles, 11:40. A una persona de administración le suena el teléfono. "Hola, soy de sistemas. Vemos tu cuenta con un problema. Te acaba de llegar un código por mensaje: necesito que me lo dictes." El código efectivamente llegó, hace veinte segundos (escena inventada).
+
+A veces es sistemas haciendo un trámite torpe. A veces es alguien que escribió su usuario en el inicio de sesión y necesita justo ese número para entrar.
+
+Del otro lado del escritorio estás vos, que sí sos de sistemas y mañana vas a llamar pidiendo tomar el control de una PC. ¿Cómo hace la persona para distinguirte? ¿Y cómo sabés vos que quien pide que le resetees la clave es quien dice?
+
+</CasoReal>
+
+<Intuicion>
+
+El soporte remoto es una llave prestada. Para que no sea un agujero hacen falta cuatro cosas: saber **quién** está de cada lado, pedir **permiso**, dar **lo justo** y **cerrar** al terminar.
+
+<Analogia titulo="El gasista en la puerta">
+
+Si toca el timbre alguien que dice venir por el gas y no lo llamaste, no lo dejás pasar por tener uniforme: llamás vos a la empresa, al número de la factura. Si lo llamaste, entra, va a la cocina y no al dormitorio, y cuando termina se lleva sus cosas y cerrás con llave. La analogía falla en algo: un intruso en tu casa se ve; en una PC puede dejar algo instalado que nadie nota.
+
+</Analogia>
+
+La verificación va en **los dos sentidos**. La persona no tiene por qué creerle a una voz: corta y llama ella a la mesa, a un número que ya conocía. Y la mesa no le cree a un identificador de llamada: devuelve el llamado al número registrado antes de tocar una cuenta.
+
+Una regla que se puede enseñar en una línea: **la mesa de ayuda nunca pide tu contraseña ni un código**. Cada persona es responsable de no compartir sus secretos de autenticación<Cita f="nist-800-63b" loc="§1" />, y un código que se copia a mano no resiste el engaño: quien lo recibe puede reenviarlo al sitio verdadero<Cita f="nist-800-63b" loc="§3.2.5" />.
+
+¿Y las alertas de "sesión remota sospechosa"? Casi todas van a ser normales, aunque el detector sea bueno:
+
+<SimBayes
+  contexto="alerta-seguridad"
+  prevalencia={0.01}
+  sensibilidad={0.95}
+  especificidad={0.95}
+  consigna="De las alertas, ¿qué porcentaje son ataques (valor predictivo positivo)? Subí solo la especificidad a 99 % y volvé a leerlo. ¿Alcanza para actuar sin verificar?"
+/>
+
+Con esos valores inventados, el 16 %; con 99 % de especificidad, cerca de la mitad. La alerta dice dónde mirar, no quién es culpable.
+
+<Ojo>
+
+Quien avisa que ya dictó el código o dejó entrar a alguien te está haciendo un favor enorme. Si lo retás, la próxima vez nadie avisa.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Tres herramientas, tres trabajos
+
+| Necesidad | Herramienta | Qué da |
+|---|---|---|
+| Entrar a la red de la organización desde afuera | **VPN** | Un túnel cifrado hasta la red; después usás las aplicaciones<Cita f="nist-800-46" loc="§2.2.1" /> |
+| Administrar un servidor por línea de comandos | **SSH** | Sesión cifrada, con autenticación por clave<Cita f="openssh-ssh" loc="Authentication" /> |
+| Manejar el escritorio de una PC | **RDP** o una asistencia remota | Pantalla, teclado y mouse de otra máquina<Cita f="nist-800-46" loc="§2.2.3" /> |
+
+### RDP: nunca abierto a internet
+
+Activar el Escritorio remoto abre un puerto en la PC. Microsoft indica hacerlo solo en redes de confianza, con contraseñas fuertes, y recomienda mantener la **autenticación a nivel de red** (NLA), que exige autenticarse antes de abrir la sesión<Cita f="ms-rdp" />. Redirigir el puerto 3389 desde el router funciona, pero la propia documentación avisa que así exponés la PC a internet, que no es recomendable, y que es preferible una VPN<Cita f="ms-rdp-afuera" />. NIST va más allá: el acceso por escritorio remoto, con RDP o VNC, debería quedar para casos excepcionales, con análisis de riesgo previo<Cita f="nist-800-46" loc="§2.2.3" />.
+
+### SSH con claves
+
+Se genera un par: la **clave privada** se queda en tu máquina y la **pública** se copia al servidor, en `~/.ssh/authorized_keys`<Cita f="openssh-ssh" loc="Authentication" />. La privada lleva **frase de paso** (*passphrase*); si se pierde, no se recupera<Cita f="openssh-keygen" />. En la primera conexión, `ssh` muestra la huella de la clave del servidor: se compara con la obtenida por otro canal antes de aceptar<Cita f="openssh-ssh" loc="Verifying host keys" />.
+
+En el servidor, estas opciones de `sshd_config` achican la superficie<Cita f="openssh-sshd" />:
+
+| Opción | Efecto | Valor por defecto |
+|---|---|---|
+| `PasswordAuthentication no` | No acepta contraseñas | `yes` |
+| `KbdInteractiveAuthentication no` | Cierra el otro camino que suele terminar pidiendo contraseña. Si tu servidor pide un segundo factor por PAM, suele ir por acá: revisalo antes de apagarla | `yes` |
+| `PermitRootLogin no` | `root` no entra por SSH | `prohibit-password` |
+| `AllowUsers ana beto` | Solo esas cuentas | todas |
+| `ClientAliveInterval 300` | Cada 300 s sin datos comprueba que el cliente siga ahí; no corta a quien está inactivo pero responde | `0` (no comprueba) |
+
+Orden para no quedarte afuera:
+
+1. Copiá la clave pública a tu cuenta común (no `root`) y entrá **con ella desde una segunda terminal**. Si te pide la contraseña de la cuenta, y no la frase de paso, la clave no está funcionando. Comprobá ahí que `sudo` te anda, y averiguá cómo entrar por consola (física o la del proveedor) por si algo sale mal.
+2. Dejá abierta la primera sesión hasta el final.
+3. Cambiá las opciones. Si usás `AllowUsers`, incluí tu cuenta, que no sea `root`, y las de todos los que deban seguir entrando (personas y procesos, como los backups). De cada opción vale **el primer valor que se lee**<Cita f="openssh-sshd" />, así que un archivo incluido antes puede ganarle a tu cambio.
+4. Validá con `sudo sshd -t` y mirá con `sudo sshd -T` qué quedó vigente<Cita f="openssh-sshd8" loc="opciones -t y -T" />.
+5. Recargá el servicio para que relea la configuración (lo hace al recibir `SIGHUP`)<Cita f="openssh-sshd8" loc="Descripción" />.
+6. Probá una conexión **nueva** desde otra terminal. Recién si entra y `sudo` funciona, cerrá la que tenías.
+
+### La sesión de asistencia, paso a paso
+
+Con Asistencia rápida (*Quick Assist*) de Windows: quien ayuda inicia sesión y obtiene un código de tiempo limitado; la persona lo escribe y autoriza **ver** la pantalla; el control se pide aparte y la persona puede negarlo<Cita f="ms-quick-assist" loc="Working with Quick Assist" />. Ese código va de la mesa a la persona, nunca al revés. **Ojo: el código no prueba quién llama.** Un estafador puede generar uno, leértelo en voz alta, y funciona igual. La defensa es cortar y llamar vos a la mesa, a un número que ya conocías; el código se escribe solo si la ayuda la pediste vos **a ese número conocido**. Haber llamado vos no alcanza si el teléfono salió de un cartel en la pantalla, un mensaje o un aviso<Cita f="ms-quick-assist" loc="Report Abuse" />. La herramienta no deja registro en ninguna de las dos PC<Cita f="ms-quick-assist" loc="Data and privacy" />, así que **el ticket es tu registro**: quién, cuándo, a qué equipo, qué se hizo y cómo se cerró.
+
+Sobre permisos, la regla es el **mínimo privilegio** (*least privilege*): cada persona y programa opera con lo justo para la tarea<Cita f="saltzer-schroeder" loc="§I.A.3" />. En la práctica, y esto ya es consejo nuestro: cuentas con nombre (nada de un "admin" compartido, que no dice quién fue), cuenta común para el día a día, elevar solo para la acción que lo exige y volver.
+
+Para cerrar: cortá la sesión, pedí que confirmen que ya no se ve la pantalla, sacá lo que instalaste para la ocasión y revocá los accesos temporales. En accesos remotos largos, muchas organizaciones exigen volver a autenticarse, por ejemplo tras 30 minutos sin actividad<Cita f="nist-800-46" loc="§3.3.1" />. Las capturas para el ticket se recortan a lo necesario: una pantalla entera puede llevarse sueldos o datos de clientes.
+
+### Reseteo de clave sin pedir la clave
+
+Recuperar una cuenta no es autenticarse: NIST describe códigos de recuperación guardados, códigos enviados a una dirección ya registrada, contactos de recuperación y repetir la verificación de identidad, y exige que cada recuperación **notifique** al titular<Cita f="nist-800-63b" loc="§4.2" />. Admite otros métodos, como un agente, si se documentan y salen de un análisis de riesgo<Cita f="nist-800-63b" loc="§4.2.1" />. Traducido a una mesa: devolver el llamado, mandar el código a lo que **ya estaba** registrado (no a lo que dicta quien llama), que el titular lo escriba en la pantalla de recuperación sin dictárselo a nadie, y avisarle del cambio.
+
+### El falso soporte
+
+Un estudio académico llamó a 60 de estas estafas con máquinas de laboratorio<Cita f="miramirkhani-2017" />. El patrón:
+
+1. Una página finge una infección, traba el navegador y muestra un teléfono<Cita f="miramirkhani-2017" loc="§II" />.
+2. Quien atiende pide instalar una herramienta **legítima** de control remoto: el 81 % usó una de dos comerciales.
+3. "Prueba" el problema con cosas normales: el Visor de eventos o la salida de `netstat` presentados como ataques.
+4. Cobra. El promedio pedido fue de 290,9 dólares.
+
+Señales: urgencia, contacto que no iniciaste, un teléfono que apareció en la pantalla (aunque hayas llamado vos), pedido de instalar algo, de un código o de un pago. Microsoft aclara que no contacta sin que lo pidas para entrar a tu equipo<Cita f="ms-quick-assist" loc="Report Abuse" />.
+
+**Si alguien ya cayó:** cortar la sesión y avisar a seguridad sin demora<Cita f="ms-quick-assist" loc="Report Abuse" />; desconectar el equipo de la red; desde **otro equipo**, cambiar las contraseñas y cerrar las sesiones abiertas; si hubo un pago, llamar al banco; anotar hora, número y programas instalados. El equipo no vuelve a la red hasta que lo revisen. Es un incidente, no una vergüenza.
+
+<SimMaquinaEstados
+  preset="incidente-itil"
+  consigna="El ticket es de una impresora, pero sirve para ensayar. Llevalo hasta 'cerrado': ¿antes de qué acción pondrías la verificación de identidad, y qué comprobarías antes de que el usuario confirme?"
+/>
+
+</Formal>

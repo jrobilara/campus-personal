@@ -1,0 +1,154 @@
+---
+titulo: "Gestión de proyectos: lo esencial"
+area: software-gestion
+orden: 5
+resumen: "Camino crítico a mano con seis tareas, estimar con rango, la ley de Little para limitar lo empezado, y Scrum y Kanban en un cuadro."
+materias:
+  - carrera: ing-informatica
+    codigo: "3632"
+    nombre: Introducción a Proyectos Informáticos
+  - carrera: ing-informatica
+    codigo: "3661"
+    nombre: Gestión de Proyectos
+  - carrera: ing-informatica
+    codigo: "3659"
+    nombre: Gestión Aplicada al Desarrollo de Software I
+prerrequisitos:
+  - software-gestion/requisitos
+nivel: basico
+minutos: 15
+fuentes:
+  - id: mit-cpm
+    tipo: curso-abierto
+    autor: Olivier de Weck (MIT OpenCourseWare, ESD.36 System Project Management)
+    titulo: "Lecture 2: Critical Path Method (CPM)"
+    edicion: "Fall 2012"
+    url: https://ocw.mit.edu/courses/esd-36-system-project-management-fall-2012/50d2b3499047b71baaa511aa809f6712_MITESD_36F12_Lec02.pdf
+    academica: true
+  - id: little
+    tipo: articulo
+    autor: John D. C. Little
+    titulo: "Little's Law as Viewed on Its 50th Anniversary"
+    edicion: "Operations Research 59(3), 2011"
+    ubicacion: "§2 y §4.2"
+    url: https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf
+    academica: true
+  - id: odu-equipo
+    tipo: curso-abierto
+    autor: Steven J. Zeil (Old Dominion University)
+    titulo: "CS 350: Team Organization"
+    edicion: "revisión de 2025"
+    url: https://www.cs.odu.edu/~zeil/cs350/latest/Public/staffing/index.html
+    academica: true
+  - id: istqb
+    tipo: doc-oficial
+    autor: International Software Testing Qualifications Board (ISTQB)
+    titulo: "Certified Tester Foundation Level Syllabus"
+    edicion: "v4.0.1, 2024"
+    ubicacion: "§2.1, §5.1.4 y §5.2"
+    url: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+  - id: scrum
+    tipo: doc-oficial
+    autor: Ken Schwaber y Jeff Sutherland
+    titulo: "The Scrum Guide"
+    edicion: "noviembre de 2020"
+    url: https://scrumguides.org/scrum-guide.html
+  - id: kanban
+    tipo: doc-oficial
+    autor: Kanban Guides (John Coleman y otros)
+    titulo: "The Kanban Guide"
+    edicion: "v2025.5"
+    url: https://kanbanguides.org/english/
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Noventa por ciento, por quinta semana">
+
+Semana cuatro: «falta poco, está al 90 %». Semana nueve: «está al 90 %». El equipo trabajó todas las horas. Nadie mintió a propósito: «90 %» salía de las horas gastadas, no de cosas terminadas.
+
+¿Qué habría que haber preguntado en la semana cuatro, y con qué cuenta?
+
+</CasoReal>
+
+<Intuicion>
+
+Un proyecto tiene tres cosas atadas: **alcance** (qué), **tiempo** y **costo**. Si crece una, alguna de las otras paga. Para manejarlo, partís el trabajo en tareas que se puedan dar por terminadas o no, anotás cuál espera a cuál, y mirás **lo terminado**, no lo trabajado.
+
+<Analogia titulo="El asado">
+
+La ensalada se puede hacer mientras se cocina la carne. Si la carne tarda media hora más, se come media hora más tarde; si tarda la ensalada, capaz ni se nota. Lo que no tiene margen manda el horario. La analogía no cubre que una persona no puede hacer dos cosas a la vez: eso hay que mirarlo aparte.
+
+</Analogia>
+
+<SimGrafo
+  consigna="Tocá «app» antes que nada y leé qué te pide. Después instalá de a uno y mirá en qué momentos hay dos o más disponibles: eso se puede hacer en paralelo."
+  titulo="Qué espera a qué"
+  grafo="dependencias-paquetes"
+  modo="orden-topologico"
+/>
+
+Son paquetes, pero leelos como tareas con dependencias. Lo que tenés que notar: el orden no es único y hay trabajo en paralelo. Acá la analogía se corta: este dibujo no tiene duraciones, así que no dice qué atrasa la entrega.
+
+</Intuicion>
+
+<Formal>
+
+### Camino crítico, a mano
+
+Seis tareas para sumar fotos a los tickets (duraciones inventadas, en días):
+
+| Tarea | Días | Espera a |
+|---|---|---|
+| A. Acordar requisitos | 2 | — |
+| B. Modelo de datos | 3 | A |
+| C. Pantalla | 4 | A |
+| D. API | 5 | B |
+| E. Probar todo junto | 2 | C y D |
+| F. Capacitar | 3 | C |
+
+**Ida:** cada tarea empieza cuando terminó la última que espera<Cita f="mit-cpm" />. A termina el día 2; B el 5; C el 6; D el 10; E empieza el 10 y termina el **12**; F termina el 9.
+
+**Vuelta:** desde el 12 hacia atrás, ves lo más tarde que puede terminar cada una sin mover el final. El **margen** (*slack*) es la diferencia entre el inicio tardío y el temprano<Cita f="mit-cpm" />. C tiene que terminar antes de los arranques más tardíos de E (día 10) y F (día 9): puede terminar el 9 y terminaba el 6, margen 3. F también tiene 3, pero son los mismos 3 días: F espera a C, así que si C los usa, F se queda sin margen.
+
+El **camino crítico** es A, B, D, E: el más largo, con margen cero (puede haber más de uno). Atrasar un día D atrasa un día la entrega; atrasar C hasta tres días, no. Si acortás mucho D, otro camino puede pasar a ser el crítico<Cita f="mit-cpm" />.
+
+### Estimar con rango
+
+Para D pedís tres números: optimista 3, probable 5, pesimista 13. La estimación de tres puntos pondera (optimista + 4 · probable + pesimista) / 6 = 6 días, con un desvío de (13 − 3) / 6, casi 1,7<Cita f="istqb" loc="§5.1.4" />. ISTQB la describe para esfuerzo de pruebas; la cuenta sirve igual. Con las demás fijas, D entre 3 y 13 mueve la entrega del día 10 al 20. Decí «calculo el 13, puede llegar al 20», no «el 12»: el 13 sale de la estimación ponderada, no del valor más probable. Toda estimación descansa en supuestos y tiene error<Cita f="istqb" loc="§5.1.4" />.
+
+### Lo empezado sin terminar
+
+La **ley de Little** dice L = λ · W: el promedio de cosas adentro es el ritmo de llegada por el tiempo que pasa cada una<Cita f="little" loc="§2" />. En un equipo se usa como *trabajo en curso = ritmo de terminación × tiempo de ciclo*<Cita f="little" loc="§4.2" />.
+
+Con 20 tareas empezadas y 5 terminadas por semana, cada una tarda en promedio 4 semanas. Hipótesis: son promedios del mismo período y medidos en las mismas unidades, y lo que entra es lo mismo que sale. Para pronosticar suponés además que el ritmo se mantiene: bajar a 10 empezadas daría 2 semanas **solo si** se siguen terminando 5.
+
+<SimFlujo
+  consigna="Con 2 técnicos, subí a 8 tickets por hora y tocá «Adelantar 2,5 h» varias veces. Después poné 3, tocá «Reiniciar» y repetí. ¿Cuándo se acumula la cola?"
+  titulo="Entra más de lo que sale"
+  modo="cola"
+  etiquetas="tickets"
+  tasaLlegada={5}
+  consumidores={2}
+  tiempoProceso={20}
+/>
+
+Cada técnico toma un ticket por vez: ese es un límite de trabajo en curso. Lo demás espera afuera.
+
+### Scrum y Kanban
+
+| | Scrum | Kanban |
+|---|---|---|
+| Ritmo | Sprints de un mes o menos<Cita f="scrum" /> | No fija iteraciones<Cita f="kanban" /> |
+| Quién | Product Owner, Scrum Master y Developers; en general 10 o menos<Cita f="scrum" /> | No define cargos<Cita f="kanban" /> |
+| Freno | Un objetivo por sprint<Cita f="scrum" /> | Límite explícito de trabajo en curso: se empieza algo cuando hay lugar<Cita f="kanban" /> |
+| Qué mirás | Lo que cumple la «definición de terminado»<Cita f="scrum" /> | Trabajo en curso, terminados por período, edad y tiempo de ciclo<Cita f="kanban" /> |
+
+Los dos ajustan sobre la marcha. En el modelo en **cascada** las fases van en secuencia y las pruebas que ejecutan el programa recién llegan en las fases finales; en el iterativo se entrega por partes y se corrige antes<Cita f="istqb" loc="§2.1" />.
+
+### Sumar gente, riesgos y cierre
+
+Fred Brooks observó que sumar gente a un proyecto de software atrasado lo atrasa más<Cita f="odu-equipo" />. Es una observación de su experiencia, no una ley física. Una razón: con n personas hay n(n − 1) / 2 pares que pueden tener que hablarse<Cita f="odu-equipo" />. De 4 a 7 personas, pasan de 6 a 21.
+
+Un **riesgo** se describe con su probabilidad y su impacto, y se responde: mitigar, aceptar, transferir o tener un plan B<Cita f="istqb" loc="§5.2" />. ISTQB enumera esas respuestas para el riesgo del producto que se prueba; acá las extiendo a los riesgos del proyecto. Mi criterio para lo demás: cada riesgo con un nombre al lado; con un proveedor, por escrito qué entrega, cuándo y cómo se acepta; una reunión sirve si termina en una decisión; y al cerrar, anotar qué se estimó y qué costó.
+
+</Formal>

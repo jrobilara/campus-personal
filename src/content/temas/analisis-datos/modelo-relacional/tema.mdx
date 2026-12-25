@@ -1,0 +1,287 @@
+---
+titulo: "Modelo relacional: normalizar, claves y transacciones"
+area: analisis-datos
+orden: 6
+resumen: "Cómo partir una planilla en tablas que no se contradicen, comprobar que no se perdió nada y mantener los datos bien cuando escriben varios a la vez."
+materias:
+  - carrera: ing-informatica
+    codigo: "3636"
+    nombre: Bases de Datos
+  - carrera: ing-informatica
+    codigo: "3641"
+    nombre: Bases de Datos Aplicada
+prerrequisitos:
+  - analisis-datos/sql-analitico
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: cambridge
+    tipo: curso-abierto
+    autor: Timothy G. Griffin, University of Cambridge
+    titulo: "Databases, Lectures 4, 5 and 6"
+    edicion: "Lent 2009"
+    ubicacion: "clases 4 (ACID), 5 (anomalías, dependencias, formas normales) y 6 (descomposición)"
+    url: https://www.cl.cam.ac.uk/teaching/0809/Databases/lec_04_05_06.pdf
+    academica: true
+  - id: cs186-diseno
+    tipo: curso-abierto
+    autor: CS W186, University of California, Berkeley
+    titulo: "Database Systems, nota DB Design"
+    ubicacion: "Entity-Relationship Models, FDs, BCNF, Lossless Decomposition"
+    url: https://cs186berkeley.net/notes/note13/
+    academica: true
+  - id: cs186-algebra
+    tipo: curso-abierto
+    autor: CS W186, University of California, Berkeley
+    titulo: "Database Systems, nota Relational Algebra"
+    url: https://cs186berkeley.net/notes/note6/
+    academica: true
+  - id: cs186-arboles
+    tipo: curso-abierto
+    autor: CS W186, University of California, Berkeley
+    titulo: "Database Systems, nota B+ Trees"
+    url: https://cs186berkeley.net/notes/note4/
+    academica: true
+  - id: pg-restricciones
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, Constraints"
+    url: https://www.postgresql.org/docs/18/ddl-constraints.html
+    ubicacion: "§5.5.4 y §5.5.5"
+  - id: pg-comparacion
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, Comparison Functions and Operators"
+    url: https://www.postgresql.org/docs/18/functions-comparison.html
+    ubicacion: "§9.2"
+  - id: pg-aislamiento
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, Transaction Isolation"
+    url: https://www.postgresql.org/docs/18/transaction-iso.html
+    ubicacion: "§13.2"
+  - id: pg-vista
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, CREATE VIEW"
+    url: https://www.postgresql.org/docs/18/sql-createview.html
+    ubicacion: Description
+  - id: pg-procedimiento
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, CREATE PROCEDURE"
+    url: https://www.postgresql.org/docs/18/sql-createprocedure.html
+    ubicacion: Description
+  - id: pg-explain
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, Using EXPLAIN"
+    url: https://www.postgresql.org/docs/18/using-explain.html
+    ubicacion: "§14.1"
+  - id: pg-indices
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: "PostgreSQL 18 Documentation, Indexes (introducción y multicolumna)"
+    url: https://www.postgresql.org/docs/18/indexes-intro.html
+    ubicacion: "§11.1 y §11.3"
+  - id: sqlite-fk
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: SQLite Foreign Key Support
+    url: https://sqlite.org/foreignkeys.html
+    ubicacion: "§2, Enabling Foreign Key Support"
+  - id: sqlite-tabla
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: CREATE TABLE
+    url: https://sqlite.org/lang_createtable.html
+    ubicacion: The PRIMARY KEY
+  - id: sqlite-conflicto
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: The ON CONFLICT Clause
+    url: https://sqlite.org/lang_conflict.html
+    ubicacion: ABORT
+  - id: sqlite-aislamiento
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: Isolation In SQLite
+    url: https://sqlite.org/isolation.html
+  - id: sqlite-plan
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: EXPLAIN QUERY PLAN
+    url: https://sqlite.org/eqp.html
+    ubicacion: "§1.1"
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="El camión fue a la dirección vieja">
+
+Miércoles, 14:20. La Esquina, cliente de una distribuidora, se mudó el mes pasado. En la planilla de pedidos su dirección aparece en 31 filas, una por cada producto pedido. Alguien la corrigió a mano en 30.
+
+Esta mañana el camión salió con la hoja de ruta armada desde la fila número 31 y descargó en el local viejo.
+
+Nadie cargó un dato falso a propósito. ¿Qué tiene mal la tabla para permitir que la misma empresa viva en dos lugares a la vez?
+
+</CasoReal>
+
+<Intuicion>
+
+El problema es la **redundancia**: un mismo hecho ("La Esquina está en tal calle") guardado muchas veces. De ahí salen tres anomalías: al actualizar podés cambiar unas copias y no otras, al insertar no podés anotar un cliente que todavía no pidió, y al borrar su último pedido perdés al cliente<Cita f="cambridge" loc="clase 5" />.
+
+<Analogia titulo="El teléfono anotado en cada sobre">
+
+Si anotás el teléfono de tu dentista en cada recordatorio de turno, el día que cambia tenés que encontrarlos todos. Si lo tenés una vez en la agenda y cada recordatorio dice "dentista", lo cambiás en un lugar. Las tablas normalizadas son la agenda; la clave es la palabra "dentista".
+
+</Analogia>
+
+Normalizar no es "partir en muchas tablas": es partir siguiendo **qué determina qué**. Mirá si en esta tabla de ventas un dato arrastra a otro.
+
+<SimTablaSQL
+  consigna="Las filas del mismo color son de un mismo vendedor. ¿Alguno vendió en dos regiones distintas? Si nunca pasa, ¿alcanza eso para afirmar que el vendedor determina la región?"
+  tabla="ventas"
+  operacion="group-by"
+  funcion="count"
+  particionarPor="vendedor"
+/>
+
+Ninguno cambia de región: estas 12 filas son compatibles con "vendedor determina región". Pero los datos solo pueden **desmentir** una regla así, no probarla: que mañana Ana pueda vender en el Sur lo sabe el negocio, no la tabla.
+
+La otra pieza es el índice, que evita recorrer la tabla entera para encontrar una fila.
+
+<SimAlgoritmo
+  consigna="Buscá el 777 en 1000 elementos. Anotá cuántos mira la búsqueda binaria, cambiá a lineal y compará. ¿Qué tiene que cumplir la lista para que valga la binaria?"
+  modo="buscar"
+  n={1000}
+  objetivo={777}
+/>
+
+La binaria mira 8 y la lineal 777, pero la binaria exige la lista **ordenada**. Un índice B-tree es esa idea llevada a disco: mantiene las claves ordenadas en un árbol con muchas entradas por nodo, así que tiene muy pocos niveles<Cita f="cs186-arboles" />.
+
+</Intuicion>
+
+<Formal>
+
+### Relación, claves y modelo entidad-relación
+
+Una **relación** es un conjunto de **tuplas** (filas) con los mismos atributos; en el modelo no hay filas repetidas<Cita f="cs186-algebra" />. Una **superclave** determina toda la fila; una **clave candidata** es una superclave sin columnas de sobra<Cita f="cs186-diseno" />, y una de ellas se elige como **primaria**. Una **clave foránea** obliga a que el valor exista en la tabla referida<Cita f="pg-restricciones" loc="§5.5.5" />.
+
+Antes de las tablas se dibuja el modelo entidad-relación: entidades (cliente, producto), relaciones entre ellas y cuántas veces participa cada una<Cita f="cs186-diseno" />. Un cliente hace muchos pedidos (uno a muchos); un pedido lleva muchos productos y cada producto va en muchos pedidos (muchos a muchos, que se resuelve con la tabla `renglon`).
+
+Una **dependencia funcional** $X \to Y$ dice que dos filas con el mismo $X$ tienen el mismo $Y$<Cita f="cambridge" loc="clase 5" />.
+
+### La planilla que se va arreglando
+
+Datos inventados; corren tal cual en SQLite (probado con 3.45.1).
+
+```sql
+CREATE TABLE planilla (
+  pedido INTEGER NOT NULL, fecha TEXT, cliente_id INTEGER, cliente TEXT,
+  direccion TEXT, zona TEXT, camion TEXT,
+  producto_id INTEGER NOT NULL, producto TEXT, cantidad INTEGER, precio INTEGER,
+  PRIMARY KEY (pedido, producto_id));
+INSERT INTO planilla VALUES
+ (101,'2026-03-02',1,'La Esquina','Mitre 450','Oeste','C1', 7,'Yerba 1 kg',2,4000),
+ (101,'2026-03-02',1,'La Esquina','Mitre 450','Oeste','C1', 9,'Azúcar 1 kg',5,1200),
+ (102,'2026-03-09',1,'La Esquina','Mitre 450','Oeste','C1', 7,'Yerba 1 kg',3,4000),
+ (103,'2026-03-10',2,'Don Tito','Belgrano 80','Sur','C2', 9,'Azúcar 1 kg',4,1200),
+ (104,'2026-03-16',3,'El Faro','Salta 912','Oeste','C1', 7,'Yerba 1 kg',1,4300);
+```
+
+La versión chica del caso: corregís solo el pedido 101 y después buscás contradicciones.
+
+```sql
+UPDATE planilla SET direccion = 'Rivadavia 1200' WHERE pedido = 101;
+SELECT cliente_id, count(DISTINCT direccion) FROM planilla
+GROUP BY cliente_id HAVING count(DISTINCT direccion) > 1;   -- devuelve (1, 2)
+```
+
+Si borrás el pedido 103, Don Tito desaparece. Y cargar un cliente sin pedido falla porque `pedido` es parte de la clave. (SQLite admite `NULL` en una clave primaria compuesta si no declarás `NOT NULL`, a diferencia del estándar<Cita f="sqlite-tabla" />.)
+
+Antes de seguir, borrala (`DROP TABLE planilla;`) y volvé a crear la original. Las reglas del negocio dan estas dependencias: `pedido` → fecha y cliente_id; `cliente_id` → cliente, direccion y zona; `zona` → camion; `producto_id` → producto; (`pedido`, `producto_id`) → cantidad y precio. La clave es (`pedido`, `producto_id`).
+
+| Forma | Qué pide | Qué viola la planilla | Arreglo |
+|---|---|---|---|
+| 1FN | valores atómicos<Cita f="cambridge" loc="clase 5" /> | una columna "yerba x2, azúcar x5" la violaría | una fila por producto (ya está) |
+| 2FN | nada fuera de las claves depende de **parte** de una clave<Cita f="cambridge" loc="clase 5" /> | la fecha depende solo de `pedido` | sacar pedido y producto |
+| 3FN | en cada dependencia no trivial, el lado izquierdo es superclave o el derecho es parte de una clave<Cita f="cambridge" loc="clase 5" /> | en pedido, `cliente_id` → direccion | sacar cliente y zona |
+
+```sql
+CREATE TABLE zona     (zona TEXT PRIMARY KEY NOT NULL, camion TEXT);
+CREATE TABLE cliente  (cliente_id INTEGER PRIMARY KEY, cliente TEXT, direccion TEXT,
+                       zona TEXT REFERENCES zona);
+CREATE TABLE producto (producto_id INTEGER PRIMARY KEY, producto TEXT);
+CREATE TABLE pedido   (pedido INTEGER PRIMARY KEY, fecha TEXT,
+                       cliente_id INTEGER REFERENCES cliente);
+CREATE TABLE renglon  (pedido INTEGER NOT NULL REFERENCES pedido,
+                       producto_id INTEGER NOT NULL REFERENCES producto,
+                       cantidad INTEGER, precio INTEGER,
+                       PRIMARY KEY (pedido, producto_id));
+INSERT INTO zona     SELECT DISTINCT zona, camion FROM planilla;
+INSERT INTO cliente  SELECT DISTINCT cliente_id, cliente, direccion, zona FROM planilla;
+INSERT INTO producto SELECT DISTINCT producto_id, producto FROM planilla;
+INSERT INTO pedido   SELECT DISTINCT pedido, fecha, cliente_id FROM planilla;
+INSERT INTO renglon  SELECT pedido, producto_id, cantidad, precio FROM planilla;
+
+CREATE VIEW hoja AS
+SELECT p.pedido, p.fecha, c.cliente_id, c.cliente, c.direccion, c.zona, z.camion,
+       r.producto_id, pr.producto, r.cantidad, r.precio
+FROM renglon r JOIN pedido p USING (pedido) JOIN cliente c USING (cliente_id)
+     JOIN zona z USING (zona) JOIN producto pr USING (producto_id);
+SELECT * FROM planilla EXCEPT SELECT * FROM hoja;   -- 0 filas
+SELECT * FROM hoja EXCEPT SELECT * FROM planilla;   -- 0 filas
+```
+
+Las dos restas vacías muestran que el `JOIN` devuelve las mismas filas: la descomposición no perdió ni inventó nada. Sobre una base en uso, antes de todo esto se frenan las escrituras y se hace un respaldo; la planilla se retira recién con las restas vacías, y si no dan, se borran las tablas nuevas y se sigue con la original. La condición general es que las columnas compartidas sean superclave de al menos una de las dos partes<Cita f="cs186-diseno" />. Partir en (pedido, zona) y (zona, cliente) no la cumple, y el `JOIN` devuelve 7 pares pedido-cliente donde había 4.
+
+El `precio` del renglón no es redundancia: es el precio cobrado ese día. El pedido 104 pagó 4300 por la misma yerba.
+
+### SQL y álgebra
+
+Seleccionar ($\sigma$) elige filas (`WHERE`), proyectar ($\pi$) elige columnas (`SELECT DISTINCT`) y juntar ($\bowtie$) combina tablas (`JOIN`)<Cita f="cs186-algebra" />. Una **vista** como `hoja` no guarda filas: la consulta corre cada vez que la usás<Cita f="pg-vista" />. Un **procedimiento** es código guardado en el servidor; PostgreSQL lo crea con `CREATE PROCEDURE`<Cita f="pg-procedimiento" />.
+
+`NULL` significa "desconocido", así que `NULL = NULL` no da verdadero: da `NULL`. Para preguntar se usa `IS NULL`<Cita f="pg-comparacion" />. Y en SQLite las claves foráneas vienen apagadas: hay que ejecutar `PRAGMA foreign_keys = ON` en cada conexión<Cita f="sqlite-fk" />.
+
+### Transacciones
+
+Una transacción agrupa operaciones con **ACID**: atomicidad (todo o nada), consistencia, aislamiento y durabilidad (lo confirmado queda)<Cita f="cambridge" loc="clase 4" />. Ojo: en SQLite, si una sentencia viola una restricción, por defecto se deshace **esa** sentencia y la transacción sigue abierta<Cita f="sqlite-conflicto" />. El `ROLLBACK` lo tenés que pedir vos.
+
+El aislamiento tiene niveles. En PostgreSQL<Cita f="pg-aislamiento" />:
+
+| Nivel | Lectura no repetible | Fantasmas | Anomalía de serialización |
+|---|---|---|---|
+| Read committed (el de fábrica) | posible | posible | posible |
+| Repeatable read | no | no en PostgreSQL | posible |
+| Serializable | no | no | no |
+
+Los dos niveles altos pueden cancelar tu transacción: el programa tiene que reintentarla entera<Cita f="pg-aislamiento" loc="§13.2.2 y §13.2.3" />. SQLite es otra cosa: fuera de una configuración especial, sus transacciones son serializables porque admite un solo escritor a la vez<Cita f="sqlite-aislamiento" />. Por eso **no sirve para reproducir** las anomalías de la tabla.
+
+Ejemplo de anomalía: la regla es "al menos un técnico de guardia" y hay dos. Cada uno, en su transacción, ve dos, y se da de baja a sí mismo. Con repeatable read las dos pueden confirmar y no queda nadie; si las dos corren en serializable, se cancela una<Cita f="pg-aislamiento" loc="§13.2.3" />, y el programa la tiene que reintentar entera: al volver a leer ve un solo técnico y no lo da de baja. Con una sola en ese nivel no alcanza.
+
+### Índices y plan de ejecución
+
+Anteponé `EXPLAIN QUERY PLAN` (SQLite) para ver si recorre (`SCAN`) o busca (`SEARCH`)<Cita f="sqlite-plan" />. En PostgreSQL es `EXPLAIN`, con nodos como `Seq Scan` o `Index Scan`<Cita f="pg-explain" />. Sumando el total de 200 000 pedidos inventados:
+
+| Consulta (filtro) | Plan en SQLite 3.45.1 |
+|---|---|
+| `cliente_id = 42`, sin índice | `SCAN pedido` |
+| `cliente_id = 42`, índice `(cliente_id, fecha)` | `SEARCH ... USING INDEX` |
+| `cliente_id + 0 = 42` | `SCAN pedido` |
+| solo `fecha = '2026-03-05'` | `SCAN pedido` |
+
+El orden de las columnas importa: un índice compuesto rinde sobre todo cuando filtrás por las primeras; en algunos casos el motor lo aprovecha igual<Cita f="pg-indices" loc="§11.3" /> (SQLite, por ejemplo, después de `ANALYZE`). Y cada índice hay que mantenerlo en cada escritura, así que no se pone uno por columna<Cita f="pg-indices" loc="§11.1" />. PostgreSQL crea por su cuenta los índices de la clave primaria y de `UNIQUE`, no el de la columna que referencia en una foránea<Cita f="pg-restricciones" loc="§5.5.4 y §5.5.5" />.
+
+<Profundizar titulo="BCNF: cuando 3FN no alcanza">
+
+Tabla `atencion(cliente, rubro, vendedor)`. Reglas: cada vendedor trabaja un solo rubro, y cada cliente tiene un solo vendedor por rubro. Está en 3FN, porque `rubro` es parte de una clave, pero no en **BCNF**, que exige que todo lado izquierdo sea superclave<Cita f="cambridge" loc="clase 5" />: `vendedor` → rubro no lo es. Se parte en `vendedor(vendedor, rubro)` y `atiende(cliente, vendedor)`. El `JOIN` no pierde nada, pero la regla "un vendedor por cliente y rubro" ya no la puede cuidar una clave: probé cargarle a La Esquina dos vendedores de bebidas y entró. BCNF sin pérdida siempre se puede; conservar todas las dependencias, no<Cita f="cs186-diseno" />.
+
+</Profundizar>
+
+<Profundizar titulo="¿Cuándo desnormalizar?">
+
+Cuando medís que las lecturas lo necesitan: guardar un total ya calculado o una tabla de reporte ahorra juntas, a cambio de tener que mantener la copia. La redundancia agranda lo que hay que tocar en cada cambio<Cita f="cambridge" loc="clase 5" />. Dejá escrito cuál es la fuente de verdad y cómo se recalcula la copia.
+
+</Profundizar>
+
+</Formal>

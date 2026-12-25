@@ -1,0 +1,200 @@
+tarjetas:
+  - id: t-marco
+    frente: ¿Qué es el marco muestral?
+    dorso: La lista o mecanismo del que efectivamente se sortea, que puede no cubrir toda la población.
+    fuente: onu-muestras
+  - id: t-estratificado
+    frente: ¿En qué se diferencia un muestreo estratificado de uno por conglomerados?
+    dorso: El estratificado sortea dentro de cada grupo; el de conglomerados sortea grupos y toma enteros los elegidos.
+    fuente: openstax-is
+  - id: t-sesgo-n
+    frente: ¿Qué le pasa al sesgo de selección si multiplicás por cien la muestra con el mismo método?
+    dorso: Sigue igual; lo que baja es el error de muestreo.
+    fuente: openstax-is
+  - id: t-f
+    frente: ¿Qué compara el estadístico F de un ANOVA?
+    dorso: La variación entre los promedios de los grupos con la variación dentro de los grupos.
+    fuente: openstax-is
+  - id: t-supuestos
+    frente: Además de muestras al azar e independientes, ¿qué dos cosas supone el ANOVA de un factor?
+    dorso: Poblaciones aproximadamente normales con el mismo desvío.
+    fuente: openstax-is
+  - id: t-rechazo
+    frente: Un ANOVA rechaza la nula. ¿Qué podés afirmar de las medias?
+    dorso: Que al menos una difiere, no que difieran todas.
+    fuente: openstax-is
+  - id: t-tukey
+    frente: ¿Para qué sirve el método de Tukey después de un ANOVA?
+    dorso: Para comparar todos los pares de medias controlando el error conjunto.
+    fuente: nist-anova
+  - id: t-cohen
+    frente: ¿En qué unidad mide la diferencia la d de Cohen?
+    dorso: En desvíos estándar combinados.
+    fuente: openstax-is
+  - id: t-or-rr
+    frente: ¿Cuándo el odds ratio se parece al riesgo relativo?
+    dorso: Cuando el evento es poco común.
+    fuente: cdc-epi
+  - id: t-apareados
+    frente: Medís a las mismas personas antes y después. ¿Sobre qué hacés la prueba t?
+    dorso: Sobre las diferencias de cada persona, como una sola muestra.
+    fuente: openstax-is
+
+ejercicios:
+  - id: e-anova-f
+    tipo: numerico
+    enunciado: "Tres configuraciones dan estos tiempos en segundos: A = 4, 5, 6; B = 6, 7, 8; C = 8, 9, 10 (inventados). Calculá el estadístico F del ANOVA de un factor."
+    respuesta: 12
+    tolerancia:
+      absoluta: 0.1
+    unidad: ""
+    explicacion: |
+      Las medias son 5, 7 y 9, y la general 7. $SS_{entre}=3\cdot(4+0+4)=24$ con 2 gl, o sea 12. $SS_{dentro}=2+2+2=6$ con 6 gl, o sea 1. $F = 12/1 = 12$, mayor que el crítico $F(2,6)=5{,}14$.
+    erroresComunes:
+      - valor: 4
+        explicacion: Dividiste las sumas de cuadrados sin pasar antes por los grados de libertad.
+      - valor: 2
+        explicacion: Dividiste el cuadrado medio de entre grupos por la suma de cuadrados de adentro. Falta dividirla por 6.
+    fuente: openstax-is
+  - id: e-cohen
+    tipo: numerico
+    enunciado: Dos grupos de 20 tienen promedios de 52 y 46 minutos, con desvíos de 10 y 14 (inventados). Calculá la d de Cohen con dos decimales.
+    respuesta: 0.49
+    tolerancia:
+      absoluta: 0.004
+    unidad: ""
+    explicacion: |
+      Con grupos del mismo tamaño, $s_p=\sqrt{(10^2+14^2)/2}=12{,}17$. Entonces $d = 6/12{,}17 = 0{,}49$, un efecto casi mediano.
+    erroresComunes:
+      - valor: 0.6
+        explicacion: Usaste solo el desvío del primer grupo.
+      - valor: 0.5
+        explicacion: Promediaste los desvíos en lugar de las varianzas.
+    fuente: openstax-is
+  - id: e-odds-ratio
+    tipo: numerico
+    enunciado: Con la versión vieja fallan 60 de 100 despliegues y con la nueva 30 de 100 (inventados). ¿Cuál es el odds ratio de fallar, vieja contra nueva?
+    respuesta: 3.5
+    tolerancia:
+      absoluta: 0.05
+    unidad: ""
+    explicacion: |
+      Las chances son $60/40 = 1{,}5$ y $30/70 = 0{,}4286$. El cociente es 3,5, aunque el riesgo relativo es 2.
+    erroresComunes:
+      - valor: 2
+        explicacion: Ese es el riesgo relativo, 0,60 dividido 0,30.
+    fuente: cdc-epi
+  - id: e-orden-anova
+    tipo: ordenar
+    enunciado: Ordená un ANOVA de un factor hecho con las fórmulas de la lección, en el que los pares se comparan solo si la F resulta significativa.
+    pasos:
+      - Calcular el promedio de cada grupo y el promedio general.
+      - Obtener las sumas de cuadrados entre grupos y dentro de los grupos.
+      - Pasar a cuadrados medios usando los grados de libertad.
+      - Armar el cociente F.
+      - Contrastar F con el valor crítico.
+      - Comparar los pares de medias con Tukey.
+    explicacion: Cada paso usa el resultado del anterior, y la consigna pide pasar a los pares solo después de decidir.
+    fuente: openstax-is
+  - id: e-parejas-muestreo
+    tipo: emparejar
+    enunciado: Uní cada procedimiento con su tipo de muestreo.
+    pares:
+      - { izquierda: Sortear 20 tickets dentro de cada uno de los 3 turnos, derecha: Estratificado }
+      - { izquierda: Sortear 4 sucursales y revisar todos sus tickets, derecha: Por conglomerados }
+      - { izquierda: "Elegir al azar un ticket entre los primeros 50 y después cada 50 de la lista", derecha: Sistemático }
+      - { izquierda: Numerar todos los tickets y sortear 60 de la lista completa, derecha: Aleatorio simple }
+    distractores: [Por conveniencia]
+    explicacion: Estratificar toma algo de cada grupo; por conglomerados toma grupos enteros.
+    fuente: openstax-is
+  - id: e-vf-todos
+    tipo: verdadero-falso
+    enunciado: Si el ANOVA de tres turnos da un p-valor de 0,035, los tres turnos tienen medias distintas entre sí.
+    respuesta: false
+    justificacion: Solo dice que al menos una media difiere. En el ejemplo de los tres turnos, Tukey separa Noche de Mañana y ningún otro par.
+    fuente: openstax-is
+
+problemas:
+  - id: p-aviones
+    enunciado: "Armá 3 modelos distintos de avión de papel. Anotá en 30 papelitos 10 veces cada modelo, mezclalos y lanzá en el orden en que salgan, siempre desde la misma línea; medí cada distancia con una cinta métrica. Calculá el ANOVA (gl 2 y 27, crítico 3,35 al 5 %), mirá un gráfico de puntos por modelo y decí si los supuestos te parecen razonables. Si rechazás, hacé Tukey (q ≈ 3,51). Informá la diferencia en centímetros, con su margen; un resultado no significativo también vale."
+    fuente: nist-anova
+    ubicacion: "§7.4.3, §7.4.7.1 y §1.3.6.7.3"
+    dificultad: basico
+  - id: p-multiples
+    enunciado: Simulá 6 grupos de 5 datos normales con la misma media, hacé las 15 pruebas t de a pares sin corregir, con α = 0,05, y contá en cuántas repeticiones aparece alguna "diferencia". Repetilo con al menos 10 semillas y después aplicá Bonferroni.
+    fuente: nist-anova
+    ubicacion: "§7.4.7.3"
+    dificultad: intermedio
+  - id: p-no-respuesta
+    enunciado: Simulá una población de 100 000 personas con 30 % de disconformes, donde responde el 30 % de ellos y el 10 % del resto. Calculá la proporción observada tomando 100, 1 000 y todas las respuestas, y explicá por qué no se acerca a 30 %.
+    fuente: openstax-is
+    ubicacion: "§1.2"
+    dificultad: intermedio
+
+trivia:
+  - id: q-conglomerados
+    pregunta: Sorteás 3 pisos de un edificio y encuestás a todas las personas de esos pisos. ¿Qué muestreo es?
+    opciones:
+      - { texto: Por conglomerados, correcta: true }
+      - { texto: Estratificado }
+      - { texto: Sistemático }
+      - { texto: Aleatorio simple }
+    explicacion: Se sortean grupos enteros. El estratificado tomaría personas de todos los pisos.
+    dificultad: basico
+    fuente: openstax-is
+    ubicacion: §1.2
+  - id: q-gl
+    pregunta: Con 4 grupos y 40 datos en total, ¿cuáles son los grados de libertad de F?
+    opciones:
+      - { texto: 3 y 36, correcta: true }
+      - { texto: 4 y 40 }
+      - { texto: 3 y 39 }
+      - { texto: 4 y 36 }
+    explicacion: Son grupos menos uno y datos menos grupos.
+    dificultad: intermedio
+    fuente: openstax-is
+    ubicacion: §13.2
+  - id: q-hipotesis
+    pregunta: ¿Cuál es la hipótesis nula de un ANOVA de un factor?
+    opciones:
+      - { texto: Que todas las medias de población son iguales, correcta: true }
+      - { texto: Que todas las varianzas de población son iguales }
+      - { texto: Que todas las medias de las muestras son iguales }
+      - { texto: Que todas las medias de población son distintas }
+    explicacion: La nula habla de las medias poblacionales; la igualdad de varianzas es un supuesto, no lo que se prueba.
+    dificultad: basico
+    fuente: openstax-is
+    ubicacion: §13.1
+  - id: q-pvalor
+    pregunta: Un p-valor de 0,03 significa que
+    opciones:
+      - { texto: "Si la nula fuera cierta, datos así de extremos saldrían con probabilidad 0,03", correcta: true }
+      - { texto: "La nula tiene 3 % de probabilidad de ser cierta" }
+      - { texto: "El efecto es del 3 %" }
+      - { texto: "Si repetís el estudio, vuelve a salir significativo el 97 % de las veces" }
+    explicacion: Se calcula suponiendo la nula. No dice cuán probable es ella ni cuán grande es el efecto.
+    dificultad: intermedio
+    fuente: mit1805
+    ubicacion: Reading 17b, §7
+  - id: q-apareados
+    pregunta: Probás la misma consulta en los mismos 10 servidores antes y después de un parche. ¿Qué prueba corresponde?
+    opciones:
+      - { texto: t sobre las diferencias de cada servidor, correcta: true }
+      - { texto: t de dos muestras independientes }
+      - { texto: ANOVA de 10 grupos }
+      - { texto: z de dos proporciones }
+    explicacion: Cada servidor es su propio control, así que la muestra es la de las 10 diferencias.
+    dificultad: basico
+    fuente: openstax-is
+    ubicacion: §10.4
+  - id: q-d-chica
+    pregunta: Un estudio enorme da p menor que 0,001 y d de Cohen 0,02. ¿Qué concluís?
+    opciones:
+      - { texto: "Hay evidencia de una diferencia, y es muy chica", correcta: true }
+      - { texto: La diferencia es grande porque el p-valor es muy chico }
+      - { texto: No hay evidencia de diferencia porque d es casi cero }
+      - { texto: La muestra estaba sesgada }
+    explicacion: El p-valor habla de cuán raro sería el dato sin efecto; el tamaño lo da d.
+    dificultad: avanzado
+    fuente: openstax-is
+    ubicacion: §10.1

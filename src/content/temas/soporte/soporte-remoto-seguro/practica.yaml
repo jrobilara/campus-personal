@@ -1,0 +1,230 @@
+# Los datos de los ejemplos son inventados. Los comandos de la práctica se corrieron con OpenSSH 9.6p1.
+tarjetas:
+  - id: t-dos-sentidos
+    frente: Te llaman diciendo que son de sistemas y no lo pediste. ¿Qué hacés?
+    dorso: Cortar y llamar a la mesa de ayuda a un número que ya conocías.
+    fuente: ms-quick-assist
+  - id: t-codigo-dictado
+    frente: ¿Por qué un código que se copia a mano no frena a alguien que te engaña?
+    dorso: Porque puede pedírtelo y reenviarlo al sitio verdadero; no está atado a tu sesión.
+    fuente: nist-800-63b
+  - id: t-codigo-asistencia
+    frente: Quien llama diciendo ser de sistemas te lee un código de Asistencia rápida. ¿Prueba quién es?
+    dorso: "No: un estafador también puede generar uno. Cortá y llamá vos a la mesa, a un número que ya conocías."
+    fuente: ms-quick-assist
+  - id: t-rdp-internet
+    frente: ¿Qué se recomienda en lugar de redirigir el puerto de RDP desde el router?
+    dorso: Entrar primero por VPN y usar RDP dentro de la red.
+    fuente: ms-rdp-afuera
+  - id: t-nla
+    frente: ¿Qué exige la autenticación a nivel de red (NLA) en Escritorio remoto?
+    dorso: Autenticarse antes de que se establezca la sesión remota.
+    fuente: ms-rdp
+  - id: t-clave-privada
+    frente: En SSH con claves, ¿cuál de las dos mitades se copia al servidor?
+    dorso: La pública; la privada no sale de tu máquina.
+    fuente: openssh-ssh
+  - id: t-huella
+    frente: En la primera conexión SSH, ¿para qué se compara la huella que muestra el cliente?
+    dorso: Para comprobar que del otro lado está el servidor verdadero y no alguien en el medio.
+    fuente: openssh-ssh
+  - id: t-minimo-privilegio
+    frente: ¿Qué pide el principio de mínimo privilegio?
+    dorso: Que cada persona y programa opere con los permisos justos para su tarea.
+    fuente: saltzer-schroeder
+  - id: t-registro
+    frente: Asistencia rápida no deja registro en las PC. ¿Dónde queda constancia de la sesión?
+    dorso: En el ticket, con quién, cuándo, qué equipo, qué se hizo y cómo se cerró.
+    fuente: ms-quick-assist
+
+ejercicios:
+  - id: e-orden-sesion
+    tipo: ordenar
+    enunciado: "Una persona llamó a la mesa porque no le abre una aplicación. Todavía no sabés si es quien dice. Ordená la asistencia remota."
+    pasos:
+      - Devolver el llamado al número que figura en el directorio para esa persona.
+      - Explicar qué vas a hacer y pedirle permiso para ver su pantalla.
+      - Conectarte en modo solo ver y reproducir el problema.
+      - Pedir el control y aplicar el arreglo.
+      - Cortar la sesión y anotar en el ticket lo que hiciste.
+    explicacion: Primero se sabe con quién hablás, después se pide permiso, se mira antes de tocar, y al final se cierra y se registra.
+    fuente: ms-quick-assist
+  - id: e-parejas-herramientas
+    tipo: emparejar
+    enunciado: Uní cada necesidad con la herramienta que mejor la cubre.
+    pares:
+      - { izquierda: "Llegar desde tu casa a las aplicaciones internas de la oficina", derecha: VPN }
+      - { izquierda: "Administrar un servidor Linux por línea de comandos", derecha: SSH con claves }
+      - { izquierda: "Que la mesa vea la pantalla de una persona que pidió ayuda", derecha: Asistencia remota con código y permiso }
+    distractores:
+      - Redirigir el puerto 3389 en el router
+    explicacion: Redirigir el puerto de RDP expone la PC a internet y no resuelve ninguna de las tres mejor que las otras opciones.
+    fuente: nist-800-46
+  - id: e-vpp-alertas
+    tipo: numerico
+    enunciado: "De 10.000 sesiones remotas, 100 son maliciosas (inventado). La alerta salta en el 95 % de las maliciosas y en el 5 % de las normales. ¿Qué porcentaje de las alertas corresponde a sesiones maliciosas? Con un decimal."
+    respuesta: 16.1
+    tolerancia:
+      absoluta: 0.1
+    unidad: "%"
+    explicacion: |
+      Alertas verdaderas: 95. Falsas: 5 % de 9.900, o sea 495. $95 / (95+495) = 16{,}1$ %.
+    erroresComunes:
+      - valor: 95
+        explicacion: Esa es la proporción de maliciosas que disparan la alerta, no de alertas que son maliciosas.
+      - valor: 1
+        explicacion: Ese es el porcentaje de sesiones maliciosas antes de mirar la alerta.
+  - id: e-om-reseteo
+    tipo: opcion-multiple
+    enunciado: Alguien llama apurado, dice ser gerente y pide que le resetees la clave y le mandes el código a un celular nuevo. ¿Qué hacés?
+    opciones:
+      - texto: "Cortar, llamar al número registrado y mandar el código solo a un medio ya registrado, para que lo escriba el titular."
+        correcta: true
+        explicacion: La identidad se comprueba por un canal que la persona que llama no eligió, y el titular queda avisado.
+      - texto: Pedirle DNI y fecha de ingreso, y si coinciden mandar el código al celular nuevo.
+        explicacion: Son datos que otras personas pueden conseguir, y además el código iría adonde pide quien llama.
+      - texto: Pedirle la clave anterior para confirmar que es quien dice.
+        explicacion: La mesa no pide claves; y si la recordara no necesitaría el reseteo.
+      - texto: Resetear y dictarle una clave temporal por teléfono, porque es un cargo alto.
+        explicacion: El cargo y el apuro son justamente lo que usa quien engaña.
+    fuente: nist-800-63b
+
+casos:
+  - id: c-codigo-ya-dictado
+    titulo: Ya dicté el código
+    rol: Sos quien atiende la mesa de ayuda un miércoles a la mañana.
+    contexto: |
+      Te llama una persona de administración, preocupada: hace diez minutos alguien que dijo ser "de sistemas" le pidió un código que le llegó al celular, y se lo dictó. Después le hizo instalar un programa de control remoto, que sigue abierto.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: ¿Qué le decís primero?
+        opciones:
+          - texto: Que desconecte la PC de la red (cable y wifi) sin apagarla y deje de hablar con esa persona.
+            va: cuentas
+            consecuencia: La sesión remota se corta. El equipo queda como estaba, para revisarlo.
+          - texto: Le preguntás cómo pudo caer, para que no vuelva a pasar.
+            va: final-reto
+            consecuencia: Se pone a la defensiva y cuenta menos. El control remoto sigue conectado mientras tanto.
+          - texto: Que desinstale ella el programa y siga trabajando.
+            va: final-desinstalar
+            consecuencia: Sacás lo visible y no sabés qué más quedó ni qué se hizo con el código.
+      - id: cuentas
+        tipo: decision
+        texto: La PC está desconectada. El código era de su correo de trabajo. ¿Cómo seguís?
+        opciones:
+          - texto: Avisás a seguridad y, desde otro equipo, cambiás la clave, cerrás todas las sesiones y revisás reenvíos y métodos de verificación agregados.
+            va: final-bien
+            consecuencia: Aparece un celular desconocido como segundo factor y una regla de reenvío. Se sacan los dos.
+          - texto: Le pedís que cambie la clave desde esa misma PC, reconectándola.
+            va: final-misma-pc
+            consecuencia: Volvés a poner en línea un equipo que quizá sigue controlado, y la clave nueva se escribe ahí.
+          - texto: Cambiás solo la clave y cerrás el ticket.
+            va: final-a-medias
+            consecuencia: Las sesiones abiertas y el segundo factor agregado siguen funcionando.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: La cuenta queda recuperada, el equipo va a revisión y el ticket tiene hora, número que llamó y programa instalado. Le agradecés el aviso y mandás una nota a todo el sector.
+      - id: final-reto
+        tipo: desenlace
+        resultado: mal
+        texto: Para cuando se corta la sesión ya copiaron archivos. La próxima persona que caiga va a dudar antes de llamarte.
+      - id: final-desinstalar
+        tipo: desenlace
+        resultado: mal
+        texto: A la tarde salen correos desde su cuenta. Nadie había tocado la cuenta ni avisado a seguridad.
+      - id: final-misma-pc
+        tipo: desenlace
+        resultado: regular
+        texto: Esta vez no pasa nada visible, pero no podés asegurar que la clave nueva no se haya capturado. Hay que repetir todo desde otro equipo.
+      - id: final-a-medias
+        tipo: desenlace
+        resultado: regular
+        texto: Dos días después vuelven a entrar con el segundo factor que habían agregado.
+    leccion: |
+      Primero se corta el acceso, después se recupera la cuenta desde un equipo sano, y a quien avisa se le agradece.
+    fuente: ms-quick-assist
+
+problemas:
+  - id: p-par-de-claves
+    enunciado: "En Linux o macOS, en una carpeta nueva: mkdir practica-ssh, cd practica-ssh y ssh-keygen -t ed25519 -f ./clave_practica -C practica (poné una frase de paso inventada). Mirá los permisos con ls -l, la huella con ssh-keygen -l -f clave_practica.pub y regenerá la pública desde la privada con ssh-keygen -y -f clave_practica. Cambiá la frase con ssh-keygen -p -f clave_practica. No copies la clave a ningún lado y borrá la carpeta al terminar."
+    fuente: openssh-keygen
+    ubicacion: "Opciones -t, -f, -C, -l, -y y -p"
+    url: https://man.openbsd.org/ssh-keygen
+    dificultad: basico
+  - id: p-que-escucha
+    enunciado: "Solo mirando, sin cambiar nada: en Linux corré ss -tln y buscá líneas cuya dirección local termine en :22 o :3389; en Windows mirá en Configuración, Sistema, si el Escritorio remoto está activado. Corré también ssh -G ejemplo.invalid, que muestra la configuración que usaría tu cliente sin conectarse, y encontrá stricthostkeychecking y forwardagent."
+    fuente: openssh-ssh
+    ubicacion: "Opción -G"
+    dificultad: basico
+  - id: p-guion
+    enunciado: "Escribí en media carilla el guion de tu mesa (o de una ficticia) para un pedido de reseteo por teléfono: qué canal usás para verificar, qué no se pide nunca, qué se anota y qué hace la persona que llama si duda de vos. Hacé que alguien intente saltárselo diciendo que es urgente."
+    fuente: nist-800-63b
+    ubicacion: "§4.2"
+    dificultad: intermedio
+
+trivia:
+  - id: q-numero
+    pregunta: Para comprobar quién pide un reseteo, ¿a qué número devolvés el llamado?
+    opciones:
+      - { texto: "Al que ya estaba registrado", correcta: true }
+      - { texto: "Al que aparece en el identificador de llamada" }
+      - { texto: "Al que te dicta la persona que llama" }
+      - { texto: "Al que figura en el mail que acaba de mandar" }
+    explicacion: El canal tiene que ser uno que quien llama no haya podido elegir en ese momento.
+    dificultad: basico
+    fuente: nist-800-63b
+    ubicacion: "§4.2"
+  - id: q-rdp
+    pregunta: ¿Qué recomienda Microsoft como preferible a abrir el puerto de RDP en el router?
+    opciones:
+      - { texto: "Usar una VPN", correcta: true }
+      - { texto: "Cambiar la IP pública todos los días" }
+      - { texto: "Apagar la autenticación a nivel de red" }
+      - { texto: "Dar de alta a más usuarios remotos" }
+    explicacion: Con VPN la PC no queda expuesta a internet. Las otras opciones no cierran la exposición o la empeoran.
+    dificultad: basico
+    fuente: ms-rdp-afuera
+  - id: q-password-no
+    pregunta: Con PasswordAuthentication en no, ¿cuál otra opción de sshd conviene poner en no para no seguir pidiendo contraseñas?
+    opciones:
+      - { texto: "KbdInteractiveAuthentication", correcta: true }
+      - { texto: "PubkeyAuthentication" }
+      - { texto: "AllowUsers" }
+      - { texto: "ClientAliveInterval" }
+    explicacion: La autenticación interactiva por teclado es otro camino que suele terminar pidiendo contraseña. Apagar PubkeyAuthentication dejaría fuera a las claves.
+    dificultad: intermedio
+    fuente: openssh-sshd
+  - id: q-control
+    pregunta: En Asistencia rápida, ¿qué pasa después de que la persona autoriza ver su pantalla y quien ayuda quiere manejarla?
+    opciones:
+      - { texto: "Pide el control y la persona acepta o niega", correcta: true }
+      - { texto: "Ya la maneja con el permiso anterior" }
+      - { texto: "Necesita que le dicten la contraseña de Windows" }
+      - { texto: "Tiene que instalar un servidor RDP en esa PC" }
+    explicacion: Ver y controlar son dos permisos separados, y el segundo también se puede negar.
+    dificultad: intermedio
+    fuente: ms-quick-assist
+    ubicacion: "Working with Quick Assist"
+  - id: q-netstat
+    pregunta: En una estafa de falso soporte te muestran conexiones en netstat como prueba de que "hay hackers". ¿Qué es eso?
+    opciones:
+      - { texto: "Salida normal presentada como ataque", correcta: true }
+      - { texto: "Una prueba suficiente de intrusión" }
+      - { texto: "Un antivirus detectando malware" }
+      - { texto: "Un registro que solo aparece en equipos infectados" }
+    explicacion: Cualquier equipo conectado tiene conexiones abiertas. El estudio las vio usadas como puesta en escena.
+    dificultad: intermedio
+    fuente: miramirkhani-2017
+  - id: q-admin-compartido
+    pregunta: Para instalar un programa hace falta ser administrador. Según el mínimo privilegio, ¿cómo trabaja quien atiende?
+    opciones:
+      - { texto: "Con cuenta común, y eleva solo para esa acción", correcta: true }
+      - { texto: "Siempre como administrador, para no perder tiempo" }
+      - { texto: "Como administrador durante todo su turno" }
+      - { texto: "Dándole administrador a la persona que pidió ayuda" }
+    explicacion: Cada persona y programa opera con lo justo para la tarea, y el permiso extra dura lo que dura la tarea.
+    dificultad: basico
+    fuente: saltzer-schroeder

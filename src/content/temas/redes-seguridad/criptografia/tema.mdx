@@ -1,0 +1,343 @@
+---
+titulo: "Criptografía: esconder, firmar y comprobar"
+area: redes-seguridad
+orden: 5
+resumen: "Hash, MAC, cifrado, firma y codificación no son lo mismo. Qué herramienta usar para cada cosa, cómo se guarda una contraseña y qué cambia con las computadoras cuánticas."
+materias:
+  - { carrera: ing-informatica, codigo: "3662", nombre: "Matemática Aplicada" }
+  - { carrera: ing-informatica, codigo: "3650", nombre: "Seguridad de la Información" }
+prerrequisitos: [redes-seguridad/tcp-ip]
+nivel: avanzado
+minutos: 20
+fuentes:
+  - id: boneh-shoup
+    tipo: libro
+    autor: Dan Boneh y Victor Shoup
+    titulo: "A Graduate Course in Applied Cryptography"
+    edicion: "versión 0.6, enero de 2023 (libre en la web)"
+    ubicacion: "§4.1.4, §4.2.2, §4.3.4, §8.3, §8.11.1, §9.1, §9.5, §10.1 a §10.7, §13.1, cap. 15 (introducción) y §18.4"
+    url: https://toc.cryptobook.us/book.pdf
+  - id: kerckhoffs
+    tipo: articulo
+    autor: Auguste Kerckhoffs
+    titulo: "La cryptographie militaire (con los principios resumidos en inglés por F. Petitcolas)"
+    edicion: "Journal des sciences militaires, vol. IX, 1883"
+    url: https://www.petitcolas.net/kerckhoffs/
+  - id: dh76
+    tipo: articulo
+    autor: Whitfield Diffie y Martin E. Hellman
+    titulo: "New Directions in Cryptography"
+    edicion: "IEEE Transactions on Information Theory IT-22(6), 1976"
+    url: https://www-ee.stanford.edu/~hellman/publications/24.pdf
+    academica: true
+  - id: rsa78
+    tipo: articulo
+    autor: R. L. Rivest, A. Shamir y L. Adleman
+    titulo: "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems"
+    edicion: "Communications of the ACM 21(2), 1978"
+    url: https://people.csail.mit.edu/rivest/Rsapaper.pdf
+    academica: true
+  - id: fips197
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "FIPS 197: Advanced Encryption Standard (AES)"
+    edicion: "2001, actualizado en mayo de 2023"
+    url: https://csrc.nist.gov/pubs/fips/197/final
+  - id: fips46
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "FIPS 46-3: Data Encryption Standard (retirada)"
+    edicion: "1999, retirada el 19 de mayo de 2005"
+    url: https://csrc.nist.gov/pubs/fips/46-3/final
+  - id: sp38d
+    tipo: doc-oficial
+    autor: NIST (M. Dworkin)
+    titulo: "SP 800-38D: Galois/Counter Mode (GCM) and GMAC (revisión anunciada)"
+    edicion: noviembre de 2007
+    ubicacion: "§8 y apéndice A"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
+  - id: rfc2104
+    tipo: doc-oficial
+    autor: IETF (H. Krawczyk, M. Bellare, R. Canetti)
+    titulo: "RFC 2104: HMAC: Keyed-Hashing for Message Authentication"
+    edicion: febrero de 1997
+    url: https://www.rfc-editor.org/rfc/rfc2104.html
+  - id: rfc4648
+    tipo: doc-oficial
+    autor: IETF (S. Josefsson)
+    titulo: "RFC 4648: The Base16, Base32, and Base64 Data Encodings"
+    edicion: octubre de 2006
+    ubicacion: "§12"
+    url: https://www.rfc-editor.org/rfc/rfc4648.html
+  - id: sp63b
+    tipo: doc-oficial
+    autor: NIST (D. Temoshok y otros)
+    titulo: "SP 800-63B-4: Authentication and Authenticator Management"
+    edicion: julio de 2025
+    ubicacion: "§3.1.1.2"
+    url: https://csrc.nist.gov/pubs/sp/800/63/b/4/final
+  - id: rfc9106
+    tipo: doc-oficial
+    autor: IRTF (A. Biryukov, D. Dinu, D. Khovratovich, S. Josefsson)
+    titulo: "RFC 9106: Argon2 Memory-Hard Function"
+    edicion: septiembre de 2021
+    ubicacion: "§4"
+    url: https://www.rfc-editor.org/rfc/rfc9106.html
+  - id: owasp-claves
+    tipo: doc-oficial
+    autor: OWASP
+    titulo: "Password Storage Cheat Sheet"
+    edicion: "consultada el 24 de diciembre de 2026"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+  - id: rfc8017
+    tipo: doc-oficial
+    autor: IETF (K. Moriarty y otros)
+    titulo: "RFC 8017: PKCS #1: RSA Cryptography Specifications v2.2"
+    edicion: noviembre de 2016
+    ubicacion: "§7 y §8"
+    url: https://www.rfc-editor.org/rfc/rfc8017.html
+  - id: rfc9846
+    tipo: doc-oficial
+    autor: IETF (E. Rescorla)
+    titulo: "RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3"
+    edicion: julio de 2026
+    ubicacion: "apéndice C.2"
+    url: https://www.rfc-editor.org/rfc/rfc9846.html
+  - id: fips186
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "FIPS 186-5: Digital Signature Standard (DSS)"
+    edicion: febrero de 2023
+    ubicacion: "introducción y apéndice B.3"
+    url: https://csrc.nist.gov/pubs/fips/186-5/final
+  - id: fips203
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)"
+    edicion: 13 de agosto de 2024
+    url: https://csrc.nist.gov/pubs/fips/203/final
+  - id: fips204
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)"
+    edicion: 13 de agosto de 2024
+    url: https://csrc.nist.gov/pubs/fips/204/final
+  - id: fips205
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)"
+    edicion: 13 de agosto de 2024
+    url: https://csrc.nist.gov/pubs/fips/205/final
+  - id: ir8547
+    tipo: doc-oficial
+    autor: NIST (D. Moody y otros)
+    titulo: "IR 8547: Transition to Post-Quantum Cryptography Standards"
+    edicion: "versión final, octubre de 2026"
+    ubicacion: "§4.1"
+    url: https://csrc.nist.gov/pubs/ir/8547/final
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Un secreto acordado a los gritos en una plaza">
+
+Dos personas que nunca se vieron tienen que acordar una clave secreta en una plaza llena. Solo pueden hablar a los gritos: todo lo que dice una lo escuchan la otra y cien curiosos. Al final, las dos saben un número que ningún curioso puede calcular.
+
+Parece imposible. Se publicó en 1976 y una descendiente de esa idea trabaja casi cada vez que abrís una página con HTTPS.
+
+Y en tu trabajo aparece la versión terrenal: un sistema interno que «encripta» las contraseñas, un respaldo que hay que cifrar, un aviso automático entre dos servidores que alguien podría falsificar. Tres problemas distintos. ¿Qué herramienta va en cada uno, y cuál no sirve aunque se le parezca?
+
+</CasoReal>
+
+<Intuicion>
+
+La regla de base es de 1883: un sistema tiene que seguir siendo seguro aunque el enemigo conozca cómo funciona<Cita f="kerckhoffs" />. Es el **principio de Kerckhoffs**: el secreto está en la **clave**, no en el método. De ahí sale el consejo práctico: no inventes un algoritmo ni armes uno propio combinando piezas. Usá uno público y revisado, desde una biblioteca conocida.
+
+Las cinco cosas que se confunden:
+
+| Herramienta | Clave | ¿Se puede volver atrás? | Para qué |
+|---|---|---|---|
+| **Codificación** (Base64) | ninguna | Sí, cualquiera | Transportar bytes como texto |
+| **Hash** (SHA-256) | ninguna | No | Huella de un dato |
+| **MAC** (HMAC) | una, compartida | No | Saber que viene de quien tiene la clave y no cambió |
+| **Cifrado** (AES, RSA) | secreta, o par | Sí, con la clave | Que no lo lean |
+| **Firma** (Ed25519, ECDSA) | par público y privado | No | Que cualquiera compruebe quién lo aprobó |
+
+Base64 parece cifrado y no oculta nada<Cita f="rfc4648" loc="§12" />.
+
+<Analogia titulo="La huella, el sello y la caja fuerte">
+
+El hash es la huella digital de un documento: lo identifica y no permite reconstruirlo. El MAC es un sello que solo pueden estampar y reconocer quienes comparten el molde. El cifrado es una caja fuerte. La firma es un sello que solo vos podés estampar y que cualquiera puede reconocer. La analogía deja de valer en un punto: la huella, el sello y la firma de acá cambian por completo si cambia una coma.
+
+</Analogia>
+
+<SimCripto
+  modo="hash"
+  consigna="«hola» y «holb» difieren en una letra. ¿Cuántos de los 256 bits cambian? Poné los dos textos iguales y compará. Después cambiá un solo carácter de una frase larga."
+  titulo="Un cambio mínimo, otro resumen"
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Cifrado simétrico: de DES a AES
+
+En el cifrado **simétrico** la misma clave cifra y descifra. **DES**, con clave de 56 bits, quedó corto: se la puede recorrer entera<Cita f="boneh-shoup" loc="§4.2.2" />, y NIST retiró su norma en 2005<Cita f="fips46" />. Su reemplazo, **AES**, cifra bloques de 128 bits con claves de 128, 192 o 256<Cita f="fips197" />.
+
+Un cifrador de bloque solo sirve para un bloque. Para mensajes largos hace falta un **modo de operación**. El más ingenuo, **ECB**, cifra cada bloque por separado: bloques iguales dan cifrados iguales y los patrones se ven<Cita f="boneh-shoup" loc="§4.1.4" />.
+
+Además, cifrar no alcanza: alguien puede alterar lo cifrado. El **cifrado autenticado** (*AEAD*) junta confidencialidad e integridad<Cita f="boneh-shoup" loc="§9.1 y §9.5" />. **AES-GCM** es el habitual, con una condición crítica: **nunca repetir el par clave y nonce** (*IV*). Si se repite una sola vez, quien mira los cifrados puede sacar información de los mensajes que lo comparten y además fabricar otros que el receptor acepte como auténticos<Cita f="sp38d" loc="§8 y apéndice A" />. Si pasó, cambiá la clave y tratá esos mensajes como expuestos y no confiables.
+
+### Hash, MAC y HMAC
+
+Una función de **hash** criptográfica convierte cualquier entrada en un resumen de largo fijo. Se le pide<Cita f="boneh-shoup" loc="§8.11.1" />:
+
+- **Resistencia a la preimagen:** dado el resumen, no poder encontrar una entrada que lo dé.
+- **Resistencia a colisiones:** no poder encontrar **dos** entradas distintas con el mismo resumen.
+
+Las colisiones existen (hay más entradas que salidas); lo que se pide es no poder encontrarlas. Y por la **paradoja del cumpleaños**, buscar una cuesta mucho menos que buscar una preimagen: con 256 bits, del orden de $2^{128}$ intentos<Cita f="boneh-shoup" loc="§8.3" />.
+
+Un hash solo no dice **quién** mandó algo: quien cambia el mensaje recalcula el resumen. Para eso está el **MAC**, y la forma estándar de armarlo con un hash es **HMAC**<Cita f="rfc2104" />. No lo reemplaces por `hash(clave + mensaje)`.
+
+### Contraseñas: se guardan con hash lento y con sal
+
+Para comprobar una contraseña no hace falta recuperarla, así que no se cifra. Se guarda el resultado de una **función de derivación** hecha para ser cara, junto con una **sal** (*salt*) al azar, distinta por usuario<Cita f="sp63b" loc="§3.1.1.2" />. La sal impide tablas precalculadas y obliga a atacar cuenta por cuenta<Cita f="boneh-shoup" loc="§18.4.1" />. La lentitud encarece cada intento. **SHA-256 pelado es lo contrario de lo que querés**: está hecho para ser rápido<Cita f="owasp-claves" />.
+
+Qué usar y con cuánto (a diciembre de 2026):
+
+| Fuente | Argon2id: memoria, pasadas, carriles |
+|---|---|
+| OWASP, mínimo<Cita f="owasp-claves" /> | 19 MiB, 2, 1 |
+| RFC 9106, segunda opción recomendada<Cita f="rfc9106" loc="§4" /> | 64 MiB, 3, 4 |
+| RFC 9106, primera opción recomendada<Cita f="rfc9106" loc="§4" /> | 2 GiB, 1, 4 |
+
+Subí los parámetros hasta lo que tu servidor tolere y guardalos junto al hash para poder actualizarlos<Cita f="sp63b" loc="§3.1.1.2" />. NIST además pide largo mínimo (15 caracteres si es el único factor, 8 si hay otro), comparar contra una lista de contraseñas filtradas, **no** exigir mezclas de símbolos y **no** obligar a cambiarlas cada tanto sin señales de compromiso<Cita f="sp63b" loc="§3.1.1.2" />.
+
+### La aritmética: módulo y primos
+
+$a \bmod n$ es el resto de dividir $a$ por $n$. Lo útil es que elevar es barato y deshacerlo no: calcular $g^a \bmod p$ es fácil incluso con números enormes, y hallar $a$ a partir del resultado (el **logaritmo discreto**) no se sabe hacer eficientemente en los grupos bien elegidos<Cita f="boneh-shoup" loc="§10.4" />.
+
+Las claves necesitan primos grandes. No se prueban todos los divisores: se usan tests **probabilísticos** como **Miller-Rabin**, con una probabilidad de error que baja al repetirlo<Cita f="fips186" loc="apéndice B.3" />.
+
+### Diffie-Hellman
+
+Con $p$ y $g$ públicos, Ana elige $a$ y manda $A = g^a \bmod p$; Beto elige $b$ y manda $B = g^b \bmod p$. Los dos llegan a $g^{ab} \bmod p$<Cita f="dh76" />. Con $p = 23$, $g = 5$, $a = 6$, $b = 15$: $A = 8$, $B = 19$, clave 2. **Es de juguete y no protege nada.**
+
+<SimCripto
+  modo="diffie-hellman"
+  consigna="Elegí p = 97 y mové los secretos. ¿Las dos claves coinciden siempre? Quien escucha ve p, g, A y B: probá qué tanto te costaría adivinar a. Juguete: no protege nada."
+  titulo="Diffie-Hellman con números de juguete"
+/>
+
+<Ojo titulo="Sin autenticación no alcanza">
+
+Quien puede además **modificar** el tráfico hace un intercambio con Ana y otro con Beto, y queda en el medio leyendo todo<Cita f="boneh-shoup" loc="§10.7" />. Por eso TLS [firma el saludo](/campus-personal/redes-seguridad/http-y-tls/).
+
+</Ojo>
+
+### RSA
+
+Se eligen dos primos $p$ y $q$, $n = pq$, $\varphi = (p-1)(q-1)$, un exponente público $e$ sin factores comunes con $\varphi$ y el privado $d$ tal que $e \cdot d \equiv 1 \pmod{\varphi}$. Se cifra con $c = m^e \bmod n$ y se descifra con $m = c^d \bmod n$<Cita f="rsa78" />. Con $p = 61$, $q = 53$, $e = 17$: $n = 3233$, $d = 2753$, y $m = 65$ da $c = 2790$. **De juguete: 3233 se factoriza a mano.**
+
+<SimCripto
+  modo="rsa"
+  consigna="Con 61 × 53, anotá e, d y el cifrado de 65. Pasá a 17 × 11: ¿qué cambia y qué vuelve a salir al descifrar? Juguete: no protege nada."
+  titulo="RSA con primos de juguete"
+/>
+
+Esa cuenta sola, «RSA de libro», no es segura: en la práctica se usa con un relleno normalizado, **RSA-OAEP** para cifrar y **RSA-PSS** para firmar<Cita f="rfc8017" loc="§7 y §8" />. La seguridad depende de que factorizar $n$ sea impracticable; no uses claves de menos de 2048 bits<Cita f="rfc9846" loc="apéndice C.2" />.
+
+### Curvas elípticas y firma
+
+La misma idea de «fácil de ida, difícil de vuelta» se arma sobre los puntos de una **curva elíptica**, con claves mucho más cortas para una seguridad comparable<Cita f="boneh-shoup" loc="cap. 15, introducción" />. **ECDSA** y **EdDSA** son firmas sobre curvas; junto con RSA son las firmas que especifica FIPS 186-5, que ya no permite generar firmas DSA<Cita f="fips186" />.
+
+**Firmar** usa la clave privada para producir una prueba; **verificar** usa la pública para aceptarla o rechazarla<Cita f="boneh-shoup" loc="§13.1" />. Se dice mucho que «firmar es cifrar con la privada»: eso solo describe la cuenta de RSA de libro<Cita f="rsa78" />. ECDSA y Ed25519 no cifran nada. Y una firma prueba quién tiene la clave privada, no que la clave pública sea de quien creés: eso lo resuelve un certificado.
+
+### Poscuántico (estado a fines de 2026)
+
+Una computadora cuántica suficientemente grande rompería RSA, Diffie-Hellman y las curvas elípticas. Todavía no existe, pero hay un riesgo presente: guardar hoy tráfico cifrado para descifrarlo después (*harvest now, decrypt later*)<Cita f="ir8547" />.
+
+| Norma (agosto de 2024) | Qué es | Reemplaza la función de |
+|---|---|---|
+| FIPS 203, **ML-KEM**<Cita f="fips203" /> | Encapsulado de clave | Acordar claves |
+| FIPS 204, **ML-DSA**<Cita f="fips204" /> | Firma sobre retículos | Firmar |
+| FIPS 205, **SLH-DSA**<Cita f="fips205" /> | Firma basada en hash | Firmar, como respaldo con otra matemática |
+
+La guía de transición de NIST (IR 8547, versión final de octubre de 2026) marca RSA, DH y curvas como **desaconsejados después de 2030 y prohibidos después de 2035** dentro de sus normas<Cita f="ir8547" loc="§4.1" />.
+
+A AES y a los hash no les pasa lo mismo. El algoritmo cuántico de **Grover** acelera la búsqueda de claves solo en raíz cuadrada<Cita f="boneh-shoup" loc="§4.3.4" />, y NIST considera que los simétricos de 128 bits o más cumplen al menos su categoría mínima poscuántica<Cita f="ir8547" loc="§4.1.3" />.
+
+No todos lo ven igual de tranquilo: Boneh y Shoup advierten que, si existe una máquina capaz de ese cómputo, AES-128 deja de ser seguro, y que para resistir la búsqueda cuántica hacen falta claves de 256 bits<Cita f="boneh-shoup" loc="§4.3.4" />. Para datos que tienen que seguir secretos muchos años, usá AES-256.
+
+<Profundizar titulo="Las herramientas en código (Node 24.7 o posterior)">
+
+Todo con `node:crypto`, sin instalar nada. Las claves se generan al correr. Es para ver cada pieza: en un sistema real las claves se guardan en un gestor de secretos.
+
+```js
+// Ejemplo didáctico. Las claves se generan en cada corrida y no salen de la memoria.
+import { argon2Sync, createCipheriv, createDecipheriv, createHash, createHmac,
+         generateKeyPairSync, randomBytes, sign, timingSafeEqual, verify } from 'node:crypto';
+
+const doc = Buffer.from('Pagar 100 a la proveedora');
+const adulterado = Buffer.from('Pagar 900 a la proveedora');
+
+// 1. Codificación: se deshace sin ninguna clave.
+const b64 = doc.toString('base64');
+console.log('base64   ', b64, '->', Buffer.from(b64, 'base64').toString());
+
+// 2. Hash: sin clave, cualquiera lo recalcula.
+console.log('sha-256  ', createHash('sha256').update(doc).digest('hex').slice(0, 16), '...');
+
+// 3. MAC: hace falta la clave compartida.
+const claveMac = randomBytes(32);
+const mac = (m) => createHmac('sha256', claveMac).update(m).digest();
+console.log('hmac     ', 'original', timingSafeEqual(mac(doc), mac(doc)), '| adulterado', timingSafeEqual(mac(adulterado), mac(doc)));
+
+// 4. Cifrado autenticado: AES-256-GCM. El nonce NO se repite con la misma clave.
+const clave = randomBytes(32), nonce = randomBytes(12);
+const c = createCipheriv('aes-256-gcm', clave, nonce);
+const cifrado = Buffer.concat([c.update(doc), c.final()]);
+const etiqueta = c.getAuthTag();
+function descifrar(datos) {
+  const d = createDecipheriv('aes-256-gcm', clave, nonce, { authTagLength: 16 });
+  d.setAuthTag(etiqueta);
+  return Buffer.concat([d.update(datos), d.final()]).toString(); // final() tira si algo cambió
+}
+console.log('aes-gcm  ', descifrar(cifrado));
+const tocado = Buffer.from(cifrado);
+tocado[6] ^= 1; // un solo bit
+try { descifrar(tocado); } catch { console.log('aes-gcm   un bit cambiado -> rechazado'); }
+
+// 5. Firma: firma la privada, comprueba la pública. Ed25519.
+const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+const firma = sign(null, doc, privateKey);
+console.log('ed25519  ', 'original', verify(null, doc, publicKey, firma), '| adulterado', verify(null, adulterado, publicKey, firma));
+
+// 6. Contraseñas: Argon2id (lento, con sal). Mínimo de OWASP: 19 MiB, 2 pasadas, 1 carril.
+const derivar = (contrasena, sal) => argon2Sync('argon2id', {
+  message: contrasena, nonce: sal, memory: 19 * 1024, passes: 2, parallelism: 1, tagLength: 32,
+});
+const guardar = (contrasena) => { const sal = randomBytes(16); return { sal, hash: derivar(contrasena, sal) }; };
+const comprobar = (intento, reg) => timingSafeEqual(derivar(intento, reg.sal), reg.hash);
+const ana = guardar('frase de ejemplo, no usar'), beto = guardar('frase de ejemplo, no usar');
+console.log('argon2id ', 'correcta', comprobar('frase de ejemplo, no usar', ana),
+  '| incorrecta', comprobar('otra', ana), '| misma clave, mismo hash', ana.hash.equals(beto.hash));
+```
+
+Salida (Node 24.22; el resumen se muestra recortado):
+
+```text
+base64    UGFnYXIgMTAwIGEgbGEgcHJvdmVlZG9yYQ== -> Pagar 100 a la proveedora
+sha-256   0934fec3a210026a ...
+hmac      original true | adulterado false
+aes-gcm   Pagar 100 a la proveedora
+aes-gcm   un bit cambiado -> rechazado
+ed25519   original true | adulterado false
+argon2id  correcta true | incorrecta false | misma clave, mismo hash false
+```
+
+Fijate en la última línea: dos personas con la misma contraseña quedan con registros distintos gracias a la sal.
+
+</Profundizar>
+
+</Formal>
