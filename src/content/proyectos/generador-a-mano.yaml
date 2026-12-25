@@ -12,11 +12,11 @@ costo: { usdMin: 35, usdMax: 60, fecha: "2026-12", nota: "Estimado: alambre seg�
 dificultad: intermedio
 alimentacion: manual
 materiales:
-  - { nombre: "Alambre de cobre esmaltado de 0,2 mm (0,18 a 0,25 sirve)", cantidad: "130 m o más" }
+  - { nombre: "Alambre de cobre esmaltado de 0,2 mm (0,18 a 0,22 sirve; con 0,25 las cuatro bobinas no entran)", cantidad: "130 m o más" }
   - { nombre: "Imanes de neodimio en disco, de 20 mm de diámetro y 5 mm de espesor, iguales", cantidad: "4", nota: "Con 3 mm de espesor, comprá 8 y apilalos de a dos" }
   - { nombre: "Disco de madera o MDF de 80 mm de diámetro y 6 mm; bulón M6 de 100 mm con tuercas y arandelas como eje" }
   - { nombre: "Taladro de mano a manivela (no eléctrico) y algo para fijarlo, como una prensa" }
-  - { nombre: "Madera: base, placa para las bobinas y dos apoyos de 15 mm con un agujero de 7 mm para el eje; cinta, epoxi y lija fina" }
+  - { nombre: "Madera: base, placa para las bobinas y dos apoyos de 15 mm de espesor, con el agujero de 7 mm a 50 mm de la base; cinta, epoxi y lija fina" }
   - { nombre: "LED rojos de 5 mm tipo Vishay TLHR5400 (máx. 30 mA)", cantidad: "2" }
   - { nombre: "Diodos Schottky 1N5817", cantidad: "4" }
   - { nombre: "Capacitor electrolítico de 1.000 µF, 25 V" }
@@ -40,7 +40,7 @@ pasos:
     detalle: |-
       Armá un carrete provisorio: un tarugo de 15 mm entre dos cartones separados 3 mm. Enrollá 400 vueltas parejas, todas para el mismo lado, dejando 15 cm libres en cada punta. Queda de unos 35 mm de diámetro exterior. Atá la bobina con cinta antes de sacarla. Hacé otras tres iguales y marcá en las cuatro la cara de arriba y la punta de inicio.
 
-      El alambre fino corta la piel si tira: no lo enrolles en el dedo. Pelá el esmalte de las puntas con lija, apoyando sobre madera. Medí cada bobina en la escala de ohms: unos 17 Ω con alambre de 0,2 mm (cerca de 21 Ω con 0,18 y 11 Ω con 0,25). Si marca abierto, está cortada o la punta sigue esmaltada.
+      El alambre fino corta la piel si tira: no lo enrolles en el dedo. Pelá el esmalte de las puntas con lija, apoyando sobre madera. Medí cada bobina en la escala de ohms: unos 17 Ω con alambre de 0,2 mm (cerca de 21 Ω con 0,18 y 14 Ω con 0,22). Si marca abierto, está cortada o la punta sigue esmaltada.
     fuente: openstax-resistividad
   - id: s-senal
     titulo: Pasá un imán y mirá el signo
@@ -69,7 +69,7 @@ pasos:
     detalle: |-
       De A, una resistencia de 330 Ω. Entre el otro extremo de la resistencia y B, los dos LED en paralelo pero **invertidos**: la pata larga (ánodo) de uno junto a la corta del otro. Así cada uno conduce en un sentido y protege al otro de la tensión inversa (aguantan 6 V). No pongas uno solo.
 
-      Girá la manivela cada vez más rápido, sin pasar de 3 vueltas por segundo. Despacio se ve el parpadeo alternado; rápido parecen encendidos a la vez (filmalos en cámara lenta). Son tenues: miralos de frente y con poca luz. Con 4 V de pico pasan unos 5 mA; con 12 V, 25 mA, debajo del máximo de 30 mA.
+      Girá la manivela cada vez más rápido, sin pasar de 3 vueltas por segundo. Despacio se ve el parpadeo alternado; rápido parecen encendidos a la vez (filmalos en cámara lenta). Son tenues: miralos de frente y con poca luz. Con 4 V de pico pasan unos 5 mA; con 12 V, 25 mA, debajo del máximo de 30 mA. Si no prenden, armá el puente del paso siguiente y seguí «Si no prende, medí antes de tocar».
     fuente: tlhr5400
   - id: s-puente
     titulo: Rectificá con un puente y un capacitor
@@ -80,7 +80,7 @@ pasos:
 
       D3: ánodo en −, cátodo en A. D4: ánodo en −, cátodo en B.
 
-      El capacitor va entre los rieles: la pata larga a +, la franja del cuerpo a **−**. Al revés puede calentarse y reventar. Después, con el eje quieto y mirando dos veces la polaridad, del riel + a la resistencia de 330 Ω, de ahí a la pata larga de un LED, y la corta al riel −. Girá: el LED prende parejo y sigue un instante al frenar. Si no prende, medí entre los rieles: si hay más de 3 V, el LED está al revés: frená, porque invertido aguanta 6 V.
+      El capacitor va entre los rieles: la pata larga a +, la franja del cuerpo a **−**. Al revés puede calentarse y reventar. Después, con el eje quieto y mirando dos veces la polaridad, del riel + a la resistencia de 330 Ω, de ahí a la pata larga de un LED, y la corta al riel −. Girá: el LED prende parejo y sigue un instante al frenar. Si no prende, medí entre los rieles: si hay más de 2,5 V, el LED está al revés: frená, porque invertido aguanta 6 V.
     fuente: 1n5817
   - id: s-diagnostico
     titulo: Si no prende, medí antes de tocar
@@ -95,7 +95,7 @@ pasos:
 
       4. Entre 1 y 2,5 V: acercá las bobinas a 2 mm sin que rocen, o contá la relación del taladro, que quizá no multiplica.
 
-      5. Más de 3 V y el LED apagado: está al revés o quemado.
+      5. Más de 2,5 V y el LED apagado: está al revés o quemado.
   - id: s-grafico
     titulo: Medí tensión contra velocidad
     detalle: |-
@@ -112,7 +112,7 @@ pasos:
   - id: s-freno
     titulo: Sentí (o medí) el freno de Lenz
     detalle: |-
-      Desconectá el puente y sacá el eje del taladro: apoyalo en los dos apoyos, detrás del disco (a 10 y 50 mm), con las bobinas otra vez a 2 o 3 mm de los imanes. Dale un impulso con las puntas A y B separadas y cronometrá cuánto tarda en parar. Repetí con A y B unidas. Hacelo cinco veces cada uno.
+      Desconectá el puente y sacá el eje del taladro: apoyalo en los dos apoyos, detrás del disco (a 10 y 50 mm), con las bobinas otra vez a 2 o 3 mm de los imanes. Poné una tuerca a cada lado del apoyo más lejano, sin apretarlas contra él, para que el disco no se corra hacia las bobinas. Dale un impulso con las puntas A y B separadas y cronometrá cuánto tarda en parar. Repetí con A y B unidas. Hacelo cinco veces cada uno.
 
       En corto circula corriente (de 0,05 a 0,15 A de pico a 8 vueltas/s, sin peligro) y esa corriente se opone al movimiento: el rotor debería frenar antes. La diferencia puede ser chica frente al roce del eje; si no la medís, decilo así.
     fuente: openstax-faraday

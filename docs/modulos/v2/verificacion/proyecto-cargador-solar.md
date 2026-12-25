@@ -40,3 +40,8 @@ H1 a H7: **cerrados** (modelo declarado; columna de pérdidas reales igual a la 
 **H8 (menor): el multímetro está en la lista y el costo no dice que quedó afuera.** En `costo.nota`: «Panel 6 V USD 21; medidor USB USD 25; panel USB USD 14 a 92 (buscador, sin abrir); resistencias y conector estimados; sin power bank ni multímetro».
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)
+
+## Cierre final (2026-12-24, director)
+H8: aplicado con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos

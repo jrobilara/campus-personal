@@ -67,3 +67,8 @@ H1, H2, H4 y H5: **cerrados**. H3: cerrado en lo principal (bulón de 100 mm, ap
 **H8 (menor): dos huecos del diagnóstico.** En `s-diagnostico`, punto 5, «Más de 3 V» → «Más de 2,5 V» (entre 2,5 y 3 V no había indicación). Al final de `s-antiparalelo`: «Si no prenden, armá el puente del paso siguiente y seguí «Si no prende, medí antes de tocar».»
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 2 menores abiertos)
+
+## Cierre final (2026-12-24, director)
+H6 a H8: aplicado con el texto exacto del verificador.
+
+Estado del proyecto: APROBADO · 0 abiertos
