@@ -18,3 +18,21 @@ Leídas el 2026-12-25 con WebFetch (resume: se pidió el pasaje). Paráfrasis pr
 | w3.org/History/1989/proposal.html | marzo de 1989 |
 
 El tamaño de la pelota de fútbol (unos 22 cm) no tiene fuente: el texto manda medirla.
+
+## seguir-un-satelite
+| Fuente | Qué se tomó |
+|---|---|
+| celestrak.org/usage-policy.php | una descarga por actualización, GP cada 2 h, 403 |
+| celestrak.org/NORAD/documentation/gp-data-formats.php | OMM/JSON/CSV; TLE no admite más de 5 cifras |
+| celestrak.org/NORAD/elements/gp.php (25544 y 43641) | datos de prueba, época 24-12-2026 |
+| celestrak.org/NORAD/documentation/spacetrk.pdf (pdftotext) | §6 SGP4 y §13 caso 88888 |
+| openstax.org …/13-4-satellite-orbits-and-energy | período de órbita circular |
+| aa.usno.navy.mil/faq/GAST y /sun_approx | hora sideral y posición del Sol |
+| heavens-above.com PassSummary (Plaza de Mayo, pública; tz=UCT) | predicción publicada: 25 a 28-12-2026. Ojo: con `tz=UCTm3` el sitio mostró UTC+3 |
+| argentina.gob.ar …/conae/…/saocom | radar, humedad del suelo |
+| developer.android.com GnssStatus; github.com/barbeau/gpstest | estado de satélites en Android; GPSTest, Apache-2.0 |
+| gps.gov/gps-accuracy | 4,9 m a cielo abierto y causas de error |
+
+**Comprobación propia (no publicada):** SGP4 de órbita baja transcripto en el scratch; contra el caso 88888 difiere 11 m como máximo. Con él se midieron los errores del paso `s-error`.
+**Sin probar:** ver un paso en el cielo, la app de GNSS y un GPX real (se usó uno sintético). Los SVG se validaron como XML, no se miraron.
+No se usan cifras de los temas radio-satelites-y-gps ni ciencia-argentina.
