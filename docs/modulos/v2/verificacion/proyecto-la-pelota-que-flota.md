@@ -48,3 +48,18 @@ Aplicados los 5. Desde carpeta vacía: `prueba.cpp` pasa y falla al sacar el `ac
 
 - **P1:** tope que no cruza el centro y «nada entre sensor y pelota». **P3:** núcleo esp32 3.0 o posterior. **P4:** «Nueva línea».
 - **P5:** patas del AO3400A, soldador en materiales, prerrequisito y cuidados en seguridad.
+
+## Cierre de ronda 2 (2026-12-25, `git show 72d2b11`)
+
+Armado de nuevo desde carpeta vacía: `prueba.cpp` pasa (10,1 / 0,1 / 0,2 cm) y los dos `.ino` pasan el chequeo de sintaxis con cabeceras imitadas. Esquema: pasa.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| P1 | CERRADO | tope que no cruza el centro y «no puede haber rejilla ni tul» |
+| P2 | CERRADO | la prueba falla sin `acotar`, con solo el tope de arriba, sin anti-windup, sin mediana y con la derivada invertida |
+| P3, P4 | CERRADOS | núcleo 3.0 y «Nueva línea» |
+| P5 | CERRADO | patas (1 compuerta, 2 fuente, 3 drenador: SOT-23 habitual, de oficio), soldador, prerrequisito y seguridad |
+
+Hallazgos nuevos: ninguno. **Sigue sin comprobar:** compilación para ESP32, empuje del ventilador y lectura del sensor en el tubo.
+
+Estado del tema: APROBADO · 0 abiertos
