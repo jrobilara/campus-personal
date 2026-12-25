@@ -1,0 +1,198 @@
+tarjetas:
+  - id: t-suma-producto
+    frente: ¿Cuándo se suman cantidades de opciones y cuándo se multiplican?
+    dorso: Se suman si son casos alternativos que no se pisan; se multiplican si se hace una elección y después otra.
+    fuente: mcs
+  - id: t-dos-preguntas
+    frente: Antes de elegir la fórmula de conteo, ¿qué dos preguntas hay que contestar?
+    dorso: Si cambiar el orden da otro resultado y si se puede repetir.
+    fuente: mcs
+  - id: t-division
+    frente: ¿Por qué en el coeficiente binomial se divide por $k!$?
+    dorso: Porque cada grupo de $k$ elementos fue contado una vez por cada uno de sus $k!$ órdenes.
+    fuente: mcs
+  - id: t-pin
+    frente: ¿Cuántos PIN de 4 dígitos hay?
+    dorso: $10^4 = 10\,000$, porque importa el orden y se puede repetir.
+    fuente: mcs
+  - id: t-complemento
+    frente: Para calcular la probabilidad de "al menos uno", ¿qué conviene contar?
+    dorso: El complemento, "ninguno", y restarlo de 1.
+    fuente: mcs
+  - id: t-pares-cumple
+    frente: ¿Cuántos pares de personas hay en un grupo de 23?
+    dorso: $\binom{23}{2} = 253$.
+    fuente: mcs
+  - id: t-palomar
+    frente: Con 25 personas, ¿cuántas como mínimo comparten el mes de cumpleaños en algún mes?
+    dorso: Al menos 3, porque 25 es más que $2 \cdot 12$.
+    fuente: mcs
+  - id: t-pascal
+    frente: ¿Qué dice la identidad de Pascal?
+    dorso: Que $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$, según un elemento dado entre o no en el grupo.
+    fuente: mcs
+  - id: t-union
+    frente: ¿Qué hay que restar al sumar los tamaños de dos conjuntos para obtener la unión?
+    dorso: El tamaño de la intersección, que quedó contado dos veces.
+    fuente: mit1805
+  - id: t-colisiones
+    frente: ¿Con cuántas claves, en orden de magnitud, empiezan a ser probables las colisiones en un hash de $d$ valores?
+    dorso: Con unas $\sqrt{d}$, no con unas $d$.
+    fuente: mcs
+
+ejercicios:
+  - id: e-cargos
+    tipo: numerico
+    enunciado: En un equipo de 10 personas hay que elegir a quien preside, a quien lleva la tesorería y a quien hace de secretaría. Nadie puede ocupar dos cargos. ¿De cuántas formas se puede?
+    respuesta: 720
+    tolerancia:
+      absoluta: 0
+    unidad: formas
+    explicacion: |
+      Los cargos son distintos, así que importa el orden, y no se repite: $10 \cdot 9 \cdot 8 = 720$.
+    erroresComunes:
+      - valor: 120
+        explicacion: Eso es $\binom{10}{3}$, para un grupo sin cargos.
+      - valor: 1000
+        explicacion: Eso permite que la misma persona tenga dos cargos.
+    fuente: mit1805
+  - id: e-comision-al-menos
+    tipo: numerico
+    enunciado: Hay 5 personas de desarrollo y 4 de calidad. ¿Cuántas comisiones de 4 personas tienen al menos una de calidad?
+    respuesta: 121
+    tolerancia:
+      absoluta: 0
+    unidad: comisiones
+    explicacion: |
+      Por el complemento: todas las comisiones menos las que son solo de desarrollo. $\binom{9}{4} - \binom{5}{4} = 126 - 5 = 121$.
+    erroresComunes:
+      - valor: 224
+        explicacion: Elegiste primero una persona de calidad y después 3 cualesquiera, $4 \cdot \binom{8}{3}$. Las comisiones con dos o más de calidad quedaron contadas varias veces.
+      - valor: 126
+        explicacion: Ese es el total de comisiones. Faltan restar las 5 sin nadie de calidad.
+    fuente: mit1805
+  - id: e-divisibles
+    tipo: numerico
+    enunciado: ¿Cuántos enteros entre 1 y 1000 son divisibles por 3 o por 5 (o por los dos)?
+    respuesta: 467
+    tolerancia:
+      absoluta: 0
+    unidad: números
+    explicacion: |
+      Divisibles por 3 hay 333; por 5, 200; por los dos (por 15), 66. Entonces $333 + 200 - 66 = 467$.
+    erroresComunes:
+      - valor: 533
+        explicacion: Sumaste sin restar los múltiplos de 15, que quedaron dos veces.
+    fuente: mit1805
+  - id: e-orden-complemento
+    tipo: ordenar
+    enunciado: Ordená el cálculo de la probabilidad de que, en un grupo de 23, al menos dos cumplan el mismo día (365 días parejos).
+    pasos:
+      - Dar vuelta la pregunta, porque el contrario de "al menos dos coinciden" es "todos cumplen en días distintos".
+      - Calcular la probabilidad de ese contrario, que es (365·364·…·343) / 365^23.
+      - Restar de 1 la probabilidad del contrario.
+      - Comparar el resultado con 0,5 para saber si la apuesta conviene.
+    explicacion: El cociente de todos distintos da 0,493, así que la coincidencia tiene 0,507, apenas más que la mitad.
+    fuente: mcs
+  - id: e-parejas-cajas
+    tipo: emparejar
+    enunciado: Uní cada situación con la cantidad de formas.
+    pares:
+      - { izquierda: Claves de 3 letras elegidas entre A y H pudiendo repetir, derecha: "512" }
+      - { izquierda: "Podio (oro, plata y bronce) entre 8 corredores", derecha: "336" }
+      - { izquierda: Elegir 3 de 8 personas para un equipo, derecha: "56" }
+      - { izquierda: "Pedir 3 bochas de helado entre 8 gustos, pudiendo repetir y sin que importe el orden", derecha: "120" }
+    distractores: ["24", "40320"]
+    explicacion: Son $8^3 = 512$, $8 \cdot 7 \cdot 6 = 336$, $\binom{8}{3} = 56$ y $\binom{10}{3} = 120$.
+    fuente: mcs
+  - id: e-vf-183
+    tipo: verdadero-falso
+    enunciado: Para que la probabilidad de que dos personas compartan cumpleaños pase el 50 % hacen falta al menos 183, la mitad de 366.
+    respuesta: false
+    justificacion: Alcanzan 23, con 365 días parejos. Lo que cuenta son los pares (253 con 23 personas), no las personas.
+    fuente: mcs
+
+problemas:
+  - id: p-simular-cumple
+    enunciado: "Escribí un programa que sortee 23 cumpleaños (enteros de 0 a 364) y anote si hubo alguno repetido; repetilo 10 000 veces y calculá la fracción. Corrélo con 20 semillas distintas y contá cuántas dan más de 0,5. El valor exacto es 0,507 y el error típico de cada corrida ronda 0,005, así que alguna puede dar menos (en 200 corridas mías, 189 dieron más de 0,5)."
+    fuente: mcs
+    ubicacion: "§16.4"
+    dificultad: basico
+  - id: p-poker
+    enunciado: Contá cuántas manos de 5 cartas (de un mazo de 52, 4 palos y 13 valores) tienen exactamente un par, y dividí por el total de manos para obtener la probabilidad. Revisá que no estés contando dos veces.
+    fuente: mcs
+    ubicacion: "§14.7"
+    dificultad: intermedio
+  - id: p-hash-32
+    enunciado: Calculá con un programa la menor cantidad de claves para la que la probabilidad de alguna colisión supera el 50 % con hashes de 16 bits, y comparalo con la raíz cuadrada de la cantidad de valores posibles.
+    fuente: mcs
+    ubicacion: "§16.4"
+    dificultad: avanzado
+
+trivia:
+  - id: q-remeras
+    pregunta: Con 4 remeras, 3 pantalones y 2 pares de zapatillas, ¿cuántos conjuntos distintos armás?
+    opciones:
+      - { texto: "24", correcta: true }
+      - { texto: "9" }
+      - { texto: "14" }
+      - { texto: "12" }
+    explicacion: Se elige una de cada cosa, así que se multiplica.
+    dificultad: basico
+    fuente: mcs
+    ubicacion: §14.2
+  - id: q-cinco-fila
+    pregunta: ¿De cuántas formas se pueden ordenar 5 libros distintos en un estante?
+    opciones:
+      - { texto: "120", correcta: true }
+      - { texto: "25" }
+      - { texto: "3125" }
+      - { texto: "32" }
+    explicacion: Son 5 factorial.
+    dificultad: basico
+    fuente: mit1805
+    ubicacion: §2.4.1
+  - id: q-simetria
+    pregunta: ¿Cuánto vale elegir 18 elementos entre 20, comparado con elegir 2 entre 20?
+    opciones:
+      - { texto: Es igual, correcta: true }
+      - { texto: Es 9 veces más }
+      - { texto: Es 18 veces más }
+      - { texto: Es la novena parte }
+    explicacion: Elegir los 18 que entran es lo mismo que elegir los 2 que quedan afuera.
+    dificultad: intermedio
+    fuente: mcs
+    ubicacion: §14.5
+  - id: q-medias
+    pregunta: Hay medias sueltas de 3 colores. ¿Cuántas tenés que sacar a ciegas para asegurar un par del mismo color?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "3" }
+      - { texto: "2" }
+      - { texto: "6" }
+    explicacion: Con 3 podrían ser las tres distintas; la cuarta repite color por el palomar.
+    dificultad: basico
+    fuente: mcs
+    ubicacion: §14.8
+  - id: q-anagramas
+    pregunta: ¿Cuántos ordenamientos distintos tienen las letras de la palabra ANA?
+    opciones:
+      - { texto: "3", correcta: true }
+      - { texto: "6" }
+      - { texto: "2" }
+      - { texto: "9" }
+    explicacion: Son 3 factorial dividido 2 factorial por las dos A.
+    dificultad: intermedio
+    fuente: mcs
+    ubicacion: §14.6
+  - id: q-contrasena
+    pregunta: Sorteadas al azar, ¿qué clave tiene más posibilidades?
+    opciones:
+      - { texto: 12 letras minúsculas, correcta: true }
+      - { texto: "8 caracteres entre letras de los dos casos y dígitos" }
+      - { texto: 16 dígitos }
+      - { texto: 6 caracteres cualesquiera entre 94 }
+    explicacion: "26 a la 12 es cerca de 9,5 por 10 a la 16; le siguen 16 dígitos (10 a la 16), 62 a la 8 y 94 a la 6."
+    dificultad: avanzado
+    fuente: mcs
+    ubicacion: §14.2.4

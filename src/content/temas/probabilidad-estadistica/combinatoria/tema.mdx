@@ -1,0 +1,151 @@
+---
+titulo: "Combinatoria: contar sin enumerar"
+area: probabilidad-estadistica
+orden: 5
+resumen: Cuántas contraseñas, manos o coincidencias hay sin listarlas, cuándo importa el orden y por qué con 23 personas ya conviene apostar a que dos cumplen años el mismo día.
+materias:
+  - carrera: ing-informatica
+    codigo: "3621"
+    nombre: Matemática Discreta
+  - carrera: ing-informatica
+    codigo: "3651"
+    nombre: Probabilidad y Estadística
+prerrequisitos: []
+nivel: basico
+minutos: 15
+fuentes:
+  - id: mcs
+    tipo: libro
+    autor: Eric Lehman, F. Thomson Leighton y Albert R. Meyer
+    titulo: Mathematics for Computer Science
+    edicion: revisión del 18 de mayo de 2015 (MIT OpenCourseWare, libro abierto)
+    ubicacion: "§14.2 a §14.6, §14.8 a §14.10 y §16.4"
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook2.pdf
+  - id: mit1805
+    tipo: curso-abierto
+    autor: Jeremy Orloff y Jonathan Bloom (MIT OpenCourseWare)
+    titulo: 18.05 Introduction to Probability and Statistics, lecturas de clase
+    edicion: Spring 2022
+    ubicacion: "Reading 1b (Counting and Sets), §2.3 y §2.4"
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class01-prep-b.pdf
+    academica: true
+  - id: nist-63b
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management"
+    ubicacion: "Appendix A, Strength of Passwords"
+    url: https://pages.nist.gov/800-63-4/sp800-63b/passwords/
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La apuesta de la oficina">
+
+Lunes, hora del café. En la oficina son 23. Alguien te ofrece: "Mil pesos a que no hay dos que cumplan años el mismo día". Aceptás vos la contraria: que sí hay.
+
+A primera vista parece regalarle la plata: 23 personas y 365 días. Sin embargo, si los cumpleaños cayeran al azar y parejo en el año, ganás un poco más de la mitad de las veces (50,7 %). Los números de la apuesta son inventados; la cuenta, no.
+
+¿Cómo se calcula algo así sin escribir todas las formas de repartir 23 cumpleaños?
+
+</CasoReal>
+
+<Intuicion>
+
+**Combinatoria** es contar sin listar. Casi todo sale de dos reglas:
+
+- **Suma:** si algo se hace de una forma **o** de otra, y no se pueden las dos a la vez, sumás.
+- **Producto:** si se hace una cosa **y después** otra, multiplicás<Cita f="mcs" loc="§14.2" />.
+
+Con 3 remeras y 4 pantalones hay $3 \cdot 4 = 12$ conjuntos<Cita f="mit1805" loc="§2.3.2" />. El producto sigue valiendo si lo que queda para elegir depende de lo anterior, mientras la **cantidad** de opciones no cambie<Cita f="mit1805" loc="§2.3.2" />: en un podio de 8 corredores hay $8 \cdot 7 \cdot 6$.
+
+<Analogia titulo="Fila o bolsa">
+
+Elegir en **fila** es como sentar gente en sillas numeradas: cambiar dos de lugar es otro resultado. Elegir en **bolsa** es como armar un equipo: entra o no entra, y el orden no dice nada. La analogía se queda corta cuando se puede repetir, porque una persona no ocupa dos sillas, pero un dígito sí aparece dos veces en un PIN.
+
+</Analogia>
+
+Una bolsa tiene un nombre: **coeficiente binomial** $\binom{n}{k}$, las formas de elegir $k$ entre $n$. Ya te apareció en la binomial: cuenta en cuántos órdenes pueden caer los éxitos. Miralo con una moneda.
+
+<SimDistribucion distribucion="binomial" parametros={{ n: 5, p: 0.5 }} mostrarIntervalo consigna="Con n = 5 y p = 0,5 poné desde y hasta en 2: ¿qué probabilidad sale? Multiplicala por 32. Después probá n = 10 con desde y hasta en 5." />
+
+Sale 0,3125, que por las $2^5 = 32$ secuencias da $10 = \binom{5}{2}$.
+
+Contar también avisa cuándo algo explota. Elegir pares crece como $n^2$; elegir subconjuntos cualesquiera, como $2^n$.
+
+<SimAlgoritmo modo="crecimiento" n={20} funciones={["n²", "2ⁿ"]} consigna="Anotá las operaciones de n² y de 2ⁿ con n = 20 y con n = 40. ¿Cuál se multiplicó por cuatro y cuál por un millón?" />
+
+<Ojo titulo="Primero la pregunta, después la fórmula">
+
+Antes de elegir fórmula, contestá dos cosas: **¿cambiar el orden da otro resultado?** y **¿se puede repetir?** La palabra "combinación" de la calle engaña: la "combinación" de un candado importa en qué orden va.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Las cuatro cajas
+
+Elegís $k$ cosas entre $n$ tipos:
+
+| | Con repetición | Sin repetición |
+|---|---|---|
+| **Importa el orden** | $n^k$ | $\dfrac{n!}{(n-k)!}$ (variaciones) |
+| **No importa** | $\dbinom{n+k-1}{k}$ | $\dbinom{n}{k}$ (combinaciones) |
+
+La primera es la regla del producto<Cita f="mcs" loc="§14.2" />. La segunda, la de las listas sin repetir, que algunos libros llaman permutaciones de $k$ entre $n$<Cita f="mit1805" loc="§2.4.3" />. Con $k = n$ son las **permutaciones**: $n!$<Cita f="mit1805" loc="§2.4.1" />.
+
+Para la bolsa sin repetir, contás las filas y dividís por las $k!$ formas de ordenar cada una (**regla de la división**)<Cita f="mcs" loc="§14.4 y §14.5" />:
+
+<Formula nombre="Coeficiente binomial" tex="\binom{n}{k}=\frac{n!}{k!\,(n-k)!}">
+
+$n$ elementos distintos, se eligen $k$, con $0 \le k \le n$ y $0! = 1$<Cita f="mcs" loc="§14.5.1" />.
+
+</Formula>
+
+Con $n = 4$ (A, B, C, D) y $k = 2$, las cajas dan 16, 12, 10 y 6. Listalas una vez y no te las olvidás.
+
+La caja de abajo a la izquierda es la de las donas: $k$ donas de $n$ sabores. Cada elección se escribe como una tira de ceros (donas) y unos (cambios de sabor), y por eso es un binomial<Cita f="mcs" loc="§14.5.3" />. 5 helados de 3 gustos: $\binom{7}{5} = 21$.
+
+Si hay **letras repetidas**, también se divide: CASAS tiene $5!/(2!\,2!) = 30$ anagramas<Cita f="mcs" loc="§14.6.2" />.
+
+### Pascal
+
+$$\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$$
+
+Se lee sin álgebra: fijate en un elemento; o entra en el grupo (elegís $k-1$ del resto) o no entra (elegís $k$ del resto)<Cita f="mcs" loc="§14.10.1" />. Es la regla de la suma, y arma el triángulo de Pascal.
+
+### Por el complemento
+
+"Al menos uno" casi siempre se cuenta al revés: **total menos los que no tienen ninguno**. Para la oficina, con 365 días parejos e independientes<Cita f="mcs" loc="§16.4" />:
+
+$$P(\text{alguna coincidencia}) = 1 - \frac{365 \cdot 364 \cdots 343}{365^{23}} \approx 0{,}507$$
+
+No hacen falta 183 personas: lo que importa son los **pares**, y con 23 hay $\binom{23}{2} = 253$.
+
+### Inclusión-exclusión y palomar
+
+Si dos conjuntos se solapan, la suma cuenta dos veces lo común<Cita f="mit1805" loc="§2.3.1" />:
+
+$$|A \cup B| = |A| + |B| - |A \cap B|$$
+
+Con tres, restás los tres cruces de a dos y volvés a sumar el de los tres<Cita f="mcs" loc="§14.9" />.
+
+El **principio del palomar** (*pigeonhole*): si hay más palomas que nidos, algún nido tiene dos. Más fuerte: con más de $k \cdot m$ palomas en $m$ nidos, alguno tiene al menos $k + 1$<Cita f="mcs" loc="§14.8" />. Con 13 personas, dos cumplen el mismo mes, **seguro**. El cumpleaños, en cambio, habla de probabilidad: con 23 no es seguro nada.
+
+### Dónde te lo vas a cruzar
+
+Una **tabla hash** que reparte claves al azar tiene el mismo problema: con $d$ valores posibles, las colisiones se vuelven probables cuando las claves son del orden de $\sqrt{d}$<Cita f="mcs" loc="§16.4" />. Con hashes de 32 bits ($d = 2^{32}$), con 77 164 claves la probabilidad de alguna colisión ya pasa el 50 % (cuenta propia).
+
+Una **contraseña** sorteada de largo $L$ con $A$ símbolos tiene $A^L$ posibilidades: $62^8 \approx 2{,}18 \times 10^{14}$ y $26^{12} \approx 9{,}54 \times 10^{16}$, unas 437 veces más. Vale solo si se **sortea** parejo. La gente elige de forma predecible; por eso NIST pone el acento en el largo y en rechazar contraseñas conocidas o filtradas, no en exigir símbolos<Cita f="nist-63b" />.
+
+<Profundizar titulo="Contar de dos maneras">
+
+Muchas identidades salen de contar lo mismo por dos caminos, sin hacer cuentas<Cita f="mcs" loc="§14.10" />. Los subconjuntos de $n$ elementos son $2^n$ (cada uno entra o no)<Cita f="mcs" loc="§14.2.2" />. También son los de tamaño 0, más los de tamaño 1, y así hasta $n$. Entonces
+
+$$\sum_{k=0}^{n} \binom{n}{k} = 2^n$$
+
+Con $n = 5$: $1 + 5 + 10 + 10 + 5 + 1 = 32$, el mismo 32 de las monedas.
+
+</Profundizar>
+
+</Formal>
