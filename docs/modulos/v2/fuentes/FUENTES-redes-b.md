@@ -33,3 +33,30 @@
 Código: el script de Profundizar se corrió con Python 3.12 y `cryptography` 41; los comandos `openssl` se probaron (OpenSSL 3.0) contra un sitio público. Las claves las genera el script y son de ejemplo. El caso de la oficina es inventado.
 
 Sin abrir: Kurose y Ross (no es libre); se usan los artículos de CCS 2019 y NDSS 2017 como fuente académica.
+
+## criptografia
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta |
+|---|---|---|---|---|
+| 1 | El sistema no debe depender del secreto del método | Intuición, t-kerckhoffs | kerckhoffs | principios resumidos, punto 2 |
+| 2 | Base64 no da confidencialidad | Tabla, q-b64 | rfc4648 | §12 |
+| 3 | DES de 56 bits quedó corto y fue retirado; AES 128/192/256 | §simétrico | boneh-shoup, fips46, fips197 | cap. 4; ficha de retiro; FIPS 197 |
+| 4 | ECB deja ver patrones; AEAD | §simétrico, p-ecb | boneh-shoup | §4.1.4, cap. 9 |
+| 5 | Repetir IV en GCM permite falsificar | §simétrico, t-nonce | sp38d | §8 |
+| 6 | Preimagen, colisiones, cumpleaños | §hash, q-cumple | boneh-shoup | cap. 8 |
+| 7 | HMAC | §hash, q-hmac | rfc2104 | §1 y §2 |
+| 8 | Sal, hash lento, largos 15/8, sin composición ni rotación | §contraseñas | sp63b | §3.1.1.2 |
+| 9 | Sal obliga a atacar cuenta por cuenta (500 × 2000, números inventados) | e-diccionario | boneh-shoup | §18.4.1 |
+| 10 | Parámetros de Argon2id | Tabla, t-argon2 | owasp-claves, rfc9106 | sección Argon2id; §4 |
+| 11 | Logaritmo discreto; DH; intermediario | §DH | boneh-shoup, dh76 | §10.4, §10.7 |
+| 12 | RSA; OAEP y PSS | §RSA | rsa78, rfc8017 | artículo; §7, §8 |
+| 13 | RSA de menos de 2048 bits no es apropiado | §RSA | rfc9846 | apéndice C.2 |
+| 14 | Miller-Rabin; firmas de FIPS 186-5; DSA ya no genera firmas | §aritmética, §curvas | fips186 | apéndice B.3, introducción |
+| 15 | Curvas con claves más cortas; firmar y verificar | §curvas | boneh-shoup | cap. 15, cap. 13 |
+| 16 | ML-KEM, ML-DSA, SLH-DSA (13/8/2024) | §poscuántico | fips203, fips204, fips205 | resúmenes |
+| 17 | Desaconsejados tras 2030, prohibidos tras 2035; simétricos de 128 bits; harvest now | §poscuántico, e-vf-grover | ir8547 | versión final de octubre de 2026, §4.1 |
+| 18 | Grover: raíz cuadrada | §poscuántico | boneh-shoup | §4.3.4 |
+
+Números de juguete calculados con script (DH 23/5, RSA 61×53 y 5×11, «hola»/«holb» = 129 bits). El código de Profundizar se corrió con Node 24.22 (`argon2Sync` existe desde Node 24.7), sin dependencias. El caso de las contraseñas es inventado.
+
+## Pedidos al director
+- `criptografia` sin `matematica-fisica/logica-e-induccion` en prerrequisitos hasta que se publique su tramo (plan).
