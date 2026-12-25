@@ -141,7 +141,7 @@ La relación entre corriente de colector y de base, $\beta$ (o $h_{FE}$ en la ho
 | 100 | 0,69 mA | 5,7 V |
 | 300 | 2,1 mA | no llega: el transistor satura |
 
-**Forma firme:** divisor de 47 kΩ y 10 kΩ en la base y una resistencia de 1 kΩ en el emisor. La del emisor se corrige sola: si la corriente sube, sube la tensión del emisor, queda menos tensión entre base y emisor y la corriente vuelve<Cita f="fiore-semi" loc="§5.4 y §5.5, Emitter Feedback Bias" />. Haciendo las cuentas con $V_{BE} = 0{,}7$ V y el equivalente de Thévenin del divisor (1,58 V y 8,2 kΩ), la corriente de colector queda entre 0,80 mA ($\beta = 100$) y 0,85 mA ($\beta = 300$). El colector queda cerca de 5,2 V, en el medio.
+**Forma firme:** divisor de 47 kΩ y 10 kΩ en la base y una resistencia de 1 kΩ en el emisor. La del emisor se corrige sola: si la corriente sube, sube la tensión del emisor, queda menos tensión entre base y emisor y la corriente vuelve<Cita f="fiore-semi" loc="§5.4 y §5.5, Emitter Feedback Bias" />. Para la cuenta, el divisor se reemplaza por algo que desde la base se ve igual: una fuente de 1,58 V (su salida sin carga) en serie con 8,2 kΩ (47 kΩ en paralelo con 10 kΩ). Es su **equivalente de Thévenin**. Con $V_{BE} = 0{,}7$ V la corriente de emisor es $I_E \approx (1{,}58 - 0{,}7)/(1000 + 8200/\beta)$: la $\beta$ solo pesa en el término chico. La de colector es apenas menor, y queda entre 0,80 mA ($\beta = 100$) y 0,85 mA ($\beta = 300$). El colector queda cerca de 5,2 V, en el medio.
 
 ### Pequeña señal: la recta tangente
 
@@ -149,7 +149,7 @@ Alrededor del punto Q, la curva exponencial del transistor se parece a una recta
 
 <Formula nombre="Transconductancia del BJT" tex="g_m = \frac{I_C}{V_T}, \qquad r'_e = \frac{1}{g_m} \approx \frac{26\ \text{mV}}{I_C}">
 
-$V_T = kT/q$, unos 26 mV a temperatura ambiente<Cita f="fiore-semi" loc="cap. 7, ec. 7.3" />.
+$r'_e$ es la resistencia que la juntura base-emisor le muestra a la señal, vista desde el emisor. $g_m$ va en siemens: 31 mS son 31 mA por volt. $V_T = kT/q$, unos 26 mV a temperatura ambiente<Cita f="fiore-semi" loc="cap. 7, ec. 7.3" />.
 
 </Formula>
 
@@ -177,13 +177,13 @@ Con $R_C = 4{,}7$ kΩ y $r'_e = 32{,}5$ Ω:
 | 10 kΩ | 3197 Ω | −98 | −24 |
 | 8 Ω (parlante) | 7,99 Ω | −0,25 | −0,06 |
 
-La última fila es el caso: la carga de 8 Ω aplasta el colector. Lo mismo vale en MOSFET: cualquier carga baja la ganancia sin carga<Cita f="mit-l19" loc="efecto de la carga" />.
+La última fila es el caso: la carga de 8 Ω aplasta el colector. Y también explica la deformación. Cuando la señal apaga el transistor, la corriente solo puede bajar los 0,8 mA que tenía en reposo: sobre 8 Ω son 6,4 mV, y ahí la onda se recorta. Además, un celular entrega cientos de milivolts (criterio de oficio), muy por encima de los 10 mV en los que la curva todavía parece una recta. Hace falta una etapa que entregue corriente, y es lo que viene más abajo. Lo mismo vale en MOSFET: cualquier carga baja la ganancia sin carga<Cita f="mit-l19" loc="efecto de la carga" />.
 
 Dejar parte de la resistencia de emisor sin puentear es la **degeneración**: baja la ganancia, pero la hace depender más de resistencias y menos de $r'_e$, reduce la distorsión y sube la impedancia de entrada<Cita f="fiore-semi" loc="§7.3, resistencia de degeneración" />. Es realimentación a escala de una sola etapa.
 
 ### Impedancias y etapas en cadena
 
-La **impedancia de entrada** es cuánto "carga" la etapa a la anterior: el divisor en paralelo con $\beta(r'_e + r_E)$<Cita f="fiore-semi" loc="§7.3, ecs. 7.5 y 7.6" />. Sin degeneración y con $\beta = 100$ son unos 2,3 kΩ. La **de salida** del emisor común es aproximadamente $R_C$, 4,7 kΩ. Si conectás dos etapas iguales, la segunda forma un divisor con la salida de la primera y le llega solo un tercio ($2{,}3/(4{,}7+2{,}3)$). Por eso las ganancias no se multiplican sin mirar.
+La **impedancia de entrada** es la resistencia que la etapa le muestra a la señal que llega: cuanto más **baja**, más carga a la etapa anterior. Vale el divisor en paralelo con $\beta(r'_e + r_E)$<Cita f="fiore-semi" loc="§7.3, ecs. 7.5 y 7.6" />. Sin degeneración y con $\beta = 100$ son unos 2,3 kΩ. La **de salida** del emisor común es aproximadamente $R_C$, 4,7 kΩ. Si conectás dos etapas iguales, la segunda forma un divisor con la salida de la primera y le llega solo un tercio ($2{,}3/(4{,}7+2{,}3)$). Por eso las ganancias no se multiplican sin mirar.
 
 ### El seguidor: ganancia 1 y sirve igual
 
@@ -202,7 +202,7 @@ Dos transistores que comparten una misma corriente de cola (*tail*) forman un **
 | AB | un poco más de medio | entre A y B | un poco de consumo en reposo |
 | D | actúa como llave | tiende a 100 % con piezas ideales | más circuito, con modulación y filtro<Cita f="fiore-semi" loc="cap. 14" /> |
 
-En clase B pura, los dos transistores no conducen hasta que la señal supera unos ±0,7 V, y esa zona muerta deforma sobre todo las señales chicas<Cita f="fiore-semi" loc="cap. 9, distorsión de cruce" />. La clase AB la corrige dándoles una corriente de reposo chica, típicamente con dos diodos, que imitan la juntura base-emisor mejor que un par de resistencias<Cita f="fiore-semi" loc="cap. 9, clase AB" />.
+En clase B pura, los dos transistores no conducen hasta que la señal supera unos ±0,7 V, y esa zona muerta deforma sobre todo las señales chicas<Cita f="fiore-semi" loc="cap. 9, distorsión de cruce" />. La clase AB la corrige dándoles una corriente de reposo chica, típicamente con dos diodos, que imitan la juntura base-emisor mejor que un par de resistencias<Cita f="fiore-semi" loc="cap. 9, clase AB" />. No es un detalle: un transistor bipolar caliente conduce más, eso lo calienta más, y puede terminar destruido (**embalamiento térmico**, *thermal runaway*)<Cita f="fiore-semi" loc="§9.3" />. Los diodos van pegados a los transistores o a su disipador, para que se calienten con ellos y bajen la polarización a tiempo (criterio de oficio).
 
 Para escuchar algo sin diseñar la salida, existe el integrado: el **LM386** trabaja de 4 a 12 V, trae ganancia 20 (ajustable hasta 200), maneja cargas de 4 a 32 Ω y en la aplicación típica entrega al parlante a través de un capacitor de 250 µF, más 10 Ω y 0,05 µF en serie de la salida a masa<Cita f="ti-lm386" loc="§9.2.1, figura 9-1" />. El parlante tiene que aguantar la potencia (mirá su hoja). Con un parlante de 8 Ω y pilas, empezá con el volumen bajo y sin auriculares.
 

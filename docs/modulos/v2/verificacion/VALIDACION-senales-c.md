@@ -563,3 +563,9 @@ Después se genera el archivo que se carga. En la mayoría de las FPGA esa confi
 ```
 
 **Estado: APROBADOS CON ARREGLOS** (19 hallazgos, 30 cambios).
+
+## Cierre (2026-12-25, director)
+
+Los 30 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
