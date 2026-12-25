@@ -343,8 +343,8 @@ export function verificarMundo(mundo: MundoContenido, opciones: OpcionesIntegrid
 
 /** Las áreas de v1: piso de lo que tiene que seguir visible. */
 export const AREAS_V1 = ['analisis-datos', 'arquitecturas', 'servidores', 'matematica-fisica', 'probabilidad-estadistica', 'soporte'] as const;
-/** Las que `final: true` exige completas (SPEC v2). `senales-control` es del SPEC-2 y todavía no entra en el candado. */
-export const AREAS_FINAL = [...AREAS_V1, 'electronica', 'energia', 'informatica', 'redes-seguridad', 'ia', 'software-gestion', 'cultura-general'] as const;
+/** Las que `final: true` exige completas (SPEC v2 y SPEC-2). */
+export const AREAS_FINAL = [...AREAS_V1, 'electronica', 'energia', 'informatica', 'redes-seguridad', 'ia', 'software-gestion', 'cultura-general', 'senales-control'] as const;
 
 /** Un proyecto se ve con su área visible y ≥1 tema visible; los temas ocultos se omiten (sin enlaces rotos). */
 export function proyectosQueSeVen<T extends { data: Proyecto }>(proyectos: T[], areas: ReadonlySet<string>, temas: ReadonlySet<string>): T[] {
@@ -473,7 +473,7 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
   if (cob.final) {
     (['visibles', 'trivia', 'proyectos'] as const).forEach((k) => {
       const faltan = AREAS_FINAL.filter((a) => areasIds.has(a) && !cob[k].includes(a));
-      if (faltan.length) mal(k, `con final: true van las 13 áreas (falta: ${faltan.join(', ')})`);
+      if (faltan.length) mal(k, `con final: true van las ${AREAS_FINAL.length} áreas (falta: ${faltan.join(', ')})`);
     });
     AREAS_V1.filter((a) => !cob.profundizadas.includes(a)).forEach((a) => mal('profundizadas', `con final: true falta "${a}"`));
     if (!cob.materias) mal('materias', 'con final: true tiene que estar en true');

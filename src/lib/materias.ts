@@ -1,7 +1,7 @@
 // Lo puro de /materias/: agrupar el plan y decir qué pasa con cada materia.
 export const CARRERAS = [
   { id: 'ing-informatica', nombre: 'Ingeniería en Informática', aviso: null },
-  { id: 'ing-electronica', nombre: 'Ingeniería Electrónica', aviso: 'Solo por nombre: el plan no trae los contenidos de las materias. Los temas que ves se eligieron por el nombre de cada una.' },
+  { id: 'ing-electronica', nombre: 'Ingeniería Electrónica', aviso: 'Solo por nombre: el plan no trae los contenidos de las materias ni qué hay que aprobar antes de cada una. Los temas se eligieron por el nombre. Los números E01 a E37 son el orden en el plan, no un código de la facultad.' },
   { id: 'lic-gestion-tecnologia', nombre: 'Licenciatura en Gestión de Tecnología', aviso: 'Solo por nombre: la universidad no publica sus contenidos.' },
 ] as const;
 
@@ -34,6 +34,7 @@ const SIN_TEMAS = {
   'proyecto-final': 'Es el trabajo final: no lleva temas.',
   'programa-no-publicado': 'La universidad no publicó su programa.',
   'programa-sin-relevar': 'Programa sin verificar. Falta leer su programa.',
+  'fuera-de-alcance': 'Queda fuera del campus: no lleva temas.',
   'solo-por-nombre': 'Todavía no hay temas.',
 } as const;
 
@@ -44,3 +45,14 @@ export function explicarMateria(m: { exigeCobertura: boolean; motivo?: keyof typ
   if (m.motivo === 'solo-por-nombre') return 'Relación solo por nombre.';
   return null;
 }
+
+/** En la cabecera de un tema: las de Electrónica van aparte, porque su plan no dice de qué universidad es. */
+export function materiasPorRotulo<M extends { carrera: string }>(materias: M[]) {
+  return [
+    { rotulo: 'UNLaM', materias: materias.filter((m) => m.carrera !== 'ing-electronica') },
+    { rotulo: 'Electrónica, solo por nombre', materias: materias.filter((m) => m.carrera === 'ing-electronica') },
+  ].filter((g) => g.materias.length > 0);
+}
+
+/** Lo que va antes de cada ítem de una lista de `n`: «A, B y C». */
+export const unirConY = (n: number): string[] => Array.from({ length: n }, (_, i) => (i === 0 ? '' : i === n - 1 ? ' y ' : ', '));

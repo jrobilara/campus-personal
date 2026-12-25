@@ -12,6 +12,7 @@ import { sinFormato, textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
 import { url } from '../lib/url';
 import type { Area } from '../contenido/esquemas';
 import type { TemaCargado } from '../contenido/campus';
+import { materiasPorRotulo } from '../lib/materias';
 
 interface Props {
   tema: TemaCargado;
@@ -58,7 +59,7 @@ const indice = [
               <span>{NIVEL_TEXTO[data.nivel]}</span>
             </span>
             <span>{data.minutos} min</span>
-            {data.materias.length > 0 && <span>UNLaM: {data.materias.map((m) => `${m.nombre} (${m.codigo})`).join(' · ')}</span>}
+            {materiasPorRotulo(data.materias).map((g) => <span>{g.rotulo}: {g.materias.map((m) => `${m.nombre} (${m.codigo})`).join(' · ')}</span>)}
           </div>
           {data.prerrequisitos.length > 0 && (
             <p class="meta" style="margin-top:.7rem">

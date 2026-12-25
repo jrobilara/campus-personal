@@ -88,6 +88,26 @@ describe('contenido real', () => {
     expect(areas.map((a) => a.orden)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
     expect(areas.filter((a) => (RUTAS_RESERVADAS as readonly string[]).includes(a.id))).toEqual([]);
   });
+  it('cada color de área contrasta (AA, 4,5) sobre el fondo y las tarjetas, en claro y oscuro', () => {
+    const css = readFileSync(resolve(import.meta.dirname, '../src/styles/tokens.css'), 'utf8');
+    const [claro, oscuro] = css.split(":root[data-theme='dark']") as [string, string];
+    const token = (bloque: string, nombre: string) => bloque.match(new RegExp(`--${nombre}: (#[0-9a-f]{6})`))![1]!;
+    const luz = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const contraste = (a: string, b: string) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+    for (const a of (leerYaml('areas.yaml') as unknown[]).map((x) => esquemaArea.parse(x))) {
+      for (const fondo of ['papel', 'superficie']) {
+        expect(contraste(a.color, token(claro, fondo)), `${a.id} claro sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
+        expect(contraste(a.colorOscuro, token(oscuro, fondo)), `${a.id} oscuro sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+  it('el área senales-control lleva el nombre y la descripción del plan', () => {
+    const a = (leerYaml('areas.yaml') as unknown[]).map((x) => esquemaArea.parse(x)).find((x) => x.id === 'senales-control')!;
+    expect([a.nombre, a.orden]).toEqual(['Señales, control y comunicaciones', 14]);
+    expect(a.descripcion).toBe('Cómo se describe una señal, cómo se la limpia, cómo se gobierna una máquina y cómo viaja la información.');
+  });
   it('materias.yaml valida y sin códigos repetidos', () => {
     const ms = (leerYaml('materias.yaml') as unknown[]).map((m) => esquemaMateriaPlan.parse(m));
     expect(new Set(ms.map((m) => m.codigo)).size).toBe(ms.length);
@@ -107,6 +127,39 @@ describe('contenido real', () => {
     expect(de('3670')).toEqual(['3664', '3656']);
     const codigos = new Set(ms.map((m) => m.codigo));
     expect(ms.flatMap((m) => m.correlativas).filter((c) => !codigos.has(c))).toEqual([]);
+  });
+  it('los temas publicados suman los códigos de Electrónica del plan (PLAN-spec2 §c)', () => {
+    const esperado: Record<string, string> = {
+      'electronica/ohm-y-kirchhoff': 'E11 E15', 'electronica/capacitores-rc-y-rl': 'E15', 'electronica/alterna-y-rlc': 'E15 E24',
+      'electronica/diodos-y-fuentes': 'E17', 'electronica/transistores-como-llave': 'E17', 'electronica/amplificadores-operacionales': 'E19 E27',
+      'electronica/logica-digital': 'E16', 'electronica/logica-secuencial': 'E16', 'electronica/microcontroladores-y-buses': 'E22',
+      'electronica/del-esquema-a-la-placa': 'E33', 'electronica/medir-y-diagnosticar': 'E23 E30',
+      'energia/transformadores-motores-generadores': 'E25', 'energia/trifasica-y-factor-de-potencia': 'E25', 'energia/instalacion-y-protecciones': 'E25 E28',
+      'matematica-fisica/derivadas-y-gradiente': 'E03', 'matematica-fisica/senales-frecuencia-ruido': 'E09', 'matematica-fisica/vectores-y-matrices': 'E02',
+      'matematica-fisica/mecanica': 'E06', 'matematica-fisica/integrales-y-edo': 'E03 E05', 'matematica-fisica/autovalores': 'E02',
+      'matematica-fisica/campos-electromagneticos': 'E11', 'matematica-fisica/optimizacion': 'E05',
+      'cultura-general/ciencia-argentina': 'E04', 'cultura-general/fallas-famosas': 'E04',
+      'informatica/complejidad-algoritmica': 'E08', 'informatica/estructuras-de-datos': 'E08',
+      'informatica/paradigmas-de-programacion': 'E01', 'informatica/sistemas-de-numeracion': 'E01',
+      ...Object.fromEntries(['bayes-falsos-positivos', 'combinatoria', 'monte-carlo-markov-y-colas', 'muestreo-anova-y-efecto', 'pruebas-de-hipotesis-ab', 'tcl-e-intervalos', 'variables-y-distribuciones'].map((t) => [`probabilidad-estadistica/${t}`, 'E12'])),
+      'software-gestion/gestion-de-proyectos': 'E35', 'software-gestion/plata-normas-y-leyes': 'E18 E36',
+    };
+    const plan = new Map((leerYaml('materias.yaml') as unknown[]).map((m) => esquemaMateriaPlan.parse(m)).map((m) => [m.codigo, m]));
+    const raiz = resolve(import.meta.dirname, '../src/content/temas');
+    const hay: Record<string, string> = {};
+    // los temas de senales-control y los 4 nuevos de electrónica los escribe otro: acá solo los ya publicados
+    const nuevos = ['electronica/fisica-de-semiconductores', 'electronica/amplificar-con-transistores', 'electronica/electronica-de-potencia', 'electronica/logica-programable', 'matematica-fisica/quimica-para-electronica'];
+    for (const area of readdirSync(raiz).filter((a) => a !== 'ejemplo' && a !== 'senales-control')) {
+      for (const slug of readdirSync(resolve(raiz, area))) {
+        const id = `${area}/${slug}`;
+        if (nuevos.includes(id)) continue;
+        const t = parse(readFileSync(resolve(raiz, id, 'tema.mdx'), 'utf8').split(/^---$/m)[1]!) as { materias?: { carrera: string; codigo: string; nombre: string }[] };
+        const e = (t.materias ?? []).filter((m) => m.carrera === 'ing-electronica');
+        e.forEach((m) => expect(m.nombre, `${id} ${m.codigo}`).toBe(plan.get(m.codigo)!.nombre));
+        if (e.length) hay[id] = e.map((m) => m.codigo).join(' ');
+      }
+    }
+    expect(hay).toEqual(esperado);
   });
   it('cobertura.yaml valida', () => expect(() => leerCobertura()).not.toThrow());
 });
@@ -255,6 +308,20 @@ describe('ajustes del director y SPEC-2', () => {
   it('I16: una correlativa que no existe es error', () => {
     const conCorrelativa = (c: string) => mundo({ materias: [...MATERIAS(), materia('3656', 'Estadística Aplicada', { correlativas: [c] })] }).m;
     dura('I16', conCorrelativa('3651'), conCorrelativa('9999'));
+  });
+  it('un código E es de Electrónica y uno numérico no; el error nombra el campo', () => {
+    const base = { nombre: 'x', anio: 1, cuatrimestre: 1, exigeCobertura: false, motivo: 'solo-por-nombre' };
+    const errores = (codigo: string, carrera: string) => esquemaMateriaPlan.safeParse({ ...base, codigo, carrera }).error?.issues.map((i) => `${i.path.join('.')}: ${i.message}`) ?? [];
+    expect(errores('E01', 'ing-electronica')).toEqual([]);
+    expect(errores('E01', 'ing-informatica')).toEqual([expect.stringMatching(/^codigo: .*E01 a E37.*Electrónica/)]);
+    expect(errores('3621', 'ing-electronica')).toEqual([expect.stringMatching(/^codigo: /)]);
+    expect(errores('3621', 'ing-mecanica')).toEqual([expect.stringMatching(/^carrera: .*ing-electronica/)]);
+  });
+  it('I25 con final: senales-control también entra en el candado', () => {
+    const areas = cargarAreas();
+    const con = [...areas, { ...areas[0]!, id: 'senales-control', orden: 98 }];
+    const p = correr({ areas: con, temas: [], practicas: [], materias: [], cobertura: cobertura({ final: true, materias: true }) }, true).filter((x) => x.regla === 'I25');
+    expect(p.filter((x) => x.mensaje.includes('senales-control')).map((x) => x.campo)).toEqual(['visibles', 'trivia', 'proyectos']);
   });
   it('I25 con final: una materia sin relevar es aviso, no error', () => {
     const m = mundo({
