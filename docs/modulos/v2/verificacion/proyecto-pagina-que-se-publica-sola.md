@@ -63,3 +63,8 @@ Token: GitHub no acepta contraseña y recomienda fine-grained (cita); pide elegi
 Que sean justo Contents y Workflows es de mi oficio: la doc que abrí solo nombra el alcance `workflow` de los tokens clásicos.
 
 Estado del tema: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos

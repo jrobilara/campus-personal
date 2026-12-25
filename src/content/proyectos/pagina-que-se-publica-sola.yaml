@@ -333,7 +333,7 @@ pasos:
       git push -u origin main
       ```
 
-      En la pestaña Actions mirá los dos trabajos, `probar` y `publicar`; el segundo muestra la dirección del sitio. Si `push` pide credenciales, no va tu contraseña: usá SSH o un token que pueda escribir el repositorio y sus flujos (Workflows). Si falla el flujo, abrí el primer paso en rojo.
+      En la pestaña Actions mirá los dos trabajos, `probar` y `publicar`; el segundo muestra la dirección del sitio. Si `push` pide credenciales, no va tu contraseña: usá SSH o un token «fine-grained» solo para este repositorio, con Contents y Workflows en escritura y vencimiento corto. Si falla el flujo, abrí el primer paso en rojo.
     fuente: gh-fuente
   - id: s-romper
     titulo: "Rompé algo, y después volvé atrás"

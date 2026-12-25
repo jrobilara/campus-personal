@@ -59,3 +59,8 @@ Arts. 4.7, 5.1, 5.2 d y 6 a–e en argentina.gob.ar (texto actualizado, fragment
 - nuevo: «y que se pueden ver, corregir y borrar. Si lo piden, hay plazos cortos para contestar (arts. 14 y 16).»
 
 Estado del tema: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos
