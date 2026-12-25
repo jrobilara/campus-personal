@@ -22,7 +22,7 @@ pasos:
   - id: s-grabar
     titulo: "Grabá el golpe en tres lugares"
     detalle: |-
-      Elegí tres lugares que suenen distinto, por ejemplo baño, escalera y cocina. En cada uno poné el celular a un par de metros, apagá la reducción de ruido y el volumen automático, grabá en WAV de 16 bits y reventá un globo (o golpeá las tablitas) una sola vez. Quedate callado y quieto hasta que termine el eco y **un segundo más**: ese silencio final sirve para medir el ruido del lugar.
+      Elegí tres lugares que suenen distinto, por ejemplo baño, escalera y cocina. En cada uno poné el celular a un par de metros, apagá la reducción de ruido y el volumen automático, grabá en WAV de 16 bits y, con tapones en los oídos y el globo lejos de la cara, reventalo (o golpeá las tablitas) una sola vez. Quedate callado y quieto hasta que termine el eco y **un segundo más**: ese silencio final sirve para medir el ruido del lugar.
 
       Si la forma de onda toca el tope, alejá el celular y repetí. Nombrá los archivos `golpe_bano.wav`, `golpe_escalera.wav` y `golpe_cocina.wav` (si usás otros lugares, cambiá la lista en los programas).
 
@@ -52,6 +52,8 @@ pasos:
               crudo = array.array("h", w.readframes(w.getnframes()))
           if sys.byteorder == "big":
               crudo.byteswap()
+          if max(map(abs, crudo)) >= 32767:
+              print(ruta, "toca el tope: repetí más lejos")
           x = [v / 32768 for v in crudo[::canales]]
           media = sum(x) / len(x)
           return [v - media for v in x], fs
