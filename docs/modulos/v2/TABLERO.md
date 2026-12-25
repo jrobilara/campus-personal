@@ -21,12 +21,12 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Tanda de 12 proyectos + cultura 9 y 10: PUBLICADA y probada en vivo (8d6e325). En línea: 103 temas y 34 proyectos | main | — | — |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
-| TANDA FINAL (13 proyectos + carrera Electrónica en Materias): 376/377 e2e; la que falló es una carrera de tiempo de la prueba (12/12 al repetir), arreglada con e2e/hidratada.ts; falta correr esas specs, commitear y publicar | publica/proyectos-finales (worktree contenido-electronica) | director | publicar (47 proyectos) |
-| TRAMO 5: SimSenal y SimControl HECHOS y REVISADOS (0785f83; con retardo 0 el PID usa Euler implícito, se aparta del plan (d) a propósito) | app/simuladores-senal | — | integrar con los temas |
+| TANDA FINAL (13 proyectos + Electrónica en Materias + e2e/hidratada.ts): SUBIDA (c6b6154), prueba en vivo corriendo. Con esto: 103 temas y 47 proyectos | main | director | mirar resultado |
+| TRAMO 5: rama de integración con SimSenal y SimControl ya unidos (con retardo 0 el PID usa Euler implícito, se aparta del plan (d) a propósito) | publica/senales (worktree contenido-energia) | director | sumar contenido/senales y contenido/proyectos-senales, encender el área |
 | TRAMO 5: temas 1 a 4 (señales, Fourier, filtros, PID): VALIDADOS y con arreglos aplicados | contenido/senales (worktree contenido-refuerzo) | director | integrar con los otros 7 |
 | TRAMO 5: temas modulación, líneas y antenas, química: APROBADOS (4a975ee), en validación Opus | contenido/senales | Opus ab08e7ffb646aceeb | aplicar VALIDACION-senales-b con aplicarb.py |
-| TRAMO 5: temas semiconductores, amplificar, potencia, FPGA: 0 graves, 12 medios, corrigiendo | contenido/senales | autor a2984b265cb1926d3 · verif. a45d2f90aa488cba4 | ronda 2, Opus |
-| TRAMO 5: los 7 proyectos de PLAN-spec2 (b) | contenido/proyectos-senales (worktree contenido-ampliacion) | escritor adf57326a4f3b01cc | contraste |
+| TRAMO 5: temas semiconductores, amplificar, potencia, FPGA: corregidos (381d164), en ronda 2 | contenido/senales | verif. a45d2f90aa488cba4 · autor a2984b265cb1926d3 | Opus |
+| TRAMO 5: los 7 proyectos de PLAN-spec2 (b): 4 escritos y en contraste, 3 escribiéndose | contenido/proyectos-senales (worktree contenido-ampliacion) | autor adf57326a4f3b01cc · verif. ae1fce5a4105ac3a9 | corregir, ronda 2, Opus |
 | TRAMO 5: carrera Ingeniería Electrónica y área senales-control: HECHA, unida a la tanda final | publica/proyectos-finales | — | falta encender el área y sumar los códigos E de los 11 temas nuevos |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
