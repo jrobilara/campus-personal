@@ -64,3 +64,22 @@
 - Nuevo: `Cada renglón de un ticket de varios productos guarda también el total del ticket.`
 
 **No comprobado:** los libros de Kimball y Ross y de Kleppmann; el simulador en el navegador; que no haya frases copiadas (sin comparación sistemática).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 22d932d..5ed7700`)
+
+Corrí los tres bloques SQL en orden desde una base vacía y probé ventas del 30/04 y del 01/05 (día del cambio). Intercambié cada par del `ordenar` y leí Abadi §5.2 en el PDF.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 "Cuesta" | CERRADO (5ed7700) | dice que es criterio propio |
+| H2 criterio de corrección | CERRADO (5ed7700) | cuatro condiciones en el enunciado |
+| H3 recarga tras tipo 2 | CERRADO (5ed7700) | versión actual: 65 500; vigente en la fecha: `UNIQUE constraint failed` y 57 500. El 30/04 toma la clave 1 y el 01/05 la 3; recargarlas falla. Queda H8 |
+| H4 fecha de mayo | CERRADO (5ed7700) | enunciado |
+| H5 Abadi | CERRADO (5ed7700) | el autor tiene razón: §5.2 dice que un motor por columnas debe rearmar las filas ("tuple construction") y que es una operación muy común. Respalda mejor que las §6.2 y §6.3 que propuse |
+| H6, H7 | CERRADOS (5ed7700) | sin "esa definición"; "varios productos" |
+
+**H8 (menor): el comentario dice que marzo pasa a Desayuno y no es así.** Tras la carga mala la venta A1 queda dos veces: la original sigue en Almacén y la copia entra como Desayuno. En la ronda 1 escribí lo mismo en H3, y estaba mal.
+- Actual: `SELECT sum(venta) FROM fact_venta;   -- 65500, y marzo pasa a Desayuno`
+- Nuevo: `SELECT sum(venta) FROM fact_venta;   -- 65500: la venta queda dos veces, la copia como Desayuno`
+
+Estado del tema: OBSERVADO · 1 abierto (menor)

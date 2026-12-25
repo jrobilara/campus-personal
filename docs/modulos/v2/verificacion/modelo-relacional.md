@@ -66,3 +66,26 @@
 - Nuevo: `Antes de seguir, borrala (DROP TABLE planilla;) y volvé a crear la original.`
 
 **No comprobado:** la guardia en PostgreSQL; los simuladores en el navegador; que no haya frases copiadas (sin comparación sistemática).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 22d932d..5ed7700`)
+
+Re-corrí el SQL del tema en orden desde una base vacía (con el `DROP TABLE` nuevo), intercambié cada par del `ordenar` y releí en PostgreSQL 18 §13.2.3 y §13.4.1.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 reemplazo en uso | CERRADO (5ed7700) | enunciado y explicación coinciden; queda H8 en el tema |
+| H2 serializable | CERRADO (5ed7700) | §13.4.1 pide serializable en las escrituras y lecturas que deban ser consistentes; el reintento entero coincide con §13.2.3; al releer hay un solo técnico. No ejecutado en PostgreSQL |
+| H3 `ordenar` | CERRADO (5ed7700) | sin referencias al paso anterior; ningún par admite intercambio |
+| H4 índice por fecha | CERRADO (5ed7700) | queda H9 por el lugar de la cita |
+| H5, H6 | CERRADOS (5ed7700) | PK y UNIQUE; "Sumando el total" |
+| H7 `DROP TABLE` | CERRADO (5ed7700) | los bloques corren; dos restas vacías |
+
+**H8 (menor): el tema pone el respaldo antes de frenar y el ejercicio al revés.** Con el respaldo primero, lo escrito entre una cosa y la otra no queda en la copia.
+- Actual: `antes de todo esto se hace un respaldo y se frenan las escrituras`
+- Nuevo: `antes de todo esto se frenan las escrituras y se hace un respaldo`
+
+**H9 (menor): la cita de PostgreSQL quedó después del ejemplo de SQLite.** §11.3 respalda la frase general, no lo de `ANALYZE` (eso lo comprobé ejecutando). Venía así de mi texto de la ronda 1.
+- Actual: `en algunos casos el motor lo aprovecha igual (SQLite, por ejemplo, después de \`ANALYZE\`)<Cita f="pg-indices" loc="§11.3" />.`
+- Nuevo: `en algunos casos el motor lo aprovecha igual<Cita f="pg-indices" loc="§11.3" /> (SQLite, por ejemplo, después de \`ANALYZE\`).`
+
+Estado del tema: OBSERVADO · 2 abiertos (menores)

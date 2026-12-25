@@ -66,3 +66,22 @@
 - Nuevo: `Se puede desestacionalizar primero (restar el índice)<Cita f="fpp3" loc="§3.2" /> y ajustar la tendencia a lo que queda`
 
 **No comprobado:** los simuladores en el navegador; que no haya frases copiadas (no hice una comparación sistemática).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 22d932d..5ed7700`)
+
+Re-corrí el `ordenar` (cada par de vecinos) y la fila de suavizado con cuatro lecturas de la receta publicada.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 salto de diciembre | CERRADO (5ed7700) | "en la misma proporción: 40 %" |
+| H2 "El último" | CERRADO (5ed7700) | nombra "El mismo mes × crecimiento", igual que la tabla |
+| H3 fórmula y NIST | CERRADO (5ed7700) | aclara el corrimiento; coincide con el original |
+| H4 `ordenar` | CERRADO (5ed7700) | sin "esas" ni "los cuatro promedios"; ningún par admite intercambio |
+| H5 receta del suavizado | ABIERTO (menor) | ver abajo |
+| H6, H7 | CERRADOS (5ed7700) | "en una serie con estación"; la cita de §3.2 quedó donde corresponde |
+
+**H5 (menor): falta desde qué mes se mide el error.** Midiendo desde el primer dato la fila da 7,94 y 12,5 %; los 7,46 y 11,4 % salen midiendo desde el mes 13. El texto que propuse en la ronda 1 omitía ese dato.
+- Actual: `Suavizado exponencial simple ($\alpha$ de 0,1 a 1, el de menor error absoluto en el pasado de cada corte)`
+- Nuevo: `Suavizado exponencial simple ($\alpha$ de 0,1 a 1, el de menor error absoluto desde el mes 13 hasta el corte)`
+
+Estado del tema: OBSERVADO · 1 abierto (menor)
