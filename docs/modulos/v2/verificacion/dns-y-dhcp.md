@@ -13,7 +13,7 @@
 | 1 | Árbol, TLD, autoritativos, caché | pd-redes §9.3.1 | fragmento buscado | ✅ |
 | 2 | Stub y recursivo | rfc9499 §6 | pasaje leído | ✅ |
 | 3 | Iterativa, delegación con NS | rfc1034 §4.2, §4.3 | fragmento buscado | ✅ |
-| 4 | Puerto 53 UDP/TCP, TTL, tipos | rfc1035; rfc3596 | fragmento buscado (puerto); A/AAAA de oficio | ✅ puerto; tipos sin releer |
+| 4 | Puerto 53 UDP/TCP, TTL, tipos | rfc1035; rfc3596 | pasaje leído (§3.2.2, rfc3596 §2.1); puerto 53 buscado | ✅ |
 | 5 | CNAME sin otros datos salvo DNSSEC | rfc1034 §3.6.2; rfc4035 §2.5 | pasaje leído | ✅ |
 | 6 | Caché negativa: menor entre TTL del SOA y MINIMUM | rfc2308 §3, §5 | pasaje leído | ✅ |
 | 7 | Datos vencidos | rfc8767 §4 | pasaje de §4 leído; §5 no | ✅ |

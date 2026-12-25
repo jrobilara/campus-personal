@@ -16,7 +16,7 @@
 | 4 | ARP por difusión, respuesta directa | rfc826 | fragmento buscado | ✅ |
 | 5 | Neighbor Discovery: multicast, ICMPv6 | rfc4861 §3, §3.1 | pasaje leído | ✅ |
 | 6 | TCP confiable y en orden; sin relación write/segmento (§3.7) | rfc9293 §2.2, §3.7 | pasaje leído | ✅ |
-| 7 | Saludo de tres vías | rfc9293 §3.5 | no releí el pasaje; coincide con mi conocimiento | sin verificar en el original |
+| 7 | Saludo de tres vías | rfc9293 §3.5 | pasaje leído | ✅ |
 | 8 | Retransmisión, R2 y aviso | rfc9293 §3.8.1, §3.8.3 | pasaje leído | ✅ (ver H7) |
 | 9 | Ventana anunciada | pd-redes §5.2.4 | fragmento buscado | ✅ |
 | 10 | cwnd, 3 ACK duplicados, mínimo | rfc5681 §3.1, §3.2 | pasaje leído | ✅ |

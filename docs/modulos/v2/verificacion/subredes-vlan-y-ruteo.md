@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 1 | Máscara; entrega directa o ruta por defecto | pd-redes §3.3.4, §3.3.5 | fragmento buscado | ✅ |
 | 2 | Notación /n; prefijo más largo | rfc4632 §3.1, §5.1 | pasaje leído | ✅ |
-| 3 | 2^(32−n)−2 y cuentas | cuenta propia | script | ✅ (H5) |
+| 3 | 2^(32−n)−2 y cuentas | cuenta propia | script | ✅ (H4) |
 | 4 | /31 sin difusión dirigida | rfc3021 §2.1, §2.2 | pasaje leído | ✅ |
 | 5 | Bloques privados | rfc1918 §3 | pasaje leído | ✅ |
 | 6 | NAPT | rfc3022 §2, §2.2 | tramo de §2 leído | ✅ |
@@ -20,7 +20,7 @@
 | 8 | Notación IPv6 canónica | rfc5952 §4 | pasaje leído | ✅ |
 | 9 | Sin difusión; fe80::/10; /64 | rfc4291 §2, §2.4, §2.5.1 | pasaje leído | ✅ |
 | 10 | fc00::/7; /127 | rfc4193; rfc6164 | fragmento buscado | ✅ |
-| 11 | Aprendizaje, inundación, VLAN, 12 bits, 802.1Q | pd-redes §3.2, §3.2.5 | pasaje de §3.2.5 leído | ✅ (H6) |
+| 11 | Aprendizaje, inundación, VLAN, 12 bits, 802.1Q | pd-redes §3.2, §3.2.5 | pasaje de §3.2.5 leído | ✅ (H5) |
 | 12 | OSPF y Dijkstra | pd-redes §3.4, §3.4.3 | fragmento buscado | ✅ (H3) |
 | 13 | BGP entre sistemas autónomos | rfc4271 §1 | pasaje leído | ✅ |
 | 14 | `ip route get` | man-ip-route | pasaje leído («get a single route»); «sin mandar paquetes» no figura textual | ⚠️ cierto según mi oficio |
@@ -30,18 +30,18 @@
 
 ## Hallazgos abiertos
 
+La frase de la puerta de enlace fuera de la subred («Cómo se arregla el caso») la revisé y no le encontré error.
+
 **H1 (medio): el diagnóstico de la impresora se presenta como seguro.** rfc826 no obliga a mirar la subred del que pregunta y muchas pilas responden, pero no todas. De memoria (no probado): un Linux sin ruta de vuelta y con `rp_filter` activo tampoco contesta el ARP, y ahí `ip neigh` no mostraría la MAC; alguna pila embebida contesta el ping a la MAC de origen y «andaría». Texto para agregar tras «…que la impresora no tiene.»: «Esto es lo que hace un equipo que responde el ARP y decide la vuelta con su tabla de rutas. No todos se comportan igual: algunos ni contestan el ARP de una dirección que consideran ajena. En cualquier caso, la causa es la misma, las dos puntas tienen máscaras distintas.»
 
 **H2 (medio): impresora con IP fija dentro del rango que se reparte.** Los equipos nuevos reciben direcciones «de la 128 en adelante» y la impresora está puesta a mano en `.130`: puede haber IP duplicada. Lo pasan por alto el caso y el arreglo (y el tema 3 habla de reservas). Agregar en «Cómo se arregla el caso»: «Además, `.130` cae donde el DHCP reparte direcciones: cargale una reserva en el servidor o elegí una dirección fuera del rango, para que no la reciba otro equipo.»
 
 **H3 (medio): el mapa sugiere que el ruteo reacciona al tráfico.** La consigna pide leer minutos como costo del enlace y «subí el tráfico… conviene dar la vuelta». En OSPF el costo lo fija quien administra y no cambia con la carga (pd-redes §3.4.4 discute por qué es difícil hacerlo). Agregar después de «Gana el camino…»: «Acá se corta la analogía: OSPF no cambia de camino porque un enlace esté cargado; el costo es un número configurado.»
 
-**H4 (menor): la puerta de enlace.** El párrafo es correcto para configuración normal; no hace falta cambiarlo salvo aclarar «(la `.1`, por ejemplo, queda fuera de `.128/25`)».
+**H4 (menor): cita de las tarjetas y ejercicios de hosts.** rfc4632 §3.1 da direcciones por bloque (/27 = 32), no resta red y difusión. Aclarar en la explicación que la resta es la regla de la subred (sin cita nueva) o citar también el libro.
 
-**H5 (menor): cita de las tarjetas y ejercicios de hosts.** rfc4632 §3.1 da direcciones por bloque (/27 = 32), no resta red y difusión. Aclarar en la explicación que la resta es la regla de la subred (sin cita nueva) o citar también el libro.
-
-**H6 (menor, de oficio): VLAN nativa.** «Por la etiqueta 802.1Q» omite que en un troncal la VLAN nativa suele viajar sin etiqueta, causa típica de errores. Agregar en «Switch y VLAN»: «Muchos equipos mandan una VLAN (la nativa) sin etiqueta por el troncal: tiene que ser la misma en las dos puntas.»
+**H5 (menor, de oficio): VLAN nativa.** «Por la etiqueta 802.1Q» omite que en un troncal la VLAN nativa suele viajar sin etiqueta, causa típica de errores. Agregar en «Switch y VLAN»: «Muchos equipos mandan una VLAN (la nativa) sin etiqueta por el troncal: tiene que ser la misma en las dos puntas.»
 
 **Pendiente de integración (ya avisado):** el prerrequisito `informatica/sistemas-de-numeracion` no existe en esta rama.
 
-Estado del tema: OBSERVADO · 6 abiertos (3 medios, 3 menores)
+Estado del tema: OBSERVADO · 5 abiertos (3 medios, 2 menores)
