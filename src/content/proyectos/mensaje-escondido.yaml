@@ -36,9 +36,12 @@ pasos:
 
       ```python
       import sys
+      from pathlib import Path
       from PIL import Image, ImageOps
 
       origen, destino = sys.argv[1:]
+      if Path(destino).exists():
+          sys.exit(f"Ya existe {destino}: elegí otro nombre")
       img = ImageOps.exif_transpose(Image.open(origen)).convert("RGB")
       limpia = Image.frombytes("RGB", img.size, img.tobytes())  # solo píxeles, sin metadatos
       limpia.save(destino, "PNG")
@@ -94,7 +97,7 @@ pasos:
               sys.exit("Clave equivocada, o los datos se modificaron")
       ```
 
-      scrypt convierte tu clave en 32 bytes a propósito lento (128 MiB; 1,9 s en la prueba),, así probar claves sale caro. Sal y nonce no son secretos, pero van nuevos cada vez: repetir nonce con la misma clave rompe AES-GCM.
+      scrypt convierte tu clave en 32 bytes a propósito lento (128 MiB; 1,9 s en la prueba), así probar claves sale caro. Sal y nonce no son secretos, pero van nuevos cada vez: repetir nonce con la misma clave rompe AES-GCM.
     fuente: aead
   - id: s-esconder
     titulo: "Escribí los bits en los píxeles"
@@ -104,6 +107,7 @@ pasos:
       ```python
       import sys
       from getpass import getpass
+      from pathlib import Path
       from PIL import Image
 
       from cifrado import cifrar, descifrar
@@ -116,6 +120,8 @@ pasos:
 
 
       def esconder(foto, mensaje, salida, clave):
+          if Path(salida).exists():
+              sys.exit(f"Ya existe {salida}: elegí otro nombre")
           img = Image.open(foto).convert("RGB")
           cuerpo = cifrar(mensaje.encode("utf-8"), clave)
           datos = len(cuerpo).to_bytes(4, "big") + cuerpo
@@ -232,7 +238,7 @@ listoCuando:
   - "diferencia.py entre foto.png y secreta.png informa máxima diferencia 1"
 seguridad:
   - "Esconder no es cifrar: el método se detecta con análisis y los 4 bytes del largo van a la vista. Lo que protege el contenido es el cifrado"
-  - Usá fotos propias, y no publiques la foto original junto a la que lleva el mensaje
+  - "Usá fotos propias, y no publiques la foto original junto a la que lleva el mensaje. Tu carta.txt queda en el disco sin cifrar: borrala si no querés que otro la lea"
   - "La protección es tan buena como la clave: usá una frase larga que no uses en otro lado, y no guardes nada que te complicaría perder o que se lea"
 seguir:
   - "Detectar si una foto trae algo: mirá solo el último bit de cada canal como imagen en blanco y negro y compará una foto limpia con una cargada"

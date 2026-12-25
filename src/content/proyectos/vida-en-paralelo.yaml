@@ -1,5 +1,5 @@
 titulo: El juego de la vida, en paralelo
-resumen: Programar un autómata hipnótico y repartirlo entre los núcleos de tu PC sin que los hilos se pisen, viendo una condición de carrera y midiendo cuánto acelera de verdad.
+resumen: Programar un autómata hipnótico y repartirlo entre los núcleos de tu PC sin que los hilos se pisen, viendo una condición de carrera y midiendo cuánto acelera. Las horas suponen que intentás cada paso antes de mirar el código.
 area: informatica
 temas:
   - informatica/planificacion-y-concurrencia
@@ -224,7 +224,7 @@ pasos:
               }
       ```
 
-      Las medidas primas dejan franjas desparejas a propósito. `java Pruebas` tiene que dar ocho líneas con `bien`. Si falla solo con varios hilos, revisá los límites `desde` y `hasta`. Que pase no demuestra que no haya carreras, pero una diferencia sí demuestra que hay un error.
+      Las medidas primas dejan franjas desparejas a propósito. `java Pruebas` tiene que dar ocho líneas con `bien`. Si falla solo con varios hilos, revisá los límites `desde` y `hasta`. Si muestra un error y no termina, un hilo se cayó y los demás lo esperan en la barrera para siempre: cortalo con Ctrl+C. Que pase no demuestra que no haya carreras, pero una diferencia sí demuestra que hay un error.
   - id: s-carrera
     titulo: "Provocá una condición de carrera"
     detalle: |-

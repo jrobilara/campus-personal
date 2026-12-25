@@ -12,7 +12,7 @@ horas: { min: 45, max: 70 }
 costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC e internet" }
 dificultad: avanzado
 materiales:
-  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo usa la biblioteca estándar: no hay que instalar librerías" }
+  - { nombre: "PC con Linux o Windows y Python 3.11 o posterior", nota: "Solo usa la biblioteca estándar: no hay que instalar librerías" }
   - { nombre: Editor de texto y una terminal }
 prerrequisitos:
   - Programar clases, funciones y recursión en Python (o traducirlo a un lenguaje que domines)
@@ -234,7 +234,7 @@ pasos:
   - id: s-sint-expresiones
     titulo: "Resolvé la prioridad de operadores"
     detalle: |-
-      Cada nivel pide primero el de más prioridad y después encadena los suyos: así `2 + 3 * 4` multiplica antes y `10 - 4 - 3` resta de izquierda a derecha.
+      Cada nivel pide primero el de más prioridad y después encadena los suyos: así `2 + 3 * 4` multiplica antes y `10 - 4 - 3` resta de izquierda a derecha. Ojo: `no` pega más que las comparaciones (al revés que en Python), así que `no x == 4` se lee `(no x) == 4` y da error; se escribe `no (x == 4)`. Anotalo en tu `MANUAL.md`.
 
       ```python
         # --- expresiones ---
@@ -357,6 +357,8 @@ pasos:
         def correr(self, programa):
           for n in programa:                       # primero se anotan las funciones
             if n[0] == "funcion":
+              if n[2] in INTERNAS or n[2] in self.funciones:
+                raise ErrorChispa(n[1], f"ya hay una función '{n[2]}'")
               self.funciones[n[2]] = n
           try:
             self.ejecutar([n for n in programa if n[0] != "funcion"], self.variables)

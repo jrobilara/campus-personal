@@ -221,3 +221,9 @@ y `10 - 4 - 3` resta de izquierda a derecha. Ojo: `no` pega más que las compara
 **Publicable con estos cambios.** Ninguno es grave. Antes de publicar, los medios: M1, M2, V1 y L1. Aplicados con esta redacción, no hace falta otra vuelta.
 
 Estado: APROBADOS CON ARREGLOS · 10 abiertos (0 graves, 4 medios, 6 menores)
+
+## Cierre (2026-12-25, director)
+
+Los 10 hallazgos: aplicados con el texto exacto (11 reemplazos).
+
+Estado: APROBADA · 0 abiertos
