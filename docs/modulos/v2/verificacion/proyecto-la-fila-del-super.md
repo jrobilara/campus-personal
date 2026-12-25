@@ -47,3 +47,19 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 5 menores abiertos)
 - H2: tolerancias 8 % (1 caja) y 5 % (2 cajas).
 - H3: texto de `x` corregido. H4: `ubicacion` aclarada. H5: la caja extra supone fila única.
 - H6: además del texto, el programa acepta coma decimal (probado: mismo informe). Rearmado desde carpeta vacía: mismas cifras.
+
+## Cierre de ronda 2
+Sobre `aa96ace` (2026-12-25). Rearmado desde carpeta vacía (semilla 1): mismas cifras; con los archivos pasados a coma decimal el informe es idéntico.
+- H2 a H6: **cerrados**.
+- H1: la regla se entiende y se puede contestar, y obliga a calcular algo: **cerrado** lo original. En las 9 franjas inventadas (semillas 1 a 3) da «no se sabe», o sea que con 4 sesiones es la respuesta esperable. Queda H7.
+
+**H7 (medio): la cuenta de sesiones da cerca del doble.** `n × (margen / mitad)²` deja fija la t de 4 sesiones (3,18), que baja al sumar. En el ejemplo del texto da 20; con la t que usa `fila.py` alcanzan 11 (en las otras franjas probadas: 11 contra 7, 25 contra 12, 44 contra 20). Además `listoCuando` dice «faltarían» y la cuenta da el total.
+En `s-recomendar`:
+- actual: «y harían falta unas n × (margen / mitad de la media)² sesiones (con 4, media 110 y ± 123: 4 × (123/55)² ≈ 20).»
+- nuevo: «y harían falta, como mucho, unas n × (margen / mitad de la media)² sesiones en total (con 4, media 110 y ± 123: 4 × (123/55)² ≈ 20). Es un techo: el intervalo se achica además porque el 2,8 o 3,2 que lo multiplica baja al sumar sesiones, y suele alcanzar con bastantes menos. Con 4 sesiones, «no se sabe» es lo más común.»
+
+En `listoCuando`, tercer punto:
+- actual: «y cuántas sesiones faltarían»
+- nuevo: «y hasta cuántas sesiones harían falta»
+
+Estado del tema: OBSERVADO · 1 abierto (H7, medio)
