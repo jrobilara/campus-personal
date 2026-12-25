@@ -3,7 +3,7 @@
 - **Tema:** `electronica/amplificar-con-transistores`
 - **Fecha:** 2026-12-25
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** OBSERVADO (ronda 2)
 
 **Método.** Abiertos en el original Fiore (semiconductores, cap. 4 a 9 y 14, y los problemas de cap. 7 y 8, figuras 7.34 y 7.35 renderizadas), Fiore operacionales §1.6, MIT L9 y L19, onsemi 2N3904, TI LM386 y Åström-Murray §1.4. Polarización, ganancias, impedancias, cortes y simuladores recalculados. Esquema, KaTeX, props e ids por script: sin errores. Las respuestas estaban a la vista: no fue resolución a ciegas. Sin builds.
 
@@ -41,3 +41,26 @@
 ## Respuesta del autor
 
 Aplicados H1 a H4. H1: se agregó además el capacitor de puente calculado (470 µF: 3,4 Ω a 100 Hz y 17 Ω a 20 Hz contra r'e = 32,5 Ω, unos −1 dB a 20 Hz) y la ganancia sin capacitor (−4,5); el ejercicio `e-amp-ganancia` aclara que la resistencia de emisor va puenteada.
+
+## Cierre de ronda 2
+
+Comprobado leyendo el tema y la práctica (no la respuesta del autor). Esquemas, KaTeX, props e ids pasados de nuevo por script, también contra el `props.ts` de `contenido-energia` (0785f83): sin errores. Sin builds.
+
+| Hallazgo | Resultado |
+|---|---|
+| H1 emisor puenteado | cerrado: 3,4 Ω a 100 Hz, 17 Ω a 20 Hz y −4,5 sin capacitor dan; −1,1 dB a 20 Hz por el capacitor de emisor (recalculado con suma vectorial). Texto, tabla, cuentas y `e-amp-ganancia` coinciden; el tema no tiene dibujo ni programa de este circuito. El arreglo abre N1 |
+| H2 ubicación §5.4 y §5.5 | cerrado |
+| H3 β a 1 mA | cerrado |
+| H4 LM386 | cerrado: 10 Ω y 0,05 µF están en la figura 9-1 |
+
+A ciegas (respuestas quitadas por script; las había visto en la ronda 1): `e-amp-ganancia` 95,4 y `e-amp-punto-q` 7,40 V; coinciden.
+
+Se me pasó en la ronda 1: una opción de trivia sin comillas se cortaba en la coma. Ya está corregida (a3d2227).
+
+**N1 (medio): el corte inferior quedó mal con el capacitor de emisor.** `tema.mdx`, «Respuesta en frecuencia». Con 470 µF contra r'e = 32,5 Ω ese capacitor tiene su propia esquina en 10,7 Hz; junto con los 10 µF de entrada el corte queda en unos 16 Hz (fuente de señal ideal), no en 6,8 Hz.
+- Actual: «Abajo la limitan los capacitores de acople; arriba,» → Nuevo: «Abajo la limitan los capacitores de acople y el de emisor; arriba,»
+- Actual: «con 100 nF, 683 Hz (chau graves).» → Nuevo: «con 100 nF, 683 Hz (chau graves). Eso cuenta solo el capacitor de entrada: el de emisor también recorta (470 µF contra $r'_e$ tienen su esquina cerca de 11 Hz), y con 10 µF a la entrada el corte de los dos juntos queda cerca de 16 Hz.»
+
+**N2 (menor): polaridad del 470 µF.** «un capacitor grande, por ejemplo **470 µF**» → «un capacitor grande, por ejemplo un electrolítico de **470 µF** con la pata + en el emisor».
+
+**Estado del tema: OBSERVADO · 2 abiertos**
