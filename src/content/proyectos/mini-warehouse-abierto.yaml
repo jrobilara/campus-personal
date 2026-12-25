@@ -24,7 +24,7 @@ pasos:
   - id: s-preguntas
     titulo: "Elegí cinco preguntas y recién ahí bajá los datos"
     detalle: |-
-      Escribí antes qué querés saber; las de esta guía: cuántas solicitudes hay por mes y contra el mismo mes anterior; las 3 más pedidas de cada comuna; el acumulado de higiene en el año; qué parte entra por cada canal; la media móvil diaria de 7 días.
+      Escribí antes qué querés saber; las de esta guía: cuántas solicitudes hay por mes y cuánto cambian contra el mismo mes del año anterior; las 3 más pedidas de cada comuna; el acumulado de higiene en el año; qué parte entra por cada canal; la media móvil diaria de 7 días.
 
       Bajá los años 2024 y 2025 (CSV) del «Sistema Único de Atención Ciudadana» de https://data.buenosaires.gob.ar/dataset/sistema-unico-atencion-ciudadana. Licencia CC BY 2.5 AR, consultado el 2026-12-25. Guardalos como `2024.csv` y `2025.csv` en una carpeta nueva y anotá dirección, licencia y fecha. Si el portal cambia, buscá el nombre del conjunto; si cambian las columnas, el programa dice cuál falta.
     fuente: ba-datos
@@ -310,11 +310,11 @@ pasos:
       python3 -c "t=open('inventado-2024.csv').read(); open('repetido.csv','x').write(t+t.splitlines()[-1])"
       python3 warehouse.py inventado.db r3 repetido.csv
       ```
-      Las dos primeras cargas deben terminar en 40.000 y dar las mismas cinco huellas; la del archivo repetido tiene que frenar sin crear `r3`. Después, con los reales: `python3 warehouse.py ciudad.db respuestas 2024.csv 2025.csv`. En la PC de la prueba tardó entre 80 y 100 segundos y quedaron 2.242.679 solicitudes. Borrá `ciudad.db`, cargá en otra carpeta y compará huellas.
+      Las dos primeras cargas deben terminar en 40.000 y dar las mismas cinco huellas; la del archivo repetido tiene que frenar sin crear `r3`. Después, con los reales: `python3 warehouse.py ciudad.db respuestas 2024.csv 2025.csv`. En la PC de la prueba tardó entre 80 y 100 segundos y, con la máquina ocupada, más de 4 minutos (depende de tu PC) y quedaron 2.242.679 solicitudes. Borrá `ciudad.db`, cargá en otra carpeta y compará huellas.
   - id: s-indice
     titulo: "Medí un índice antes y después"
     detalle: |-
-      Guardalo como `indice.py`; corré `python3 indice.py ciudad.db`. En la prueba, marzo de 2025 para la prestación más frecuente: de 180 a 260 ms recorriendo todo (`SCAN`) y de 14 a 25 con índice (`SEARCH`).
+      Guardalo como `indice.py`; corré `python3 indice.py ciudad.db`. En la prueba, marzo de 2025 para la prestación más frecuente: de 180 a 420 ms recorriendo todo (`SCAN`) y de 14 a 36 con índice (`SEARCH`), según lo ocupada que estaba la PC.
       ```
       import sqlite3, statistics, sys, time
 

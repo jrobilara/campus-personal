@@ -28,3 +28,7 @@ Datos: la página del conjunto y los dos CSV respondieron hoy (200); licencia CC
 - nuevo: «En la PC de la prueba tardó entre 80 y 100 segundos (ocupada, más de 4 minutos; depende de tu PC)»
 
 Estado del proyecto: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- H1: pregunta corregida en `s-preguntas`.
+- H2: `s-correr` y `s-indice` dicen que los tiempos dependen de la PC, con los rangos vistos (incluidos los de tu corrida). Solo cambió texto; no hubo código que volver a correr.
