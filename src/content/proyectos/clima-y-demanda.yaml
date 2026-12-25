@@ -8,7 +8,7 @@ temas:
 tipo: datos
 magnitud: mediano
 horas: { min: 10, max: 14 }
-costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Datos públicos de CAMMESA y Python sin bibliotecas; se supone que ya tenés PC e internet" }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Descarga gratuita de CAMMESA y Python sin bibliotecas; se supone que ya tenés PC e internet" }
 dificultad: intermedio
 materiales:
   - { nombre: "PC con Python 3 (no hace falta instalar ninguna biblioteca)" }
@@ -23,7 +23,7 @@ pasos:
     detalle: |-
       CAMMESA, que administra el mercado eléctrico mayorista, publica la planilla «Base Demanda Diaria 2017 2026» en https://cammesaweb.cammesa.com/download/base-demanda-diaria-2017-2021/ (botón Descargar; es un ZIP con un XLSX). La hoja **Datos Región** trae, por día: fecha, tipo de día, demanda media en MW por región, la total y la temperatura media de referencia del Gran Buenos Aires. No tenés que cruzar dos fuentes.
 
-      Consultada el 2026-12-25. La página no declara una licencia: usala para estudiar, citá a CAMMESA y no la subas a tu repositorio. Anotá dirección, fecha y nombre del archivo en `FUENTE.txt`, y guardá el original sin tocar. Si cambia de lugar, buscá ese nombre en el sitio.
+      Consultada el 2026-12-25. La página de descarga no declara ninguna licencia y el sitio dice «Todos los derechos reservados»: no es un dato abierto y este proyecto no lo incluye. Bajalo vos, para uso propio, citá a CAMMESA y no publiques la planilla ni `region.csv` ni `predicciones.csv`, que copian sus filas. Anotá dirección, fecha y nombre del archivo en `FUENTE.txt`, y guardá el original sin tocar. Si cambia de lugar, buscá ese nombre en el sitio.
     fuente: cammesa-diaria
   - id: s-exportar
     titulo: Pasá la hoja a CSV
@@ -92,7 +92,11 @@ pasos:
           for f in csv.DictReader(texto[i:], delimiter=sep):
               if not (f.get("Fecha") or "").strip():
                   continue
-              d, m, a = map(int, f["Fecha"].split("/"))
+              try:
+                  d, m, a = map(int, f["Fecha"].split("/"))
+                  fecha = date(a, m, d)
+              except ValueError:
+                  sys.exit(f"Fecha que no entiendo: {f['Fecha']} (día/mes/año)")
               y = numero(f["DEMANDA TOTAL"])
               t = numero(f["TEMPERATURA REFERENCIA MEDIA GBA °C"])
               if t is None:
@@ -100,7 +104,7 @@ pasos:
               elif y is None or not 5000 < y < 50000:
                   fuera["demanda imposible"] += 1
               else:
-                  dias[date(a, m, d)] = (y, t, f["Tipo día"].strip().lower())
+                  dias[fecha] = (y, t, f["Tipo día"].strip().lower())
           return dias, fuera
       ```
   - id: s-solver
@@ -277,7 +281,7 @@ pasos:
   - id: s-fallas
     titulo: "Escribí cuándo falla y qué no prueba"
     detalle: |-
-      Abrí `resumen.txt`. En la prueba, de enero a marzo de 2026 el modelo quedó unos 900 a 1.100 MW por debajo, en promedio; el modelo no dice por qué. Buscá tus peores días en un calendario: feriados sueltos, fiestas, apagones.
+      Abrí `resumen.txt`. En la prueba, de enero a marzo de 2026 el modelo quedó unos 900 a 1.100 MW por debajo, en promedio; también se quedó corto en junio y julio (600 a 800) y se pasó en septiembre y octubre (400 a 550). El modelo no dice por qué. Si cambiás algo porque viste estos meses, ese año ya no sirve como prueba. Buscá tus peores días en un calendario: feriados sueltos, fiestas, apagones.
 
       Escribí tres límites: usaste la temperatura **medida** (en la vida real sería la pronosticada, con su error); es una media diaria, no la máxima; y fuera del rango visto está extrapolando. Y uno de causalidad: es razonable que el calor haga prender aires, pero este ajuste no lo demuestra; con la estación cambian también las vacaciones y las horas de luz (confusores).
     fuente: fpp-causa
@@ -286,7 +290,7 @@ listoCuando:
   - "Sabés cuántos MW de error tienen tu modelo y la línea de base en un año que no se usó para ajustar ni elegir"
   - "Si no le gana a la base, escribiste por qué; y en los dos casos, tres cosas que el modelo no permite afirmar"
 seguridad:
-  - "Bajá la planilla una vez y trabajá con tu copia local; respetá las condiciones del sitio y no la redistribuyas."
+  - "Bajá la planilla una vez y trabajá con tu copia local; el sitio reserva todos los derechos: no la redistribuyas, entera ni en partes."
   - "Es un ejercicio: no sirve para decidir nada sobre la operación de la red."
 seguir:
   - "Probá sumar el día anterior, una tendencia o una parábola, eligiendo siempre en validación y sin volver a tocar la prueba"

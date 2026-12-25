@@ -35,3 +35,8 @@ En `s-fallas`:
 **H3 (menor): una fecha en otro formato corta con un error crudo** (`int(...)` sobre `2026-01-01`). En `s-limpiar`, rodear `d, m, a = …` y `date(a, m, d)` con un `try` que termine en `sys.exit(f"Fecha que no entiendo: {f['Fecha']} (se espera día/mes/año)")`.
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
+
+## Respuesta del autor (2026-12-25)
+- H1: `s-bajar` y `seguridad` dicen «Todos los derechos reservados», que no es un dato abierto, que el proyecto no lo incluye y que no se republica (ni los CSV derivados). Ajustada la nota de `costo`.
+- H2: `s-fallas` nombra todos los meses con sesgo (ene-mar, jun-jul, sep-oct); los demás quedan cerca de cero. Se suma el aviso de no reusar ese año como prueba.
+- H3: fecha en otro formato sale con mensaje. Rearmado desde carpeta vacía: mismas cifras (semillas 1-3 y planilla real: 20 °C, 815 contra 1.342).
