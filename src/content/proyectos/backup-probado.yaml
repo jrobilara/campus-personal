@@ -38,14 +38,16 @@ pasos:
       mkdir "/media/TU_USUARIO/NOMBRE/respaldos"
       touch "/media/TU_USUARIO/NOMBRE/respaldos/.destino-backup"
       ```
-      La marca es el permiso: el script no escribe donde no la encuentra. Así, si el disco no está montado, no llena tu disco interno creyendo que copió.
+      La marca es el permiso: sin ella el script no escribe, y así, con el disco desconectado, no llena el interno. Si `lsblk -f` dice `vfat`, no sirve para copias de más de 4 GB.
   - id: s-clave
     titulo: "Elegí la frase y guardala aparte"
     detalle: |-
       Una frase de paso de cinco o seis palabras sin relación entre sí, que no uses en otro lado. Guardala en un archivo para que la copia corra sola (`set -C` hace que no pise uno que ya exista):
       ```
       mkdir -p ~/.config/respaldo
-      (umask 077; set -C; read -rsp 'Frase: ' f; echo; printf '%s\n' "$f" > ~/.config/respaldo/frase)
+      (umask 077; set -C; read -rsp 'Frase: ' f; echo; read -rsp 'Otra vez: ' g; echo
+       if [[ -n $f && $f == "$g" ]]; then printf '%s\n' "$f" > ~/.config/respaldo/frase
+       else echo 'no coinciden: no guardé nada'; fi)
       ```
       Ahora, lo importante: **copiala en papel y guardalo fuera de tu casa**, o en el gestor de contraseñas que puedas abrir desde otro equipo. No en el disco de las copias ni junto a él. Si se pierde la notebook, el archivo se va con ella; si además perdiste la frase, las copias no se abren nunca más: no hay recuperación.
       Quien tenga tu sesión o tu notebook sin disco cifrado puede leer ese archivo: protege las copias, no la PC.
@@ -81,7 +83,7 @@ pasos:
   - id: s-copiar-2
     titulo: "Parte 2: copiar, comprobar y recién ahí nombrar"
     detalle: |-
-      A continuación, en el mismo archivo. La copia se arma en una carpeta `.parcial-...`; solo si terminó y se pudo leer entera recibe la fecha como nombre.
+      A continuación. La copia se arma en `.parcial-...` y recibe la fecha solo si se lee entera y nada cambió.
       ```
       gpg_() {
         gpg --batch --quiet --no-symkey-cache --pinentry-mode loopback \
@@ -92,26 +94,28 @@ pasos:
       [[ ! -e $final ]] || fallar "ya existe $final"
       parcial=$(mktemp -d "$destino/copias/.parcial-XXXXXX")
       trap '[[ ! -d $parcial ]] || echo "quedó a medias: $parcial" >&2' EXIT
-      (cd "$origen" && find . -type f -print0 | sort -z | xargs -0 sha256sum) |
-        gpg_ --symmetric --cipher-algo AES256 -o "$parcial/sumas.gpg"
+      huellas() { (cd "$origen" && find . -type f -print0 | sort -z | xargs -0 sha256sum); }
+      antes=$(huellas)
+      printf '%s\n' "$antes" | gpg_ --symmetric --cipher-algo AES256 -o "$parcial/sumas.gpg"
       tar -C "$origen" -cf - . |
         gpg_ --symmetric --cipher-algo AES256 -o "$parcial/datos.tar.gpg"
       sleep "${PAUSA:-0}" 9>&-            # solo para ensayar un corte
       gpg_ -d "$parcial/datos.tar.gpg" | tar -tf - >/dev/null
+      [[ $(huellas) == "$antes" ]] || fallar "algo cambió mientras copiaba"
       sync -f "$parcial"
       mv -T -- "$parcial" "$final"
       sync -f "$final"
       echo "copia completa: $final"
       ```
-      El cifrado lo hace GnuPG; acá no se inventa criptografía. `sumas.gpg` es la huella de cada archivo, cifrada porque los nombres también cuentan cosas.
+      Cifra GnuPG. `sumas.gpg` guarda la huella de cada archivo, también cifrada: los nombres cuentan cosas.
     fuente: gpg
   - id: s-restaurar
-    titulo: "restaurar.sh: volver a una carpeta nueva"
+    titulo: "restaurar.sh, parte 1: nunca encima de algo"
     detalle: |-
-      Una copia que nunca se restauró es una esperanza. Este script **se niega a restaurar encima** de una carpeta que existe.
+      Una copia que nunca se restauró es una esperanza. Este script **se niega a restaurar encima** de una carpeta que existe. Con `PAPEL=1` no usa el archivo de la PC: pide la frase.
       ```
       #!/usr/bin/env bash
-      # restaurar.sh COPIA CARPETA_NUEVA
+      # restaurar.sh COPIA CARPETA_NUEVA   (PAPEL=1 para tipear la frase)
       set -euo pipefail
       umask 077
       FRASE=${FRASE:-$HOME/.config/respaldo/frase}
@@ -120,11 +124,20 @@ pasos:
       copia=$(realpath -e -- "$1") || fallar "no existe $1"
       [[ ${copia##*/} != .parcial-* ]] || fallar "esa copia quedó a medias"
       [[ -f $copia/datos.tar.gpg && -f $copia/sumas.gpg ]] || fallar "no es una copia"
+      if [[ -n ${PAPEL:-} ]]; then read -rsp 'Frase (del papel): ' frase; echo
+      else frase=$(<"$FRASE"); fi
       mkdir -- "$2" || fallar "$2 ya existe: elegí un nombre nuevo"
       nueva=$(realpath -- "$2")
+      ```
+    fuente: tar
+  - id: s-restaurar-2
+    titulo: "Parte 2: descifrar y comparar"
+    detalle: |-
+      Fin del archivo:
+      ```
       gpg_() {
         gpg --batch --quiet --no-symkey-cache --pinentry-mode loopback \
-          --passphrase-file "$FRASE" "$@"
+          --passphrase-fd 3 "$@" 3<<<"$frase"
       }
       inicio=$SECONDS
       gpg_ -d "$copia/datos.tar.gpg" | tar -C "$nueva" -xf -
@@ -132,12 +145,12 @@ pasos:
         fallar "lo restaurado NO coincide"
       echo "coincide: $(find "$nueva" -type f | wc -l) archivos en $((SECONDS - inicio)) s"
       ```
-      En el papel de la frase anotá también cómo abrir sin el script: `gpg -d datos.tar.gpg | tar -xf -` (pide la frase), dentro de una carpeta vacía.
-    fuente: tar
+      En el papel anotá cómo abrir sin el script: entrá a una carpeta nueva y vacía y corré `gpg -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -` (pide la frase).
+    fuente: gpg
   - id: s-practicar
     titulo: "Practicá con datos inventados, perdelos y recuperalos"
     detalle: |-
-      Todo en una carpeta de práctica, con una frase de práctica. Nada de esto toca tus archivos.
+      Todo en una carpeta de práctica, con una frase de práctica: no toca tus archivos. Si `mkdir` dice que ya existe, frená y usá otro nombre.
       ```
       mkdir ~/practica && cd ~/practica
       mkdir origen disco && touch disco/.destino-backup
@@ -166,18 +179,19 @@ pasos:
       Sale 137 y aparece una carpeta `.parcial-...`, sin fecha: ni `restaurar.sh` ni la comprobación la toman por buena, y las copias anteriores siguen intactas. Repetí sin `PAUSA`: se hace una nueva completa.
       El resto ocupa lugar. Para sacarlo, primero `ls -la disco/copias`; borrá **solo** una carpeta cuyo nombre empiece con `.parcial-`, escrita completa, con `rm -r -i` (pregunta por cada archivo; contestá `n` para frenar). Con una copia en marcha no borres nada. Matar el proceso no es lo mismo que un corte de luz real, y desconectar el disco en medio de la copia no se probó.
   - id: s-real
-    titulo: "La primera copia de verdad"
+    titulo: "La primera copia de verdad, abierta con el papel"
     detalle: |-
-      Cerrá los programas que estén escribiendo en la carpeta (si un archivo cambia mientras se copia, `tar` avisa y el script falla: es correcto). Poné tus rutas entre comillas:
+      Cerrá los programas que escriban en la carpeta: si un archivo cambia o aparece mientras se copia, el script falla y deja la copia como `.parcial-`, y es correcto. Con tus rutas entre comillas:
       ```
       time bash ~/respaldo/respaldar.sh "$HOME/Documentos" "/media/TU_USUARIO/NOMBRE/respaldos"
       ```
-      Después restaurá **todo** en una carpeta nueva del disco interno, si hay lugar, y compará:
+      Antes de confiar, restaurá **tipeando la frase desde el papel**, no desde el archivo:
       ```
-      time bash ~/respaldo/restaurar.sh "/media/TU_USUARIO/NOMBRE/respaldos/copias/FECHA" ~/prueba-vuelta
+      PAPEL=1 bash ~/respaldo/restaurar.sh "/media/TU_USUARIO/NOMBRE/respaldos/copias/FECHA" ~/prueba-vuelta
       diff -r "$HOME/Documentos" ~/prueba-vuelta && echo IGUALES
       ```
-      Anotá los dos tiempos: el segundo es tu RTO medido, sin contar conseguir una PC. Las diferencias deben explicarse por lo que tocaste después de copiar. Los enlaces simbólicos se copian como enlaces y no entran en las sumas. `~/prueba-vuelta` es tu información sin cifrar: cuando termines, borrala desde el explorador, mirando que sea esa y no el original.
+      Si no abre, las copias dependen solo de la notebook: corregí el papel, o elegí otra frase y hacé una copia nueva. Si no hay lugar para restaurar, probá al menos `gpg --no-symkey-cache --pinentry-mode loopback -d ".../copias/FECHA/sumas.gpg" >/dev/null && echo "EL PAPEL ABRE"`.
+      Anotá los minutos (tu RTO, sin contar conseguir una PC). Las diferencias deben explicarse por lo que tocaste después. Los enlaces simbólicos no entran en las sumas. `~/prueba-vuelta` está sin cifrar: borrala al terminar, mirando que no sea el original.
   - id: s-diario
     titulo: "Que corra sola y que avise"
     detalle: |-
@@ -240,7 +254,7 @@ listoCuando:
   - Perdiste a propósito una carpeta de práctica, la restauraste y `diff` dijo que es igual
   - Restauraste una copia real en una carpeta nueva y anotaste cuántos minutos tardó
   - Cortaste una copia por la mitad y viste que no queda como si estuviera completa
-  - La frase está escrita en un lugar distinto de la PC y del disco, y hay una copia fuera de tu casa
+  - Abriste una copia tipeando la frase desde el papel; el papel está en un lugar distinto de la PC y del disco, y hay una copia fuera de tu casa
 seguridad:
   - "No borres originales para probar: renombralos o trabajá sobre datos inventados"
   - "Si perdés la frase, las copias no se abren: guardala aparte antes de la primera copia real"

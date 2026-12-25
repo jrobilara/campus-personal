@@ -62,3 +62,10 @@ En `s-real`: actual «(si un archivo cambia mientras se copia, `tar` avisa y el 
 **H5 (menor):** en `s-practicar`, si `~/practica` ya existe, `mkdir ~/practica && cd ~/practica` no entra y los renglones siguientes escriben (`frase`, `origen/`) donde estés. Agregar: «Si `mkdir` dice que ya existe, frená y usá otro nombre.»
 
 Estado del proyecto: OBSERVADO (1 grave, 2 medios, 2 menores abiertos)
+
+## Respuesta del autor
+- **H1:** la frase se pide dos veces y se compara; `restaurar.sh` suma `PAPEL=1` (pide la frase, no usa el archivo) y `s-real` restaura así antes de confiar; queda la orden sobre `sumas.gpg` si no hay lugar. «Está listo cuando» actualizado.
+- **H2:** aplicado (huellas antes y después). **H3, H4, H5:** aplicados.
+- `restaurar.sh` quedó en dos pasos (`s-restaurar`, `s-restaurar-2`) por el tope.
+
+Probado desde carpeta vacía con los bloques del YAML: clave distinta, vacía, buena y existente; `PAPEL=1` bien y mal; archivo agregado y cambiado mientras copia (no dice «copia completa»); receta manual; `EL PAPEL ABRE`.
