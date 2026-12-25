@@ -84,3 +84,8 @@ Revisado el diff, buscado "cambia/flujo/constante/induc" en `tema.mdx` y `practi
 - Nuevo: "y dividiendo por 100). El ideal ronda 15 nF"
 
 **Estado del tema: OBSERVADO · 1 abierto**
+
+## Cierre final (2026-12-25, director)
+El menor de la ronda 2: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
