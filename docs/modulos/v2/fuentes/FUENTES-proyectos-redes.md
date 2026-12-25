@@ -39,3 +39,19 @@ Corrida: los bloques del YAML extraídos tal cual y ejecutados en un directorio 
 | https://docs.python.org/3/library/getpass.html | entrada sin eco y `GetPassWarning` |
 
 Corrida: bloques del YAML extraídos y ejecutados (Python 3.12.3, cryptography 51.0.1): 7 pruebas `ok`, fallo provocado del nonce, comandos con terminal simulada. No probado: `apt install` ni `pip install`. Diferencias con el plan: las notas se cifran como un solo bloque (no una por una), y no está el tema `software-gestion/pruebas-y-calidad` (no existe en esta rama).
+
+## red-de-oficina-en-laboratorio
+
+| Fuente | Qué respalda |
+|---|---|
+| https://ubuntu.com/server/docs/reference/installation/system-requirements/ | 3 GB de RAM y 25 GB sugeridos (24.04) |
+| https://man7.org/linux/man-pages/man8/ip-netns.8.html | espacios de nombres, `delete`, `pids` |
+| https://man7.org/linux/man-pages/man8/bridge.8.html | `bridge vlan add`: `vid`, `pvid`, `untagged` |
+| https://www.rfc-editor.org/rfc/rfc5737.html §3 | 203.0.113.0/24 es de documentación |
+| https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html | `--dhcp-range`, `--address`, `--bind-interfaces`, `--no-daemon` |
+| https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf §4 | negar por defecto |
+| https://www.netfilter.org/projects/nftables/manpage.html (leída como `man nft` local) | `log group` |
+| https://www.wireguard.com/quickstart/ | `wg genkey`, `pubkey`, `set` |
+| https://www.rfc-editor.org/rfc/rfc3227.txt | evidencia antes del corte, hash |
+
+Corrida: los archivos extraídos del YAML, ejecutados como root de un espacio de usuario sin privilegios (Ubuntu 24.04, núcleo 7.0, dnsmasq 2.91, busybox 1.36.1), sin tocar la red de la máquina. `wg` se reemplazó por un script propio que configura el WireGuard del núcleo por netlink. Ahí AppArmor no deja mandarle señales a `tcpdump`, así que el `tcpdump` que borra `red.sh bajar` no se pudo comprobar (el resto sí). No probado: la VM, `apt`, `sudo`, el `wg` real. Diferencias con el plan: espacios de nombres de Linux en una VM de 3 GB en vez de GNS3/containerlab en 16 GB; sin los temas `servidores/virtualizacion-y-nube` ni `soporte/soporte-remoto-seguro` (no existen en esta rama).
