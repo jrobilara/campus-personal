@@ -36,3 +36,15 @@ El tamaño de la pelota de fútbol (unos 22 cm) no tiene fuente: el texto manda 
 **Comprobación propia (no publicada):** SGP4 de órbita baja transcripto en el scratch; contra el caso 88888 difiere 11 m como máximo. Con él se midieron los errores del paso `s-error`.
 **Sin probar:** ver un paso en el cielo, la app de GNSS y un GPX real (se usó uno sintético). Los SVG se validaron como XML, no se miraron.
 No se usan cifras de los temas radio-satelites-y-gps ni ciencia-argentina.
+
+## autopsia-de-una-falla
+| Fuente | Qué se tomó |
+|---|---|
+| gao.gov/assets/imtec-92-26.pdf (pdftotext del OCR) | décimas enteras y registros de 24 bits; 100 h; datos israelíes del 11-2; aviso sin cifra; arreglo el 26-2; diseño para pocas horas; 28 muertos; apéndice II |
+| esamultimedia.esa.int/docs/esa-x-1819eng.pdf (escaneo, leído como imagen: págs. 3 a 5 y 13) | conversión 64→16 bits, error de operando, BH, 7 variables y 4 protegidas, apagado especificado, R1 a R7 |
+| w3.ual.es/~plopez/docencia/itis/patriot.htm (Skeel, SIAM News) | 23 bits y conversiones mezcladas. **No es un informe oficial**: el proyecto lo rotula «de un tercero», igual que el tema fallas-famosas |
+| sre.google/sre-book/postmortem-culture/ | post-mortem sin culpables |
+| docs.python.org ctypes | enteros sin control de desborde |
+| docs.python.org unittest | herramienta de las pruebas (no releída) |
+
+Los perfiles `ANTERIOR` y `NUEVA` de las pruebas son inventados.
