@@ -106,3 +106,8 @@ El signo menos delante de un número (`-3`, `2^-1`) no está soportado: da error
 ```
 
 Estado del tema: OBSERVADO · 1 abierto (H7)
+
+## Cierre final (2026-12-24, director)
+H7: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

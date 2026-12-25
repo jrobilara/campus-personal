@@ -88,3 +88,8 @@ En `fuentes:` del frontmatter (y sus filas en `FUENTES-informatica-c.md`):
 ```
 
 Estado del tema: OBSERVADO · 2 abiertos (H6, H7)
+
+## Cierre final (2026-12-24, director)
+H6 y H7: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

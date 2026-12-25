@@ -70,3 +70,6 @@
 - El simulador de estructura (árbol binario de búsqueda) no sirve como árbol sintáctico: compiladores usa solo SimGrafo.
 - Autómatas: un modo de SimMaquinaEstados que consuma una cadena sigue faltando.
 - Autómatas no lleva prerrequisito; el plan suma matematica-fisica/logica-e-induccion cuando se publique el tramo 3.
+
+## Sumadas en el cierre (2026-12-24)
+Autómatas: `python-htmlparser`, `vnu` y `owasp-xss`, abiertas por el verificador en la ronda 2.

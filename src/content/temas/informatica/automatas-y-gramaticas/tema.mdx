@@ -63,6 +63,22 @@ fuentes:
     titulo: "Turing Machines"
     edicion: "versión web"
     url: https://plato.stanford.edu/entries/turing-machine/
+  - id: python-htmlparser
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "html.parser: Simple HTML and XHTML parser"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/html.parser.html
+  - id: vnu
+    tipo: doc-oficial
+    autor: Proyecto validator
+    titulo: "The Nu Html Checker (vnu)"
+    url: https://validator.github.io/validator/
+  - id: owasp-xss
+    tipo: doc-oficial
+    autor: OWASP Foundation
+    titulo: "Cross Site Scripting Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
 fechaVerificacion: 2026-12-24
 ---
 
@@ -218,7 +234,7 @@ Cada nivel contiene al anterior y es más amplio<Cita f="uiuc-chomsky" />. La **
 
 <Profundizar titulo="Entonces, ¿qué uso para el HTML?">
 
-Un parser de HTML, no una regex. El patrón del caso no está mal escrito: está pidiendo que una herramienta sin memoria sin límite lleve la cuenta de cuántas etiquetas quedaron abiertas. Una pila hace ese trabajo. Ojo: un parser de HTML suele seguir de largo ante lo mal cerrado (`html.parser` de Python 3.12.3 procesó `<b>uno <b>dos</b> <i></b>` sin quejarse). Para rechazarlo usá un validador, como el Nu Html Checker, o llevá tu propia pila sobre las etiquetas que el parser va leyendo. Y que estén bien cerradas no lo vuelve seguro: el HTML de usuarios además se sanitiza.
+Un parser de HTML, no una regex. El patrón del caso no está mal escrito: está pidiendo que una herramienta sin memoria sin límite lleve la cuenta de cuántas etiquetas quedaron abiertas. Una pila hace ese trabajo. Ojo: un parser de HTML puede seguir de largo ante lo mal cerrado; `html.parser` de Python no comprueba que las etiquetas de cierre coincidan con las de apertura<Cita f="python-htmlparser" />. Para rechazarlo corré en tu máquina un validador, como el Nu Html Checker<Cita f="vnu" />, o llevá tu propia pila sobre las etiquetas que el parser va leyendo, salteando las que no llevan cierre, como `<br>` e `<img>`. Y que estén bien cerradas no lo vuelve seguro: el HTML de usuarios además se sanitiza<Cita f="owasp-xss" loc="HTML Sanitization" />.
 
 </Profundizar>
 
