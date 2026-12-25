@@ -111,3 +111,26 @@ La causa 8 dice que la prueba de punta a punta «no parece» haberse hecho; la 3
 - M5: el patrón dice qué casos cubre cada punto y cuáles no.
 - m2: texto aplicado, más la comparación con Skeel, que da 0,0275 para 8 horas.
 - m3, m4, m5: textos aplicados.
+
+## Cierre de ronda 2 (2026-12-25, `git diff 61f319e..ff1e927`)
+
+Releí solo lo cambiado. Abrí en esta ronda la reproducción de Skeel en la Universidad de Almería (no el facsímil de SIAM News), volví sobre el testimonio de la teleconferencia en el cap. V del informe Rogers y sobre el §III de Billah y Scanlan. El informe de Ariane no lo releí: la fila que depende de él se apoya en la lectura de la ronda 1. Busqué unidades en todo el tema. `chk.py`: 1244 palabras, sin campos YAML cortados; `practica.yaml` se lee sin error.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| G1 unidades de MCO | cerrado | Tema, línea de tiempo, tarjeta, pareja y ejercicio dicen lbf·s y N·s. No quedan «por segundo» ni «unidades inglesas»; no hay trivia de MCO. |
+| M1 Challenger | cerrado | Orden del cap. V: Thiokol recomienda no lanzar por debajo de 53 °F; Marshall objeta; se pide un receso; la gerencia de Thiokol cambia la recomendación a instancias de Marshall, contra sus ingenieros y para conformar a un cliente principal (conclusión 4). El texto coincide. |
+| M2 conversiones de Ariane | cerrado | Separa la carga del procesador del razonamiento sobre el margen. |
+| M3 y m1 Patriot | cerrado | Skeel sostiene los 23 bits, la subrutina que no se llamó en todos lados y el error que dejó de cancelarse. |
+| M4 consigna de 8 bits | cerrado | 127 + 1 desborda a -128. |
+| M5 patrón | cerrado | Punto 1, los seis casos. Punto 2, cinco: denuncias (Therac-25), datos israelíes (Patriot), discrepancias (MCO), el puente que ondulaba casi desde que abrió (Billah §III, lo sostiene), ingenieros (Challenger); Ariane queda afuera. Punto 3, cinco, con Tacoma afuera. |
+| m2 `p-tabla-gao` | cerrado | Pregunta qué no cierra; Skeel da 0,0275 para 8 horas. |
+| m3, m4, m5 | cerrado | Textos aplicados. |
+
+### Hallazgos nuevos
+
+**N1 (menor), fuente `skeel` marcada como académica.** `tema.mdx`, frontmatter. El contrato (CONTRATO-V2, «academica») reserva la marca de un `articulo` a los que tuvieron referato. El texto es una nota en *SIAM News*, el boletín de noticias de la sociedad; que no tiene referato lo sé de oficio, y la copia abierta no lo dice en ningún sentido.
+- Actual: `    url: https://w3.ual.es/~plopez/docencia/itis/patriot.htm` seguido de `    academica: true`
+- Nuevo: `    url: https://w3.ual.es/~plopez/docencia/itis/patriot.htm` (borrar la línea `    academica: true` de esa fuente; `leveson` y `billah` conservan la marca)
+
+**Estado del tema: OBSERVADO · 1 abierto**
