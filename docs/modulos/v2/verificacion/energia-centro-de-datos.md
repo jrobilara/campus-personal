@@ -90,3 +90,8 @@ Frontmatter: título "…, Version 2.0" y URL `https://energystar.gov/sites/defa
 **H10 (menor): los 30 °C pierden la condición.** La fuente es ASHRAE TC 9.9, *Data Center Power Equipment Thermal Guidelines and Best Practices* (rev. junio 2016): ante falla de chiller o aire, una suba de 30 °C **en el aire del pasillo frío** en tan solo 5 minutos no es rara. Texto: "cuando falla la refrigeración de una sala de datos, que el aire del pasillo frío suba 30 °C en apenas 5 minutos no es raro". Además, el documento `energystar-sala` es de The Green Grid: `autor: "The Green Grid, alojado por ENERGY STAR"`.
 
 **Estado del tema: OBSERVADO** (2 abiertos).
+
+## Cierre final (2026-12-24, director)
+Los arreglos de este informe se aplicaron en `ccd208e` con el texto exacto, y la validación Opus del área comprobó que están bien (`VALIDACION-energia.md`).
+
+Estado del tema: APROBADO · 0 abiertos

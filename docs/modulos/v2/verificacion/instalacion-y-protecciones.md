@@ -105,3 +105,8 @@ y en la viñeta, `<Cita f="sinae-incendios" />`.
 **H12 (menor): nombre del organismo.** La página dice "ENReGE - Sector Electricidad (ex ENRE)". `autor: "ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar"`.
 
 **Estado del tema: OBSERVADO** (4 abiertos).
+
+## Cierre final (2026-12-24, director)
+Los arreglos de este informe se aplicaron en `ccd208e` con el texto exacto, y la validación Opus del área comprobó que están bien (`VALIDACION-energia.md`).
+
+Estado del tema: APROBADO · 0 abiertos

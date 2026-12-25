@@ -54,3 +54,8 @@
 > Si silba, humea o se prende: salí del lugar, avisá a los demás y llamá a los bomberos; no la agarres, no respires el humo ni intentes apagarla<Cita f="ny-dhses" /> (lo del silbido, el humo sin llama y no respirarlo es de oficio).
 
 **Estado del tema: OBSERVADO** (1 abierto).
+
+## Cierre final (2026-12-24, director)
+Los arreglos de este informe se aplicaron en `ccd208e` con el texto exacto, y la validación Opus del área comprobó que están bien (`VALIDACION-energia.md`).
+
+Estado del tema: APROBADO · 0 abiertos
