@@ -27,6 +27,8 @@ pasos:
   - id: s-celda
     titulo: "Armá una celda"
     detalle: |-
+      Hoy mismo armá también los cuatro vasos de «La misma química, ahora en contra»: tardan una semana y así corren a la par.
+
       Amasá un limón sobre la mesa para que suelte jugo adentro. Clavá un clavo galvanizado y un trozo de cobre a 2 cm, sin que se toquen. Medí la tensión entre los dos: la punta roja en el cobre.
 
       Antes de medir, anotá tu apuesta. La tabla de potenciales dice 1,10 V para zinc y cobre; vas a ver algo más bajo, cerca de 0,9 a 1 V. No es que midas mal: esa cifra es de una celda con iones de cobre en solución, y en el limón no los hay. El zinc se gasta, los que reciben los electrones sobre el cobre son los iones H⁺ del ácido (sale hidrógeno, muy poco) y el cobre solo hace de contacto. (Para zinc contra H⁺ la tabla da 0,76 V en condiciones estándar; tu limón no está en esas condiciones, así que puede medir otra cosa.)
@@ -36,7 +38,7 @@ pasos:
     detalle: |-
       Cambiá de a una cosa y anotá cada medición: clavos más o menos hundidos, electrodos a 1 cm y a 4 cm, un limón chico y uno grande, dos clavos en lugar de cobre.
 
-      La idea a poner a prueba: la tensión sin carga depende sobre todo de **qué** materiales usás y casi nada del tamaño. Con dos electrodos iguales debería dar cerca de cero. Guardá el resultado: la geometría va a importar mucho en el paso siguiente.
+      La idea a poner a prueba: la tensión sin carga depende sobre todo de **qué** materiales usás y casi nada del tamaño. Con dos electrodos iguales debería dar cerca de cero. Guardá el resultado: la geometría vuelve cuando midas la resistencia interna.
   - id: s-carga
     titulo: "La curva tensión contra corriente"
     detalle: |-
@@ -49,7 +51,7 @@ pasos:
     detalle: |-
       Modelá la celda como una fuente ideal $V_0$ en serie con una resistencia $r$. Con una carga $R$ se ve un divisor: $V = V_0 R/(R+r)$, de donde $r = R\,(V_0/V - 1)$. Calculá $r$ con 10 kΩ, 4,7 kΩ y 1 kΩ (con las grandes la caída es tan chica que la cuenta solo mide ruido); medí $V_0$ sin carga justo antes de cada una. Esperá miles de ohm (la medición publicada da unos 1,7 kΩ), no igual en todas: el modelo es una aproximación.
 
-      Acercá los electrodos, sin cambiar cuánto se hunden, y repetí con 10 kΩ. Después hundilos más, sin moverlos de lugar. ¿Cuál cambia más $r$? Calculá la potencia máxima, $V_0^2/(4r)$, que sale con $R = r$. ¿Cuántos limones harían falta para un cargador de 5 W? Hacé la cuenta: es lo mejor del proyecto.
+      Acercá los electrodos, sin cambiar cuánto se hunden, y repetí con 10 kΩ. Después hundilos más, sin moverlos de lugar. ¿Cuál cambia más $r$? (Esa $r$ junta el jugo y lo que frena la reacción en los electrodos: si acercarlos casi no la mueve, manda lo segundo.) Calculá la potencia máxima, $V_0^2/(4r)$, que sale con $R = r$. ¿Cuántos limones harían falta para un cargador de 5 W? Hacé la cuenta: es lo mejor del proyecto.
     fuente: expeyes
   - id: s-led
     titulo: "Encendé el LED"
@@ -74,7 +76,7 @@ pasos:
 listoCuando:
   - "El LED rojo enciende con limones en serie y tenés la foto"
   - "Tenés una tabla de al menos 5 cargas con V e I, y su gráfico"
-  - "Calculaste la resistencia interna en dos separaciones distintas y podés explicar la diferencia"
+  - "Calculaste la resistencia interna en dos separaciones distintas y podés explicar la diferencia, o por qué casi no la hubo"
   - "Las cuatro fotos de los clavos muestran cuál se oxidó menos, y podés decir por qué"
 seguridad:
   - "Los limones con metales clavados no se comen ni se usan para jugo: pasan zinc y cobre a la pulpa"

@@ -9,7 +9,7 @@ temas:
 tipo: hardware
 magnitud: mediano
 horas: { min: 16, max: 20 }
-costo: { usdMin: 75, usdMax: 110, fecha: "2026-12", nota: "Estimado. Comprá la placa al final, cuando la simulación ande. Sin monitor ni PC" }
+costo: { usdMin: 90, usdMax: 130, fecha: "2026-12", nota: "Estimado. Comprá la placa al final, cuando la simulación ande. Sin monitor ni PC" }
 dificultad: avanzado
 alimentacion: usb
 materiales:
@@ -166,10 +166,11 @@ pasos:
         wire toca_i = (py + 8 > pal_i) && (py < pal_i + 80);
         wire toca_d = (py + 8 > pal_d) && (py < pal_d + 80);
         always @(posedge clk) begin
-          if (reset || (estado == FIN && cuadro && nuevo)) begin
+          if (reset || (estado == FIN && cuadro && nuevo && espera == 63)) begin
             puntos_i <= 0; puntos_d <= 0; estado <= SAQUE; espera <= 0;
             px <= 316; py <= 236; va_izq <= 1; sube <= 1;
           end else if (cuadro) begin
+            if (estado == FIN && espera != 63) espera <= espera + 1;
             if (estado == SAQUE) begin
               if (espera == 59) begin estado <= JUGANDO; espera <= 0; end
               else espera <= espera + 1;
@@ -238,9 +239,9 @@ pasos:
         if (pi || pd || estado != 1) mal = 2;
         sd = 0;
         repeat (4000) if (estado != 2) un_cuadro;
-        if (pi != 9 || pd || estado != 2) mal = 3;
         nuevo = 1; un_cuadro;
-        if (pi || estado) mal = 4;
+        if (pi != 9 || pd || estado != 2) mal = 3;
+        repeat (70) un_cuadro; if (pi || estado) mal = 4;
         nuevo = 0; si = 0; sd = 1;
         repeat (4000) if (estado != 2) un_cuadro;
         if (pd != 9 || pi) mal = 5;
@@ -462,7 +463,7 @@ pasos:
 
       Cargá de a uno: `CARGAR=1 sh armar.sh blink blink.v` (titila el LED), `CARGAR=1 sh armar.sh color reloj.v vga.v color.v` (pantalla roja) y el `pong`, igual. Si `iceprog` no encuentra la placa, probá con `sudo`. «Sin señal»: revisá sincronismos y masa.
 
-      BTN1 mueve la izquierda y BTN3 la derecha; al terminar, apretá los dos. Jugá una partida a 9 y anotá qué cambiarías.
+      BTN1 mueve la izquierda y BTN3 la derecha; al terminar, esperá un segundo y apretá los dos. Jugá una partida a 9 y anotá qué cambiarías.
     fuente: vga-ej
 listoCuando:
   - "Las tres pruebas en simulación dicen «bien», la del juego falla si rompés cualquiera de los dos rebotes y las fotos muestran la partida"

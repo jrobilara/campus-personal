@@ -249,3 +249,9 @@ en dos separaciones distintas y podés explicar la diferencia, o por qué casi n
 - Goodisman (403) y la tienda de la iCEBreaker (429) no dejaron entrar y no se insistió. El costo y las horas son criterio.
 
 Estado: OBSERVADA · 7 abiertos
+
+## Cierre (2026-12-25, director)
+
+Los 14 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos

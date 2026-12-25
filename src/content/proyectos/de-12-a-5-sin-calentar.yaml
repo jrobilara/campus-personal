@@ -36,7 +36,9 @@ pasos:
     detalle: |-
       Con la fuente desenchufada: +12 V → fusible → entrada del LM7805; 0,22 µF de entrada a masa y 0,1 µF de salida a masa, pegados al regulador; salida → 10 Ω 25 W → masa. Atornillalo a un disipador antes de encender: con 0,5 A quedan $(12-5) \times 0{,}5 = 3{,}5$ W de calor.
 
-      Medí tensión de entrada, corriente de entrada (multímetro en serie, en A), tensión de salida y resistencia real de la carga. El rendimiento es $V_o I_o / (V_i I_i)$, con $I_o = V_o/R$: debería dar cerca de 40 %. Tocá el disipador con cuidado a los dos minutos y anotá. La resistencia de 10 Ω también quema.
+      **Antes de pasar el multímetro de A a V, desenchufá y cambiá la punta roja al borne V.** En A es casi un cable: apoyado entre salida y masa hace un corto. Poné las puntas siempre con la fuente desenchufada.
+
+      Medí tensión de entrada, corriente de entrada (multímetro en serie, en A), tensión de salida y resistencia real de la carga. El rendimiento es $V_o I_o / (V_i I_i)$, con $I_o = V_o/R$: debería dar cerca de 40 %. A los dos minutos anotá cuánto calienta el disipador **sin tocarlo**: con la termocupla del multímetro, si trae, o acercando la mano a unos centímetros. Puede pasar los 80 °C, y la resistencia de 10 Ω también quema.
     fuente: lm7805
   - id: s-calculo
     titulo: "Calculá el inductor y el capacitor"
@@ -98,7 +100,7 @@ pasos:
   - id: s-etapa
     titulo: "Armá la etapa de potencia"
     detalle: |-
-      Desenchufado y sin Pico. TC4426: pata 6 a +12 V (con 1 µF y 100 nF a masa, pegados), 3 y 4 a masa, 2 (entrada) con 10 kΩ a masa, 7 (salida) con 10 Ω a la compuerta. IRF9Z24, de frente y con las patas abajo: compuerta, drenador, fuente. **Fuente** a +12 V (después del fusible), con 220 µF y 100 nF a masa; **drenador** al nodo de conmutación. **100 kΩ entre compuerta y fuente**: si falta el driver o se suelta un cable, la llave queda abierta.
+      Desenchufado y sin Pico. TC4426: pata 6 a +12 V (con 1 µF y 100 nF a masa, pegados), 3 y 4 a masa, 2 (entrada) con 10 kΩ a masa, 7 (salida) con 10 Ω a la compuerta; la 5 no se conecta: queda a 12 V. IRF9Z24, de frente y con las patas abajo: compuerta, drenador, fuente; la aleta es el drenador, que no toque nada. **Fuente** a +12 V (después del fusible), con 220 µF y 100 nF a masa; **drenador** al nodo de conmutación. **100 kΩ entre compuerta y fuente**: si falta el driver o se suelta un cable, la llave queda abierta.
 
       1N5822: cátodo (franja) al nodo, ánodo a masa; comprobalo con el tester en modo diodo, porque al revés pone los 12 V en corto. Bobina del nodo a la salida. 470 µF de salida, franja a masa. Cables cortos y gruesos.
 
@@ -120,7 +122,7 @@ pasos:
           pwm.duty_u16(int(min(max(x, 0), 0.6) * 65535))
       ```
 
-      **Orden para encender:** carga puesta, 12 V, y recién entonces el USB. **Para apagar:** `d(0)`, sacá el USB y después los 12 V. Subí el programa y en la consola de Thonny escribí `d(0.1)`, `d(0.2)`…
+      **Orden para encender:** carga puesta, 12 V, y recién entonces el USB. **Para apagar:** `d(0)`, sacá el USB y después los 12 V. **El botón Stop de Thonny no apaga la llave:** el PWM puede seguir con el último valor. Si no llegás a escribir `d(0)`, sacá el USB. Subí el programa y en la consola de Thonny escribí `d(0.1)`, `d(0.2)`…
 
       Empezá con 47 Ω y subí de a 0,05, midiendo; después, con todo apagado, cambiá a 10 Ω. Anotá la tabla y compará con `explorar.py`. Sin carga la salida sube casi a 12 V. Si algo zumba fuerte, humea o el fusible salta, sacá los 12 V.
     fuente: mpy
@@ -217,7 +219,7 @@ pasos:
 
       Si la salida no está en 5 V ± 0,25 (la referencia del ADC de la Pico no es muy exacta), medí con el multímetro y ajustá `objetivo` en `Regulador`. Si oscila o zumba, bajá `ki`.
 
-      Compará también la temperatura a los 5 minutos: MOSFET, diodo, bobina y regulador lineal.
+      Compará también la temperatura a los 5 minutos, otra vez sin tocar: MOSFET, diodo, bobina y regulador lineal. Con un solo multímetro, cada cambio de A a V va con todo apagado, en el orden de siempre.
   - id: s-terminar
     titulo: "Terminala y probala media hora"
     detalle: |-
