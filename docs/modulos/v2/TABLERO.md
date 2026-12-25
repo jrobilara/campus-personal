@@ -18,11 +18,11 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| Proyectos de datos y probabilidad (6), corregidos, en ronda 2 | contenido/ampliacion | verif. a010e0f588f3a963d · autor ad9c1fa4a9dc62a31 | cerrar, Opus de proyectos |
-| Proyectos de servidores y soporte (6), en contraste | contenido/ampliacion | verificador nuevo (04:12) · autor a31bf6d740006b267 | corregir |
-| Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | escritor nuevo (04:12) | verificar |
-| IA: SUBIDA (7803c7d), 360/360 e2e; prueba en vivo corriendo | main | director | mirar resultado |
-| Cultura general 1 a 8: APROBADOS, en validación Opus; 9 y 10 escribiéndose; ahí va también el CI partido en 4 (30a5ac3) | contenido/cultura | Opus y escritor nuevos (04:12) | aplicar arreglos, verificar 9 y 10, publicar |
+| Proyectos de datos y probabilidad (6): APROBADOS, en validación Opus | contenido/ampliacion | Opus a3c0fab610ebc33bc | aplicar con aplicarp.py, publicar |
+| Proyectos de servidores y soporte (6), en contraste | contenido/ampliacion | verif. a79893c862a695eb2 · autor a31bf6d740006b267 | corregir |
+| Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | autor afb14e41d34124285 | verificar |
+| IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
+| Cultura general 1 a 8: APROBADOS, en validación Opus; 9 y 10 escribiéndose; ahí va también el CI partido en 4 (30a5ac3) | contenido/cultura | Opus a99bb4982ef87328d · autor 9-10 a656af111a0df5c42 | aplicar arreglos, verificar 9 y 10, publicar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: proyectos de matemática (3) y de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
