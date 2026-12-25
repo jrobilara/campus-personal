@@ -53,3 +53,14 @@
 **H3 (menor): "casi todo" promete de más.** De oficio: Análisis II también toma fracciones simples y sustitución trigonométrica.
 - Actual: `Dos técnicas cubren casi todo lo de parcial:`
 - Nuevo: `Las dos técnicas de base (quedan afuera otras, como las fracciones simples):`
+
+## Cierre de ronda 2 (2026-12-24, `git diff 60633d1..aafebdd`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (aafebdd) | Área normal citada a `openstax-stats` §5.1 (fragmento: "PROBABILITY = AREA"); prefacio: Illowsky y Dean, 2023 (fragmento), coincide con el frontmatter. La cola exponencial dice minutos y tasa, y cita calc2 §3.7 (su ejemplo trae esa integral) |
+| H2 | CERRADO (aafebdd) | El registro de fuentes nombra las dos |
+| H3 | CERRADO (aafebdd) | "Las dos técnicas de base (quedan afuera otras…)" |
+
+YAML releído con script: sin errores. Hallazgos nuevos: ninguno. Sin builds.
+
+Estado del tema: APROBADO · 0 abiertos

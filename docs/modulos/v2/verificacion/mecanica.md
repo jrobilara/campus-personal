@@ -68,3 +68,21 @@
 **H6 (menor): la consigna del oscilador no pregunta nada.**
 - Actual: `consigna="Poné el amortiguamiento en 0 y anotá el período; pasá la masa de 1 a 4 kg. Volvé a 1 kg y subí el amortiguamiento hasta 10."`
 - Nuevo: `consigna="Con amortiguamiento 0 anotá el período y pasá la masa de 1 a 4 kg: ¿cuánto cambia? Volvé a 1 kg y subí el amortiguamiento hasta 10: ¿sigue oscilando?"`
+
+## Cierre de ronda 2 (2026-12-24, `git diff 60633d1..aafebdd`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (aafebdd) | "hormigón seco; mojado … 5", igual que §3.4 (fragmento de ronda 1). Seco: 19,8 y 79,4 m; mojado: 27,8 y 111,1 m; el factor 4 vale en cada piso. No queda "asfalto" en el tema, la práctica ni el registro |
+| H2 | CERRADO (aafebdd) | Cita §3.5 |
+| H3 | CERRADO (aafebdd) | Dice que el libro redondea a 9,8 |
+| H4 | CERRADO (aafebdd) | Péndulo: §15.4 (fragmento) da T = 2π√(L/g) para menos de 15°, con L hasta la masa. "Del nudo de arriba hasta su centro" y "menos de 10°" bien; a 10° el sesgo es 0,04 m/s². Queda H7 |
+| H5 | CERRADO (aafebdd) | "0,035 s, redondeado a 0,04 … cerca del 2 %" |
+| H6 | CERRADO (aafebdd) | La consigna pregunta y se contesta (1,26 → 2,51 s; con c = 10 no oscila); ≤ 240 caracteres |
+
+**H7 (medio, nuevo): con el método de la sección citada no da ±0,1, y no dice qué es T.** Recalculado: t = 40,12 s; en cuadratura ±0,109 m/s². Pero §1.6 manda sumar porcentajes ("the percent uncertainty … is the sum of the percent uncertainties"): 0,5 % + 2 × 0,50 % = 1,5 %, o sea ±0,15. Además se cronometran 20 oscilaciones y la fórmula usa T: quien ponga el tiempo total obtiene g 400 veces menor.
+- Actual: `Calculá g = 4π²L/T², estimá su incertidumbre y compará con 9,81 m/s² (con 5 mm de error en L y 0,2 s en el cronómetro, esperá cerca de ±0,1).`
+- Nuevo: `Calculá T (ese tiempo dividido 20) y g = 4π²L/T². Para la incertidumbre sumá el porcentaje de L y dos veces el del tiempo (con 5 mm en L y 0,2 s en el cronómetro da cerca de ±0,15 m/s²) y compará con 9,81 m/s².`
+
+YAML releído con script: sin errores ni campos cortados. Sin builds.
+
+Estado del tema: OBSERVADO · 1 abierto (H7)

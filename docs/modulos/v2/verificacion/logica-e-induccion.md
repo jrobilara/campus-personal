@@ -58,3 +58,15 @@
 - Nuevo: `- { texto: Ningún puerto está cerrado }` (queda igual, sigue siendo incorrecta)
 - Actual: `explicacion: Al negar, "existe" pasa a "para todo" y la propiedad se niega. Que haya un puerto cerrado no impide que otro siga abierto.`
 - Nuevo: `explicacion: Al negar, "existe" pasa a "para todo" y la propiedad se niega, o sea que todo puerto está no abierto. Que haya un puerto sin abrir no impide que otro siga abierto.`
+
+## Cierre de ronda 2 (2026-12-24, `git diff 60633d1..aafebdd`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (aafebdd) | El tema, `p-caballos` y `q-caballos-eslabon` hablan de caballos. Con n = 1 los dos grupos no comparten ninguno: falla el paso de 1 a 2, como en §3.2.6 (leído en ronda 1) |
+| H2 | CERRADO (aafebdd) | Citas a OpenStax Contemporary Mathematics §2.6 (fragmento pedido en ronda 1: las dos leyes y ¬(p→q) ≡ p∧¬q); `ubicacion` y `fuente` de la tarjeta al día |
+| H3 | CERRADO (aafebdd) | "Para n entero y no negativo" |
+| H4 | CERRADO (aafebdd) | Correcta: "Ningún puerto está abierto"; los otros tres distractores siguen siendo incorrectos; explicación coherente |
+
+YAML releído con script: sin errores ni campos cortados. Hallazgos nuevos: ninguno. Sin builds.
+
+Estado del tema: APROBADO · 0 abiertos
