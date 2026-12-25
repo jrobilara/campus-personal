@@ -1,0 +1,541 @@
+titulo: "El mapa de tu barrio como grafo"
+resumen: "Calcular con tu código el recorrido más corto para tus mandados sobre las calles de OpenStreetMap, y ver qué esquina concentra los caminos. Las horas suponen que intentás cada paso antes de mirar el código."
+area: matematica-fisica
+temas:
+  - matematica-fisica/grafos
+  - matematica-fisica/optimizacion
+  - informatica/complejidad-algoritmica
+  - informatica/estructuras-de-datos
+tipo: software
+magnitud: mediano
+horas: { min: 10, max: 14 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un navegador; se supone que ya tenés PC e internet" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Navegador, para exportar el mapa y ver el dibujo" }
+  - { nombre: "Celular con registro de recorrido por GPS o contador de pasos" }
+prerrequisitos:
+  - "Programar funciones, listas, diccionarios y conjuntos en Python"
+  - "Saber qué es un grafo con pesos"
+pasos:
+  - id: s-mapa
+    titulo: "Exportá un recorte chico, por el camino oficial"
+    detalle: |-
+      En openstreetmap.org acercá unas 30 manzanas, tocá «Exportar», ajustá el rectángulo si hace falta y descargá el archivo `.osm`. Guardalo como `barrio.osm`. Con una vez alcanza: no hagas programas que bajen mapas de ese servidor, porque su interfaz es para editar el mapa y su política lo desaconseja para leer. Si la exportación falla, achicá el recorte.
+
+      Los datos son de los colaboradores de OpenStreetMap, con licencia ODbL: si publicás un dibujo tenés que darles crédito y decir la licencia, y si publicás datos derivados van con la misma.
+
+      Que tu casa no quede en el centro del recorte, y no publiques `barrio.osm`, tus paradas ni el dibujo: juntos dicen dónde vivís y por dónde andás.
+    fuente: osm-licencia
+  - id: s-inventado
+    titulo: "Armá un barrio inventado para probar"
+    detalle: |-
+      Un mapa que conocés entero delata errores. `inventar.py` escribe `inventado.osm`, con el formato del exportado:
+
+      ```python
+      import random
+
+      azar = random.Random(1)
+      xml = ['<osm generator="inventado">']
+      for f in range(6):                                   # 7 x 6 esquinas
+          for c in range(7):
+              lat = -34 - 0.0009 * f + azar.uniform(-1e-4, 1e-4)
+              lon = -58 + 0.0011 * c + azar.uniform(-1e-4, 1e-4)
+              xml.append(f'<node id="{10 * f + c + 1}" lat="{lat:.6f}" lon="{lon:.6f}"/>')
+
+
+      def calle(nombre, nodos, tipo="residential"):
+          nds = "".join(f'<nd ref="{n}"/>' for n in nodos)
+          xml.append(f'<way>{nds}<tag k="highway" v="{tipo}"/><tag k="name" v="{nombre}"/></way>')
+
+
+      for f in range(6):
+          calle(f"Calle {f}", range(10 * f + 1, 10 * f + 8))
+      for c in range(7):
+          nodos = [10 * f + c + 1 for f in range(6)]
+          for tramo in ([nodos[:3], nodos[3:]] if c == 3 else [nodos]):   # un parque
+              calle(f"Pasaje {c}", tramo)
+      calle("Diagonal", [1, 12, 23, 34, 45, 56], "tertiary")
+      calle("Autopista", [1, 7], "motorway")               # no se camina
+
+      with open("inventado.osm", "x", encoding="utf-8") as salida:
+          salida.write("\n".join(xml + ["</osm>"]))
+      ```
+    fuente: osm-xml
+  - id: s-metros
+    titulo: "Decidí qué se camina y cuánto mide"
+    detalle: |-
+      `grafo.py`. El filtro es un criterio mío y discutible: deja afuera autopistas y lo marcado como privado o sin peatones. La distancia entre dos puntos se calcula sobre una esfera:
+
+      ```python
+      import math
+      import xml.etree.ElementTree as ET
+
+      CAMINABLE = {"primary", "secondary", "tertiary", "unclassified", "residential",
+                   "primary_link", "secondary_link", "tertiary_link", "living_street",
+                   "service", "pedestrian", "footway", "path", "steps", "track"}
+
+
+      def metros(a, b):
+          """Distancia sobre la esfera (haversine) entre dos (latitud, longitud)."""
+          la1, lo1, la2, lo2 = map(math.radians, (*a, *b))
+          h = (math.sin((la2 - la1) / 2) ** 2
+               + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2)
+          return 2 * 6371008.8 * math.asin(math.sqrt(h))
+
+
+      def se_camina(t):
+          if t.get("highway") not in CAMINABLE or t.get("foot") == "no":
+              return False
+          return t.get("access") not in ("no", "private") or t.get("foot") in ("yes", "designated")
+      ```
+    fuente: osm-xml
+  - id: s-grafo
+    titulo: "Convertí el archivo en un grafo"
+    detalle: |-
+      Seguí `grafo.py`. Cada par de nodos seguidos de una calle es una arista de ida y vuelta, con su largo en metros. Se guardan los nombres de las calles de cada nodo.
+
+      ```python
+      def leer(ruta):
+          raiz = ET.parse(ruta).getroot()
+          pos = {n.get("id"): (float(n.get("lat")), float(n.get("lon"))) for n in raiz.iter("node")}
+          ady, nombres = {}, {}
+          for way in raiz.iter("way"):
+              t = {x.get("k"): x.get("v") for x in way.iter("tag")}
+              if not se_camina(t):
+                  continue
+              refs = [nd.get("ref") for nd in way.iter("nd")]
+              for u, v in zip(refs, refs[1:]):
+                  if u == v or u not in pos or v not in pos:
+                      continue                             # el recorte puede cortar una calle
+                  largo = metros(pos[u], pos[v])
+                  for a, b in ((u, v), (v, u)):            # a pie no hay contramano
+                      ady.setdefault(a, {})[b] = largo
+                      if "name" in t:
+                          nombres.setdefault(a, set()).add(t["name"])
+          ady = {n: ady[n] for n in mayor_componente(ady)}
+          return pos, ady, nombres, raiz.get("generator") == "inventado"
+      ```
+    fuente: osm-xml
+  - id: s-componente
+    titulo: "Quedate con lo que está conectado"
+    detalle: |-
+      Un recorte deja pedazos sueltos, y entre pedazos no hay camino. Se recorre el grafo y se conserva la componente más grande. Después, cada parada se pega a su nodo más cercano de esa componente. Terminá `grafo.py`:
+
+      ```python
+      def mayor_componente(ady):
+          vistos, mejor = set(), []
+          for inicio in ady:
+              if inicio in vistos:
+                  continue
+              grupo, pila = [], [inicio]
+              vistos.add(inicio)
+              while pila:
+                  u = pila.pop()
+                  grupo.append(u)
+                  for v in ady[u]:
+                      if v not in vistos:
+                          vistos.add(v)
+                          pila.append(v)
+              mejor = max(mejor, grupo, key=len)
+          return mejor
+
+
+      def mas_cercano(pos, ady, punto):
+          return min(ady, key=lambda n: metros(pos[n], punto))
+      ```
+
+      `paradas.csv` de prueba (las tuyas las copiás del mapa, con punto decimal):
+
+      ```csv
+      nombre,lat,lon
+      plaza,-34.004428,-57.993454
+      panadería,-34.000001,-57.997810
+      verdulería,-34.002624,-57.994431
+      farmacia,-34.004502,-58.000094
+      kiosco,-34.000911,-57.999956
+      biblioteca,-34.003625,-57.995612
+      ferretería,-34.001701,-57.993328
+      correo,-34.000820,-57.997894
+      ```
+  - id: s-dijkstra
+    titulo: "Programá Dijkstra con cola de prioridad"
+    detalle: |-
+      `camino.py`. La misma función va a servir para A*: la cola ordena por lo recorrido más `h`, una estimación de lo que falta.
+
+      ```python
+      import heapq
+      import math
+
+
+      def dijkstra(ady, origen, destino=None, h=None):
+          """Devuelve distancias, anterior de cada nodo y cuántos sacó de la cola.
+          Sin h es Dijkstra; con h(n) = lo que se estima que falta, es A*."""
+          h = h or (lambda n: 0.0)
+          dist, previo, sacados = {origen: 0.0}, {}, 0
+          cola = [(h(origen), 0.0, origen)]
+          while cola:
+              _, d, u = heapq.heappop(cola)
+              if d > dist[u]:
+                  continue                                 # entrada vieja
+              sacados += 1
+              if u == destino:
+                  break
+              for v, w in ady[u].items():
+                  if d + w < dist.get(v, math.inf):
+                      dist[v], previo[v] = d + w, u
+                      heapq.heappush(cola, (d + w + h(v), d + w, v))
+          return dist, previo, sacados
+
+
+      def camino(previo, origen, destino):
+          nodos = [destino]
+          while nodos[-1] != origen:
+              nodos.append(previo[nodos[-1]])
+          return nodos[::-1]
+      ```
+    fuente: ocw
+  - id: s-comprobar
+    titulo: "Comprobalo contra otro método"
+    detalle: |-
+      Bellman-Ford es más lento y no usa cola de prioridad: si coinciden, es difícil que los dos tengan el mismo error. `comprobar.py`:
+
+      ```python
+      import math
+      import random
+      import sys
+
+      from camino import dijkstra
+      from grafo import leer, metros
+
+
+      def bellman_ford(ady, origen):
+          dist = dict.fromkeys(ady, math.inf)
+          dist[origen] = 0.0
+          cambio = True
+          while cambio:                                    # relajar TODO hasta que nada mejore
+              cambio = False
+              for u in ady:
+                  for v, w in ady[u].items():
+                      if dist[u] + w < dist[v] - 1e-9:
+                          dist[v], cambio = dist[u] + w, True
+          return dist
+
+
+      pos, ady, _, _ = leer(sys.argv[1])
+      azar = random.Random(0)
+      nodos = list(ady)
+      peor = 0.0
+      for origen in azar.sample(nodos, min(20, len(nodos))):
+          d1, d2 = dijkstra(ady, origen)[0], bellman_ford(ady, origen)
+          peor = max(peor, max(abs(d1[n] - d2[n]) for n in nodos))
+      print(f"{len(nodos)} nodos. Dijkstra contra Bellman-Ford, mayor diferencia: {peor:.2e} m")
+      ```
+
+      `python3 inventar.py` y después `python3 comprobar.py inventado.osm` (en Windows, `py`). Me dio 42 nodos y diferencia 0.
+    fuente: ocw
+  - id: s-astar
+    titulo: "Sumale una heurística y rompela a propósito"
+    detalle: |-
+      A* usa como `h` la distancia en línea recta al destino. Nunca se pasa (admisible) y cumple h(u) ≤ largo(u,v) + h(v) (consistente), por la desigualdad del triángulo. Inflada, pierde la garantía. `astar.py`:
+
+      ```python
+      import random
+      import sys
+
+      from camino import dijkstra
+      from grafo import leer, metros
+
+      pos, ady, _, _ = leer(sys.argv[1])
+      azar = random.Random(0)
+      nodos = list(ady)
+      sacados = {0: 0, 1: 0, 3: 0}
+      peor = {1: 0.0, 3: 0.0}
+      for _ in range(500):
+          a, b = azar.sample(nodos, 2)
+          real = None
+          for k in (0, 1, 3):                              # 0 = Dijkstra; 3 = heurística inflada
+              dist, _, n = dijkstra(ady, a, b, lambda x: k * metros(pos[x], pos[b]))
+              sacados[k] += n
+              if k == 0:
+                  real = dist[b]
+              else:
+                  peor[k] = max(peor[k], dist[b] / real - 1)
+      for k, nombre in ((0, "Dijkstra"), (1, "A*"), (3, "A* con h x 3")):
+          extra = f"  peor exceso {peor[k]:.1%}" if k else ""
+          print(f"{nombre:13} sacó {sacados[k] / 500:6.1f} nodos por viaje{extra}")
+      ```
+
+      En el inventado: Dijkstra saca 22,6 nodos por viaje, A* 6,7 con las mismas distancias, y con h × 3 saca 5,1 pero hay viajes 22,8 % más largos.
+    fuente: cs188
+  - id: s-exacta
+    titulo: "Ordená las paradas probando todo"
+    detalle: |-
+      Ocho paradas, saliendo y volviendo a la primera, son 7! = 5040 órdenes. Que la primera sea un lugar público, no tu casa. `ruta.py`:
+
+      ```python
+      from itertools import permutations
+      from pathlib import Path
+
+      from camino import dijkstra
+      from grafo import mas_cercano
+
+
+      def leer_paradas(archivo, pos, ady):
+          nombres, nodos = [], []
+          for linea in Path(archivo).read_text(encoding="utf-8-sig").splitlines():
+              if not linea.strip() or linea.startswith("nombre"):
+                  continue
+              nombre, lat, lon = linea.split(",")
+              nombres.append(nombre)
+              nodos.append(mas_cercano(pos, ady, (float(lat), float(lon))))
+          if not 3 <= len(nodos) <= 10:
+              raise SystemExit("entre 3 y 10 paradas")
+          return nombres, nodos
+
+
+      def matriz(ady, nodos):
+          filas = [dijkstra(ady, a)[0] for a in nodos]
+          return [[fila[b] for b in nodos] for fila in filas]
+
+
+      def largo(D, orden):
+          """Vuelta completa: termina donde empezó."""
+          return sum(D[a][b] for a, b in zip(orden, orden[1:] + orden[:1]))
+
+
+      def exacta(D):
+          return min(([0, *p] for p in permutations(range(1, len(D)))), key=lambda o: largo(D, o))
+      ```
+    fuente: mit
+  - id: s-heuristica
+    titulo: "Compará con una heurística"
+    detalle: |-
+      Ir a la parada más cercana y después dar vuelta tramos (2-opt). Sumá a `ruta.py`:
+
+      ```python
+      def vecino(D):
+          orden = [0]
+          while len(orden) < len(D):
+              faltan = (j for j in range(len(D)) if j not in orden)
+              orden.append(min(faltan, key=lambda j: D[orden[-1]][j]))
+          return orden
+
+
+      def dos_opt(D, orden):
+          """Da vuelta tramos mientras alguno acorte la vuelta."""
+          mejoro = True
+          while mejoro:
+              mejoro = False
+              for i in range(1, len(orden) - 1):
+                  for j in range(i + 1, len(orden)):
+                      otro = orden[:i] + orden[i:j + 1][::-1] + orden[j + 1:]
+                      if largo(D, otro) < largo(D, orden) - 1e-9:
+                          orden, mejoro = otro, True
+          return orden
+      ```
+
+      Y `mandados.py`:
+
+      ```python
+      import sys
+
+      from grafo import leer
+      from ruta import dos_opt, exacta, largo, leer_paradas, matriz, vecino
+
+      pos, ady, _, _ = leer(sys.argv[1])
+      nombres, nodos = leer_paradas(sys.argv[2], pos, ady)
+      D = matriz(ady, nodos)
+      for titulo, orden in (("exacta", exacta(D)), ("vecino", vecino(D)), ("vecino + 2-opt", dos_opt(D, vecino(D)))):
+          print(f"{titulo:15} {largo(D, orden):6.0f} m  " + " > ".join(nombres[i] for i in orden))
+      ```
+    fuente: mit
+  - id: s-medir
+    titulo: "Medí cuánto se equivoca, muchas veces"
+    detalle: |-
+      `python3 mandados.py inventado.osm paradas.csv` dio 2471 m la exacta, 2530 el vecino y 2505 con 2-opt. Un caso no dice mucho; `medir.py` prueba 100 juegos de paradas al azar:
+
+      ```python
+      import random
+      import sys
+
+      from grafo import leer
+      from ruta import dos_opt, exacta, largo, matriz, vecino
+
+      pos, ady, _, _ = leer(sys.argv[1])
+      azar = random.Random(0)
+      excesos = {"vecino": [], "vecino + 2-opt": []}
+      for _ in range(100):
+          D = matriz(ady, azar.sample(list(ady), 8))
+          optimo = largo(D, exacta(D))
+          excesos["vecino"].append(largo(D, vecino(D)) / optimo - 1)
+          excesos["vecino + 2-opt"].append(largo(D, dos_opt(D, vecino(D))) / optimo - 1)
+      for nombre, e in excesos.items():
+          print(f"{nombre:15} óptima en {sum(x < 1e-9 for x in e):3} de 100   "
+                f"exceso medio {sum(e) / len(e):.1%}   peor {max(e):.1%}")
+      ```
+
+      El vecino solo acertó 18 de 100 (exceso medio 10,5 %, peor 43,9 %); con 2-opt, 81 (0,7 % y 15,8 %).
+  - id: s-dibujar
+    titulo: "Prepará el dibujo"
+    detalle: |-
+      `dibujar.py` pasa latitud y longitud a píxeles (a esta escala, un plano alcanza):
+
+      ```python
+      import math
+      import sys
+      from pathlib import Path
+
+      from camino import camino, dijkstra
+      from grafo import leer
+      from ruta import dos_opt, exacta, leer_paradas, matriz, vecino
+
+      pos, ady, _, inventado = leer(sys.argv[1])
+      nombres, nodos = leer_paradas(sys.argv[2], pos, ady)
+      if Path("rutas.svg").exists():
+          sys.exit("ya existe rutas.svg: renombralo antes")
+      lats, lons = [pos[n][0] for n in ady], [pos[n][1] for n in ady]
+      k = math.cos(math.radians(lats[0]))
+      ancho = (max(lons) - min(lons)) * k
+      esc = 900 / max(ancho, max(lats) - min(lats))
+
+
+      def xy(n):
+          return f"{20 + (pos[n][1] - min(lons)) * k * esc:.1f},{20 + (max(lats) - pos[n][0]) * esc:.1f}"
+
+
+      def linea(lista, color, grosor, extra=""):
+          return (f'<polyline points="{" ".join(map(xy, lista))}" fill="none" '
+                  f'stroke="{color}" stroke-width="{grosor}" {extra}/>')
+
+
+      svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="940" height="970">',
+             '<rect width="940" height="970" fill="white"/>']
+      svg += [linea((u, v), "#bbb", 3) for u in ady for v in ady[u] if u < v]
+      ```
+  - id: s-svg
+    titulo: "Dibujá las dos rutas con su atribución"
+    detalle: |-
+      Seguí `dibujar.py`. El pie con el crédito va dentro del dibujo, así no se pierde al compartirlo.
+
+      ```python
+      D = matriz(ady, nodos)
+      for orden, color, grosor, extra in ((exacta(D), "#1565c0", 8, 'opacity="0.6"'),
+                                          (dos_opt(D, vecino(D)), "#c62828", 3, 'stroke-dasharray="9 6"')):
+          for i, j in zip(orden, orden[1:] + orden[:1]):
+              previo = dijkstra(ady, nodos[i])[1]
+              svg.append(linea(camino(previo, nodos[i], nodos[j]), color, grosor, extra))
+      for paso, i in enumerate(exacta(D)):
+          x, y = xy(nodos[i]).split(",")
+          svg.append(f'<circle cx="{x}" cy="{y}" r="11"/><text x="{x}" y="{float(y) + 5}" '
+                     f'text-anchor="middle" fill="white" font-size="14">{paso}</text>')
+      pie = "Mapa inventado" if inventado else "© colaboradores de OpenStreetMap, datos bajo ODbL: openstreetmap.org/copyright"
+      svg.append(f'<text x="20" y="955" font-size="16">{pie}. Azul: exacta. Rojo: heurística.</text></svg>')
+      with open("rutas.svg", "x", encoding="utf-8") as salida:
+          salida.write("\n".join(svg))
+      print("escrito rutas.svg")
+      ```
+
+      `python3 dibujar.py inventado.osm paradas.csv` y abrí `rutas.svg` en el navegador.
+    fuente: osm-licencia
+  - id: s-central
+    titulo: "Buscá la esquina más importante"
+    detalle: |-
+      Centralidad de intermediación: qué fracción de los viajes más cortos entre pares de nodos pasa por cada uno (si hay empate, cuento un camino). `central.py`:
+
+      ```python
+      import sys
+
+      from camino import dijkstra
+      from grafo import leer
+
+      pos, ady, nombres, _ = leer(sys.argv[1])
+      c = dict.fromkeys(ady, 0)
+      for origen in ady:
+          dist, previo, _ = dijkstra(ady, origen)
+          carga = dict.fromkeys(dist, 1)                   # cada destino pesa 1
+          for v in sorted(dist, key=dist.get, reverse=True):
+              if v != origen:
+                  carga[previo[v]] += carga[v]             # se lo pasa a su anterior
+                  c[v] += carga[v] - 1                     # viajes que siguen más allá
+
+      pares = (len(ady) - 1) * (len(ady) - 2)
+      esquinas = [n for n in ady if len(ady[n]) >= 3]
+      for n in sorted(esquinas, key=c.get, reverse=True)[:5]:
+          calles = " y ".join(sorted(nombres.get(n, ["(sin nombre)"])))
+          print(f"{c[n] / pares:.1%}  {calles}  {pos[n][0]:.5f}, {pos[n][1]:.5f}")
+      ```
+
+      En el inventado gana Calle 2, Diagonal y Pasaje 2: 31,1 %. Un recorte favorece a su centro.
+    fuente: networkx
+  - id: s-caminar
+    titulo: "Caminá la ruta y medila"
+    detalle: |-
+      Corré `comprobar.py`, `mandados.py` y `dibujar.py` con `barrio.osm` y tus paradas (renombrá antes el `rutas.svg` de la prueba). Anotá el largo calculado. Después caminá la exacta y medí por tu cuenta: recorrido por GPS, o pasos calibrados caminando 20 m medidos con cinta.
+
+      Calculá la diferencia en porcentaje. Si pasa del 10 %, encontrá la causa mirando el dibujo y la calle: un pasaje que no existe o está cerrado, una plaza que se cruza y el mapa no lo sabe, el GPS saltando entre edificios, una parada pegada a un nodo lejano. Si el error es del mapa, podés corregirlo en OpenStreetMap, con lo que viste vos.
+
+      De paso, mirá la esquina que salió primera en `central.py`: en un recorte puede ganar solo por estar en el medio, porque faltan los viajes de afuera.
+listoCuando:
+  - "Con barrio.osm, comprobar.py da diferencia menor que 0,01 m entre Dijkstra y Bellman-Ford"
+  - "Tenés el largo de la ruta exacta y el de la heurística con tus paradas, y rutas.svg muestra las dos y el crédito a OpenStreetMap"
+  - "La caminaste y anotaste largo calculado, largo medido, método y diferencia; si pasa del 10 %, la causa que comprobaste"
+  - "Fuiste (o miraste en el mapa) la esquina que salió primera y anotaste por qué pasan por ahí, o por qué es un efecto del borde"
+seguridad:
+  - "La ruta es un cálculo sobre un mapa, no sabe de veredas, obras ni zonas peligrosas: decidí en la calle y cruzá sin mirar el celular"
+  - "No publiques tu domicilio, tus paradas, tus recorridos GPS ni el recorte de tu barrio"
+seguir:
+  - "Penalizar avenidas multiplicando su largo por un número mayor que 1 (la recta sigue siendo admisible) y ver cómo cambia la ruta"
+  - "Buscar las esquinas que, si se cierran, parten el barrio en dos (puntos de articulación)"
+  - "Comparar con las bibliotecas osmnx o networkx. No se probó acá"
+fuentes:
+  - id: osm-licencia
+    tipo: doc-oficial
+    autor: "OpenStreetMap"
+    titulo: "Copyright and License"
+    url: https://www.openstreetmap.org/copyright
+  - id: osm-xml
+    tipo: doc-oficial
+    autor: "OpenStreetMap Wiki"
+    titulo: "OSM XML"
+    url: https://wiki.openstreetmap.org/wiki/OSM_XML
+  - id: osm-exportar
+    tipo: doc-oficial
+    autor: "OpenStreetMap Wiki"
+    titulo: "Export"
+    url: https://wiki.openstreetmap.org/wiki/Export
+  - id: osm-api
+    tipo: doc-oficial
+    autor: "OpenStreetMap Foundation"
+    titulo: "API Usage Policy"
+    url: https://operations.osmfoundation.org/policies/api/
+  - id: ocw
+    tipo: curso-abierto
+    autor: "Erik Demaine, Jason Ku y Justin Solomon (MIT OpenCourseWare)"
+    titulo: "6.006 Introduction to Algorithms, Lecture 13: Dijkstra's Algorithm (apuntes)"
+    edicion: "Spring 2020"
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec13/
+    ubicacion: "pp. 1-4"
+    academica: true
+  - id: cs188
+    tipo: curso-abierto
+    autor: "UC Berkeley, CS 188"
+    titulo: "Introduction to Artificial Intelligence, 1.4 Informed Search"
+    url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html
+    ubicacion: "§1.4.3 y §1.4.4"
+    academica: true
+  - id: mit
+    tipo: curso-abierto
+    autor: "MIT OpenCourseWare, 15.053"
+    titulo: "Optimization Methods in Management Science, Lecture 17 (apuntes)"
+    edicion: "Spring 2013"
+    url: https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/ad6650acdf97013e60e559903d8d25fa_MIT15_053S13_lec17.pdf
+    ubicacion: "heurísticas de construcción y 2-opt"
+    academica: true
+  - id: networkx
+    tipo: doc-oficial
+    autor: "NetworkX"
+    titulo: "betweenness_centrality"
+    url: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.centrality.betweenness_centrality.html
+fechaVerificacion: 2026-12-25
