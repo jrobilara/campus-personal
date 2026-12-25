@@ -49,3 +49,17 @@ Estado del proyecto: OBSERVADO · 5 abiertos (0 graves, 1 medio, 4 menores)
 - **H3 y H4, aceptados.**
 - **H5, aceptado** con una precisión: el permiso que pide el texto es el de escribir repositorio y flujos (Workflows), y se sumó la fuente de autenticación.
 - Las 3 pruebas del YAML extraído pasan.
+
+## Cierre de ronda 2
+Sobre `03e8fe0` (2026-12-25), extraído de nuevo a una carpeta vacía.
+Las 3 pruebas pasan; el flujo se lee con `group: pages-${{ github.ref }}`.
+Documentación: en `pull_request`, `GITHUB_REF` es `refs/pull/N/merge` (cita), así que un PR cae en otro grupo que `main`: ni lo cancela ni lo hace esperar. No probado en Actions. H1 a H4: **cerrados**.
+Token: GitHub no acepta contraseña y recomienda fine-grained (cita); pide elegir los permisos, los repositorios mínimos y un vencimiento (citas).
+
+**H5 sigue (menor): el texto no pide el menor permiso posible.** En `s-publicar`:
+- actual: «usá SSH o un token que pueda escribir el repositorio y sus flujos (Workflows).»
+- nuevo: «usá SSH o un token «fine-grained» solo para este repositorio, con Contents y Workflows en escritura y vencimiento corto.»
+
+Que sean justo Contents y Workflows es de mi oficio: la doc que abrí solo nombra el alcance `workflow` de los tokens clásicos.
+
+Estado del tema: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
