@@ -63,3 +63,19 @@ Aplicados los 5. Abrí la presentación 802.3ab (PAM de 5 niveles, cuatro pares)
 - **H1:** aplicado; "el quinto nivel da margen para corregir errores".
 - **H2 y H3:** aplicados; la regla general se cita con la ley 19.798, art. 6, con su excepción de lo cableado dentro de la propiedad.
 - **H4 y H5:** aplicados. La consigna nombra «Ir al primer cero de J₀». Las props se validaron contra el `propsSimSenal` real de `contenido-energia`.
+
+## Cierre de ronda 2
+
+Leído sobre el tema actual (commit bbed389).
+
+| # | Estado | Cómo se comprobó |
+|---|---|---|
+| H1 | Cerrado | El texto dice cuatro pares, dos sentidos y 5 niveles. Presentación 802.3ab releída en el archivo: PAM de 5 niveles, cuatro pares, full-duplex, y la redundancia se usa para corregir errores. PySDR: 2 bits y 8 ns. |
+| H2 | Cerrado | Ya no están «bandas reservadas» ni «en casi todos los países». |
+| H3 | Cerrado | Regla general con la ley 19.798, art. 6, con su excepción; frecuencias con la 27.078, arts. 12 y 28. |
+| H4 | Cerrado | 80 muestras a 20 MHz = 4 µs. |
+| H5 | Cerrado | La consigna nombra el botón, que existe con ese texto en `ModoModulacion.tsx`. |
+
+Qué pudo romper: el programa publicado no cambió y da la misma salida; las 41 fórmulas y el YAML pasan; no hay fuentes sin declarar; 7 preguntas de trivia, 6 ejercicios y 3 problemas. No corrí build ni vi el simulador en pantalla.
+
+**Estado del tema: APROBADO · 0 abiertos**
