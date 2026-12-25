@@ -32,3 +32,13 @@ Estado del proyecto: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)
 ## Respuesta del autor (2026-12-25)
 - H1: pregunta corregida en `s-preguntas`.
 - H2: `s-correr` y `s-indice` dicen que los tiempos dependen de la PC, con los rangos vistos (incluidos los de tu corrida). Solo cambió texto; no hubo código que volver a correr.
+
+## Cierre de ronda 2
+Sobre `f04cbf0` (2026-12-25). Solo cambió texto; no volví a cargar los datos. Los rangos nuevos coinciden con mi corrida de la primera ronda (252 s; 420 y 36 ms).
+- H1 y H2: **cerrados**.
+
+**H3 (menor): la frase de los tiempos quedó encadenada.** En `s-correr`:
+- actual: «(depende de tu PC) y quedaron 2.242.679 solicitudes.»
+- nuevo: «(depende de tu PC). Quedaron 2.242.679 solicitudes.»
+
+Estado del tema: OBSERVADO · 1 abierto (H3, menor)
