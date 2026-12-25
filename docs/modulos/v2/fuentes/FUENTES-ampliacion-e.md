@@ -54,6 +54,25 @@ Simulaciones (Python 3.12.3): quorum.py (semillas 1 a 5, unos 13 s), anillo y el
 
 Código: limites.sh, archivar.sh y preparar.sh corridos (bash 5.2.21) con nombres con espacios y con guion, carpeta vacía, ruta vacía, "/", dos a la vez, .gz distinto y cortes TERM y KILL. ShellCheck no está instalado: **no se pasó**. El manual de gnu.org no respondió (tiempo agotado); usé las páginas man. Inventados: caso, logs y claves de ejemplo.
 
+## virtualizacion-y-nube
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Tipo 1 y 2. | Formal, tarjeta | nist-800-125 | cap. 2 | PDF leído. |
+| 2 | Atrapar y emular. | Formal, tarjeta | ostep-vmm | apéndice | PDF leído. |
+| 3 | El x86 no atrapaba todo; VT-x y AMD-V; KVM con QEMU. | Formal, trivia | kvm-paper | introducción y modo invitado | PDF leído. |
+| 4 | Sobreasignar CPU; balloon y OOM. | Formal | proxmox-qm | CPU, Memory | Leída. |
+| 5 | Migración con copia previa. | Formal, trivia | clark-migracion | resumen y §diseño | PDF leído en parte. |
+| 6 | Espacios de nombres y cgroups. | Formal, práctica | ns-man, cgroup-v2 | tabla; memory.max | Leídas; probadas (unshare, systemd-run). |
+| 7 | Capas, backing file, convert. | Formal, práctica | qemu-img | create, convert, snapshot | Leída; disco.sh corrido con 8.2.2. |
+| 8 | RAID 1, 5 y 10; RAID 6. | Tabla, ejercicios | ostep-raid, md-man | §38.5, §38.7; RAID6 | PDF y página leídos. |
+| 9 | NAS archivos, SAN bloques. | Formal, tarjeta | proxmox-storage | File level / Block level | Leída; los nombres NAS y SAN son el uso común, la página habla de nivel archivo y bloque. |
+| 10 | Cinco características, IaaS/PaaS/SaaS. | Formal, práctica | nist-800-145 | definición | PDF leído. |
+| 11 | Responsabilidad compartida; región y zona. | Formal, práctica | aws-responsabilidad, azure-responsabilidad, aws-zonas | secciones homónimas | Leídas. |
+| 12 | Infraestructura como código. | Formal | terraform | intro | Leída. Terraform no está instalado. |
+| 13 | Factura, apagado y disco, demora del aviso. | Formal, caso | aws-precios, aws-detener, aws-presupuestos | precios, stop, budgets | Leídas. Sin cifras reales: las del ejercicio son inventadas. |
+
+Código: aislado.sh, el tope con systemd-run, disco.sh y raid.py corridos (kernel 7.0.0-44, systemd 255, qemu 8.2.2, Python 3.12.3). No probé máquinas virtuales completas ni P2V. Red Hat devolvió 403: usé Proxmox. No abrí Popek y Goldberg ni Barroso; no los cito. Simuladores: números calculados con `flujo/balanceador.ts` y `serie-temporal/series.ts`.
+
 ## Pedidos al director
 - apis: prerrequisito `redes-seguridad/http-y-tls` no está en esta rama (queda como dice el plan).
 - apis: 3653 (candidata) omitida: sus contenidos mínimos no nombran APIs.
