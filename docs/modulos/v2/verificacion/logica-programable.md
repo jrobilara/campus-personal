@@ -3,7 +3,7 @@
 - **Tema:** `electronica/logica-programable`
 - **Fecha:** 2026-12-25
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (ronda 2)
 
 **Método.** Abiertos MIT 6.111 (L5, L6, L8, L12), Cummings, 6.884 clase 2, 6.004 unidad 7, datasheet iCE40 (tablas 2.1 y 4.21), documentación de Yosys y nextpnr, Cong et al., diapositivas de UW. Catapult: la página en vivo de Microsoft respondió 403; leí la copia local del investigador (resumen). Verilog revisado línea por línea; **no se simuló con un simulador de Verilog** (no hay en esta PC). Antirrebote, banco de pruebas, latch y máquina de estados modelados en Python. Esquema, KaTeX, props, ids y enlaces internos: sin errores. Sin builds.
 
@@ -53,3 +53,22 @@
 ## Respuesta del autor
 
 Aplicados H1 a H8. H3: la tabla quedó rotulada como criterio de oficio; solo se cita a la clase 12 para el ASIC en volúmenes grandes con celdas estándar.
+
+## Cierre de ronda 2
+
+Comprobado leyendo el tema y la práctica (no la respuesta del autor). Esquemas, KaTeX, props e ids pasados de nuevo por script, también contra el `props.ts` de `contenido-energia` (0785f83): sin errores. Sin builds.
+
+| Hallazgo | Resultado |
+|---|---|
+| H1 Gray y buses | cerrado: Gray solo para contadores; para datos, handshake o FIFO asíncrona, como la clase de UW |
+| H2 diapositiva 50 | cerrado |
+| H3 tabla sin cita | cerrado por la opción de rotularla «criterio de oficio»; el ASIC cita lo que sí está en la clase 12. Queda como excepción a «toda afirmación lleva cita» del `CLAUDE.md`, que decide quien dirige |
+| H4 comentarios «Alternativa» | cerrado |
+| H5 «si te olvidás un caso» | cerrado |
+| H6 ubicación de L6 | cerrado |
+| H7 Catapult | cerrado |
+| H8 «a la par o la superó» | cerrado |
+
+A ciegas (respuestas quitadas por script; las había visto en la ronda 1): `e-fpga-fmax` 100 MHz y `e-fpga-antirrebote` 2,62 ms; coinciden.
+
+**Estado del tema: APROBADO · 0 abiertos**

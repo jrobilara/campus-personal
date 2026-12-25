@@ -85,6 +85,12 @@ fuentes:
     titulo: "Ley 19.798, Nacional de Telecomunicaciones (texto actualizado)"
     ubicacion: "art. 6"
     url: https://www.argentina.gob.ar/normativa/nacional/ley-19798-31922/actualizacion
+  - id: codigo-penal
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Código Penal, ley 11.179 (texto actualizado)"
+    ubicacion: "art. 153"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-11179-16546/actualizacion
   - id: ieee-8023ab
     tipo: doc-oficial
     autor: "IEEE 802.3ab, grupo de trabajo"
@@ -122,7 +128,7 @@ De noche podés mandar un mensaje con una linterna de dos formas: subiendo y baj
 
 </Analogia>
 
-En **AM** (*amplitude modulation*) el mensaje es la altura de la onda. En **FM** (*frequency modulation*) es la frecuencia: la altura queda fija. El ruido de un motor se suma sobre todo como cambios de altura. El receptor de FM recorta la altura antes de leer el mensaje (con un **limitador**), así que buena parte de ese ruido se va<Cita f="montana-fm" />.
+En **AM** (*amplitude modulation*) el mensaje es la altura de la onda. En **FM** (*frequency modulation*) es la frecuencia: la altura queda fija. El ruido de un motor se suma sobre todo como cambios de altura. El receptor de FM recorta la altura antes de leer el mensaje (con un **limitador**), así que buena parte de ese ruido se va<Cita f="montana-fm" />. En la licuadora hay además otro motivo: el ruido de un motor suele llegar más débil a 100 MHz que a 1 MHz (criterio de oficio).
 
 <SimSenal modo="modulacion" consigna="Con AM, subí el índice de 0,5 a 1,5 y mirá cuándo se rompe el dibujo. Pasá a FM, buscá cerca de 2,4 dónde desaparece la portadora y comprobalo con «Ir al primer cero de J₀»." tipo="am" indice={0.5} portadoraKhz={1000} moduladoraKhz={5} />
 
@@ -146,7 +152,7 @@ Con un tono de frecuencia $f_m$ y una portadora $f_c$:
 
 <Formula nombre="AM con un tono" tex="s(t) = A_c\,[1 + m\cos(2\pi f_m t)]\cos(2\pi f_c t)">
 
-$m$ es el **índice de modulación**: cuánto del alto de la portadora usa el mensaje<Cita f="pauly-am-fm" loc="Lecture 6" />.
+$s(t)$ es la onda que sale y $A_c$, la altura de la portadora sin mensaje. $m$ es el **índice de modulación**: cuánto del alto de la portadora usa el mensaje<Cita f="pauly-am-fm" loc="Lecture 6" />.
 
 </Formula>
 
@@ -168,9 +174,9 @@ Es una **aproximación**, no un borde: para $\beta$ entre 1 y 20 se queda algo c
 
 </Formula>
 
-Con $\Delta f = 75$ kHz y audio de hasta 15 kHz: $\beta = 5$ y $B \approx 180$ kHz. Los 75 kHz son el 100 % de modulación que fija la norma de Estados Unidos<Cita f="cfr-fm" loc="(b)" />.
+Con $\Delta f = 75$ kHz y audio de hasta 15 kHz: $\beta = 5$ y $B \approx 180$ kHz. Una AM con ese mismo audio ocuparía 30 kHz. El ancho de más compra algo: el ruido también mueve un poco la frecuencia, y cuanto más grande es la desviación del mensaje, menos pesa ese corrimiento. Tiene un piso: si la señal llega demasiado débil, la FM se arruina de golpe (criterio de oficio). Los 75 kHz son el 100 % de modulación que fija la norma de Estados Unidos<Cita f="cfr-fm" loc="(b)" />.
 
-La altura de cada raya la da una **función de Bessel** $J_n(\beta)$: la portadora es $J_0$<Cita f="sfu-carson" />. Con $\beta \approx 2{,}405$, $J_0 = 0$ y la raya central desaparece, aunque la señal sigue ahí, repartida en las laterales.
+La altura de cada raya la da una **función de Bessel** $J_n(\beta)$, donde $n$ cuenta las rayas desde el centro: la portadora (fp en el simulador) es $J_0$ y las dos primeras de los costados, $J_1$<Cita f="sfu-carson" />. Con $\beta \approx 2{,}405$, $J_0 = 0$ y la raya central desaparece, aunque la señal sigue ahí, repartida en las laterales.
 
 En FM pasa además el **efecto captura**: si dos emisoras usan la misma frecuencia, el receptor tiende a quedarse con la más fuerte y trata a la otra como ruido<Cita f="montana-fm" />.
 
@@ -194,7 +200,7 @@ El dibujo de los símbolos posibles en un plano (amplitud y fase) es la **conste
 
 ### Eb/N0 y tasa de error
 
-Para comparar modulaciones se usa $E_b/N_0$: la energía que llega por cada bit dividida por la densidad del ruido. Para BPSK (dos fases opuestas) con ruido blanco gaussiano y un receptor ideal<Cita f="johnson-ber" loc="§6.17" />:
+Para comparar modulaciones se usa $E_b/N_0$: la energía que llega por cada bit dividida por la densidad del ruido, o sea, la potencia de ruido que entra por cada hertz. Se relaciona con la $S/N$ que ya conocés: $E_b/N_0 = \frac{S}{N} \cdot \frac{W}{R_b}$, con $W$ el ancho de banda. Para BPSK (dos fases opuestas) con ruido blanco gaussiano y un receptor ideal<Cita f="johnson-ber" loc="§6.17" />:
 
 <Formula nombre="Probabilidad de error en BPSK" tex="p_e = Q\!\left(\sqrt{2E_b/N_0}\right) = \tfrac12\,\mathrm{erfc}\!\left(\sqrt{E_b/N_0}\right)">
 
@@ -245,9 +251,9 @@ Con 7 dB hay menos de un error cada mil bits; con 0 dB, casi 8 cada cien. El tec
 
 Un **código corrector** agrega bits de más, calculados a partir de los datos, para que el receptor arregle algunos errores solo<Cita f="pysdr-cod" />. El más tonto es repetir cada bit tres veces y votar: corrige un error por grupo, pero la **tasa de código** (bits útiles sobre bits enviados) cae a 1/3<Cita f="mit-602" loc="§5.2" />. Si cada bit se invierte con probabilidad 1 %, después de votar fallan 0,03 de cada 100. Códigos como Hamming(7,4) logran corregir un error gastando mucho menos: 4 bits útiles de cada 7<Cita f="pysdr-cod" />. La regla: con distancia mínima $D$ entre palabras válidas se corrigen $\lfloor (D-1)/2 \rfloor$ errores<Cita f="mit-602" loc="§5.3" />.
 
-<Ojo titulo="Recibir sí, transmitir con permiso">
+<Ojo titulo="Escuchar la radio sí, transmitir con permiso">
 
-Escuchar y simular lo podés hacer. **Transmitir** es otra cosa: en Argentina, instalar y usar un medio o sistema de telecomunicaciones pide autorización previa, salvo los cableados que quedan dentro de tu propiedad<Cita f="ley-19798" loc="art. 6" />, y usar frecuencias pide además autorización o permiso<Cita f="ley-27078" loc="arts. 12 y 28" />. Que un equipo comprado, como el router WiFi, no te pida ningún trámite no significa que puedas emitir lo que quieras. No armes ni modifiques un transmisor sin averiguar antes en ENACOM en qué banda, con qué potencia y con qué permiso.
+Simular, y escuchar lo que se emite para todo el público, como las radios de AM y FM, lo podés hacer. Que una señal llegue a tu antena no la hace pública: captar sin derecho comunicaciones de un sistema privado o de acceso restringido es delito<Cita f="codigo-penal" loc="art. 153" />. **Transmitir** es otra cosa: en Argentina, instalar y usar un medio o sistema de telecomunicaciones pide autorización previa, salvo los cableados que quedan dentro de tu propiedad<Cita f="ley-19798" loc="art. 6" />, y usar frecuencias pide además autorización o permiso<Cita f="ley-27078" loc="arts. 12 y 28" />. Que un equipo comprado, como el router WiFi, no te pida ningún trámite no significa que puedas emitir lo que quieras. No armes ni modifiques un transmisor sin averiguar antes en ENACOM en qué banda, con qué potencia y con qué permiso.
 
 </Ojo>
 

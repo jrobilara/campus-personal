@@ -167,7 +167,7 @@ $r_C$ es la resistencia de colector **en paralelo con la carga**, y $r_E$ la par
 
 </Formula>
 
-Para la señal, la resistencia de 1 kΩ del emisor se puentea con un capacitor grande, por ejemplo **470 µF** (columna «sin $r_E$»); en la columna de 100 Ω se parte en 100 + 900 Ω y se puentea solo la de 900 Ω. La cuenta del capacitor: tiene que valer poco al lado de $r'_e$. Con 470 µF la reactancia $1/(2\pi f C)$ es 3,4 Ω a 100 Hz, contra 32,5 Ω, y 17 Ω a 20 Hz, donde la ganancia cae alrededor de 1 dB. Sin ese capacitor, con el 1 kΩ entero, la ganancia sin carga sería apenas $-4700/1032{,}5 \approx -4{,}5$.
+Para la señal, la resistencia de 1 kΩ del emisor se puentea con un capacitor grande, por ejemplo un electrolítico de **470 µF** con la pata + en el emisor (columna «sin $r_E$»); en la columna de 100 Ω se parte en 100 + 900 Ω y se puentea solo la de 900 Ω. La cuenta del capacitor: tiene que valer poco al lado de $r'_e$. Con 470 µF la reactancia $1/(2\pi f C)$ es 3,4 Ω a 100 Hz, contra 32,5 Ω, y 17 Ω a 20 Hz, donde la ganancia cae alrededor de 1 dB. Sin ese capacitor, con el 1 kΩ entero, la ganancia sin carga sería apenas $-4700/1032{,}5 \approx -4{,}5$.
 
 Con $R_C = 4{,}7$ kΩ y $r'_e = 32{,}5$ Ω:
 
@@ -208,7 +208,7 @@ Para escuchar algo sin diseñar la salida, existe el integrado: el **LM386** tra
 
 ### Respuesta en frecuencia
 
-La ganancia vale en una banda. Abajo la limitan los capacitores de acople; arriba, las capacidades inevitables del transistor y del cableado<Cita f="fiore-semi" loc="§6.4" />. Para un capacitor de entrada $C$ contra la impedancia de entrada $Z$, el corte inferior es $f = 1/(2\pi Z C)$: con 2,3 kΩ y 10 µF, unos 6,8 Hz; con 100 nF, 683 Hz (chau graves).
+La ganancia vale en una banda. Abajo la limitan los capacitores de acople y el de emisor; arriba, las capacidades inevitables del transistor y del cableado<Cita f="fiore-semi" loc="§6.4" />. Para un capacitor de entrada $C$ contra la impedancia de entrada $Z$, el corte inferior es $f = 1/(2\pi Z C)$: con 2,3 kΩ y 10 µF, unos 6,8 Hz; con 100 nF, 683 Hz (chau graves). Eso cuenta solo el capacitor de entrada: el de emisor también recorta (470 µF contra $r'_e$ tienen su esquina cerca de 11 Hz), y con 10 µF a la entrada el corte de los dos juntos queda cerca de 16 Hz.
 
 <Profundizar titulo="Realimentar: regalar ganancia para ganar linealidad">
 
