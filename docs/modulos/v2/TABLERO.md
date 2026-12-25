@@ -20,13 +20,13 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
 | Tanda de 12 proyectos + cultura 9 y 10: SUBIDA (8d6e325), 370/370 e2e; prueba en vivo corriendo | main | director | mirar resultado |
 | Proyectos de matemática y física (3): APROBADOS, en validación Opus | contenido/proyectos-matematica (worktree contenido-redes) | Opus af5bbd3174f51f34b | aplicar con aplicarp.py |
-| Proyectos de arquitecturas y software (6): corregidos, en ronda 2 | contenido/ia | verif. ae84f9a1beb69070f · autor afb14e41d34124285 | Opus de proyectos |
+| Proyectos de arquitecturas y software (6): APROBADOS (6d4a384), en validación Opus | contenido/ia | Opus a34343659ce74c359 | aplicar con aplicarp.py, unir en publica/proyectos-finales y encender cobertura `proyectos` de arquitecturas, matematica-fisica, software-gestion y cultura-general |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
 | Proyectos de cultura general (4): VALIDADOS, ya unidos en la rama de la tanda final | publica/proyectos-finales (worktree contenido-electronica) | director | sumar matemática y software, encender cobertura, publicar |
 | TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
 | TRAMO 5: mapa de fuentes de los 11 temas | contenido/senales (worktree contenido-refuerzo) | investigador af2e9a2cd14853222 | 3 escritores de temas |
-| TRAMO 5: carrera Ingeniería Electrónica y área senales-control en la app | app/ing-electronica (worktree contenido-ampliacion) | constructor (05:05) | revisar, integrar |
+| TRAMO 5: carrera Ingeniería Electrónica y área senales-control en la app | app/ing-electronica (worktree contenido-ampliacion) | constructor a3b04702d3ce247e0 | revisar, integrar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: materias y cierre del tramo 4 · tramo 5 (SPEC-2).
@@ -60,5 +60,7 @@ Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya m
 - El `cwd` de la sesión cambia de worktree con cada `cd`: usar rutas absolutas.
 - Los nombres de los informes: `<slug>.md` en temas nuevos, `refuerzo-<slug>.md` en los de v1, `proyecto-<slug>.md` en proyectos.
 - Relojito: cron horario con el parte al dueño.
+
+Pruebas internas SIEMPRE con `CAMPUS_ESTRICTO=1` (sin eso se saltean dos controles de publicación).
 
 Borradores: `/tmp` vive en RAM. Los terminados se pasaron a `/home/juan/.cache/campus-borradores/` (con enlace desde el scratchpad); los borra el director al cerrar la v2. Si falta memoria, mirar primero `df -h /tmp`.
