@@ -44,15 +44,15 @@ tarjetas:
 ejercicios:
   - id: e-orden-descomponer
     tipo: ordenar
-    enunciado: Tenés que reemplazar una planilla en producción por tablas normalizadas sin perder datos. Ordená los pasos.
+    enunciado: Tenés que reemplazar una planilla en uso por tablas normalizadas sin perder datos. Ya frenaste las escrituras y guardaste una copia de respaldo. Ordená los pasos que siguen.
     pasos:
       - Escribir las dependencias funcionales según las reglas del negocio.
-      - Deducir de esas dependencias cuál es la clave candidata.
-      - Decidir cómo partir, mirando qué dependencias violan la 3FN respecto de esa clave.
+      - Deducir cuál es la clave candidata.
+      - Elegir cómo partir, buscando violaciones de la 3FN.
       - Crear las tablas nuevas y cargarlas desde la planilla.
-      - Restar el JOIN de las tablas nuevas y la planilla, en los dos sentidos.
-      - Retirar la planilla.
-    explicacion: La clave sale de las dependencias y las violaciones se miden contra la clave. La planilla se retira al final porque es contra lo que comparás.
+      - Comparar el JOIN con la planilla, en los dos sentidos.
+      - Retirar la planilla y habilitar las escrituras en las tablas nuevas.
+    explicacion: La clave sale de las dependencias y las violaciones se miden contra la clave. La planilla se retira al final porque es contra lo que comparás. Si la comparación da diferencias, borrás las tablas nuevas y volvés a escribir en la planilla; si el problema aparece después de retirarla, restaurás el respaldo y cargás de nuevo lo que se haya escrito desde entonces.
     fuente: cs186-diseno
   - id: e-filas-join-con-perdida
     tipo: numerico
@@ -97,7 +97,7 @@ ejercicios:
     fuente: cambridge
   - id: e-guardia-nivel
     tipo: opcion-multiple
-    enunciado: "En PostgreSQL, dos transacciones simultáneas leen que hay dos técnicos de guardia y cada una da de baja a uno distinto. ¿Qué nivel garantiza que no queden cero?"
+    enunciado: "En PostgreSQL, dos transacciones simultáneas leen que hay dos técnicos de guardia y cada una da de baja a uno distinto. ¿En qué nivel tienen que correr las dos para garantizar que no queden cero?"
     opciones:
       - texto: Read committed
         explicacion: Cada consulta ve lo confirmado hasta ese momento, y ninguna de las bajas lo está cuando la otra lee.

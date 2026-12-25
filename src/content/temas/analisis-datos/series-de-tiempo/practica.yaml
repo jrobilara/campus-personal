@@ -108,10 +108,10 @@ ejercicios:
     pasos:
       - Estimar la tendencia con la media móvil 2×4.
       - Restar la tendencia a cada observación.
-      - Promediar esas diferencias separando por trimestre.
-      - Correr los cuatro promedios para que sumen cero.
-      - Calcular el resto como dato menos tendencia menos índice estacional.
-    explicacion: Cada paso usa lo que produce el anterior. Los índices se ajustan a suma cero antes de calcular el resto.
+      - Promediar por trimestre la serie sin tendencia.
+      - Ajustar los valores estacionales para que sumen cero.
+      - Calcular el resto de cada trimestre.
+    explicacion: Cada paso usa lo que produce el anterior. Los índices se ajustan a suma cero antes de calcular el resto, que es dato menos tendencia menos índice estacional.
     fuente: fpp3
   - id: e-validacion-con-fuga
     tipo: opcion-multiple

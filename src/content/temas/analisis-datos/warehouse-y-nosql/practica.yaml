@@ -77,7 +77,7 @@ ejercicios:
     pasos:
       - Elegir el proceso de negocio que se va a medir.
       - Declarar qué representa una fila de hechos.
-      - Definir dimensiones y medidas compatibles con esa definición, y crear sus tablas.
+      - Definir dimensiones y medidas, y crear sus tablas.
       - Cargar las dimensiones.
       - Cargar los hechos, buscando en cada dimensión la clave que corresponde.
     explicacion: El grano es del proceso elegido y decide qué dimensiones y medidas entran. Los hechos se cargan después porque necesitan las claves de las dimensiones.
@@ -121,13 +121,13 @@ problemas:
     url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/
     dificultad: intermedio
   - id: p-cambio-categoria
-    enunciado: "Sobre la misma estrella, agregá la yerba como categoría Desayuno con producto_key 3, cargá una venta de mayo y compará el total por categoría. Después escribí una consulta que una dim_producto consigo misma por codigo antes de sumar y explicá por qué el total se infla."
+    enunciado: "Sobre la misma estrella, agregá la yerba como categoría Desayuno con producto_key 3, cargá una venta de mayo (antes, su fila en dim_fecha) y compará el total por categoría. Después escribí una consulta que una dim_producto consigo misma por codigo antes de sumar y explicá por qué el total se infla."
     fuente: kimball-scd2
     ubicacion: Type 2
     url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/
     dificultad: avanzado
   - id: p-modelar-documentos
-    enunciado: "Modelá en JSON un blog con autores, notas y comentarios. Listá las tres consultas más frecuentes y decidí qué embebés y qué referenciás; después cambiá una consulta y mirá qué parte del diseño deja de convenir."
+    enunciado: "Modelá en JSON un blog con autores, notas y comentarios. Listá las tres consultas más frecuentes y decidí qué embebés y qué referenciás; después cambiá una consulta y mirá qué parte del diseño deja de convenir. Para corregirte: cada consulta frecuente se responde leyendo pocos documentos; ningún arreglo embebido crece sin límite; lo que está copiado en dos lugares lo podés nombrar y decir quién lo actualiza; y lo que existe por sí solo tiene su propia colección."
     fuente: mongo-modelado
     ubicacion: Link Related Data
     url: https://www.mongodb.com/docs/manual/data-modeling/best-practices/
@@ -135,7 +135,7 @@ problemas:
 
 trivia:
   - id: q-grano-mezclado
-    pregunta: 'Cada renglón de un ticket guarda también el total del ticket. ¿Qué pasa al sumar esa columna?'
+    pregunta: 'Cada renglón de un ticket de varios productos guarda también el total del ticket. ¿Qué pasa al sumar esa columna?'
     opciones:
       - { texto: 'El total sale inflado', correcta: true }
       - { texto: 'Da la venta exacta' }

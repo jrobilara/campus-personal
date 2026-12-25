@@ -67,7 +67,7 @@ fuentes:
     titulo: "Column-Stores vs. Row-Stores: How Different Are They Really?"
     edicion: "Actas de ACM SIGMOD 2008"
     url: https://www.cs.umd.edu/~abadi/papers/abadi-sigmod08.pdf
-    ubicacion: "resumen e introducción"
+    ubicacion: "resumen, introducción y §5.2 (materialización tardía)"
     academica: true
   - id: fayyad
     tipo: articulo
@@ -186,7 +186,7 @@ GROUP BY f.mes, s.sucursal ORDER BY 1, 2;
 -- 2026-03 Centro 9000 · 2026-03 Oeste 40000 · 2026-04 Centro 4000
 ```
 
-El `UNIQUE` sirve para algo concreto: si la carga de la noche corre dos veces, la segunda falla en vez de duplicar las ventas.
+El `UNIQUE` sirve para algo concreto: si la carga de la noche corre dos veces, la segunda falla en vez de duplicar las ventas. Vale mientras cada recarga encuentre la misma `producto_key`: cuando un producto tenga varias versiones (más abajo), la carga debe buscar la vigente en la fecha de la venta, no la actual.
 
 ### No todo se suma
 
@@ -202,7 +202,7 @@ En **ETL** (*extract, transform, load*) los datos se transforman antes de cargar
 
 ### Filas o columnas
 
-Un motor por filas guarda junta cada fila. Uno por columnas guarda junta cada columna: en una consulta que usa pocas columnas de una tabla ancha lee menos del disco<Cita f="abadi" />. A cambio, reconstruir filas enteras cuesta más. El artículo muestra además que imitarlo en un motor por filas (partiendo en tablas de una columna o indexando todo) no da el mismo resultado<Cita f="abadi" />.
+Un motor por filas guarda junta cada fila. Uno por columnas guarda junta cada columna: en una consulta que usa pocas columnas de una tabla ancha lee menos del disco<Cita f="abadi" />. A cambio, hay que rearmar cada fila a partir de sus columnas<Cita f="abadi" loc="§5.2" />. El artículo muestra además que imitarlo en un motor por filas (partiendo en tablas de una columna o indexando todo) no da el mismo resultado<Cita f="abadi" />.
 
 ### NoSQL: por patrón de acceso
 
@@ -216,7 +216,7 @@ No es "sin reglas" ni "más rápido": son modelos de datos distintos que cambian
 | Grafo | recorrer relaciones entre nodos<Cita f="neo4j" /> | no es el primer candidato para sumar toda una tabla |
 | Relacional | consultas nuevas con `JOIN` y restricciones | repartir en muchas máquinas pide más diseño<Cita f="cs186-nosql" loc="Methods for Scaling Databases" /> |
 
-La columna "cuesta" es una guía y cambia según el producto. Ojo con el nombre: "columna ancha" no es lo mismo que un motor por columnas.
+La columna "Cuesta" es criterio nuestro (salvo el dato de repartir una base relacional, que está citado): tomala como guía, cambia según el producto. Ojo con el nombre: "columna ancha" no es lo mismo que un motor por columnas.
 
 **ACID contra BASE** (*basically available, soft state, eventual consistency*): BASE prioriza responder aunque las copias tarden en ponerse de acuerdo. Los sistemas reales suelen mezclar ambos<Cita f="cambridge-nosql" />. Qué se sacrifica cuando la red se parte es el teorema CAP, que está en *Resiliencia* (área Arquitecturas).
 
@@ -226,10 +226,13 @@ En una base de documentos, el manual de MongoDB sugiere **embeber** lo que se co
 
 <Profundizar titulo="Cuando el producto cambia de categoría">
 
-En mayo la yerba pasa de Almacén a Desayuno. Si pisás la categoría, las ventas de marzo cambian de categoría retroactivamente. La técnica **tipo 2** agrega una fila nueva en la dimensión, con otra clave sustituta, y las ventas viejas siguen apuntando a la anterior<Cita f="kimball-scd2" />. En la práctica se agregan también las fechas de vigencia y una marca de fila actual<Cita f="kimball-scd2" />.
+En mayo la yerba pasa de Almacén a Desayuno. Si pisás la categoría, las ventas de marzo cambian de categoría retroactivamente. La técnica **tipo 2** agrega una fila nueva en la dimensión, con otra clave sustituta, y las ventas viejas siguen apuntando a la anterior<Cita f="kimball-scd2" />. En la práctica se agregan también las fechas de vigencia y una marca de fila actual<Cita f="kimball-scd2" />. Acá van las fechas, sobre la misma base:
 
 ```sql
-INSERT INTO dim_producto VALUES (3,'YER','Yerba','Desayuno');
+ALTER TABLE dim_producto ADD COLUMN vigente_desde TEXT NOT NULL DEFAULT '1900-01-01';
+ALTER TABLE dim_producto ADD COLUMN vigente_hasta TEXT NOT NULL DEFAULT '9999-12-31';
+UPDATE dim_producto SET vigente_hasta = '2026-05-01' WHERE producto_key = 1;
+INSERT INTO dim_producto VALUES (3,'YER','Yerba','Desayuno','2026-05-01','9999-12-31');
 INSERT INTO dim_fecha VALUES (20260502,'2026-05-02','2026-05');
 INSERT INTO fact_venta VALUES (20260502,1,3,'A3',1,4500,3300);
 
@@ -239,6 +242,32 @@ JOIN dim_producto p USING (producto_key) GROUP BY p.categoria ORDER BY 1;
 ```
 
 Se une por `producto_key`. Si unís por `codigo`, cada venta de yerba encuentra dos filas y el total salta de 57 500 a 110 000.
+
+Ahora alguien vuelve a cargar la venta de marzo del ticket A1. Si la carga busca la versión **actual**, el `UNIQUE` no la frena, porque la clave ya es otra:
+
+```sql
+CREATE TABLE carga (fecha_id INTEGER, sucursal_id INTEGER, codigo TEXT,
+                    ticket TEXT, unidades INTEGER, venta INTEGER, costo INTEGER);
+INSERT INTO carga VALUES (20260305,1,'YER','A1',2,8000,6000);
+
+-- MAL: toma la versión actual
+INSERT INTO fact_venta
+SELECT c.fecha_id, c.sucursal_id, p.producto_key, c.ticket, c.unidades, c.venta, c.costo
+FROM carga c JOIN dim_producto p
+  ON p.codigo = c.codigo AND p.vigente_hasta = '9999-12-31';
+SELECT sum(venta) FROM fact_venta;   -- 65500, y marzo pasa a Desayuno
+DELETE FROM fact_venta WHERE ticket = 'A1' AND producto_key = 3;
+
+-- BIEN: toma la versión vigente el día de la venta; falla por el UNIQUE
+INSERT INTO fact_venta
+SELECT c.fecha_id, c.sucursal_id, p.producto_key, c.ticket, c.unidades, c.venta, c.costo
+FROM carga c
+JOIN dim_fecha f USING (fecha_id)
+JOIN dim_producto p ON p.codigo = c.codigo
+ AND f.dia >= p.vigente_desde AND f.dia < p.vigente_hasta;
+```
+
+El último `INSERT` da `UNIQUE constraint failed`, que es lo que se buscaba, y el total queda en 57 500.
 
 </Profundizar>
 

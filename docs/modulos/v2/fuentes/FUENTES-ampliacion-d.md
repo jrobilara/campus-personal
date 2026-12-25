@@ -39,7 +39,7 @@ Todo el SQL corrió en sqlite3 3.45.1. Inventados: clientes, pedidos, precios, v
 | 2 | BASE, mezcla con ACID. | Formal, trivia | cambridge-nosql | clase 12 | PDF leído. |
 | 3 | Estrella, grano, aditivas/semi/no aditivas, tipo 2. | Formal, práctica | kimball-* | páginas de técnicas | Leídas. No abrí el libro de Kimball y Ross. |
 | 4 | ETL y ELT; lake, esquema al leer, pantano sin catálogo. | Formal | ms-etl, ms-lake | páginas | Leídas. |
-| 5 | Columnas leen menos; imitarlas en filas no alcanza. | Formal | abadi | resumen e introducción | PDF. |
+| 5 | Columnas leen menos; imitarlas en filas no alcanza. | Formal | abadi | resumen, introducción y §5.2 | PDF. |
 | 6 | KDD de nueve pasos; minería como paso. | Profundizar | fayyad | pp. 39-43 | PDF. |
 | 7 | Embeber o referenciar, validación; tope de 16 MiB. | Formal | mongo-modelado, mongo-documento | páginas, 2026-12-25 | Leídas. |
 | 8 | Grafo: nodos y relaciones. | Formal | neo4j | página de introducción | Leída. |

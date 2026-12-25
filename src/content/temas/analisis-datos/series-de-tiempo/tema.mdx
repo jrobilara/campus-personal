@@ -36,7 +36,7 @@ Lunes 5 de enero. El gerente entra con el informe: diciembre cerró en 84 millon
 
 Abrís los dos años anteriores. En 2024, noviembre fue 55 y diciembre 77. En 2023, 50 y 70. Los montos (inventados) ya están a precios constantes, sin inflación.
 
-El salto de diciembre aparece las tres veces, del mismo tamaño. Entonces, ¿qué parte de esos 84 es mérito del equipo, qué parte es la época del año y qué parte es que el negocio viene creciendo? ¿Y con qué número hay que comparar?
+El salto de diciembre aparece las tres veces, en la misma proporción: 40 %. Entonces, ¿qué parte de esos 84 es mérito del equipo, qué parte es la época del año y qué parte es que el negocio viene creciendo? ¿Y con qué número hay que comparar?
 
 </CasoReal>
 
@@ -132,7 +132,7 @@ Antes de cualquier modelo, dos pronósticos ingenuos: repetir el **último valor
 
 El 11,5 es cuánto subió el promedio trimestral del año 2 al 3: (535 − 489) / 4.
 
-El **suavizado exponencial simple** pondera más lo reciente: $F_{t+1} = \alpha\, y_t + (1-\alpha)\, F_t$, con $\alpha$ entre 0 y 1<Cita f="nist-ses" />. Con $\alpha = 1$ es el último valor. Pronostica una línea plana, así que es para series sin tendencia ni estación clara<Cita f="fpp3" loc="§8.1" />.
+El **suavizado exponencial simple** pondera más lo reciente: $F_{t+1} = \alpha\, y_t + (1-\alpha)\, F_t$, con $\alpha$ entre 0 y 1<Cita f="fpp3" loc="§8.1" />. El manual de NIST la escribe corrida un período, $S_t = \alpha\, y_{t-1} + (1-\alpha)\, S_{t-1}$, donde $S_t$ es nuestro $F_t$: es la misma cuenta<Cita f="nist-ses" />. Con $\alpha = 1$ es el último valor. Pronostica una línea plana, así que es para series sin tendencia ni estación clara<Cita f="fpp3" loc="§8.1" />.
 
 ### Validar sin mirar el futuro
 
@@ -154,12 +154,12 @@ Corrido sobre 200 series mensuales inventadas de 48 meses (tendencia, diciembre 
 | Método | MAE promedio | MAPE promedio |
 |---|---|---|
 | Último valor | 9,27 | 14,9 % |
-| Suavizado exponencial simple ($\alpha$ elegido solo con el pasado) | 7,46 | 11,4 % |
+| Suavizado exponencial simple ($\alpha$ de 0,1 a 1, el de menor error absoluto en el pasado de cada corte) | 7,46 | 11,4 % |
 | Promedio de los últimos 12 meses | 6,65 | 9,8 % |
 | Mismo mes del año anterior | 4,96 | 7,7 % |
 | Mismo mes × crecimiento interanual | 3,15 | 5,0 % |
 
-El último ganó en las 200. No es mérito universal: las series se fabricaron con la forma que ese método supone. La lección es la vara: si tu modelo no le gana al ingenuo estacional, no aporta.
+El mismo mes × crecimiento tuvo el menor error en las 200 series. No es mérito universal: las series se fabricaron con la forma que ese método supone. La lección es la vara: en una serie con estación, si tu modelo no le gana al ingenuo estacional, no aporta.
 
 **MAE** está en las unidades del dato. **MAPE** promedia el error como porcentaje del valor real: se rompe si el real es 0, se dispara si está cerca de 0 y castiga más pronosticar de más que de menos<Cita f="fpp3" loc="§5.8" />.
 
@@ -173,7 +173,7 @@ Dos series con tendencia pueden dar un $R^2$ altísimo sin tener nada que ver (r
 
 <Profundizar titulo="¿Y una recta sobre las ventas?">
 
-Una recta ajustada a las ventas trimestrales resume la subida, pero sus errores repiten el patrón del año: subestima todos los T4. Ese patrón en los residuos avisa que falta la estación. Se puede desestacionalizar primero (restar el índice) y ajustar la tendencia a lo que queda<Cita f="fpp3" loc="§3.2" />, o usar métodos que llevan tendencia y estación juntas, como Holt-Winters, que no desarrollamos acá.
+Una recta ajustada a las ventas trimestrales resume la subida, pero sus errores repiten el patrón del año: subestima todos los T4. Ese patrón en los residuos avisa que falta la estación. Se puede desestacionalizar primero (restar el índice)<Cita f="fpp3" loc="§3.2" /> y ajustar la tendencia a lo que queda, o usar métodos que llevan tendencia y estación juntas, como Holt-Winters, que no desarrollamos acá.
 
 </Profundizar>
 
