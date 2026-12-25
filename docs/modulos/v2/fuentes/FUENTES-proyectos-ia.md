@@ -42,3 +42,17 @@
 - Apuntes y 18 preguntas de ejemplo: inventados. `modelo.py` se corrió solo contra un servidor de mentira escrito para la prueba.
 - La parte sin modelo no "genera": copia una frase. Los "vectores" son de trigramas de letras, no embeddings.
 - Temas del plan que no existen hoy: `arquitecturas/apis`.
+
+## red-neuronal-desde-cero
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | XOR, retropropagación | s-xor, s-atras | gf6 | §6.1 y §6.5 | página bajada; también leída por el tema |
+| 2 | Comparar gradiente analítico y numérico | s-gradiente | cs231n | Gradient Checks | WebFetch |
+| 3 | Inicialización uniforme con raíz de 6/(entran+salen) | s-crear | glorot | §4 | PDF con pdftotext |
+| 4 | 3823 y 1797 ejemplos, 30 y 13 personas, 8×8 de 0 a 16, CC BY 4.0 | s-datos, s-separar | uci | ficha | WebFetch y archivos bajados |
+
+- Tiempos: red 265 s y logística 26 s, un núcleo; memoria máxima 23 MB. Semillas 1 a 5 para la variación.
+- El plan pedía NumPy y los dígitos de scikit-learn o MNIST: se hizo en Python puro con el conjunto de UCI (el original de esos dígitos 8×8). La versión NumPy quedó en `seguir`, sin probar.
+- Rumelhart 1986 (candidata) no se citó: el PDF no dio texto para leerlo.
+- "Dibujá tus números": los dibujos de prueba los hizo quien escribió, no otra persona.

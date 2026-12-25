@@ -1,0 +1,396 @@
+titulo: "Una red neuronal escrita desde cero"
+resumen: "Escribir sin bibliotecas una red que reconoce dígitos manuscritos, comprobar su gradiente y ver cuánto le gana a un modelo más simple. Las horas suponen que intentás cada paso antes de mirar el código."
+area: ia
+temas:
+  - ia/redes-neuronales
+  - matematica-fisica/derivadas-y-gradiente
+  - matematica-fisica/vectores-y-matrices
+  - ia/evaluacion-y-sobreajuste
+tipo: software
+magnitud: mediano
+horas: { min: 12, max: 18 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC e internet" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo biblioteca estándar; usó menos de 100 MB de memoria. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Dígitos manuscritos de UCI (CC BY 4.0)", nota: "Los baja el segundo programa" }
+prerrequisitos:
+  - "Programar funciones, listas de listas y comprensiones en Python"
+  - "Regla de la cadena y producto de matriz por vector"
+pasos:
+  - id: s-xor
+    titulo: "Resolvé XOR con pesos puestos a mano"
+    detalle: |-
+      XOR responde 1 solo si las dos entradas difieren, y ninguna recta las separa. Con dos neuronas en el medio sale. En una carpeta nueva, `xor.py` (se corre con `python3 xor.py`; en Windows, `py`):
+
+      ```python
+      import math
+
+
+      def s(z):
+          return 1 / (1 + math.exp(-z))
+
+
+      print("x1 x2   salida")
+      for x1, x2 in ((0, 0), (0, 1), (1, 0), (1, 1)):
+          h1 = s(20 * x1 + 20 * x2 - 10)        # ¿al menos una?
+          h2 = s(-20 * x1 - 20 * x2 + 30)       # ¿no están las dos?
+          y = s(20 * h1 + 20 * h2 - 30)         # ¿las dos cosas?
+          print(x1, x2, f"  {y:.5f}")
+      ```
+
+      Tiene que dar 0, 1, 1, 0 con error menor a 0,0001. Cambiá los pesos de a uno y mirá qué fila se rompe.
+    fuente: gf6
+  - id: s-datos
+    titulo: "Bajá los dígitos manuscritos"
+    detalle: |-
+      `bajar.py` trae el conjunto de dígitos de UCI (licencia CC BY 4.0, de E. Alpaydin y C. Kaynak). Cada dígito es una grilla de 8 × 8 con valores de 0 a 16:
+
+      ```python
+      import io
+      import sys
+      import urllib.request
+      import zipfile
+      from pathlib import Path
+
+      URL = ("https://archive.ics.uci.edu/static/public/80/"
+             "optical+recognition+of+handwritten+digits.zip")
+      ARCHIVOS = ["optdigits.tra", "optdigits.tes"]
+
+      if any(Path(a).exists() for a in ARCHIVOS):
+          sys.exit("Ya están los datos (o parte): no los piso")
+      with urllib.request.urlopen(URL, timeout=60) as r:
+          paquete = zipfile.ZipFile(io.BytesIO(r.read()))
+      for nombre in ARCHIVOS:
+          Path(nombre).write_bytes(paquete.read(nombre))
+          print(nombre, len(Path(nombre).read_text().splitlines()), "dígitos")
+      ```
+
+      Dio 3823 dígitos en `.tra` y 1797 en `.tes`.
+    fuente: uci
+  - id: s-separar
+    titulo: "Separá entrenamiento, validación y prueba"
+    detalle: |-
+      La validación sale del archivo de entrenamiento y sirve para elegir. La prueba es `optdigits.tes`, escrita por 13 personas que no están en el otro, y se mira al final. `datos.py`:
+
+      ```python
+      import random
+
+
+      def cargar(ruta):
+          """Cada línea: 64 casilleros de 0 a 16 y, al final, el dígito."""
+          ejemplos = []
+          with open(ruta) as f:
+              for linea in f:
+                  v = [int(t) for t in linea.split(",")]
+                  ejemplos.append(([p / 16 for p in v[:64]], v[64]))
+          return ejemplos
+
+
+      def entreno_y_validacion():
+          todos = cargar("optdigits.tra")
+          random.Random(0).shuffle(todos)
+          return todos[:3000], todos[3000:]
+      ```
+    fuente: uci
+  - id: s-crear
+    titulo: "Armá las capas"
+    detalle: |-
+      La red es 64 → 32 → 10. Los pesos arrancan al azar, en un rango que depende del tamaño de la capa. Arranque de `red.py`:
+
+      ```python
+      import math
+      import random
+      from operator import mul
+
+
+      def crear(tamanos, semilla):
+          """Una lista de capas; cada capa es (pesos, sesgos). [64, 32, 10] da dos capas."""
+          azar = random.Random(semilla)
+          capas = []
+          for entran, salen in zip(tamanos, tamanos[1:]):
+              tope = math.sqrt(6 / (entran + salen))                  # inicialización de Glorot
+              W = [[azar.uniform(-tope, tope) for _ in range(entran)] for _ in range(salen)]
+              capas.append((W, [0.0] * salen))
+          return capas
+
+
+      def softmax(z):
+          m = max(z)
+          e = [math.exp(v - m) for v in z]
+          total = sum(e)
+          return [v / total for v in e]
+      ```
+
+      softmax convierte 10 números en probabilidades que suman 1.
+    fuente: glorot
+  - id: s-adelante
+    titulo: "Programá la pasada hacia adelante"
+    detalle: |-
+      Cada neurona suma sus entradas pesadas más un sesgo; en la capa del medio pasa por ReLU. La pérdida es grande si la red le da poca probabilidad al dígito correcto. Sumá a `red.py`:
+
+      ```python
+      def adelante(capas, x):
+          """Devuelve lo que sale de cada capa, empezando por la entrada."""
+          salidas = [x]
+          for n, (W, b) in enumerate(capas):
+              z = [sum(map(mul, fila, salidas[-1])) + sesgo for fila, sesgo in zip(W, b)]
+              ultima = n == len(capas) - 1
+              salidas.append(softmax(z) if ultima else [max(0.0, v) for v in z])    # ReLU
+          return salidas
+
+
+      def perdida(capas, x, y):
+          return -math.log(max(adelante(capas, x)[-1][y], 1e-300))    # entropía cruzada
+      ```
+    fuente: gf6
+  - id: s-atras
+    titulo: "Programá la retropropagación"
+    detalle: |-
+      Es la regla de la cadena desde la salida hacia atrás, reusando lo ya calculado. Sumá a `red.py`:
+
+      ```python
+      def ceros(capas):
+          return [([[0.0] * len(W[0]) for _ in W], [0.0] * len(b)) for W, b in capas]
+
+
+      def atras(capas, x, y, grad):
+          """Retropropagación: suma en 'grad' el gradiente de un ejemplo."""
+          salidas = adelante(capas, x)
+          delta = salidas[-1][:]
+          delta[y] -= 1                                   # derivada respecto de z: p - objetivo
+          for n in range(len(capas) - 1, -1, -1):
+              entrada, (gW, gb) = salidas[n], grad[n]
+              for j, d in enumerate(delta):
+                  gb[j] += d
+                  gW[j] = [g + d * a for g, a in zip(gW[j], entrada)]
+              if n:                                       # pasar el error a la capa anterior
+                  columnas = zip(*capas[n][0])
+                  delta = [sum(map(mul, col, delta)) if a > 0 else 0.0
+                           for col, a in zip(columnas, entrada)]
+
+
+      def bajar(capas, grad, tasa):
+          for (W, b), (gW, gb) in zip(capas, grad):
+              for j in range(len(b)):
+                  b[j] -= tasa * gb[j]
+                  W[j] = [w - tasa * g for w, g in zip(W[j], gW[j])]
+      ```
+    fuente: gf6
+  - id: s-gradiente
+    titulo: "Verificá el gradiente antes de entrenar"
+    detalle: |-
+      Mové un peso un poquito para cada lado y medí cuánto cambia la pérdida: tiene que coincidir con lo que dice `atras`. `gradiente.py`:
+
+      ```python
+      import random
+
+      from datos import cargar
+      from red import crear, atras, ceros, perdida
+
+      capas = crear([64, 32, 10], semilla=1)
+      x, y = cargar("optdigits.tra")[0]
+      grad = ceros(capas)
+      atras(capas, x, y, grad)
+
+      azar, e, peor = random.Random(0), 1e-5, 0
+      for n, (W, _) in enumerate(capas):
+          probados = 0
+          while probados < 20:
+              j, i = azar.randrange(len(W)), azar.randrange(len(W[0]))
+              mio = grad[n][0][j][i]
+              if mio == 0:                     # entrada apagada o ReLU en cero: no dice nada
+                  continue
+              viejo = W[j][i]
+              W[j][i] = viejo + e
+              arriba = perdida(capas, x, y)
+              W[j][i] = viejo - e
+              abajo = perdida(capas, x, y)
+              W[j][i] = viejo
+              numerico = (arriba - abajo) / (2 * e)
+              peor = max(peor, abs(mio - numerico) / max(abs(mio), abs(numerico)))
+              probados += 1
+      print(f"peor error relativo en 40 pesos: {peor:.2e}")
+      print("BIEN" if peor < 1e-5 else "MAL: revisá atras()")
+      ```
+
+      Dio 2,31e-08. Rompé `atras` a propósito (sacá el `if a > 0`) y mirá si lo detecta.
+    fuente: cs231n
+  - id: s-medir
+    titulo: "Programá la medición"
+    detalle: |-
+      `entrenar.py` empieza midiendo pérdida y exactitud:
+
+      ```python
+      import json
+      import random
+      import sys
+      import time
+      from pathlib import Path
+
+      from datos import entreno_y_validacion
+      from red import crear, adelante, atras, bajar, ceros, perdida
+
+
+      def medir(capas, datos):
+          bien = sum(max(range(10), key=adelante(capas, x)[-1].__getitem__) == y for x, y in datos)
+          return sum(perdida(capas, x, y) for x, y in datos) / len(datos), bien / len(datos)
+      ```
+  - id: s-entrenar
+    titulo: "Programá el entrenamiento"
+    detalle: |-
+      Descenso por minilotes de 16 ejemplos. Se queda con la época de menor pérdida en validación. Sumá a `entrenar.py`:
+
+      ```python
+      def entrenar(tamanos, semilla=1, epocas=30, tasa=0.1, lote=16, mostrar=True):
+          entreno, validacion = entreno_y_validacion()
+          capas, azar = crear(tamanos, semilla), random.Random(semilla)
+          mejor = (float("inf"),)
+          for epoca in range(1, epocas + 1):
+              azar.shuffle(entreno)
+              for i in range(0, len(entreno), lote):
+                  grupo, grad = entreno[i:i + lote], ceros(capas)
+                  for x, y in grupo:
+                      atras(capas, x, y, grad)
+                  bajar(capas, grad, tasa / len(grupo))
+              pe, ee = medir(capas, entreno)
+              pv, ev = medir(capas, validacion)
+              if mostrar:
+                  print(f"época {epoca:2}  pérdida {pe:.3f} / {pv:.3f}  exactitud {ee:.3f} / {ev:.3f}  "
+                        + "#" * round(pv * 100))
+              if pv < mejor[0]:                                   # guardo la mejor en validación
+                  mejor = (pv, ev, epoca, json.loads(json.dumps(capas)))
+          return mejor
+      ```
+    fuente: gf6
+  - id: s-correr
+    titulo: "Entrená la red y la regresión logística"
+    detalle: |-
+      La regresión logística es la misma red sin capa del medio. Sumá a `entrenar.py`:
+
+      ```python
+      if __name__ == "__main__":
+          if len(sys.argv) != 2 or sys.argv[1] not in ("red", "logistica"):
+              sys.exit("Uso: python3 entrenar.py red   (o logistica)")
+          destino = Path(f"pesos-{sys.argv[1]}.json")
+          if destino.exists():
+              sys.exit(f"Ya existe {destino}: no lo piso")
+          tamanos = [64, 32, 10] if sys.argv[1] == "red" else [64, 10]
+          inicio = time.time()
+          _, exactitud, epoca, capas = entrenar(tamanos)
+          print(f"mejor época: {epoca}, validación {exactitud:.3f}, {time.time() - inicio:.0f} s")
+          destino.write_text(json.dumps(capas))
+      ```
+
+      Corré `python3 entrenar.py red` y `python3 entrenar.py logistica`. En mi PC, usando un núcleo: la red unos 4 minutos y medio y la logística medio minuto. Cada línea muestra entrenamiento / validación.
+  - id: s-curvas
+    titulo: "Leé las curvas"
+    detalle: |-
+      Los `#` dibujan la pérdida de validación. En mi corrida la red terminó con pérdida cerca de 0,03 a 0,05 en entrenamiento y 0,11 a 0,13 en validación: aprende los ejemplos vistos mejor que los nuevos. La mejor época fue la 28, con 0,968 de exactitud en validación; la logística llegó a 0,954. La línea no baja pareja: por eso se guarda la mejor época y no la última. Para un gráfico de verdad, renombrá `pesos-red.json`, corré `python3 entrenar.py red > curva.txt` y pasá las columnas a una planilla.
+  - id: s-prueba
+    titulo: "Abrí la prueba, una sola vez"
+    detalle: |-
+      `evaluar.py`:
+
+      ```python
+      import json
+      from pathlib import Path
+
+      from datos import cargar
+      from red import adelante
+
+      prueba = cargar("optdigits.tes")                 # de 13 personas que no están en el entreno
+
+
+      def predecir(capas, x):
+          p = adelante(capas, x)[-1]
+          return max(range(10), key=p.__getitem__), p
+
+
+      def dibujo(x):
+          return "\n".join("".join(" .:#"[min(3, int(p * 4))] * 2 for p in x[i:i + 8])
+                           for i in range(0, 64, 8))
+
+
+      for nombre in ("logistica", "red"):
+          capas = json.loads(Path(f"pesos-{nombre}.json").read_text())
+          errores = [(x, y, predecir(capas, x)[0]) for x, y in prueba if predecir(capas, x)[0] != y]
+          print(f"{nombre:9} en prueba: {1 - len(errores) / len(prueba):.3f} ({len(errores)} errores)")
+      for x, y, dijo in errores[:5]:
+          print(f"\nera un {y} y la red dijo {dijo}\n{dibujo(x)}")
+      ```
+
+      Dio 0,937 la logística (114 errores) y 0,956 la red (79). Es menos que en validación: cambian las personas que escriben. Con las semillas 1 a 5 (cambiando `semilla` en `entrenar`), la red dio entre 0,954 y 0,959 y la logística entre 0,938 y 0,941.
+    fuente: uci
+  - id: s-mio
+    titulo: "Dibujá tus números"
+    detalle: |-
+      Un archivo de texto de 8 líneas y 8 columnas: espacio, `.`, `:` o `#`, de vacío a lleno. `mio.py`:
+
+      ```python
+      import json
+      import sys
+      from pathlib import Path
+
+      from red import adelante
+
+      # Ocho líneas de ocho caracteres: espacio (nada), punto, dos puntos y numeral (lleno)
+      VALOR = {" ": 0, ".": 0.33, ":": 0.66, "#": 1}
+
+      if len(sys.argv) != 2:
+          sys.exit("Uso: python3 mio.py mi-numero.txt")
+      lineas = Path(sys.argv[1]).read_text(encoding="utf-8-sig").splitlines()
+      if len(lineas) > 8 or any(len(t.rstrip()) > 8 or set(t) - set(VALOR) for t in lineas):
+          sys.exit("Son hasta 8 líneas de hasta 8 caracteres, solo espacio . : #")
+      x = [VALOR[c] for t in (lineas + [""] * 8)[:8] for c in t.ljust(8)[:8]]
+      p = adelante(json.loads(Path("pesos-red.json").read_text()), x)[-1]
+      for d in sorted(range(10), key=p.__getitem__, reverse=True)[:3]:
+          print(f"{d}: {p[d]:.1%}")
+      ```
+
+      Ocupá las 8 líneas y hacé el trazo de 2 columnas. Con trazo fino, de una columna, la red erró 3 de 6 de los míos; con trazo grueso y bordes en `.` y `:`, acertó 6 de 6.
+    fuente: uci
+  - id: s-errores
+    titulo: "Mirá dónde se equivoca"
+    detalle: |-
+      `evaluar.py` dibuja cinco errores de la red. Miralos antes de culparla: algunos cuesta leerlos a simple vista, y otros son claros para vos y no para ella. Anotá qué pares confunde. No vuelvas a cambiar la red para mejorar la prueba: si querés probar 64 neuronas u otra tasa, elegí con validación. Cada vez que decidís algo mirando la prueba, ese número deja de decir cuánto vas a acertar con dígitos nuevos.
+listoCuando:
+  - "gradiente.py imprime BIEN (error relativo menor a 0,00001)"
+  - "En evaluar.py la red supera a la logística en prueba: 0,956 contra 0,937 en mi corrida (0,954 a 0,959 con 5 semillas)"
+  - "mio.py reconoce al menos un dígito que dibujaste"
+seguridad:
+  - "No hay riesgos físicos. Los pesos se guardan en JSON, que son solo datos. Si te pasan un modelo en otro formato, no lo cargues sin saber si puede ejecutar código"
+seguir:
+  - "La misma red con NumPy, comparando tiempo y resultados. No se probó acá"
+  - "Probar otro tamaño de capa o de tasa eligiendo solo con validación"
+  - "Sumar una capa convolucional"
+fuentes:
+  - id: gf6
+    tipo: libro
+    autor: "Ian Goodfellow, Yoshua Bengio y Aaron Courville"
+    titulo: "Deep Learning, cap. 6: Deep Feedforward Networks"
+    url: https://www.deeplearningbook.org/contents/mlp.html
+    edicion: "MIT Press, 2016; versión web libre"
+    ubicacion: "§6.1 y §6.5"
+  - id: cs231n
+    tipo: curso-abierto
+    autor: "Stanford, CS231n"
+    titulo: "Neural Networks Part 3: Learning and Evaluation"
+    url: https://cs231n.github.io/neural-networks-3/
+    ubicacion: "Gradient Checks"
+    academica: true
+  - id: glorot
+    tipo: articulo
+    autor: "Xavier Glorot y Yoshua Bengio"
+    titulo: "Understanding the difficulty of training deep feedforward neural networks"
+    url: https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf
+    edicion: "AISTATS 2010, PMLR 9"
+    ubicacion: "§4, normalized initialization"
+    academica: true
+  - id: uci
+    tipo: doc-oficial
+    autor: "E. Alpaydin y C. Kaynak (UCI Machine Learning Repository)"
+    titulo: "Optical Recognition of Handwritten Digits"
+    url: https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits
+    ubicacion: "ficha del conjunto y licencia CC BY 4.0"
+fechaVerificacion: 2026-12-25
