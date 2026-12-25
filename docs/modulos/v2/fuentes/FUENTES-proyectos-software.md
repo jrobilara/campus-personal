@@ -58,3 +58,19 @@
 
 - Contraejemplo de s-minimo (4 pagos contra 3) corrido. Salidas pegadas: corridas. Cada paso se corrió en orden: rojo donde el texto lo dice.
 - No probado: Windows, y el uso en una juntada real.
+
+## pagina-que-se-publica-sola
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | Flujo con upload-pages-artifact y deploy-pages; permisos, `needs`, `environment` | s-flujo | gh-flujo | ejemplo de la página (checkout@v6, upload v4, deploy v4) | WebFetch |
+| 2 | Source: GitHub Actions; el sitio es público aunque el repositorio sea privado | s-publicar, s-antes | gh-fuente | pasos y aviso | WebFetch |
+| 3 | Sin transacciones sensibles (contraseñas, tarjetas) | seguridad | gh-limites | Prohibited uses | WebFetch |
+| 4 | Plan gratis: repositorio público | s-publicar | gh-fuente y "Creating a GitHub Pages site" | disponibilidad | WebFetch |
+| 5 | Correo noreply y `git config user.email` | s-antes | gh-mail | página | WebFetch |
+| 6 | `git revert` crea un commit que deshace | s-romper | progit-revert | §7.8 | WebFetch, cita literal |
+| 7 | 1.1.1, 1.4.3, 1.4.10, 2.1.1, 2.4.2, 2.4.7 | s-accesible | wcag | criterios | WebFetch, primeras frases |
+
+- Releases al 2026-12-25: checkout v7.0.1, configure-pages v6.0.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1. El ejemplo oficial sigue en mayores anteriores; se publicó el del ejemplo y se avisa.
+- Probado: generador, revisión, 3 pruebas, vista local, push a un repositorio local descartable, clon limpio, commit roto y `revert`. **No probado:** nada en GitHub (flujo, Pages, dominio), Windows.
+- El precio del dominio es una estimación sin relevar en un vendedor.

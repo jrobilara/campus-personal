@@ -1,0 +1,413 @@
+titulo: "Tu página, publicada sola en cada cambio"
+resumen: "Un sitio propio para mostrar tus proyectos: se prueba y se publica solo en cada cambio, y si está roto no sale. Las horas suponen que intentás cada paso antes de mirar el código."
+area: software-gestion
+temas:
+  - software-gestion/git-e-integracion-continua
+  - software-gestion/requisitos
+  - software-gestion/pruebas-y-calidad
+tipo: software
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 0, usdMax: 15, fecha: "2026-12", nota: "Gratis con repositorio público. El dominio propio es opcional y su precio es una estimación" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Linux o Windows, Python 3.10 o posterior y Git", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Una cuenta de GitHub" }
+  - { nombre: "Dominio propio", opcional: true }
+prerrequisitos:
+  - "Hacer commits en Git y leer HTML básico"
+  - "Escribir funciones y clases en Python"
+pasos:
+  - id: s-quien
+    titulo: "Para quién es y qué tiene que poder hacer"
+    detalle: |-
+      Antes de escribir HTML, guardá una `requisitos.md` con: quién la va a visitar (una sola persona tipo, por ejemplo alguien que evalúa darte una pasantía), qué quiere lograr y un criterio que se pueda comprobar. Por ejemplo: «en 30 segundos, desde un celular, encuentra un proyecto y entiende qué hace». Y qué queda afuera: comentarios, formulario de contacto, contador de visitas.
+
+      Ese criterio lo vas a medir al final con dos personas. «Que quede linda» no se puede medir.
+  - id: s-paginas
+    titulo: "Tres páginas y un estilo"
+    detalle: |-
+      En una carpeta nueva, la primera línea de cada página es el título y el resto, el contenido. Guardalo como `paginas/index.html`:
+
+      ```html
+      Mis proyectos
+      <p>Soy estudiante y acá muestro lo que voy armando.</p>
+      <p><a href="proyectos.html">Ver los proyectos</a></p>
+      ```
+
+      Guardalo como `paginas/proyectos.html`:
+
+      ```html
+      Proyectos
+      <h2 id="vaquita">La vaquita</h2>
+      <p>Divide los gastos de una juntada sin perder un centavo.</p>
+      ```
+
+      Guardalo como `paginas/sobre-mi.html`:
+
+      ```html
+      Sobre mí
+      <p>Qué estudio y qué me interesa.
+      Para hablarme, abrí un tema en mi repositorio.</p>
+      ```
+
+      Guardalo como `estilo.css`:
+
+      ```css
+      body { max-width: 40rem; margin: auto; padding: 1rem; font: 1.1rem/1.5 sans-serif; color: #222; }
+      nav a { margin-right: 1rem; }
+      img { max-width: 100%; height: auto; }
+      ```
+  - id: s-construir
+    titulo: "Tu propio generador, parte 1: la plantilla"
+    detalle: |-
+      Guardalo como `construir.py`. Lo que se repite en cada página se escribe una vez. Los enlaces son relativos a propósito: un sitio de proyecto vive en `usuario.github.io/repositorio/`, y un enlace que empieza con `/` apunta fuera de él.
+
+      ```python
+      import functools, pathlib, shutil, sys, tempfile
+      from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+      AQUI = pathlib.Path(__file__).parent
+      PLANTILLA = """<!doctype html>
+      <html lang="es">
+      <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>TITULO</title>
+      <link rel="stylesheet" href="estilo.css">
+      </head>
+      <body>
+      <nav>MENU</nav>
+      <main>
+      <h1>TITULO</h1>
+      CUERPO</main>
+      </body>
+      </html>
+      """
+
+      ```
+  - id: s-construir-2
+    titulo: "Parte 2: armar el sitio"
+    detalle: |-
+      A continuación. No escribe sobre una carpeta que ya existe.
+
+      ```python
+      def construir(destino):
+          destino = pathlib.Path(destino)
+          destino.mkdir()                              # si ya existe, corta: no pisa nada
+          paginas = {}
+          for ruta in sorted((AQUI / "paginas").glob("*.html")):
+              titulo, _, cuerpo = ruta.read_text(encoding="utf-8").partition("\n")
+              paginas[ruta.name] = (titulo.strip(), cuerpo)
+          menu = " ".join(f'<a href="{n}">{t}</a>' for n, (t, _) in paginas.items())
+          for nombre, (titulo, cuerpo) in paginas.items():
+              texto = PLANTILLA.replace("TITULO", titulo).replace("MENU", menu)
+              (destino / nombre).write_text(texto.replace("CUERPO", cuerpo), encoding="utf-8")
+          shutil.copy(AQUI / "estilo.css", destino)
+
+      ```
+    fuente: py-http
+  - id: s-accesible
+    titulo: "Miralo como lo va a ver otro"
+    detalle: |-
+      Fin de `construir.py`.
+
+      ```python
+      def ver():
+          with tempfile.TemporaryDirectory() as carpeta:
+              sitio = pathlib.Path(carpeta) / "sitio"
+              construir(sitio)
+              manejador = functools.partial(SimpleHTTPRequestHandler, directory=str(sitio))
+              print("en http://127.0.0.1:8820/  (Ctrl+C para cortar)")
+              try:
+                  ThreadingHTTPServer(("127.0.0.1", 8820), manejador).serve_forever()
+              except KeyboardInterrupt:
+                  pass
+
+      if __name__ == "__main__":
+          if len(sys.argv) != 2:
+              sys.exit("uso: construir.py <carpeta-nueva>  o  construir.py --ver")
+          if sys.argv[1] == "--ver":
+              ver()
+          else:
+              try:
+                  construir(sys.argv[1])
+              except FileExistsError:
+                  sys.exit(f"{sys.argv[1]} ya existe: elegí otro nombre")
+      ```
+
+      Con `python3 construir.py --ver` (en Windows, `py`) revisá: a 320 píxeles de ancho no hay barra horizontal; con Tab y Enter llegás a todo y ves dónde estás; cada imagen tiene un `alt` que dice qué muestra; el texto contrasta 4,5 a 1 con el fondo. Son los puntos más fáciles de WCAG 2.2, no todos.
+    fuente: wcag
+  - id: s-revisar
+    titulo: "La revisión automática: leer una página"
+    detalle: |-
+      Guardalo como `revisar.py`. Junta enlaces, anclas, título e imágenes sin `alt`. Los dos patrones del principio buscan claves y números largos: es una red con agujeros, no una auditoría.
+
+      ```python
+      import pathlib, re, sys
+      from html.parser import HTMLParser
+
+      SECRETO = re.compile(r"ghp_\w{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY")
+      NUMERO = re.compile(r"\+?\d[\d ()-]{8,}\d")
+
+      class Pagina(HTMLParser):
+          def __init__(self, texto):
+              super().__init__()
+              self.enlaces, self.ids, self.sin_alt, self.titulo, self.en_titulo = [], set(), 0, "", False
+              self.feed(texto)
+
+          def handle_starttag(self, etiqueta, atributos):
+              a = dict(atributos)
+              self.enlaces += [a[c] or "" for c in ("href", "src") if c in a]
+              if "id" in a:
+                  self.ids.add(a["id"])
+              if etiqueta == "img" and "alt" not in a:
+                  self.sin_alt += 1
+              self.en_titulo = etiqueta == "title"
+
+          def handle_data(self, dato):
+              if self.en_titulo:
+                  self.titulo += dato.strip()
+                  self.en_titulo = False
+
+      ```
+  - id: s-revisar-2
+    titulo: "Parte 2: recorrer el sitio"
+    detalle: |-
+      A continuación.
+
+      ```python
+      def revisar(carpeta):
+          carpeta = pathlib.Path(carpeta)
+          textos = {p.relative_to(carpeta).as_posix(): p.read_text(encoding="utf-8")
+                    for p in carpeta.rglob("*") if p.suffix in (".html", ".css", ".js", ".txt")}
+          paginas = {n: Pagina(t) for n, t in textos.items() if n.endswith(".html")}
+          mal = [] if "index.html" in paginas else ["falta index.html"]
+          for nombre, texto in textos.items():
+              if SECRETO.search(texto):
+                  mal.append(f"{nombre}: parece una clave")
+              if any(sum(c.isdigit() for c in n) >= 10 for n in NUMERO.findall(texto)):
+                  mal.append(f"{nombre}: parece un teléfono o un documento")
+          for nombre, pagina in paginas.items():
+              if not pagina.titulo:
+                  mal.append(f"{nombre}: sin título")
+              if pagina.sin_alt:
+                  mal.append(f"{nombre}: imagen sin alt")
+      ```
+  - id: s-revisar-3
+    titulo: "Parte 3: los enlaces"
+    detalle: |-
+      Fin del archivo. No comprueba los enlaces a otros sitios: una caída ajena frenaría tu publicación.
+
+      ```python
+              for enlace in pagina.enlaces:
+                  if re.match(r"(https?|mailto):", enlace):
+                      continue                      # lo de afuera no se revisa
+                  archivo, _, ancla = enlace.partition("#")
+                  destino = archivo or nombre
+                  if enlace.startswith("/"):
+                      mal.append(f"{nombre}: {enlace} empieza con / y en Pages se rompe")
+                  elif not (carpeta / destino).is_file():
+                      mal.append(f"{nombre}: enlace roto a {enlace}")
+                  elif ancla and destino in paginas and ancla not in paginas[destino].ids:
+                      mal.append(f"{nombre}: no existe #{ancla} en {destino}")
+          return mal
+
+      if __name__ == "__main__":
+          problemas = revisar(sys.argv[1])
+          print("\n".join(problemas) or "sin problemas")
+          sys.exit(1 if problemas else 0)
+      ```
+  - id: s-prueba
+    titulo: "Probá también la revisión"
+    detalle: |-
+      Guardalo como `test_sitio.py`.
+
+      ```python
+      import pathlib, tempfile, unittest
+      from construir import construir
+      from revisar import revisar
+
+      class Sitio(unittest.TestCase):
+          def setUp(self):
+              self.temporal = tempfile.TemporaryDirectory()
+              self.sitio = pathlib.Path(self.temporal.name) / "sitio"
+
+          def tearDown(self):
+              self.temporal.cleanup()
+
+          def test_mi_sitio_no_tiene_problemas(self):
+              construir(self.sitio)
+              self.assertEqual(revisar(self.sitio), [])
+
+      ```
+  - id: s-prueba-2
+    titulo: "Una revisión que no falla nunca no sirve"
+    detalle: |-
+      A continuación. La página rota de la prueba tiene una clave y un teléfono inventados.
+
+      ```python
+          def test_la_revision_ve_lo_roto(self):
+              self.sitio.mkdir()
+              (self.sitio / "index.html").write_text(
+                  '<title>a</title><a href="no.html">x</a><a href="/raiz">y</a><a href="#nada">z</a>'
+                  '<img src="index.html"> 11 2345-6789 ghp_' + "a" * 30, encoding="utf-8")
+              problemas = " | ".join(revisar(self.sitio))
+              for pista in ("clave", "teléfono", "sin alt", "no.html", "empieza con /", "#nada"):
+                  with self.subTest(pista=pista):
+                      self.assertIn(pista, problemas)
+
+          def test_no_pisa(self):
+              self.sitio.mkdir()
+              with self.assertRaises(FileExistsError):
+                  construir(self.sitio)
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+
+      `python3 -m unittest -v` tiene que dar 3 `ok`.
+    fuente: py-unittest
+  - id: s-antes
+    titulo: "Antes de subir nada"
+    detalle: |-
+      Un repositorio público lo ve cualquiera, con todo su historial; y el sitio de Pages es público aunque el repositorio sea privado. No subas claves, teléfono, domicilio, documento ni datos de otras personas. Borrar en un commit nuevo no borra el anterior: una clave subida se da de baja en donde se creó.
+
+      Tu correo queda en cada commit: en GitHub activá la privacidad del correo y usá su dirección `noreply`, con `git config user.email` en esta carpeta.
+
+      ```
+      git init -b main
+      ```
+
+      En `.gitignore`: `__pycache__/`, `_site/` y `requisitos.md` si nombra a alguien. Antes del primer push mirá `git status` y `git log -p`.
+    fuente: gh-mail
+  - id: s-flujo
+    titulo: "El flujo: probar, construir y publicar"
+    detalle: |-
+      Guardalo como `.github/workflows/publicar.yml`. Es la estructura que documenta GitHub, sin `configure-pages`, que es para generadores. Las versiones son las de su página al 25/12/2026; ya hay mayores más nuevas: mirá cada acción antes de cambiarlas.
+
+      ```yaml
+      name: publicar
+      on:
+        push:
+          branches: [main]
+        pull_request:
+      permissions:
+        contents: read
+      concurrency:
+        group: pages
+      jobs:
+        probar:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v6
+            - run: python3 -m unittest -v
+            - run: python3 construir.py _site
+            - uses: actions/upload-pages-artifact@v4
+              with:
+                path: _site
+        publicar:
+          if: github.ref == 'refs/heads/main'
+          needs: probar
+          permissions:
+            pages: write
+            id-token: write
+          environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+          runs-on: ubuntu-latest
+          steps:
+            - id: deployment
+              uses: actions/deploy-pages@v4
+      ```
+    fuente: gh-flujo
+  - id: s-publicar
+    titulo: "Creá el repositorio y publicá"
+    detalle: |-
+      Este paso y lo que pasa en GitHub no lo probé: no creé ningún repositorio. En GitHub creá uno vacío y público (con cuenta gratis, Pages lo exige). En Settings, Pages, «Build and deployment», elegí como fuente GitHub Actions. Después:
+
+      ```
+      git add paginas estilo.css *.py .github .gitignore
+      git commit -m "Primera versión del sitio"
+      git remote add origin DIRECCION-DE-TU-REPOSITORIO
+      git push -u origin main
+      ```
+
+      En la pestaña Actions mirá los dos trabajos, `probar` y `publicar`; el segundo muestra la dirección del sitio. Si falla, abrí el primer paso en rojo y leé el mensaje.
+    fuente: gh-fuente
+  - id: s-romper
+    titulo: "Rompé algo, y después volvé atrás"
+    detalle: |-
+      Cambiá un enlace por `no-existe.html`, commit y push. `probar` tiene que fallar, `publicar` no correr y el sitio seguir como estaba. Para volver:
+
+      ```
+      git revert --no-edit HEAD
+      git push
+      ```
+
+      Ahora publicá un cambio bueno que no te guste y volvé a la versión anterior de la misma forma. `revert` agrega un commit que deshace: no reescribe lo ya compartido ni hace falta forzar nada. Las pruebas, la carpeta armada y el `revert` los corrí en mi PC con un repositorio local de descarte, no en Actions.
+    fuente: progit-revert
+  - id: s-personas
+    titulo: "Dos personas y un cronómetro"
+    detalle: |-
+      Mandales la dirección a dos personas que no la hayan visto. Pediles desde el celular: «encontrá un proyecto mío y contame qué hace». No ayudes. Anotá cuánto tardan, dónde se traban y qué esperaban. Compará con tu criterio del primer paso: si no se cumple, cambiá una cosa, publicala y medí con otra persona. No publiques sus nombres ni lo que dijeron sin preguntarles.
+listoCuando:
+  - "Un cambio de texto llega solo al sitio, sin más que commit y push"
+  - "Un enlace roto hace fallar `probar` y el sitio publicado no cambia"
+  - "Dos personas encontraron un proyecto y lo explicaron dentro del tiempo que habías fijado, con sus tiempos anotados"
+seguridad:
+  - "Ninguna clave en el repositorio: si subiste una, dala de baja en el servicio; borrarla del archivo no alcanza"
+  - "No publiques teléfono, domicilio, documento ni fotos o datos de otras personas sin su permiso"
+  - "Pages no es para cobrar ni pedir contraseñas o tarjetas"
+seguir:
+  - "Sumar una ficha por cada proyecto terminado, con captura y enlace al código"
+  - "Un dominio propio, siguiendo la documentación de Pages"
+  - "Que la revisión corra también antes de cada commit con un gancho de Git"
+fuentes:
+  - id: gh-flujo
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: Using custom workflows with GitHub Pages
+    url: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+  - id: gh-fuente
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: Configuring a publishing source for your GitHub Pages site
+    url: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+    ubicacion: "Publishing with a custom GitHub Actions workflow"
+  - id: gh-limites
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: GitHub Pages limits
+    url: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+    ubicacion: Prohibited uses
+  - id: gh-mail
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: Setting your commit email address
+    url: https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address
+  - id: progit-revert
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (libre en git-scm.com)"
+    editorial: Apress
+    ubicacion: '§7.8, "Reverse the commit"'
+    url: https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging
+  - id: wcag
+    tipo: doc-oficial
+    autor: W3C
+    titulo: "Web Content Accessibility Guidelines (WCAG) 2.2"
+    url: https://www.w3.org/TR/WCAG22/
+    ubicacion: "1.1.1, 1.4.3, 1.4.10, 2.1.1, 2.4.2 y 2.4.7"
+  - id: py-http
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "http.server, HTTP servers"
+    url: https://docs.python.org/3/library/http.server.html
+  - id: py-unittest
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: unittest, unit testing framework
+    url: https://docs.python.org/3/library/unittest.html
+fechaVerificacion: 2026-12-25
