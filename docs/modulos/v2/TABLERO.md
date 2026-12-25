@@ -24,6 +24,8 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
 | Proyectos de cultura general (4): escritos, en contraste | contenido/proyectos-cultura (worktree contenido-informatica) | verif. a653a3a5ec3244bcc · autor a5bf0f9710d2862d2 | corregir |
+| TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor (05:00) | revisar, integrar |
+| TRAMO 5: mapa de fuentes de los 11 temas | contenido/senales (worktree contenido-refuerzo) | investigador (05:00) | 3 escritores de temas |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: materias y cierre del tramo 4 · tramo 5 (SPEC-2).
