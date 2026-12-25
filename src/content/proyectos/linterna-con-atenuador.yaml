@@ -1,0 +1,124 @@
+titulo: Linterna a pilas con perilla de brillo
+resumen: Una luz de lectura con brillo regulable que gasta según lo que pide la perilla, hecha con un 555, un MOSFET y piezas que vas a volver a usar.
+area: electronica
+temas:
+  - electronica/ohm-y-kirchhoff
+  - electronica/capacitores-rc-y-rl
+  - electronica/transistores-como-llave
+  - electronica/adc-dac-y-pwm
+tipo: hardware
+magnitud: chico
+horas: { min: 3, max: 5 }
+costo: { usdMin: 8, usdMax: 15, fecha: "2026-12", nota: "Estimado con precios de tienda de referencia en EE. UU., sin envío ni impuestos, sin multímetro ni soldador" }
+dificultad: intermedio
+alimentacion: pilas
+materiales:
+  - { nombre: Protoboard y cables de armado }
+  - { nombre: "Portapilas de 3 AA con llave, y 3 pilas AA alcalinas (4,5 V)" }
+  - { nombre: Temporizador TLC555 en encapsulado DIP, nota: "La versión C trabaja desde 2 V; la I, desde 3 V" }
+  - { nombre: "MOSFET N TN0702N3-G, en TO-92 (con patas)", nota: "Va directo a la protoboard. Otro sirve si su hoja garantiza R_DS(on) a 3 V o menos; el 2N7000 no: la da desde 4,5 V" }
+  - { nombre: "Potenciómetro lineal de 100 kΩ" }
+  - { nombre: "LED blancos de 5 mm (tipo Vishay VLHW5100, máximo 30 mA)", cantidad: "3" }
+  - { nombre: "Resistencias de 100 Ω (LED), 1 kΩ y 100 kΩ", cantidad: "3 + 3 + 1" }
+  - { nombre: Diodos 1N4148, cantidad: "2" }
+  - { nombre: "Capacitores de 10 nF, 100 nF y 10 µF", cantidad: "2 + 1 + 1" }
+  - { nombre: Multímetro }
+  - { nombre: "Caja chica y papel vegetal como difusor", opcional: true }
+prerrequisitos:
+  - Leer el código de colores de una resistencia y la polaridad de un LED
+  - Medir tensión y corriente con un multímetro
+pasos:
+  - id: s-calcular
+    titulo: Calculá la resistencia de cada LED
+    detalle: >-
+      Cada LED lleva su propia resistencia: I = (V de las pilas − V del LED) / R. La hoja del VLHW5100 da entre 2,8 y 3,6 V a 20 mA y un máximo de 30 mA. Con 100 Ω y pilas nuevas (unos 4,8 V): entre 12 y 20 mA según el LED, y 16 mA con 3,2 V; con el MOSFET en serie, hasta 1 mA menos. La resistencia disipa como mucho 0,02² × 100 = 40 mW (una de 1/4 W sobra). Con pilas NiMH (3,6 V) los LED blancos casi no prenden: usá alcalinas. Si ponés LED rojos o ámbar, cambiá las tres resistencias (con alcalinas, 180 Ω: unos 16 mA; con 100 Ω llegarían a 30 mA, el máximo) y rehacé la cuenta.
+    fuente: vlhw5100
+  - id: s-probar-led
+    titulo: Probá los tres LED directo con las pilas
+    detalle: >-
+      No mires los LED de frente. Con las pilas sacadas, armá en la protoboard: positivo de las pilas, resistencia de 100 Ω, LED (pata larga hacia el positivo), negativo. Repetilo para las tres ramas, en paralelo. Poné las pilas, medí la tensión sobre cada LED y anotala: la vas a usar al final. Si uno no prende, está al revés o la fila de la protoboard no es la que creés. Si prende muy distinto de los otros, es la dispersión normal entre piezas.
+  - id: s-oscilador
+    titulo: Armá el oscilador con el 555 y la perilla
+    detalle: >-
+      Sacá las pilas. Patas del TLC555 (la 1 es la del punto, a la izquierda de la muesca; se cuenta en sentido antihorario): 1 a negativo; 8 y 4 a positivo; 5 a negativo con 10 nF; 7 libre; 2 y 6 unidas, y de ahí 10 nF a negativo. Desde la salida (3) salen dos caminos: uno por un 1N4148 (ánodo en la 3) y 1 kΩ a un extremo del potenciómetro; otro desde el otro extremo por 1 kΩ y un 1N4148 con el cátodo en la 3. El cursor va a las patas 2 y 6. Poné 100 nF pegado entre 8 y 1, y 10 µF en los rieles (es electrolítico: la franja, que marca el negativo, va al riel negativo). En el 1N4148 la franja marca el cátodo. Es una variante propia del astable de la hoja: el capacitor se carga y descarga desde la salida, así la perilla reparte el tiempo y la frecuencia casi no cambia.
+    fuente: tlc555
+  - id: s-frecuencia
+    titulo: Comprobá que la frecuencia esté por encima de 200 Hz
+    detalle: >-
+      Antes de poner las pilas, revisá que el cable rojo vaya al riel de las patas 8 y 4 y el negro al de la pata 1: al revés, el 555 se daña y calienta. Si algo calienta, apagá con la llave y no lo toques. La carga y la descarga pasan cada una por un diodo, así que las dos duran k × R × 10 nF y el período es k × (100 k + 2 k) × 10 nF. Con diodos de 0,6 V, k ronda 1 a 4,5 V: unos 1000 Hz, muy por encima de lo que el ojo ve parpadear (con pilas gastadas baja, pero sigue lejos de 200 Hz). La parte prendida va de 1 a 99 %. Si tu multímetro mide frecuencia, comprobalo en la pata 3. Si la salida queda fija, revisá la orientación de los dos diodos y que las patas 2 y 6 estén unidas.
+    fuente: 1n4148
+  - id: s-mosfet
+    titulo: Sumá el MOSFET como llave del lado bajo
+    detalle: >-
+      Sacá las pilas. Soltá del riel negativo los tres cátodos de los LED, unilos y llevalos al drenador (D); la fuente (S) va a negativo. De la pata 3 del 555 a la compuerta (G) poné 1 kΩ (así la carga de la compuerta no le pide al 555 más de unos 5 mA), y de la compuerta a negativo 100 kΩ para que la llave quede abierta si el 555 no maneja nada. La hoja del TN0702N3 garantiza como mucho 2,5 Ω con 3 V en la compuerta y 5 Ω con 2 V; aguanta 20 V entre D y S, 530 mA y ±20 V en la compuerta. Con 45 mA pierde como mucho 0,11 V con 3 V (0,23 V con 2 V) y disipa unos 10 mW en el peor caso, contra 1 W. Con la cara plana hacia vos y las patas hacia abajo, de izquierda a derecha: fuente (S), compuerta (G), drenador (D). Vale para el TN0702N3; en otro MOSFET mirá su hoja.
+    fuente: tn0702
+  - id: s-medir
+    titulo: Medí la corriente y comparala con la cuenta
+    detalle: |-
+      La corriente se mide en serie. Nunca pongas una punta en cada polo de las pilas con el medidor en mA: es un corto.
+
+      1. Sacá las pilas y soltá de la protoboard el cable rojo del portapilas.
+
+      2. Punta negra en COM, roja en el borne de mA, perilla del medidor en mA de continua (200 mA).
+
+      3. Punta roja al cable rojo suelto; punta negra a la fila de donde lo sacaste.
+
+      4. Poné las pilas y anotá la corriente con el brillo al máximo y al mínimo.
+
+      5. Sacá las pilas y el medidor, y volvé a enchufar el cable rojo.
+
+      6. Pasá la punta roja al borne de V y el medidor a V de continua. Recién ahí poné las pilas y, al máximo, medí entre los rieles, sobre cada LED y del drenador (D) a negativo.
+
+      Calculado al máximo: sumá (V rieles − V del LED − V de D) / 100 de los tres, más menos de 1 mA del 555. Tienen que diferir menos de 20 %. Si no: LED sin resistencia, MOSFET que no cierra o medidor en otro rango. Al mínimo pesan parecido el 555 y el 1 % que les queda a los LED: para que no gaste nada, apagá con la llave.
+  - id: s-autonomia
+    titulo: Estimá las horas de pila
+    detalle: >-
+      Dividí la capacidad de las pilas en mAh por la corriente en mA. Con 2000 mAh (un supuesto: mirá la hoja de tu marca) y 40 mA salen 50 horas. Es un techo: a medida que las pilas bajan, baja la corriente y la luz se apaga de a poco antes de eso.
+  - id: s-caja
+    titulo: Montala en una caja
+    detalle: >-
+      Los LED del VLHW5100 concentran la luz en un haz angosto (±10°): para leer, poné papel vegetal delante como difusor. Con las pilas sacadas, sujetá el portapilas y la perilla, dejá la llave accesible y evitá que patas peladas se toquen. Comprobá que todo siga andando con la caja cerrada antes de pegar nada.
+listoCuando:
+  - La perilla sube y baja el brillo de punta a punta sin parpadeo visible
+  - La corriente medida al máximo difiere menos de 20 % de la calculada
+seguridad:
+  - "Pilas AA alcalinas (o NiMH para LED rojos). Nada de litio suelto."
+  - "Un corto entre los cables del portapilas calienta las pilas y los cables: sacá las pilas antes de cambiar cualquier conexión y nunca pongas el multímetro en mA directo entre los dos polos."
+  - "No mires de frente los LED blancos: concentran mucha luz."
+  - "Con las pilas al revés se puede dañar el 555: revisá la polaridad antes de cerrar la llave."
+  - "Si pasás a placa soldada: soldador en su soporte, lugar ventilado, anteojos y manos lavadas."
+seguir:
+  - Apagado automático después de unos minutos con un capacitor y una resistencia sobre la pata 4 (reset)
+  - Pasarla a una placa perforada soldada, con el 555 en zócalo
+fuentes:
+  - id: tlc555
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: TLC555, hoja de datos (SLFS043K)
+    url: https://www.ti.com/lit/ds/symlink/tlc555.pdf
+    ubicacion: "§5.1, §5.3 y §6.3.2 (operación astable)"
+  - id: vlhw5100
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: VLHW5100, hoja de datos
+    url: https://www.vishay.com/docs/81159/vlhw5100.pdf
+    ubicacion: "Parts table, Absolute maximum ratings y Optical and electrical characteristics"
+  - id: tn0702
+    tipo: doc-oficial
+    autor: Supertex (hoy Microchip)
+    titulo: TN0702, hoja de datos (DSFP-TN0702)
+    url: https://datasheet.octopart.com/TN0702N3-Supertex-datasheet-534181.pdf
+    ubicacion: "Absolute maximum ratings, Thermal y Electrical characteristics, Pin Configurations"
+  - id: tn0702-microchip
+    tipo: doc-oficial
+    autor: Microchip Technology
+    titulo: TN0702, hoja de datos (DS20005941A, 2020)
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702-N-Channel-Enhancement-Mode-Vertical-DMOS-FET-Data-Sheet-20005941A.pdf
+    ubicacion: "Electrical characteristics y tabla 3-1 (patas)"
+  - id: 1n4148
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: 1N4148, hoja de datos
+    url: https://www.vishay.com/docs/81857/1n4148.pdf
+    ubicacion: "Absolute maximum ratings y Electrical characteristics"
+fechaVerificacion: 2026-12-24

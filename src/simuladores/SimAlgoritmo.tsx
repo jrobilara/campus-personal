@@ -8,7 +8,7 @@ import {
   altura, buscar, buscarArbol, buscarHash, cadenaMasLarga, CLAVES, contar, costo, duracion, FUNCIONES, insertarArbol, insertarHash,
   numeroLargo, ordenar, peorCaso, sacarArbol, sacarHash, type Nodo,
 } from './algoritmo/calculo';
-import { camino, Grafico, useAnchoLienzo } from './muestreo/comun';
+import { camino, Grafico, redondearLog, useAnchoLienzo } from './muestreo/comun';
 import './muestreo/muestreo.css';
 import './algoritmo/algoritmo.css';
 
@@ -53,7 +53,7 @@ function Ordenar(p: De<'ordenar'>) {
       </div>
       <p className="sim-algoritmo-resumen" role="status">{paso.texto}</p>
       <Botones>
-        <Boton clave="paso" onClick={() => { setAndando(false); setI((x) => Math.min(ultimo, x + 1)); }} deshabilitado={i >= ultimo}>Paso</Boton>
+        <Boton clave="paso" onClick={() => { setAndando(false); setI((x) => Math.min(ultimo, x + 1)); }}>Paso</Boton>
         {!menos && <Boton clave="auto" activo={corre} onClick={() => { if (i >= ultimo) setI(0); setAndando(!corre); }}>Auto</Boton>}
         <Boton clave="final" onClick={() => { setAndando(false); setI(ultimo); }}>Al final</Boton>
         <Boton clave="reiniciar" onClick={reiniciar}>Reiniciar</Boton>
@@ -147,7 +147,7 @@ function Crecimiento(p: De<'crecimiento'>) {
       <Lecturas items={items} />
       <p className="sim-algoritmo-resumen">Con n = {n}, lo más caro de la lista es {funciones.at(-1)}: tarda {duracion(costo(funciones.at(-1)!, n) / 1e9)}.</p>
       <div className="sim-controles">
-        <Slider clave="n" etiqueta="Tamaño de la entrada (n)" valor={n} min={1} max={1000} log formato={(v) => String(v)} onChange={(v) => setN(Math.round(v))} />
+        <Slider clave="n" etiqueta="Tamaño de la entrada (n)" valor={n} min={1} max={1000} log formato={(v) => String(v)} onChange={(v) => setN(redondearLog(n, v, 1, 1000))} />
         <fieldset className="sim-algoritmo-marcas">
           <legend>Funciones a comparar</legend>
           {FUNCIONES.map((f) => (

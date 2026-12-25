@@ -94,6 +94,33 @@ ejercicios:
       Con dependencias duras en serie y fallas independientes, la disponibilidad se multiplica: $0{,}999^5 \approx 99{,}50$ %. La cadena es menos disponible que su mejor eslabón.
     fuente: aws-disponibilidad
 
+  - id: e-orden-extraer-modulo
+    tipo: ordenar
+    enunciado: Vas a sacar el módulo de reportes del monolito. Ordená los pasos. Criterio, primero se separa por dentro, después se saca afuera con vuelta atrás posible, y se borra al final.
+    pasos:
+      - 'Definir el límite del módulo'
+      - 'Cortar los accesos directos de otros módulos a sus tablas'
+      - 'Poner una fachada delante que todavía manda todo al monolito'
+      - 'Desviar una parte del tráfico al servicio nuevo'
+      - 'Comparar resultados, errores y latencia'
+      - 'Desviar todo el tráfico'
+      - 'Borrar el código viejo'
+    explicacion: |
+      Sin límite ni datos propios, el servicio nuevo nace atado al monolito. La fachada permite desviar de a poco y volver atrás mientras los datos sigan compartidos o sincronizados con el código viejo; si el servicio ya escribió solo en su base, hay que llevar esos cambios de vuelta. La fachada y el desvío gradual son del patrón; separar límite y tablas antes es la preparación que fija el enunciado.
+    fuente: azure-strangler
+  - id: e-parejas-sintomas-cortes
+    tipo: emparejar
+    enunciado: Uní cada situación con el diagnóstico más directo.
+    pares:
+      - { izquierda: 'Dos servicios que siempre hay que desplegar juntos', derecha: 'Están mal cortados: lo que cambia junto quedó separado' }
+      - { izquierda: 'Tres servicios que leen y escriben las mismas tablas', derecha: 'Siguen acoplados por los datos' }
+      - { izquierda: 'Un pedido que atraviesa seis llamadas síncronas en fila', derecha: 'Latencia y fallas que se acumulan' }
+      - { izquierda: 'La arquitectura termina con una pieza por cada equipo', derecha: 'Se cumple la ley de Conway' }
+    distractores: ['Falta un balanceador de carga']
+    explicacion: |
+      Separar el despliegue no sirve de mucho si los cambios o los datos siguen siendo compartidos. La cadena suma tiempos y multiplica disponibilidades, y los equipos dejan su forma en el diseño (eso último es la ley de Conway, del artículo de 1968 que citamos en la lección).
+    fuente: azure-microservicios
+
 casos:
   - id: c-antifraude-cuelga
     titulo: Antifraude se cuelga y la tienda no cobra
@@ -178,3 +205,59 @@ problemas:
     ubicacion: artículo completo, más la sección "Challenges" de azure-microservicios
     url: https://martinfowler.com/bliki/MonolithFirst.html
     dificultad: intermedio
+
+trivia:
+  - id: q-conway-que-dice
+    pregunta: '¿Qué afirma la ley de Conway?'
+    opciones:
+      - { texto: 'El diseño de un sistema copia cómo se comunica la organización que lo hace', correcta: true }
+      - { texto: 'Cada servicio agregado reduce a la mitad la velocidad del sistema' }
+      - { texto: 'Un proyecto atrasado se atrasa más si se le suma gente' }
+      - { texto: 'El costo de un servidor baja a la mitad cada dos años' }
+    explicacion: 'Conway lo planteó en 1968. La del proyecto atrasado es otra, la ley de Brooks.'
+    dificultad: basico
+    fuente: conway
+  - id: q-fachada-al-principio
+    pregunta: 'En una migración con higuera estranguladora, ¿qué hace la fachada el primer día?'
+    opciones:
+      - { texto: 'Manda casi todo al sistema viejo', correcta: true }
+      - { texto: 'Manda todo a los servicios nuevos' }
+      - { texto: 'Copia cada pedido en los dos y devuelve el más rápido' }
+      - { texto: 'Rechaza los pedidos hasta que termine la migración' }
+    explicacion: 'Arranca como intermediaria del sistema viejo y va desviando a medida que hay piezas nuevas. El cliente no se entera.'
+    dificultad: basico
+    fuente: azure-strangler
+    ubicacion: 'Solution'
+  - id: q-cuando-no-strangler
+    pregunta: '¿En cuál de estos casos la higuera estranguladora es mala opción?'
+    opciones:
+      - { texto: 'No hay forma de interceptar los pedidos al sistema viejo', correcta: true }
+      - { texto: 'El sistema es grande y hay que seguir entregando funciones' }
+      - { texto: 'Reemplazar todo de una vez sería demasiado riesgoso' }
+      - { texto: 'El sistema viejo va a convivir un tiempo largo con el nuevo' }
+    explicacion: 'Sin un punto donde interponer la fachada no se puede desviar el tráfico. Los otros tres son justamente los casos para los que sirve.'
+    dificultad: intermedio
+    fuente: azure-strangler
+    ubicacion: 'When to use this pattern'
+  - id: q-serie-dos-de-99
+    pregunta: 'Un pedido necesita dos servicios en serie, cada uno disponible el 99 % del tiempo, con fallas independientes. ¿Cuánto da el conjunto?'
+    opciones:
+      - { texto: '98,01 %', correcta: true }
+      - { texto: '99 %' }
+      - { texto: '99,99 %' }
+      - { texto: '97 %' }
+    explicacion: '0,99 × 0,99 = 0,9801. El 99,99 % sería el caso de dos réplicas redundantes, donde alcanza con que ande una.'
+    dificultad: intermedio
+    fuente: aws-disponibilidad
+    ubicacion: 'Calculating availability with hard dependencies'
+  - id: q-reporte-cruza-bases
+    pregunta: 'Pasaste a una base por servicio. ¿Qué se complica para un reporte que cruza turnos con pagos?'
+    opciones:
+      - { texto: 'Ya no alcanza con un JOIN: hay que juntar datos de dos servicios', correcta: true }
+      - { texto: 'Nada, el JOIN funciona igual entre bases de servicios distintos' }
+      - { texto: 'Hay que volver a unir las bases cada noche por obligación' }
+      - { texto: 'El reporte pasa a ser más rápido siempre' }
+    explicacion: 'Cada servicio es dueño de sus datos y los expone por su API o por eventos. Cruzarlos requiere componerlos en la aplicación o mantener una copia para consultas.'
+    dificultad: avanzado
+    fuente: azure-microservicios
+    ubicacion: 'What are microservices?'

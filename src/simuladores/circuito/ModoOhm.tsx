@@ -38,7 +38,9 @@ export default function ModoOhm(props: { tension: number; resistencia: number })
           <Cable d="M50 30H270V140H50Z" />
           {Array.from({ length: 16 }, (_, i) => {
             const [x, y] = punto(fase + (i * PERIMETRO) / 16);
-            return <circle key={i} className="sim-circuito-punto" data-punto cx={x} cy={y} r={3.2} />;
+            // Pasan por adentro de la fuente y de la resistencia: ahí no se dibujan.
+            const tapado = y > 62 && y < 108 && (x === 50 || x === 270);
+            return <circle key={i} className="sim-circuito-punto" data-punto cx={x} cy={y} r={3.2} visibility={tapado ? 'hidden' : undefined} />;
           })}
           <Fuente x={50} y={85} />
           <Resistencia x={270} y={85} vertical />

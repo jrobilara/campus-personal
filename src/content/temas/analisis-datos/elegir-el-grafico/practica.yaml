@@ -115,6 +115,33 @@ ejercicios:
     justificacion: El largo de la barra tiene que ser proporcional al valor. Aunque el eje esté rotulado, el ojo compara los largos y exagera las diferencias. Si necesitás un eje recortado, usá puntos.
     fuente: wilke
 
+  - id: e-parejas-pregunta-grafico
+    tipo: emparejar
+    enunciado: Uní cada pedido con el gráfico que lo responde más directo.
+    pares:
+      - { izquierda: 'Cómo evolucionaron los tickets durante 24 meses', derecha: 'Líneas' }
+      - { izquierda: 'Si el tiempo de resolución se mueve junto con la antigüedad del equipo', derecha: 'Dispersión' }
+      - { izquierda: 'Cómo se reparten los tiempos de 500 tickets', derecha: 'Histograma' }
+      - { izquierda: 'Cuál de 8 sucursales vendió más', derecha: 'Barras ordenadas' }
+    distractores: ['Torta']
+    explicacion: |
+      Tiempo pide líneas, relación entre dos variables pide dispersión, distribución pide histograma y comparar categorías pide barras ordenadas por valor.
+    fuente: wilke
+  - id: e-paleta-sobre-bajo-promedio
+    tipo: opcion-multiple
+    enunciado: Armás un mapa de calor con cuánto está cada sucursal por encima o por debajo del promedio. ¿Qué paleta elegís?
+    opciones:
+      - texto: Divergente, con un color claro en el promedio y dos tonos hacia los extremos.
+        correcta: true
+        explicacion: El dato tiene un punto medio con sentido y dos direcciones; la paleta las muestra.
+      - texto: Secuencial de un solo tono, de claro a oscuro.
+        explicacion: Muestra de menor a mayor, pero esconde dónde está el promedio y quién está de cada lado.
+      - texto: Cualitativa, un color distinto para cada sucursal.
+        explicacion: Sirve para identificar categorías sin orden; acá el color tiene que representar un valor.
+      - texto: Arcoíris, así se distinguen mejor los valores.
+        explicacion: La escala arcoíris no avanza de forma pareja en claridad y sus dos puntas casi coinciden.
+    fuente: wilke
+
 problemas:
   - id: p-wilke-directorio
     enunciado: Tomá una planilla propia con al menos tres columnas distintas (una fecha, una categoría y un número). Escribí cinco preguntas que se le puedan hacer a esos datos, elegí para cada una el tipo de gráfico según el directorio del libro y armá los cinco en Excel, Sheets o Python. Anotá en una línea por qué elegiste cada uno.
@@ -133,3 +160,60 @@ problemas:
     fuente: emc-ds
     ubicacion: cap. 3, §3.2.5 (Data Exploration Versus Presentation), pp. 99-101
     dificultad: basico
+
+trivia:
+  - id: q-paleta-sin-orden
+    pregunta: '¿Qué paleta usás para colorear cinco productos que no tienen ningún orden entre sí?'
+    opciones:
+      - { texto: 'Cualitativa', correcta: true }
+      - { texto: 'Secuencial' }
+      - { texto: 'Divergente' }
+      - { texto: 'Arcoíris continua' }
+    explicacion: 'La cualitativa da colores distinguibles sin sugerir que un producto es más que otro. La secuencial inventaría un orden.'
+    dificultad: basico
+    fuente: wilke
+    ubicacion: 'cap. 4, §4.1'
+  - id: q-area-rellena-desde-cero
+    pregunta: 'Además de las barras, ¿cuál de estos gráficos tiene que arrancar su eje vertical en cero?'
+    opciones:
+      - { texto: 'Uno de líneas con el área de abajo rellena', correcta: true }
+      - { texto: 'Uno de puntos' }
+      - { texto: 'Uno de dispersión' }
+      - { texto: 'Uno de líneas sin relleno' }
+    explicacion: 'El área rellena se lee como cantidad, igual que el largo de una barra. En los otros el valor se lee por posición.'
+    dificultad: intermedio
+    fuente: wilke
+    ubicacion: 'cap. 13, §13.1'
+  - id: q-recta-en-log
+    pregunta: 'En un gráfico con eje vertical logarítmico y el tiempo abajo, los puntos forman una recta que sube. ¿Qué significa?'
+    opciones:
+      - { texto: 'En cada período el valor se multiplica por el mismo factor', correcta: true }
+      - { texto: 'En cada período se suma la misma cantidad' }
+      - { texto: 'El valor se estancó' }
+      - { texto: 'El crecimiento se frena hasta llegar a un tope' }
+    explicacion: 'En escala logarítmica, distancias iguales son multiplicaciones iguales. Sumar siempre lo mismo se vería como recta en un eje lineal.'
+    dificultad: avanzado
+    fuente: wilke
+    ubicacion: 'cap. 3, §3.2'
+  - id: q-cruce-en-doble-eje
+    pregunta: 'En un gráfico con dos ejes verticales, la línea de ventas cruza en junio a la de reclamos. ¿Qué podés concluir del cruce?'
+    opciones:
+      - { texto: 'Nada: depende de cómo se eligieron las dos escalas', correcta: true }
+      - { texto: 'En junio los reclamos superaron a las ventas' }
+      - { texto: 'En junio las dos valen lo mismo' }
+      - { texto: 'Desde junio los reclamos crecen más rápido en porcentaje' }
+    explicacion: 'Si cambiás el rango de uno de los ejes, el cruce se mueve o desaparece. Dos gráficos separados o un índice sobre un mismo mes evitan la lectura falsa.'
+    dificultad: intermedio
+    fuente: few-doble-eje
+    ubicacion: 'p. 5'
+  - id: q-torta-ocho-parejas
+    pregunta: 'Te piden una torta con ocho proveedores de participaciones parecidas. ¿Qué proponés?'
+    opciones:
+      - { texto: 'Barras ordenadas por participación', correcta: true }
+      - { texto: 'Una torta en tres dimensiones' }
+      - { texto: 'Ocho tortas, una por proveedor, de distinto tamaño' }
+      - { texto: 'Una línea que una a los ocho proveedores' }
+    explicacion: 'Con porciones parecidas el ojo no logra ordenarlas; sobre una base común, las barras muestran la diferencia. Una línea sugeriría un orden que no existe.'
+    dificultad: basico
+    fuente: wilke
+    ubicacion: 'cap. 10, §10.2'

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { coincideDeVerdad } from '../lib/coincidencia';
 import { url } from '../lib/url';
 
 interface Resultado { url: string; titulo: string; area: string; clase: string; extracto: string }
@@ -48,7 +49,7 @@ export default function Buscador() {
         const pf = await cargarPagefind();
         const filtros = { ...(area ? { area } : {}), ...(clase ? { clase } : {}) };
         const r = await pf.search(texto, Object.keys(filtros).length ? { filters: filtros } : undefined);
-        const datos = await Promise.all(r.results.slice(0, 10).map((x) => x.data()));
+        const datos = (await Promise.all(r.results.slice(0, 10).map((x) => x.data()))).filter((d) => coincideDeVerdad(texto, d.excerpt));
         if (mio !== pedido.current) return;
         setRes(datos.map((d) => ({ url: d.url, titulo: d.meta.title ?? d.url, area: d.meta.area ?? '', clase: d.meta.clase ?? '', extracto: d.excerpt })));
         setEstado('listo');

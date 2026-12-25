@@ -32,8 +32,9 @@ export default function ModoMosfet(props: { tensionPuerta: number; tensionUmbral
       <div className="sim-lienzo">
         <svg viewBox="0 0 320 190" className="sim-circuito-svg" role="img"
           aria-label={`Llave de lado bajo: fuente de ${corto(vf)} volts, carga de ${prefijo(r, 'ohms')} y MOSFET con ${corto(vg)} volts en la puerta. Región ${m.region}, circulan ${prefijo(m.i, 'amperes')}.`}>
-          <Cable d="M200 20V30M200 78V95M200 135V165" />
-          <Cable d="M185 100V130M200 95H190V105M200 135H190V125M200 115H190" />
+          <Cable d="M200 20V36M200 72V95M200 135V165" />
+          <Cable d="M185 99V108M185 111V119M185 122V131M200 95V104H185M200 135V126H185M185 115H200V126" />
+          <path d="M186 115l7 -4v8z" fill="var(--tinta)" />
           <Cable d="M175 100V130M175 115H90" />
           <path className="sim-circuito-cable" d="M178 20h44M188 165h24M193 170h14M197 175h6" />
           <Resistencia x={200} y={54} vertical />
@@ -53,7 +54,7 @@ export default function ModoMosfet(props: { tensionPuerta: number; tensionUmbral
           <Grafica
             etiqueta={`Corriente contra tensión drenador-fuente. El punto de trabajo está en ${corto(m.vds, 3)} volts y ${prefijo(m.i, 'amperes')}.`}
             x={{ min: 0, max: vf, marcas: marcasLineales(0, vf, 4), formato: (v) => corto(v, 1), titulo: 'Vds (V)' }}
-            y={{ min: -iMax * 0.04, max: iMax * 1.2, marcas: marcasLineales(0, iMax, 4), formato: (v) => prefijo(v, 'A', 2), titulo: 'corriente' }}
+            y={{ min: -iMax * 0.04, max: iMax * 1.2, marcas: marcasLineales(0, iMax, 4), formato: (v) => prefijo(v, 'A'), titulo: 'corriente' }}
             series={[{ puntos: curva, color: 'var(--color-area)' }, { puntos: [[0, iMax], [vf, 0]], color: 'var(--sf-naranja)', guiones: true }]}
             marcas={[{ x: m.vds, y: m.i }]}
           />
@@ -67,7 +68,7 @@ export default function ModoMosfet(props: { tensionPuerta: number; tensionUmbral
           <Grafica
             etiqueta={`Potencia que disipa el MOSFET según la tensión de puerta. Con ${corto(vg)} volts disipa ${prefijo(m.p, 'watts')}.`}
             x={{ min: 0, max: 12, marcas: [0, 2, 4, 6, 8, 10, 12], formato: (v) => String(v), titulo: 'tensión de puerta (V)' }}
-            y={{ min: -pTope * 0.04, max: pTope, marcas: marcasLineales(0, pTope / 1.15, 4), formato: (v) => prefijo(v, 'W', 2), titulo: 'potencia en el MOSFET' }}
+            y={{ min: -pTope * 0.04, max: pTope, marcas: marcasLineales(0, pTope / 1.15, 4), formato: (v) => prefijo(v, 'W'), titulo: 'potencia en el MOSFET' }}
             series={[{ puntos: potencia, color: 'var(--mal)' }]}
             marcas={[{ x: vg, y: m.p }]}
           />

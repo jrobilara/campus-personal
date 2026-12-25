@@ -1,0 +1,176 @@
+tarjetas:
+  - id: t-lsb
+    frente: ¿Cuánto mide el escalón (LSB) de un ADC de n bits con referencia Vref?
+    dorso: "Vref dividido 2 a la n (la convención que usa la fórmula del ATmega328P)."
+    fuente: atmega328p
+  - id: t-mas-bits
+    frente: ¿Más bits garantiza más exactitud?
+    dorso: No; mejora la resolución, pero el error de la referencia y del conversor sigue ahí.
+    fuente: atmega328p
+  - id: t-referencia
+    frente: La lectura de tu ADC se mueve aunque la señal está quieta y la alimentación es la referencia. ¿Qué sospechás?
+    dorso: Que la referencia está cambiando; el código es un cociente contra ella.
+    fuente: atmega328p
+  - id: t-sar
+    frente: ¿En qué orden prueba los bits un ADC de aproximaciones sucesivas?
+    dorso: Del más significativo al menos significativo, decidiendo cada uno con un comparador.
+    fuente: kuphaldt-conversion
+  - id: t-promediar
+    frente: ¿Cuándo promediar lecturas mejora la resolución?
+    dorso: Cuando hay ruido suficiente para que la lectura alterne entre códigos vecinos.
+    fuente: smith-dsp
+  - id: t-duty
+    frente: ¿Qué es el ciclo útil de un PWM?
+    dorso: La fracción del período en que la señal está en alto.
+    fuente: ti-pwm-dac
+  - id: t-pwm-bits
+    frente: Con el mismo reloj, ¿qué le pasa a la frecuencia del PWM si le sumás un bit de resolución?
+    dorso: Baja a la mitad.
+    fuente: ti-pwm-dac
+  - id: t-pwm-dac
+    frente: ¿Qué le agregás a una salida PWM para obtener una tensión casi continua?
+    dorso: Un filtro pasa-bajos, por ejemplo una resistencia y un capacitor.
+    fuente: ti-pwm-dac
+
+ejercicios:
+  - id: e-lsb-12-bits
+    tipo: numerico
+    enunciado: Un ADC de 12 bits usa una referencia de 3,3 V. ¿Cuánto mide su escalón, en mV? Usá la convención Vref / 2^n y respondé con dos decimales.
+    respuesta: 0.81
+    tolerancia: { absoluta: 0.01 }
+    unidad: mV
+    explicacion: |
+      $2^{12} = 4096$. $3300\,\text{mV} / 4096 = 0{,}806$ mV.
+    erroresComunes:
+      - valor: 275
+        explicacion: Dividiste por 12 (los bits). Se divide por 2 elevado a 12.
+      - valor: 3.22
+        explicacion: Ese es el escalón de 10 bits.
+    fuente: atmega328p
+  - id: e-codigo-10-bits
+    tipo: numerico
+    enunciado: En un ATmega328P (10 bits) con referencia de 5 V entran 1,5 V. ¿Qué código entero sale de un conversor ideal que trunca?
+    respuesta: 307
+    tolerancia: { absoluta: 0.1 }
+    unidad: ""
+    explicacion: |
+      $1{,}5 \times 1024 / 5 = 307{,}2$, y el código es entero: 307.
+    erroresComunes:
+      - valor: 76
+        explicacion: Ese es aproximadamente el resultado con 8 bits.
+      - valor: 614
+        explicacion: Usaste 2048 códigos, o sea 11 bits, o una referencia de 2,5 V.
+    fuente: atmega328p
+  - id: e-pwm-media
+    tipo: numerico
+    enunciado: Una salida de 5 V hace PWM con 30 % de ciclo útil. ¿Cuánto vale la tensión media, en volts?
+    respuesta: 1.5
+    tolerancia: { absoluta: 0.01 }
+    unidad: V
+    explicacion: |
+      $V_{media} = D \cdot V = 0{,}30 \times 5 = 1{,}5$ V.
+    erroresComunes:
+      - valor: 3.5
+        explicacion: Calculaste la parte apagada (70 %).
+      - valor: 5
+        explicacion: Ese es el pico. La media cuenta también el tiempo en 0.
+    fuente: ti-pwm-dac
+  - id: e-exactitud
+    tipo: opcion-multiple
+    enunciado: Tu termómetro marca 2 °C de más, siempre, comparado con uno de referencia. ¿Qué lo arregla?
+    opciones:
+      - texto: Calibrar contra la referencia y corregir en el programa
+        correcta: true
+        explicacion: Un corrimiento constante es un error de exactitud, y se mide y se resta.
+      - texto: Cambiar el ADC por uno de 16 bits con la misma referencia sin calibrar
+        explicacion: Vas a ver el mismo error con más decimales.
+      - texto: Promediar 1000 lecturas
+        explicacion: El corrimiento está en las mil; el promedio lo conserva.
+      - texto: Aumentar la frecuencia de muestreo
+        explicacion: Más lecturas por segundo no cambian el sesgo de cada una.
+    fuente: atmega328p
+  - id: e-orden-sar
+    tipo: ordenar
+    enunciado: Ordená lo que hace un ADC de aproximaciones sucesivas en una conversión.
+    pasos:
+      - Retener la tensión de entrada para que no cambie.
+      - Probar el bit más significativo y comparar.
+      - Repetir con cada bit siguiente, de mayor a menor peso.
+      - Entregar el código completo como resultado.
+    explicacion: Si la entrada se moviera durante la búsqueda, las primeras decisiones no servirían para las últimas; por eso primero se retiene.
+    fuente: kuphaldt-conversion
+
+problemas:
+  - id: p-medir-escalon
+    enunciado: Con una placa a USB y un potenciómetro, imprimí el código del ADC mientras lo girás muy despacio. Anotá si algún número se saltea o baila entre dos, y calculá con un multímetro cuánto vale la referencia real.
+    fuente: atmega328p
+    ubicacion: cap. 23, §23.5.2 y §23.7
+    dificultad: basico
+  - id: p-pwm-rc
+    enunciado: |
+      Con la placa a USB, filtrá un PWM con 10 kΩ y 10 µF (si el capacitor es electrolítico, el terminal negativo va a masa). Medí la salida al 25, 50 y 75 % y compará con D por la tensión real de la placa. Después cambiá el capacitor por uno de 1 µF: el promedio que marca el multímetro no cambia, así que para ver el rizado y la demora usá un osciloscopio.
+    fuente: ti-pwm-dac
+    ubicacion: §2.5, filtros
+    dificultad: intermedio
+
+trivia:
+  - id: q-codigos-10-bits
+    pregunta: ¿Cuántos códigos distintos puede entregar un ADC de 10 bits?
+    opciones:
+      - { texto: "1024", correcta: true }
+      - { texto: "1000" }
+      - { texto: "100" }
+      - { texto: "512" }
+    explicacion: Son 2 a la 10, o sea 1024 códigos, del 0 al 1023.
+    dificultad: basico
+    fuente: atmega328p
+  - id: q-duty-50
+    pregunta: Un PWM de 0 a 5 V está al 50 %. Sin ningún filtro, ¿qué tensiones hay en el pin?
+    opciones:
+      - { texto: "Alterna entre 0 V y 5 V", correcta: true }
+      - { texto: "2,5 V fijos" }
+      - { texto: "Una senoide entre 0 y 5 V" }
+      - { texto: "Una rampa que sube hasta 2,5 V" }
+    explicacion: El pin solo sabe estar en alto o en bajo. Los 2,5 V son el promedio, que aparece recién si algo filtra.
+    dificultad: basico
+    fuente: ti-pwm-dac
+  - id: q-bits-vs-exactitud
+    pregunta: ¿Qué mejora al pasar de 10 a 12 bits con la misma referencia?
+    opciones:
+      - { texto: "El escalón se hace 4 veces más chico", correcta: true }
+      - { texto: "La referencia se vuelve más estable" }
+      - { texto: "La exactitud se cuadruplica siempre" }
+      - { texto: "El escalón se hace 2 veces más chico" }
+    explicacion: Cada bit divide el escalón por 2, así que dos bits lo dividen por 4. La exactitud depende además de la referencia y del conversor.
+    dificultad: intermedio
+    fuente: atmega328p
+  - id: q-antialias
+    pregunta: ¿Dónde se pone el filtro antialias?
+    opciones:
+      - { texto: "Antes del ADC, en la señal analógica", correcta: true }
+      - { texto: "Después del ADC, en el programa" }
+      - { texto: "En la alimentación del micro" }
+      - { texto: "En la salida PWM" }
+    explicacion: Una vez muestreada, una frecuencia disfrazada ya no se distingue de una real.
+    dificultad: intermedio
+    fuente: smith-dsp
+  - id: q-sar-comparaciones
+    pregunta: ¿Cuántas decisiones de bit toma un ADC de aproximaciones sucesivas de 10 bits?
+    opciones:
+      - { texto: "10", correcta: true }
+      - { texto: "1024" }
+      - { texto: "512" }
+      - { texto: "1" }
+    explicacion: Decide un bit por vez. Contar escalón por escalón hasta 1024 es el conversor de rampa digital, mucho más lento.
+    dificultad: intermedio
+    fuente: kuphaldt-conversion
+  - id: q-pwm-reloj
+    pregunta: Querés PWM de 8 kHz con 8 bits de resolución. ¿Qué reloj necesita el temporizador?
+    opciones:
+      - { texto: "2,048 MHz", correcta: true }
+      - { texto: "64 kHz" }
+      - { texto: "8 kHz" }
+      - { texto: "1 kHz" }
+    explicacion: El reloj es la frecuencia del PWM por 2 a la n, o sea 8000 por 256.
+    dificultad: avanzado
+    fuente: ti-pwm-dac

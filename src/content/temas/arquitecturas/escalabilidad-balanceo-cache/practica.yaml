@@ -102,6 +102,33 @@ ejercicios:
       El patrón no garantiza consistencia: un proceso externo puede cambiar la base y la caché sigue mostrando el valor anterior hasta que vence o se invalida.
     fuente: azure-cache-aside
 
+  - id: e-parejas-estrategias-riesgo
+    tipo: emparejar
+    enunciado: Uní cada estrategia de caché con su riesgo más característico.
+    pares:
+      - { izquierda: 'Cache-aside (cargar recién cuando alguien pide)', derecha: 'El primer pedido de cada dato paga el viaje extra a la base' }
+      - { izquierda: 'Write-through (escribir en base y caché a la vez)', derecha: 'Cada escritura tarda más y guarda cosas que quizá nadie lea' }
+      - { izquierda: 'Write-behind (escribir en caché y pasar a la base después)', derecha: 'Hasta que se vuelque, la caché tiene la única copia al día' }
+      - { izquierda: 'Vencimiento (TTL) muy largo', derecha: 'Se sirven datos viejos durante mucho tiempo' }
+    explicacion: |
+      Cada estrategia mueve el costo de lugar: la lectura, la escritura, la durabilidad o la frescura. El caso de write-behind lo describe la documentación de Oracle Coherence; los otros, la de AWS.
+    fuente: aws-estrategias-cache
+  - id: e-factor-carga-base
+    tipo: numerico
+    enunciado: |
+      Llegan 2000 pedidos por segundo. El acierto de la caché cae de 95 % a 90 %. ¿Por cuánto se multiplica la carga que llega a la base?
+    respuesta: 2
+    tolerancia:
+      absoluta: 0.01
+    unidad: veces
+    explicacion: |
+      A la base llegan los fallos: $2000 \times 0{,}05 = 100$ antes y $2000 \times 0{,}10 = 200$ después. Se duplica.
+    erroresComunes:
+      - valor: 1.05
+        explicacion: Pensaste en 5 puntos sobre el total. Lo que importa es cuánto crecen los fallos, de 5 % a 10 %.
+      - valor: 100
+        explicacion: Eso es cuántos pedidos por segundo se suman, no por cuánto se multiplica.
+
 casos:
   - id: c-hot-sale-pico
     titulo: Faltan minutos para el Hot Sale
@@ -176,3 +203,60 @@ problemas:
     ubicacion: secciones "Solution" y "Problems and considerations"
     url: https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside
     dificultad: intermedio
+
+trivia:
+  - id: q-estampida-cuantos
+    pregunta: 'Una clave recibe 20 lecturas por segundo y recalcularla tarda 2 segundos. Sin protección, ¿cuántos recálculos se disparan al vencer, aproximadamente?'
+    opciones:
+      - { texto: '40', correcta: true }
+      - { texto: '1' }
+      - { texto: '10' }
+      - { texto: '22' }
+    explicacion: 'Todo lo que llega durante los 2 segundos del recálculo ve el fallo: 20 × 2 = 40.'
+    dificultad: intermedio
+    fuente: vattani-xfetch
+    ubicacion: '§1'
+  - id: q-lease-para-que
+    pregunta: '¿Qué hace un lease frente a una estampida?'
+    opciones:
+      - { texto: 'Da permiso de recargar la clave a uno y hace esperar a los demás', correcta: true }
+      - { texto: 'Duplica la memoria de la caché mientras dura el pico' }
+      - { texto: 'Borra la clave para que nadie la lea vieja' }
+      - { texto: 'Manda todos los pedidos a una réplica de la base' }
+    explicacion: 'Solo quien tiene el permiso va a la base; el resto reintenta enseguida y suele encontrar el dato ya cargado.'
+    dificultad: intermedio
+    fuente: nishtala-memcache
+    ubicacion: '§3.2.1'
+  - id: q-lru-vs-lfu
+    pregunta: 'Una clave se leyó mil veces ayer y nada hoy; otra se leyó una vez hace un segundo. Hay que desalojar una. ¿Cuál saca LRU?'
+    opciones:
+      - { texto: 'La de las mil lecturas de ayer', correcta: true }
+      - { texto: 'La que se leyó hace un segundo' }
+      - { texto: 'La que ocupa más memoria' }
+      - { texto: 'La que se creó primero, aunque se acabe de leer' }
+    explicacion: 'LRU mira cuándo fue el último uso, no cuántas veces. La que mira frecuencia es LFU.'
+    dificultad: basico
+    fuente: redis-desalojo
+    ubicacion: 'Eviction policies'
+  - id: q-escalar-app-limita-base
+    pregunta: 'La base está al 100 % y los servidores de aplicación al 30 %. ¿Qué pasa si duplicás los servidores de aplicación?'
+    opciones:
+      - { texto: 'No mejora y puede empeorar: llega más presión a la base', correcta: true }
+      - { texto: 'Se duplica el rendimiento del sistema' }
+      - { texto: 'La base queda al 50 %' }
+      - { texto: 'Mejora la mitad que si se duplicara la base' }
+    explicacion: 'Escalar sirve en la pieza que limita. Sumar instancias sin acotar la carga hacia abajo solo traslada la sobrecarga a la base.'
+    dificultad: basico
+    fuente: azure-colas
+    ubicacion: 'Problems and considerations'
+  - id: q-write-behind-caida
+    pregunta: 'Con write-behind, ¿cuál es el dato más nuevo un instante después de una escritura?'
+    opciones:
+      - { texto: 'El de la caché: la base todavía no lo tiene', correcta: true }
+      - { texto: 'El de la base: la caché se actualiza después' }
+      - { texto: 'Los dos a la vez, por la misma transacción' }
+      - { texto: 'Ninguno hasta que venza el TTL' }
+    explicacion: 'Write-behind escribe primero en la caché y vuelca a la base con demora, así que ese intervalo depende de que la caché no pierda el dato.'
+    dificultad: avanzado
+    fuente: coherence-write-behind
+    ubicacion: 'Write-Behind Caching'

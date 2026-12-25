@@ -64,6 +64,22 @@ fuentes:
     titulo: ip-route(8) e ip-address(8), páginas de manual
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
     ubicacion: "ip route show; ip address show"
+  - id: zeller-delta
+    tipo: articulo
+    autor: Andreas Zeller y Ralf Hildebrandt
+    titulo: Simplifying and Isolating Failure-Inducing Input
+    edicion: IEEE Transactions on Software Engineering, vol. 28, n.º 2, febrero de 2002
+    url: https://www.st.cs.uni-saarland.de/papers/tse2002/tse2002.pdf
+    ubicacion: resumen y §I (Introduction)
+    academica: true
+  - id: openstax-independencia
+    tipo: libro
+    autor: Barbara Illowsky y Susan Dean
+    titulo: Introductory Statistics
+    edicion: OpenStax, versión web
+    editorial: OpenStax
+    ubicacion: "§3.2, Independent and Mutually Exclusive Events"
+    url: https://openstax.org/books/introductory-statistics/pages/3-2-independent-and-mutually-exclusive-events
 fechaVerificacion: 2026-11-11
 ---
 
@@ -165,5 +181,20 @@ dig +short ejemplo.com      # ¿se resuelven los nombres?
 ```
 
 `ip route show` lista la tabla de rutas<Cita f="iproute2-route" loc="ip-route(8), ip route show" /> y `dig` consulta servidores DNS, empezando por los de `/etc/resolv.conf`<Cita f="dig-man" loc="DESCRIPTION" />. Si responde el ping a una IP pública pero falla el de un nombre, las capas bajas andan y la sospecha pasa a la resolución de nombres.
+
+<Profundizar titulo="La falla que aparece cuando quiere: cómo saber si la arreglaste">
+
+Con una falla intermitente, una prueba que sale bien no dice casi nada. Cuatro hábitos ayudan.
+
+**Una cosa por vez, y anotada.** Si cambiás de forma ordenada y registrada, podés volver atrás y saber qué hizo cada cambio<Cita f="google-sre-troubleshooting" loc="Test and Treat" />.
+
+**Línea de tiempo y registros.** Anotá cuándo falló cada vez y cruzalo con lo que pasó en esos momentos: despliegues, respaldos, picos. Marcar los despliegues sobre el gráfico de errores ayuda a verlo<Cita f="google-sre-troubleshooting" loc="What touched it last" />. Que coincida no prueba que sea la causa: es una hipótesis que hay que poner a prueba<Cita f="google-sre-troubleshooting" loc="Common Pitfalls" />.
+
+**Achicar el caso.** Si podés provocar la falla con una entrada o una configuración, andá sacándole partes y quedate con lo mínimo que todavía falla. La depuración delta (*delta debugging*) de Zeller y Hildebrandt automatiza eso<Cita f="zeller-delta" loc="resumen y §I" />.
+
+**Contar las repeticiones.** Supongamos que fallaba 1 de cada 10 veces y que los intentos son independientes. La probabilidad de que una falla que sigue ahí no aparezca en $n$ intentos es el producto de las probabilidades de cada uno<Cita f="openstax-independencia" loc="§3.2" />, o sea $0{,}9^n$. Con 10 pruebas limpias todavía es un 35 %. Para bajarla a 5 % hacen falta 29. Si los intentos no son independientes (la falla depende de la hora o de la carga), probá en las condiciones en que aparecía.
+
+</Profundizar>
+
 
 </Formal>

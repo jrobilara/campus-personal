@@ -4,7 +4,7 @@ import { Interruptor, Lecturas, Leyenda, Selector, Slider } from './ui';
 import { num } from './formato';
 import type { PropsSimRedElectrica } from './props';
 import { balance, solarBateria, TENSIONES, transporte } from './red-electrica/calculo';
-import { camino, corto, Grafico } from './muestreo/comun';
+import { camino, corto, Grafico, redondearLog } from './muestreo/comun';
 import './muestreo/muestreo.css';
 import './red-electrica/red.css';
 
@@ -71,7 +71,7 @@ function Balance(p: De<'balance'>) {
       <div className="sim-controles">
         <Slider clave="escalonMw" etiqueta="Generación perdida" valor={escalon} min={-5000} max={5000} paso={100} formato={mw} onChange={setEscalon} />
         <Slider clave="inerciaS" etiqueta="Inercia (H)" valor={h} min={1} max={10} paso={0.5} formato={(v) => `${num(v, 1)} s`} onChange={setH} />
-        <Slider clave="baseMw" etiqueta="Tamaño del sistema" valor={base} min={100} max={50000} log formato={mw} onChange={(v) => setBase(Math.round(v / 100) * 100)} />
+        <Slider clave="baseMw" etiqueta="Tamaño del sistema" valor={base} min={100} max={50000} log formato={mw} onChange={(v) => setBase(redondearLog(base, v, 100, 50000, 100))} />
         <Slider clave="estatismo" etiqueta="Estatismo" valor={estatismo} min={0.02} max={0.1} paso={0.005} formato={(v) => `${num(v * 100, 1)} %`} onChange={setEstatismo} />
         <Slider clave="constanteTurbinaS" etiqueta="Demora de las turbinas" valor={turbina} min={1} max={20} paso={1} formato={(v) => `${v} s`} onChange={setTurbina} />
         <Interruptor clave="corteAutomatico" etiqueta="Corte automático de demanda" activo={corte} onChange={setCorte} />
@@ -119,8 +119,8 @@ function Transporte(p: De<'transporte'>) {
       <p className="sim-red-electrica-resumen">{resumen}</p>
       <div className="sim-controles">
         <Selector clave="tensionKv" etiqueta="Tensión de la línea" valor={tension} opciones={TENSIONES.map((v) => ({ valor: v, texto: `${corto(v, 1)} kV` }))} onChange={setTension} />
-        <Slider clave="potenciaMw" etiqueta="Potencia a llevar" valor={potencia} min={1} max={2000} log formato={mw} onChange={(v) => setPotencia(Math.round(v))} />
-        <Slider clave="resistenciaOhm" etiqueta="Resistencia de cada cable" valor={ohm} min={0.1} max={100} log formato={(v) => `${corto(v, 1)} Ω`} onChange={(v) => setOhm(Math.round(v * 10) / 10)} />
+        <Slider clave="potenciaMw" etiqueta="Potencia a llevar" valor={potencia} min={1} max={2000} log formato={mw} onChange={(v) => setPotencia(redondearLog(potencia, v, 1, 2000))} />
+        <Slider clave="resistenciaOhm" etiqueta="Resistencia de cada cable" valor={ohm} min={0.1} max={100} log formato={(v) => `${corto(v, 1)} Ω`} onChange={(v) => setOhm(redondearLog(ohm, v, 0.1, 100, 0.1))} />
         <Slider clave="factorPotencia" etiqueta="Factor de potencia" valor={fp} min={0.7} max={1} paso={0.01} formato={(v) => num(v, 2)} onChange={setFp} />
       </div>
     </div>

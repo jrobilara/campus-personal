@@ -1,0 +1,191 @@
+tarjetas:
+  - id: t-xor-vs-or
+    frente: ¿Con qué entradas dan distinto un OR y un XOR de dos entradas?
+    dorso: Con las dos en 1. El OR da 1 y el XOR da 0.
+    fuente: kuphaldt-compuertas
+  - id: t-de-morgan-and
+    frente: ¿Cómo queda el NOT de (A AND B) según De Morgan?
+    dorso: (NOT A) OR (NOT B).
+    fuente: mit-combinacional
+  - id: t-nand-universal
+    frente: ¿Qué significa que la NAND sea universal?
+    dorso: Que usando solo compuertas NAND se puede armar cualquier función lógica.
+    fuente: mit-combinacional
+  - id: t-zona-prohibida
+    frente: ¿Qué garantiza una entrada digital para una tensión entre V_IL y V_IH?
+    dorso: Nada. Es la zona prohibida, donde el comportamiento no está especificado.
+    fuente: mit-abstraccion
+  - id: t-entrada-flotante
+    frente: Tu compuerta CMOS cambia de salida sola cuando acercás la mano. ¿Qué mirás primero?
+    dorso: Si quedó alguna entrada sin conectar; cada entrada necesita algo que la fije, como un pull-up o un pull-down.
+    fuente: kuphaldt-compuertas
+  - id: t-gray-karnaugh
+    frente: ¿Por qué las columnas de un mapa de Karnaugh van 00, 01, 11, 10?
+    dorso: Para que dos columnas vecinas difieran en un solo bit y se puedan juntar.
+    fuente: kuphaldt-karnaugh
+  - id: t-semisumador
+    frente: ¿Con qué dos compuertas armás un semisumador?
+    dorso: Un XOR para la suma y un AND para el acarreo.
+    fuente: kuphaldt-combinacional
+  - id: t-decodificador
+    frente: ¿Cuántas salidas tiene un decodificador de 3 bits y cuántas se activan a la vez?
+    dorso: Tiene 8 salidas y se activa una sola.
+    fuente: kuphaldt-combinacional
+  - id: t-retardo-camino
+    frente: ¿Qué camino fija el retardo de propagación de un circuito combinacional?
+    dorso: El más largo (en tiempo) desde una entrada hasta la salida.
+    fuente: mit-abstraccion
+
+ejercicios:
+  - id: e-margen-alto-ttl
+    tipo: numerico
+    enunciado: En TTL a 5 V la salida garantiza al menos 2,7 V para un 1 y la entrada toma como 1 desde 2,0 V. ¿Cuánto vale el margen de ruido alto, en volts?
+    respuesta: 0.7
+    tolerancia: { absoluta: 0.01 }
+    unidad: V
+    explicacion: |
+      El margen alto es $V_{OH} - V_{IH} = 2{,}7 - 2{,}0 = 0{,}7$ V. Es lo que puede caer la señal en el cable y seguir leyéndose como 1.
+    erroresComunes:
+      - valor: 3
+        explicacion: Restaste desde los 5 V de alimentación. El margen compara lo que garantiza la salida con lo que exige la entrada.
+      - valor: 4.7
+        explicacion: Sumaste las dos tensiones. El margen es la diferencia.
+    fuente: kuphaldt-compuertas
+  - id: e-retardo-camino
+    tipo: numerico
+    enunciado: En un circuito, la señal A pasa por un inversor (2 ns), después un AND (4 ns) y después un OR (4 ns). La señal B va directo al OR. ¿Cuál es el retardo de propagación del circuito, en ns?
+    respuesta: 10
+    tolerancia: { absoluta: 0.1 }
+    unidad: ns
+    explicacion: |
+      Se toma el camino más largo: $2 + 4 + 4 = 10$ ns. El camino de B tarda 4 ns, pero no manda.
+    erroresComunes:
+      - valor: 4
+        explicacion: Ese es el camino corto. El retardo de propagación es la cota del camino largo.
+      - valor: 14
+        explicacion: Sumaste los dos caminos, que ocurren en paralelo.
+    fuente: mit-abstraccion
+  - id: e-nivel-33-a-5
+    tipo: opcion-multiple
+    enunciado: Un sensor alimentado con 3,3 V entrega 3,3 V como "1". Lo conectás directo a una compuerta CMOS de 5 V que toma como 1 desde 3,5 V. ¿Qué pasa?
+    opciones:
+      - texto: La tensión cae en la zona sin garantía y la lectura no es confiable
+        correcta: true
+        explicacion: 3,3 V no llega a los 3,5 V pedidos. Puede leerse bien algunas veces y fallar con temperatura, ruido u otro integrado.
+      - texto: Se lee siempre como 1 porque es más de la mitad de 5 V
+        explicacion: El umbral garantizado no es la mitad de la alimentación; es el que dice la hoja de datos.
+      - texto: Se lee siempre como 0 porque no llega a 5 V
+        explicacion: Como 0 solo se garantiza por debajo de 1,5 V.
+      - texto: No importa mientras compartan la masa
+        explicacion: La masa común hace falta, pero no sube el nivel del 1.
+    fuente: kuphaldt-compuertas
+  - id: e-karnaugh-grupos
+    tipo: opcion-multiple
+    enunciado: En un mapa de 4 variables (A, B en filas y C, D en columnas, en código Gray) hay 1 solamente en las cuatro esquinas. ¿Cuál es la expresión mínima?
+    opciones:
+      - texto: (NOT B) AND (NOT D)
+        correcta: true
+        explicacion: Los bordes se tocan, así que las cuatro esquinas forman un grupo de 4. A y C cambian dentro del grupo y desaparecen; B y D quedan siempre en 0.
+      - texto: (NOT A) AND (NOT C)
+        explicacion: A y C son justamente las que toman los dos valores en las esquinas.
+      - texto: Cuatro productos de cuatro variables, sin simplificar
+        explicacion: Se pierde la adyacencia por los bordes.
+      - texto: B XOR D
+        explicacion: En las esquinas B y D valen 0 las dos, y ahí un XOR da 0.
+    fuente: kuphaldt-karnaugh
+  - id: e-orden-diseno
+    tipo: ordenar
+    enunciado: Ordená los pasos para pasar de un pedido en palabras a un circuito con pocas compuertas.
+    pasos:
+      - Decidir cuáles son las entradas, la salida y qué significa cada 1.
+      - Completar la tabla de verdad con todas las combinaciones.
+      - Volcar la tabla en un mapa de Karnaugh y agrupar los 1.
+      - Escribir la expresión que sale de los grupos.
+      - Armarla y probar todas las combinaciones contra la tabla.
+    explicacion: Sin definir qué vale un 1 no hay tabla, y sin tabla no hay mapa. La prueba final compara contra la tabla, no contra lo que te acordás.
+    fuente: mit-combinacional
+  - id: e-parejas-bloques
+    tipo: emparejar
+    enunciado: Uní cada bloque con lo que hace.
+    pares:
+      - { izquierda: Multiplexor, derecha: Deja pasar una de varias entradas }
+      - { izquierda: Decodificador, derecha: Activa una sola de varias salidas }
+      - { izquierda: Semisumador, derecha: Suma dos bits sin acarreo de entrada }
+      - { izquierda: Sumador completo, derecha: Suma dos bits más el acarreo anterior }
+    distractores: [Recuerda el último valor]
+    explicacion: Ninguno recuerda nada; son combinacionales. Para recordar hace falta realimentación.
+    fuente: kuphaldt-combinacional
+
+problemas:
+  - id: p-alarma-nand
+    enunciado: Armá en la protoboard, alimentada con 5 V de USB, la alarma del caso usando solo NAND, con un LED y su resistencia en serie (por ejemplo 330 Ω) en lugar de sirena. Antes, escribí la tabla de 8 filas; después probá las 8 y anotá cada resultado.
+    fuente: mit-combinacional
+    ubicacion: unidad 4, NAND universality
+    dificultad: basico
+  - id: p-mayoria
+    enunciado: Diseñá un votador de 3 entradas (sale 1 si al menos dos valen 1). Sacá la suma de productos, simplificá con Karnaugh y contá cuántas compuertas te ahorraste.
+    fuente: kuphaldt-karnaugh
+    ubicacion: cap. 8, simplificación con 3 variables
+    dificultad: intermedio
+
+trivia:
+  - id: q-nand-uno-uno
+    pregunta: ¿Qué da una compuerta NAND con las dos entradas en 1?
+    opciones:
+      - { texto: "Da 0", correcta: true }
+      - { texto: "Da 1" }
+      - { texto: "Mantiene el valor anterior" }
+      - { texto: "Deja la salida desconectada" }
+    explicacion: NAND es un AND negado. AND de 1 y 1 es 1, y negado da 0. Es la única fila en la que una NAND da 0.
+    dificultad: basico
+    fuente: mit-combinacional
+  - id: q-de-morgan-or
+    pregunta: "¿A qué equivale NOT (A OR B)?"
+    opciones:
+      - { texto: "(NOT A) AND (NOT B)", correcta: true }
+      - { texto: "(NOT A) OR (NOT B)" }
+      - { texto: "A AND B" }
+      - { texto: "A XOR B" }
+    explicacion: De Morgan niega cada entrada y cambia la operación. Dejar el OR es el error típico.
+    dificultad: basico
+    fuente: mit-combinacional
+  - id: q-tamano-grupo
+    pregunta: ¿Cuál de estos tamaños de grupo NO vale en un mapa de Karnaugh?
+    opciones:
+      - { texto: "6 celdas", correcta: true }
+      - { texto: "2 celdas" }
+      - { texto: "4 celdas" }
+      - { texto: "8 celdas" }
+    explicacion: Los lados de cada rectángulo tienen que ser potencias de 2, así que el grupo también lo es. Un bloque de 6 se cubre con dos grupos de 4 superpuestos.
+    dificultad: basico
+    fuente: mit-combinacional
+  - id: q-margen-manda
+    pregunta: Un sistema tiene margen de ruido bajo de 0,3 V y alto de 0,7 V. ¿Cuál es su inmunidad al ruido?
+    opciones:
+      - { texto: "0,3 V", correcta: true }
+      - { texto: "0,7 V" }
+      - { texto: "0,5 V" }
+      - { texto: "1,0 V" }
+    explicacion: La inmunidad es el menor de los dos márgenes. Promediar o sumar oculta que el 0 es el punto débil.
+    dificultad: intermedio
+    fuente: mit-abstraccion
+  - id: q-glitch
+    pregunta: ¿Qué es un glitch en un circuito combinacional?
+    opciones:
+      - { texto: "Un pulso falso breve mientras las señales se acomodan", correcta: true }
+      - { texto: "Una compuerta quemada que queda siempre en 0" }
+      - { texto: "Un error de la tabla de verdad que se repite siempre" }
+      - { texto: "Una entrada que quedó sin conectar" }
+    explicacion: Los caminos tardan distinto y la salida puede pasar un instante por un valor que no corresponde. Después se estabiliza en el correcto.
+    dificultad: intermedio
+    fuente: mit-combinacional
+  - id: q-mux-selectoras
+    pregunta: ¿Cuántas líneas de selección necesita un multiplexor de 8 entradas?
+    opciones:
+      - { texto: "3", correcta: true }
+      - { texto: "8" }
+      - { texto: "4" }
+      - { texto: "2" }
+    explicacion: Con k líneas se eligen 2 a la k entradas, y 2 al cubo es 8.
+    dificultad: basico
+    fuente: mit-combinacional

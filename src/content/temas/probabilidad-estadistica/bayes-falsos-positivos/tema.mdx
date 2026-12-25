@@ -21,8 +21,8 @@ fuentes:
     tipo: curso-abierto
     autor: Jeremy Orloff y Jonathan Bloom (MIT OpenCourseWare)
     titulo: 18.05 Introduction to Probability and Statistics, lecturas de clase
-    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/readings/
-    ubicacion: Reading 3 (§7, falacia de la tasa base) y Reading 12b (odds)
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/
+    ubicacion: Reading 3 (§7, falacia de la tasa base) y Reading 12b (odds); Readings 15, 16b y 22
     edicion: Spring 2022
   - id: mendenhall
     tipo: libro
@@ -38,6 +38,18 @@ fuentes:
     edicion: ed. de 2004
     editorial: John Wiley & Sons
     ubicacion: cap. 2 §2.4 (probabilidad condicional y teorema de Bayes)
+  - id: nist-beta
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: e-Handbook of Statistical Methods, Beta Distribution
+    url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda366h.htm
+    ubicacion: §1.3.6.6.17
+  - id: healthknowledge-screening
+    tipo: doc-oficial
+    autor: Health Knowledge (Public Health Textbook)
+    titulo: Statistical aspects of screening tests
+    url: https://www.healthknowledge.org.uk/public-health-textbook/disease-causation-diagnostic/2c-diagnosis-screening/statistical-aspects-screening
+    ubicacion: definiciones de sensibilidad, especificidad y valor predictivo
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -136,6 +148,18 @@ Acá: odds previos $0{,}005/0{,}995 \approx 0{,}005$, factor de Bayes $0{,}98/0{
 <Profundizar titulo="Encadenar alertas: ¿y si otro motor también marca el archivo?">
 
 Si una segunda alerta se suma como evidencia, se multiplican los factores de Bayes, siempre que las dos alertas sean condicionalmente independientes dado el estado real del archivo (que sea o no malware): que el segundo motor acierte o falle no puede depender de lo que hizo el primero<Cita f="mit1805" loc="Reading 12b, §4.1" />. En ese caso el VPP pasa de 19,8 % a $\approx 92{,}3\ \%$ (actualizando el 19,8 % como nueva prevalencia, con el mismo test). Dos alertas sobre el mismo archivo nunca son independientes a secas, porque las dos dependen de si es malware; lo que importa es que, sabiéndolo, sus errores no estén correlacionados. Dos productos con las mismas firmas se equivocan juntos, y repetir el mismo escaneo tampoco aporta evidencia nueva.
+
+</Profundizar>
+
+<Profundizar titulo="Bayes con datos: una distribución para tu tasa de conversión">
+
+Hasta acá la hipótesis era sí o no. Cuando lo desconocido es una tasa $\theta$ (qué fracción de visitas compra), lo que se actualiza es toda una distribución sobre $\theta$. La familia cómoda es la **Beta**$(a, b)$, definida entre 0 y 1; Beta$(1,1)$ es plana, o sea que no prefiere ningún valor<Cita f="mit1805" loc="Reading 15, §3 y §5" />.
+
+Si la previa es Beta$(a, b)$ y ves $x$ éxitos en $N$ intentos, la posterior es Beta$(a + x,\ b + N - x)$<Cita f="mit1805" loc="Reading 15, §5.1" />: se actualiza sumando. Su media es el primer parámetro dividido la suma de los dos<Cita f="nist-beta" loc="§1.3.6.6.17" />.
+
+Con previa plana y 3 ventas en 20 visitas queda Beta$(4, 18)$, con media $4/22 \approx 0{,}18$, algo más alta que el $3/20 = 0{,}15$ crudo porque la previa todavía pesa.
+
+Para resumir la incertidumbre se da un **intervalo creíble** (*credible interval*): un tramo que, según la posterior, contiene a $\theta$ con cierta probabilidad<Cita f="mit1805" loc="Reading 16b, §2" />. Acá el del 95 % (dejando 2,5 % de cada lado) va de 5,4 % a 36,3 %, cuenta propia. Se lee distinto que el de confianza, cuyo 95 % habla del procedimiento de muestreo y no del intervalo que ya calculaste<Cita f="mit1805" loc="Reading 22, §3" />. El creíble sí permite decir «hay 95 % de probabilidad», pero vale tanto como la previa y el modelo que elegiste.
 
 </Profundizar>
 

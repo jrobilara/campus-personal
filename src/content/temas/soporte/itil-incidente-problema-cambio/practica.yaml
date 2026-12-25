@@ -92,6 +92,34 @@ ejercicios:
         explicacion: Una emergencia es un cambio que hay que introducir lo antes posible por una falla o amenaza. Acá es una tarea planificada y rutinaria.
     fuente: axelos-glosario
 
+  - id: e-registro-ejemplo
+    tipo: emparejar
+    enunciado: Uní cada registro con el ejemplo que le corresponde.
+    pares:
+      - { izquierda: 'Incidente', derecha: 'La facturación no responde desde las 10:00' }
+      - { izquierda: 'Problema', derecha: 'Averiguar por qué la impresora se cuelga seguido' }
+      - { izquierda: 'Error conocido', derecha: 'Causa ya analizada, con reinicio como salida temporal y sin arreglo' }
+      - { izquierda: 'Cambio', derecha: 'Actualizar el firmware de la impresora' }
+      - { izquierda: 'Solicitud de servicio', derecha: 'Dar de alta la cuenta de un empleado nuevo' }
+    explicacion: |
+      El incidente es el corte que sufre el usuario; el problema, la causa que se investiga; el error conocido, un problema ya analizado y sin resolver; el cambio, algo que se modifica; la solicitud, un pedido de rutina.
+    fuente: atlassian-problemas
+  - id: e-orden-de-caida-a-arreglo
+    tipo: ordenar
+    enunciado: |
+      La impresora se cayó por tercera vez. Ordená desde la caída hasta el arreglo, sabiendo que primero vuelve el servicio y que lo que se averigua se documenta antes de pedir el cambio.
+    pasos:
+      - Restaurar el servicio en la caja.
+      - Abrir un problema y vincular los tres incidentes.
+      - Investigar hasta identificar la causa.
+      - Registrar el error conocido con su solución temporal.
+      - Pedir el cambio que corrige la causa.
+      - Implementar el cambio aprobado.
+      - Verificar que no vuelve a pasar y cerrar el problema.
+    explicacion: |
+      Restaurar es del incidente y no espera a entender la causa. El problema reúne la evidencia, el error conocido guarda lo aprendido, y recién el cambio modifica algo. El problema se cierra cuando se comprobó el arreglo.
+    fuente: atlassian-problemas
+
 casos:
   - id: c-impresora-fiscal-tercera-vez
     titulo: La impresora fiscal vuelve a caerse
@@ -212,3 +240,60 @@ problemas:
     ubicacion: sección "The problem management process" (detección, error conocido, solución temporal)
     url: https://www.atlassian.com/itsm/problem-management
     dificultad: intermedio
+
+trivia:
+  - id: q-error-conocido-estado
+    pregunta: 'Se identificó la causa de una falla y hay una salida temporal, pero el arreglo todavía no está. ¿Cómo queda?'
+    opciones:
+      - { texto: 'Como error conocido, con el problema abierto', correcta: true }
+      - { texto: 'Como incidente cerrado y sin nada pendiente' }
+      - { texto: 'Como solicitud de servicio' }
+      - { texto: 'Como cambio ya implementado' }
+    explicacion: 'Un error conocido es un problema analizado que no se resolvió. La salida temporal baja el impacto, no elimina la causa.'
+    dificultad: intermedio
+    fuente: atlassian-problemas
+    ubicacion: 'Create a known error record'
+  - id: q-cabeza-del-pez
+    pregunta: 'En un diagrama de espina de pescado, ¿qué se escribe en la cabeza?'
+    opciones:
+      - { texto: 'El problema o efecto que se analiza', correcta: true }
+      - { texto: 'La causa raíz ya encontrada' }
+      - { texto: 'El nombre de quien cometió el error' }
+      - { texto: 'La solución que se va a aplicar' }
+    explicacion: 'La cabeza es el efecto; las espinas son categorías de posibles causas. Si escribís ahí la solución, el equipo deja de buscar.'
+    dificultad: basico
+    fuente: cms-fishbone
+    ubicacion: 'Directions'
+  - id: q-prueba-de-causa-raiz
+    pregunta: '¿Qué pregunta ayuda a comprobar si algo es de verdad una causa raíz?'
+    opciones:
+      - { texto: '¿Habría pasado esto si esa causa no estuviera?', correcta: true }
+      - { texto: '¿Quién fue la última persona que tocó el equipo?' }
+      - { texto: '¿Cuánto tardó en volver el servicio?' }
+      - { texto: '¿Cuántos usuarios llamaron a la mesa de ayuda?' }
+    explicacion: 'La guía propone preguntar si el hecho habría ocurrido sin esa causa y si va a volver al corregirla. Las otras miden impacto o buscan culpables.'
+    dificultad: intermedio
+    fuente: cms-rca
+    ubicacion: 'Step 5'
+  - id: q-una-sola-causa
+    pregunta: 'Según Cook, ¿por qué no alcanza con buscar una sola causa raíz en un sistema complejo?'
+    opciones:
+      - { texto: 'Porque un fallo grave requiere varias fallas juntas', correcta: true }
+      - { texto: 'Porque los registros de los sistemas complejos no sirven' }
+      - { texto: 'Porque siempre la causa es un error humano' }
+      - { texto: 'Porque las fallas ocurren solo por azar' }
+    explicacion: 'Cada falla pequeña hace falta, pero solo la combinación alcanza para producir el accidente. Por eso no hay una causa aislada.'
+    dificultad: avanzado
+    fuente: cook-fallan
+    ubicacion: 'puntos 3 y 7'
+  - id: q-login-caido
+    pregunta: 'Cuarenta usuarios no pueden entrar al sistema porque el servicio de autenticación está caído. ¿Qué es cada llamado?'
+    opciones:
+      - { texto: 'Un incidente', correcta: true }
+      - { texto: 'Una solicitud de servicio' }
+      - { texto: 'Un cambio estándar' }
+      - { texto: 'Un error conocido' }
+    explicacion: 'Hay una interrupción no planificada del servicio, que es un incidente. Una solicitud es un pedido de algo previsto, como un alta.'
+    dificultad: basico
+    fuente: atlassian-problemas
+    ubicacion: 'definiciones de incidente y solicitud'

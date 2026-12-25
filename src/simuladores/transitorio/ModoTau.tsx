@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Leyenda, Lecturas, Selector, Slider } from '../ui';
 import { num } from '../formato';
 import { SliderLog } from '../circuito/comun';
-import { corto, fijo, prefijo, sig } from '../circuito/formato';
+import { corto, fijo, prefijo } from '../circuito/formato';
 import Grafica, { marcasLineales } from '../circuito/grafica';
 import type { PropsSimTransitorio } from '../props';
 import { respuesta, tau as constante, type Fase } from './calculo';
@@ -40,8 +40,8 @@ export default function ModoTau(props: Props) {
         <p className="sim-circuito-titulo">{rc ? 'Tensión en el capacitor' : 'Corriente en la bobina'} ({fase})</p>
         <Grafica
           etiqueta={`${rc ? 'Tensión en el capacitor' : 'Corriente en la bobina'} en el tiempo: constante de tiempo ${prefijo(tau, 'segundos')}; a ${num(t, 1)} constantes vale ${prefijo(valor, rc ? 'volts' : 'amperes')}.`}
-          x={{ min: 0, max: eje, marcas: marcasLineales(0, eje, 4), formato: (s) => prefijo(s, 's', 2), titulo: 'tiempo' }}
-          y={{ min: 0, max: tope, marcas: marcasLineales(0, tope / 1.12, 4), formato: (y) => prefijo(y, unidad, 2), titulo: rc ? 'tensión' : 'corriente' }}
+          x={{ min: 0, max: eje, marcas: marcasLineales(0, eje, 4), formato: (s) => prefijo(s, 's'), titulo: 'tiempo' }}
+          y={{ min: 0, max: tope, marcas: marcasLineales(0, tope / 1.12, 4), formato: (y) => prefijo(y, unidad), titulo: rc ? 'tensión' : 'corriente' }}
           series={[
             ...(cambio ? [{ puntos: curva(finalInicial, t0), color: 'var(--suave)', guiones: true, grosor: 1.5 }] : []),
             { puntos: curva(final, tau), color: 'var(--color-area)' },
@@ -65,7 +65,7 @@ export default function ModoTau(props: Props) {
           : <SliderLog etiqueta="Inductancia" clave="inductanciaMh" valor={x} min={0.1} max={10000} formato={(k) => prefijo(k * 1e-3, 'H')} onChange={setX} />}
       </div>
       <Lecturas items={[
-        { clave: 'tau-ms', etiqueta: 'Constante de tiempo τ', valor: sig(tau * 1000), unidad: 'ms' },
+        { clave: 'tau-ms', etiqueta: 'Constante de tiempo τ', valor: corto(Number((tau * 1000).toPrecision(4)), 6), unidad: 'ms' },
         rc
           ? { clave: 'v', etiqueta: 'Tensión en el cursor', valor: fijo(valor, 3), unidad: 'V' }
           : { clave: 'i-ma', etiqueta: 'Corriente en el cursor', valor: fijo(valor * 1000, 2), unidad: 'mA' },

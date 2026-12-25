@@ -15,8 +15,10 @@ test('el buscador encuentra páginas del sitio construido y los resultados respe
 
 test('sin coincidencias, el buscador lo dice y sugiere qué probar', async ({ page }) => {
   await page.goto('buscar/');
-  await page.getByRole('searchbox').fill('kwxjkvbnm');
-  await expect(page.getByRole('heading', { name: /No encontré nada/ })).toBeVisible();
+  for (const q of ['kwxjkvbnm', 'qxqxqx', 'wjqkz']) { // letras sueltas del contenido: Pagefind acorta la palabra hasta encontrarlas
+    await page.getByRole('searchbox').fill(q);
+    await expect(page.getByRole('heading', { name: `No encontré nada para “${q}”` })).toBeVisible();
+  }
 });
 
 test('el índice no incluye el repaso, el progreso, los ajustes, el buscador ni el tema de ejemplo', async ({ page }) => {

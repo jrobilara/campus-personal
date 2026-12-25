@@ -1,0 +1,183 @@
+---
+titulo: "Del esquema a la placa (PCB)"
+area: electronica
+orden: 12
+resumen: Cómo pasar de la protoboard a una placa propia que no se reinicie sola, con revisiones antes de fabricar, pistas del ancho correcto, desacople, masa y soldadura sin intoxicarte.
+materias: []
+prerrequisitos:
+  - electronica/diodos-y-fuentes
+  - electronica/microcontroladores-y-buses
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-pcb4
+    tipo: curso-abierto
+    autor: MIT, curso IAP "PCB Design"
+    titulo: "Lecture 04, PCB Layout (cont.)"
+    url: https://pcb.mit.edu/archive/IAP2024/lectures/lecture_04
+    edicion: IAP 2024
+    ubicacion: "Minimizing trace resistance; Reducing capture of external electromagnetic radiation; Minimizing effects of electrical noise"
+    academica: true
+  - id: mit-pcb3
+    tipo: curso-abierto
+    autor: MIT, curso IAP "PCB Design"
+    titulo: "Lecture 03 (IAP 2023)"
+    url: https://pcb.mit.edu/archive/IAP2023/lectures/lecture_03/
+    edicion: IAP 2023
+    ubicacion: Considering Current, Trace Location
+    academica: true
+  - id: mit-pcb6
+    tipo: curso-abierto
+    autor: MIT, curso IAP "PCB Design"
+    titulo: "Lecture 06, PCB Layout 2/2"
+    url: https://pcb.mit.edu/lectures/slides/IAP2026PCBClassLecture06.pdf
+    edicion: IAP 2026
+    ubicacion: diapositivas de trazado, desacople, planos y puntos de prueba
+    academica: true
+  - id: mit-rec10
+    tipo: curso-abierto
+    autor: MIT, curso IAP "PCB Design"
+    titulo: "Recitation 10, Symbol and Footprint Creation (KiCad)"
+    url: https://pcb.mit.edu/recitations/recitation_10_KiCad/
+    ubicacion: verificación de huellas
+    academica: true
+  - id: openstax-up2
+    tipo: libro
+    autor: Samuel J. Ling, Jeff Sanny y William Moebs
+    titulo: University Physics, Volume 2
+    edicion: OpenStax, 2016
+    ubicacion: "§9.3, Resistivity and Resistance"
+    url: https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance
+  - id: kicad
+    tipo: doc-oficial
+    autor: Proyecto KiCad
+    titulo: Getting Started in KiCad
+    url: https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html
+    edicion: KiCad 9.0
+    ubicacion: "tutorial partes 2 y 3"
+  - id: kicad-calc
+    tipo: doc-oficial
+    autor: Proyecto KiCad
+    titulo: PCB Calculator
+    url: https://docs.kicad.org/9.0/en/pcb_calculator/pcb_calculator.html
+    edicion: KiCad 9.0
+    ubicacion: Track Width
+  - id: mit-ehs
+    tipo: doc-oficial
+    autor: MIT Environment, Health and Safety
+    titulo: "EHS-0167, Soldering Safety and Health Guidelines"
+    url: https://ehs.mit.edu/wp-content/uploads/EHS-0167.pdf
+    edicion: rev. 1.0, revisada en 2020
+    ubicacion: §3.1 (riesgos), §3.2 (controles) y §3.3 (prácticas)
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 01/2015
+    ubicacion: "§10.5, Brown-out Detection"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="En la protoboard andaba perfecto; en la placa nueva, el motor reinicia al micro">
+
+Esperaste dos semanas las cinco placas que mandaste a fabricar. Soldás todo, enchufás la fuente de 6 V (directa al motor; el micro recibe 5 V de un regulador de baja caída) y el LED de estado parpadea. Hermoso.
+
+Activás el motorcito y el LED vuelve a arrancar la secuencia de inicio. Cada vez. El micro se está reiniciando justo cuando el motor arranca.
+
+El esquema es idéntico al de la protoboard, y el código también. Lo único que cambió es **por dónde pasa el cobre**. Y eso, que en el dibujo del esquema no se ve, en la placa real tiene resistencia, tiene largo y forma lazos.
+
+</CasoReal>
+
+<Intuicion>
+
+Hacer una placa son tres dibujos del mismo circuito, cada uno más cercano al mundo físico:
+
+1. **Bloques**: fuente, micro, motor, sensor. Qué habla con qué.
+2. **Esquema**: cada componente con su símbolo y cada conexión con nombre (una *red*, o *net*).
+3. **Placa** (PCB, *printed circuit board*): dónde va cada pieza, con su **huella** (*footprint*), y por dónde pasan las pistas de cobre.
+
+En el esquema, una línea es perfecta: no mide nada. En la placa, es una tira de cobre con resistencia.
+
+<Analogia titulo="El caño compartido del edificio">
+
+Si el baño y la cocina cuelgan del mismo caño fino, cuando alguien tira la cadena la ducha se queda sin agua. El motor es la cadena: chupa mucho de golpe. Si comparte pista con el micro, al micro "le baja la presión". La solución es la misma que en plomería: caño más gordo, ramales separados y un tanquecito al lado de la canilla (el capacitor de desacople).
+
+</Analogia>
+
+Poné la pista en serie con el motor y mirá cuánta tensión se queda en el camino:
+
+<SimCircuito
+  modo="serie-paralelo"
+  consigna="La primera resistencia es la pista y la segunda el motor. Anotá cuántos volts le llegan al motor y cuántos se pierden. Ahora calculá a mano qué pasa si la pista fuera de 3 Ω: ¿te da 4,80 V en el motor?"
+  tension={6}
+  resistencias={[1, 12]}
+  conexion="serie"
+/>
+
+Y ahora el tanquecito. Un capacitor pegado al chip le entrega carga en el instante en que la fuente todavía no reaccionó:
+
+<SimTransitorio
+  modo="rc"
+  consigna="Mirá la constante de tiempo con 100 Ω y 0,1 µF. Cambiá a 10 µF: ¿cuánto más tarda en descargarse?"
+  tension={5}
+  resistencia={100}
+  capacidadUf={0.1}
+  fase="descarga"
+/>
+
+<Ojo titulo="La masa no es un punto mágico">
+
+En el esquema todos los símbolos de masa son "0 V". En la placa, la corriente del motor que vuelve por una pista de masa compartida levanta unos cuantos milivoltios o más en el camino, y el micro los siente como un cambio en su propia referencia.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Del esquema a las revisiones
+
+En el esquema, dos etiquetas o símbolos de alimentación con el mismo nombre quedan conectados aunque no haya una línea entre ellos<Cita f="kicad" loc="Wiring the Schematic" />. Antes de pasar a la placa se asigna una huella a cada componente<Cita f="kicad" loc="Footprint Assignment" />, y esa huella se compara contra la hoja de datos de la pieza que vas a comprar, no se confía en la que bajaste de Internet<Cita f="mit-rec10" />.
+
+Hay dos controles automáticos:
+
+- **ERC** (*electrical rules check*), sobre el esquema: pines sin conectar, dos salidas de alimentación en cortocircuito, entradas sin alimentar. No puede decirte si el circuito funciona<Cita f="kicad" loc="Electrical Rules Check" />.
+- **DRC** (*design rule check*), sobre la placa: separaciones insuficientes, cortos entre redes, pistas que no llegan a ningún lado y diferencias con el esquema. Se arreglan todos los errores antes de fabricar<Cita f="kicad" loc="Design Rule Checking" />.
+
+### Ancho de pista
+
+El cobre tiene resistencia, que crece con el largo y baja con la sección<Cita f="openstax-up2" />:
+
+<Formula nombre="Resistencia de una pista" tex="R = \rho \, \frac{L}{A}">
+
+$\rho \approx 1{,}68 \times 10^{-8}\ \Omega\,\text{m}$ para el cobre a 20 °C, $L$ el largo y $A$ la sección (ancho por espesor).
+
+</Formula>
+
+Una pista de 10 cm, 0,25 mm de ancho y 35 µm de espesor mide unos 0,19 Ω. Con 1 A se caen 0,19 V solo en la ida, y la vuelta por masa suma lo suyo.
+
+Como regla rápida, el curso del MIT da 0,25 mm (10 mil) por buena hasta 1 A, buscando que la pista no se caliente más de 10 °C<Cita f="mit-pcb4" loc="Minimizing trace resistance" />. Las corrientes grandes van en las capas de afuera, que disipan mejor<Cita f="mit-pcb3" loc="Trace Location" />: en una capa interna la misma pista calienta más, así que no le apliques esa regla sin recalcular. Para corrientes mayores, usá el calculador de KiCad, que aplica las fórmulas de la norma IPC-2221<Cita f="kicad-calc" />, y respetá las separaciones mínimas de tu fabricante<Cita f="mit-pcb4" loc="Mechanical and manufacturability considerations" />. Las pistas de motor, cortas y anchas<Cita f="mit-pcb6" />.
+
+### Desacople, masa y retorno
+
+- Capacitores de desacople junto a los pines de alimentación de **cada** integrado, con conexión corta a masa; cuanto más cerca, mejor<Cita f="mit-pcb4" loc="Minimizing effects of electrical noise" />. Un valor típico es 100 nF, a veces acompañado de otro<Cita f="mit-pcb6" />.
+- Un **plano de masa** (una capa o una zona de cobre dedicada) le da a la corriente un camino de vuelta de baja impedancia<Cita f="mit-pcb4" loc="Reducing capture of external electromagnetic radiation" /><Cita f="mit-pcb6" />.
+- Separá lo ruidoso de lo sensible: el motor y su potencia por un lado, el micro y lo analógico por otro<Cita f="mit-pcb6" />. Cortar el plano en islas puede ayudar, pero hacerlo mal empeora: si dudás, dejá el plano entero y separá por ubicación.
+- Dejá **puntos de prueba** en alimentación, masa y señales importantes<Cita f="mit-pcb6" />.
+
+¿Por qué se reinicia? El micro puede tener un detector de caída de tensión (*brown-out*) que lo resetea cuando la alimentación baja de un umbral<Cita f="atmega328p" loc="§10.5" />. Si el arranque del motor hunde la línea, pasa eso. Sumá el diodo de rueda libre del tema de transistores.
+
+### Fabricar y soldar
+
+El fabricante recibe los archivos **Gerber** (las capas de cobre, el borde, la máscara y la serigrafía) y el de perforaciones; la lista de materiales (*BOM*) es para comprar las piezas<Cita f="kicad" loc="Fabrication Outputs" />.
+
+Antes de soldar, desconectá la placa: sacá las pilas o el USB. (Criterio de oficio.) Al soldar, el humo sube directo a tu cara. El flux de colofonia (*rosin*) puede causar irritación y, con exposición repetida, asma<Cita f="mit-ehs" loc="§3.1" />. Trabajá con ventilación o extracción<Cita f="mit-ehs" loc="§3.2" />, preferí estaño sin plomo<Cita f="mit-ehs" loc="§3.3" /> y lavate las manos antes de comer, porque el plomo entra por la boca<Cita f="mit-ehs" loc="§3.3" />. Además, usá anteojos, porque el estaño fundido salpica; no toques la punta ni la resistencia del soldador, que queman; sostené los cables con pinzas y dejá el soldador siempre en su soporte<Cita f="mit-ehs" loc="§3.3" />.
+
+<Profundizar titulo="¿Y por qué importa el largo además de la resistencia?">
+
+Una corriente que va por una pista y vuelve por otro lado encierra un área: ese lazo tiene inductancia y además capta campos magnéticos de afuera<Cita f="mit-pcb6" />. Cuando la corriente cambia rápido, como en cada flanco digital, la inductancia se opone y aparece tensión donde no la esperabas. Por eso el plano de masa debajo de las pistas y el capacitor pegado al pin: achican el lazo.
+
+</Profundizar>
+
+</Formal>

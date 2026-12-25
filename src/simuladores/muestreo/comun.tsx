@@ -4,6 +4,20 @@ import { num } from '../formato';
 
 /** Número con coma y sin ceros de más: 5 → "5", 2,50 → "2,5". */
 export const corto = (n: number, dec = 2) => num(n, dec).replace(/,?0+$/, (m) => (m.startsWith(',') ? '' : m));
+/**
+ * Para sliders logarítmicos que redondean (ui.tsx los mueve en 1000 posiciones): el valor redondeado tiene que
+ * caer en otra posición, en el sentido pedido. Si no, con las flechas del teclado el control se queda trabado.
+ */
+export function redondearLog(actual: number, nuevo: number, min: number, max: number, unidad = 1) {
+  const fijar = (v: number) => limitar(Number(v.toFixed(6)), min, max);
+  const posicion = (v: number) => Math.round((Math.log(v / min) / Math.log(max / min)) * 1000);
+  // React puede avisar dos veces por una misma tecla, la segunda con la posición ya dibujada: eso no es un movimiento
+  if (posicion(nuevo) === posicion(actual)) return actual;
+  const dir = Math.sign(nuevo - actual);
+  let r = fijar(Math.round(nuevo / unidad) * unidad);
+  while (dir && (posicion(r) - posicion(actual)) * dir <= 0 && r !== (dir > 0 ? max : min)) r = fijar(r + unidad * dir);
+  return r;
+}
 export const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /** Ancho real del contenedor: el SVG se dibuja 1 a 1 y el texto no se achica en el celular. */

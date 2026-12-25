@@ -4,7 +4,7 @@ import { Lecturas, Leyenda, Slider } from './ui';
 import { num } from './formato';
 import type { PropsSimMuestreo } from './props';
 import { adc, aliasing, ondaPwm, pwm } from './muestreo/calculo';
-import { camino, corto, Grafico, limitar } from './muestreo/comun';
+import { camino, corto, Grafico, limitar, redondearLog } from './muestreo/comun';
 import './muestreo/muestreo.css';
 
 type De<M> = Extract<PropsSimMuestreo, { modo: M }>;
@@ -34,6 +34,8 @@ function Adc(p: De<'adc'>) {
     return i < N ? [[t, q], [(i + 1) / N, q]] : [];
   });
   const mv = (v: number) => num(v * 1000, 2);
+  // Lo que se pierde en cada muestra de esa senoidal: señal menos valor reconstruido, entre 0 y un escalón.
+  const errorSeno = seno.map(([t, v]): [number, number] => [t, v - adc(bits, ref, v).reconstruida]);
   const baja = r.codigo > 0 ? `baja al ${r.codigo - 1} si la entrada cae por debajo de ${num(r.codigo * r.lsb, 4)} V` : 'ya está en el código más bajo';
   const sube = r.codigo < r.niveles - 1 ? `sube al ${r.codigo + 1} recién al llegar a ${num((r.codigo + 1) * r.lsb, 4)} V` : 'ya está en el código más alto';
   return (
@@ -70,10 +72,19 @@ function Adc(p: De<'adc'>) {
           </>
         )}
       </Grafico>
+      <Grafico
+        titulo="El error en esa senoidal (señal menos lo que entiende el conversor)"
+        etiqueta={`Error de cuantización a lo largo del período: entre 0 y un escalón de ${mv(r.lsb)} mV.`}
+        dx={[0, 1]} dy={[0, r.lsb]} alto={110}
+        marcasX={[{ v: 0, t: 'tiempo' }, { v: 1, t: 'un período' }]}
+        marcasY={[0, r.lsb].map((v) => ({ v, t: v ? `${corto(v * 1000, v < 0.01 ? 2 : 0)} mV` : '0' }))}
+      >
+        {(c) => <path className="sim-muestreo-error" d={camino(c, errorSeno)} />}
+      </Grafico>
       <Leyenda items={[
         { color: 'var(--color-area)', texto: 'Lo que entiende el conversor', trazo: 'continuo' },
         { color: 'var(--suave)', texto: 'Señal real', trazo: 'puntos' },
-        { color: 'var(--mal)', texto: 'Error', trazo: 'guiones' },
+        { color: 'var(--mal)', texto: 'Error', trazo: 'continuo' },
       ]} />
       <Lecturas items={[
         { clave: 'lsb-mv', etiqueta: 'Escalón (LSB)', valor: num(r.lsb * 1000, 3), unidad: 'mV' },
@@ -185,7 +196,7 @@ function Pwm(p: De<'pwm'>) {
       <p className="sim-muestreo-resumen">La señal solo vale 0 o {corto(v)} V; el promedio de {num(r.media, 2)} V sale de cuánto tiempo pasa en cada uno.</p>
       <div className="sim-controles">
         <Slider clave="cicloUtil" etiqueta="Ciclo útil" valor={duty} min={0} max={100} paso={1} formato={(x) => `${corto(x)} %`} onChange={setDuty} />
-        <Slider clave="frecuencia" etiqueta="Frecuencia" valor={f} min={1} max={20000} log formato={(x) => `${corto(x, 0)} Hz`} onChange={(x) => setF(Math.round(x))} />
+        <Slider clave="frecuencia" etiqueta="Frecuencia" valor={f} min={1} max={20000} log formato={(x) => `${corto(x, 0)} Hz`} onChange={(x) => setF(redondearLog(f, x, 1, 20000))} />
         <Slider clave="tension" etiqueta="Tensión del pin" valor={v} min={1} max={12} paso={0.1} formato={(x) => `${num(x, 1)} V`} onChange={setV} />
       </div>
     </div>

@@ -1,0 +1,176 @@
+---
+titulo: "Amplificadores operacionales y realimentación"
+area: electronica
+orden: 6
+resumen: Cómo agrandar una señal de milivolts con dos resistencias, por qué la realimentación negativa hace el trabajo y dónde el operacional real se aparta del ideal.
+materias: []
+prerrequisitos: [electronica/ohm-y-kirchhoff, electronica/capacitores-rc-y-rl]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: ti-oafe
+    tipo: libro
+    autor: Ron Mancini (ed.), Texas Instruments
+    titulo: Op Amps For Everyone (SLOD006B)
+    edicion: "2002"
+    editorial: Texas Instruments
+    ubicacion: "cap. 3 (§3.1 a §3.5), cap. 4 (§4.1), cap. 5 (§5.3) y cap. 11 (§11.3)"
+    url: https://web.mit.edu/6.101/www/reference/op_amps_everyone.pdf
+  - id: mit6002-positiva
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare (A. Agarwal y J. Lang)
+    titulo: 6.002 Circuits and Electronics, clase 21, Op Amps Positive Feedback
+    url: https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/resources/6002_l21/
+    edicion: Spring 2007
+    ubicacion: realimentación negativa y positiva, comparador e histéresis
+    academica: true
+  - id: ds-lm358
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos LM358, LM358B y familia
+    url: https://www.ti.com/lit/ds/symlink/lm358.pdf
+    ubicacion: "§5.1 (máximos), §5.5 (LM358B) y §5.7 (LM358)"
+  - id: ds-ina125
+    tipo: doc-oficial
+    autor: Texas Instruments (Burr-Brown)
+    titulo: Hoja de datos INA125, amplificador de instrumentación
+    url: https://www.ti.com/lit/ds/symlink/ina125.pdf
+    ubicacion: ecuación de ganancia, operación con fuente simple y rango de entrada
+  - id: ds-lm393
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos LM393 y familia, comparadores duales
+    url: https://www.ti.com/lit/ds/symlink/lm393.pdf
+    ubicacion: "§6, salida de colector abierto"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="La señal está ahí, pero el conversor no la ve">
+
+Un sensor de presión de puente entrega 3 mV **de diferencia entre dos cables** cuando apoyás algo encima, y los dos están cerca de 2,5 V. Tu placa mide de 0 a 5 V con un conversor de 10 bits: cada escalón es de unos 4,9 mV. La señal entera cabe en menos de un escalón, así que el programa lee cero, cero, cero.
+
+No hace falta un conversor mejor. Hace falta agrandar la señal unas cien veces antes de medirla. Se puede, con un chip y una resistencia bien elegidos, pero el primer intento (un amplificador de manual sobre uno de los cables) suele terminar con la salida clavada arriba, sin moverse.
+
+</CasoReal>
+
+<Intuicion>
+
+Un **amplificador operacional** (*op-amp*) tiene dos entradas, $+$ y $-$, y una salida. Toma la diferencia entre las entradas y la multiplica por una ganancia enorme, muchas decenas de miles de veces<Cita f="ds-lm358" />. Así, solo, es inmanejable: una diferencia de 1 mV ya manda la salida contra un extremo de la alimentación.
+
+La gracia es devolverle parte de la salida a la entrada $-$. Eso es la **realimentación negativa** (*negative feedback*): si la salida se pasa, la entrada la corrige para atrás. El chip termina haciendo lo que haga falta para que sus dos entradas queden casi iguales, y vos decidís la ganancia con dos resistencias<Cita f="ti-oafe" loc="§3.1 y §3.2" />.
+
+<Analogia titulo="La ducha con la mano en el agua">
+
+Abrís la canilla, sentís la temperatura y corregís hasta que coincide con la que querías. No necesitás saber cuántos grados por vuelta tiene la canilla: alcanza con comparar y ajustar. Si en cambio corrigieras para el lado equivocado (más caliente cuando ya quema), se va al extremo. Eso es realimentación positiva.
+
+</Analogia>
+
+<SimSemiconductor
+  modo="opamp"
+  consigna="En inversor con 1 kΩ y 10 kΩ, subí la entrada de 0,5 V a 2 V. ¿Qué pasa con la salida? Después probá no-inversor y comparador."
+  configuracion="inversor"
+  rEntrada={1000}
+  rRealimentacion={10000}
+  entrada={0.5}
+  alimentacion={12}
+/>
+
+Con 0,5 V de entrada salen −5 V. Con 2 V deberían salir −20 V, pero la salida se clava en −12: **no puede pasarse de la alimentación**. El simulador es ideal; un chip real se clava un poco antes.
+
+<Ojo>
+
+Las dos reglas fáciles (entradas iguales y sin corriente) valen **solo** con realimentación negativa y con la salida sin saturar.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Las dos reglas ideales
+
+El operacional ideal tiene ganancia infinita, no toma corriente por las entradas, y su salida no tiene resistencia<Cita f="ti-oafe" loc="§3.1" />. Con realimentación negativa y la salida dentro de los rieles, de ahí salen dos reglas para resolver circuitos:
+
+1. Por las entradas no entra corriente.
+2. $v_+ = v_-$.
+
+### Las configuraciones que más vas a usar
+
+<Formula nombre="No inversor" tex="v_{out} = \left(1 + \frac{R_f}{R_g}\right) v_{in}">
+
+$R_f$ va de la salida a la entrada $-$, y $R_g$ de la entrada $-$ a masa. La señal entra por $+$, que casi no le saca corriente al sensor<Cita f="ti-oafe" loc="§3.2" />.
+
+</Formula>
+
+<Formula nombre="Inversor" tex="v_{out} = -\frac{R_f}{R_i} \, v_{in}">
+
+La señal entra por $R_i$ a la entrada $-$. Como $+$ está a masa, $-$ queda a 0 V sin estar conectada: la **masa virtual**. La resistencia que ve la fuente es $R_i$<Cita f="ti-oafe" loc="§3.3" />.
+
+</Formula>
+
+- **Seguidor** (*buffer*): la salida conectada a $-$. Ganancia 1. No agranda la tensión, pero deja de cargar a lo que medís<Cita f="ti-oafe" loc="§3.2" />.
+- **Sumador**: varias resistencias a la masa virtual; la salida es la suma ponderada, invertida<Cita f="ti-oafe" loc="§3.4" />.
+- **Diferencial**: con resistencias apareadas, amplifica $(v_1 - v_2)$ y rechaza lo común a las dos<Cita f="ti-oafe" loc="§3.5" />. Es la base para un puente de sensor.
+
+### El caso del puente
+
+Un no inversor de ganancia 100 sobre uno de los cables amplifica **todo** lo que hay ahí, incluidos los 2,5 V comunes: pediría 250 V y se satura. Hay que amplificar solo la resta.
+
+- El **diferencial** de un operacional lo hace, pero toma corriente del puente (lo carga) y depende de que las resistencias estén apareadas<Cita f="ti-oafe" loc="§3.5" />. Con resistencias de 1 % y ganancia 100, el peor caso deja pasar unos 0,1 V de los 2,5 V comunes, contra 0,3 V de señal (cuenta propia sobre su ecuación general).
+- El **amplificador de instrumentación** es un chip que ya trae todo apareado y con entradas que casi no toman corriente<Cita f="ti-oafe" loc="§12.2" />. En el INA125 la ganancia se fija con una resistencia: $G = 4 + 60\,\text{k}\Omega / R_G$<Cita f="ds-ina125" />. Para 100, $R_G = 625$ Ω (con 620 Ω queda 100,8).
+
+Los 3 mV pasan a 300 mV, unos 61 escalones del conversor. Alimentado con 5 V, el pin de referencia se pone por encima de masa (por ejemplo en los 2,5 V que entrega el mismo chip) porque la salida no llega a 0 V; el programa resta la lectura en reposo<Cita f="ds-ina125" />.
+
+### Lo que el ideal no cuenta (LM358 contra LM358B)
+
+El que se consigue en el mostrador suele ser el LM358 **común**; el B es una versión mejorada y los números no son los mismos<Cita f="ds-lm358" loc="§5.5 y §5.7" />:
+
+| A 5 V y 25 °C | LM358 | LM358B |
+|---|---|---|
+| Offset máximo | 7 mV | 3 mV |
+| GBW típico | 0,7 MHz | 1,2 MHz |
+| Velocidad de subida típica | 0,3 V/µs | 0,5 V/µs |
+
+**Rieles de salida.** Abajo llega cerca de 0 V, arriba se queda alrededor de 1,4 a 1,5 V antes de la alimentación: con 5 V contá con unos 3,5 V.
+
+**Rango de entrada.** Las entradas tampoco trabajan en todo el rango: hasta $V_+ - 1{,}5$ V a 25 °C y $V_+ - 2$ V en temperatura, o sea 3 a 3,5 V con 5 V<Cita f="ds-lm358" loc="§5.7" />. Un seguidor para leer de 0 a 5 V no anda.
+
+**Offset.** Las entradas no son exactamente iguales, y el error se amplifica como si fuera señal. En un no inversor con 100 kΩ y 1 kΩ (ganancia 101), 7 mV se vuelven unos 700 mV "de la nada". Se descuenta midiendo en reposo, o se elige un chip con menos offset.
+
+**Producto ganancia-ancho de banda** (GBW). Ganancia y frecuencia máxima se pagan una a la otra<Cita f="ti-oafe" loc="§11.3.15" />. Con los 0,7 MHz del común<Cita f="ds-lm358" loc="§5.7" />:
+
+<Formula nombre="Ancho de banda con realimentación" tex="f_{max} \approx \frac{\mathrm{GBW}}{G}">
+
+$G$ es la ganancia de la configuración no inversora. Con $G = 100$, unos 7 kHz (12 kHz en el B).
+
+</Formula>
+
+**Velocidad de subida** (*slew rate*): la salida cambia como máximo a cierto ritmo<Cita f="ti-oafe" loc="§11.3.12" />, 0,3 V/µs típicos en el común<Cita f="ds-lm358" loc="§5.7" />. Una senoide de 1,5 V de pico cambia como máximo $2\pi f \cdot 1{,}5$ V por segundo, así que se deforma por encima de unos 32 kHz.
+
+### Fuente simple
+
+Con 0 y 5 V no hay tensiones negativas. Una señal que va y viene se monta sobre una referencia intermedia, por ejemplo 2,5 V hecha con un divisor, que pasa a ser la "masa" de la señal<Cita f="ti-oafe" loc="§4.1" />.
+
+**Cuidado:** ninguna entrada del LM358 puede bajar de −0,3 V respecto de masa (máximo absoluto)<Cita f="ds-lm358" loc="§5.1" />. Conectar una señal alterna directa puede dañarlo.
+
+### Comparador e histéresis
+
+Sin realimentación, la salida dice cuál entrada es mayor. Si la señal es lenta y ruidosa, al cruzar el umbral la salida rebota muchas veces. Con realimentación **positiva** hay dos umbrales distintos, uno para subir y otro para bajar: eso es **histéresis**<Cita f="mit6002-positiva" />.
+
+En el circuito de la clase, con la señal en $-$ y un divisor desde la salida a $+$, los umbrales son $\pm V_S \, R_1/(R_1+R_2)$, donde $R_1$ va de la entrada $+$ a masa y $R_2$ de la salida a la entrada $+$<Cita f="mit6002-positiva" />. Con ±12 V, $R_1 = 1$ kΩ y $R_2 = 11$ kΩ, son ±1 V.
+
+Para comparar en serio existen chips dedicados como el LM393. Su salida solo tira a masa (**colector abierto**), así que lleva una resistencia de *pull-up*<Cita f="ds-lm393" loc="§6" />.
+
+<Profundizar titulo="¿Por qué la ganancia deja de depender del chip?">
+
+Sea $A$ la ganancia propia del operacional y $\beta = R_g/(R_g + R_f)$ la fracción de la salida que vuelve. Entonces $v_{out} = A (v_{in} - \beta v_{out})$, y despejando:
+
+$$
+\frac{v_{out}}{v_{in}} = \frac{A}{1 + A\beta}
+$$
+
+Si $A\beta$ es mucho mayor que 1, queda $1/\beta = 1 + R_f/R_g$<Cita f="ti-oafe" loc="§5.3" />. Con $A = 100\,000$ y $\beta = 0{,}01$ da 99,9. Si $A$ baja a la mitad, da 99,8: casi no se entera.
+
+</Profundizar>
+
+</Formal>

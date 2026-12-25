@@ -77,6 +77,48 @@ fuentes:
     edicion: 1.ª ed. (la copia consultada indica © 2011)
     editorial: No Starch Press
     ubicacion: cap. 22, §22.3 (Interruptible and Uninterruptible Process Sleep States); cap. 26, §26.2 (Orphans and Zombies)
+  - id: signal-man
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: signal(7)
+    url: https://man7.org/linux/man-pages/man7/signal.7.html
+    ubicacion: "tabla de señales estándar (acción y descripción) y nota sobre SIGKILL y SIGSTOP"
+    edicion: Linux man-pages 6.7 (copia local)
+  - id: cgroup-v2
+    tipo: doc-oficial
+    autor: Linux kernel documentation
+    titulo: Control Group v2
+    url: https://docs.kernel.org/admin-guide/cgroup-v2.html
+    ubicacion: "Memory Interface Files (memory.max) y CPU Interface Files (cpu.max)"
+    edicion: versión web consultada el 2026-12-24
+  - id: systemd-resource
+    tipo: doc-oficial
+    autor: systemd project (freedesktop.org)
+    titulo: systemd.resource-control(5)
+    url: https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html
+    ubicacion: opciones MemoryMax= y CPUQuota=
+    edicion: man page de systemd 255 (copia local)
+  - id: systemd-kill
+    tipo: doc-oficial
+    autor: systemd project (freedesktop.org)
+    titulo: systemd.kill(5)
+    url: https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html
+    ubicacion: opciones KillSignal= y FinalKillSignal=
+    edicion: man page de systemd 255 (copia local)
+  - id: bash-man
+    tipo: doc-oficial
+    autor: GNU
+    titulo: bash(1)
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    ubicacion: sección EXIT STATUS
+    edicion: man page de bash 5.2 (copia local)
+  - id: wait-man
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: wait(2)
+    url: https://man7.org/linux/man-pages/man2/wait.2.html
+    ubicacion: sección NOTES (procesos zombi)
+    edicion: Linux man-pages 6.7 (copia local)
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -206,5 +248,31 @@ systemctl --failed                                            # qué más está 
 `systemctl status` muestra apenas las últimas líneas. Para la historia completa usá `journalctl -u` con `-b` o con `--since`. Si el servidor se reinició y el journal no era persistente, esa historia ya no existe: otro motivo para revisar `Storage=` antes de que haga falta.
 
 </Profundizar>
+
+<Profundizar titulo="Cuando el servicio muere sin decir nada: señales, cgroups y el OOM killer">
+
+A veces el log de la aplicación se corta a mitad de una línea, sin error ni despedida. Suele ser porque el proceso no tuvo oportunidad de escribir nada.
+
+Una **señal** (*signal*) es un aviso que recibe un proceso. `SIGTERM` pide que termine y el programa puede atraparla para cerrar ordenado. `SIGKILL` lo termina sin preguntar: no se puede atrapar, bloquear ni ignorar, igual que `SIGSTOP`, que lo congela<Cita f="signal-man" loc="Standard signals" />.
+
+systemd agrupa los procesos de cada unidad en un **grupo de control** (*cgroup*), y sobre ese grupo se ponen topes. `MemoryMax=` es el límite absoluto de memoria de la unidad: si no se puede quedar por debajo, el kernel invoca al **OOM killer** (*out-of-memory killer*) dentro de ella<Cita f="systemd-resource" loc="MemoryMax=" />. `CPUQuota=` pone un techo de tiempo de CPU: `20%` es la quinta parte de una CPU y `200%`, dos CPU enteras<Cita f="systemd-resource" loc="CPUQuota=" />. La diferencia importa: pasarse de CPU solo hace que el servicio vaya más lento, y pasarse de memoria puede costarle la vida<Cita f="cgroup-v2" loc="memory.max y cpu.max" />.
+
+Como el que mata es el kernel, la evidencia está en su log, no solo en el de la unidad. `journalctl -k` muestra los mensajes del kernel del arranque actual<Cita f="journalctl-man" loc="-k, --dmesg" />. Si la máquina se reinició después, mirá el anterior con `-b -1`.
+
+```bash
+journalctl -k --since "1 hour ago" | grep -i "out of memory"   # ¿actuó el OOM killer?
+systemctl show facturacion.service -p MemoryMax -p CPUQuotaPerSecUSec   # qué topes tiene
+```
+
+Para ponerle topes a la unidad, con `systemctl edit facturacion.service` (los valores son ilustrativos). Antes mirá cuánta memoria consume (`systemctl status`): un tope por debajo de eso puede hacer que el OOM killer actúe apenas se aplica. El manual recomienda usar `MemoryHigh=`, que frena a la unidad sin matarla, como control principal, y dejar `MemoryMax=` como última barrera<Cita f="systemd-resource" loc="MemoryMax=" />.
+
+```ini
+[Service]
+MemoryMax=500M
+CPUQuota=50%
+```
+
+</Profundizar>
+
 
 </Formal>

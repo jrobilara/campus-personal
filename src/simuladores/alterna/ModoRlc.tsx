@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Boton, Botones, Leyenda, Lecturas, Slider } from '../ui';
+import { Botones, Leyenda, Lecturas, Slider } from '../ui';
 import { num } from '../formato';
-import { Aviso, SliderLog } from '../circuito/comun';
+import { Aviso, BotonSuave, SliderLog } from '../circuito/comun';
 import { corto, fijo, prefijo } from '../circuito/formato';
 import Grafica from '../circuito/grafica';
 import { rlc } from './calculo';
@@ -42,7 +42,7 @@ export default function ModoRlc(props: { tensionEficaz: number; resistencia: num
         { color: 'var(--sf-naranja)', texto: 'corriente (1 = V/R)', trazo: 'guiones' },
       ]} />
       <Botones>
-        <Boton clave="resonancia" deshabilitado={!f0EnRango} onClick={() => setF(x.f0)}>Ir a resonancia</Boton>
+        <BotonSuave clave="resonancia" apagado={!f0EnRango} onClick={() => setF(x.f0)}>Ir a resonancia</BotonSuave>
       </Botones>
       <div className="sim-controles sim-circuito-controles">
         <SliderLog etiqueta="Frecuencia" clave="frecuencia" valor={f} min={F_MIN} max={F_MAX} formato={(k) => prefijo(k, 'Hz', 4)} onChange={setF} />

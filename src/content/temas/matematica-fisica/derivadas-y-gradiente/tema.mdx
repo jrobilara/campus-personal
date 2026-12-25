@@ -23,7 +23,7 @@ fuentes:
     titulo: Calculus Volume 1
     edicion: OpenStax, 2016 (versión libre)
     editorial: OpenStax
-    ubicacion: cap. 3, §3.1 "Defining the Derivative"
+    ubicacion: 'cap. 3, §3.1 "Defining the Derivative"; §3.2, §3.3, §3.5, §3.9 y §4.3'
     url: https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative
   - id: openstax-calc3
     tipo: libro
@@ -31,7 +31,7 @@ fuentes:
     titulo: Calculus Volume 3
     edicion: OpenStax, 2016 (versión libre)
     editorial: OpenStax
-    ubicacion: cap. 4, §4.6 "Directional Derivatives and the Gradient" y §4.7 "Maxima/Minima Problems"
+    ubicacion: 'cap. 4, §4.6 "Directional Derivatives and the Gradient" y §4.7 "Maxima/Minima Problems"; §4.5 (regla de la cadena)'
     url: https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient
   - id: stewart-multi
     tipo: libro
@@ -60,6 +60,14 @@ fuentes:
     titulo: Gradient descent, how neural networks learn (Deep Learning, capítulo 2)
     url: https://www.youtube.com/watch?v=IHZwWFHWa-w
     verMas: true
+  - id: openstax-calc2
+    tipo: libro
+    autor: Gilbert Strang y Edwin Herman
+    titulo: Calculus Volume 2
+    edicion: OpenStax, 2016 (versión libre)
+    editorial: OpenStax
+    ubicacion: cap. 6, §6.3 "Taylor and Maclaurin Series"
+    url: https://openstax.org/books/calculus-volume-2/pages/6-3-taylor-and-maclaurin-series
 fechaVerificacion: 2026-11-11
 ---
 
@@ -199,5 +207,25 @@ Para una parábola $f(x) = \tfrac{a}{2}x^2$ con $a>0$ el gradiente es $a x$ y el
 </Profundizar>
 
 Y una última advertencia: que el gradiente sea cero solo dice que estás en un punto crítico. Puede ser un mínimo local, un máximo local o un punto silla (*saddle point*), donde las derivadas parciales son cero pero no hay extremo, como el origen en $z = x^2 - y^2$<Cita f="openstax-calc3" loc="§4.7" />. En una sola variable, el análogo de la silla es un punto de tangente horizontal sin extremo, como $x^3$ en $x=0$.
+
+<Profundizar titulo="Taylor y la cadena con dos variables: aproximar sin calcular de nuevo">
+
+La derivada en un punto ya da una aproximación: la recta tangente. Si además usás las derivadas de orden 2, 3 y siguientes, armás un **polinomio de Taylor** (*Taylor polynomial*) que, en las funciones habituales, copia cada vez mejor a la función cerca de ese punto<Cita f="openstax-calc2" loc="§6.3, definición de polinomio de Taylor" />:
+
+$$
+p_n(x) = f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \dots + \frac{f^{(n)}(a)}{n!}(x-a)^n
+$$
+
+Lo valioso es que el error se puede acotar. El teorema del resto dice que la diferencia $f(x) - p_n(x)$ es igual al término siguiente, con la derivada de orden $n+1$ evaluada en algún punto intermedio entre $a$ y $x$<Cita f="openstax-calc2" loc="§6.3, teorema 6.7" />. Para $\sin x$ alrededor de 0, el polinomio de orden 2 es simplemente $x$. Como la derivada tercera de $\sin x$ nunca supera 1 en valor absoluto, el error de decir $\sin x \approx x$ es a lo sumo $|x|^3/6$. Con $x = 0{,}1$ radianes, eso es como mucho 0,00017.
+
+La **regla de la cadena** (*chain rule*) también crece. Si $z = f(x, y)$ y tanto $x$ como $y$ dependen de $t$, cada camino aporta su parte<Cita f="openstax-calc3" loc="§4.5, teorema 4.8" />:
+
+$$
+\frac{dz}{dt} = \frac{\partial z}{\partial x}\frac{dx}{dt} + \frac{\partial z}{\partial y}\frac{dy}{dt}
+$$
+
+Con $z = x^2 y$, $x = 2t$ e $y = t + 1$, en $t = 1$ da $8 \cdot 2 + 4 \cdot 1 = 20$.
+
+</Profundizar>
 
 </Formal>

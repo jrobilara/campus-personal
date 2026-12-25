@@ -38,7 +38,9 @@ describe('publicación', () => {
   it.runIf(estricto)('todo tema visible nuevo o profundizado tiene su verificación aprobada', () => {
     const exigidos = visibles.filter((t) => !(t.id in foto) || cobertura.profundizadas.includes(t.area));
     const sin = exigidos.filter((t) => {
-      const informe = resolve(RAIZ, `docs/modulos/v2/verificacion/${t.slug}.md`);
+      // El refuerzo de un tema de v1 se verifica en `refuerzo-<slug>.md`; un tema nuevo, en `<slug>.md`.
+      const nombre = t.id in foto ? `refuerzo-${t.slug}` : t.slug;
+      const informe = resolve(RAIZ, `docs/modulos/v2/verificacion/${nombre}.md`);
       if (!existsSync(informe)) return true;
       const estado = readFileSync(informe, 'utf8').split('\n').filter((l) => l.includes('Estado del tema')).at(-1) ?? '';
       return !(/APROBADO/.test(estado) && /\b0 abiertos\b/.test(estado));
