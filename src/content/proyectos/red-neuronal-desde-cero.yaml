@@ -1,5 +1,5 @@
 titulo: "Una red neuronal escrita desde cero"
-resumen: "Escribir sin bibliotecas una red que reconoce dígitos manuscritos, comprobar su gradiente y ver cuánto le gana a un modelo más simple. Las horas suponen que intentás cada paso antes de mirar el código."
+resumen: "Escribir sin bibliotecas una red que reconoce dígitos manuscritos, comprobar su gradiente y medir cuánto le gana, o no, a un modelo más simple. Las horas suponen que intentás cada paso antes de mirar el código."
 area: ia
 temas:
   - ia/redes-neuronales
@@ -235,6 +235,10 @@ pasos:
       def medir(capas, datos):
           bien = sum(max(range(10), key=adelante(capas, x)[-1].__getitem__) == y for x, y in datos)
           return sum(perdida(capas, x, y) for x, y in datos) / len(datos), bien / len(datos)
+
+
+      AJUSTES = {"red": ([64, 32, 10], 0.1, 30),          # capas, tasa, épocas
+                 "logistica": ([64, 10], 1.0, 60)}         # elegidos con elegir.py
       ```
   - id: s-entrenar
     titulo: "Programá el entrenamiento"
@@ -263,6 +267,26 @@ pasos:
           return mejor
       ```
     fuente: gf6
+  - id: s-elegir
+    titulo: "Elegí la tasa con validación, a las dos por igual"
+    detalle: |-
+      Para comparar parejo, los dos modelos prueban las mismas tasas, 60 épocas, y gana la de menor pérdida en validación. `elegir.py`:
+
+      ```python
+      import sys
+
+      from entrenar import AJUSTES, entrenar
+
+      if len(sys.argv) != 2 or sys.argv[1] not in AJUSTES:
+          sys.exit("Uso: python3 elegir.py red   (o logistica)")
+      for tasa in (0.05, 0.1, 0.5, 1.0):
+          perdida, exactitud, epoca, _ = entrenar(AJUSTES[sys.argv[1]][0], epocas=60,
+                                                  tasa=tasa, mostrar=False)
+          print(f"tasa {tasa:4}  pérdida {perdida:.4f}  exactitud {exactitud:.4f}  "
+                f"(época {epoca})", flush=True)
+      ```
+
+      Dio, red: 0,1116, 0,1115, 0,1153 y 0,2713 (gana 0,1, casi empatada con 0,05). Logística: 0,1617, 0,1395, 0,1160 y 0,1152 (gana 1,0). Es opcional: en mi PC la red tardó 8 minutos y puede ser media hora; la logística, unos 3; `entrenar.py` ya trae lo elegido.
   - id: s-correr
     titulo: "Entrená la red y la regresión logística"
     detalle: |-
@@ -275,18 +299,18 @@ pasos:
           destino = Path(f"pesos-{sys.argv[1]}.json")
           if destino.exists():
               sys.exit(f"Ya existe {destino}: no lo piso")
-          tamanos = [64, 32, 10] if sys.argv[1] == "red" else [64, 10]
+          tamanos, tasa, epocas = AJUSTES[sys.argv[1]]
           inicio = time.time()
-          _, exactitud, epoca, capas = entrenar(tamanos)
+          _, exactitud, epoca, capas = entrenar(tamanos, epocas=epocas, tasa=tasa)
           print(f"mejor época: {epoca}, validación {exactitud:.3f}, {time.time() - inicio:.0f} s")
           destino.write_text(json.dumps(capas))
       ```
 
-      Corré `python3 entrenar.py red` y `python3 entrenar.py logistica`. En mi PC, usando un núcleo: la red unos 4 minutos y medio y la logística medio minuto. Cada línea muestra entrenamiento / validación.
+      Corré `python3 entrenar.py red` y `python3 entrenar.py logistica`. Con un núcleo, según la corrida: la red entre un minuto y medio y cuatro y medio, la logística alrededor de un minuto. Cada línea muestra entrenamiento / validación.
   - id: s-curvas
     titulo: "Leé las curvas"
     detalle: |-
-      Los `#` dibujan la pérdida de validación. En mi corrida la red terminó con pérdida cerca de 0,03 a 0,05 en entrenamiento y 0,11 a 0,13 en validación: aprende los ejemplos vistos mejor que los nuevos. La mejor época fue la 28, con 0,968 de exactitud en validación; la logística llegó a 0,954. La línea no baja pareja: por eso se guarda la mejor época y no la última. Para un gráfico de verdad, renombrá `pesos-red.json`, corré `python3 entrenar.py red > curva.txt` y pasá las columnas a una planilla.
+      Los `#` dibujan la pérdida de validación. En mi corrida la red terminó con pérdida cerca de 0,03 a 0,05 en entrenamiento y 0,11 a 0,13 en validación: aprende los ejemplos vistos mejor que los nuevos. La mejor época fue la 28, con 0,968 de exactitud en validación; la logística llegó a 0,967. La línea no baja pareja: por eso se guarda la mejor época y no la última. Para un gráfico de verdad, renombrá `pesos-red.json`, corré `python3 entrenar.py red > curva.txt` (usá un nombre que no exista: `>` reemplaza sin preguntar) y pasá las columnas a una planilla.
   - id: s-prueba
     titulo: "Abrí la prueba, una sola vez"
     detalle: |-
@@ -320,7 +344,7 @@ pasos:
           print(f"\nera un {y} y la red dijo {dijo}\n{dibujo(x)}")
       ```
 
-      Dio 0,937 la logística (114 errores) y 0,956 la red (79). Es menos que en validación: cambian las personas que escriben. Con las semillas 1 a 5 (cambiando `semilla` en `entrenar`), la red dio entre 0,954 y 0,959 y la logística entre 0,938 y 0,941.
+      Dio 0,953 la logística (84 errores) y 0,956 la red (79): 5 dígitos de 1797. Es menos que en validación: cambian las personas. Con las semillas 1 a 5 la red dio 0,954 a 0,959 y la logística 0,952 a 0,954. La red gana por poco; la logística sola ya resuelve casi todo.
     fuente: uci
   - id: s-mio
     titulo: "Dibujá tus números"
@@ -356,8 +380,8 @@ pasos:
       `evaluar.py` dibuja cinco errores de la red. Miralos antes de culparla: algunos cuesta leerlos a simple vista, y otros son claros para vos y no para ella. Anotá qué pares confunde. No vuelvas a cambiar la red para mejorar la prueba: si querés probar 64 neuronas u otra tasa, elegí con validación. Cada vez que decidís algo mirando la prueba, ese número deja de decir cuánto vas a acertar con dígitos nuevos.
 listoCuando:
   - "gradiente.py imprime BIEN (error relativo menor a 0,00001)"
-  - "En evaluar.py la red supera a la logística en prueba: 0,956 contra 0,937 en mi corrida (0,954 a 0,959 con 5 semillas)"
-  - "mio.py reconoce al menos un dígito que dibujaste"
+  - "Ves en evaluar.py la prueba de las dos y decís cuántos dígitos las separan: en mi corrida 0,956 contra 0,953, o sea 5 de 1797"
+  - "mio.py reconoce al menos 4 de 5 dígitos distintos que dibujaste con trazo de 2 columnas (si no, anotá cuáles confunde)"
 seguridad:
   - "No hay riesgos físicos. Los pesos se guardan en JSON, que son solo datos. Si te pasan un modelo en otro formato, no lo cargues sin saber si puede ejecutar código"
 seguir:

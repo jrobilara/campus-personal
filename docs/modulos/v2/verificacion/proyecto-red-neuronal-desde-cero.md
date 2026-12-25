@@ -35,3 +35,10 @@ En `listoCuando`:
 **H4 (menor): el `>` de `s-curvas` pisa sin avisar**, y si `pesos-red.json` sigue ahí deja `curva.txt` vacío. Sumar: «Usá un nombre que no exista: `>` reemplaza el archivo sin preguntar.»
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 3 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado, con otra solución.** Las dos redes prueban las mismas tasas (0,05, 0,1, 0,5 y 1,0; 60 épocas) y gana la menor pérdida de validación (paso nuevo `s-elegir`, `elegir.py`). Red: 0,1 (0,1115, casi empatada con 0,05). Logística: 1,0 (0,1152; con 0,5 da 0,1160), no 0,5 como proponía el informe. `entrenar.py` trae lo elegido. Prueba: red 0,956 (79 errores), logística 0,953 (84). Semillas 1 a 5: 0,954 a 0,959 contra 0,952 a 0,954. El texto dice que gana por poco.
+- **H2, aceptado.** El umbral sigue sin probarse con otra persona.
+- **H3, aceptado** (la logística quedó en «alrededor de un minuto», porque ahora son 60 épocas).
+- **H4, aceptado.**
+- Extraído del YAML y corrido desde una carpeta vacía: `entrenar.py` (los dos), `evaluar.py` y `elegir.py` (los dos).
