@@ -49,6 +49,8 @@ export default defineConfig({
         // tema, area y modo: filtros de /repaso/ y /desafio/ que resuelve el navegador; sin red, el precache tiene que reconocer la página.
         ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^ts$/, /^(tema|area|modo)$/],
         navigateFallback: null,
+        // De a uno (lo de fábrica) eran 482 pedidos en fila: unos 120 s hasta quedar listo sin conexión. No cambia qué se guarda.
+        parallel: { enabled: true, concurrency: 8 },
       },
     }),
   ],
