@@ -1,0 +1,323 @@
+titulo: "Un sistema para alguien de verdad"
+resumen: "Un club, un comercio o tu familia usando cada semana algo tuyo: entrevistar, acordar qué entra, construir, cuidar sus datos y medir si sirve. Las horas suponen que intentás cada paso antes de mirar el código."
+area: software-gestion
+temas:
+  - software-gestion/requisitos
+  - software-gestion/diseno-y-patrones
+  - software-gestion/gestion-de-proyectos
+  - software-gestion/plata-normas-y-leyes
+  - software-gestion/pruebas-y-calidad
+  - analisis-datos/modelo-relacional
+tipo: software
+magnitud: grande
+horas: { min: 60, max: 90 }
+costo: { usdMin: 0, usdMax: 40, fecha: "2026-12", nota: "Cero si corre en la PC de esa persona; el máximo estima unos meses de alojamiento barato" }
+dificultad: avanzado
+materiales:
+  - { nombre: "Una persona con un problema concreto y ganas de dedicarte tiempo" }
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior, o tu lenguaje", nota: "El ejemplo se probó en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Un pendrive u otro lugar para los respaldos" }
+prerrequisitos:
+  - "Programar una aplicación chica con base de datos"
+  - "Escribir consultas SQL con uniones y entender claves"
+pasos:
+  - id: s-mirar
+    titulo: "Mirá cómo lo hacen hoy, sin proponer nada"
+    detalle: |-
+      Elegí a alguien que te vaya a decir la verdad y pedile permiso para mirar un rato su día: cómo anota turnos, cuotas o stock. No ofrezcas soluciones. Preguntá por la última vez que salió mal y qué pasó, cuántas veces por semana ocurre, quién más toca el cuaderno o la planilla y qué hacen cuando no está. No te lleves fotos con nombres de sus clientes.
+
+      Salida: media página con los hechos, separados de tus ideas. Si el problema aparece una vez por año o una planilla compartida lo resuelve, decilo: no construir es un buen resultado.
+  - id: s-acordar
+    titulo: "El problema en una página, y aprobado"
+    detalle: |-
+      Escribí una página, en sus palabras: el problema, quién lo sufre, un requisito que se pueda comprobar («anotar un turno en menos de 30 segundos, y que no se puedan dar dos a la misma hora»), lo mínimo que entra y una lista de lo que no entra. Poné cómo se va a saber si sirve: cuántos días por semana se usa al mes.
+
+      Acordá además, por escrito aunque sea en un mensaje: si cobrás o no, de quién es el código y con qué licencia puede usarlo, quién paga el alojamiento, y que los datos son de esa persona y se los puede llevar. Si trabajás en relación de dependencia o hay un contrato de por medio, consultá a un profesional. Pedile que apruebe la página antes de programar; todo cambio después se anota ahí.
+    fuente: ley-11723
+  - id: s-estimar
+    titulo: "Estimá con rango y anotá el tiempo real"
+    detalle: |-
+      Partí lo mínimo en tareas de menos de un día. A cada una ponele optimista, probable y pesimista, y calculá (optimista + 4 · probable + pesimista) / 6. Decí el total como rango, no como fecha exacta, y dejá margen para lo que no viste.
+
+      En un `tiempo.csv` anotá por tarea lo estimado y lo real. Tené empezada una sola a la vez y terminala antes de abrir otra. Cada semana mostrá algo que ande, aunque sea feo, y dejá que lo toque esa persona sin que le expliques: lo que no encuentre es trabajo pendiente. Si el total se va del rango, avisá y sacá cosas, no alargues en silencio.
+    fuente: istqb
+  - id: s-datos-personales
+    titulo: "Acordá qué datos se guardan, para qué y hasta cuándo"
+    detalle: |-
+      Nombres de clientes son datos personales (ley 25.326). Anotá con esa persona: el mínimo que hace falta (para turnos, un nombre; ni documento ni salud), para qué, quién los ve, cuándo se borran, y cómo se les avisa a sus clientes. La ley pide datos no excesivos y borrarlos cuando ya no sirven, informar para qué se juntan y protegerlos. El titular puede pedir verlos, corregirlos o que se borren, y hay plazos cortos para contestar.
+
+      Ojo: un registro que no es solo para uso personal tiene que inscribirse ante el organismo de control (art. 24). Que lo consulte con un profesional antes de usarlo con datos reales. Mientras desarrollás, todos los nombres son inventados. No guardes tarjetas ni cuentas.
+    fuente: ley-25326
+  - id: s-modelo
+    titulo: "El ejemplo: el modelo de datos"
+    detalle: |-
+      Hasta el paso de la pantalla va un ejemplo de turnos para una sola agenda; tu caso cambia las tablas, no la forma. Guardalo como `datos.py`. El índice único parcial hace que la base, y no la pantalla, impida dos turnos vigentes a la misma hora.
+
+      ```python
+      import datetime, sqlite3
+
+      ESQUEMA = """
+      CREATE TABLE IF NOT EXISTS clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL UNIQUE);
+      CREATE TABLE IF NOT EXISTS turnos (
+        id INTEGER PRIMARY KEY, dia TEXT NOT NULL, hora INTEGER NOT NULL,
+        cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+        creado TEXT NOT NULL DEFAULT (datetime('now', 'localtime')), anulado TEXT);
+      CREATE UNIQUE INDEX IF NOT EXISTS un_turno ON turnos (dia, hora) WHERE anulado IS NULL;
+      """
+      HORAS = range(9, 21)          # lo que te dijo tu cliente que atiende
+
+      class NoSePuede(Exception):
+          pass
+
+      def abrir(ruta="turnos.db"):
+          con = sqlite3.connect(ruta, timeout=5)
+          con.execute("PRAGMA foreign_keys = ON")
+          con.executescript(ESQUEMA)
+          return con
+
+      ```
+    fuente: py-sqlite
+  - id: s-reglas
+    titulo: "Reservar, separado de la pantalla"
+    detalle: |-
+      A continuación. Ninguna función imprime ni sabe de botones.
+
+      ```python
+      def reservar(con, dia, hora, nombre):
+          nombre = " ".join(nombre.split())
+          try:
+              dia = datetime.date.fromisoformat(dia).isoformat()
+              hora = int(hora)
+          except ValueError:
+              raise NoSePuede("fecha u hora mal escrita") from None
+          if hora not in HORAS or not 0 < len(nombre) <= 60:
+              raise NoSePuede("hora fuera de horario, o nombre vacío o larguísimo")
+          try:
+              with con:
+                  con.execute("INSERT OR IGNORE INTO clientes (nombre) VALUES (?)", (nombre,))
+                  con.execute("INSERT INTO turnos (dia, hora, cliente_id) "
+                              "SELECT ?, ?, id FROM clientes WHERE nombre = ?", (dia, hora, nombre))
+          except sqlite3.IntegrityError:
+              raise NoSePuede(f"las {hora} del {dia} ya están tomadas") from None
+
+      ```
+    fuente: py-sqlite
+  - id: s-reglas-2
+    titulo: "Anular y ver el día"
+    detalle: |-
+      Fin de `datos.py`.
+
+      ```python
+      def anular(con, numero):
+          with con:                      # no se borra: queda cuándo se anuló
+              con.execute("UPDATE turnos SET anulado = datetime('now', 'localtime') "
+                          "WHERE id = ? AND anulado IS NULL", (numero,))
+
+      def del_dia(con, dia):
+          return con.execute("SELECT t.id, t.hora, c.nombre FROM turnos t JOIN clientes c "
+                             "ON c.id = t.cliente_id WHERE t.dia = ? AND t.anulado IS NULL "
+                             "ORDER BY t.hora", (dia,)).fetchall()
+      ```
+  - id: s-pruebas
+    titulo: "Probá las reglas"
+    detalle: |-
+      Guardalo como `test_datos.py`. Importa `turnos.py`, que escribís a continuación: hasta entonces falla.
+
+      ```python
+      import unittest
+      import datos, turnos
+
+      class Turnos(unittest.TestCase):
+          def setUp(self):
+              self.con = datos.abrir(":memory:")
+              datos.reservar(self.con, "2027-03-01", 10, "Ana")
+
+          def tearDown(self):
+              self.con.close()
+
+          def test_no_hay_dos_y_anular_libera(self):
+              with self.assertRaises(datos.NoSePuede):
+                  datos.reservar(self.con, "2027-03-01", "10", "Beto")
+              datos.anular(self.con, 1)
+              datos.reservar(self.con, "2027-03-01", 10, "Beto")
+
+          def test_rechaza_lo_mal_cargado(self):
+              for dia, hora in [("1/3", 11), ("2027-02-30", 11), ("2027-03-01", 8)]:
+                  with self.subTest(dia=dia, hora=hora), self.assertRaises(datos.NoSePuede):
+                      datos.reservar(self.con, dia, hora, "Caro")
+
+          def test_olvidar_y_depurar(self):
+              self.assertTrue(turnos.olvidar(self.con, "Ana"))
+              self.assertEqual(datos.del_dia(self.con, "2027-03-01"), [(1, 10, "borrado 1")])
+              self.assertEqual(turnos.depurar(self.con, "2027-04-01"), 1)
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+  - id: s-cuidar
+    titulo: "Que se pueda llevar todo"
+    detalle: |-
+      Guardalo como `turnos.py`. Nada pisa un archivo que ya existe.
+
+      ```python
+      import contextlib, csv, datetime, sqlite3, sys
+      import datos
+
+      def respaldar(con, destino):
+          open(destino, "x").close()                    # si existe, corta
+          with contextlib.closing(sqlite3.connect(destino)) as copia:
+              con.backup(copia)
+
+      def exportar(con, destino):
+          """Todo, en un CSV que se abre con una planilla: los datos son de tu cliente."""
+          with open(destino, "x", newline="", encoding="utf-8-sig") as salida:
+              tabla = csv.writer(salida)
+              tabla.writerow(["dia", "hora", "nombre", "anulado"])
+              for fila in con.execute("SELECT dia, hora, nombre, anulado FROM turnos "
+                                      "JOIN clientes c ON c.id = cliente_id ORDER BY dia, hora"):
+                  # que un nombre como =HYPERLINK(...) no se ejecute como fórmula
+                  tabla.writerow(["'" + v if str(v)[:1] in "=+-@" else v for v in fila])
+
+      ```
+    fuente: py-sqlite
+  - id: s-borrar
+    titulo: "Olvidar, depurar y medir el uso"
+    detalle: |-
+      A continuación. `depurar` borra para siempre. Las copias viejas siguen teniendo los nombres: decidí cuánto duran.
+
+      ```python
+      def olvidar(con, nombre):
+          """Alguien pide que borren sus datos: el turno queda, el nombre no."""
+          with con:
+              fila = con.execute("SELECT id FROM clientes WHERE nombre = ?", (nombre,)).fetchone()
+              if not fila:
+                  return False
+              con.execute("UPDATE clientes SET nombre = ? WHERE id = ?", (f"borrado {fila[0]}", fila[0]))
+          return True
+
+      def depurar(con, antes_de):
+          """Borra para siempre los turnos anteriores a esa fecha y los nombres que ya no usa ninguno."""
+          datetime.date.fromisoformat(antes_de)
+          with con:
+              cuantos = con.execute("DELETE FROM turnos WHERE dia < ?", (antes_de,)).rowcount
+              con.execute("DELETE FROM clientes WHERE id NOT IN (SELECT cliente_id FROM turnos)")
+          return cuantos
+
+      def uso(con):
+          """Por semana: en cuántos días distintos se cargó algo, y cuántos turnos."""
+          return con.execute("SELECT strftime('%Y semana %W', creado) AS s, "
+                             "COUNT(DISTINCT date(creado)), COUNT(*) FROM turnos GROUP BY s ORDER BY s").fetchall()
+
+      ```
+    fuente: ley-25326
+  - id: s-ordenes
+    titulo: "Las órdenes"
+    detalle: |-
+      A continuación.
+
+      ```python
+      def main(orden, *resto):
+          con = datos.abrir()
+          if orden == "reservar":
+              datos.reservar(con, *resto)
+              print("reservado")
+          elif orden == "ver":
+              for numero, hora, nombre in datos.del_dia(con, resto[0]):
+                  print(f"{hora}:00  {nombre}  (turno {numero})")
+          elif orden == "anular":
+              datos.anular(con, resto[0])
+          elif orden == "respaldar":
+              respaldar(con, resto[0])
+          elif orden == "exportar":
+              exportar(con, resto[0])
+          elif orden == "olvidar":
+              print("listo" if olvidar(con, resto[0]) else "no hay nadie con ese nombre")
+          elif orden == "depurar" and resto[1:] == ("--si",):
+              print(depurar(con, resto[0]), "turnos borrados")
+      ```
+  - id: s-ordenes-2
+    titulo: "Cerrá el programa y probá"
+    detalle: |-
+      Fin del archivo. Corré `python3 test_datos.py` (3 pruebas; en Windows, `py`), y `python3 turnos.py reservar 2027-03-01 10 Ana` dos veces: la segunda se niega.
+
+      ```python
+          elif orden == "uso":
+              for semana, dias, turnos in uso(con):
+                  print(f"{semana}: {dias} días con carga, {turnos} turnos")
+          else:
+              sys.exit("órdenes: reservar DIA HORA NOMBRE, ver DIA, anular TURNO, respaldar ARCHIVO, "
+                       "exportar ARCHIVO, olvidar NOMBRE, depurar FECHA --si, uso")
+
+      if __name__ == "__main__":
+          try:
+              main(*(sys.argv[1:] or [""]))
+          except datos.NoSePuede as e:
+              sys.exit(f"no se puede: {e}")
+          except FileExistsError as e:
+              sys.exit(f"{e.filename} ya existe: no lo piso")
+          except (IndexError, TypeError, ValueError):
+              sys.exit("falta un dato o la fecha está mal (va AAAA-MM-DD)")
+      ```
+  - id: s-pantalla
+    titulo: "La pantalla: lo mínimo que puede usar"
+    detalle: |-
+      Este paso es tuyo, sin código publicado: nadie anota turnos en una terminal. Hacé una pantalla que solo llame a `reservar`, `anular` y `del_dia`. Si la usa una persona en una PC, que escuche solo en 127.0.0.1. Aun así: escapá todo lo que muestres, y que cada formulario que cambia algo lleve una ficha secreta y verifique el origen, porque otra página abierta en ese navegador puede mandarle pedidos.
+
+      Si la van a usar desde varios equipos o desde internet, necesitás usuarios, contraseñas, HTTPS y alguien que actualice el servidor: usá un framework web mantenido y no `http.server`. Probala con su celular o su PC, no solo con la tuya, y medí si anota un turno en el tiempo que acordaron.
+    fuente: owasp-csrf
+  - id: s-usar
+    titulo: "Ponelo en uso, con respaldo y plan B"
+    detalle: |-
+      Instalalo en su equipo, cargá con esa persona los turnos vigentes y enseñale en diez minutos. Dejá escrito en una hoja: cómo se abre, qué hacer si no abre (volver al cuaderno ese día) y tu contacto.
+
+      Respaldo: `python3 turnos.py respaldar copia-AAAA-MM-DD.db` cada día de uso, y la copia a un pendrive o a otro lugar. Practicá restaurarlo delante suyo: con el programa cerrado, renombrá `turnos.db` (no lo borres), copiá el respaldo con ese nombre y usá `ver`. Con `exportar turnos.csv` se lleva todo a una planilla. El pendrive y el CSV tienen nombres: se guardan como el cuaderno.
+  - id: s-medir
+    titulo: "Medí un mes sin empujar, y cerrá por escrito"
+    detalle: |-
+      No le recuerdes que lo use: eso es lo que medís. Al mes corré con esa persona `python3 turnos.py uso` (días con carga y turnos) y compará con los días que atendió. Preguntá qué sigue en papel y por qué. Si no lo usa, mirá si era el problema, si la pantalla agrega un paso o si el cuaderno ya andaba bien; cambiá una cosa y medí dos semanas más.
+
+      Después, una página aprobada por las dos partes: qué quedó andando, quién lo mantiene y hasta cuándo, qué hacés si falla y qué no, dónde están código y respaldos, cuánto cuesta por mes y cómo se apaga (exportar, entregar, borrar tus copias). No prometas soporte que no vas a dar. Si decide dejarlo, ayudale a volver con su exportación. Para vos: compará `tiempo.csv` con lo estimado y anotá dónde te equivocaste.
+listoCuando:
+  - "La persona aprobó por escrito la página del problema y la de cierre"
+  - "Las 3 pruebas pasan y restauraste un respaldo delante de quien lo usa"
+  - "Un mes después lo sigue usando sin que se lo recuerdes, con los días de uso contados; o dejó de usarlo y está escrito por qué y devueltos sus datos"
+seguridad:
+  - "Datos personales: los mínimos, con permiso y fecha de borrado; nunca reales en tu repositorio ni en tu PC de desarrollo"
+  - "No manejes tarjetas, cuentas bancarias ni datos de salud"
+  - "No lo publiques en internet sin usuarios, HTTPS y alguien que mantenga el servidor"
+  - "Lo legal se consulta con un profesional: este proyecto no es asesoramiento"
+seguir:
+  - "Escribir qué estimaste mal y por qué, y estimar el próximo con esos datos"
+  - "Ofrecerlo a un segundo usuario, con su propia base y su propio acuerdo"
+fuentes:
+  - id: ley-25326
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)
+    titulo: "Ley 25.326, Protección de los Datos Personales"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/60000-64999/64790/texact.htm
+    ubicacion: "arts. 4, 6, 9, 14, 16 y 24"
+  - id: ley-11723
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)
+    titulo: "Ley 11.723, Régimen Legal de la Propiedad Intelectual"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/40000-44999/42755/texact.htm
+    ubicacion: "arts. 1, 4 y 55 bis"
+  - id: istqb
+    tipo: doc-oficial
+    autor: ISTQB
+    titulo: Certified Tester Foundation Level Syllabus
+    edicion: "v4.0.1, 2024"
+    url: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+    ubicacion: "§5.1.4, estimación de tres puntos"
+  - id: py-sqlite
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "sqlite3, DB-API 2.0 interface for SQLite"
+    url: https://docs.python.org/3/library/sqlite3.html
+    ubicacion: "Connection.backup y placeholders"
+  - id: owasp-csrf
+    tipo: doc-oficial
+    autor: OWASP
+    titulo: Cross-Site Request Forgery Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+fechaVerificacion: 2026-12-25

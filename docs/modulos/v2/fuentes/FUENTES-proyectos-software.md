@@ -74,3 +74,23 @@
 - Releases al 2026-12-25: checkout v7.0.1, configure-pages v6.0.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1. El ejemplo oficial sigue en mayores anteriores; se publicó el del ejemplo y se avisa.
 - Probado: generador, revisión, 3 pruebas, vista local, push a un repositorio local descartable, clon limpio, commit roto y `revert`. **No probado:** nada en GitHub (flujo, Pages, dominio), Windows.
 - El precio del dominio es una estimación sin relevar en un vendedor.
+
+## app-para-alguien-real
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | No excesivos, destrucción, informar, seguridad, acceso y supresión | s-datos-personales | ley-25326 | arts. 4, 6, 9, 14, 16 | WebFetch, frases literales |
+| 2 | Registro de archivos que no son de uso exclusivamente personal | s-datos-personales | ley-25326 | art. 24 | WebFetch, resumen |
+| 3 | Programas como obra protegida; relación de dependencia; licencia | s-acordar | ley-11723 | arts. 1, 4, 55 bis | cita del tema, no reabierta |
+| 4 | Estimación de tres puntos | s-estimar | istqb | §5.1.4 | cita del tema, no reabierta |
+| 5 | `Connection.backup`, parámetros en consultas | s-modelo, s-cuidar | py-sqlite | módulo | WebFetch |
+| 6 | Ficha anti-CSRF y verificación de origen | s-pantalla | owasp-csrf | cheat sheet | WebFetch, citas literales |
+
+- Probado: las 3 pruebas, reservar/ver/respaldar/restaurar/exportar/uso desde el código extraído; olvidar, anular y depurar en la corrida previa al extraerlo.
+- **La pantalla no se publica:** la escribe el lector (no entraba en 15 pasos). Sommerville cap. 4 (candidata) no se abrió.
+- El máximo de 40 USD es una estimación de alojamiento sin relevar en un proveedor.
+
+## Cobertura de temas
+
+- arquitecturas 6/6 (datos-distribuidos solo por outbox, dos bases y entrega repetida: ni réplicas, ni quórum, ni particiones, ni Raft).
+- software-gestion 6/6.
