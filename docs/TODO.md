@@ -19,8 +19,8 @@
       Proyectos de servidores, redes y software: discos, pendrive de rescate, SSH, cortafuegos, Docker, Wireshark, GitHub Actions y un celular. El Verilog del Pong y el de lógica programable no se compilaron en una placa. Detalle en "no comprobé" de cada `docs/modulos/v2/verificacion/VALIDACION-*.md`.
 - [ ] Revisar fuentes que no dejaron entrar o no se reabrieron
       Varias páginas respondieron error (InfoLEG, CISA y otras) y la segunda pasada se apoyó en la primera. Clima y demanda y "tu luz en gráficos" quedan con una sola fuente abierta.
-- [ ] Mirar en pantalla los simuladores y `/materias/`, y compararlos con `docs/modulos/v2/prototipo/index.html`
-      Sobre todo en el celular, claro y oscuro.
+- [ ] Mirar el campus en un celular de verdad, con lector de pantalla, y en Firefox y Safari
+      Los simuladores se miraron con capturas de tamaño celular y de PC, claro y oscuro, en Chromium.
 - [ ] Revisar las pruebas inestables (`progreso.spec.ts`, reiniciar; `sim-maquina-estados.spec.ts`)
 
 ## 🟢 Ideas / algún día
