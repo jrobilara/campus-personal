@@ -110,7 +110,7 @@ pasos:
   - id: s-repartir
     titulo: "Repartí sin perder un centavo"
     detalle: |-
-      En el archivo `vaquita.py`, a continuación. `divmod` da la parte pareja y cuántos centavos sobran; los sueltos van de a uno, empezando cada vez por alguien distinto, para que no los ponga siempre el mismo.
+      En el archivo `vaquita.py`, a continuación. `divmod` da la parte pareja y cuántos centavos sobran; los sueltos van de a uno y el punto de partida corre con cada gasto, así no cae siempre en el primero. No asegura un reparto parejo: son centavos.
 
       ```python
       def repartir(total, quienes, turno=0):
@@ -265,7 +265,7 @@ pasos:
       ```
 
       Tienen que pasar 9 pruebas. Cambiá en `repartir` el `range(sueltos)` por `range(sueltos - 1)`: tienen que fallar. Volvé atrás.
-    fuente: istqb
+    fuente: hypothesis
   - id: s-usar
     titulo: "Usalo en una juntada"
     detalle: |-
@@ -320,11 +320,16 @@ fuentes:
     autor: Python Software Foundation
     titulo: unittest, unit testing framework
     url: https://docs.python.org/3/library/unittest.html
-  - id: istqb
+  - id: hypothesis
     tipo: doc-oficial
-    autor: ISTQB
-    titulo: Certified Tester Foundation Level Syllabus
-    edicion: "v4.0.1, 2024"
-    url: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-    ubicacion: "§4.2, técnicas de caja negra"
+    autor: Hypothesis
+    titulo: "Hypothesis, property-based testing for Python"
+    url: https://hypothesis.readthedocs.io/en/latest/
+    ubicacion: "portada: pruebas de propiedades con entradas al azar (acá no se instala)"
+  - id: py-random
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "random, Generate pseudo-random numbers"
+    url: https://docs.python.org/3/library/random.html
+    ubicacion: "Notes on Reproducibility"
 fechaVerificacion: 2026-12-25

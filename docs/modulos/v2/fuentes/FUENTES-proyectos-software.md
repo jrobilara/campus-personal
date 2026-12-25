@@ -57,10 +57,11 @@
 | 1 | 0,1 no se representa exacto en binario | s-ejemplos | py-float | tutorial | WebFetch, cita literal |
 | 2 | `.gitignore` antes de empezar; commit por estado | s-git | progit | §2.2 | WebFetch |
 | 3 | `subTest`, `python -m unittest` | s-prueba-plata | py-unittest | subtests y CLI | WebFetch |
-| 4 | Técnicas de caja negra | s-mil | istqb | §4.2 | misma cita del tema pruebas-y-calidad, no reabierto |
+| 4 | Probar propiedades con entradas al azar; semilla fija | s-mil | hypothesis, py-random | portada; Notes on Reproducibility | WebFetch (hypothesis); random: leído por el verificador |
 
 - Contraejemplo de s-minimo (4 pagos contra 3) corrido. Salidas pegadas: corridas. Cada paso se corrió en orden: rojo donde el texto lo dice.
 - No probado: Windows, y el uso en una juntada real.
+- Ronda de verificación: la fila 4 cambia de fuente (ISTQB §4.2 no habla de casos al azar).
 
 ## pagina-que-se-publica-sola
 

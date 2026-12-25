@@ -36,3 +36,7 @@ En `s-repartir`:
 - nuevo: «los sueltos van de a uno y el punto de partida corre con cada gasto, así no cae siempre en el primero. No asegura un reparto parejo: son centavos.»
 
 Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 1 medio, 1 menor)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado, con otra fuente principal:** `s-mil` cita Hypothesis (pruebas de propiedades con entradas al azar, que es lo que hace el paso; acá no se instala) y queda también `py-random` para la semilla. ISTQB se quitó.
+- **H2, aceptado**, texto propuesto. Las 9 pruebas del YAML extraído pasan.
