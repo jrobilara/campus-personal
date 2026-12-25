@@ -1,0 +1,196 @@
+tarjetas:
+  - id: t-local-global
+    frente: ¿Qué diferencia hay entre un mínimo local y uno global?
+    dorso: El local es el menor de su vecindario; el global, el menor de toda la región factible.
+    fuente: boyd
+  - id: t-punto-critico
+    frente: ¿Qué cumple un extremo interior de una función derivable?
+    dorso: Sus derivadas parciales valen 0.
+    fuente: openstax-calc3
+  - id: t-silla
+    frente: En un punto crítico de $f(x,y)$ con $D < 0$, ¿qué hay?
+    dorso: Un punto silla.
+    fuente: openstax-calc3
+  - id: t-lagrange
+    frente: ¿Qué condición cumple un extremo de $f$ sobre $g = 0$, con $\nabla g \neq 0$?
+    dorso: $\nabla f = \lambda \nabla g$.
+    fuente: openstax-calc3
+  - id: t-multiplicador
+    frente: ¿Qué mide el multiplicador en el óptimo?
+    dorso: Cuánto cambia el valor óptimo por unidad de cambio en el lado derecho de la restricción.
+    fuente: boyd
+  - id: t-vertice
+    frente: En un problema lineal con óptimo en una región poligonal, ¿dónde alcanza con buscar?
+    dorso: En los vértices.
+    fuente: amp
+  - id: t-precio-sombra
+    frente: ¿Qué es el precio sombra de un recurso?
+    dorso: Lo que mejora el óptimo por cada unidad más de ese recurso, dentro de un rango.
+    fuente: amp
+  - id: t-convexidad
+    frente: ¿Qué garantiza minimizar una función convexa sobre un conjunto convexo?
+    dorso: Que todo mínimo local es global.
+    fuente: boyd
+  - id: t-redondeo
+    frente: ¿Por qué no alcanza con redondear la solución de un problema lineal para obtener la entera?
+    dorso: Puede quedar fuera de la región o lejos del óptimo entero.
+    fuente: amp
+
+ejercicios:
+  - id: e-vertices-lp
+    tipo: numerico
+    enunciado: Maximizá $z = 3x + 4y$ con $x + y \le 10$, $x + 2y \le 16$, $x, y \ge 0$. ¿Cuánto vale $z$ en el óptimo?
+    respuesta: 36
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      Vértices: $(0,0)$, $(10,0)$, $(4,6)$ y $(0,8)$, con $z$ = 0, 30, 36 y 32. Gana $(4,6)$.
+    erroresComunes:
+      - valor: 32
+        explicacion: Te quedaste en $(0,8)$ sin mirar el cruce de las dos restricciones.
+      - valor: 40
+        explicacion: $(0,10)$ no cumple $x + 2y \le 16$.
+    fuente: amp
+  - id: e-precio-sombra
+    tipo: numerico
+    enunciado: En el mismo problema ($\max 3x+4y$, $x+y \le 10$, $x+2y \le 16$, $x, y \ge 0$), el primer límite pasa de 10 a 11. ¿Cuánto sube el óptimo?
+    respuesta: 2
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      El cruce se mueve a $(6,5)$, con $z = 38$. Sube 2.
+    erroresComunes:
+      - valor: 3
+        explicacion: Sumaste el coeficiente de $x$ sin ver que el segundo límite obliga a bajar $y$.
+      - valor: 38
+        explicacion: Ese es el óptimo nuevo; se pedía cuánto subió.
+    fuente: amp
+  - id: e-producto-lagrange
+    tipo: numerico
+    enunciado: Con $x + y = 10$, ¿cuál es el máximo de $f = xy$?
+    respuesta: 25
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      $(y, x) = \lambda(1,1)$ da $x = y = 5$, con $\lambda = 5$ y $f = 25$. Es máximo porque sobre la recta $f = x(10-x)$ es una parábola hacia abajo.
+    erroresComunes:
+      - valor: 5
+        explicacion: Ese es el valor de $x$ (y también de $\lambda$), no el de $f$.
+    fuente: openstax-calc3
+  - id: e-mochila
+    tipo: opcion-multiple
+    enunciado: En una mochila entran 10 kg. Hay un objeto de 6 kg que vale 30 y dos de 5 kg que valen 20 cada uno, y no se pueden partir. ¿Cuál es el valor máximo?
+    opciones:
+      - texto: "40, con los dos de 5 kg"
+        correcta: true
+        explicacion: Entran justo y suman más que cualquier otra combinación.
+      - texto: "30, con el de 6 kg, que rinde más por kilo"
+        explicacion: Esa es la heurística codiciosa; deja 4 kg sin usar.
+      - texto: "50, con el de 6 kg y uno de 5 kg"
+        explicacion: Pesan 11 kg y no entran.
+      - texto: "46, completando los 4 kg libres con parte de un objeto de 5 kg"
+        explicacion: Eso permite partir objetos, que es la relajación sin enteros.
+    fuente: amp
+  - id: e-orden-hessiano
+    tipo: ordenar
+    enunciado: Ordená los pasos para clasificar un extremo de $f(x,y)$ cuando el criterio de la segunda derivada decide.
+    pasos:
+      - Calcular las derivadas parciales primeras.
+      - Igualar las dos a 0 y resolver el sistema para hallar los puntos críticos.
+      - Evaluar en cada punto las derivadas segundas y armar D.
+      - Mirar el signo de D y, si es positivo, el signo de la derivada segunda respecto de x.
+    explicacion: Las segundas se evalúan en puntos críticos, que recién existen después de anular las primeras. El signo de la segunda respecto de x solo dice algo si D es positivo.
+    fuente: openstax-calc3
+  - id: e-parejas-tipos
+    tipo: emparejar
+    enunciado: Uní cada situación con la herramienta que corresponde.
+    pares:
+      - { izquierda: 'Extremos de una función derivable sin restricciones', derecha: 'Gradiente nulo y hessiano' }
+      - { izquierda: 'Extremos sobre una curva dada por una ecuación', derecha: 'Multiplicadores de Lagrange' }
+      - { izquierda: 'Objetivo y desigualdades lineales en dos variables', derecha: 'Comparar los vértices de la región' }
+      - { izquierda: 'Lo anterior, pero las variables son enteras', derecha: 'Ramificar y acotar' }
+    distractores: ['Redondear la solución sin enteros']
+    explicacion: Redondear puede dar un punto que no cumple o lejos del óptimo.
+    fuente: amp
+
+casos: []
+
+problemas:
+  - id: p-tu-lp
+    enunciado: |
+      Armá un problema de dos variables y dos límites de tu semana (por ejemplo, horas de estudio y de trabajo, con un máximo de horas y de energía). Dibujá la región, evaluá los vértices y calculá el precio sombra subiendo cada límite en 1. Comprobalo en Python probando todos los puntos enteros.
+    fuente: amp
+    ubicacion: "cap. 2 y 3"
+    dificultad: intermedio
+  - id: p-descenso-partidas
+    enunciado: |
+      En Python puro, hacé descenso por gradiente sobre $x^4 - 3x^2 + x$ con tasa 0,05 y 500 pasos desde 41 puntos entre $-2$ y $2$. Contá cuántos terminan en cada mínimo y dónde está la frontera. Después repetí con tasa 0,15 y fijate si todos llegan a un mínimo.
+    fuente: boyd
+    ubicacion: "§1.4.1"
+    dificultad: intermedio
+  - id: p-lata
+    enunciado: |
+      Una lata cilíndrica tiene que contener 1 litro ($1000$ cm³). Hallá con Lagrange el radio y la altura que gastan menos material (dos tapas y el costado), y comprobá que la altura sale igual al diámetro.
+    fuente: openstax-calc3
+    ubicacion: "§4.8"
+    dificultad: avanzado
+
+trivia:
+  - id: q-local-convexa
+    pregunta: Minimizás una función convexa sobre una región convexa y hallás un mínimo local. ¿Qué es?
+    opciones:
+      - { texto: "También un mínimo global", correcta: true }
+      - { texto: "Siempre el único mínimo" }
+      - { texto: "Un punto silla" }
+      - { texto: "Un máximo del borde" }
+    explicacion: Es global, aunque puede haber otros puntos con el mismo valor.
+    dificultad: basico
+    fuente: boyd
+    ubicacion: "§4.2.2"
+  - id: q-discriminante
+    pregunta: En un punto crítico, D = 5 y la derivada segunda en x es −2. ¿Qué es?
+    opciones:
+      - { texto: "Un máximo local", correcta: true }
+      - { texto: "Un mínimo local" }
+      - { texto: "Un punto silla" }
+      - { texto: "No se puede decidir" }
+    explicacion: D positivo asegura un extremo y la segunda negativa dice que curva hacia abajo.
+    dificultad: basico
+    fuente: openstax-calc3
+    ubicacion: "§4.7"
+  - id: q-hora-extra
+    pregunta: El precio sombra de la hora es 2 y te ofrecen una hora extra a 3, además de lo que ya pagás. ¿Conviene?
+    opciones:
+      - { texto: "No, suma 2 y cuesta 3", correcta: true }
+      - { texto: "Sí, ganás 3 más" }
+      - { texto: "Sí, ganás 5 más" }
+      - { texto: "Sí, porque toda hora extra suma" }
+    explicacion: El precio sombra es lo máximo que conviene pagar por una unidad más.
+    dificultad: intermedio
+    fuente: amp
+    ubicacion: "cap. 3"
+  - id: q-recurso-sobrante
+    pregunta: En el óptimo te sobra tela. ¿Cuánto vale el precio sombra de la tela?
+    opciones:
+      - { texto: "0", correcta: true }
+      - { texto: "1" }
+      - { texto: "Lo que deja un producto" }
+      - { texto: "Los metros que sobran" }
+    explicacion: Tener más de algo que ya sobra no cambia el óptimo.
+    dificultad: intermedio
+    fuente: amp
+    ubicacion: "cap. 3"
+  - id: q-entera-relajada
+    pregunta: En un problema de maximizar, ¿cómo es el óptimo entero comparado con el óptimo sin pedir enteros?
+    opciones:
+      - { texto: "Menor o igual", correcta: true }
+      - { texto: "Mayor o igual" }
+      - { texto: "Es el mismo redondeado" }
+      - { texto: "No tienen ninguna relación" }
+    explicacion: Los puntos enteros son parte de la región sin enteros, así que no pueden superarla.
+    dificultad: avanzado
+    fuente: amp
+    ubicacion: "cap. 9"

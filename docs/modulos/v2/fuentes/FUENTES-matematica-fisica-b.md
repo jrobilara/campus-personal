@@ -35,3 +35,18 @@ No usé MML (el PDF supera el límite de descarga de la herramienta).
 Los PDF de Moler son uno por capítulo, todos en mathworks.com/content/dam/mathworks/mathworks-dot-com/moler/ (zeros, interp, odes, lu); la fuente del frontmatter apunta al de raíces. Todas las tablas y números salen de scripts propios (Python puro): paso óptimo sobre 401 puntos con semilla 3 y tres funciones.
 Inventado: el caso del microcontrolador y los ejemplos.
 Prerrequisito `informatica/sistemas-de-numeracion`: está en la rama `contenido/informatica`, no en esta; el build estricto va a marcarlo hasta integrar.
+
+## optimizacion
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Criterio de D, extremos en región cerrada y acotada. | Formal, q-discriminante, e-orden-hessiano | openstax-calc3 | §4.7 | Página leída; ejemplo con script. |
+| 2 | Teorema de Lagrange con gradiente de g no nulo; se comparan candidatos. | Formal | openstax-calc3 | §4.8 (la sección no interpreta λ) | Página leída; barrido del círculo. |
+| 3 | Multiplicador como sensibilidad. | Formal, t-multiplicador | boyd | §5.6.3 | Texto del PDF. El signo del texto es para ∇f = λ∇g; Boyd usa otra convención (minimizar con desigualdades). |
+| 4 | Convexidad, hessiano, local = global, PL como caso convexo, dualidad débil. | Formal, q-local-convexa | boyd | §3.1.1, §3.1.4, §4.2.2, §4.3, §5.2.2 | §3.1.4 y §4.2.2 leídas en el texto; las demás por índice y pasaje. |
+| 5 | Vértices y simplex. | Formal, t-vertice | amp | cap. 2 | Texto del PDF. |
+| 6 | Precio sombra y rangos. | Formal, t-precio-sombra | amp | cap. 3, §3.2 | Definición leída; números recalculados. |
+| 7 | Entera: redondear falla; ramificar y acotar. | Formal, q-entera-relajada | amp | cap. 9 (tabla 9.1 y §9.5) | Texto del PDF; enumeración. |
+
+Los capítulos de AMP son PDF en web.mit.edu/15.053/www/AMP-Chapter-02.pdf, -03 y -09; los autores completos (nombres de pila) no figuran en la página.
+El ejemplo entero (5x+8y) es el de la tabla 9.1 de AMP. Inventado: el taller, la mochila, las cuentas de los ejercicios. Genético: 300 semillas con `evolucionar` del propio simulador. Descenso: trayectorias con script.
+El escritor no abrió 15.053 (OCW) ni Hillier.

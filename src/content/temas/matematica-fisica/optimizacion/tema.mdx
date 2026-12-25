@@ -1,0 +1,169 @@
+---
+titulo: "Optimización: lo mejor posible con lo que hay"
+area: matematica-fisica
+orden: 11
+resumen: Cómo encontrar el máximo o el mínimo cuando hay límites. Extremos con hessiano y Lagrange, programación lineal por vértices, qué vale una hora más y por qué redondear engaña.
+materias:
+  - carrera: ing-informatica
+    codigo: "3639"
+    nombre: Análisis Matemático III
+prerrequisitos: [matematica-fisica/derivadas-y-gradiente, matematica-fisica/vectores-y-matrices]
+nivel: avanzado
+minutos: 15
+fuentes:
+  - id: openstax-calc3
+    tipo: libro
+    autor: Gilbert Strang y Edwin Herman
+    titulo: Calculus Volume 3
+    edicion: OpenStax, 2016 (versión libre)
+    editorial: OpenStax
+    ubicacion: "§4.7 y §4.8"
+    url: https://openstax.org/books/calculus-volume-3/pages/4-7-maxima-minima-problems
+  - id: boyd
+    tipo: libro
+    autor: Stephen Boyd y Lieven Vandenberghe
+    titulo: Convex Optimization
+    edicion: Cambridge University Press, 2004 (PDF libre)
+    editorial: Cambridge University Press
+    ubicacion: "§3.1, §4.2, §4.3, §5.2 y §5.6"
+    url: https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf
+  - id: amp
+    tipo: libro
+    autor: Stephen P. Bradley, Arnoldo C. Hax y Thomas L. Magnanti
+    titulo: Applied Mathematical Programming
+    edicion: Addison-Wesley, 1977 (capítulos libres en MIT)
+    editorial: Addison-Wesley
+    ubicacion: "cap. 2, 3 y 9"
+    url: https://web.mit.edu/15.053/www/AMP.htm
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="40 horas, 60 metros y dos productos">
+
+Tenés un taller chico. Esta semana hay 40 horas de costura y 60 metros de tela. Una mochila lleva 2 horas y 2 metros, y deja 5 (en miles de pesos). Una riñonera lleva 1 hora y 2 metros, y deja 3.
+
+"Hagamos solo mochilas, que dejan más": salen 20 y ganás 100. "Solo riñoneras, que se hacen rápido": salen 30 y ganás 90. Hay una mezcla mejor que las dos.
+
+Y mañana alguien te ofrece una hora extra de costura a un precio. ¿Cuánto es lo máximo que conviene pagar?
+
+</CasoReal>
+
+<Intuicion>
+
+Optimizar es elegir **variables** (cuántas de cada una) para que una **función objetivo** (la ganancia) sea lo más grande o lo más chica posible, respetando **restricciones** (*constraints*). Los puntos que las respetan forman la **región factible**.
+
+Hay dos clases de "mejor". Un **mínimo local** es el mejor de su vecindario. El **global** es el mejor de todos.
+
+<SimFuncion
+  consigna="Con x₀ = 0,15 apretá '10 pasos' cinco veces y anotá en qué pozo termina. Repetí con x₀ = 0,2. ¿Qué hay entre esos dos puntos? ¿Cuál de los dos pozos es el global?"
+  titulo="Un pasito al costado cambia el resultado"
+  modo="descenso"
+  funcion="doble-pozo"
+  x0={0.15}
+  tasa={0.05}
+/>
+
+Entre 0,15 y 0,2 está la cima que separa los dos valles. El que baja mirando solo la pendiente termina donde lo dejó su punto de partida.
+
+<Analogia titulo="Un bol y una huevera">
+
+Soltás una bolita en un bol: termina en el fondo, la sueltes donde la sueltes. En una huevera queda en el hueco que le tocó. Una función **convexa** es el bol. La analogía exagera en un punto: un bol con fondo plano tiene muchos mínimos, todos igual de buenos, y una función como $e^x$ baja siempre sin tocar fondo.
+
+</Analogia>
+
+Con una ganancia lineal y límites lineales, la región es un polígono y la función es un plano inclinado. En un plano inclinado no hay cimas en el medio: si hay un mejor punto, hay uno en una esquina.
+
+Cuando no hay forma de recorrer todo ni un método exacto que sirva, se usan **heurísticas**: buscan bien, sin garantizar el óptimo.
+
+<SimAprendizaje
+  modo="genetico"
+  consigna="La mejor tira es toda de unos y lo sabés de antemano. Apretá '20 generaciones': ¿llegó? Poné la mutación en 0 %, apretá el botón cinco veces y mirá si sigue mejorando."
+  titulo="Una heurística frente a un óptimo conocido"
+/>
+
+El simulador usa una semilla fija, así que una corrida es una anécdota. Repetido con 300 semillas (tira de 20, población 20): con mutación de 2 % las 300 llegan antes de la generación 100 (la mitad, en 15 o menos); con 0 %, solo 26.
+
+</Intuicion>
+
+<Formal>
+
+### Extremos libres: gradiente y hessiano
+
+En un máximo o mínimo interior de una función derivable, las derivadas parciales valen 0: son los **puntos críticos**. Para $f(x,y)$ se calcula $D = f_{xx}f_{yy} - f_{xy}^2$, el determinante del **hessiano**<Cita f="openstax-calc3" loc="§4.7" />:
+
+| En el punto crítico | Es |
+|---|---|
+| $D > 0$ y $f_{xx} > 0$ | mínimo local |
+| $D > 0$ y $f_{xx} < 0$ | máximo local |
+| $D < 0$ | punto silla |
+| $D = 0$ | el criterio no decide |
+
+Ejemplo: $f = x^3 + y^3 - 3xy$. De $3x^2 = 3y$ y $3y^2 = 3x$ salen $(0,0)$ y $(1,1)$, y $D = 36xy - 9$. En $(0,0)$, $D = -9$: silla. En $(1,1)$, $D = 27$ y $f_{xx} = 6$: mínimo local, con $f = -1$. No es global: $f(-3,-3) = -81$.
+
+En una región cerrada y acotada, con $f$ continua, se comparan los puntos críticos de adentro con lo mejor del **borde**<Cita f="openstax-calc3" loc="§4.7" />.
+
+### Con una restricción: Lagrange
+
+Para buscar extremos de $f$ sobre la curva $g(x,y) = 0$, en un extremo con $\nabla g \neq 0$ los gradientes quedan alineados<Cita f="openstax-calc3" loc="§4.8" />:
+
+<Formula nombre="Multiplicador de Lagrange" tex="\nabla f = \lambda\,\nabla g, \qquad g = 0">
+
+$\lambda$ es el **multiplicador**. El sistema da candidatos: cuál es máximo y cuál mínimo se decide comparando $f$<Cita f="openstax-calc3" loc="§4.8" />.
+
+</Formula>
+
+Ejercicio tipo parcial: extremos de $f = x + 2y$ sobre $x^2 + y^2 = 5$. De $(1,2) = \lambda(2x, 2y)$ salen $x = \frac{1}{2\lambda}$, $y = \frac1\lambda$. En la restricción: $\frac{5}{4\lambda^2} = 5$, así que $\lambda = \pm\frac12$. Con $\lambda = \frac12$ es $(1,2)$, $f = 5$ (máximo). Con $\lambda = -\frac12$ es $(-1,-2)$, $f = -5$ (mínimo). Un círculo es cerrado y acotado, así que los dos existen.
+
+**Qué significa $\lambda$:** cuánto cambia el valor óptimo por unidad que aflojás la restricción<Cita f="boyd" loc="§5.6.3" />. Con $x^2 + y^2 = c$ el máximo es $\sqrt{5c}$, y su derivada en $c = 5$ es $\frac12 = \lambda$. El signo depende de cómo escribas la restricción.
+
+### Programación lineal
+
+$$
+\max\; z = 5x + 3y \quad \text{con } 2x + y \le 40,\;\; 2x + 2y \le 60,\;\; x, y \ge 0
+$$
+
+Los vértices salen de cruzar las rectas de a dos y quedarse con los que cumplen todo:
+
+| Vértice | $z = 5x + 3y$ |
+|---|---|
+| $(0,0)$ | 0 |
+| $(20,0)$ | 100 |
+| $(10,20)$ | **110** |
+| $(0,30)$ | 90 |
+
+10 mochilas y 20 riñoneras. El **simplex** no prueba todos los vértices: parte de uno y pasa a otro que mejora (o no empeora) hasta que no quede mejora<Cita f="amp" loc="cap. 2" />. Acá puede ir $(0,0) \to (20,0) \to (10,20)$.
+
+<Ojo>
+
+"El óptimo está en un vértice" no quiere decir que sea único. Si cada producto dejara 5, valdría lo mismo todo el lado entre $(10,20)$ y $(0,30)$: 150. Y una región vacía o no acotada puede no tener óptimo.
+
+</Ojo>
+
+### Cuánto vale una hora más
+
+El **precio sombra** (*shadow price*) de una restricción es cuánto cambia el óptimo por unidad más de ese recurso, con todo lo demás igual<Cita f="amp" loc="cap. 3" />. Con 41 horas el vértice se mueve a $(11,19)$ y $z = 112$: la hora vale 2. Con 61 metros, $(9{,}5;\ 21)$ y $z = 110{,}5$: el metro vale 0,5. Pagar más de eso por el recurso extra no conviene.
+
+Vale dentro de un rango<Cita f="amp" loc="cap. 3" />: para las horas, de 30 a 60. Pasadas las 60 falta tela y una hora más no suma nada.
+
+**Dualidad en una idea:** ponele precio $a \ge 0$ a la hora y $b \ge 0$ al metro. Si cada producto "cuesta" en recursos al menos lo que deja ($2a + 2b \ge 5$ y $a + 2b \ge 3$), ningún plan gana más que $40a + 60b$<Cita f="boyd" loc="§5.2.2" />. Con $a = 2$ y $b = 0{,}5$ la cota es 110: la misma que alcanzó el vértice, y eso prueba que es óptimo.
+
+### Enteros: redondear falla
+
+Con $\max z = 5x + 8y$, $x + y \le 6$, $5x + 9y \le 45$ y enteros<Cita f="amp" loc="cap. 9" />:
+
+| Solución | Punto | $z$ |
+|---|---|---|
+| sin pedir enteros | $(2{,}25;\ 3{,}75)$ | 41,25 |
+| redondeando | $(2, 4)$ | no cumple: $5\cdot2 + 9\cdot4 = 46$ |
+| el entero cumplidor más cercano | $(2, 3)$ | 34 |
+| óptimo entero | $(0, 5)$ | 40 |
+
+El óptimo entero está lejos. Se busca con métodos como **ramificar y acotar** (*branch and bound*)<Cita f="amp" loc="§9.5" />.
+
+### Convexidad
+
+Un conjunto es convexo si contiene el segmento entre dos puntos cualesquiera suyos. Una $f$ es convexa si, sobre un dominio convexo, nunca queda por encima de la cuerda<Cita f="boyd" loc="§3.1.1" />. Si es dos veces derivable (dominio abierto), alcanza con que el hessiano sea semidefinido positivo en todo el dominio<Cita f="boyd" loc="§3.1.4" />.
+
+En un problema de minimizar una función convexa sobre un conjunto convexo, **todo mínimo local es global**<Cita f="boyd" loc="§4.2.2" />. La programación lineal es un caso<Cita f="boyd" loc="§4.3" />. No promete que haya mínimo ni que sea único. La cúbica de arriba no es convexa: su hessiano en $(0,0)$ tiene $D < 0$.
+
+</Formal>
