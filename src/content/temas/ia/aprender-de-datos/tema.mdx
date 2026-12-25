@@ -1,0 +1,230 @@
+---
+titulo: "Aprender de datos: clasificar y predecir"
+area: ia
+orden: 1
+resumen: "Cuando no hay una regla escrita, se la saca de ejemplos: regresión, regresión logística, vecinos cercanos y k-medias, con una línea de base que hay que ganarle."
+materias:
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+  - carrera: ing-informatica
+    codigo: "3664"
+    nombre: Inteligencia Artificial
+  - carrera: ing-informatica
+    codigo: "3656"
+    nombre: Estadística Aplicada
+prerrequisitos: [analisis-datos/regresion-y-causalidad, matematica-fisica/derivadas-y-gradiente]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: cornell-intro
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780 Machine Learning for Intelligent Systems, lectura 1: Supervised Learning"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote01_MLsetup.html
+    edicion: Fall 2018
+    academica: true
+  - id: cornell-knn
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780, lectura 2: k-nearest neighbors"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote02_kNN.html
+    edicion: Fall 2018
+    academica: true
+  - id: cornell-logistica
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780, lectura 6: Logistic Regression"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote06.html
+    edicion: Fall 2018
+    academica: true
+  - id: skl-lineal
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Linear Models"
+    url: https://scikit-learn.org/1.7/modules/linear_model.html
+    edicion: "1.7"
+    ubicacion: "Ordinary Least Squares y Logistic Regression"
+  - id: skl-coeficientes
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "Common pitfalls in the interpretation of coefficients of linear models"
+    url: https://scikit-learn.org/1.7/auto_examples/inspection/plot_linear_model_coefficient_interpretation.html
+    edicion: "1.7"
+  - id: skl-escalado
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Preprocessing data"
+    url: https://scikit-learn.org/1.7/modules/preprocessing.html
+    edicion: "1.7"
+    ubicacion: "Standardization"
+  - id: skl-calibracion
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Probability calibration"
+    url: https://scikit-learn.org/1.7/modules/calibration.html
+    edicion: "1.7"
+  - id: skl-clusters
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Clustering, K-means"
+    url: https://scikit-learn.org/1.7/modules/clustering.html
+    edicion: "1.7"
+    ubicacion: "K-means"
+  - id: google-sesgos
+    tipo: doc-oficial
+    autor: Google for Developers
+    titulo: "Machine Learning Crash Course: Fairness, types of bias"
+    url: https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="¿Quién se va a dar de baja?">
+
+Trabajás en una empresa de servicios por abono. El lunes te piden una lista: los clientes que probablemente se den de baja este mes, para llamarlos antes. Hay tres años de historia en la base: antigüedad, reclamos, cuánto pagan y si se fueron o no.
+
+Nadie puede escribir la regla. "El que reclama mucho se va" suena bien, pero ¿cuánto es mucho? ¿Y el que lleva cinco años y reclamó dos veces? Si la regla existe, está escondida en los datos.
+
+Y cuando tengas un modelo, alguien va a preguntar si sirve. ¿Contra qué lo comparás?
+
+</CasoReal>
+
+<Intuicion>
+
+En una **regla escrita** vos ponés las condiciones: `if reclamos > 3`. En una **regla aprendida** le das al programa ejemplos ya resueltos y un algoritmo busca la función que mejor los reproduce<Cita f="cornell-intro" loc="Supervised Learning" />.
+
+Cada cliente es un **ejemplo**. Lo que sabés de él son las **variables** (*features*). Lo que querés adivinar es la **etiqueta** (*label*): se fue o se quedó.
+
+<Analogia titulo="El que atiende el mostrador hace diez años">
+
+No tiene un reglamento, pero después de ver miles de casos huele cuál cliente se va. Aprendió comparando lo que veía con lo que pasó después. Un modelo hace algo parecido, con una diferencia incómoda: solo sabe lo que estaba en los datos. Si esa persona nunca vio un cliente empresa, no opines que va a acertar con uno.
+
+</Analogia>
+
+Tres familias, según qué le das:
+
+- **Supervisado:** ejemplos con su respuesta. Si la respuesta es una categoría es **clasificación**; si es un número, **regresión**<Cita f="cornell-intro" loc="Label spaces" />.
+- **No supervisado:** datos sin respuesta; buscás estructura, por ejemplo grupos de clientes parecidos.
+- **Por refuerzo** (*reinforcement learning*): un agente prueba acciones y recibe premios o castigos. Este tema no entra ahí.
+
+"Aprender" suele ser achicar un número que mide cuánto se equivoca el modelo: la **función de pérdida** (*loss*). Cero es acertar todo en esos datos<Cita f="cornell-intro" loc="Loss Functions" />. Acá la pérdida es el error cuadrático de una recta con un solo peso:
+
+<SimFuncion
+  modo="descenso"
+  consigna="Con la tasa en 0,1 tocá «10 pasos»: ¿cerca de qué w queda? Reiniciá, llevá la tasa a alrededor de 1,3 y repetí. ¿Qué cambió?"
+  titulo="Entrenar es bajar la pérdida"
+  funcion="error-cuadratico"
+  x0={3}
+  tasa={0.1}
+/>
+
+Lo que tenés que notar: con la tasa chica, w se arrima al mínimo (cerca de 1,97). Con la tasa demasiado grande, cada paso se pasa de largo y la pérdida crece.
+
+<Ojo titulo="Antes de festejar, poné una línea de base">
+
+Si de 400 clientes se van 123, decir siempre "se queda" acierta el 69 %. Un modelo que no le gane a eso no aporta nada. La **línea de base** (*baseline*) es el predictor tonto que hay que superar: la categoría más común, o el promedio si predecís un número<Cita f="cornell-knn" loc="Best constant predictor" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Regresión lineal múltiple
+
+Predice un número como una suma ponderada de las variables más una constante. Los pesos salen de minimizar la suma de los cuadrados de los errores (mínimos cuadrados)<Cita f="skl-lineal" loc="Ordinary Least Squares" />. Cada peso dice cuánto cambia la predicción al subir esa variable **dejando las otras fijas**. No dice qué pasa si vos la cambiás en el mundo<Cita f="skl-coeficientes" loc="conditional dependencies" />, y si dos variables van casi juntas los pesos se vuelven inestables<Cita f="skl-lineal" loc="multicollinearity" />.
+
+### Regresión logística
+
+A pesar del nombre, clasifica<Cita f="skl-lineal" loc="Logistic Regression" />. Calcula la misma suma ponderada $z$ (el **logit**) y la pasa por la curva logística, que la aplasta entre 0 y 1:
+
+<Formula nombre="Regresión logística" tex="p = \frac{1}{1 + e^{-z}}, \quad z = b_0 + b_1 x_1 + \dots + b_n x_n">
+
+donde $p$ es la probabilidad estimada de la clase positiva (acá, la baja). Despejando, $z = \ln\frac{p}{1-p}$: el logaritmo de las chances. Los pesos se ajustan buscando que las etiquetas observadas resulten lo más probables posible, con un método iterativo como el descenso por gradiente<Cita f="cornell-logistica" loc="MLE" />.
+
+</Formula>
+
+<SimFuncion
+  modo="tangente"
+  consigna="Con x = 0 la curva vale 0,5. Llevá x a 4: ¿cuánto vale f(x) y cuánto la derivada? ¿Dónde cambia más rápido la probabilidad?"
+  titulo="La curva logística"
+  funcion="logistica"
+  x0={0}
+  mostrarSecante={false}
+/>
+
+Para decidir hace falta un **umbral** (*threshold*): "si $p \ge 0{,}5$, llamalo". El 0,5 es una convención, no una ley: cómo elegirlo está en el tema siguiente.
+
+Que una salida esté entre 0 y 1 no la vuelve una probabilidad confiable. Un clasificador está **calibrado** si, entre los casos a los que les puso 0,8, alrededor del 80 % termina siendo positivo. La regresión logística suele salir bastante bien calibrada cuando el modelo se ajusta a los datos; otros modelos, menos<Cita f="skl-calibracion" />.
+
+Ajusté una sobre 600 clientes **inventados** (el generador está en el código de más abajo): el peso de "reclamos" dio 0,85, o sea que cada reclamo más multiplica las chances de baja por $e^{0{,}85} \approx 2{,}33$, con lo demás fijo. Eso sirve para predecir. No prueba que evitar un reclamo evite una baja, por lo mismo que viste en [correlación y causa](/campus-personal/analisis-datos/regresion-y-causalidad/)<Cita f="skl-coeficientes" loc="causality" />.
+
+### Vecinos más cercanos (kNN)
+
+No ajusta pesos. Para un cliente nuevo busca los $k$ más parecidos del entrenamiento y vota<Cita f="cornell-knn" loc="k-NN classifier" />. "Parecido" es una distancia, y de qué distancia uses depende todo<Cita f="cornell-knn" loc="Distance function" />. Si $k$ es igual a la cantidad de ejemplos, contesta siempre la categoría más común: vuelve a la línea de base<Cita f="cornell-knn" loc="k = n" />.
+
+El problema de las unidades: el gasto va de 5000 a 50 000 pesos y los reclamos de 0 a 5. En la distancia, mil pesos de diferencia pesan muchísimo más que cinco reclamos. **Escalar** (*standardization*) es restar la media y dividir por el desvío de cada variable, para que todas jueguen en una escala comparable<Cita f="skl-escalado" loc="Standardization" />. Acá el gasto no influye en la baja, así que sin escalar el ruido tapa la señal:
+
+```python
+import math, random
+
+def clientes(n, rng):
+    datos = []
+    for _ in range(n):
+        antiguedad = rng.randint(1, 60)            # meses como cliente
+        reclamos = rng.choices(range(6), weights=[40, 25, 15, 10, 6, 4])[0]
+        gasto = rng.randint(5000, 50000)           # pesos por mes; no influye en la baja
+        z = -0.5 - 0.06 * antiguedad + 0.9 * reclamos
+        baja = 1 if rng.random() < 1 / (1 + math.exp(-z)) else 0
+        datos.append(([antiguedad, reclamos, gasto], baja))
+    return datos
+
+rng = random.Random(7)
+entrena, prueba = clientes(600, rng), clientes(400, rng)
+
+def knn(ejemplos, x, k=15):
+    cerca = sorted(ejemplos, key=lambda e: math.dist(e[0], x))[:k]
+    return 1 if sum(baja for _, baja in cerca) > k / 2 else 0
+
+def exactitud(predecir, datos):
+    return sum(predecir(x) == baja for x, baja in datos) / len(datos)
+
+# media y desvío: se calculan SOLO con el entrenamiento
+columnas = list(zip(*[x for x, _ in entrena]))
+media = [sum(c) / len(c) for c in columnas]
+desvio = [math.sqrt(sum((v - m) ** 2 for v in c) / len(c)) for c, m in zip(columnas, media)]
+escalar = lambda x: [(v - m) / s for v, m, s in zip(x, media, desvio)]
+entrena_esc = [(escalar(x), baja) for x, baja in entrena]
+
+print("bajas en la prueba:", sum(b for _, b in prueba), "de", len(prueba))
+print("decir siempre 'se queda':", exactitud(lambda x: 0, prueba))
+print("15 vecinos sin escalar:  ", exactitud(lambda x: knn(entrena, x), prueba))
+print("15 vecinos escalado:     ", exactitud(lambda x: knn(entrena_esc, escalar(x)), prueba))
+```
+
+Con Python 3.12.3 sale:
+
+```text
+bajas en la prueba: 123 de 400
+decir siempre 'se queda': 0.6925
+15 vecinos sin escalar:   0.635
+15 vecinos escalado:      0.765
+```
+
+Sin escalar queda **por debajo** de la línea de base. La regresión logística, con los mismos datos, acierta 0,7775. Eso no la hace mejor en general: estos datos se generaron justamente con una fórmula logística.
+
+### k-medias (*k-means*)
+
+Es no supervisado: agrupa sin etiquetas. Elegís $k$, se ponen $k$ centros y se repiten dos pasos: cada punto va al centro más cercano y cada centro se mueve al promedio de sus puntos, hasta que casi no se mueven. Siempre termina, pero puede quedar en un mínimo local según dónde arranque, así que se prueba varias veces<Cita f="skl-clusters" loc="K-means" />. También usa distancias (escalá) y anda mal con grupos alargados o de formas raras<Cita f="skl-clusters" loc="inertia drawbacks" />. Los grupos que salen no traen nombre ni prueban que existan "tipos de cliente".
+
+<Profundizar titulo="Los datos también se equivocan">
+
+Un modelo aprende lo que le mostraste, con sus defectos<Cita f="google-sesgos" />:
+
+- **Sesgo histórico:** los datos repiten desigualdades de cuando se juntaron.
+- **Sesgo de selección:** la muestra no se parece a donde vas a usar el modelo. Si solo registrás la baja de quien llamó para avisar, los que dejaron de pagar en silencio no existen.
+- **Sesgo de confirmación:** ordenás los datos para que digan lo que ya creías.
+
+</Profundizar>
+
+</Formal>
