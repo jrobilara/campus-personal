@@ -35,3 +35,9 @@ Armado desde una carpeta vacía con los bloques del YAML. Python 3.12.3, Linux. 
 - nuevo: «(de costado: 17 cm con 1 m de largo, 14 con 80, 10 con 60 y 7 con 40)»
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado:** la cifra 95/88 salió del texto; queda tu redacción, con `U_LARGO`.
+- **H2, aceptado, con fuente:** `s-recta` cita ahora las notas de PHYS 109 (UBC), que dan el ajuste con pesos 1/δy² y δm; la abrí (PDF, «Weighted fit to a line with a non-zero intercept»). H.3 salió de las fuentes. El agrandado por chi² sigue dicho como elección propia.
+- **H3, aceptado:** 17, 14, 10 y 7 cm.
+- Vuelto a correr desde carpeta vacía: `analisis.py` (mismas cifras, no pisa) y `grande.py`.

@@ -33,11 +33,11 @@ pasos:
     detalle: |-
       El largo L va desde el apoyo hasta el centro de la tuerca (de todo el racimo, si son varias), con ella colgando quieta. No hasta el nudo ni hasta el borde de abajo.
 
-      Vas a usar cuatro largos, cerca de 40, 60, 80 y 100 cm. No hace falta que sean redondos: hace falta que anotes el que quedó, en metros y con milímetros. Apostá a errarle 2 mm o menos y anotalo como tu incertidumbre; si sospechás que le errás 4 mm, decilo después en el programa. Probé con experimentos simulados: si el error real es el doble del declarado, el intervalo que debería acertar 95 de cada 100 veces acierta 88.
+      Vas a usar cuatro largos, cerca de 40, 60, 80 y 100 cm. No hace falta que sean redondos: hace falta que anotes el que quedó, en metros y con milímetros. Apostá a errarle 2 mm o menos y anotalo como tu incertidumbre; si sospechás que le errás 4 mm, decilo después en el programa (`U_LARGO`). Si declarás menos error del que tenés, el ± sale chico y promete más de lo que cumple.
   - id: s-cronometrar
     titulo: "Cronometrá 20 oscilaciones, cinco veces"
     detalle: |-
-      Apartá la tuerca unos 10° (17 cm de costado con 1 m de largo) y soltala sin empujar. Tiene que ir y volver en un plano, sin hacer círculos.
+      Apartá la tuerca unos 10° (de costado: 17 cm con 1 m de largo, 14 con 80, 10 con 60 y 7 con 40) y soltala sin empujar. Tiene que ir y volver en un plano, sin hacer círculos.
 
       Dejá pasar dos o tres vaivenes. Arrancá el cronómetro cuando cruza el punto más bajo diciendo «cero», y contá uno cada vez que vuelve a cruzarlo en el mismo sentido. Parás en «veinte». El punto más bajo es el mejor para disparar: ahí pasa rápido y se ve el instante. Marcalo con una raya en la pared o una pata de silla.
 
@@ -125,7 +125,7 @@ pasos:
   - id: s-recta
     titulo: "Ajustá la recta, con pesos"
     detalle: |-
-      Pesan más los puntos con menos incertidumbre; el largo suma m × u(L). Si se dispersan más de lo esperado (chi²), la incertidumbre se agranda: es una elección mía.
+      Cada punto pesa 1/u²: pesan más los de menor incertidumbre; el largo suma m × u(L). Si se dispersan más de lo esperado (chi²), la incertidumbre se agranda: es una elección mía.
 
       Dejá la ordenada al origen libre: un largo corrido igual en todos se va ahí y no toca la pendiente.
 
@@ -147,7 +147,7 @@ pasos:
           f = max(1.0, math.sqrt(chi2 / (len(pts) - 2)))
           return m, b, f * math.sqrt(S / D), f * math.sqrt(Sxx / D), chi2
       ```
-    fuente: gum
+    fuente: ubc
   - id: s-resultado
     titulo: "g, su incertidumbre y el gráfico"
     detalle: |-
@@ -281,7 +281,14 @@ fuentes:
     autor: "JCGM (BIPM)"
     titulo: "JCGM 100:2008, Guide to the expression of uncertainty in measurement"
     url: https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
-    ubicacion: "§4.2, §5.1.2, G.3 y H.3"
+    ubicacion: "§4.2, §5.1.2 y G.3"
+  - id: ubc
+    tipo: curso-abierto
+    autor: "University of British Columbia, PHYS 109"
+    titulo: "Fitting by the Method of Least Squares"
+    url: https://www.phas.ubc.ca/~phys109/notes/LeastSquaresFitting.pdf
+    ubicacion: "Weighted fit to a line with a non-zero intercept"
+    academica: true
   - id: nist
     tipo: doc-oficial
     autor: "NIST"

@@ -10,12 +10,13 @@
 |---|---|---|---|---|---|
 | 1 | T = 2π√(L/g), ángulo chico; g cambia con latitud y altura | s-colgar, s-tuyos | openstax | §15.4 y §13.2 | WebFetch |
 | 2 | T ≅ T0 (1 + θ²/16) | s-angulo, s-grande | mit | ap. 24A, ec. 24.C.59 | PDF con pdftotext |
-| 3 | Evaluación tipo A, propagación, Student, ajuste por cuadrados mínimos | s-puntos, s-recta | gum | §4.2, §5.1.2, G.3, H.3 | PDF: índice y arranque de las secciones |
+| 3 | Evaluación tipo A, propagación, Student | s-puntos | gum | §4.2, §5.1.2, G.3 | PDF: índice y arranque de las secciones |
+| 6 | Ajuste de recta con pesos 1/δy² e incertidumbre de la pendiente | s-recta | ubc | Weighted fit, non-zero intercept | PDF con pdftotext |
 | 4 | Propagación de productos y potencias | s-resultado | nist | Simplified forms | WebFetch |
 | 5 | γ = γe (1 + k sen²φ)/√(1 − e² sen²φ) y sus constantes | s-angulo, s-tuyos | grs80 | Gravity Formula 1980 | PDF con pdftotext |
 
 - Cuentas propias: masa del hilo (masa del hilo / 6 M), radio de la tuerca, corrección por altura (3,086e-6 por metro, derivada del inverso del cuadrado; no salió de una fuente).
-- Nadie hizo el experimento: los datos de ejemplo son simulados. La cobertura del intervalo (95 %; 88 % con el doble de error de largo) sale de 4000 experimentos simulados por caso.
+- Nadie hizo el experimento: los datos de ejemplo son simulados. La cobertura del intervalo no se publica.
 
 ## rutas-de-tu-barrio
 
