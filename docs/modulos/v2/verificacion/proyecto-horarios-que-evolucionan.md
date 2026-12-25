@@ -37,3 +37,11 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 3 menores abiertos)
 - **H3, aceptado:** tres párrafos 1), 2), 3).
 - **H4, aceptado**, con redacción corta por el tope de 1200: «Madrugar no mira la cursada de anoche.»
 - Temas nuevos (combinatoria, optimización, lógica): conservados; leídos y sin contradicción. Extraído del YAML y corrido desde una carpeta vacía: 66, genético 60/63/67, escalada 58, chico 7 / 11 / 7 a 10 / 7, `semana_final` 58.
+
+## Cierre de ronda 2
+Sobre `c966695` (cambios en `865a927` y `b73440a`). Extraídos de nuevo los 11 programas: voraz 66, `semana_final.py` 58 y no pisa.
+- Nombres en `semana.py`: renombrar «gimnasio» o «trabajo» sin tocar `REPETIBLES`/`DIAS_SALTEADOS` corta con el aviso y el nombre; renombrando en los dos lados da el mismo 66 y 58. H1 **cerrado**.
+- H2 (80 y 64 dichos), H3 (tres párrafos numerados) y H4 (la cursada no cuenta): **cerrados**.
+- Temas sumados, mirados título, apartados y menciones: combinatoria se usa (`comb` en `cuantas.py`); lógica, en las reglas como proposiciones con «para todo»; optimización, de fondo: costo a minimizar, método exacto contra heurísticas (no usa sus técnicas de Lagrange ni programación lineal).
+
+Estado del tema: APROBADO · 0 abiertos
