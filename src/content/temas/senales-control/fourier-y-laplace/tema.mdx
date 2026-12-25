@@ -1,0 +1,222 @@
+---
+titulo: "Fourier y Laplace: cambiar de idioma para que sea fácil"
+area: senales-control
+orden: 2
+resumen: Fourier escribe una señal como suma de senoides y Laplace convierte ecuaciones diferenciales en álgebra. Con los polos de un sistema sabés si se calma, si oscila o si se escapa.
+materias:
+  - carrera: ing-electronica
+    codigo: "E09"
+    nombre: Análisis de Señales y Sistemas
+  - carrera: ing-electronica
+    codigo: "E24"
+    nombre: Teoría de los Circuitos II
+prerrequisitos: [senales-control/senales-y-sistemas, electronica/alterna-y-rlc, matematica-fisica/integrales-y-edo]
+nivel: avanzado
+minutos: 25
+fuentes:
+  - id: osgood
+    tipo: curso-abierto
+    autor: Brad Osgood (Stanford University)
+    titulo: "Lecture Notes for EE 261, The Fourier Transform and its Applications"
+    edicion: Stanford, versión fall-07
+    ubicacion: cap. 1 (series y §1.18 Gibbs), cap. 2 (§2.1) y cap. 3 (convolución)
+    url: https://see.stanford.edu/materials/lsoftaee261/book-fall-07.pdf
+    academica: true
+  - id: smith-dsp
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: California Technical Publishing, © 1997-2026 (versión web libre)
+    editorial: California Technical Publishing
+    ubicacion: cap. 11, "Gibbs Effect"
+    url: https://www.dspguide.com/ch11/4.htm
+  - id: mit-6007
+    tipo: curso-abierto
+    autor: Alan V. Oppenheim (MIT OpenCourseWare)
+    titulo: "Signals and Systems, RES.6-007"
+    edicion: Spring 2011
+    ubicacion: Lecture 9 (propiedades de la transformada) y Lecture 20 (Laplace)
+    url: https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/pages/lecture-notes/
+    academica: true
+  - id: mit-214
+    tipo: curso-abierto
+    autor: MIT, curso 2.14
+    titulo: Understanding Poles and Zeros
+    edicion: Departamento de Ingeniería Mecánica, MIT
+    ubicacion: §1.3 "System Stability"
+    url: https://web.mit.edu/2.14/www/Handouts/PoleZero.pdf
+    academica: true
+  - id: swarthmore
+    tipo: curso-abierto
+    autor: Erik Cheever (Swarthmore College)
+    titulo: "Linear Physical Systems Analysis: Laplace Transform Properties"
+    edicion: Swarthmore College (versión web)
+    ubicacion: '"First Derivative" y "Final Value Theorem"'
+    url: https://lpsa.swarthmore.edu/LaplaceXform/FwdLaplace/LaplaceProps.html
+  - id: astrom
+    tipo: libro
+    autor: Karl J. Åström y Richard M. Murray
+    titulo: "Feedback Systems: An Introduction for Scientists and Engineers"
+    edicion: versión electrónica 2.10b, 2009
+    editorial: Princeton University Press
+    ubicacion: cap. 8, funciones de transferencia, §8.2 (ganancia, polos y ceros) y §8.4 (diagrama de Bode)
+    url: https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-complete_22Feb09.pdf
+  - id: abb-ruido
+    tipo: articulo
+    autor: ABB
+    titulo: Artículo sobre el ruido de los transformadores de potencia
+    edicion: ABB Review 2/2008
+    ubicacion: pp. 47-50, "Core noise"
+    url: https://library.e.abb.com/public/6d7d5b901f171797c125746a002c16d6/47-51%202M841_ENG72dpi.pdf
+  - id: ti-thd
+    tipo: doc-oficial
+    autor: Texas Instruments (Chris Featherstone)
+    titulo: "How to Measure Total Harmonic Distortion of an Op-Amp and THD + N Fundamentals"
+    edicion: SBOA580, noviembre de 2023
+    ubicacion: introducción y §3
+    url: https://www.ti.com/lit/pdf/sboa580
+  - id: noaa-mareas
+    tipo: doc-oficial
+    autor: NOAA Tides and Currents
+    titulo: About Harmonic Constituents
+    url: https://tidesandcurrents.noaa.gov/about_harmonic_constituents.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="El transformador que zumba">
+
+Lunes, 9:00. En la sala de máquinas hay un transformador que zumba y alguien pregunta si está fallando. Lo grabás con el celular. La onda grabada es un garabato que no dice nada.
+
+Le pedís a un programa el espectro y el garabato se vuelve una lista corta: un pico en 100 Hz, otro en 200 y otro en 300 (valores de ejemplo, con la red argentina de 50 Hz).
+
+Son tres componentes. ¿Son tres problemas distintos? ¿Y por qué ninguna está en 50 Hz, que es lo que llega por los cables?
+
+</CasoReal>
+
+<Intuicion>
+
+**Fourier** dice que una señal que se repite se puede armar sumando senoides: una de la frecuencia con la que se repite (la **fundamental**) y otras de 2, 3, 4… veces esa frecuencia (los **armónicos**, *harmonics*).
+
+<Analogia titulo="La receta del licuado">
+
+El licuado ya mezclado es la señal en el tiempo. La lista "tanto de banana, tanto de leche, tanto de frutilla" es su espectro. Las dos describen lo mismo; según la pregunta, una es mucho más cómoda. La analogía falla en que la receta de Fourier además necesita decir en qué momento entra cada ingrediente (la fase).
+
+</Analogia>
+
+Con números: una onda cuadrada que va de −1 a 1 se arma con senoides impares de amplitud 1,273 (la fundamental), 0,424 (tercer armónico), 0,255 (quinto), 0,182 (séptimo) y así. Cada vez más chicas.
+
+<SimSenal modo="espectro" consigna="Subí los armónicos de 9 a 49. ¿El pico de la esquina se achica o solo se angosta?" onda="cuadrada" armonicos={9} />
+
+Con 9 armónicos ya juntás el 95,96 % de la potencia, y con 49, el 99,19 %. Pero el pico junto al salto queda cerca de 1,18 en los dos casos (1,182 y 1,179): se hace más finito, no más bajo. Probá también la triangular: sin saltos, sus armónicos caen mucho más rápido.
+
+**Laplace** hace algo parecido con otra meta: resolver sistemas. Tiene una regla que transforma "derivar" en "multiplicar por $s$", y entonces una ecuación diferencial se vuelve una cuenta de álgebra.
+
+<Analogia titulo="Los logaritmos">
+
+Antes de las calculadoras, para multiplicar números grandes se pasaba a logaritmos, se sumaba y se volvía. No cambiaba el problema, cambiaba la dificultad. Laplace hace eso: vas a un lugar donde la cuenta es fácil y después volvés. Falla en que el viaje de vuelta a veces cuesta, y por eso se usan tablas.
+
+</Analogia>
+
+<SimTransitorio modo="filtro" consigna="Con la frecuencia en la de corte mirá la ganancia. Después ponela en diez veces más (unos 15 915 Hz): ¿cuántos dB bajó?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
+
+Ese circuito RC tiene un solo **polo**, y de él salen las dos cosas que ves: hasta la frecuencia de corte deja pasar casi todo, y mucho después pierde unos 20 dB cada vez que la frecuencia se multiplica por diez.
+
+</Intuicion>
+
+<Formal>
+
+### La serie de Fourier
+
+Una señal de período $T$ (y bastante "bien portada") se escribe como una suma de senos y cosenos de frecuencias $k/T$. Cada coeficiente mide cuánto de esa frecuencia hay, y sale de multiplicar la señal por la senoide y promediar sobre un período<Cita f="osgood" loc="cap. 1" />.
+
+<Formula nombre="Serie de Fourier" tex="x(t) = a_0 + \sum_{k=1}^{\infty}\left[a_k\cos\frac{2\pi k t}{T} + b_k\sin\frac{2\pi k t}{T}\right]">
+
+$a_0$ es el valor medio. Para $k \ge 1$, $a_k = \frac{2}{T}\int_T x(t)\cos\frac{2\pi k t}{T}\,dt$ y $b_k$ es igual con seno.
+
+</Formula>
+
+Para la cuadrada que arranca en +1: $b_k = \frac{4}{\pi k}$ con $k$ impar y cero en los pares. En la triangular los coeficientes caen como $1/k^2$. La regla práctica: cuanto más brusca la señal, más lento decaen.
+
+La **fase** importa. $\sin x + \tfrac13\sin 3x$ y $\sin x - \tfrac13\sin 3x$ tienen las mismas amplitudes en el espectro, pero la primera tiene pico 0,94 y la segunda 1,33. Un espectro de amplitudes solo no alcanza para reconstruir la onda.
+
+En los saltos aparece el **fenómeno de Gibbs**: un sobrepico de aproximadamente el 9 % del salto, que al agregar términos no baja, solo se angosta<Cita f="osgood" loc="§1.18" />. Justo en el salto la suma tiende al punto medio<Cita f="smith-dsp" loc="cap. 11, Gibbs Effect" />. En la cuadrada de −1 a 1 el salto es de 2, así que el pico llega cerca de 1,18.
+
+Las frecuencias no tienen que ser siempre múltiplos de una sola. Para predecir mareas, NOAA suma 37 cosenos cuyas frecuencias salen de los movimientos de la Tierra, la Luna y el Sol<Cita f="noaa-mareas" />.
+
+### De la serie a la transformada
+
+Si el período se estira hasta el infinito, las líneas del espectro se juntan y la suma se vuelve una integral: la **transformada de Fourier**<Cita f="osgood" loc="§2.1" />.
+
+<Formula nombre="Transformada de Fourier" tex="X(f) = \int_{-\infty}^{\infty} x(t)\, e^{-j 2\pi f t}\, dt">
+
+$j$ es la unidad imaginaria y $e^{j\theta} = \cos\theta + j\sin\theta$. $X(f)$ es un número complejo: su módulo es la amplitud y su ángulo la fase.
+
+</Formula>
+
+Su propiedad estrella para sistemas LTI: la **convolución** en el tiempo es un **producto** en frecuencia, $Y(f) = H(f)\,X(f)$<Cita f="mit-6007" loc="Lecture 9" />. La suma de ecos de [Señales y sistemas](/campus-personal/senales-control/senales-y-sistemas/) se vuelve una multiplicación por frecuencia. (Con muestras finitas es la DFT, que está en [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).)
+
+### Distorsión armónica total
+
+Un sistema no lineal alimentado con una senoide agrega armónicos en múltiplos de su frecuencia<Cita f="ti-thd" loc="introducción" />. La **THD** (*total harmonic distortion*) compara la potencia de esos armónicos con la de la fundamental. La nota de Texas Instruments mide la variante que suma también el ruido, **THD+N**<Cita f="ti-thd" loc="§3" />. Acá, y en el simulador, va sin ruido y como cociente de amplitudes, o sea la raíz del cociente de potencias.
+
+$$THD = \frac{\sqrt{A_2^2 + A_3^2 + \dots}}{A_1}$$
+
+Para una cuadrada ideal da 48,3 %; una triangular, 12,1 %.
+
+Y el transformador: el núcleo de hierro se estira y se encoge con el campo magnético (**magnetostricción**). Lo hace dos veces por ciclo de red, y como esa deformación no es lineal aparecen además múltiplos de 100 Hz<Cita f="abb-ruido" loc="Core noise" />. Las tres componentes del caso pueden venir **de una sola causa**; verlas no prueba una falla.
+
+### Laplace
+
+<Formula nombre="Transformada de Laplace (unilateral)" tex="X(s) = \int_{0}^{\infty} x(t)\, e^{-st}\, dt, \qquad s = \sigma + j\omega">
+
+Es una transformada de Fourier de la señal multiplicada por $e^{-\sigma t}$, así que converge para señales en las que Fourier no lo hace<Cita f="mit-6007" loc="Lecture 20" />.
+
+</Formula>
+
+La regla útil: la transformada de $x'(t)$ es $sX(s) - x(0)$<Cita f="swarthmore" loc="First Derivative" />. La condición inicial aparece sola.
+
+Un RC con fuente de $V_f = 5$ V y el capacitor ya cargado a $v_0 = 2$ V cumple $RC\,v' + v = V_f$. Con $\tau = RC$:
+
+1. Transformando: $\tau\,(sV - v_0) + V = V_f/s$.
+2. Despejando: $V = \dfrac{V_f/s + \tau v_0}{1 + \tau s}$.
+3. En fracciones simples: $V = \dfrac{V_f}{s} + \dfrac{v_0 - V_f}{s + 1/\tau}$.
+4. Volviendo: $v(t) = 5 - 3\,e^{-t/\tau}$.
+
+En $t = \tau$ da 3,90 V. Si te olvidás de la carga inicial te da 3,16 V. Es el mismo resultado que por el camino de [Integrales y ecuaciones diferenciales](/campus-personal/matematica-fisica/integrales-y-edo/), sin adivinar la forma de la solución.
+
+### Función de transferencia, polos y ceros
+
+Con condiciones iniciales nulas, $H(s) = Y(s)/X(s)$, y es la transformada de la respuesta al impulso<Cita f="mit-6007" loc="Lecture 20" />. En circuitos suele ser un cociente de polinomios: las raíces del numerador son los **ceros** y las del denominador, los **polos**<Cita f="astrom" loc="§8.2" />.
+
+Un polo se lee como una receta de comportamiento $e^{pt}$: la parte real dice si crece o se apaga, y la imaginaria, con qué frecuencia angular oscila.
+
+| Polo | Qué hace la respuesta natural |
+|---|---|
+| $-10$ | se apaga sin oscilar ($\tau = 0{,}1$ s) |
+| $-2 \pm j30$ | oscila a 30 rad/s apagándose |
+| $\pm j30$ | oscila sin apagarse (estabilidad marginal) |
+| $+3$ | crece sin freno |
+
+Un sistema causal es estable si **todos** sus polos tienen parte real negativa; uno solo del lado derecho alcanza para que se escape<Cita f="mit-214" loc="§1.3" />. El RC tiene un polo en $-1/RC$.
+
+El **teorema del valor final**, $\lim_{t\to\infty} x(t) = \lim_{s\to 0} sX(s)$, sirve solo si ese límite en el tiempo existe<Cita f="swarthmore" loc="Final Value Theorem" />. Con $H(s) = 1/(s-1)$ y un escalón, la cuenta da $-1$, y la salida real es $e^t - 1$, que se va al infinito.
+
+### El diagrama de Bode
+
+Se evalúa $H$ en $s = j\omega$ y se dibujan la ganancia en dB y la fase contra la frecuencia en escala logarítmica<Cita f="astrom" loc="§8.4" />. Para $H = 1/(1 + j\omega/\omega_c)$:
+
+| Frecuencia | Ganancia | Fase |
+|---|---|---|
+| $f_c$ | −3,0 dB | −45° |
+| $10 f_c$ | −20,0 dB | −84° |
+| $100 f_c$ | −40,0 dB | −89° |
+
+Con 1 kΩ y 100 nF, $f_c = 1/(2\pi RC) \approx 1592$ Hz.
+
+<Profundizar titulo="Un RLC: dos polos y cómo se leen">
+
+En un RLC serie, con la salida en el capacitor, $H(s) = 1/(LCs^2 + RCs + 1)$. Con $L = 100$ mH, $C = 10$ µF y $R = 100$ Ω los polos son $-500 \pm j866$: oscila a 866 rad/s (unos 138 Hz) y la envolvente se apaga con $\tau = 2$ ms. Subiendo $R$ a 1 kΩ quedan dos polos reales, cerca de $-101$ y $-9899$: ya no oscila, y manda el lento. La resonancia vista con impedancias está en [Alterna y RLC](/campus-personal/electronica/alterna-y-rlc/).
+
+</Profundizar>
+
+</Formal>

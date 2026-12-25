@@ -1,0 +1,199 @@
+tarjetas:
+  - id: t-armonico
+    frente: Una señal se repite 50 veces por segundo. ¿A qué frecuencia está su tercer armónico?
+    dorso: "150 Hz, tres veces la fundamental."
+    fuente: osgood
+  - id: t-cuadrada-impares
+    frente: ¿Qué armónicos tiene una onda cuadrada simétrica ideal?
+    dorso: "Solo los impares, con amplitud proporcional a 1/k."
+    fuente: osgood
+  - id: t-gibbs
+    frente: Sumás más armónicos a una onda con un salto. ¿Qué le pasa al sobrepico?
+    dorso: Se angosta, y su altura sigue cerca del 9 % del salto.
+    fuente: smith-dsp
+  - id: t-convolucion-producto
+    frente: ¿En qué se convierte una convolución en el tiempo al pasar a frecuencia?
+    dorso: En un producto de las transformadas.
+    fuente: mit-6007
+  - id: t-derivada-laplace
+    frente: ¿Cuál es la transformada de Laplace de la derivada de x?
+    dorso: "$sX(s) - x(0)$."
+    fuente: swarthmore
+  - id: t-polo-estabilidad
+    frente: ¿Dónde tienen que estar los polos de un sistema causal para que sea estable?
+    dorso: Todos en el semiplano izquierdo, con parte real negativa.
+    fuente: mit-214
+  - id: t-polo-imaginaria
+    frente: Un polo en −3 ± j40. ¿Qué dice el número 40?
+    dorso: "Que la respuesta oscila a 40 rad/s, unas 6,4 vueltas por segundo."
+    fuente: astrom
+  - id: t-valor-final
+    frente: ¿Cuándo no se puede usar el teorema del valor final?
+    dorso: "Cuando la señal no tiende a ningún valor, como si crece sin límite u oscila para siempre."
+    fuente: swarthmore
+  - id: t-bode-pendiente
+    frente: Muy por encima del corte, ¿cuánto cae un filtro de un polo por cada década de frecuencia?
+    dorso: Unos 20 dB.
+    fuente: astrom
+  - id: t-magnetostriccion
+    frente: Con red de 50 Hz, ¿por qué el núcleo de un transformador zumba a 100 Hz?
+    dorso: Porque la magnetostricción deforma el hierro dos veces por cada ciclo de la red.
+    fuente: abb-ruido
+
+ejercicios:
+  - id: e-armonico-quinto
+    tipo: numerico
+    enunciado: |
+      Una onda cuadrada simétrica va de −2 V a +2 V. ¿Cuál es la amplitud (pico) de su quinto armónico? En V, con tres decimales.
+    respuesta: 0.509
+    tolerancia:
+      absoluta: 0.002
+    unidad: V
+    explicacion: |
+      $b_5 = \dfrac{4A}{5\pi} = \dfrac{8}{5\pi} = 0{,}509$ V.
+    erroresComunes:
+      - valor: 0.4
+        explicacion: Dividiste la amplitud por 5 y te faltó el factor 4/π.
+      - valor: 2.546
+        explicacion: Esa es la fundamental. El quinto armónico es cinco veces más chico.
+    fuente: osgood
+  - id: e-thd-medida
+    tipo: numerico
+    enunciado: |
+      A la salida de un amplificador medís la fundamental de 10 V de pico, un tercer armónico de 0,3 V y un quinto de 0,4 V, sin nada más. ¿Cuánto vale la THD como cociente de amplitudes? En %, con un decimal.
+    respuesta: 5
+    tolerancia:
+      absoluta: 0.05
+    unidad: "%"
+    explicacion: |
+      $\sqrt{0{,}3^2 + 0{,}4^2} / 10 = 0{,}5/10 = 5\,\%$.
+    erroresComunes:
+      - valor: 7
+        explicacion: Sumaste las amplitudes. Lo que se suma son las potencias, o sea los cuadrados.
+      - valor: 0.25
+        explicacion: Ese es el cociente de potencias; falta la raíz cuadrada.
+    fuente: ti-thd
+  - id: e-rc-condicion-inicial
+    tipo: numerico
+    enunciado: |
+      Un RC con constante de tiempo de 2 s se conecta a 12 V con el capacitor ya cargado a 4 V. ¿Qué tensión tiene a los 2 s? En V, con dos decimales.
+    respuesta: 9.06
+    tolerancia:
+      absoluta: 0.02
+    unidad: V
+    explicacion: |
+      $v(t) = V_f + (v_0 - V_f)\,e^{-t/\tau} = 12 - 8\,e^{-1} = 9{,}06$ V.
+    erroresComunes:
+      - valor: 7.59
+        explicacion: Calculaste como si el capacitor arrancara descargado.
+      - valor: 2.94
+        explicacion: Eso es lo que todavía falta para llegar a 12 V, no la tensión del capacitor.
+    fuente: swarthmore
+  - id: e-parejas-polos
+    tipo: emparejar
+    enunciado: Uní cada par de polos (o polo) de un sistema causal con lo que hace su respuesta natural.
+    pares:
+      - { izquierda: "Un polo en −10", derecha: Se apaga sin oscilar }
+      - { izquierda: "Polos en −2 ± j30", derecha: Oscila y se va apagando }
+      - { izquierda: "Polos en ± j30", derecha: Oscila sin apagarse }
+      - { izquierda: "Un polo en +3", derecha: Crece sin parar }
+    distractores: [Queda en un valor fijo distinto de cero]
+    explicacion: La parte real decide si crece o decae y la imaginaria, si oscila.
+    fuente: mit-214
+  - id: e-orden-resolver-rc
+    tipo: ordenar
+    enunciado: Ordená los pasos para resolver un RC con Laplace.
+    pasos:
+      - Escribir la ecuación diferencial del circuito con su valor inicial.
+      - Transformar término a término, con lo que el valor inicial queda adentro.
+      - Despejar la tensión transformada con álgebra común.
+      - Separar esa expresión en fracciones simples.
+      - Volver al tiempo con la tabla, fracción por fracción.
+    explicacion: No podés transformar lo que no escribiste, ni separar en fracciones antes de despejar, ni volver al tiempo sin tener las fracciones.
+    fuente: swarthmore
+  - id: e-gibbs-vf
+    tipo: verdadero-falso
+    enunciado: En una onda cuadrada, sumando suficientes armónicos el sobrepico de Gibbs baja hasta desaparecer.
+    respuesta: false
+    justificacion: El sobrepico se vuelve cada vez más angosto, pero su altura se mantiene cerca del 9 % del salto.
+    fuente: smith-dsp
+
+problemas:
+  - id: p-espectro-dft
+    enunciado: "Generá en tu compu dos períodos de una onda cuadrada y sumá a mano los términos 1, 3 y 5 de la serie en cien puntos. Graficalos en una planilla y compará el pico con el valor que da el simulador."
+    fuente: osgood
+    ubicacion: cap. 1, series de Fourier
+    dificultad: basico
+  - id: p-rlc-polos
+    enunciado: "Elegí valores de R, L y C que tengas, calculá los polos con la fórmula de la cuadrática, predecí si oscila y después comprobalo con un simulador de circuitos o con el simulador de alterna del campus."
+    fuente: mit-214
+    ubicacion: §1.3, estabilidad y polos
+    dificultad: intermedio
+
+trivia:
+  - id: q-segundo-armonico
+    pregunta: Una señal periódica de fundamental 60 Hz. ¿A qué frecuencia está su segundo armónico?
+    opciones:
+      - { texto: "120 Hz", correcta: true }
+      - { texto: "62 Hz" }
+      - { texto: "30 Hz" }
+      - { texto: "180 Hz" }
+    explicacion: Los armónicos son múltiplos enteros de la fundamental. 180 Hz es el tercero.
+    dificultad: basico
+    fuente: osgood
+    ubicacion: cap. 1
+  - id: q-gibbs-altura
+    pregunta: En un salto, ¿cuánto mide aproximadamente el sobrepico de Gibbs?
+    opciones:
+      - { texto: "9 % del salto", correcta: true }
+      - { texto: "1 % del salto" }
+      - { texto: "50 % del salto" }
+      - { texto: "Cero si hay muchos armónicos" }
+    explicacion: Ronda el 9 % del salto y no baja al sumar términos, solo se angosta.
+    dificultad: intermedio
+    fuente: smith-dsp
+    ubicacion: cap. 11
+  - id: q-convolucion-en-frecuencia
+    pregunta: La salida de un sistema LTI, en frecuencia, es la transformada de la entrada combinada con H(f). ¿Cómo?
+    opciones:
+      - { texto: Multiplicada por H(f), correcta: true }
+      - { texto: Sumada con H(f) }
+      - { texto: Convolucionada con H(f) }
+      - { texto: Dividida por H(f) }
+    explicacion: La convolución del tiempo se vuelve producto en frecuencia.
+    dificultad: basico
+    fuente: mit-6007
+    ubicacion: Lecture 9
+  - id: q-polo-derecha
+    pregunta: Un sistema causal tiene polos en −1, −4 y +0,5. ¿Cómo es?
+    opciones:
+      - { texto: Inestable, correcta: true }
+      - { texto: "Estable, porque la mayoría está a la izquierda" }
+      - { texto: "Estable, porque la suma es negativa" }
+      - { texto: Marginalmente estable }
+    explicacion: Basta un polo con parte real positiva para que haya un término que crece sin límite. Marginal sería tener polos sobre el eje imaginario y ninguno a la derecha.
+    dificultad: intermedio
+    fuente: mit-214
+    ubicacion: §1.3
+  - id: q-thd-cuadrada
+    pregunta: ¿Cuál de estas ondas ideales de la misma amplitud tiene la THD más baja?
+    opciones:
+      - { texto: Triangular, correcta: true }
+      - { texto: Cuadrada }
+      - { texto: Diente de sierra }
+      - { texto: "Las tres tienen la misma" }
+    explicacion: Sus armónicos caen como 1/k², así que aportan poco. Da cerca del 12 %, contra 48 % de la cuadrada y 80 % de la diente de sierra.
+    dificultad: avanzado
+    fuente: osgood
+    ubicacion: cap. 1
+  - id: q-fase
+    pregunta: Dos señales tienen el mismo espectro de amplitudes y distinta fase. ¿Qué podés afirmar?
+    opciones:
+      - { texto: "Pueden tener formas distintas en el tiempo", correcta: true }
+      - { texto: "Son la misma señal" }
+      - { texto: "Tienen distintas frecuencias" }
+      - { texto: "Tienen distinta potencia media" }
+    explicacion: La potencia depende de las amplitudes, pero la forma de la onda también depende de cómo se alinean las senoides.
+    dificultad: avanzado
+    fuente: osgood
+    ubicacion: cap. 1
