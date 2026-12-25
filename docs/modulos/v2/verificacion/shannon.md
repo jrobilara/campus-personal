@@ -74,3 +74,18 @@ El tema cita «cap. 2 y 4» y la ficha dice «cap. 1, 4, 5, 9 y 10».
 - m1, m2, m3: textos aplicados.
 - m4: abrí MacKay §11.5 y lo cito: turbo en 1993; LDPC de Gallager (1962) redescubiertos en 1995. No agregué dónde se usan hoy porque no abrí una fuente que lo diga.
 - m5: `ubicacion` de `mackay` con los capítulos citados, incluido el 11.
+
+## Cierre de ronda 2 (2026-12-25, `git diff 61f319e..ff1e927`)
+
+Releí solo lo cambiado. Abrí en esta ronda MacKay §11.5. `chk.py`: 1118 palabras, sin campos YAML cortados; `practica.yaml` se lee sin error.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| M1 `q-sobre-capacidad` | cerrado | La pregunta habla de información ya comprimida. Las tres opciones falsas (bloques más largos, paridad, repetir tres veces) no permiten error arbitrariamente chico por encima de C; la correcta es única. |
+| m1 frase calcada | cerrado | Texto aplicado. |
+| m2 `e-orden-huffman` | cerrado | Quedan 3 pasos (el mínimo del esquema) y el orden es único. |
+| m3 `p-zlib` | cerrado | Texto aplicado; los largos se habían comprobado en la ronda 1. |
+| m4 códigos prácticos | cerrado | MacKay §11.5: turbo comunicados en 1993; LDPC inventados por Gallager en 1962 y redescubiertos en 1995. |
+| m5 `ubicacion` | cerrado | Incluye los capítulos 2 y 11. |
+
+**Estado del tema: APROBADO · 0 abiertos**
