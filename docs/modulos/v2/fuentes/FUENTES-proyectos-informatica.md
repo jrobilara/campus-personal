@@ -22,6 +22,21 @@ Probado con Python 3.12.3, Pillow 13.0.0 y cryptography 51.0.1, sobre una imagen
 - Números propios: la carta de 97 bytes es inventada; 145, 180000, 591, 338349 y la máxima 1 y 4 son salida de la corrida.
 - Sin fuente: que muchas aplicaciones de mensajería recomprimen las fotos (conocimiento general; el paso propone comprobarlo por el tamaño).
 
+## medir-la-cache
+
+Probado con gcc 13.3.0, Python 3.12.3 y matplotlib 3.11.2, en un Ryzen 5 3450U (L1d 32K, L2 512K, L3 4M), **con la PC compartida** (carga del sistema entre 7 y 26, con 8 hilos). Corrida publicada de `escalera`: 26 s, carga cerca de 10. Matriz y lista: la corrida con carga cerca de 7. El código se volvió a extraer del YAML, compiló sin avisos y se corrió.
+
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Jerarquía de memoria y localidad | s-ciclo, s-matriz, s-lista-medir | csapp | cap. 6 | **Solo el prefacio del libro** (descripción del cap. 6); el capítulo no es de acceso libre y no se leyó. TLB en cap. 9: tampoco leído |
+| 2 | lscpu informa las cachés; en máquinas virtuales refleja lo que ve el sistema invitado | s-sistema | lscpu | -C, --caches | WebFetch; las columnas ONE-SIZE y ALL-SIZE salen de la corrida |
+| 3 | -O2 de gcc 13.3 incluye la vectorización de bucles | s-assembler | gcc | Optimize Options | WebFetch (resumen de la página); comprobado en el assembler generado |
+| 4 | Ejes logarítmicos | s-ejes | matplotlib | Axis scales | No releída: el código se corrió y el gráfico se miró |
+
+- Magnitudes: 8 a 12 h es la estimación del plan; costo 0.
+- Sin probar: Windows y WSL; otros procesadores (en ARM el assembler es distinto); línea de caché distinta de 64 bytes.
+- Los rangos de tamaños de caché "comunes" del paso 1 son orientativos, sin fuente.
+
 ## Pedidos al director
 
 - `mensaje-escondido`: el plan pone además `cultura-general/shannon` y `redes-seguridad/criptografia`, que no existen en esta rama. Se sacaron; agregarlos al integrar.
