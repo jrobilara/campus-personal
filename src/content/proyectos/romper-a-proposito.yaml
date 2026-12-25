@@ -1,0 +1,438 @@
+titulo: "Romper un servicio a propósito"
+resumen: "Armar un proveedor que se cuelga y falla, medir cómo arrastra a tu programa y frenarlo con timeout, reintentos y circuit breaker. Las horas suponen que intentás cada paso antes de mirar el código."
+area: arquitecturas
+temas:
+  - arquitecturas/resiliencia-y-cap
+  - arquitecturas/sincrono-vs-asincrono
+  - servidores/monitoreo-y-alertas
+tipo: software
+magnitud: chico
+horas: { min: 4, max: 6 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Un navegador y dos terminales" }
+prerrequisitos:
+  - "Escribir funciones, clases y manejar excepciones en Python"
+  - "Usar la terminal"
+pasos:
+  - id: s-proveedor
+    titulo: "El proveedor que se porta mal, parte 1"
+    detalle: |-
+      Vas a hacer de dos empresas: un proveedor que calcula envíos y tu tienda, que lo consulta. En una carpeta nueva, guardalo como `proveedor.py`. Tiene cuatro modos: sano, inestable (falla 4 de cada 10 veces, al azar), colgado (tarda `lento` segundos) y roto. Cuenta cuántas veces lo llaman.
+
+      ```python
+      import random, sys, time
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+      def crear(puerto, lento=10.0, semilla=1):
+          estado = {"modo": "sano", "golpes": 0}
+          azar = random.Random(semilla)
+
+          class Pedido(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  if self.path.startswith("/modo/"):
+                      estado["modo"] = self.path[6:]
+                      return self.contestar(200, "modo " + estado["modo"])
+                  estado["golpes"] += 1
+                  modo = estado["modo"]
+                  if modo == "colgado":
+                      time.sleep(lento)
+                  if modo == "roto" or (modo == "inestable" and azar.random() < 0.4):
+                      return self.contestar(503, "no puedo")
+      ```
+  - id: s-proveedor-2
+    titulo: "Parte 2: que conteste y arranque"
+    detalle: |-
+      A continuación, en el mismo archivo.
+
+      ```python
+                  self.contestar(200, "envio: 3 dias")
+
+              def contestar(self, codigo, texto):
+                  try:
+                      self.send_response(codigo)
+                      self.send_header("Content-Length", str(len(texto)))
+                      self.end_headers()
+                      self.wfile.write(texto.encode())
+                  except OSError:
+                      pass                      # el cliente ya se fue
+
+              def log_message(self, *a):
+                  pass
+
+          servidor = ThreadingHTTPServer(("127.0.0.1", puerto), Pedido)
+          return servidor, estado
+
+      if __name__ == "__main__":
+          print("proveedor en http://127.0.0.1:8801 (Ctrl+C para cortar)")
+          try:
+              crear(8801)[0].serve_forever()
+          except KeyboardInterrupt:
+              pass
+      ```
+
+      Arrancalo con `python3 proveedor.py` (en Windows, `py` en todos los comandos) y abrí en el navegador `http://127.0.0.1:8801/`. Escucha solo en tu PC. El módulo `http.server` no es para producción.
+    fuente: py-http
+  - id: s-ingenuo
+    titulo: "El cliente ingenuo, y cuánto espera"
+    detalle: |-
+      Guardalo como `cliente.py`. Separa las fallas que pueden pasar solas (timeout, conexión rechazada, 502, 503, 504) del resto, como un 404, que reintentar no arregla.
+
+      ```python
+      import random, sys, threading, time, urllib.error, urllib.request
+
+      class Transitorio(Exception):
+          pass
+
+      class Abierto(Exception):
+          pass
+
+      def pedir(url, timeout=None):
+          try:
+              with urllib.request.urlopen(url, timeout=timeout) as r:
+                  return r.read().decode()
+          except urllib.error.HTTPError as e:
+              if e.code in (502, 503, 504):
+                  raise Transitorio(f"HTTP {e.code}") from None
+              raise
+          except OSError as e:                  # timeout, conexión rechazada o cortada
+              raise Transitorio(type(e).__name__) from None
+
+      def ingenuo(url):
+          return pedir(url)
+
+      ```
+
+      Con el proveedor andando, abrí `http://127.0.0.1:8801/modo/colgado` en el navegador y en otra terminal corré:
+
+      ```
+      python3 -c "import cliente; print(cliente.ingenuo('http://127.0.0.1:8801/'))"
+      ```
+
+      Se queda 10 segundos. Sin timeout, contra un proveedor que nunca contesta, puede quedarse para siempre.
+    fuente: py-urllib
+  - id: s-reintentos
+    titulo: "Límite de espera, y reintentos con azar y plazo"
+    detalle: |-
+      A continuación. El límite: corto, pero que casi siempre alcance en un día normal (`urlopen` lo aplica a cada operación, no al total). La espera entre intentos tiene un máximo que se duplica y un valor al azar (jitter), para que no vuelvan todos juntos. Si el próximo intento no entra en `plazo`, se rinde. Se reintenta porque es una consulta: repetir un cobro puede cobrar dos veces.
+
+      ```python
+      def con_timeout(url):
+          return pedir(url, timeout=0.3)
+
+      def con_reintentos(url, intentar=con_timeout, intentos=3, plazo=0.8):
+          fin = time.monotonic() + plazo
+          for n in range(intentos):
+              try:
+                  return intentar(url)
+              except Transitorio:
+                  espera = random.uniform(0, 0.05 * 2 ** n)
+                  if n == intentos - 1 or time.monotonic() + espera + 0.3 > fin:
+                      raise
+                  time.sleep(espera)
+
+      ```
+    fuente: azure-retry
+  - id: s-breaker
+    titulo: "El circuit breaker, parte 1: los estados"
+    detalle: |-
+      A continuación. Cerrado deja pasar; abierto rechaza sin llamar; semiabierto, pasado el descanso, deja pasar un solo pedido de prueba. Esta versión cuenta fallas seguidas. Las de verdad suelen contar las de un período o una proporción.
+
+      ```python
+      class Breaker:
+          """Cerrado, abierto y semiabierto. Se abre tras 'umbral' fallas seguidas."""
+          def __init__(self, umbral=5, descanso=1.0, avisar=lambda e: None):
+              self.umbral, self.descanso, self.avisar = umbral, descanso, avisar
+              self.estado, self.fallas, self.desde = "cerrado", 0, 0.0
+              self.candado = threading.Lock()
+
+          def pasar(self, estado):
+              self.estado = estado
+              self.avisar(estado)
+
+      ```
+    fuente: azure-breaker
+  - id: s-breaker-2
+    titulo: "Parte 2: llamar a través del breaker"
+    detalle: |-
+      A continuación, dentro de la clase. El candado protege el estado porque varios hilos lo tocan a la vez, y se suelta mientras dura la llamada: si no, todos harían fila.
+
+      ```python
+          def llamar(self, funcion, *args):
+              with self.candado:
+                  prueba = False
+                  if self.estado == "abierto" and time.monotonic() - self.desde >= self.descanso:
+                      self.pasar("semiabierto")
+                      prueba = True
+                  elif self.estado != "cerrado":
+                      raise Abierto("circuito abierto")
+              try:
+                  valor = funcion(*args)
+              except Exception:
+                  with self.candado:
+                      self.fallas += 1
+                      if prueba or (self.estado == "cerrado" and self.fallas >= self.umbral):
+                          self.desde = time.monotonic()
+                          self.pasar("abierto")
+                  raise
+              with self.candado:
+                  if prueba or self.estado == "cerrado":
+                      self.fallas = 0
+                      if prueba:
+                          self.pasar("cerrado")
+              return valor
+      ```
+    fuente: azure-breaker
+  - id: s-responder
+    titulo: "Juntalo y contestale algo útil a tu usuario"
+    detalle: |-
+      Fin de `cliente.py`. Cada intento pasa por el breaker; si está abierto, la excepción `Abierto` no es transitoria y los reintentos se cortan ahí. `responder` es el plan para cuando no hay proveedor: la venta sigue y se avisa.
+
+      ```python
+
+      def con_breaker(breaker):
+          def llamada(url):
+              return con_reintentos(url, lambda u: breaker.llamar(con_timeout, u))
+          return llamada
+
+      def responder(funcion, url):
+          """Lo que ve tu usuario: siempre un texto útil."""
+          try:
+              return True, funcion(url)
+          except (Transitorio, Abierto, urllib.error.HTTPError):
+              return False, "No pudimos calcular el envío. Comprá igual: te lo confirmamos por mail."
+      ```
+    fuente: azure-breaker
+  - id: s-medir
+    titulo: "Medí las cuatro versiones, parte 1"
+    detalle: |-
+      Guardalo como `medir.py`. El proveedor pasa por sano, inestable, colgado (acá 3 s, para no esperar) y sano otra vez.
+
+      ```python
+      import csv, os, sys, threading, time
+      from concurrent.futures import ThreadPoolExecutor
+      import cliente
+      from proveedor import crear
+
+      FASES = ["sano"] * 20 + ["inestable"] * 20 + ["colgado"] * 40 + ["sano"] * 30
+      VERSIONES = ["ingenuo", "timeout", "reintentos", "breaker"]
+
+      def correr(version):
+          servidor, estado = crear(0, lento=3.0)
+          threading.Thread(target=servidor.serve_forever, daemon=True).start()
+          base = f"http://127.0.0.1:{servidor.server_port}/"
+          funcion = {"ingenuo": cliente.ingenuo, "timeout": cliente.con_timeout,
+                     "reintentos": cliente.con_reintentos,
+                     "breaker": cliente.con_breaker(cliente.Breaker())}[version]
+          filas = []
+          inicio = time.monotonic()
+
+      ```
+  - id: s-medir-2
+    titulo: "Parte 2: tu tienda, con 5 hilos"
+    detalle: |-
+      A continuación, dentro de `correr`. Entra un pedido cada 0,1 s, y la espera se cuenta desde que llegó, con la cola por un hilo libre incluida.
+
+      ```python
+          def atender(i, llegada):
+              ok, _ = cliente.responder(funcion, base)
+              fin = time.monotonic()
+              filas.append([version, round(llegada - inicio, 2), FASES[i], round(fin - llegada, 3), int(ok)])
+
+          with ThreadPoolExecutor(max_workers=5) as hilos:      # tu servicio: 5 hilos
+              for i, fase in enumerate(FASES):
+                  time.sleep(max(0, inicio + i * 0.1 - time.monotonic()))
+                  estado["modo"] = fase                         # entra un pedido cada 0,1 s
+                  hilos.submit(atender, i, time.monotonic())
+          servidor.shutdown()
+          servidor.server_close()
+          return filas, estado["golpes"]
+
+      ```
+  - id: s-medir-3
+    titulo: "Parte 3: la tabla"
+    detalle: |-
+      A continuación. Las cuatro corren a la vez, sin pisar un `medidas.csv` anterior.
+
+      ```python
+      def main():
+          try:
+              salida = open("medidas.csv", "x", newline="")
+          except FileExistsError:
+              sys.exit("medidas.csv ya existe: renombralo")
+          with salida, ThreadPoolExecutor(4) as cuatro:
+              tabla = csv.writer(salida)
+              tabla.writerow(["version", "llegada", "fase", "espera", "ok"])
+              print("versión     p50  p95  máx  errores  llamadas")
+              for v, (filas, golpes) in zip(VERSIONES, cuatro.map(correr, VERSIONES)):
+                  tabla.writerows(sorted(filas, key=lambda f: f[1]))
+                  e = sorted(f[3] for f in filas)
+                  fallos = sum(1 - f[4] for f in filas)
+                  print(f"{v:10}{e[len(e) // 2]:5.2f}{e[int(len(e) * 0.95)]:5.2f}{e[-1]:5.2f}"
+                        f"{fallos:9}{golpes:10}")
+
+      if __name__ == "__main__":
+          main()
+      ```
+    fuente: sre-senales
+  - id: s-grafico
+    titulo: "Graficá las esperas"
+    detalle: |-
+      Guardalo como `graficar.py`. Corré `medir.py` y después este. Círculo verde: respondió; cruz roja: disculpa.
+
+      ```python
+      import csv, sys
+
+      filas = list(csv.DictReader(open("medidas.csv")))
+      tope = max(float(f["espera"]) for f in filas)
+      p = ['<svg xmlns="http://www.w3.org/2000/svg" width="640" height="520">',
+           '<rect width="100%" height="100%" fill="white"/>']
+      for i, v in enumerate(["ingenuo", "timeout", "reintentos", "breaker"]):
+          piso = i * 130 + 115
+          p.append(f'<text x="10" y="{piso - 95}">{v} (arriba = {tope:.1f} s)</text>')
+          for f in filas:
+              if f["version"] == v:
+                  x = 20 + 55 * float(f["llegada"])
+                  y = piso - 90 * float(f["espera"]) / tope
+                  marca = "o" if f["ok"] == "1" else "x"
+                  color = "green" if marca == "o" else "red"
+                  p.append(f'<text x="{x:.0f}" y="{y:.0f}" fill="{color}">{marca}</text>')
+      try:
+          with open("esperas.svg", "x") as salida:
+              salida.write("\n".join(p) + "\n</svg>\n")
+      except FileExistsError:
+          sys.exit("esperas.svg ya existe: renombralo")
+      ```
+  - id: s-leer
+    titulo: "Sacá conclusiones, incluidas las incómodas"
+    detalle: |-
+      En una corrida: el ingenuo, p95 de 5 s y 7 disculpas; con timeout, 0,3 s y 47; con reintentos, 1,2 s, 31 disculpas y 157 llamadas; con breaker, 0,32 s, 45 disculpas y unas 90 llamadas. Lo tuyo va a variar un poco.
+
+      Qué dicen: el ingenuo casi no falla porque hace esperar a todos, incluso a quienes llegan cuando el proveedor ya volvió (hasta 2 s). El timeout protege tus hilos y falla más. Los reintentos rescatan ventas a cambio de cargar más al que está mal, y con cola superan el segundo aunque cada pedido respete su plazo. El breaker lo llama mucho menos, pero rechaza pedidos que habrían andado. Anotá cuál elegirías y por qué, mirando latencia, errores, tráfico y saturación (tus 5 hilos).
+    fuente: sre-senales
+  - id: s-prueba
+    titulo: "La prueba: caído, rápido y se recupera solo"
+    detalle: |-
+      Guardalo como `test_cliente.py` y corré `python3 test_cliente.py`. Después subí el `umbral` del breaker a 1000: tiene que fallar. Volvé atrás.
+
+      ```python
+      import threading, time, unittest
+      import cliente
+      from proveedor import crear
+
+      class Caido(unittest.TestCase):
+          def setUp(self):
+              self.servidor, self.estado = crear(0, lento=2.0)
+              threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
+              self.url = f"http://127.0.0.1:{self.servidor.server_port}/"
+              self.cambios = []
+              self.funcion = cliente.con_breaker(cliente.Breaker(avisar=self.cambios.append))
+
+          def tearDown(self):
+              self.servidor.shutdown()
+              self.servidor.server_close()
+
+          def pedir(self):
+              antes = time.monotonic()
+              ok, texto = cliente.responder(self.funcion, self.url)
+              self.assertLess(time.monotonic() - antes, 1.0)
+              return ok, texto
+
+      ```
+  - id: s-prueba-2
+    titulo: "Parte 2: el recorrido completo"
+    detalle: |-
+      Al final del mismo archivo:
+
+      ```python
+          def test_caido_contesta_rapido_y_se_recupera(self):
+              self.estado["modo"] = "colgado"
+              for _ in range(8):
+                  ok, texto = self.pedir()
+                  self.assertFalse(ok)
+                  self.assertIn("Comprá igual", texto)
+              self.assertIn("abierto", self.cambios)
+              golpes = self.estado["golpes"]
+              self.pedir()
+              self.assertEqual(self.estado["golpes"], golpes)   # abierto: ni lo llama
+              self.estado["modo"] = "sano"
+              time.sleep(1.1)
+              self.assertEqual(self.pedir(), (True, "envio: 3 dias"))
+              self.assertEqual(self.cambios[-2:], ["semiabierto", "cerrado"])
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+    fuente: sre-cascadas
+  - id: s-mostrador
+    titulo: "Miralo en vivo"
+    detalle: |-
+      Guardalo como `mostrador.py`. Con `proveedor.py` en una terminal y este en otra, cambiá el modo desde el navegador: `colgado`, después `sano`. Probá también cortar el proveedor con Ctrl+C y volverlo a arrancar. Para cerrar cada uno, Ctrl+C.
+
+      ```python
+      import time
+      import cliente
+
+      breaker = cliente.Breaker(avisar=lambda e: print("  >> circuito", e))
+      funcion = cliente.con_breaker(breaker)
+      try:
+          while True:
+              antes = time.monotonic()
+              ok, texto = cliente.responder(funcion, "http://127.0.0.1:8801/")
+              print(f"{time.monotonic() - antes:5.2f} s  {texto}")
+              time.sleep(0.5)
+      except KeyboardInterrupt:
+          pass
+      ```
+listoCuando:
+  - "La prueba pasa: con el proveedor colgado, cada respuesta tarda menos de 1 s y trae el mensaje útil, y vuelve a andar sin reiniciar nada"
+  - "Con el umbral en 1000 la misma prueba falla"
+  - "Tenés la tabla y el gráfico de las cuatro versiones y escribiste cuál usarías, con lo que perdés al usarla"
+seguridad:
+  - "Todo en tu máquina y contra tu propio proveedor: no apuntes estos programas a un servicio ajeno, ni siquiera para probar"
+  - "No cambies 127.0.0.1 por 0.0.0.0: cualquiera en tu red podría cambiar el modo del proveedor"
+seguir:
+  - "Que el pedido que no se pudo calcular quede en una cola y un proceso lo termine cuando el proveedor vuelva"
+  - "Cambiar el contador de fallas seguidas por una proporción en los últimos 20 pedidos y comparar la tabla"
+fuentes:
+  - id: azure-retry
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Retry pattern (Azure Architecture Center)
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+    ubicacion: "Retry strategies e Issues and considerations"
+  - id: azure-breaker
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Circuit Breaker pattern (Azure Architecture Center)
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
+    ubicacion: "Solution y Problems and considerations"
+  - id: sre-cascadas
+    tipo: libro
+    autor: Betsy Beyer, Chris Jones, Jennifer Petoff y Niall Richard Murphy (eds.)
+    titulo: Site Reliability Engineering
+    edicion: "O'Reilly, 2016 (libre en sre.google)"
+    editorial: "O'Reilly"
+    ubicacion: 'cap. 22, "Retries" y "Latency and Deadlines"'
+    url: https://sre.google/sre-book/addressing-cascading-failures/
+  - id: sre-senales
+    tipo: libro
+    autor: Betsy Beyer, Chris Jones, Jennifer Petoff y Niall Richard Murphy (eds.)
+    titulo: Site Reliability Engineering
+    edicion: "O'Reilly, 2016 (libre en sre.google)"
+    editorial: "O'Reilly"
+    ubicacion: 'cap. 6, "The Four Golden Signals"'
+    url: https://sre.google/sre-book/monitoring-distributed-systems/
+  - id: py-urllib
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "urllib.request, urlopen"
+    url: https://docs.python.org/3/library/urllib.request.html
+  - id: py-http
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "http.server, HTTP servers"
+    url: https://docs.python.org/3/library/http.server.html
+fechaVerificacion: 2026-12-25
