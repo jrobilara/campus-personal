@@ -81,3 +81,8 @@ Revisado `f2a7437`. Sin builds. H2 a H6 cerrados (texto aplicado; y(0) = 1 da �
 - Nuevo: `No se puede elegir qué extremo reemplazar antes de evaluar en m, ni medir el intervalo nuevo antes de reemplazar. (Si f(m) fuera exactamente 0, ya tenés la raíz y se corta.)`
 
 **Estado del tema: OBSERVADO** (1 abierto: 0 graves, 0 medios, 1 menor).
+
+## Cierre final (2026-12-25, director)
+H1: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

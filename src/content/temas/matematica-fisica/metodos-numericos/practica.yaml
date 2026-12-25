@@ -102,14 +102,13 @@ ejercicios:
     fuente: fnc
   - id: e-orden-biseccion
     tipo: ordenar
-    enunciado: El intervalo inicial mide más que la tolerancia y ya sabés que $f$ es continua. Ordená lo que hace la bisección desde el principio hasta decidir si sigue.
+    enunciado: El intervalo inicial mide más que la tolerancia, $f$ es continua y ya comprobaste que $f(a)$ y $f(b)$ tienen signos opuestos. Ordená una vuelta de bisección, hasta decidir si sigue.
     pasos:
-      - Comprobar que f(a) y f(b) tienen signos opuestos.
-      - "Ya confirmado el cambio de signo, calcular el punto medio m del intervalo."
+      - Calcular el punto medio m del intervalo.
       - Evaluar f en m.
       - Reemplazar por m el extremo cuyo valor de f tiene el mismo signo que f(m).
-      - Medir el intervalo nuevo y, si todavía no es más corto que la tolerancia, repetir desde el punto medio.
-    explicacion: Sin cambio de signo no hay nada que partir, y no se puede elegir extremo antes de evaluar en m. (Si f(m) fuera exactamente 0, ya tenés la raíz y se corta.)
+      - Medir el intervalo nuevo y, si todavía no es más corto que la tolerancia, hacer otra vuelta.
+    explicacion: No se puede elegir qué extremo reemplazar antes de evaluar en m, ni medir el intervalo nuevo antes de reemplazar. (Si f(m) fuera exactamente 0, ya tenés la raíz y se corta.)
     fuente: ocw-raices
   - id: e-parejas-orden
     tipo: emparejar
