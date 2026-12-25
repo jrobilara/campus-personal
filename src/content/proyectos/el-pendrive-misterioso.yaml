@@ -54,6 +54,15 @@ pasos:
       2026-03-04 11:30 borrar NOTA.TXT
       2026-01-15 08:00 fechar PRESUP.TXT
       ```
+  - id: s-fat
+    titulo: "FAT16 en tres piezas"
+    detalle: |-
+      Antes de programar, qué hay dentro de la imagen. Después del sector de arranque vienen tres cosas:
+      La **tabla FAT** (dos copias iguales). Los datos se parten en bloques fijos, los **clusters** (acá de 2 KiB), numerados desde 2. La tabla tiene un número de 2 bytes por cluster: 0 es libre; otro número dice cuál sigue en el mismo archivo; 0xFFFF, que es el último. Un archivo de 5000 bytes ocupa tres: la casilla 2 dice 3, la 3 dice 4 y la 4 dice 0xFFFF.
+      El **directorio raíz**: una entrada de 32 bytes por archivo, con el nombre (8 letras y 3 de extensión, sin el punto) en los bytes 0 a 10, el atributo en el 11, hora y fecha de creación en 14 y 16, de modificación en 22 y 24, el primer cluster en 26 y el tamaño en 28. Los números van con el byte menos significativo primero.
+      Los **datos**, los clusters.
+      **Borrar** es poner 0xE5 en la primera letra del nombre y 0 en las casillas de la tabla: se pierde la cadena, pero los datos quedan hasta que algo los pise. Por eso recuperar supone clusters seguidos.
+    fuente: fatspec
   - id: s-caso-1
     titulo: "Programa del cómplice, parte 1: la tabla FAT"
     detalle: |-
@@ -158,7 +167,7 @@ pasos:
       chmod a-w caso.img
       cp caso.img custodia.sha256 sello-guion.sha256 ../perito/
       ```
-      `-C` crea un archivo nuevo de 16 MiB; si ya existe, falla en vez de pisarlo (para rehacer: `rm -f caso.img`). Tiene que decir `guion aplicado` (en Debian, si `mkfs.vfat` "no existe", usá `/usr/sbin/mkfs.vfat`). El perito recibe la imagen y los dos hashes, nunca el guion: el sello sirve para demostrar al final que no se cambió. Anotá quién entregó qué, a quién y cuándo (la cadena de custodia).
+      `-C` crea un archivo nuevo de 16 MiB; si ya existe, falla en vez de pisarlo (para rehacer: `rm -f caso.img ../perito/*.img`). Tiene que decir `guion aplicado` (en Debian, si `mkfs.vfat` "no existe", usá `/usr/sbin/mkfs.vfat`). El perito recibe la imagen y los dos hashes, nunca el guion: el sello sirve para demostrar al final que no se cambió. Anotá quién entregó qué, a quién y cuándo (la cadena de custodia).
     fuente: mkfs
   - id: s-perito-1
     titulo: "Programa del perito, parte 1: leer el sistema de archivos"
@@ -253,6 +262,7 @@ pasos:
       cd ~/pendrive-misterioso/perito
       sha256sum -c custodia.sha256
       cp caso.img trabajo.img && chmod u-w trabajo.img
+      cmp caso.img trabajo.img && echo "copia idéntica"
       7z l trabajo.img
       ```
       La suma tiene que coincidir; si no, pará: la imagen cambió. Desde acá trabajás sobre `trabajo.img`. La lista de 7z muestra 3 archivos, como cualquier explorador:

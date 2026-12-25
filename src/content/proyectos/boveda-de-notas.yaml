@@ -20,7 +20,7 @@ pasos:
   - id: s-amenazas
     titulo: "Escribí contra quién te protegés"
     detalle: |-
-      Antes del código, guardá una `amenazas.md` con dos columnas. Protege: que alguien se lleve el archivo (notebook robada y apagada, copia en la nube, pendrive perdido) y que lo altere sin que te enteres. No protege: un programa malicioso o un registrador de teclas en tu PC; alguien que use tu sesión mientras la nota está en pantalla (queda en el historial visual de la terminal); una contraseña floja, porque con el archivo en la mano se puede probar sin límite y Argon2id solo encarece cada intento; que te cambien el archivo por una versión vieja tuya, que abre igual; ni que se vea el tamaño. Python tampoco borra la memoria al terminar. Regla del proyecto: solo notas de prueba hasta que pase todo, y lo importante de verdad va en un gestor de contraseñas auditado.
+      Antes del código, guardá una `amenazas.md` con dos columnas. Protege: que alguien se lleve el archivo (notebook robada y apagada, copia en la nube, pendrive perdido) y que lo altere sin que te enteres. No protege: un programa malicioso o un registrador de teclas en tu PC; alguien que use tu sesión mientras la nota está en pantalla (queda en el historial visual de la terminal); una contraseña floja, porque con el archivo en la mano se puede probar sin límite y Argon2id solo encarece cada intento; que olvides la contraseña (las notas se pierden, sin recuperación); que te cambien el archivo por una versión vieja tuya, que abre igual; ni que se vea el tamaño. Python tampoco borra la memoria al terminar. Regla del proyecto: solo notas de prueba hasta que pase todo, y lo importante de verdad va en un gestor de contraseñas auditado.
   - id: s-entorno
     titulo: "Armá el entorno"
     detalle: |-
@@ -112,6 +112,9 @@ pasos:
           if os.path.exists(ARCHIVO):
               shutil.copy2(ARCHIVO, ARCHIVO + ".anterior")
           os.replace(tmp, ARCHIVO)     # o queda la versión vieja o la nueva, no media
+          d = os.open(os.path.dirname(os.path.abspath(ARCHIVO)), os.O_RDONLY)
+          os.fsync(d)                  # que el reemplazo quede en el disco
+          os.close(d)
 
       def pedir_nueva():
           a = getpass.getpass("Contraseña nueva (12 o más): ")

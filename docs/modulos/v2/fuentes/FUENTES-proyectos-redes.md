@@ -15,6 +15,8 @@ Consultadas el 2026-12-24. "Corrida" = salida propia del autor.
 | https://www.rfc-editor.org/rfc/rfc9293.html §3.5 | saludo de tres vías |
 | https://www.rfc-editor.org/rfc/rfc9846.html §1.3 y §2 | lo posterior al ServerHello va cifrado |
 | https://www.rfc-editor.org/rfc/rfc9849.html §1 | el SNI va en claro sin ECH |
+| https://www.rfc-editor.org/rfc/rfc8110.txt §2 | red abierta: se escucha; contraseña compartida: quien la sabe observa el saludo; OWE |
+| https://wiki.wireshark.org/HowToDecrypt802.11 | con WPA/WPA2 personal hacen falta contraseña y saludo EAPOL; con WPA3 no alcanza |
 
 Corrida: espacio de nombres de red sin privilegios (Ubuntu 24.04, curl 8.5.0, tcpdump 4.99.4, dnsmasq 2.91, demora de 20 ms con netem, servidor HTTPS de prueba). Salidas y tiempos del YAML salen de ahí. No probado: Wireshark, `sudo resolvectl flush-caches`, ni una captura en la red real.
 
@@ -55,3 +57,7 @@ Corrida: bloques del YAML extraídos y ejecutados (Python 3.12.3, cryptography 5
 | https://www.rfc-editor.org/rfc/rfc3227.txt | evidencia antes del corte, hash |
 
 Corrida: los archivos extraídos del YAML, ejecutados como root de un espacio de usuario sin privilegios (Ubuntu 24.04, núcleo 7.0, dnsmasq 2.91, busybox 1.36.1), sin tocar la red de la máquina. `wg` se reemplazó por un script propio que configura el WireGuard del núcleo por netlink. Ahí AppArmor no deja mandarle señales a `tcpdump`, así que el `tcpdump` que borra `red.sh bajar` no se pudo comprobar (el resto sí). No probado: la VM, `apt`, `sudo`, el `wg` real. Diferencias con el plan: espacios de nombres de Linux en una VM de 3 GB en vez de GNS3/containerlab en 16 GB; sin los temas `servidores/virtualizacion-y-nube` ni `soporte/soporte-remoto-seguro` (no existen en esta rama).
+
+## Correcciones tras la verificación (2026-12-25)
+
+Los bloques se sacaron de la página ya renderizada (`textoCorto`) y se corrieron desde carpetas vacías. Freno de la oficina probado fuera de una VM, sin marca, con marca ajena, con marca y `machine-id` vacíos, sin `freno.sh`, con `freno.sh` vacío y sin `systemd-detect-virt`: en todos los casos ningún script cambió la red ni el cortafuegos. En la corrida completa la VM se simuló (un `systemd-detect-virt` falso montado dentro del espacio aislado). La prueba «sin VPN» da `MAL` si el cortafuegos deja entrar desde afuera, y la de «con VPN» si la clave está mal. No corrido: WPA, Wireshark, VM real.

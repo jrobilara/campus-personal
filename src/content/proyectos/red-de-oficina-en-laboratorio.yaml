@@ -23,24 +23,48 @@ pasos:
   - id: s-vm
     titulo: "Armá la máquina virtual y avisate qué cuesta"
     detalle: |-
-      Este proyecto pide administrador dos veces: para instalar un programa de máquinas virtuales en tu PC (virt-manager o VirtualBox) y `sudo` dentro de la VM. Creá una VM con Ubuntu Server 24.04, 2 CPU, 3 GB de memoria y 25 GB de disco (lo sugerido por Ubuntu), con red NAT, nunca en modo puente. Tu PC necesita 8 GB o más. Adentro:\n```
-      sudo apt update\nsudo apt install nftables wireguard-tools dnsmasq-base busybox-static \\\n  bind9-dnsutils tcpdump curl python3\nmkdir ~/oficina && cd ~/oficina
-      ```\nPara deshacer todo al final: borrás la VM con su disco y, si querés, desinstalás el programa. Probamos los scripts sin VM, en un espacio aislado de Ubuntu 24.04: la instalación, `sudo` y la VM no. La oficina vive en espacios de nombres de red (copias separadas de la pila de red) sin ningún cable hacia la placa de la VM.
+      Pide administrador dos veces: para instalar un programa de máquinas virtuales (virt-manager o VirtualBox) y `sudo` dentro de la VM. Creá una VM con Ubuntu Server 24.04, 2 CPU, 3 GB de memoria y 25 GB de disco, con red NAT, nunca en modo puente. Tu PC necesita 8 GB o más. Adentro de la VM:
+      ```
+      sudo apt update
+      sudo apt install nftables wireguard-tools dnsmasq-base busybox-static \
+        bind9-dnsutils tcpdump curl python3
+      mkdir ~/oficina && cd ~/oficina
+      systemd-detect-virt --vm && sudo cp /etc/machine-id /etc/laboratorio-oficina
+      ```
+      La última línea deja la marca de laboratorio (tiene que imprimir el nombre del virtualizador): sin ella los scripts no hacen nada. No la crees en tu PC. Todo se deshace borrando la VM con su disco. Los scripts se probaron en un espacio aislado de Ubuntu 24.04, no en una VM.
     fuente: ubuntu-req
   - id: s-plan
     titulo: "Relevá la oficina y hacé el plan de direcciones"
     detalle: |-
-      Oficina inventada: 40 puestos de administración, un servidor con la intranet y un panel de soporte, visitas con wifi y una persona de soporte que entra desde afuera. Escribí `plan.md` con quién necesita llegar a qué, y la tabla:\n```
-      VLAN 10 admin      10.10.10.0/24  puerta .1  DHCP .100-.160\nVLAN 20 servidores 10.10.20.0/24  puerta .1  fijo .10\nVLAN 30 invitados  10.10.30.0/24  puerta .1  DHCP .100-.200\nVPN                10.10.90.0/24  router .1  soporte .2\n\"internet\"         203.0.113.0/24 (rango de documentación)
-      ```\nPara 40 puestos alcanza un /26 (62 direcciones útiles); el /24 deja margen y se lee fácil. En el laboratorio hay un equipo por grupo, no 40. Escribí también qué está prohibido: invitados a servidores, admin al panel, cualquiera al router. Si no podés decir por qué existe una regla, no la pongas.
+      Oficina inventada: 40 puestos de administración, un servidor con la intranet y un panel de soporte, visitas con wifi y una persona de soporte que entra desde afuera. Escribí `plan.md` con quién necesita llegar a qué, y la tabla:
+      ```
+      VLAN 10 admin      10.10.10.0/24  puerta .1  DHCP .100-.160
+      VLAN 20 servidores 10.10.20.0/24  puerta .1  fijo .10
+      VLAN 30 invitados  10.10.30.0/24  puerta .1  DHCP .100-.200
+      VPN                10.10.90.0/24  router .1  soporte .2
+      \"internet\"         203.0.113.0/24 (rango de documentación)
+      ```
+      Para 40 puestos alcanza un /26 (62 direcciones útiles); el /24 deja margen y se lee fácil. En el laboratorio hay un equipo por grupo, no 40. Escribí también qué está prohibido: invitados a servidores, admin al panel, cualquiera al router (salvo DHCP, DNS, la VPN y el ping de admin). Si no podés decir por qué existe una regla, no la pongas.
     fuente: rfc5737
   - id: s-red-1
     titulo: "La red, parte 1: desarmar y cablear"
     detalle: |-
-      Guardalo como `~/oficina/red.sh`. Empezamos por cómo se borra. Solo toca espacios cuyo nombre empieza con `of-`.\n```
+      Primero el freno. Guardalo como `~/oficina/freno.sh`: pide una máquina virtual y la marca que creaste, las dos cosas.
+      ```
+      # lo cargan todos: si no confirma que es el laboratorio, no se hace nada
+      solo_laboratorio() {
+        /usr/bin/systemd-detect-virt --quiet --vm && [ -s /etc/machine-id ] &&
+          cmp -s /etc/machine-id /etc/laboratorio-oficina && return 0
+        echo "FRENO: esto no es la VM del laboratorio; no hago nada" >&2
+        return 1
+      }
+      ```
+      Ahora `~/oficina/red.sh`. Empezamos por cómo se borra; solo toca espacios cuyo nombre empieza con `of-`.
+      ```
       #!/bin/bash
       # La oficina: switch con VLAN, router y puestos, todo en espacios de nombres "of-*"
       set -e
+      . "$(dirname "$(readlink -f "$0")")/freno.sh" && solo_laboratorio || exit 1
       NS="of-sw of-fw of-adm of-inv of-srv of-net of-rem"
 
       bajar() {
@@ -53,7 +77,13 @@ pasos:
         done
         rm -rf /run/oficina
       }
-
+      ```
+    fuente: ip-netns
+  - id: s-red-2
+    titulo: "La red, parte 2: switch y router con VLAN"
+    detalle: |-
+      Pegá a continuación en `red.sh`. Un bridge con filtrado de VLAN hace de switch; cada puerto de acceso queda en una sola VLAN.
+      ```
       # cable NS1 IF1 NS2 IF2: un cable virtual entre dos espacios
       cable() {
         ip -n "$1" link add "$2" type veth peer name "$4" netns "$3"
@@ -67,12 +97,6 @@ pasos:
         bridge -n of-sw vlan del dev "$1" vid 1
         bridge -n of-sw vlan add dev "$1" vid "$2" pvid untagged
       }
-      ```
-    fuente: ip-netns
-  - id: s-red-2
-    titulo: "La red, parte 2: switch y router con VLAN"
-    detalle: |-
-      Pegá a continuación. Un bridge de Linux con filtrado de VLAN hace de switch; cada puerto de acceso queda en una sola VLAN.\n```
       subir() {
         mkdir -p /run/oficina
         for n in $NS; do ip netns add "$n"; ip -n "$n" link set lo up; done
@@ -82,8 +106,14 @@ pasos:
         cable of-adm eth0 of-sw p-adm; acceso p-adm 10
         cable of-srv eth0 of-sw p-srv; acceso p-srv 20
         cable of-inv eth0 of-sw p-inv; acceso p-inv 30
-
-        cable of-fw lan of-sw p-fw          # el troncal: las tres VLAN marcadas
+      ```
+    fuente: bridge
+  - id: s-red-3
+    titulo: "La red, parte 3: servidor, afuera y cierre"
+    detalle: |-
+      Fin del archivo. `sudo bash red.sh subir` tiene que decir `oficina arriba` (si dice que ya existe, corré `bajar`).
+      ```
+        cable of-fw lan of-sw p-fw   # troncal
         ip -n of-sw link set p-fw master br0
         bridge -n of-sw vlan del dev p-fw vid 1
         for v in 10 20 30; do
@@ -92,16 +122,9 @@ pasos:
           ip -n of-fw addr add 10.10.$v.1/24 dev lan.$v
           ip -n of-fw link set lan.$v up
         done
-      ```
-    fuente: bridge
-  - id: s-red-3
-    titulo: "La red, parte 3: servidor, afuera y cierre"
-    detalle: |-
-      Fin del archivo. Después corré `sudo bash red.sh subir`: tiene que decir `oficina arriba`. Si dice que un espacio ya existe, corré antes `bajar`.\n```
         ip -n of-srv addr add 10.10.20.10/24 dev eth0
         ip -n of-srv route add default via 10.10.20.1
-
-        # "internet" de mentira: un bridge aparte, sin salida a ningún lado
+        # internet de mentira, sin salida
         ip -n of-net link add br0 type bridge
         ip -n of-net link set br0 up
         ip -n of-net addr add 203.0.113.80/24 dev br0
@@ -122,9 +145,11 @@ pasos:
   - id: s-clientes
     titulo: "El script del DHCP y el colector de registros"
     detalle: |-
-      `dhcp.sh`, que aplica lo que entrega el servidor. Dale permiso con `chmod +x dhcp.sh`; sin eso los puestos quedan sin dirección.\n```
+      `dhcp.sh`, que aplica lo que entrega el servidor. Dale permiso con `chmod +x dhcp.sh`; sin eso los puestos quedan sin dirección.
+      ```
       #!/bin/sh
       # lo llama udhcpc cuando recibe (o pierde) una concesión
+      . "$(dirname "$(readlink -f "$0")")/freno.sh" && solo_laboratorio || exit 1
       case "$1" in
         bound|renew)
           ip addr flush dev "$interface"
@@ -134,7 +159,9 @@ pasos:
         deconfig)
           ip link set "$interface" up ;;
       esac
-      ```\n`colector.py`, que recibe los registros en el servidor:\n```
+      ```
+      `colector.py`, que recibe los registros en el servidor:
+      ```
       import socket, sys, time
       s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
       s.bind(("10.10.20.10", 514))
@@ -147,11 +174,13 @@ pasos:
   - id: s-servicios-1
     titulo: "Servicios, parte 1: páginas y colector"
     detalle: |-
-      Guardalo como `servicios.sh`. Cada página escucha en una sola dirección de la red simulada, nunca en la de la VM.\n```
+      Guardalo como `servicios.sh`. Cada página escucha en una sola dirección de la red simulada, nunca en la de la VM.
+      ```
       #!/bin/bash
       # DHCP y DNS en el router, dos páginas internas, la de "internet" y los registros
       set -e
       cd "$(dirname "$(readlink -f "$0")")"
+      . ./freno.sh && solo_laboratorio || exit 1
       mkdir -p evidencia /run/oficina/{intranet,panel,publica}
       echo "intranet de la oficina" > /run/oficina/intranet/index.html
       echo "panel de soporte"       > /run/oficina/panel/index.html
@@ -169,7 +198,8 @@ pasos:
   - id: s-servicios-2
     titulo: "Servicios, parte 2: DHCP y DNS"
     detalle: |-
-      A continuación. Después: `sudo bash servicios.sh`. Tienen que aparecer dos líneas como `eth0: 10.10.10.151/24, puerta 10.10.10.1, DNS 10.10.10.1` (el último número varía). Si no, mirá que `dhcp.sh` sea ejecutable.\n```
+      A continuación. Después: `sudo bash servicios.sh`. Tienen que aparecer dos líneas como `eth0: 10.10.10.151/24, puerta 10.10.10.1, DNS 10.10.10.1` (el último número varía). Si no, mirá que `dhcp.sh` sea ejecutable.
+      ```
       en of-fw nohup sh -c 'dnsmasq -d --conf-file=/dev/null --no-resolv --no-hosts \
         --interface=lan.10 --interface=lan.20 --interface=lan.30 --bind-interfaces \
         --dhcp-range=10.10.10.100,10.10.10.160,255.255.255.0,8h \
@@ -186,8 +216,8 @@ pasos:
   - id: s-firewall
     titulo: "El cortafuegos niega por defecto"
     detalle: |-
-      `firewall.nft`: se permite lo que está en tu plan y el resto se anota y se descarta.\n```
-      flush ruleset
+      `firewall.nft`. `WAN` lo pasa `registro.sh`; a mano, `nft` da error y no cambia nada.
+      ```
       define ADMIN = lan.10
       define INVITADOS = lan.30
       define SERVIDOR = 10.10.20.10
@@ -198,8 +228,8 @@ pasos:
           ct state established,related accept
           ct state invalid drop
           iifname $ADMIN oifname lan.20 ip daddr $SERVIDOR tcp dport 80 accept
-          iifname $ADMIN oifname "wan" accept
-          iifname $INVITADOS oifname "wan" accept
+          iifname $ADMIN oifname $WAN accept
+          iifname $INVITADOS oifname $WAN accept
           iifname "wg0" oifname lan.20 ip daddr $SERVIDOR tcp dport { 80, 8080 } ct state new log group 2 accept
           log group 1
         }
@@ -209,7 +239,7 @@ pasos:
           iifname "lo" accept
           iifname { $ADMIN, $INVITADOS } udp dport 67 accept
           iifname { $ADMIN, $INVITADOS, lan.20 } meta l4proto { tcp, udp } th dport 53 accept
-          iifname "wan" udp dport 51820 accept
+          iifname $WAN udp dport 51820 accept
           iifname $ADMIN icmp type echo-request accept
           log group 1
         }
@@ -218,7 +248,7 @@ pasos:
       table ip salida {
         chain traducir {
           type nat hook postrouting priority srcnat;
-          oifname "wan" ip saddr 10.10.0.0/16 masquerade
+          oifname $WAN ip saddr 10.10.0.0/16 masquerade
         }
       }
       ```
@@ -226,12 +256,14 @@ pasos:
   - id: s-registro
     titulo: "Encendé las reglas y centralizá los registros"
     detalle: |-
-      `registro.sh`:\n```
+      `registro.sh`:
+      ```
       #!/bin/bash
       # aplica el cortafuegos y manda al colector lo que las reglas anotan
       set -e
       cd "$(dirname "$(readlink -f "$0")")"
-      ip netns exec of-fw nft -f firewall.nft
+      . ./freno.sh && solo_laboratorio || exit 1
+      ip netns exec of-fw nft -D WAN=wan -f firewall.nft
       # grupo 1: lo que se descartó; grupo 2: entradas por la VPN
       for g in 1:fw-drop 2:fw-vpn; do
         ip netns exec of-fw nohup sh -c "tcpdump -Z root -i nflog:${g%:*} -nn -t -l -q 2>/dev/null |
@@ -239,15 +271,18 @@ pasos:
       done
       sleep 1
       echo "cortafuegos puesto"
-      ```\nCorré `sudo bash registro.sh`. En `evidencia/central.log` van a juntarse, con hora, los pedidos de DHCP y DNS y lo que el cortafuegos anota. Si no aparece nada de `fw-drop` después de las pruebas, mirá `pgrep -af nflog`.
+      ```
+      Corré `sudo bash registro.sh`. En `evidencia/central.log` van a juntarse, con hora, los pedidos de DHCP y DNS y lo que el cortafuegos anota. Si no aparece nada de `fw-drop` después de las pruebas, mirá `pgrep -af nflog`.
     fuente: nft
   - id: s-vpn
     titulo: "La VPN de soporte"
     detalle: |-
-      `vpn.sh`: WireGuard, con las claves solo en `/run` (se borran al reiniciar).\n```
+      `vpn.sh`: WireGuard, con las claves solo en `/run` (se borran al reiniciar).
+      ```
       #!/bin/bash
       # WireGuard entre la notebook de soporte (of-rem) y el router (of-fw)
       set -e
+      . "$(dirname "$(readlink -f "$0")")/freno.sh" && solo_laboratorio || exit 1
       D=/run/oficina; umask 077
       wg genkey > $D/fw.priv;  wg pubkey < $D/fw.priv  > $D/fw.pub
       wg genkey > $D/rem.priv; wg pubkey < $D/rem.priv > $D/rem.pub
@@ -260,32 +295,37 @@ pasos:
       ip -n of-rem addr add 10.10.90.2/24 dev wg0; ip -n of-rem link set wg0 up
       ip -n of-rem route add 10.10.20.0/24 dev wg0
       echo "vpn arriba"
-      ```\nCorré `sudo bash vpn.sh`. Acá probamos el túnel del núcleo de Linux, pero con un reemplazo propio del comando `wg` (no estaba instalado): si `wg` se queja, compará con `man wg`.
+      ```
+      Corré `sudo bash vpn.sh`. Acá probamos el túnel del núcleo de Linux, pero con un reemplazo propio del comando `wg` (no estaba instalado): si `wg` se queja, compará con `man wg`.
     fuente: wireguard
   - id: s-probar
     titulo: "La prueba de aceptación"
     detalle: |-
-      `probar.sh`, y corré `sudo bash probar.sh`: todo `OK` y al final `todo como se esperaba`. Un `MAL` en una fila que esperaba `si` suele ser DHCP o rutas; en una que esperaba `no`, el cortafuegos.\n```
+      `sudo bash probar.sh`: todo `OK` y `todo bien`. `MAL` con `si`: DHCP o rutas; con `no`: cortafuegos.
+      ```
       #!/bin/bash
+      . "$(dirname "$(readlink -f "$0")")/freno.sh" && solo_laboratorio || exit 1
       mal=0
-      prueba() {  # desde url si|no
+      prueba() {  # de url si|no
         if ip netns exec "$1" curl -s -o /dev/null --max-time 3 "$2"; then r=si; else r=no; fi
-        if [ $r = "$3" ]; then v=OK; else v=MAL; mal=1; fi
+        [ $r = "$3" ] && v=OK || { v=MAL; mal=1; }
         printf '%-4s %-7s %-28s llega: %s (esperado %s)\n' $v "$1" "$2" $r "$3"
       }
       r=$(ip netns exec of-adm dig +short +time=2 +tries=1 @10.10.10.1 intranet.oficina.test)
-      if [ "$r" = 10.10.20.10 ]; then echo "OK   DNS -> $r"; else echo "MAL  DNS"; mal=1; fi
-      prueba of-adm http://10.10.20.10/ si
-      prueba of-adm http://10.10.20.10:8080/ no
-      prueba of-adm http://203.0.113.80/ si
-      prueba of-inv http://10.10.20.10/ no
-      prueba of-inv http://10.10.20.10:8080/ no
-      prueba of-inv http://203.0.113.80/ si
-      prueba of-rem http://10.10.20.10:8080/ si
+      [ "$r" = 10.10.20.10 ] && echo "OK   DNS" || { echo "MAL  DNS"; mal=1; }
+      web=http://10.10.20.10/ panel=http://10.10.20.10:8080/ pub=http://203.0.113.80/
+      prueba of-adm $web si
+      prueba of-adm $panel no
+      prueba of-adm $pub si
+      prueba of-inv $web no
+      prueba of-inv $panel no
+      prueba of-inv $pub si
+      prueba of-rem $panel si
       prueba of-rem http://203.0.113.1/ no
-      echo "sin VPN"
+      echo "sin VPN"   # va por afuera: lo frena el cortafuegos
       ip -n of-rem link set wg0 down
-      prueba of-rem http://10.10.20.10:8080/ no
+      ip -n of-rem route replace 10.10.20.0/24 via 203.0.113.1 || mal=1
+      prueba of-rem $panel no
       ip -n of-rem link set wg0 up
       ip -n of-rem route replace 10.10.20.0/24 dev wg0
       [ $mal = 0 ] && echo "todo bien" || echo "HAY FALLAS"
@@ -293,10 +333,12 @@ pasos:
   - id: s-incidente
     titulo: "Simulá el incidente"
     detalle: |-
-      `incidente.sh` hace ruido sospechoso y nada más: pide páginas en puertos cerrados de tu propio servidor de mentira.\n```
+      `incidente.sh` hace ruido sospechoso y nada más: pide páginas en puertos cerrados de tu propio servidor de mentira.
+      ```
       #!/bin/bash
       # "máquina comprometida" de mentira: pc-admin toca puertas que no le corresponden,
       # solo hacia direcciones de este laboratorio
+      . "$(dirname "$(readlink -f "$0")")/freno.sh" && solo_laboratorio || exit 1
       for i in $(seq 12); do
         for puerto in 22 445 3389 8080; do
           ip netns exec of-adm curl -s -o /dev/null --max-time 1 http://10.10.20.10:$puerto/
@@ -305,21 +347,28 @@ pasos:
         sleep 2
       done
       echo "ruido generado"
-      ```\nCorré `sudo bash incidente.sh &` y, a los pocos segundos:\n```
-      grep fw-drop evidencia/central.log | grep -o 'IP 10\\.10\\.[0-9]*\\.[0-9]*' | sort | uniq -c
-      ```\nSalen dos orígenes: las visitas (son tus pruebas) y admin. Mirá puertos y horas para separarlos, y buscá en los `DHCPACK` qué equipo es esa IP.
+      ```
+      Corré `sudo -v`, después `sudo bash incidente.sh &` y, a los pocos segundos:
+      ```
+      grep fw-drop evidencia/central.log | grep -o 'IP 10\.10\.[0-9]*\.[0-9]*' | sort | uniq -c
+      ```
+      Salen dos orígenes: las visitas (son tus pruebas) y admin. Mirá puertos y horas para separarlos, y buscá en los `DHCPACK` qué equipo es esa IP.
   - id: s-aislar
     titulo: "Juntá evidencia y recién después aislá"
     detalle: |-
-      `aislar.sh`, con el ruido todavía andando: `sudo bash aislar.sh`.\n```
+      `sudo bash aislar.sh`, con el ruido andando. Si ya hay evidencia se niega: para repetir, renombrá la carpeta `evidencia`.
+      ```
       #!/bin/bash
-      # respuesta al incidente: primero la evidencia, después el corte
+      # primero la evidencia, después el corte
       set -e
-      cd "$(dirname "$(readlink -f "$0")")/evidencia"
+      cd "$(dirname "$(readlink -f "$0")")"
+      . ./freno.sh && solo_laboratorio || exit 1
+      cd evidencia
+      [ -z "$(ls | grep -vx central.log)" ] || { echo "ya hay evidencia: no la piso" >&2; exit 1; }
       anotar() { ip netns exec of-fw logger -n 10.10.20.10 -P 514 -d --rfc5424=notime,notq,nohost -t operador "$1"; }
 
       anotar "empieza la captura del puerto p-adm"
-      # corta sola a los 30 paquetes; timeout es la red de seguridad si no hay tráfico
+      # 30 paquetes, o 20 s si no hay tráfico
       ip netns exec of-sw timeout 20 tcpdump -Z root -i p-adm -nn -c 30 -w pc-admin.pcap || true
       ip -n of-sw -s link show p-adm > puerto.txt
       ip netns exec of-fw nft list ruleset > reglas.txt
@@ -336,15 +385,24 @@ pasos:
     titulo: "Reconstruí, documentá y desarmá"
     detalle: |-
       ```
-      cd ~/oficina/evidencia && sha256sum -c SHA256SUMS\ntcpdump -r pc-admin.pcap -nn | head\ngrep -E 'DHCPACK|fw-drop|operador' central-al-aislar.log | less
-      ```\nEscribí `incidente.md`: línea de tiempo con hora y evidencia de cada renglón, qué equipo fue, qué intentó, qué lo frenó, qué no sabés (quién, y si hizo algo dentro de su propia VLAN) y qué cambiarías. Y `LEEME.md` para quien venga después: plan, reglas y cómo levantar todo.\nComprobá que desde admin ya no abre: `sudo ip netns exec of-adm curl -m3 http://10.10.20.10/` falla. Copiá tus archivos fuera de la VM y terminá:\n```
-      cd ~/oficina && sudo bash red.sh bajar\nip netns list      # no tiene que listar ningún of-\npgrep -a tcpdump   # no tiene que quedar ninguno
-      ```\nDespués borrá la VM.
+      cd ~/oficina/evidencia && sha256sum -c SHA256SUMS
+      tcpdump -r pc-admin.pcap -nn | head
+      grep -E 'DHCPACK|fw-drop|operador' central-al-aislar.log | less
+      ```
+      Escribí `incidente.md`: línea de tiempo con hora y evidencia de cada renglón, qué equipo fue, qué intentó, qué lo frenó, qué no sabés (quién, y si hizo algo dentro de su propia VLAN) y qué cambiarías. Y `LEEME.md` para quien venga después: plan, reglas y cómo levantar todo.
+      Comprobá que desde admin ya no abre: `sudo ip netns exec of-adm curl -m3 http://10.10.20.10/` falla. Copiá tus archivos fuera de la VM y terminá:
+      ```
+      cd ~/oficina && sudo bash red.sh bajar
+      ip netns list      # no tiene que listar ningún of-
+      pgrep -a tcpdump   # no tiene que quedar ninguno
+      ```
+      Después borrá la VM.
 listoCuando:
   - "`probar.sh` da todo OK: invitados no llegan a servidores y soporte llega al panel solo con la VPN arriba"
   - Después de aislar, pc-admin no llega a la intranet y los demás siguen navegando
   - "`incidente.md` cuenta el caso con hora y evidencia en cada renglón, y `sha256sum -c` coincide"
 seguridad:
+  - "Los scripts se niegan a correr fuera de la VM marcada: no crees la marca en tu PC ni les saques el freno"
   - Todo dentro de una VM con red NAT; no la pongas en modo puente ni conectes los espacios de nombres a su placa
   - No abras puertos en tu router; la VPN es entre dos espacios de la misma VM
   - Sin malware ni escaneos a equipos ajenos; el ruido del incidente apunta solo a las direcciones fijas del laboratorio
