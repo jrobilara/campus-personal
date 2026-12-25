@@ -1,0 +1,255 @@
+---
+titulo: "Del transistor al chip"
+area: cultura-general
+orden: 2
+resumen: "Cómo se pasó de dos contactos de oro sobre germanio a miles de millones de llaves en un chip: quién hizo qué, cómo se imprime un circuito, qué dijo Moore y qué significan hoy los nanómetros."
+materias: []
+prerrequisitos: [electronica/transistores-como-llave]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: chm-valvulas
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "Revolution: Digital Logic, relés y válvulas"
+    url: https://www.computerhistory.org/revolution/digital-logic/12/271
+  - id: chm-1947
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1947, invention of the point-contact transistor"
+    url: https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/
+  - id: nobel-1956
+    tipo: doc-oficial
+    autor: Nobel Prize Outreach
+    titulo: "The Nobel Prize in Physics 1956"
+    url: https://www.nobelprize.org/prizes/physics/1956/summary/
+  - id: chm-foto
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1955, photolithography techniques are used to make silicon devices"
+    url: https://www.computerhistory.org/siliconengine/photolithography-techniques-are-used-to-make-silicon-devices/
+  - id: chm-kilby
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1958, all semiconductor solid circuit is demonstrated"
+    url: https://www.computerhistory.org/siliconengine/all-semiconductor-solid-circuit-is-demonstrated/
+  - id: chm-planar
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1959, invention of the planar manufacturing process"
+    url: https://www.computerhistory.org/siliconengine/invention-of-the-planar-manufacturing-process/
+  - id: chm-noyce
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1959, practical monolithic integrated circuit concept patented"
+    url: https://www.computerhistory.org/siliconengine/practical-monolithic-integrated-circuit-concept-patented/
+  - id: chm-mos
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1960, metal oxide semiconductor (MOS) transistor demonstrated"
+    url: https://www.computerhistory.org/siliconengine/metal-oxide-semiconductor-mos-transistor-demonstrated/
+  - id: moore65
+    tipo: articulo
+    autor: Gordon E. Moore
+    titulo: "Cramming more components onto integrated circuits (con extractos de una entrevista posterior)"
+    edicion: "Electronics 38(8), 19 de abril de 1965"
+    url: https://hasler.ece.gatech.edu/Published_papers/Technology_overview/gordon_moore_1965_article.pdf
+  - id: moore75
+    tipo: articulo
+    autor: Gordon E. Moore
+    titulo: "Progress in Digital Integrated Electronics"
+    edicion: "IEEE International Electron Devices Meeting, 1975"
+    url: https://www.eng.auburn.edu/~agrawvd/COURSE/E7770_Spr07/READ/Gordon_Moore_1975_Speech.pdf
+  - id: chm-4004
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Silicon Engine: 1971, microprocessor integrates CPU function onto a single chip"
+    url: https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/
+  - id: dennard
+    tipo: articulo
+    autor: R. H. Dennard, F. H. Gaensslen, H.-N. Yu, V. L. Rideout, E. Bassous y A. R. LeBlanc
+    titulo: "Design of Ion-Implanted MOSFET's with Very Small Physical Dimensions"
+    edicion: "IEEE Journal of Solid-State Circuits SC-9(5), 1974"
+    ubicacion: "resumen, tabla I y discusión de la característica subumbral"
+    url: https://doi.org/10.1109/JSSC.1974.1050511
+    academica: true
+  - id: berkeley
+    tipo: articulo
+    autor: Krste Asanovic y otros
+    titulo: "The Landscape of Parallel Computing Research: A View from Berkeley"
+    edicion: "informe técnico UCB/EECS-2006-183, 2006"
+    ubicacion: "§2"
+    url: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2006/EECS-2006-183.pdf
+  - id: mit6004
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 8: Design Tradeoffs"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/
+    edicion: Spring 2017
+    ubicacion: "§8.1, disipación dinámica"
+    academica: true
+  - id: spectrum-nodo
+    tipo: articulo
+    autor: Samuel K. Moore
+    titulo: "A Better Way to Measure Progress in Semiconductors (The Node Is Nonsense)"
+    edicion: "IEEE Spectrum, agosto de 2020"
+    url: https://spectrum.ieee.org/a-better-way-to-measure-progress-in-semiconductors
+  - id: mit-yield
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "2.830J Control of Manufacturing Processes, clase 10: Yield Modeling"
+    url: https://ocw.mit.edu/courses/2-830j-control-of-manufacturing-processes-sma-6303-spring-2008/4aff1e21de13870355ef44dbe71f45c6_lecture10.pdf
+    edicion: Spring 2008
+    ubicacion: "diapositiva 16, Poisson Defect Yield Model"
+    academica: true
+  - id: sia
+    tipo: doc-oficial
+    autor: Semiconductor Industry Association y Boston Consulting Group
+    titulo: "Emerging Resilience in the Semiconductor Supply Chain"
+    url: https://www.semiconductors.org/wp-content/uploads/2024/05/Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf
+    edicion: "mayo de 2024"
+  - id: asml-euv
+    tipo: doc-oficial
+    autor: ASML
+    titulo: "EUV lithography systems"
+    url: https://www.asml.com/en/products/euv-lithography-systems
+  - id: asml-duv
+    tipo: doc-oficial
+    autor: ASML
+    titulo: "DUV lithography systems"
+    url: https://www.asml.com/en/products/duv-lithography-systems
+  - id: nist-si
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "CODATA Value: lattice parameter of silicon"
+    url: "https://physics.nist.gov/cgi-bin/cuu/Value?asil"
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="De una cuña de plástico a miles de millones">
+
+Diciembre de 1947, Bell Labs. John Bardeen y Walter Brattain apoyan dos contactos de oro, sostenidos por una cuña de plástico, sobre un trocito de germanio. Una señal chica en un contacto maneja la corriente del otro y sale amplificada<Cita f="chm-1947" />. Es el primer amplificador de estado sólido que funciona.
+
+Hoy, en la tecnología que en 2020 se vendía como «7 nanómetros», entran unos 100 millones de transistores por milímetro cuadrado<Cita f="spectrum-nodo" />. En un chip de 1 cm², como una uña, son unos 10.000 millones.
+
+Nadie suelda 10.000 millones de cosas. ¿Cómo se fabrica algo así, y qué son esos «nanómetros»?
+
+</CasoReal>
+
+<Intuicion>
+
+Antes del transistor, las llaves eran **relés**, que mueven un contacto con un electroimán, y **válvulas** de vacío, que controlan electrones con un filamento caliente<Cita f="chm-valvulas" />. El transistor hace lo mismo dentro de un sólido: sin piezas móviles y sin calentar un filamento.
+
+El segundo salto fue dejar de fabricar piezas sueltas. El circuito entero se **imprime** sobre una lámina de silicio (**oblea**, *wafer*), como una fotografía al revés: en vez de achicar el mundo sobre un papel sensible, se proyecta un dibujo sobre una resina sensible a la luz, y donde la resina se va queda abierto el material de abajo<Cita f="chm-foto" />.
+
+<Analogia titulo="Un esténcil con luz">
+
+Es como pintar con esténcil: la plantilla deja pasar pintura solo por sus huecos, y con una plantilla pintás mil carteles iguales de una vez. La analogía se queda corta en que un chip apila muchas capas, cada una con su plantilla, alineadas entre sí.
+
+</Analogia>
+
+Cada llave del chip es un MOSFET: una tensión en la puerta (*gate*) deja o no deja pasar corriente.
+
+<SimSemiconductor
+  modo="mosfet"
+  consigna="Poné la tensión de puerta en 0 V y después en 5 V: son el cero y el uno de un chip. Dejala en 2,5 V y mirá el calor: ¿por qué un circuito digital no quiere quedarse a mitad de camino?"
+  titulo="Una de las miles de millones de llaves"
+/>
+
+Con 0 V la llave está abierta y no disipa. Con 5 V está cerrada y disipa unos 10 mW. Con 2,5 V, a medias, unos 360 mW. Los valores son de un transistor de juguete, pero la forma vale: el calor es el límite que vuelve una y otra vez.
+
+<SimLineaTiempo
+  consigna="Recorré la línea y fijate en «Se apoya en»: ¿de qué dos cosas depende el circuito integrado de Noyce?"
+  titulo="De la válvula al microprocesador"
+  eventos={[
+    { id: "valvula", anio: 1904, titulo: "Válvula de Fleming", detalle: "Un diodo de vacío. En 1906 Lee de Forest le agrega un tercer electrodo y con eso se puede amplificar.", f: "chm-valvulas" },
+    { id: "puntual", anio: 1947, fecha: "diciembre de 1947", titulo: "Transistor de contacto puntual", detalle: "Bardeen y Brattain, en Bell Labs, amplifican una señal con germanio y dos contactos de oro.", f: "chm-1947" },
+    { id: "foto", anio: 1955, titulo: "Fotolitografía sobre silicio", detalle: "Jules Andrus y Walter Bond, en Bell Labs, adaptan técnicas de fotograbado para abrir ventanas en una capa de óxido.", f: "chm-foto" },
+    { id: "kilby", anio: 1958, fecha: "12 de septiembre de 1958", titulo: "Circuito de Kilby", detalle: "En Texas Instruments arma un circuito entero de material semiconductor, unido con hilos de oro sueltos.", conecta: ["puntual"], f: "chm-kilby" },
+    { id: "planar", anio: 1959, titulo: "Proceso planar de Hoerni", detalle: "Dejar la capa de óxido sobre la oblea protege las junturas y permite fabricar todo desde una cara.", conecta: ["foto"], f: "chm-planar" },
+    { id: "noyce", anio: 1959, fecha: "julio de 1959", titulo: "Patente de Noyce", detalle: "Las partes se conectan con líneas de aluminio depositadas sobre el óxido, sin hilos sueltos.", conecta: ["planar", "kilby"], f: "chm-noyce" },
+    { id: "mos", anio: 1960, titulo: "MOSFET de Atalla y Kahng", detalle: "En Bell Labs muestran un transistor de compuerta aislada que funciona. Hoy casi todos los chips usan esta familia.", f: "chm-mos" },
+    { id: "moore", anio: 1965, titulo: "Moore publica su proyección", detalle: "Los componentes por circuito de costo mínimo venían creciendo cerca del doble por año.", conecta: ["noyce"], f: "moore65" },
+    { id: "cpu", anio: 1971, titulo: "Intel 4004", detalle: "Una unidad central de 4 bits en un chip de unos 2300 transistores.", conecta: ["mos"], f: "chm-4004" },
+    { id: "dennard", anio: 1974, titulo: "Escalado de Dennard", detalle: "Achicar dimensiones y tensiones en la misma proporción da circuitos más rápidos sin más calor por área.", conecta: ["mos"], f: "dennard" },
+    { id: "revision", anio: 1975, titulo: "Moore corrige el ritmo", detalle: "Prevé que hacia fines de la década la complejidad se duplique cada dos años y no cada año.", conecta: ["moore"], f: "moore75" }
+  ]}
+/>
+
+</Intuicion>
+
+<Formal>
+
+### Quién hizo qué
+
+El equipo de Bell Labs lo dirigía William Shockley. El Nobel de Física de 1956 fue para Shockley, Bardeen y Brattain<Cita f="nobel-1956" />. El **circuito integrado** tiene dos padres reconocidos: Kilby hizo el primer circuito que funcionó con todo de material semiconductor, y Noyce resolvió cómo conectarlo para fabricarlo en serie<Cita f="chm-noyce" />, sobre el **proceso planar** de Jean Hoerni<Cita f="chm-planar" />. El MOSFET lo mostraron John Atalla y Dawon Kahng, sobre una idea que otros, como Lilienfeld, habían imaginado mucho antes<Cita f="chm-mos" />.
+
+### Imprimir un chip
+
+1. Se cubre el silicio con una capa de óxido y encima una resina fotosensible.
+2. Se ilumina a través de una máscara y se lava la resina en las zonas elegidas.
+3. Se ataca químicamente el óxido que quedó descubierto.
+4. Por esas ventanas se introducen impurezas que forman las zonas n y p<Cita f="chm-foto" />.
+
+Se repite capa tras capa, sobre obleas de 300 mm<Cita f="asml-duv" /> que dan cientos de chips de una vez. Las capas más finas de los chips recientes se imprimen con **ultravioleta extremo** (*EUV*), de 13,5 nm de longitud de onda, en máquinas que ASML presenta como exclusivas suyas<Cita f="asml-euv" />.
+
+### Rendimiento y costo
+
+Una mota de polvo puede arruinar un chip. El **rendimiento** (*yield*) es la fracción que sale bien. Con un modelo sencillo, que supone defectos puntuales, independientes y siempre fatales<Cita f="mit-yield" />:
+
+<Formula nombre="Rendimiento de Poisson" tex="Y = e^{-A \cdot D_0}">
+
+$A$ es el área del chip y $D_0$ la densidad de defectos por unidad de área.
+
+</Formula>
+
+Supongamos $D_0 = 0{,}1$ defectos por cm². Un chip de 1 cm² sale bien el 90 % de las veces; uno de 4 cm², el 67 %. El chip grande pierde dos veces: entran menos por oblea y fallan más. Los datos reales de cada fábrica no son estos.
+
+### La ley de Moore
+
+No es una ley de la física: es una **observación** sobre costos e industria. En 1965, Moore vio que la cantidad de componentes del circuito de menor costo por componente se duplicaba más o menos cada año, y la proyectó diez años<Cita f="moore65" />. En 1975 estimó que el ritmo pasaría a cada dos años<Cita f="moore75" />. El «cada 18 meses» no es suyo: él mismo lo desmintió y se lo atribuyó a Dave House, de Intel, que hablaba de rendimiento de las computadoras<Cita f="moore65" loc="entrevista" />.
+
+### Por qué los GHz se frenaron
+
+Cada vez que un nodo del circuito cambia, se carga y descarga una capacidad. La potencia que eso gasta crece con la capacidad, la frecuencia y el cuadrado de la tensión<Cita f="mit6004" />:
+
+<Formula nombre="Potencia dinámica" tex="P \propto f \, C \, V^2">
+
+$f$ es la frecuencia, $C$ la capacidad que se conmuta y $V$ la tensión de alimentación.
+
+</Formula>
+
+Robert Dennard y su equipo mostraron que si achicás todas las dimensiones y la tensión por un factor $\kappa$, cada circuito es $\kappa$ veces más rápido y gasta $\kappa^2$ veces menos: el calor por área queda igual<Cita f="dennard" loc="tabla I" />. El mismo artículo avisa que una cosa no escala: la corriente que se filtra con la llave «apagada»<Cita f="dennard" />. Con transistores cada vez más chicos esa **fuga** (*leakage*) pasó a pesar mucho, y para 2006 un grupo de Berkeley hablaba del **muro de potencia**: se pueden poner más transistores de los que se pueden encender a la vez<Cita f="berkeley" />.
+
+Entonces los GHz no se frenaron porque se acabara Moore: se siguieron sumando transistores, repartidos en más núcleos.
+
+### Los «nanómetros»
+
+«7 nm» o «5 nm» es el **nombre de una generación**, no la medida de una pieza. En los años 70 y 80 el número coincidía con el largo de la compuerta; desde mediados de los 90 se separaron<Cita f="spectrum-nodo" />. Los FinFET de Intel llamados «22 nm», de 2011, tenían compuertas de 26 nm y aletas de 8 nm<Cita f="spectrum-nodo" />.
+
+<SimEscala
+  consigna="Elegí la aleta de 8 nm y el silicio: ¿cuántas celdas del cristal entran a lo ancho? Después compará la oblea con la aleta y mirá los órdenes de magnitud."
+  titulo="De la oblea al átomo"
+  unidad="m"
+  items={[
+    { nombre: "Oblea de silicio", valor: 0.3, f: "asml-duv" },
+    { nombre: "Canal más corto de Dennard, 1974", valor: 0.0000005, f: "dennard" },
+    { nombre: "Compuerta del nodo «130 nm»", valor: 0.00000007, f: "spectrum-nodo" },
+    { nombre: "Compuerta FinFET «22 nm»", valor: 0.000000026, f: "spectrum-nodo" },
+    { nombre: "Longitud de onda EUV", valor: 0.0000000135, f: "asml-euv" },
+    { nombre: "Aleta FinFET «22 nm»", valor: 0.000000008, f: "spectrum-nodo" },
+    { nombre: "Celda del cristal de silicio", valor: 0.0000000005431, f: "nist-si", nota: "Parámetro de red: el lado del cubo que se repite en el cristal." }
+  ]}
+/>
+
+### Quién fabrica qué (datos de 2022, publicados en 2024)
+
+El diseño y la fabricación suelen estar en empresas y países distintos. En 2022, casi toda la capacidad para la lógica más avanzada (menos de 10 nm) estaba en Corea del Sur y Taiwán<Cita f="sia" />. Es un dato que envejece rápido: el mismo informe proyecta que para 2032 más del 40 % esté fuera de esos dos países.
+
+<Profundizar titulo="Por qué el óxido del silicio fue tan importante">
+
+El silicio forma sobre sí mismo una capa de óxido aislante. Sirve de plantilla para dopar<Cita f="chm-foto" />, protege las junturas en el proceso planar<Cita f="chm-planar" /> y, en la interfaz con el silicio, redujo los defectos de superficie que impedían que el campo de la compuerta entrara al material: así anduvo el MOSFET<Cita f="chm-mos" />. Un mismo material resolvió tres problemas.
+
+</Profundizar>
+
+</Formal>

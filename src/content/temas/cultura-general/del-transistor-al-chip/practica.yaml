@@ -1,0 +1,168 @@
+tarjetas:
+  - id: t-valvula-vs-transistor
+    frente: ¿Qué necesita una válvula de vacío para funcionar que un transistor no?
+    dorso: Un filamento caliente que suelte electrones en el vacío.
+    fuente: chm-valvulas
+  - id: t-integrado-dos-nombres
+    frente: ¿Qué aportó Noyce al circuito integrado que el circuito de Kilby no tenía?
+    dorso: Conexiones de metal depositadas sobre el óxido, aptas para fabricar en serie.
+    fuente: chm-noyce
+  - id: t-fotolitografia
+    frente: En fotolitografía, ¿qué hace la máscara?
+    dorso: Deja pasar la luz solo donde el dibujo lo indica, para marcar la resina.
+    fuente: chm-foto
+  - id: t-moore-que-es
+    frente: ¿Qué clase de afirmación es la «ley de Moore»?
+    dorso: Una observación y proyección sobre la industria, no una ley física.
+    fuente: moore65
+  - id: t-dennard
+    frente: Según Dennard, al escalar dimensiones y tensión juntas, ¿qué pasa con la potencia por área?
+    dorso: Queda igual.
+    fuente: dennard
+  - id: t-fuga
+    frente: ¿Qué es la corriente de fuga de un transistor?
+    dorso: La que se filtra cuando la llave está apagada, y gasta energía sin hacer ningún cálculo.
+    fuente: berkeley
+  - id: t-nodo-nombre
+    frente: ¿Qué es hoy el número en «nodo de 5 nm»?
+    dorso: El nombre de una generación de fabricación, no la medida de una pieza.
+    fuente: spectrum-nodo
+  - id: t-yield-area
+    frente: ¿Por qué un chip más grande tiene peor rendimiento de fabricación?
+    dorso: Porque tiene más superficie donde puede caer un defecto.
+    fuente: mit-yield
+
+ejercicios:
+  - id: e-orden-litografia
+    tipo: ordenar
+    enunciado: Ordená los pasos para abrir ventanas en el óxido y dopar el silicio por ellas.
+    pasos:
+      - Hacer crecer una capa de óxido sobre el silicio.
+      - Cubrir ese óxido con una resina sensible a la luz.
+      - Iluminar la resina a través de una máscara con el dibujo.
+      - Lavar la resina hasta dejar descubiertas las zonas elegidas del óxido.
+      - Atacar con químicos el óxido descubierto hasta llegar al silicio.
+      - Meter impurezas en el silicio por las ventanas abiertas.
+    explicacion: Cada paso necesita lo que dejó el anterior. Sin resina no hay nada que iluminar, y sin ventanas las impurezas no llegan al silicio.
+    fuente: chm-foto
+  - id: e-aportes
+    tipo: emparejar
+    enunciado: Uní a cada persona o dupla con su aporte.
+    pares:
+      - { izquierda: Bardeen y Brattain, derecha: Transistor de contacto puntual }
+      - { izquierda: Kilby, derecha: "Circuito entero de semiconductor, unido con hilos" }
+      - { izquierda: Hoerni, derecha: Proceso planar }
+      - { izquierda: Noyce, derecha: Conexiones de metal sobre el óxido }
+      - { izquierda: Atalla y Kahng, derecha: Primer MOSFET que anduvo }
+    distractores: [Fórmula del escalado de tensiones]
+    explicacion: El escalado es de Dennard y su equipo.
+    fuente: chm-noyce
+  - id: e-yield
+    tipo: numerico
+    enunciado: "Con el modelo $Y = e^{-A D_0}$, ¿qué porcentaje de chips de 4 cm² sale bien si hay 0,1 defectos por cm²? Redondeá al entero."
+    respuesta: 67
+    tolerancia: { absoluta: 0.5 }
+    unidad: "%"
+    explicacion: |
+      $A D_0 = 4 \times 0{,}1 = 0{,}4$. $e^{-0{,}4} \approx 0{,}670$, o sea 67 %.
+    erroresComunes:
+      - valor: 90
+        explicacion: Usaste 1 cm² en vez de 4.
+      - valor: 60
+        explicacion: Restaste 0,4 de 1. El modelo es exponencial, no lineal.
+    fuente: mit-yield
+  - id: e-dennard
+    tipo: numerico
+    enunciado: "Un chip gasta 10 W. Con escalado de Dennard y factor 2 ponés cuatro veces más circuitos en la misma área, y cada uno gasta la cuarta parte aun corriendo el doble de rápido. ¿Cuántos watts gasta el chip nuevo?"
+    respuesta: 10
+    tolerancia: { absoluta: 0.1 }
+    unidad: W
+    explicacion: |
+      $4 \times \frac{1}{4} = 1$: la potencia total no cambia, 10 W.
+    erroresComunes:
+      - valor: 40
+        explicacion: Multiplicaste los circuitos y no tuviste en cuenta que cada uno gasta menos.
+      - valor: 2.5
+        explicacion: Ese sería el caso con la misma cantidad de circuitos que antes.
+    fuente: dennard
+  - id: e-moore-vf
+    tipo: verdadero-falso
+    enunciado: Los procesadores dejaron de subir de GHz porque ya no se pudieron agregar más transistores.
+    respuesta: false
+    justificacion: Se siguieron sumando transistores. Lo que frenó la frecuencia fue la potencia y el calor, con una fuga cada vez más pesada.
+    fuente: berkeley
+
+problemas:
+  - id: p-obleas
+    enunciado: "Calculá cuántos chips de 1 cm² y de 4 cm² entran como máximo en una oblea de 30 cm de diámetro (área del círculo dividida por el área del chip, sin contar lo que se pierde en el borde). Multiplicá cada número por el rendimiento con 0,1 defectos por cm² y compará chips buenos."
+    fuente: mit-yield
+    ubicacion: diapositiva 16
+    dificultad: basico
+  - id: p-leer-moore
+    enunciado: "Abrí el artículo de Moore de 1965 y buscá el apartado sobre el calor. Anotá en dos renglones qué problema veía y qué respuesta daba, y compará con lo que pasó con la frecuencia."
+    fuente: moore65
+    ubicacion: "apartado Heat problem"
+    url: https://hasler.ece.gatech.edu/Published_papers/Technology_overview/gordon_moore_1965_article.pdf
+    dificultad: intermedio
+
+trivia:
+  - id: q-germanio
+    pregunta: ¿Sobre qué material estaba hecho el transistor de Bardeen y Brattain de 1947?
+    opciones:
+      - { texto: "Germanio", correcta: true }
+      - { texto: "Silicio" }
+      - { texto: "Arseniuro de galio" }
+      - { texto: "Cobre" }
+    explicacion: El silicio, que hoy domina, se impuso después, en buena parte gracias a su óxido.
+    dificultad: basico
+    fuente: chm-1947
+  - id: q-nodo
+    pregunta: Un teléfono anuncia un chip «de 3 nm». ¿Qué indica ese número?
+    opciones:
+      - { texto: "El nombre comercial de la generación de fabricación", correcta: true }
+      - { texto: "El largo de la compuerta de cada transistor" }
+      - { texto: "El ancho de cada átomo de silicio" }
+      - { texto: "La distancia entre dos transistores vecinos" }
+    explicacion: Desde mediados de los 90 el número del nodo se separó de las medidas físicas.
+    dificultad: intermedio
+    fuente: spectrum-nodo
+  - id: q-moore-1975
+    pregunta: ¿Qué cambió Moore en 1975 respecto de su proyección de 1965?
+    opciones:
+      - { texto: "Que se duplicaría cada dos años en vez de cada año", correcta: true }
+      - { texto: "Que se duplicaría cada 18 meses en vez de cada año" }
+      - { texto: "Que dejaría de crecer al llegar a 1980" }
+      - { texto: "Que la frecuencia se duplicaría cada dos años" }
+    explicacion: Los 18 meses no son de Moore, y lo suyo habla de componentes, no de frecuencia.
+    dificultad: intermedio
+    fuente: moore75
+  - id: q-euv
+    pregunta: ¿Qué es lo «ultravioleta extremo» de las máquinas EUV?
+    opciones:
+      - { texto: "La luz con la que imprimen el dibujo", correcta: true }
+      - { texto: "El material de la oblea" }
+      - { texto: "La frecuencia de reloj del chip terminado" }
+      - { texto: "El gas con el que dopan el silicio" }
+    explicacion: Es luz de 13,5 nm, mucho más corta que la visible, para dibujar detalles más chicos.
+    dificultad: basico
+    fuente: asml-euv
+  - id: q-hoerni
+    pregunta: ¿Qué resolvió el proceso planar de Jean Hoerni?
+    opciones:
+      - { texto: "Proteger las junturas dejando la capa de óxido puesta", correcta: true }
+      - { texto: "Reemplazar el silicio por germanio" }
+      - { texto: "Unir las piezas con hilos de oro más largos" }
+      - { texto: "Enfriar el chip con un filamento" }
+    explicacion: Antes se sacaba el óxido por temor a contaminantes. Dejarlo bajó las fugas y permitió integrar.
+    dificultad: avanzado
+    fuente: chm-planar
+  - id: q-nucleos
+    pregunta: Cuando la frecuencia se estancó, ¿en qué se usaron sobre todo los transistores de más?
+    opciones:
+      - { texto: "En varios núcleos que trabajan en paralelo", correcta: true }
+      - { texto: "En válvulas de vacío auxiliares" }
+      - { texto: "En subir la tensión de alimentación" }
+      - { texto: "En agrandar cada transistor" }
+    explicacion: Más núcleos suman trabajo por segundo sin subir el reloj, si el programa se puede repartir.
+    dificultad: intermedio
+    fuente: berkeley

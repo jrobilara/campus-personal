@@ -30,3 +30,33 @@
 ### No usadas
 - Ceruzzi y Haigh, Priestley y Rope: no los abrí.
 - Smithsonian (NMAH), Bell Labs (Ritchie) y ETHW rechazaron el acceso; gnu.org no respondió.
+
+## del-transistor-al-chip
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Relés y válvulas; Fleming 1904, De Forest 1906 | Intuición, línea | chm-valvulas | Relay Switches, Vacuum Tubes | Leída |
+| 2 | 16/12/1947, germanio, oro, cuña de plástico; Shockley organizó el grupo | Caso, línea, q-germanio | chm-1947 | toda la entrada | Leída |
+| 3 | Nobel 1956 a los tres | Formal | nobel-1956 | resumen | Leída |
+| 4 | Fotolitografía 1955 (Andrus y Bond), pasos | Intuición, Formal, e-orden-litografia | chm-foto | primer párrafo | Leída |
+| 5 | Kilby 12/9/1958, hilos de oro; planar de Hoerni 1959; Noyce, patente de julio 1959 | línea, Formal, e-aportes | chm-kilby, chm-planar, chm-noyce | cada entrada | Leídas |
+| 6 | MOSFET de Atalla y Kahng (1959-60), Lilienfeld; óxido y estados de superficie | Formal, Profundizar, línea | chm-mos | entrada 1960 | Leída |
+| 7 | Duplicación anual 1965; «18 meses» desmentido por Moore | Formal, línea | moore65 | p. 2 y extractos de entrevista al final del PDF | PDF leído |
+| 8 | 1975: cada dos años hacia fin de década | Formal, q-moore-1975 | moore75 | final | PDF leído |
+| 9 | Escalado: 1/κ, potencia por circuito 1/κ², densidad constante, subumbral no escala, canal 0,5 µm | Formal, e-dennard, escala | dennard | resumen, tabla I, texto | PDF leído (copia de Auburn) |
+| 10 | P ∝ fCV² | Formal | mit6004 | §8.1 | Leída |
+| 11 | Muro de potencia, fuga hasta 40 %, más núcleos | Formal, t-fuga, q-nucleos, e-moore-vf | berkeley | §2 y §4.1 | PDF leído; informe técnico, sin marca académica |
+| 12 | Nodo como nombre; 70 nm en «130 nm»; 26 y 8 nm en «22 nm»; 100 M/mm² en «7 nm» | Caso, Formal, escala, q-nodo | spectrum-nodo | texto | Leída la copia PDF alojada en UC Davis |
+| 13 | Y = e^(-AD) | Formal, e-yield, p-obleas | mit-yield | diapositiva 16 | Vista la diapositiva; 90,5 % y 67,0 % con script |
+| 14 | Lógica menor de 10 nm casi toda en Corea y Taiwán en 2022; más del 40 % afuera en 2032 | Formal | sia | texto sobre advanced logic | PDF leído |
+| 15 | EUV 13,5 nm, exclusiva de ASML según ASML; obleas de 300 mm | Formal, escala, q-euv | asml-euv, asml-duv | páginas de producto | Leídas |
+| 16 | Parámetro de red 0,5431 nm | escala | nist-si | valor CODATA | Leída |
+
+### Números ilustrativos
+- D0 = 0,1 defectos/cm², áreas de 1 y 4 cm², chip de 10 W: inventados para los ejemplos.
+- Chip de 1 cm² como «una uña»: comparación; 100 M/mm² × 100 mm² = 10.000 millones.
+- Potencias del MOSFET (10 mW, 360 mW): salen del simulador con sus valores por defecto (9,6 y 359 mW).
+
+### No usadas
+- Riordan y Hoddeson, *Crystal Fire*, y el discurso de Kilby (PDF sin texto): no leídos.
+- National Academies (texto por JavaScript) y TSMC (rechazó el acceso).
+
