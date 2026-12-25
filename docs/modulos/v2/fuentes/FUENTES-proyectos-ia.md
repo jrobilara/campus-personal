@@ -28,7 +28,7 @@
 
 - La semana de ejemplo y los precios son inventados. Números: 20 semillas (0 a 19) de la corrida; "cruzar por actividad" se probó con las semillas 100 a 105.
 - El caso de 21 sesiones con el exacto (80 a los 150 s, sin terminar) es una corrida aparte, con `limite=150`.
-- Temas del plan que no existen hoy: `probabilidad-estadistica/combinatoria`, `matematica-fisica/optimizacion`, `matematica-fisica/logica-e-induccion`.
+- Los temas de combinatoria, optimización y lógica ya existen y están puestos (los sumó el director).
 
 ## asistente-de-tus-apuntes
 

@@ -24,9 +24,11 @@ pasos:
     detalle: |-
       En papel, escribí tus reglas en dos listas. Las duras, como proposiciones que son verdaderas o falsas:
 
-      - para todo par de sesiones distintas a y b: no (bloque(a) = bloque(b))
-      - para toda sesión a: bloque(a) no está en lo fijo
-      - para toda sesión a: bloque(a) está entre los permitidos de su actividad
+      1) para todo par de sesiones distintas a y b: no (bloque(a) = bloque(b))
+
+      2) para toda sesión a: bloque(a) no está en lo fijo
+
+      3) para toda sesión a: bloque(a) está entre los permitidos de su actividad
 
       Las preferencias se cumplen más o menos: acostarte tarde y madrugar, dos veces gimnasio seguidas. A cada una ponele un precio en puntos. Menos puntos es mejor semana. Si algo duro se vuelve preferencia, el programa lo va a romper cuando le convenga.
   - id: s-datos
@@ -52,6 +54,8 @@ pasos:
           "compras": (1, [(5, 0), (5, 2), (6, 0), (6, 2)], [1, 0, 0, 0]),
           "amigos": (2, [(d, t) for d, t in BLOQUES if d >= 4 and t >= 2], [0, 0, 1, 0]),
       }
+      REPETIBLES = {"trabajo"}             # pueden ir dos veces el mismo día
+      DIAS_SALTEADOS = {"gimnasio"}        # molesta hacerlas dos días seguidos
       ```
   - id: s-precio
     titulo: "Poné precio a las preferencias"
@@ -59,7 +63,12 @@ pasos:
       `reglas.py`. Las reglas duras 2 y 3 se cumplen por construcción: esos bloques no se ofrecen. Un choque cuesta 1000:
 
       ```python
-      from semana import ACTIVIDADES, BLOQUES, DIAS, FIJOS, TURNOS
+      import sys
+
+      from semana import ACTIVIDADES, BLOQUES, DIAS, DIAS_SALTEADOS, FIJOS, REPETIBLES, TURNOS
+
+      for _n in sorted((REPETIBLES | DIAS_SALTEADOS) - set(ACTIVIDADES)):
+          sys.exit(f"semana.py nombra '{_n}' en REPETIBLES o DIAS_SALTEADOS y no es una actividad")
 
       # Una sesión = un bloque a elegir. Su dominio ya cumple "solo donde se puede" y "no sobre lo fijo"
       SESIONES = [n for n, (cuantas, _, _) in ACTIVIDADES.items() for _ in range(cuantas)]
@@ -70,7 +79,7 @@ pasos:
   - id: s-aptitud
     titulo: "La función de aptitud"
     detalle: |-
-      Sumá a `reglas.py`. Ninguna penalidad resta, y de eso va a depender el método exacto:
+      Sumá a `reglas.py`. Nada resta. Madrugar no mira la cursada de anoche.
 
       ```python
       def agregar(puestas, nombre, bloque):
@@ -82,9 +91,9 @@ pasos:
               if (d, t) == bloque:
                   costo += CHOQUE                                  # dura
               ese_dia += d == dia
-              if otra == nombre and d == dia and nombre != "trabajo":
+              if otra == nombre and d == dia and nombre not in REPETIBLES:
                   costo += 10                                      # repetir en el día
-              if otra == nombre == "gimnasio" and abs(d - dia) == 1:
+              if otra == nombre in DIAS_SALTEADOS and abs(d - dia) == 1:
                   costo += 5                                       # días seguidos
               if (d == dia - 1 and t == 3 and turno == 0) or (d == dia + 1 and t == 0 and turno == 3):
                   costo += 3                                       # acostarse tarde y madrugar
@@ -358,7 +367,7 @@ pasos:
       resumen("escalada", [escalada(s)[0] for s in range(20)])
       ```
 
-      Tardó unos 3 minutos. Dio óptimo 7 (demostrado en 9 a 40 s), voraz 11, genético entre 7 y 10 (mediana 8) y escalada 7 en las 20 semillas. Con las 21 sesiones, en 150 s el exacto no terminó y lo mejor que tenía costaba 80.
+      Tardó entre 1 y 3 minutos. Dio óptimo 7 (demostrado en 9 a 40 s), voraz 11, genético entre 7 y 10 (mediana 8) y escalada 7 en las 20 semillas. Con las 21 sesiones, en 150 s el exacto no terminó; lo mejor que tenga a esa altura depende de la PC (dos corridas dieron 80 y 64), y la escalada da 58.
   - id: s-conclusion
     titulo: "Decidí cuál te conviene"
     detalle: |-
@@ -367,7 +376,7 @@ pasos:
   - id: s-usar
     titulo: "Usala una semana"
     detalle: |-
-      Poné tus actividades en `semana.py`. `semana_final.py` corre 5 escaladas, guarda la mejor y no pisa la anterior:
+      Poné lo tuyo en `semana.py`. Qué puede repetirse en un día y qué no querés en días seguidos se dice en `REPETIBLES` y `DIAS_SALTEADOS`: si cambiás un nombre, cambialo ahí (el programa corta si no coinciden). `semana_final.py` guarda la mejor de 5 escaladas:
 
       ```python
       import sys
@@ -386,7 +395,7 @@ pasos:
       print(destino.read_text(encoding="utf-8"))
       ```
 
-      Vivila una semana y anotá qué te molestó: cada molestia es una penalidad que falta o un precio mal puesto. Corregí en `reglas.py`, renombrá `mi-semana.txt` y volvé a correr.
+      Vivila una semana: cada molestia es una penalidad que falta o un precio mal puesto. Corregí, renombrá `mi-semana.txt` y volvé a correr.
 listoCuando:
   - "mi-semana.txt cumple las tres reglas duras: nada pisado, nada sobre lo fijo, nada fuera de sus bloques"
   - "Tenés la tabla voraz, genético y escalada con 20 semillas; en el ejemplo: 66, 60 a 67 y 58"

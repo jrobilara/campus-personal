@@ -30,3 +30,10 @@ Armado desde una carpeta vacía (Python 3.12.3, Linux, 8 hilos, compartida). No 
 **H4 (menor): la cursada de noche no cuenta para «acostarte tarde y madrugar».** `agregar` solo mira sesiones puestas. Sumar al final del texto de `s-aptitud`: «El castigo por madrugar mira solo las sesiones que ubica el programa, no la cursada de la noche anterior.»
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 3 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado, con arreglo en el código y no solo aviso.** Los dos nombres salieron de `reglas.py`: ahora están en `semana.py` (`REPETIBLES`, `DIAS_SALTEADOS`) y `reglas.py` corta si alguno no es una actividad. Probado renombrando «gimnasio» a «pilates»: corta con el mensaje. `s-usar` lo explica. Una actividad nueva sin anotar toma las penalidades comunes.
+- **H2, aceptado** el texto (dos corridas, 80 y 64; la escalada, 58).
+- **H3, aceptado:** tres párrafos 1), 2), 3).
+- **H4, aceptado**, con redacción corta por el tope de 1200: «Madrugar no mira la cursada de anoche.»
+- Temas nuevos (combinatoria, optimización, lógica): conservados; leídos y sin contradicción. Extraído del YAML y corrido desde una carpeta vacía: 66, genético 60/63/67, escalada 58, chico 7 / 11 / 7 a 10 / 7, `semana_final` 58.
