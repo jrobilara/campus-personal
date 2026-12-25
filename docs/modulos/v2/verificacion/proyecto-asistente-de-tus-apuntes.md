@@ -61,3 +61,26 @@ Estado del proyecto: OBSERVADO (1 grave, 3 medios, 2 menores abiertos)
 - **H4, aceptado.** `systemctl edit`, `daemon-reload`, `restart`; variable de usuario en Windows; comprobación en `journalctl` o `server.log` con `Ollama cloud disabled: true`; no usar modelos `:cloud`. Fuente: FAQ y páginas de Linux y Windows. **No probado** (no se instaló Ollama).
 - **H5 y H6, aceptados.**
 - Cambio de armado: para hacer lugar al paso nuevo, `ejemplo.py` se reemplazó por los tres archivos de datos para guardar a mano (mismo contenido). Extraído del YAML a una carpeta vacía y corrido: las tablas, la trampa y la pregunta de HTTPS dan lo mismo.
+
+## Cierre de ronda 2
+Sobre `c966695` (cambios en `57ca755` y `b73440a`). Desde una carpeta vacía: los tres archivos a mano (`apuntes/redes.txt`, `apuntes/servidores.txt`, `preguntas.csv`) y los programas. Tablas iguales a las publicadas. **Ollama sigue sin instalar ni probar**; servidores de mentira en 127.0.0.1, cerrados por su PID.
+- H1 **cerrado**: «9999» da 0/6 en `ajuste` y en `prueba`. El que copia la cita da 5/6 y 1/6: es acierto legítimo cuando la frase trae el dato (es lo que hace la versión sin modelo).
+- H2 **cerrado**: «listo cuando» se puede cumplir mirando `prueba` una vez y no aprueba un empate con pérdidas.
+- H3 y H4 **cerrados**: los dos `python3 -c` corren tal cual (sin servidor, `URLError`). Instalación, `systemctl`, variable en Windows, `server.log`, `journalctl`, `Ollama cloud disabled: true`, `ollama pull` y `ollama ls`: cotejados con `linux.md`, `windows.md`, `faq.md` y `cli.md`.
+- H5 y H6 **cerrados**.
+- Tema `arquitecturas/apis`: se usa solo en la parte opcional, como cliente de un POST con JSON.
+
+### Abiertos
+**H7 (medio): la medición todavía se puede engañar y el remedio del texto no se puede seguir.** Un modelo de mentira que pega todos los fragmentos, o que les antepone «No es», saca 6/6 en `ajuste` y 5/6 en `prueba` (8/9 y 7/9 bien), más que cualquier versión sin modelo. El texto manda «leé el detalle», pero el detalle no muestra los aciertos. En `s-tabla`:
+- actual: `if detalle and clave not in ("aciertos", "abstenciones"):`
+- nuevo (misma sangría): `if detalle and clave != "abstenciones":`
+En `s-ajustar`:
+- actual: «`debe_decir` compara palabras: leé el detalle.»
+- nuevo: «`debe_decir` solo comprueba que esas palabras estén: una respuesta larga, o una que las niegue, también cuenta. Leé cada acierto en el detalle.»
+Probado el cambio de código: lista los aciertos y las cuentas no cambian.
+
+**H8 (menor): al sacar `ejemplo.py` se perdió cómo se corre en Windows.** En `s-ajustar`:
+- actual: «`python3 medir.py ajuste detalle`. Con el ejemplo»
+- nuevo: «`python3 medir.py ajuste detalle` (en Windows, `py` donde acá dice `python3`). Con el ejemplo»
+
+Estado del tema: OBSERVADO (0 graves, 1 medio, 1 menor abiertos)
