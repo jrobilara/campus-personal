@@ -146,7 +146,7 @@ pasos:
           return min(ady, key=lambda n: metros(pos[n], punto))
       ```
 
-      `paradas.csv` de prueba (las tuyas las copiás del mapa, con punto decimal):
+      `paradas.csv` de prueba (las tuyas: en openstreetmap.org, clic derecho, «Mostrar dirección»; `lat` y `lon` salen en la URL):
 
       ```csv
       nombre,lat,lon
@@ -478,7 +478,7 @@ pasos:
   - id: s-caminar
     titulo: "Caminá la ruta y medila"
     detalle: |-
-      Corré `comprobar.py`, `mandados.py` y `dibujar.py` con `barrio.osm` y tus paradas (renombrá antes el `rutas.svg` de la prueba). Anotá el largo calculado. Después caminá la exacta y medí por tu cuenta: recorrido por GPS, o pasos calibrados caminando 20 m medidos con cinta.
+      Corré `comprobar.py`, `mandados.py` y `dibujar.py` con `barrio.osm` y tus paradas (renombrá antes el `rutas.svg` de la prueba). Anotá el largo calculado. Después caminá la exacta y medí por tu cuenta: recorrido por GPS, o pasos calibrados caminando 20 m medidos con cinta. Si usás una app, fijate antes que guarde en el teléfono o que la actividad quede privada, y empezá y cortá la grabación en la primera parada, no en tu puerta.
 
       Calculá la diferencia en porcentaje. Si pasa del 10 %, encontrá la causa mirando el dibujo y la calle: un pasaje que no existe o está cerrado, una plaza que se cruza y el mapa no lo sabe, el GPS saltando entre edificios, una parada pegada a un nodo lejano. Si el error es del mapa, podés corregirlo en OpenStreetMap, con lo que viste vos. Las ediciones son públicas y llevan tu usuario: pensalo si es al lado de tu casa.
 

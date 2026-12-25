@@ -184,3 +184,9 @@ SHAKE corre las puntas a lo largo de la vara, según su masa, hasta recuperar el
 **Publicables con estos cambios.** Ninguno es grave. Antes de publicar, los medios: G1, B1 y M1. Aplicados con esta redacción, no hace falta otra vuelta.
 
 Estado: APROBADOS CON ARREGLOS · 7 abiertos (0 graves, 3 medios, 4 menores)
+
+## Cierre (2026-12-25, director)
+
+Los 10 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos

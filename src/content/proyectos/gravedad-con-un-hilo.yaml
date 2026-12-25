@@ -247,7 +247,7 @@ pasos:
   - id: s-concluir
     titulo: "Escribí el resultado como se escribe"
     detalle: |-
-      Media carilla: g ± U con sus unidades y no más cifras que las que la U justifica (9,83 ± 0,17), cuántos datos, qué corregiste, qué aportó cada incertidumbre y la comparación con tu valor local. Para saber cuál pesa más, cambiá `U_LARGO`, `U_CINTA` y `U_ANGULO` de a uno y mirá cuánto se mueve U; el archivo `.svg` del gráfico hay que renombrarlo antes de cada corrida.
+      Media carilla: g ± U con sus unidades y no más cifras que las que la U justifica (9,83 ± 0,17), cuántos datos, qué corregiste, qué aportó cada incertidumbre y la comparación con tu valor local. Para saber cuál pesa más, hacé una copia, `pesos.py`, con `f = 1.0` en `ajustar`: si no, el agrandado por chi² tapa el efecto y hasta lo invierte. Ahí poné en 0 `U_LARGO`, `U_CINTA` y `U_ANGULO`, de a uno: pesa más el que más achica U, y lo que queda sin `U_LARGO` es casi todo dispersión del cronómetro. Con `simulado.csv`, U = 0,108 baja a 0,060 sin el largo, a 0,106 sin la cinta y a 0,105 sin el ángulo. Esa copia es solo para comparar: informá la U de `analisis.py`. El `.svg` del gráfico hay que renombrarlo antes de cada corrida.
 
       Si el intervalo no contiene el valor local, el informe tiene que decirlo. Esperá que pase cerca de 1 de cada 20 veces aun haciendo todo bien.
 listoCuando:

@@ -95,19 +95,19 @@ pasos:
   - id: s-varas
     titulo: "Varas: un largo que no cambia"
     detalle: |-
-      Seguí `fisica.js`. SHAKE corrige posiciones. La soga es una cadena de varas, que no se afloja. Con latigazos o `h` grande pierde energía o no converge.
+      Seguí `fisica.js`. SHAKE corre las puntas a lo largo de la vara, según su masa, hasta recuperar el largo. La soga es una cadena de varas, que no se afloja. Con latigazos o `h` grande pierde energía o no converge.
 
       ```js
       function vara(m, a, b, largo = distancia(a, b)) {
         m.varas.push({ a, b, largo });
       }
 
-      function impulsar(m, h) {                            // medio paso de velocidad
+      function impulsar(m, h) {   // medio paso de velocidad
         aceleraciones(m);
         for (const p of m.cuerpos) if (p.w) { p.vx += p.ax * h / 2; p.vy += p.ay * h / 2; }
       }
 
-      function ajustarVaras(m, h) {                        // SHAKE: devuelve cada largo
+      function ajustarVaras(m, h) {   // SHAKE
         const antes = m.cuerpos.map((p) => [p.x, p.y]);
         const viejas = m.varas.map(({ a, b }) =>
           [b.x - b.vx * h - a.x + a.vx * h, b.y - b.vy * h - a.y + a.vy * h]);
@@ -161,7 +161,7 @@ pasos:
   - id: s-choques
     titulo: "Choques por impulsos"
     detalle: |-
-      Separar contra algo fijo cambia la altura: se ajusta la rapidez, o la pelota rebota cada vez más.
+      El impulso `j` hace que se alejen a `rebote` veces lo que se acercaban. Separar contra algo fijo cambia la altura: se ajusta la rapidez, o la pelota rebota cada vez más.
 
       ```js
       function chocarCirculos(m, a, b) {
@@ -412,7 +412,7 @@ pasos:
   - id: s-rebotes
     titulo: "Cinco minutos de rebotes"
     detalle: |-
-      `rebotes.js` (acá, 20 s). Con 12 bolas a 60 pasos/s se desvía 0,06 %.
+      `rebotes.js` (acá, 20 s). Con 12 bolas a 60 pasos/s se desvía 0,06 %. No prueba pilas ni resortes: ahí el rebote 1 suma; usá 0,7.
 
       ```js
       const assert = require("node:assert");
@@ -475,7 +475,7 @@ pasos:
         return [(e.clientX - r.left) / S, (r.bottom - e.clientY) / S];
       }
 
-      lienzo.onpointerdown = (e) => { desde = hasta = enMetros(e); };
+      lienzo.onpointerdown = (e) => { desde = hasta = enMetros(e); lienzo.setPointerCapture(e.pointerId); };
       lienzo.onpointermove = (e) => { if (desde) hasta = enMetros(e); };
       lienzo.onpointerup = () => {
         if (desde) tirar(nivel, 4 * (desde[0] - hasta[0]), 4 * (desde[1] - hasta[1]));
@@ -494,7 +494,7 @@ pasos:
       extras.push(() => {
         ganado ||= gano(nivel);
         ctx.fillStyle = "#000"; ctx.font = "16px sans-serif";
-        ctx.fillText(ganado ? "¡Adentro! Ganaste (R)" : `Tiros: ${nivel.tiros}. Arrastrá y soltá; R reinicia`, 20, 30);
+        ctx.fillText(ganado ? "¡Adentro! Ganaste (R)" : `Tiros: ${nivel.tiros}. Arrastrá desde cualquier lado y soltá; R reinicia`, 20, 30);
         ctx.strokeRect(X(1.2), Y(1.8), 36, 36);            // de acá salen
         ctx.fillText("canasto", X(14.2), Y(0.3));
         if (desde) linea(...desde, ...hasta);
