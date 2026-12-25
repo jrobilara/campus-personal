@@ -26,3 +26,20 @@ Prácticas: no se hicieron físicamente; solo se calcularon.
 | 5 | Contraseñas elegidas por personas, largo y listas de bloqueo. | Formal | nist-63b | Appendix A | Página leída con resumen de la herramienta. |
 
 Números comprobados enumerando con un script (itertools) o con cuenta exacta: 16/12/6/10, 720, 121, 467, 21, 30, 0,507297, 77 164, 65 536→302, 62^8 y 26^12. Simulación del problema 1: 200 semillas × 10 000; entre 49,6 % y 52,2 %, 189 arriba de 0,5. Inventados: la apuesta, los ejercicios. No usé Rosen ni Ross (no los abrí).
+
+## muestreo-anova-y-efecto
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Tipos de muestreo, sesgo, no respuesta, tamaño y error de muestreo. | Intuición, tarjetas | openstax-is | §1.2 | Página leída (resumen de la herramienta). |
+| 2 | ANOVA: hipótesis, supuestos, sumas de cuadrados, gl. | Formal | openstax-is | §13.1, §13.2 | Páginas leídas. |
+| 3 | Welch, d de Cohen y umbrales; apareados. | Formal | openstax-is | §10.1, §10.4 | Páginas leídas. |
+| 4 | F crítico 3,89 (2, 12). | Formal | nist-anova | §1.3.6.7.3 | Tabla leída y recalculada por integración (3,885; 2,6: 5,143; 2,27: 3,354). |
+| 5 | Comparaciones múltiples, Tukey, Bonferroni, Kruskal-Wallis. | Formal | nist-anova | §7.4.7, §7.4.7.1, §7.4.7.3, §7.4.1 | Páginas leídas. |
+| 6 | Riesgo relativo, odds ratio y cuándo se parecen. | Formal | cdc-epi | lección 3, sección 5 | Página archivada leída. |
+| 7 | p-valor (misma definición que pruebas-de-hipotesis-ab); posterior bayesiana. | Formal | mit1805 | Reading 17b §7; Reading 11 §3 | 11: PDF, índice e inicio leídos. 17b §7: tomado del tema publicado. |
+
+Script propio: ANOVA, p por integración, q de Tukey por integración (3,773 con 3 y 12; 3,506 con 3 y 27), t apareada y suelta, OR. Falsos positivos sin corregir: 20 semillas × 5 000 (3 grupos 11,4 a 13,3 %; 6 grupos 35,1 a 38,3 %). Consigna de intervalos: 31 semillas con el código del simulador (n = 5: distancia entre medias 0,72 a 2,79; n = 50: 0,39 a 0,73). A/B: potencia teórica 11 % y 90 %. Inventados: turnos, encuesta, apareados y ejercicios. No usé OpenIntro, Lohr ni la declaración de la ASA (su PDF dio 404); PMC pidió verificación de navegador y las páginas de Boston University redirigen: se dejaron. El "marco muestral" se define sin cita.
+El problema de los aviones de papel no se probó físicamente.
+
+## Pedidos al director
+- Ninguno.

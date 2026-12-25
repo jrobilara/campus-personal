@@ -1,0 +1,174 @@
+---
+titulo: "Muestreo, ANOVA y tamaño del efecto"
+area: probabilidad-estadistica
+orden: 6
+resumen: Cómo saber si tres turnos demoran distinto de verdad, cuáles difieren y por cuánto, y por qué una muestra mal elegida no se arregla juntando más datos.
+materias:
+  - carrera: ing-informatica
+    codigo: "3656"
+    nombre: Estadística Aplicada
+  - carrera: ing-informatica
+    codigo: "3651"
+    nombre: Probabilidad y Estadística
+prerrequisitos:
+  - probabilidad-estadistica/pruebas-de-hipotesis-ab
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: openstax-is
+    tipo: libro
+    autor: OpenStax (Illowsky, Dean y otros)
+    titulo: Introductory Statistics 2e
+    edicion: 2.ª ed. (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§1.2, §10.1, §10.4 y §13.1 a §13.3"
+    url: https://openstax.org/books/introductory-statistics-2e/pages/13-1-one-way-anova
+  - id: nist-anova
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: e-Handbook of Statistical Methods
+    ubicacion: "§1.3.6.7.3 (valores críticos de F), §7.4.1, §7.4.3, §7.4.7, §7.4.7.1 y §7.4.7.3"
+    url: https://www.itl.nist.gov/div898/handbook/prc/section4/prc47.htm
+  - id: cdc-epi
+    tipo: doc-oficial
+    autor: Centers for Disease Control and Prevention
+    titulo: "Principles of Epidemiology in Public Health Practice, lección 3, sección 5 (medidas de asociación, página archivada)"
+    ubicacion: "Risk ratio y Odds ratio"
+    url: https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson3/section5.html
+  - id: mit1805
+    tipo: curso-abierto
+    autor: Jeremy Orloff y Jonathan Bloom (MIT OpenCourseWare)
+    titulo: 18.05 Introduction to Probability and Statistics, lecturas de clase
+    edicion: Spring 2022
+    ubicacion: "Reading 11 (actualización bayesiana) y Reading 17b (pruebas de significancia)"
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Tres turnos, tres promedios">
+
+Lunes, reunión de operaciones. Alguien proyecta los minutos que tardó en resolverse un ticket, cinco por turno (datos inventados):
+
+| Turno | Tickets (min) | Promedio |
+|---|---|---|
+| Mañana | 17, 24, 15, 26, 23 | 21 |
+| Tarde | 19, 28, 20, 30, 23 | 24 |
+| Noche | 27, 36, 24, 34, 29 | 30 |
+
+"La noche anda mal", dice alguien. Puede ser. O puede ser la suerte de esos quince tickets: dentro de un mismo turno ya hay diez minutos o más de diferencia entre uno y otro.
+
+Y si la diferencia es real, ¿es de dos segundos o de veinte minutos?
+
+</CasoReal>
+
+<Intuicion>
+
+Antes de cualquier cuenta: ¿de dónde salieron los tickets? La **población** es todo lo que querés conocer; la **muestra**, lo que miraste; el **marco muestral**, la lista de la que efectivamente sorteás. Si el marco deja gente afuera, la muestra no puede hablar por ella.
+
+Cuatro formas de sortear<Cita f="openstax-is" loc="§1.2" />:
+
+- **Simple:** cualquier grupo del mismo tamaño tiene la misma chance.
+- **Estratificado:** partís en grupos (turnos) y sorteás dentro de **cada** uno.
+- **Por conglomerados:** sorteás grupos enteros (algunas sucursales) y mirás todo lo que hay adentro.
+- **Sistemático:** un arranque al azar y después uno cada tantos de la lista.
+
+Juntar solo lo que está a mano (**muestra por conveniencia**) o que responda quien quiera **sesga**<Cita f="openstax-is" loc="§1.2" />. Ejemplo inventado: el 30 % quedó disconforme, y contesta la encuesta el 30 % de los disconformes y el 10 % de los conformes. Entre las respuestas vas a ver un 56 % de disconformes. Con cien respuestas o con cien mil, alrededor de 56.
+
+Ahora, los turnos. La idea del **análisis de varianza** (ANOVA) es comparar dos desparramos: cuánto se separan los promedios **entre** turnos contra cuánto varían los tickets **dentro** de cada turno<Cita f="openstax-is" loc="§13.2" />.
+
+<Analogia titulo="Voces en un bar">
+
+Que alguien hable más fuerte que otro se nota en una biblioteca y no en un bar. La diferencia entre promedios es la voz; la variación interna, el ruido del lugar. La analogía falla en que acá, juntando más datos, el ruido no baja, pero tu oído para los promedios sí mejora.
+
+</Analogia>
+
+Mirá cuánto se corren los promedios cuando **no** hay ninguna diferencia:
+
+<SimInferencia modo="intervalos" poblacion="exponencial" n={5} confianza={0.95} consigna="Todas las muestras salen de la misma población. Sacá 20 intervalos: ¿cuánto se separan los puntos (medias) más lejanos? Subí n a 50: ¿y ahora?" />
+
+Con muestras de 5, promedios muy distintos aparecen solos.
+
+El otro malentendido: que algo sea **significativo** no dice que sea grande. Acá la diferencia verdadera entre A y B es siempre de un punto:
+
+<SimInferencia modo="ab" tasaA={0.1} tasaB={0.11} nPorGrupo={1000} alfa={0.05} consigna="Corré 200 experimentos con 1.000 por grupo y anotá la tasa de rechazo. Subí a 20.000 y repetí: ¿cambió la diferencia real o la chance de verla?" />
+
+<Ojo titulo="Más datos no arreglan el sesgo">
+
+Más muestra achica el error **de muestreo**<Cita f="openstax-is" loc="§1.2" />. El sesgo por quién entra y quién contesta queda igual, solo que con un intervalo más angosto alrededor del número equivocado.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### ANOVA de un factor, completo
+
+$H_0$: las $k$ medias de población son iguales. $H_a$: **al menos una** es distinta<Cita f="openstax-is" loc="§13.1" />. Con $N$ datos en total<Cita f="openstax-is" loc="§13.2" />:
+
+<Formula nombre="Estadístico F" tex="F=\frac{SS_{entre}/(k-1)}{SS_{dentro}/(N-k)}">
+
+$SS_{entre}=\sum n_i(\bar x_i-\bar x)^2$ y $SS_{dentro}=\sum\sum (x_{ij}-\bar x_i)^2$. $n_i$ es el tamaño del grupo $i$, $\bar x_i$ su promedio y $\bar x$ el general.
+
+</Formula>
+
+En los turnos, $\bar x = 25$:
+
+| Fuente | SS | gl | SS / gl |
+|---|---|---|---|
+| Entre turnos | 210 | 2 | 105 |
+| Dentro | 282 | 12 | 23,5 |
+
+$F = 105/23{,}5 = 4{,}47$. El valor crítico de $F(2, 12)$ al 5 % es 3,89<Cita f="nist-anova" loc="§1.3.6.7.3" />, así que se rechaza $H_0$. El **p-valor**, la probabilidad de ver datos al menos así de extremos si $H_0$ fuera cierta<Cita f="mit1805" loc="Reading 17b, §7" />, da 0,035 (cuenta propia). No es la probabilidad de que los turnos sean iguales.
+
+### Qué supone y qué pasa si no se cumple
+
+Muestras al azar e independientes, población de cada grupo aproximadamente normal y desvíos iguales<Cita f="openstax-is" loc="§13.1" />. Acá los desvíos muestrales son 4,7; 4,8 y 4,9, así que no hay alarma; con cinco datos, la normalidad casi no se puede comprobar.
+
+- **No son independientes** (varios tickets del mismo incidente): el p-valor no vale. Elegí como unidad el incidente.
+- **Muy lejos de normal** con pocos datos: con tres grupos o más existe **Kruskal-Wallis**, que usa rangos<Cita f="nist-anova" loc="§7.4.1" />.
+- **Desvíos muy distintos:** para comparar dos grupos, la t de Welch no los supone iguales<Cita f="openstax-is" loc="§10.1" />.
+
+### ¿Cuáles difieren?
+
+Rechazar no dice que **todos** difieran. Y hacer pruebas t de a pares sin corregir infla los falsos positivos<Cita f="nist-anova" loc="§7.4.7" />: en 20 simulaciones propias sin diferencias reales (normales, 5 datos por grupo, 5 000 repeticiones cada una), con 3 grupos apareció al menos una "diferencia" entre 11 % y 13 % de las veces; con 6 grupos, entre 35 % y 38 %.
+
+**Tukey** compara todos los pares controlando el error conjunto<Cita f="nist-anova" loc="§7.4.7.1" />. **Bonferroni** reparte $\alpha$ entre las comparaciones elegidas de antemano; para todos los pares, Tukey suele ser más fino<Cita f="nist-anova" loc="§7.4.7.3" />. Con 3 grupos de 5 y 12 gl, el margen de Tukey es $q\sqrt{23{,}5/5} = 8{,}18$ min ($q = 3{,}77$, calculado por integración):
+
+| Par | Diferencia (min) | ¿Supera 8,18? |
+|---|---|---|
+| Noche − Mañana | 9 | sí |
+| Noche − Tarde | 6 | no |
+| Tarde − Mañana | 3 | no |
+
+"No" no quiere decir iguales: con estos datos no se puede separar.
+
+### De cuánto es
+
+El intervalo de Tukey para Noche − Mañana es $9 \pm 8{,}18$: de 0,8 a 17,2 minutos. Hay diferencia, pero no se sabe si es de menos de un minuto o de un cuarto de hora.
+
+La **d de Cohen** expresa la diferencia en desvíos: $d = (\bar x_1-\bar x_2)/s_p$, con $s_p$ el desvío combinado. Como referencia, 0,2 es chico, 0,5 mediano y 0,8 grande<Cita f="openstax-is" loc="§10.1" />. Noche contra Mañana: $s_p = 4{,}85$ y $d = 1{,}86$.
+
+Al revés: con 50 000 datos por grupo, desvío 5 y 0,1 min de diferencia (inventado), $p \approx 0{,}0016$ y $d = 0{,}02$. Significativo e irrelevante.
+
+Para resultados sí o no, se comparan riesgos. El **riesgo relativo** es $p_1/p_2$; el **odds ratio** compara las chances $p/(1-p)$<Cita f="cdc-epi" />. Se parecen solo si el evento es poco común<Cita f="cdc-epi" loc="Odds ratio" />:
+
+| Reabiertos | Riesgo relativo | Odds ratio |
+|---|---|---|
+| 4 de 1000 contra 2 de 1000 | 2,00 | 2,00 |
+| 40 de 100 contra 20 de 100 | 2,00 | 2,67 |
+
+Leer 2,67 como "casi el triple de riesgo" está mal: el riesgo es el doble.
+
+### Independientes o apareados
+
+Si medís dos veces a **las mismas** unidades, se prueba sobre las diferencias, con $n-1$ grados de libertad<Cita f="openstax-is" loc="§10.4" />. Ocho personas resuelven en 30, 45, 25, 50, 38, 42, 28, 36 min antes de una guía y 27, 41, 23, 45, 35, 40, 24, 35 después (inventado). Las diferencias promedian −3 con desvío 1,31: $t = -6{,}48$, $p \approx 0{,}0003$. Tratadas como dos grupos sueltos, $t = -0{,}71$ y $p \approx 0{,}49$: la diferencia entre personas tapa el cambio.
+
+<Profundizar titulo="La mirada bayesiana, en un párrafo">
+
+En vez de un p-valor, partís de una probabilidad previa para cada hipótesis, la multiplicás por lo verosímiles que son los datos bajo cada una y normalizás: sale la probabilidad **posterior**<Cita f="mit1805" loc="Reading 11, §3" />. Contesta "qué tan probable es la hipótesis", que es lo que el p-valor no contesta, a cambio de tener que declarar de dónde sale la previa.
+
+</Profundizar>
+
+</Formal>
