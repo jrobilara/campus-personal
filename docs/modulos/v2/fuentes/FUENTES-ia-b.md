@@ -24,3 +24,21 @@
 - Recocido Δ=−2: t=10 → 0,819; t=1 → 0,135; t=0,5 → 0,018. 0,98^20 = 0,668.
 - "Probar un solver antes que un genético" está marcado en el texto como criterio propio, sin fuente.
 - No abrí Russell y Norvig ni Mitchell: no se citan.
+
+## redes-neuronales
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | XOR no es separable; capa oculta lo resuelve | Intuición, Profundizar; t-xor, q-xor | gf-mlp | §6.1 | Leí el texto web. La demostración por desigualdades es propia. |
+| 2 | Nombre por inspiración; no busca modelar el cerebro | Ojo | gf-mlp | intro cap. 6 | Leído. |
+| 3 | Neurona, activaciones; sin no linealidad queda lineal | Formal; t-neurona, t-sin-activacion | gf-mlp | §6.1, §6.3 | Leído. |
+| 4 | Retropropagación calcula el gradiente; no es el descenso | Formal; t-backprop-vs-descenso, q-backprop | gf-mlp §6.5; rumelhart-1986 ecs. 4-6 | | Leí ambos (PDF pp. 533-534). |
+| 5 | Minilotes; romper simetría | Formal; t-pesos-iguales | gf-opt | §8.1.3, §8.4 | Leído. |
+| 6 | Saturación y gradientes que se apagan | Formal; t-saturacion | gf-mlp §6.3.2; gf-opt §8.2.5 | | Leído. §8.2.5 habla sobre todo de redes recurrentes; por eso "una de las causas". |
+| 7 | Parada temprana, dropout | Formal; t-parada-temprana | gf-reg | §7.8, §7.12 | Leído. |
+| 8 | Filtro compartido | Formal; q-filtro | gf-conv | §9.2 | Leído. |
+| 9 | Aproximación universal y lo que no promete | Formal; t-universal, q-universal | gf-mlp | §6.4.1 | Leído literal. |
+
+### Números
+- Paso de dos pesos y diferencias finitas: corrido en Python 3.12 (el bloque del tema imprime 0.75 y 0.5). Pérdida 0,25 → 0,176.
+- Pesos XOR a mano: corridos con `adelante` del simulador.
+- Simulador (semilla 42, tasa 2): 4 neuronas, 100 épocas 3/4 (ECM 0,249), 500 → 4/4; 1 neurona queda en 3/4 (ECM 0,167 a 10 000 épocas).
