@@ -1,0 +1,185 @@
+---
+titulo: "Métodos numéricos: resolver con la computadora"
+area: matematica-fisica
+orden: 10
+resumen: Cómo sacar raíces, derivar, integrar y simular cuando no hay fórmula o la máquina solo sabe sumar y multiplicar. Cuánto te equivocás, y por qué achicar el paso no siempre ayuda.
+materias:
+  - carrera: ing-informatica
+    codigo: "3662"
+    nombre: Matemática Aplicada
+prerrequisitos: [matematica-fisica/derivadas-y-gradiente, matematica-fisica/integrales-y-edo, informatica/sistemas-de-numeracion]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: moler
+    tipo: libro
+    autor: Cleve Moler
+    titulo: Numerical Computing with MATLAB
+    edicion: MathWorks, capítulos libres (versión web)
+    ubicacion: "cap. 2 (§2.9), cap. 3 (§3.1), cap. 4 (§4.1 a §4.4) y cap. 7 (§7.4)"
+    url: https://www.mathworks.com/content/dam/mathworks/mathworks-dot-com/moler/zeros.pdf
+  - id: ocw-raices
+    tipo: curso-abierto
+    autor: Laurent Demanet (MIT OpenCourseWare)
+    titulo: "18.330 Introduction to Numerical Analysis, cap. 4: Nonlinear equations"
+    edicion: Spring 2012
+    url: https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/5b325bfa56a599794c7196de926844b0_MIT18_330S12_Chapter4.pdf
+    ubicacion: "§4.1"
+    academica: true
+  - id: ocw-interp
+    tipo: curso-abierto
+    autor: Laurent Demanet (MIT OpenCourseWare)
+    titulo: "18.330 Introduction to Numerical Analysis, cap. 3: Interpolation"
+    edicion: Spring 2012
+    url: https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/fd3b0e48e1babfcc36db7c012078318d_MIT18_330S12_Chapter3.pdf
+    ubicacion: "§3.1 a §3.3"
+    academica: true
+  - id: fnc
+    tipo: libro
+    autor: Tobin A. Driscoll y Richard J. Braun
+    titulo: Fundamentals of Numerical Computation
+    edicion: edición Julia (versión web libre)
+    ubicacion: "§1.1 y §5.5"
+    url: https://fncbook.com/fd-converge/
+  - id: goldberg
+    tipo: articulo
+    autor: David Goldberg
+    titulo: What Every Computer Scientist Should Know About Floating-Point Arithmetic
+    edicion: "ACM Computing Surveys 23(1), 1991 (reimpresión en la documentación de Oracle)"
+    ubicacion: "Cancellation"
+    url: https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Una raíz cuadrada con las cuatro operaciones">
+
+Estás programando un microcontrolador sin biblioteca matemática. Sabés sumar, restar, multiplicar y dividir, y necesitás $\sqrt{2}$ con muchas cifras.
+
+Probás esto: arrancás con 1 y reemplazás el número por el promedio entre él y 2 dividido por él. Sale 1,5; después 1,4167; después 1,414216. En cinco vueltas ya no cambia.
+
+¿Por qué funciona tan rápido? ¿Funciona con cualquier ecuación? ¿Y cómo sabés cuándo parar si no conocés la respuesta?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **método numérico** fabrica una sucesión de aproximaciones. Te sirve si se acerca a la respuesta, si sabés cuánto te equivocás y si cuesta poco.
+
+Hay dos errores distintos. El de **truncamiento** (*truncation error*) viene de cortar algo infinito: usar una secante por una derivada, rectángulos por un área. El de **redondeo** (*round-off error*) viene de que la máquina guarda cada número con una cantidad fija de bits, como viste en [sistemas de numeración](/campus-personal/informatica/sistemas-de-numeracion/).
+
+Para medir cualquiera de los dos está el **error absoluto**, $\lvert \tilde{x} - x \rvert$, y el **relativo**, que lo divide por $\lvert x \rvert$<Cita f="fnc" loc="§1.1" />.
+
+<SimBits
+  modo="flotante"
+  consigna="Anotá el error con 0,1. Apretá el botón 1000000,1 y compará: ¿cuánto creció el error absoluto? Dividí cada error por su número: ¿y el relativo?"
+  titulo="Absoluto contra relativo"
+  valor={0.1}
+/>
+
+El absoluto crece más de diez millones de veces y el relativo, menos de dos. Por eso "me equivoco en menos de 0,001" no dice nada si no sabés de qué tamaño es el número.
+
+Para resolver $f(x) = 0$ hay dos ideas. **Bisección**: tenés un intervalo donde $f$ cambia de signo y lo partís por la mitad, quedándote con el lado que sigue cambiando. **Newton**: reemplazás la curva por su recta tangente y saltás a donde la recta cruza el cero.
+
+<Analogia titulo="Buscar una fuga en un caño">
+
+Bisección es cerrar la llave del medio para saber en qué mitad está la pérdida: lento y seguro. Newton es mirar la mancha de humedad, estimar de dónde viene y picar ahí: si estimaste bien, llegás en dos golpes; si no, rompés la pared equivocada. La analogía no muestra que Newton, además, puede quedarse yendo y viniendo para siempre.
+
+</Analogia>
+
+<SimFuncion
+  consigna="Hacé Newton a mano. Con x = 2, ¿dónde cruza el eje la recta naranja? Llevá el punto ahí y repetí. Después poné x = 1: ¿cruza? Probá x = 1,1: ¿adónde te manda la tangente?"
+  titulo="Newton sobre x³ − 3x"
+  modo="tangente"
+  funcion="cubica"
+  x0={2}
+  mostrarSecante={false}
+  rango={[-2.5, 2.5]}
+/>
+
+Desde 2 la recta cruza cerca de 1,78, y desde ahí cerca de 1,73, que ya está al lado de $\sqrt3 \approx 1{,}732$. En $x = 1$ la tangente es horizontal y no cruza nunca. En 1,1 es casi horizontal y te tira a 4,23, fuera del gráfico.
+
+</Intuicion>
+
+<Formal>
+
+### Bisección, Newton y secante
+
+**Bisección.** Si $f$ es continua en $[a, b]$ y $f(a)$ y $f(b)$ tienen signos opuestos, hay una raíz adentro. Cada paso parte el intervalo a la mitad, así que tras $n$ pasos su largo es $(b-a)/2^n$<Cita f="ocw-raices" loc="§4.1" />.
+
+<Formula nombre="Newton-Raphson" tex="x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}">
+
+Es el cero de la tangente en $x_n$<Cita f="ocw-raices" loc="§4.1" />. Con $f(x) = x^2 - 2$ da $x_{n+1} = \frac12\left(x_n + \frac{2}{x_n}\right)$, el promedio del caso<Cita f="moler" loc="§4.2" />.
+
+</Formula>
+
+**Secante.** Cambia la derivada por la pendiente entre los dos últimos puntos: necesita dos arranques y una sola evaluación nueva de $f$ por paso<Cita f="moler" loc="§4.4" />.
+
+El **orden** dice cómo se achica el error $e_n$: $\lvert e_{n+1}\rvert \approx C\,\lvert e_n \rvert^p$. Bisección es lineal; Newton, cerca de una raíz simple, cuadrático ($p = 2$: las cifras correctas se duplican); la secante, $p \approx 1{,}618$<Cita f="ocw-raices" loc="§4.1" />.
+
+Medido sobre $f(x) = x^3 - x - 2$ (raíz $1{,}5213797\ldots$), desde $x_0 = 1{,}5$ los errores de Newton son $2\cdot10^{-2}$, $4\cdot10^{-4}$, $1\cdot10^{-7}$, $8\cdot10^{-15}$. Estimando $p$ con tres errores seguidos, desde 2, 3, 5 y 10 termina dando 1,99 o 2,00; la secante, desde cuatro pares de arranque, termina entre 1,59 y 1,64.
+
+### Cuándo fallan
+
+- **Bisección** no se puede usar sin cambio de signo: $(x-1)^2$ toca el cero sin cruzarlo. Y si $f$ no es continua el signo miente: con $1/x$ en $[-1, 2]$ converge a 0, donde no hay raíz.
+- **Newton** necesita arrancar cerca<Cita f="moler" loc="§4.2" />. Con $\arctan x$, desde 1,3 converge y desde 1,4 se escapa<Cita f="ocw-raices" loc="§4.1" />.
+- Con $x^3 - 2x + 2$ y $x_0 = 0$ salta a 1, vuelve a 0 y sigue así.
+- Con una raíz doble, como $(x-1)^2$, el error apenas se divide por 2 en cada paso: se pierde el orden cuadrático.
+- La secante hereda el problema de arrancar lejos<Cita f="ocw-raices" loc="§4.1" />.
+
+Para cortar: pedí que el paso $\lvert x_{n+1}-x_n\rvert$ sea chico **relativo** a $\lvert x_n \rvert$<Cita f="moler" loc="§4.2" />, mirá también $\lvert f(x_n)\rvert$ y poné un máximo de vueltas. Con una raíz en 0 hace falta además una tolerancia absoluta.
+
+### Restar números casi iguales
+
+Cuando restás dos números muy parecidos que ya venían redondeados, las cifras buenas se cancelan y queda el ruido: es la **cancelación** (*cancellation*)<Cita f="goldberg" loc="Cancellation" />. En $x^2 - 10^8x + 1 = 0$, la fórmula de siempre da para la raíz chica $7{,}45\cdot10^{-9}$, con 25 % de error. Calculando la grande y después $x_2 = c/(a\,x_1)$ sale $10^{-8}$<Cita f="goldberg" loc="Cancellation" />.
+
+### Derivar: el paso más chico no es el mejor
+
+La **diferencia hacia adelante** $\frac{f(x+h)-f(x)}{h}$ tiene error de truncamiento proporcional a $h$; la **centrada** $\frac{f(x+h)-f(x-h)}{2h}$, a $h^2$<Cita f="ocw-interp" loc="§3.3" />. Pero el redondeo crece como $1/h$<Cita f="fnc" loc="§5.5" />. Derivando $e^x$ en 1:
+
+| $h$ | error hacia adelante | error centrada |
+|---|---|---|
+| $10^{-2}$ | $1{,}4\cdot10^{-2}$ | $4{,}5\cdot10^{-5}$ |
+| $10^{-5}$ | $1{,}4\cdot10^{-5}$ | $5{,}9\cdot10^{-11}$ |
+| $10^{-8}$ | $6{,}6\cdot10^{-9}$ | $6{,}6\cdot10^{-9}$ |
+| $10^{-11}$ | $3{,}3\cdot10^{-5}$ | $1{,}0\cdot10^{-5}$ |
+| $10^{-15}$ | $0{,}39$ | $0{,}17$ |
+
+El mejor paso se midió con la mediana del error sobre 401 puntos al azar en $[0{,}5;\ 2]$, para $e^x$, seno y logaritmo: hacia adelante cae cerca de $10^{-8}$; centrada, entre $3\cdot10^{-6}$ y $6\cdot10^{-6}$. Coincide con la regla $h \approx \epsilon^{1/(p+1)}$, con $p$ el orden de la fórmula y $\epsilon \approx 2{,}2\cdot10^{-16}$<Cita f="fnc" loc="§5.5 y §1.1" />. Es una guía para valores de tamaño cercano a 1.
+
+### Integrar y simular
+
+**Trapecios** une puntos vecinos con rectas; su error va como $h^2$. **Simpson** usa parábolas de a dos tramos (cantidad **par**) con pesos $1, 4, 2, 4, \ldots, 4, 1$ y factor $h/3$; va como $h^4$<Cita f="ocw-interp" loc="§3.2" />.
+
+Para una ecuación $y' = f(t,y)$, **Euler** avanza con la pendiente actual y su error es proporcional a $h$. **Runge-Kutta 4** promedia cuatro pendientes por paso y es de orden 4<Cita f="moler" loc="§7.4" />.
+
+Medido: al duplicar la cantidad de tramos o de pasos, ¿por cuánto se divide el error?
+
+| Método | Problema | Se divide por |
+|---|---|---|
+| Trapecios | $\int_0^1 e^x dx$ | 4 |
+| Simpson | la misma | 16 |
+| Euler | $V' = 30 - V/20$, hasta 20 | 2 (tiende) |
+| RK4 | la misma | 16 (tiende) |
+
+Es el tanque de [integrales y EDO](/campus-personal/matematica-fisica/integrales-y-edo/). Con 4 pasos, Euler da 441,8 L y RK4 416,05; la exacta es 416,06.
+
+<Ojo>
+
+Con un paso grande Euler no solo es impreciso: puede explotar. En $y' = -15y$ con $h = 0{,}2$ cada paso multiplica por $-2$, y en $t = 1$ da $-32$ cuando la respuesta es casi 0. RK4 con ese paso también se dispara (da 4,9).
+
+</Ojo>
+
+<Profundizar titulo="Interpolar: más puntos puede ser peor">
+
+Por $n$ puntos con $x$ distintas pasa un único polinomio de grado menor que $n$<Cita f="moler" loc="§3.1" />. Con puntos **equiespaciados** puede oscilar cada vez más cerca de los bordes: es el **fenómeno de Runge**<Cita f="ocw-interp" loc="§3.1" />. Con $1/(1+25x^2)$ en $[-1,1]$, el error máximo medido es 0,44 con 5 puntos, 1,9 con 11 y 60 con 21, mientras en el centro mejora. Juntar más puntos hacia los bordes (nodos de Chebyshev) con 21 da 0,015. La otra salida es interpolar de a tramos<Cita f="ocw-interp" loc="§3.4" />.
+
+</Profundizar>
+
+<Profundizar titulo="Sistemas mal condicionados">
+
+El sistema $x + y = 2$, $x + 1{,}0001\,y = 2{,}0001$ tiene solución $(1, 1)$. Cambiá el segundo término a $2{,}0002$ y la solución es $(0, 2)$. El **número de condición** $\kappa$ acota cuánto puede amplificarse el error relativo de los datos en la solución<Cita f="moler" loc="§2.9" />. No lo arregla un algoritmo mejor: está en el problema.
+
+</Profundizar>
+
+</Formal>

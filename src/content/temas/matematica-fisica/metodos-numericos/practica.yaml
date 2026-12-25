@@ -1,0 +1,215 @@
+tarjetas:
+  - id: t-truncamiento-redondeo
+    frente: ¿De dónde salen el error de truncamiento y el de redondeo?
+    dorso: El primero, de cortar un proceso infinito; el segundo, de guardar números con bits limitados.
+    fuente: fnc
+  - id: t-error-relativo
+    frente: ¿Cómo se calcula el error relativo de $\tilde{x}$ respecto de $x \neq 0$?
+    dorso: $\lvert \tilde{x} - x \rvert / \lvert x \rvert$.
+    fuente: fnc
+  - id: t-biseccion-condicion
+    frente: ¿Qué dos cosas pide la bisección para garantizar una raíz en $[a,b]$?
+    dorso: Que $f$ sea continua y que $f(a)$ y $f(b)$ tengan signos opuestos.
+    fuente: ocw-raices
+  - id: t-orden-newton
+    frente: ¿Qué orden de convergencia tiene Newton cerca de una raíz simple?
+    dorso: Cuadrático, las cifras correctas aproximadamente se duplican por paso.
+    fuente: ocw-raices
+  - id: t-secante
+    frente: ¿Qué ventaja tiene la secante sobre Newton?
+    dorso: No necesita calcular la derivada.
+    fuente: moler
+  - id: t-cancelacion
+    frente: ¿Cuándo aparece la cancelación catastrófica?
+    dorso: Al restar dos números casi iguales que ya traen error de redondeo.
+    fuente: goldberg
+  - id: t-paso-optimo
+    frente: Al derivar por diferencias, ¿por qué no conviene $h$ minúsculo?
+    dorso: Porque el error de redondeo crece como $1/h$.
+    fuente: fnc
+  - id: t-simpson
+    frente: ¿Cómo depende del paso $h$ el error de Simpson compuesto?
+    dorso: Como $h^4$, así que partir el paso a la mitad lo divide por unas 16 veces.
+    fuente: ocw-interp
+  - id: t-runge
+    frente: ¿Dónde oscila el polinomio interpolador en el fenómeno de Runge?
+    dorso: Cerca de los bordes del intervalo, con nodos equiespaciados.
+    fuente: ocw-interp
+  - id: t-condicion
+    frente: ¿Qué significa que un sistema lineal esté mal condicionado?
+    dorso: Que un cambio chico en los datos puede cambiar mucho la solución.
+    fuente: moler
+
+ejercicios:
+  - id: e-un-paso-newton
+    tipo: numerico
+    enunciado: Aplicá **un** paso de Newton a $f(x) = x^3 - x - 2$ desde $x_0 = 1{,}5$. Respondé $x_1$ con cuatro decimales.
+    respuesta: 1.5217
+    tolerancia:
+      absoluta: 0.0002
+    unidad: ""
+    explicacion: |
+      $f(1{,}5) = -0{,}125$ y $f'(1{,}5) = 3\cdot 2{,}25 - 1 = 5{,}75$. Entonces $x_1 = 1{,}5 + 0{,}125/5{,}75 = 1{,}5217$.
+    erroresComunes:
+      - valor: 1.4783
+        explicacion: Sumaste el cociente con el signo al revés. Es $x_0 - f/f'$, y $f$ es negativa.
+      - valor: 1.625
+        explicacion: "Restaste el valor de la función sin dividirlo por la derivada: 1,5 + 0,125 = 1,625."
+    fuente: ocw-raices
+  - id: e-pasos-biseccion
+    tipo: numerico
+    enunciado: Arrancás bisección en $[1, 2]$. ¿Cuál es la menor cantidad de pasos para que el intervalo mida menos de 0,001?
+    respuesta: 10
+    tolerancia:
+      absoluta: 0.1
+    unidad: pasos
+    explicacion: |
+      Tras $n$ pasos mide $1/2^n$. $2^9 = 512$ no alcanza y $2^{10} = 1024$ sí.
+    erroresComunes:
+      - valor: 9
+        explicacion: Con 9 pasos mide $1/512 \approx 0{,}00195$, todavía más que 0,001.
+      - valor: 1000
+        explicacion: Ese sería el caso si se recorriera de a 0,001. Bisección parte a la mitad.
+    fuente: ocw-raices
+  - id: e-trapecio
+    tipo: numerico
+    enunciado: Aproximá $\int_0^2 x^3\,dx$ por trapecios con 4 subintervalos iguales.
+    respuesta: 4.25
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      $h = 0{,}5$. $T = 0{,}5\left[\tfrac{0+8}{2} + 0{,}125 + 1 + 3{,}375\right] = 4{,}25$. La exacta es 4; Simpson con los mismos puntos da 4.
+    erroresComunes:
+      - valor: 6.25
+        explicacion: Sumaste los extremos enteros en vez de la mitad de cada uno.
+      - valor: 4
+        explicacion: Ese es el valor exacto (y el de Simpson), no el de trapecios.
+    fuente: ocw-interp
+  - id: e-elegir-paso
+    tipo: opcion-multiple
+    enunciado: Con números de doble precisión estimás una derivada por diferencia centrada, con valores de tamaño cercano a 1. ¿Qué $h$ elegís?
+    opciones:
+      - texto: Cerca de $10^{-5}$
+        correcta: true
+        explicacion: Equilibra truncamiento (crece con $h^2$) y redondeo (crece con $1/h$).
+      - texto: Cerca de $10^{-16}$
+        explicacion: Ahí $1 + h$ apenas se distingue de 1 y el resultado es ruido.
+      - texto: Cerca de $10^{-1}$
+        explicacion: El redondeo es mínimo, pero el truncamiento es enorme.
+      - texto: El menor flotante positivo que exista
+        explicacion: Sumado a 1 no lo cambia y la diferencia da 0.
+    fuente: fnc
+  - id: e-orden-biseccion
+    tipo: ordenar
+    enunciado: El intervalo inicial mide más que la tolerancia y ya sabés que $f$ es continua. Ordená lo que hace la bisección desde el principio hasta decidir si sigue.
+    pasos:
+      - Comprobar que f(a) y f(b) tienen signos opuestos.
+      - Calcular el punto medio m del intervalo.
+      - Evaluar f en m.
+      - Reemplazar por m el extremo cuyo valor de f tiene el mismo signo que f(m).
+      - Medir el intervalo nuevo y, si todavía no es más corto que la tolerancia, repetir desde el punto medio.
+    explicacion: Sin cambio de signo no hay nada que partir, y no se puede elegir extremo antes de evaluar en m. (Si f(m) fuera exactamente 0, ya tenés la raíz y se corta.)
+    fuente: ocw-raices
+  - id: e-parejas-orden
+    tipo: emparejar
+    enunciado: Uní cada método con cómo se comporta su error.
+    pares:
+      - { izquierda: Bisección, derecha: El intervalo que encierra la raíz se parte a la mitad en cada paso }
+      - { izquierda: 'Newton, cerca de una raíz simple', derecha: El número de cifras correctas se duplica en cada paso }
+      - { izquierda: 'Secante, cerca de una raíz simple', derecha: 'Orden cercano a 1,6 y sin usar derivadas' }
+      - { izquierda: Euler, derecha: Con la mitad del paso el error queda cerca de la mitad }
+      - { izquierda: Runge-Kutta 4, derecha: Con la mitad del paso el error queda cerca de un dieciseisavo }
+    distractores: [Con la mitad del paso el error queda cerca de un cuarto]
+    explicacion: El cuarto es lo que hacen los trapecios, que no estaban en la lista.
+    fuente: moler
+
+casos: []
+
+problemas:
+  - id: p-paso-medido
+    enunciado: |
+      En Python puro, derivá $\sin x$ en $x = 1$ por diferencia hacia adelante y centrada con $h = 10^{-1}, 10^{-2}, \ldots, 10^{-16}$ y compará con `math.cos(1)`. Anotá qué $h$ gana en cada una, repetilo en otros tres puntos y decí si el ganador se mueve.
+    fuente: fnc
+    ubicacion: "§5.5"
+    dificultad: basico
+  - id: p-newton-falla
+    enunciado: |
+      Programá Newton con un máximo de 50 vueltas para $f(x) = x^3 - 2x + 2$. Corrélo desde 0, desde 0,5 y desde 2, y anotá cuál converge. Después resolvé la misma con bisección: buscá vos un intervalo con cambio de signo.
+    fuente: ocw-raices
+    ubicacion: "§4.1"
+    dificultad: intermedio
+  - id: p-runge-propio
+    enunciado: |
+      Interpolá $1/(1+25x^2)$ en $[-1,1]$ con 5, 11 y 21 nodos equiespaciados usando la forma de Lagrange, en Python. Medí el error máximo en 2001 puntos. Repetí con nodos $\cos\frac{(2i+1)\pi}{2n}$, $i = 0, \ldots, n-1$, y compará.
+    fuente: moler
+    ubicacion: "cap. 3, §3.1 y ejercicio 3.9"
+    dificultad: avanzado
+
+trivia:
+  - id: q-cambio-signo
+    pregunta: ¿Para cuál de estas funciones NO podés usar bisección para hallar la raíz x = 2?
+    opciones:
+      - { texto: "f(x) = (x − 2)²", correcta: true }
+      - { texto: "f(x) = x − 2" }
+      - { texto: "f(x) = (x − 2)³" }
+      - { texto: "f(x) = x² − 4, desde [1, 3]" }
+    explicacion: El cuadrado toca el cero sin cambiar de signo.
+    dificultad: basico
+    fuente: ocw-raices
+    ubicacion: "§4.1"
+  - id: q-newton-derivada-cero
+    pregunta: Newton sobre x³ − 3x arranca en x = 1. ¿Qué pasa?
+    opciones:
+      - { texto: "La derivada vale 0 y el paso no se puede calcular", correcta: true }
+      - { texto: "Converge a 0 en un paso" }
+      - { texto: "Ya está parado en una raíz" }
+      - { texto: "Converge a la raíz √3 en un paso" }
+    explicacion: La tangente es horizontal y no cruza el eje.
+    dificultad: basico
+    fuente: moler
+    ubicacion: "§4.2"
+  - id: q-simpson-paso
+    pregunta: Si partís a la mitad el paso de Simpson, con una función suave, el error queda en más o menos…
+    opciones:
+      - { texto: "Un dieciseisavo", correcta: true }
+      - { texto: "La mitad" }
+      - { texto: "Un cuarto" }
+      - { texto: "Un octavo" }
+    explicacion: El error va como h⁴, y (1/2)⁴ = 1/16.
+    dificultad: intermedio
+    fuente: ocw-interp
+    ubicacion: "§3.2"
+  - id: q-relativo
+    pregunta: Medís 1000 con error absoluto 1. ¿Cuál es el error relativo?
+    opciones:
+      - { texto: "0,1 %", correcta: true }
+      - { texto: "1 %" }
+      - { texto: "1000 %" }
+      - { texto: "0,001 %" }
+    explicacion: 1 dividido 1000 es 0,001, o sea 0,1 %.
+    dificultad: basico
+    fuente: fnc
+    ubicacion: "§1.1"
+  - id: q-raiz-chica
+    pregunta: En x² − 10⁸x + 1 = 0, ¿cómo conviene calcular la raíz chica?
+    opciones:
+      - { texto: "Con c/(a·x₁), usando la raíz grande x₁", correcta: true }
+      - { texto: "Con la fórmula de siempre y el signo menos" }
+      - { texto: "Redondeando b² − 4ac a b²" }
+      - { texto: "Dividiendo −c por a" }
+    explicacion: Así se evita restar dos números casi iguales.
+    dificultad: avanzado
+    fuente: goldberg
+    ubicacion: "Cancellation"
+  - id: q-orden-secante
+    pregunta: ¿Cuál es el orden de convergencia de la secante cerca de una raíz simple?
+    opciones:
+      - { texto: "Cerca de 1,618", correcta: true }
+      - { texto: "Exactamente 1" }
+      - { texto: "Exactamente 2" }
+      - { texto: "Cerca de 0,5" }
+    explicacion: Es el número áureo, más que bisección y menos que Newton.
+    dificultad: intermedio
+    fuente: ocw-raices
+    ubicacion: "§4.1"

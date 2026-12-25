@@ -17,3 +17,21 @@
 
 Verificación de cada par A·v = λ·v con script. Inventado: los datos de mínimos cuadrados y de PCA, las matrices y vectores de los ejercicios. La web de cuatro páginas es la figura 2.1 del artículo. Que la web del caso sea "de un buscador" es ilustrativo.
 No usé MML (el PDF supera el límite de descarga de la herramienta).
+
+## metodos-numericos
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Error absoluto y relativo; épsilon de máquina 2^-52. | Intuición, Formal, q-relativo | fnc | §1.1 (fncbook.com/floating-point/) | Página leída. |
+| 2 | Bisección: hipótesis y largo (b−a)/2^n; Newton, orden 2; secante, 1,618; falla de arctan. | Formal, ejercicios | ocw-raices | §4.1 | Texto del PDF; órdenes medidos. |
+| 3 | Newton como promedio para raíces, criterio de corte relativo, necesidad de arrancar cerca, secante sin derivada. | Formal | moler | §4.2 y §4.4 (zeros.pdf) | Texto del PDF. |
+| 4 | Cancelación y fórmula cuadrática. | Formal, q-raiz-chica | goldberg | "Cancellation" | Página leída; script. |
+| 5 | Diferencias O(h) y O(h²). | Formal | ocw-interp | §3.3 | Texto del PDF. |
+| 6 | Redondeo ~1/h y paso óptimo ε^(1/(m+1)). | Formal, t-paso-optimo, e-elegir-paso | fnc | §5.5 (fncbook.com/fd-converge/) | Página leída; medido. |
+| 7 | Trapecios O(h²), Simpson O(h⁴). | Formal, t-simpson | ocw-interp | §3.2 | Texto del PDF; medido. |
+| 8 | Euler proporcional a h; RK4 de orden 4. | Formal | moler | §7.4 (odes.pdf) | Texto del PDF; medido. |
+| 9 | Polinomio interpolador único; Runge; tramos. | Profundizar | moler, ocw-interp | moler §3.1 (interp.pdf); ocw-interp §3.1 y §3.4 | Texto del PDF; medido. |
+| 10 | Número de condición. | Profundizar, t-condicion | moler | §2.9 (lu.pdf) | Texto del PDF; script. |
+
+Los PDF de Moler son uno por capítulo, todos en mathworks.com/content/dam/mathworks/mathworks-dot-com/moler/ (zeros, interp, odes, lu); la fuente del frontmatter apunta al de raíces. Todas las tablas y números salen de scripts propios (Python puro): paso óptimo sobre 401 puntos con semilla 3 y tres funciones.
+Inventado: el caso del microcontrolador y los ejemplos.
+Prerrequisito `informatica/sistemas-de-numeracion`: está en la rama `contenido/informatica`, no en esta; el build estricto va a marcarlo hasta integrar.
