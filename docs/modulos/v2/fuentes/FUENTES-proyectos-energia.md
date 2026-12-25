@@ -28,3 +28,17 @@ Inventado o supuesto: nada de números de medición; 2.000 W y 2.450 W son ejemp
 Supuestos: Φ = 50 µWb (no medido; la tensión real puede ser la mitad o el doble), caída de 0,2 a 0,3 V por Schottky a mA. Calculado con script: 62,8 m y 34 Ω (0,2 mm), 0,503 V de pico por vuelta/s, 5,5 y 27,5 mA en los LED a 4 y 12 V, 0,25 W en 330 Ω a 12 V, 0,59 W en 220 Ω, 53 mW a 3,4 V, 0,12 A en corto.
 Precios (12/2026): imán Adafruit 9 (12 mm) USD 2,50; LED Adafruit 299 (25) USD 4; multímetro Adafruit 2034 USD 17,50; alambre 0,18 mm 22 m ARS 6.470 (resultado de buscador). Diodos, capacitor, taladro e imanes de 20 mm: estimados, sin relevar.
 **El circuito no se armó.**
+
+## cargador-solar
+
+| id | Qué se leyó | Qué respalda | Notas |
+|---|---|---|---|
+| p126 | hoja completa, agosto de 2026 | 2,62 W, 7,48 V, 0,35 A, 8,74 V, 0,37 A | |
+| pveducation | IV Curve (pasaje sobre MPP) | curva y punto de máxima potencia | |
+| sparkfun-10w | hoja PRT-16835 | 10 W nominales, unos 3 W medidos | producto discontinuado |
+| solar-atlas | API del punto -34,77, -58,62 | 163 kWh/kWp en enero, 99 en julio | |
+| enre-consumo | tabla | heladera 2.160 Wh por día | |
+
+Las tensiones de la curva salen de un modelo de un diodo ajustado a los cuatro datos de la hoja (script): 2,2 Ω 0,81 V; 10 Ω 3,70 V; 22 Ω 7,58 V y 2,61 W; 47 Ω 8,45 V; a un quinto de sol el máximo cae cerca de 100 Ω. No son mediciones.
+Precios (12/2026): P126 USD 21 (voltaicsystems.com); medidor USB Adafruit 4232 USD 24,95; panel USB de 10 W entre USD 14 y 92 en un resultado de buscador, sin abrir publicaciones ni confirmar regulación. Power bank no relevado.
+**El circuito no se armó.** Los 8 Wh y 6 de 10 Wh son ejemplos.

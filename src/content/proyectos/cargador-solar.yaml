@@ -1,0 +1,129 @@
+titulo: Cuánto da el sol en tu ventana
+resumen: "Cargar el celular con sol y saber con números cuántos Wh por día junta tu ventana, cuánto se pierde en el camino y para qué alcanza."
+area: energia
+temas:
+  - energia/solar-y-eolica
+  - energia/almacenamiento-de-energia
+tipo: hardware
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 25, usdMax: 110, fecha: "2026-12", nota: "Lo mínimo: panel de 6 V (USD 21) y resistencias. Con panel USB y medidor USB (USD 25) llega al máximo; el power bank, el que tengas" }
+dificultad: intermedio
+alimentacion: usb
+materiales:
+  - { nombre: "Panel solar de 6 V nominales y hasta 3 W (ejemplo: Voltaic P126, 2,6 W)", nota: "El P126 da 8,7 V sin carga. Anotá los datos de la chapa o la hoja del tuyo" }
+  - { nombre: "Resistencias de 2,2 · 10 · 18 · 22 · 27 · 33 · 47 · 100 Ω, de 5 W; y 1 kΩ de 1/4 W o más" }
+  - { nombre: "Cables con pinzas, o ficha que entre en el panel (el P126 trae una de 3,5 × 1,1 mm)" }
+  - { nombre: Multímetro }
+  - { nombre: "Panel solar plegable con salida USB de 5 V, de unos 10 W", opcional: true }
+  - { nombre: "Power bank comercial certificado, cerrado", opcional: true }
+  - { nombre: Medidor USB que acumule mAh o Wh, opcional: true }
+prerrequisitos:
+  - Calcular corriente y potencia con la ley de Ohm
+pasos:
+  - id: s-conectar
+    titulo: Conectá el panel y medí sin carga
+    detalle: |-
+      Leé la hoja: el P126 declara, con sol pleno de laboratorio, 8,74 V sin carga, 0,37 A en corto y 2,62 W en el mejor punto (7,48 V, 0,35 A).
+
+      Poné el multímetro en tensión continua: punta negra en COM, roja en V. **No se usa la escala de corriente en todo el proyecto.** Tocá los dos cables del panel con las puntas: si el número sale negativo, el cable de la punta roja es el negativo; marcá la polaridad. Medí la tensión sin carga a la mañana, al mediodía y a la tarde. Vas a ver que casi no cambia aunque haya mucho menos sol.
+    fuente: p126
+  - id: s-curva
+    titulo: Levantá la curva I-V con resistencias
+    detalle: |-
+      Conectá una resistencia entre los dos cables y medí la tensión en sus patas. Calculá I = V / R y P = V × I. Pasá por todas en menos de cinco minutos, con cielo parejo. Para el P126 a sol pleno el modelo calcula: 2,2 Ω ≈ 0,8 V y 370 mA; 10 Ω ≈ 3,7 V; 22 Ω ≈ 7,6 V y 2,6 W; 47 Ω ≈ 8,5 V. Lo tuyo va a dar menos.
+
+      Con 2,2 Ω la corriente es casi la de cortocircuito. **Las resistencias queman**: con 2,6 W pueden pasar de sobra la temperatura que aguantan los dedos. Apoyalas sobre cerámica o madera, nunca papel ni tela, tomalas por los cables del panel desconectado y dejalas enfriar.
+    fuente: pveducation
+  - id: s-mpp
+    titulo: Dibujá las dos curvas y ubicá el máximo
+    detalle: |-
+      Graficá I contra V y, aparte, P contra V. El punto más alto de la segunda es el de máxima potencia (MPP). Anotá qué resistencia lo logra.
+
+      Repetí toda la curva con sombra suave o más tarde. La corriente cae mucho y la tensión sin carga poco, y la resistencia que da el máximo **cambia**: con un quinto de sol, el modelo pasa de unos 22 Ω a unos 100 Ω. Por eso un cargador bueno busca el punto solo (MPPT).
+    fuente: pveducation
+  - id: s-condiciones
+    titulo: Probá ángulo, vidrio y sombra
+    detalle: |-
+      Dejá puesta la de 2,2 Ω: V / 2,2 te da una corriente que sigue a la luz. Cambiá una cosa por vez y anotá: mirando al norte o a otro lado; vertical, inclinado; detrás del vidrio cerrado y con la ventana abierta; tapando una celda o una franja con un cartón.
+
+      No te asomes ni cuelgues nada de balcones o alféizares: el panel queda adentro o apoyado donde no pueda caer. No mires el sol.
+  - id: s-dia
+    titulo: Juntá los Wh de un día entero
+    detalle: |-
+      Dejá el panel en su mejor lugar, con la resistencia del MPP, y anotá V una vez por hora desde que amanece hasta que oscurece. Energía de cada hora en Wh = V² / R. Sumá todas.
+
+      Es una aproximación: entre lectura y lectura pasan nubes, y con una resistencia fija quedás debajo del máximo cuando hay poca luz. Hacelo un día despejado y otro nublado.
+  - id: s-usb
+    titulo: Cargá un power bank con el panel USB (opcional)
+    detalle: |-
+      Panel USB → medidor USB → power bank. El power bank va **a la sombra** y cerrado, con un cable que llegue desde el panel; nunca al sol ni detrás del vidrio. Si está hinchado, golpeado o caliente al tacto, desconectalo y no lo uses.
+
+      Anotá mAh o Wh al final del día (si el medidor da solo mAh: Wh ≈ mAh × 5 / 1000). Mirá también si la carga se cortó con cada nube. El número de la caja es en condiciones ideales: un fabricante de un panel de 10 W midió unos 3 W reales.
+    fuente: sparkfun-10w
+  - id: s-devolver
+    titulo: Medí cuánto te devuelve
+    detalle: |-
+      Descargá el power bank en el celular a través del medidor USB y sumá lo que sale. Compará con lo que entró y con lo que dice la etiqueta (mAh × 3,7 / 1000 = Wh guardados en las celdas, a su tensión interna).
+
+      Si entran 10 Wh y salen 6 (números de ejemplo), la eficiencia de ida y vuelta fue 60 %: conversión a la entrada, química y conversión a 5 V. Empezá y terminá con el mismo nivel de carga; las rayitas del indicador son muy gruesas, así que repetí el ciclo.
+  - id: s-factor
+    titulo: Calculá el factor de planta de tu ventana
+    detalle: |-
+      FP = Wh del día / (potencia del panel en W × 24). Con 2,62 W y 8 Wh serían 13 % (ejemplo).
+
+      Como techo, el Global Solar Atlas da para La Matanza, al aire libre y con inclinación óptima, 163 kWh por kWp en enero y 99 en julio: unos 13,8 y 8,4 Wh por día para 2,62 W, promedios de años y con un equipo que sigue el MPP. Detrás de un vidrio y mal orientado vas a quedar debajo. Si tu casa está en otro lado, mirá tu punto en el atlas.
+    fuente: solar-atlas
+  - id: s-heladera
+    titulo: Estimá cuántos paneles pide tu heladera
+    detalle: |-
+      Paneles = Wh por día de la heladera / Wh por día de un panel. Con la referencia de 2.160 Wh por día del ENRE (heladera con freezer) y el techo de enero de 13,8 Wh, dan unos 157 paneles de 2,6 W; con el de julio, unos 257. Si mediste tu heladera y tu ventana, usá tus números.
+
+      La cuenta no incluye batería, inversor ni días nublados, así que la cantidad real sería mayor. Cerrá con un dibujo: sol → panel → conversor → batería → celular, con los Wh que medís en cada flecha y dónde se pierden.
+    fuente: enre-consumo
+listoCuando:
+  - "Tenés la curva I-V y P-V de tu panel y la resistencia del punto de máxima potencia"
+  - "Podés decir cuántos Wh por día junta el panel en tu ventana y qué factor de planta es"
+  - "Si hiciste la parte USB, sabés qué parte de lo que entró al power bank volvió a salir"
+seguridad:
+  - "Las resistencias calientan hasta quemar: apoyalas sobre algo que no arda y no las toques con el panel al sol."
+  - "Power bank comercial, cerrado y a la sombra. Sin celdas de litio sueltas. Hinchado, golpeado o caliente: no se carga; si humea, salí y llamá a los bomberos (100)."
+  - "No cuelgues paneles ni cables de balcones o ventanas, y no te asomes para acomodarlos."
+  - "Solo este panel chico de baja tensión: nunca toques paneles de un techo ni conectes nada a la instalación de la casa."
+  - "Multímetro siempre en tensión, en paralelo con la resistencia. No uses la escala de corriente."
+seguir:
+  - "Registrá un mes y compará días despejados y nublados"
+  - "Compará tu promedio con el Global Solar Atlas para tu ciudad"
+  - "Automatizá las lecturas con un microcontrolador y un divisor de tensión"
+fuentes:
+  - id: p126
+    tipo: doc-oficial
+    autor: Voltaic Systems
+    titulo: "P126 Datasheet, 2W 6V"
+    edicion: "agosto de 2026"
+    ubicacion: "Electrical Characteristics"
+    url: https://voltaicsystems.com/content/P126_ds.pdf
+  - id: pveducation
+    tipo: curso-abierto
+    autor: Christiana Honsberg y Stuart Bowden
+    titulo: PVEducation
+    ubicacion: "IV Curve"
+    url: https://www.pveducation.org/pvcdrom/solar-cell-operation/iv-curve
+  - id: sparkfun-10w
+    tipo: doc-oficial
+    autor: SparkFun Electronics
+    titulo: "Solar Panel Charger 10W (PRT-16835), hoja del producto, discontinuado"
+    url: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/874/PRT-16835_Web.pdf
+  - id: solar-atlas
+    tipo: doc-oficial
+    autor: Banco Mundial y Solargis
+    titulo: Global Solar Atlas
+    edicion: datos consultados en diciembre de 2026
+    ubicacion: "punto -34,77, -58,62 (La Matanza)"
+    url: https://api.globalsolaratlas.info/data/lta?loc=-34.77,-58.62
+  - id: enre-consumo
+    tipo: doc-oficial
+    autor: ENRE, en argentina.gob.ar
+    titulo: Consumo básico de electrodomésticos
+    url: https://www.argentina.gob.ar/enre/uso-eficiente-y-seguro/consumo-basico-electrodomesticos
+fechaVerificacion: 2026-12-24
