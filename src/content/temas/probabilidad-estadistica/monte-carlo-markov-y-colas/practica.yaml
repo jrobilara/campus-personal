@@ -1,0 +1,193 @@
+# Cálculos hechos con Python 3.12.3 (biblioteca estándar). Los datos de los ejemplos son inventados.
+tarjetas:
+  - id: t-error-raiz-n
+    frente: En Monte Carlo, ¿por cuánto hay que multiplicar la cantidad de datos para partir el error al medio?
+    dorso: Por 4, porque el error baja como uno sobre raíz de n.
+    fuente: grinstead-snell
+  - id: t-semilla
+    frente: ¿Para qué se fija la semilla de una simulación?
+    dorso: Para repetir exactamente la misma secuencia; la dispersión se mide cambiándola.
+    fuente: python-random
+  - id: t-propiedad-markov
+    frente: ¿De qué depende el próximo salto de una cadena de Markov?
+    dorso: Solo del estado actual, no del camino que te trajo hasta él.
+    fuente: grinstead-snell
+  - id: t-irreducible
+    frente: ¿Qué quiere decir que una cadena de Markov sea irreducible?
+    dorso: Que desde cualquier estado se puede llegar a cualquier otro, en uno o más pasos.
+    fuente: grinstead-snell
+  - id: t-aperiodica
+    frente: Una cadena finita irreducible alterna siempre entre A y B. ¿Qué no pasa con ella?
+    dorso: Desde A, la probabilidad de estar en cada estado no converge; oscila, porque es periódica.
+    fuente: mit6041-l17
+  - id: t-rho
+    frente: En una cola de un servidor, ¿qué mide ρ = λ/μ cuando es menor que 1?
+    dorso: La fracción del tiempo en que el servidor está ocupado.
+    fuente: adan-resing
+  - id: t-w-wq
+    frente: ¿En qué se diferencian W y Wq?
+    dorso: W es el tiempo total en el sistema; Wq es solo la espera en la cola, sin el servicio.
+    fuente: adan-resing
+  - id: t-little
+    frente: ¿Qué hipótesis de distribución sobre llegadas y servicios pide la ley de Little?
+    dorso: Ninguna en particular; relaciona promedios de cantidad, tasa y tiempo.
+    fuente: stanford-colas
+  - id: t-sin-memoria
+    frente: Las llegadas son de Poisson y pasaron 2 s sin ninguna. ¿Cambia cuánto falta para la próxima?
+    dorso: No; el tiempo entre llegadas es exponencial y no tiene memoria.
+    fuente: mit6041-l14
+
+ejercicios:
+  - id: e-mm1-tiempo-total
+    tipo: numerico
+    enunciado: "Un servicio atiende cada pedido en 50 ms de media y le llegan 16 pedidos por segundo. Suponiendo M/M/1, ¿cuál es el tiempo total medio en el sistema, en milisegundos?"
+    respuesta: 250
+    tolerancia:
+      absoluta: 1
+    unidad: ms
+    explicacion: |
+      $\mu = 1/0{,}05 = 20$ por segundo. $W = 1/(\mu-\lambda) = 1/(20-16) = 0{,}25$ s.
+    erroresComunes:
+      - valor: 200
+        explicacion: Esa es la espera en la cola, sin los 50 ms de servicio.
+      - valor: 50
+        explicacion: Ese es el servicio solo. Con 80 % de uso se hace cola.
+    fuente: stanford-colas
+  - id: e-little-adentro
+    tipo: numerico
+    enunciado: Una API recibe 40 pedidos por segundo y cada uno pasa en promedio 250 ms adentro, sin que la cola crezca. ¿Cuántos pedidos hay adentro en promedio?
+    respuesta: 10
+    tolerancia:
+      absoluta: 0.1
+    unidad: pedidos
+    explicacion: |
+      $L = \lambda W = 40 \times 0{,}25 = 10$.
+    erroresComunes:
+      - valor: 10000
+        explicacion: Multiplicaste por milisegundos. La tasa está por segundo, así que el tiempo va en segundos.
+      - valor: 160
+        explicacion: Dividiste la tasa por el tiempo. Se multiplican.
+    fuente: little-2011
+  - id: e-estacionaria-dos-estados
+    tipo: numerico
+    enunciado: "Un enlace se mira cada minuto. Si está bien, al minuto siguiente está caído con probabilidad 0,02. Si está caído, vuelve con probabilidad 0,38. A largo plazo, ¿qué porcentaje del tiempo está caído?"
+    respuesta: 5
+    tolerancia:
+      absoluta: 0.05
+    unidad: "%"
+    explicacion: |
+      En equilibrio los saltos en un sentido igualan a los del otro: $0{,}02\,\pi_{bien} = 0{,}38\,\pi_{\text{caído}}$, con $\pi_{bien} + \pi_{\text{caído}} = 1$. Sale $\pi_{\text{caído}} = 0{,}02/0{,}40 = 0{,}05$.
+    erroresComunes:
+      - valor: 2
+        explicacion: Esa es la probabilidad de caerse en un minuto, no la fracción del tiempo caído.
+      - valor: 5.26
+        explicacion: Ese es el cociente entre tiempo caído y tiempo bien; faltó dividir por el total.
+    fuente: mit6041-l17
+  - id: e-muestras-para-el-error
+    tipo: numerico
+    enunciado: Una estimación por Monte Carlo con 5.000 datos independientes tiene un error típico de 0,02. ¿Cuántos datos hacen falta para bajarlo a 0,005?
+    respuesta: 80000
+    tolerancia:
+      absoluta: 100
+    unidad: datos
+    explicacion: |
+      El error se divide por 4, así que los datos se multiplican por $4^2 = 16$: $5000 \times 16 = 80000$.
+    erroresComunes:
+      - valor: 20000
+        explicacion: Multiplicaste por 4; con el cuádruple de datos el error apenas se divide por 2.
+    fuente: grinstead-snell
+  - id: e-parejas-cadenas
+    tipo: emparejar
+    enunciado: "Uní cada cadena de Markov con su comportamiento, mirando la probabilidad de cada estado con el paso del tiempo."
+    pares:
+      - { izquierda: "Irreducible y aperiódica", derecha: "Converge a la misma distribución desde cualquier arranque" }
+      - { izquierda: "Dos estados que se alternan siempre, arrancando en uno", derecha: "Oscila sin converger" }
+      - { izquierda: "Dos estados de los que nunca se sale", derecha: "Queda para siempre donde arrancó" }
+    distractores:
+      - "Converge a una distribución distinta según la semilla"
+    explicacion: Irreducible y aperiódica olvida el arranque. La que alterna es periódica. La de dos estados sin salida no es irreducible y el arranque manda. La semilla cambia una trayectoria, no las probabilidades.
+    fuente: mit6041-l17
+
+problemas:
+  - id: p-servicio-fijo
+    enunciado: "Copiá el programa de la cola del tema. En la función mm1, cambiá el servicio exponencial por uno fijo de 1/mu segundos, dejá lam = 9 y compará W con el programa original, usando las 20 semillas. Explicá con tus palabras por qué baja aunque el uso sea el mismo."
+    fuente: stanford-colas
+    ubicacion: "Corollary: Determinism Minimizes Delay"
+    dificultad: intermedio
+  - id: p-romper-la-cadena
+    enunciado: "Con el programa de la cadena de tres estados: cambiá la matriz por una de dos estados que alternan siempre, [[0, 1], [1, 0]], e imprimí el vector en cada uno de 6 pasos arrancando en [1, 0]. Después hacé que el primer estado se quede con probabilidad 0,1 y repetí con 100 pasos. Ajustá los range(3) a 2."
+    fuente: grinstead-snell
+    ubicacion: "§11.3"
+    dificultad: intermedio
+  - id: p-pi-semillas
+    enunciado: "Con la función estimar_pi, calculá el error típico (la raíz del promedio de los errores al cuadrado) con 100 semillas para n = 1.000 y n = 4.000. Repetilo con otros dos bloques de 100 semillas. ¿El cociente entre los dos errores se parece a 2? ¿Cuánto cambia de un bloque a otro?"
+    fuente: grinstead-snell
+    ubicacion: "§2.1"
+    dificultad: basico
+
+trivia:
+  - id: q-cuadruple
+    pregunta: Si usás 100 veces más puntos en una estimación por Monte Carlo, ¿por cuánto se divide el error típico?
+    opciones:
+      - { texto: "Por 10", correcta: true }
+      - { texto: "Por 100" }
+      - { texto: "Por 50" }
+      - { texto: "Por 2" }
+    explicacion: El error baja como uno sobre la raíz de n, y la raíz de 100 es 10.
+    dificultad: basico
+    fuente: grinstead-snell
+    ubicacion: "§2.1"
+  - id: q-noventa
+    pregunta: En M/M/1 con 90 % de uso, ¿cuántos tiempos de servicio pasa en promedio un pedido en el sistema?
+    opciones:
+      - { texto: "10", correcta: true }
+      - { texto: "1,1" }
+      - { texto: "1,9" }
+      - { texto: "90" }
+    explicacion: "W es el servicio dividido por 1 menos el uso: 1 / 0,1 = 10."
+    dificultad: intermedio
+    fuente: stanford-colas
+    ubicacion: "The M/M/1 Queue"
+  - id: q-periodica
+    pregunta: ¿Qué hace falta, además de irreducible, para que una cadena finita converja a su distribución estacionaria desde cualquier arranque?
+    opciones:
+      - { texto: "Que sea aperiódica", correcta: true }
+      - { texto: "Que la matriz sea simétrica" }
+      - { texto: "Que ningún estado se repita dos pasos seguidos" }
+      - { texto: "Que arranque en el estado más probable" }
+    explicacion: Una cadena periódica oscila. Poder repetir un estado, de hecho, ayuda a que no lo sea.
+    dificultad: intermedio
+    fuente: mit6041-l17
+  - id: q-sobrecarga
+    pregunta: En una cola M/M/1 llegan más pedidos por segundo de los que se pueden atender. ¿Qué pasa a largo plazo?
+    opciones:
+      - { texto: "La cola crece sin techo", correcta: true }
+      - { texto: "La cola se estabiliza en un valor grande" }
+      - { texto: "El uso pasa del 100 % y la cola no cambia" }
+      - { texto: "El servidor acelera hasta igualar las llegadas" }
+    explicacion: Sin capacidad de sobra no existe distribución en equilibrio.
+    dificultad: basico
+    fuente: stanford-colas
+    ubicacion: "Equilibrium or steady-state"
+  - id: q-una-cola
+    pregunta: Con 4 servidores iguales y la misma carga total, ¿qué organización espera menos según el modelo M/M/c?
+    opciones:
+      - { texto: "Una cola común que reparte al primero libre", correcta: true }
+      - { texto: "Una cola por servidor, asignada al azar" }
+      - { texto: "Las dos esperan igual si el uso es igual" }
+      - { texto: "Una cola por servidor, repartiendo por turnos" }
+    explicacion: Con colas separadas hay pedidos esperando mientras otro servidor está libre.
+    dificultad: avanzado
+    fuente: adan-resing
+    ubicacion: "§5.1 y §5.2"
+  - id: q-little-rafagas
+    pregunta: Las llegadas vienen en ráfagas, muy lejos de Poisson, y la cola no crece sin límite. ¿Qué podés seguir usando?
+    opciones:
+      - { texto: "La ley de Little", correcta: true }
+      - { texto: "La fórmula W = 1/(μ − λ)" }
+      - { texto: "La probabilidad (1 − ρ) ρ elevado a n" }
+      - { texto: "La fórmula de Erlang C" }
+    explicacion: Little no supone ninguna distribución; las otras tres salen de llegadas de Poisson y servicios exponenciales.
+    dificultad: intermedio
+    fuente: stanford-colas
+    ubicacion: "Little's Law"
