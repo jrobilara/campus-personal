@@ -343,3 +343,9 @@ el resto no conduce ni corroe: se puede dejar, si se calentó bien; el flux que 
 ```
 
 **Estado: APROBADOS CON ARREGLOS** (14 hallazgos, 19 cambios).
+
+## Cierre (2026-12-25, director)
+
+Los 19 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
