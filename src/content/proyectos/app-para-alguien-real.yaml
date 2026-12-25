@@ -53,7 +53,7 @@ pasos:
   - id: s-modelo
     titulo: "El ejemplo: el modelo de datos"
     detalle: |-
-      Hasta el paso de la pantalla va un ejemplo de turnos para una sola agenda; tu caso cambia las tablas, no la forma. Guardalo como `datos.py`. El índice único parcial hace que la base, y no la pantalla, impida dos turnos vigentes a la misma hora.
+      Hasta el paso de la pantalla va un ejemplo de turnos para una sola agenda; tu caso cambia las tablas, no la forma. Si usás Git, antes que nada poné `*.db` y `*.csv` en `.gitignore`. Guardalo como `datos.py`. El índice único parcial hace que la base, y no la pantalla, impida dos turnos vigentes a la misma hora.
 
       ```python
       import datetime, sqlite3
@@ -74,6 +74,7 @@ pasos:
       def abrir(ruta="turnos.db"):
           con = sqlite3.connect(ruta, timeout=5)
           con.execute("PRAGMA foreign_keys = ON")
+          con.execute("PRAGMA secure_delete = ON")     # lo borrado se pisa con ceros
           con.executescript(ESQUEMA)
           return con
 
@@ -82,7 +83,7 @@ pasos:
   - id: s-reglas
     titulo: "Reservar, separado de la pantalla"
     detalle: |-
-      A continuación. Ninguna función imprime ni sabe de botones.
+      A continuación. Ninguna función imprime ni sabe de botones. Dos personas con el mismo nombre quedan como una sola, y olvidar a una borra el nombre de la otra: acordá cómo distinguirlas (apellido, inicial).
 
       ```python
       def reservar(con, dia, hora, nombre):
@@ -117,7 +118,7 @@ pasos:
           return hecho.rowcount == 1
 
       def del_dia(con, dia):
-          datetime.date.fromisoformat(dia)      # una fecha mal escrita no es un día libre
+          dia = datetime.date.fromisoformat(dia).isoformat()      # una fecha mal escrita no es un día libre
           return con.execute("SELECT t.id, t.hora, c.nombre FROM turnos t JOIN clientes c "
                              "ON c.id = t.cliente_id WHERE t.dia = ? AND t.anulado IS NULL "
                              "ORDER BY t.hora", (dia,)).fetchall()
@@ -201,7 +202,7 @@ pasos:
 
       def depurar(con, antes_de):
           """Borra para siempre los turnos anteriores a esa fecha y los nombres que ya no usa ninguno."""
-          datetime.date.fromisoformat(antes_de)
+          antes_de = datetime.date.fromisoformat(antes_de).isoformat()
           with con:
               cuantos = con.execute("DELETE FROM turnos WHERE dia < ?", (antes_de,)).rowcount
               con.execute("DELETE FROM clientes WHERE id NOT IN (SELECT cliente_id FROM turnos)")

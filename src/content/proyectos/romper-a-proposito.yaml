@@ -310,7 +310,7 @@ pasos:
     detalle: |-
       En una corrida: el ingenuo, p95 de 5 s y 7 disculpas; con timeout, 0,3 s y 47; con reintentos, 1,2 s, 31 disculpas y 157 llamadas; con breaker, 0,32 s, 45 disculpas y unas 90 llamadas. Lo tuyo va a variar un poco.
 
-      Qué dicen: el ingenuo casi no falla porque hace esperar a todos, incluso a quienes llegan cuando el proveedor ya volvió (hasta 2 s). El timeout protege tus hilos y falla más. Los reintentos rescatan ventas a cambio de cargar más al que está mal, y con cola superan el segundo aunque cada pedido respete su plazo. El breaker lo llama mucho menos, pero rechaza pedidos que habrían andado. Anotá cuál elegirías y por qué, mirando latencia, errores, tráfico y saturación (tus 5 hilos).
+      Qué dicen: el ingenuo casi no falla porque hace esperar a todos, incluso a quienes llegan cuando el proveedor ya volvió (hasta 2 s). El timeout protege tus hilos y falla más. Los reintentos rescatan ventas a cambio de cargar más al que está mal, y con cola superan el segundo aunque cada pedido respete su plazo. El breaker lo llama mucho menos, pero rechaza pedidos que habrían andado. En un `README.md`, con la tabla y el gráfico, anotá cuál elegirías y por qué, mirando latencia, errores, tráfico y saturación (tus 5 hilos).
     fuente: sre-senales
   - id: s-prueba
     titulo: "La prueba: caído, rápido y se recupera solo"
@@ -357,6 +357,9 @@ pasos:
               golpes = self.estado["golpes"]
               self.pedir()
               self.assertEqual(self.estado["golpes"], golpes)   # abierto: ni lo llama
+              time.sleep(1.1)
+              self.pedir()                      # sigue colgado: la prueba falla y se reabre
+              self.assertEqual(self.cambios[-2:], ["semiabierto", "abierto"])
               self.estado["modo"] = "sano"
               time.sleep(1.1)
               self.assertEqual(self.pedir(), (True, "envio: 3 dias"))

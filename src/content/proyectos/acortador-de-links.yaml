@@ -424,7 +424,7 @@ pasos:
     detalle: |-
       En otra terminal, `python3 acortador.py 8803 --cache --solo-redirigir`. Hacé al menos tres vueltas de carga contra 8802, contra 8803 y contra las dos (`carga.py TUCODIGO 8802 8803`), y después otras tres reiniciando ambas con la variable `DEMORA` en 0.02. Anotá p50, p95 y pedidos por segundo de cada una, y decidí con tus números cuándo pondrías la caché: mirá que cada visita igual escribe, y que las dos copias comparten la PC con la carga.
 
-      Para el QR en tu wifi: definí `HOST` con la IP de tu PC y arrancá solo la copia que redirige; cortá la que crea y volvé a arrancarla, sin `HOST`, con `BASE` definida como `http://ESA-IP:8803/`. Generá el QR con tu navegador o una app y revisá que diga tu link. Esa parte, con la IP de red y el celular, no la probé.
+      Antes de abrir nada a la red, repetí el comando que crea un link, contra 8803: tiene que dar error 405. Para el QR en tu wifi: definí `HOST` con la IP de tu PC y arrancá solo la copia que redirige; cortá la que crea y volvé a arrancarla, sin `HOST`, con `BASE` definida como `http://ESA-IP:8803/`. Generá el QR con tu navegador o una app y revisá que diga tu link. Esa parte, con la IP de red y el celular, no la probé.
     fuente: azure-cache
 listoCuando:
   - "Las 5 pruebas pasan, incluida la de ocho pedidos del mismo código: gana uno y los otros siete reciben 409"

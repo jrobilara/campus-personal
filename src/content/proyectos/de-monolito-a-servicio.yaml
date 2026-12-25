@@ -404,7 +404,7 @@ pasos:
 
       500, y queda sin aviso. Cerrá todo y borrá `correo.caido` y `*.db*`.
   - id: s-prueba-mudanza
-    titulo: "Vendé por la cola y repetí el mensaje"
+    titulo: "Vendé por la cola: el correo caído y un mensaje repetido"
     detalle: |-
       Guardalo como `test_mudanza.py`. Piezas cerradas: `python3 -m unittest test_mudanza`.
 
@@ -412,31 +412,30 @@ pasos:
       import os, tempfile, time, unittest
       import comun, frontera, mirar
       from equipo import Equipo
-      AVISOS = ("avisos.db", "SELECT pedido FROM enviados")
+      COLA = ("cola.db", "SELECT 1 FROM mensajes")
 
       class Mudanza(unittest.TestCase):
           def setUp(self):
               c = tempfile.TemporaryDirectory()
               self.addCleanup(c.cleanup)
               os.environ["DATOS"] = c.name
+              open(c.name + "/correo.caido", "w").close()
               frontera.cambiar("cola")
               equipo = Equipo(c.name)
               self.addCleanup(equipo.parar)
               equipo.arrancar("tienda", "cola", "relevo", "servicio_avisos")
 
-          def esperar(self, hecho):
-              fin = time.time() + 15
-              while not hecho():
-                  self.assertLess(time.time(), fin)
-                  time.sleep(0.1)
-
           def test_avisa_una_vez(self):
               comun.pedir("http://127.0.0.1:8811/comprar", {"cliente": "c", "producto": "yerba"})
-              self.esperar(lambda: mirar.leer(*AVISOS))
-              for _ in range(2):
-                  comun.pedir("http://127.0.0.1:8812/publicar", {"pedido": 1, "cliente": "c"})
-              self.esperar(lambda: not mirar.leer("cola.db", "SELECT 1 FROM mensajes"))
-              self.assertEqual(mirar.leer(*AVISOS), [(1,)])
+              comun.pedir("http://127.0.0.1:8812/publicar", {"pedido": 1, "cliente": "c"})
+              time.sleep(2)
+              self.assertEqual(len(mirar.leer(*COLA)), 2)
+              os.remove(os.environ["DATOS"] + "/correo.caido")
+              fin = time.time() + 9
+              while mirar.leer(*COLA):
+                  self.assertLess(time.time(), fin)
+                  time.sleep(1)
+              self.assertEqual(mirar.leer("avisos.db", "SELECT pedido FROM enviados"), [(1,)])
       ```
   - id: s-ensayo
     titulo: "El ensayo: vender mientras se cae todo, parte 1"
@@ -516,7 +515,7 @@ pasos:
 
       Lo que empeoró: el aviso más tardío pasó de 0,3 a 55 s, porque un solo consumidor no alcanza a 10 ventas por segundo (un segundo `servicio_avisos.py` ayuda); hay cuatro procesos en vez de uno, dos bases y repetidos que manejar. Con correo rápido, la compra gana apenas milisegundos.
 
-      No conviene partir si sos una persona o un equipo chico, si los límites del módulo todavía cambian, o si alcanza con un monolito modular con outbox y un hilo que mande los avisos. Escribí una página: qué dolor tenías, qué medís ahora y qué harías.
+      No conviene partir si sos una persona o un equipo chico, si los límites del módulo todavía cambian, o si alcanza con un monolito modular con outbox y un hilo que mande los avisos. Escribí una página y ponela como `README.md` del repositorio, que es lo primero que lee quien evalúa tu trabajo: qué dolor tenías, qué medís ahora y qué harías.
     fuente: fowler-first
 listoCuando:
   - "La prueba de punta a punta pasa antes y después de la mudanza, y `test_mudanza` vende por la cola y deja un solo aviso"

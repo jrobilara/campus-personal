@@ -273,13 +273,15 @@ pasos:
     detalle: |-
       Un repositorio público lo ve cualquiera, con todo su historial; y el sitio de Pages es público aunque el repositorio sea privado. No subas claves, teléfono, domicilio, documento ni datos de otras personas. Borrar en un commit nuevo no borra el anterior: una clave subida se da de baja en donde se creó.
 
-      Tu correo queda en cada commit: en GitHub activá la privacidad del correo y usá su dirección `noreply`, con `git config user.email` en esta carpeta.
+      Tu nombre y tu correo quedan en cada commit. En GitHub activá la privacidad del correo y copiá su dirección `noreply`. Después, en esta carpeta:
 
       ```
       git init -b main
+      git config user.name "EL-NOMBRE-QUE-QUIERAS-MOSTRAR"
+      git config user.email TU-DIRECCION-NOREPLY
       ```
 
-      En `.gitignore`: `__pycache__/`, `_site/` y `requisitos.md` si nombra a alguien. Antes del primer push mirá `git status` y `git log -p`.
+      En `.gitignore`: `__pycache__/`, `_site/` y `requisitos.md` si nombra a alguien. Antes del primer push mirá `git status` y `git log -p`: en «Author» tiene que estar la dirección `noreply`.
     fuente: gh-mail
   - id: s-flujo
     titulo: "El flujo: probar, construir y publicar"

@@ -353,3 +353,9 @@ En un `README.md`, con la tabla y el gráfico, anotá cuál elegirías y por qu�
 - El ensayo con `LENTO=0.3` (pasa de 1 minuto): los 350 a 410 ms y los 55 s quedan como los puso el autor. Tampoco las caídas de una hora.
 - `carga.py`, `carrera.py`, `medir.py`, `graficar.py` y `mostrador.py`: extraídos, no corridos en esta pasada (los tres primeros y el gráfico los corrió el verificador).
 - Ley 11.723, ISTQB, WCAG, OWASP y las demás fuentes no nombradas arriba. Las horas y el costo son criterio.
+
+## Cierre (2026-12-25, director)
+
+Los 19 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos

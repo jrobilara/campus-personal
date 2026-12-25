@@ -19,7 +19,7 @@ pasos:
   - id: s-ejemplos
     titulo: "Cinco cuentas en papel, antes del código"
     detalle: |-
-      Resolvé a mano y anotá el resultado de cada una: (1) 10 pesos entre tres; (2) alguien que no tomó vino no lo paga; (3) pagaron dos personas distintas; (4) alguien puso de más y no le deben nada a nadie; (5) montos con centavos. En la primera aparece el problema: 3,33 por tres da 9,99. Decidí quién pone el centavo suelto. Esos cinco casos son tus primeros requisitos.
+      Resolvé a mano y anotá el resultado de cada una: (1) 10 pesos entre tres; (2) alguien que no tomó vino no lo paga; (3) pagaron dos personas distintas; (4) alguien puso justo su parte: ni debe ni le deben; (5) montos con centavos. En la primera aparece el problema: 3,33 por tres da 9,99. Decidí quién pone el centavo suelto. Esos cinco casos son tus primeros requisitos.
 
       La regla del proyecto: la plata va en centavos enteros. Probá en Python `0.1 + 0.2` y `int(19.99 * 100)`: dan `0.30000000000000004` y `1998`.
     fuente: py-float
@@ -53,6 +53,7 @@ pasos:
               for texto, esperado in [("1500", 150000), ("0,1", 10), ("19.99", 1999), (" 7,05 ", 705)]:
                   with self.subTest(texto=texto):
                       self.assertEqual(vaquita.a_centavos(texto), esperado)
+              self.assertEqual([vaquita.pesos(c) for c in (5, 705, -74133)], ["0,05", "7,05", "-741,33"])
 
           def test_rechaza_lo_ambiguo(self):
               for texto in ("1.500", "1.500,00", "-3", "1,234", "diez", ""):
@@ -207,6 +208,8 @@ pasos:
                   if linea.startswith("gente:"):
                       gente = [n.strip() for n in linea[6:].split(",") if n.strip()]
                       continue
+                  if linea.count(";") != 3:
+                      raise ValueError("van cuatro datos separados por tres ;")
                   pago, monto, _, entre = [c.strip() for c in linea.split(";")]
                   entre = [n.strip() for n in entre.split(",") if n.strip()]
                   gastos.append((pago, a_centavos(monto), entre or gente))
