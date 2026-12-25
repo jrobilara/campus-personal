@@ -18,12 +18,12 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| Proyectos de datos y probabilidad (6), ESCRITOS, sin contraste (mirar: clima y la licencia de CAMMESA, tiempos del warehouse, «listo cuando» de la fila, umbral del spam, citas) | contenido/ampliacion | autor ad9c1fa4a9dc62a31 | lanzar verificador |
+| Proyectos de datos y probabilidad (6), en contraste | contenido/ampliacion | verif. a010e0f588f3a963d · autor ad9c1fa4a9dc62a31 | corregir |
 | Proyectos de servidores y soporte (6), ESCRITOS, sin contraste | contenido/ampliacion | autor a31bf6d740006b267 | lanzar verificador (mirar: laboratorio sin máquina real, frase del backup, `grabar.sh`) |
-| IA: 6 temas validados y 4 proyectos APROBADOS por el contraste | contenido/ia | Opus de proyectos corriendo | aplicar, cobertura, publicar |
+| IA: 6 temas y 4 proyectos validados por Opus, área encendida; check, build, unitarias y enlaces en verde; e2e corriendo (`scratchpad/e2e.sh`, dos mitades) | contenido/ia | director | unir a main, publicar, vivo.mjs |
 | Cultura general 1 a 8: APROBADOS, área armada en borrador, capturas y enlaces bien, main traído | contenido/cultura | — | validación Opus |
 
-EL DUEÑO AUTORIZÓ (25/12, ~03:06) SEGUIR DE A UN SUBAGENTE POR VEZ aunque el cupo pase el 80 %; los frenos de 88 y 92 % siguen. A las 4:10 se renueva y vuelve el tope de 5. En este orden (el 1 ya corre): 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
+EL DUEÑO AUTORIZÓ (25/12, ~03:06) SEGUIR DE A UN SUBAGENTE POR VEZ aunque el cupo pase el 80 %; los frenos de 88 y 92 % siguen. A las 4:10 se renueva y vuelve el tope de 5. En este orden (1 terminado, 2 corriendo): 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
 DESPUÉS: proyectos de arquitecturas, matemática y software (9) · proyectos de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
 En contenido/ia hay arreglos chicos de la app (flechas en lugar de emoji) que salen con el área.
 Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos) y build con CAMPUS_ESTRICTO=1.
