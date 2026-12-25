@@ -20,7 +20,7 @@ Commit verificado: `ceb3259`. Fecha: 2026-12-25. Verificador distinto del autor.
 | Reloj, por velocidad | atrasa 7,21 µs/día | 7: bien |
 | Reloj, por gravedad | adelanta 45,65 µs/día | 46: bien |
 | Neto | 38,4 (órbita circular simple); 38,58 con el valor de Ashby | adelanta 38,5: signo y valor bien |
-| 38,5 µs × c | 11,5 km | 11,5 km como distancia: bien, con el matiz de H4 |
+| 38,5 µs × c | 11,5 km | 11,5 km como distancia: bien; el matiz, en H4 |
 | Longitudes de onda | L1 0,1903 m; FM 3 m; AM 300 m | bien |
 | Onda AM del simulador | sen(2π10t)·(1 + cos 2πt): una envolvente por segundo, tres líneas | bien |
 
@@ -33,12 +33,12 @@ Commit verificado: `ceb3259`. Fecha: 2026-12-25. Verificador distinto del autor.
 | Pseudodistancia; cuarzo frente a atómicos | Navipedia, posicionamiento | sostenido. El receptor resuelve la hora como cuarta incógnita |
 | El satélite no rastrea; emite en un sentido | GPS.gov, FAQ | sostenido |
 | Corrimiento de reloj y 10,229999995433 MHz | IS-GPS §3.3.1.1; Ashby ec. 36 | sostenido |
-| Rubidio y término de excentricidad | Ashby, relojes en satélites | sostenido |
+| Rubidio y término de excentricidad | Ashby, relojes en satélites | sostenido (ver H10) |
 | Ionósfera, rebotes, 4,9 m, 50 bit/s y 12,5 min | Navipedia; GPS.gov | sostenido (ver H2) |
 | 24 satélites en seis planos | GPS.gov, Space Segment | sostenido |
 | GNSS asistido; red móvil | ETSI §8.1.1 y §4.3.3 | sostenido (ver H9) |
 | Hertz 1888; Marconi 1895; Braun; Nobel 1909 | discurso de entrega | sostenido |
-| Fallo de 1943 | 320 U.S. 1: afirma la invalidez de las reivindicaciones amplias por anticipación de Stone; la 16 se devuelve; Tesla y Lodge habían mostrado partes | sostenido |
+| Fallo de 1943 | 320 U.S. 1: afirma la invalidez de las reivindicaciones amplias por anticipación de Stone; la 16 se devuelve; Tesla y Lodge habían mostrado partes | sostenido (ver H11) |
 | Lamarr y Antheil, 1942, torpedos, sin ganancias | patente; NIHF | sostenido (ver H3) |
 | Coherencia con campos, señales, mecánica, Shannon e historia de internet | búsqueda en esos temas | sin contradicciones |
 
@@ -47,7 +47,7 @@ Las respuestas numéricas coinciden (477 ms; 11,55 km) y los errores comunes dan
 
 Popov y Bose no figuran. El tema no dice «primero» ni atribuye la radio a uno solo, así que no lo abro como hallazgo.
 
-**Estado del tema: OBSERVADO** (9 abiertos).
+**Estado del tema: OBSERVADO** (11 abiertos).
 
 ## Hallazgos abiertos
 
@@ -68,10 +68,13 @@ La patente dice que un rollo de pianola puede tener 88 filas y permitiría 88 fr
 - Actual: `con rollos como los de una pianola; el ejemplo usa 88.`
 - Nuevo: `con rollos como los de una pianola, que según la patente permitirían 88 frecuencias; el aparato dibujado usa siete.`
 
-### H4 (menor). El matiz de los 11 km necesita su condición
-El desvío acumulado es casi igual en todos solo si se pusieron en hora a la vez, y Navipedia habla del reloj del receptor, no de este caso.
-- Actual: `el desvío es casi el mismo en todos los satélites, y un error común de reloj se cancela al restar pseudodistancias, igual que el de tu receptor<Cita f="esa-posicion" />.`
-- Nuevo: `si todos los relojes de arriba se hubieran puesto en hora a la vez, arrastrarían casi el mismo desvío (la deducción es mía), y un error común de reloj se cancela al restar pseudodistancias, igual que el de tu receptor<Cita f="esa-posicion" />.`
+### H4 (medio). El matiz de los 11 km es inferencia sin cuenta: demostrarlo y presentarlo como propio
+Ninguna fuente del tema lo dice. Navipedia habla de que el error del reloj del *receptor* se cancela al restar. La conclusión es correcta con una condición, y la cuenta muestra además un resto que el texto no nombra.
+
+**Cuenta.** Si todos los relojes de arriba se pusieron en hora a la vez y se adelantan lo mismo, δ, cada pseudodistancia queda |r − rⱼ| + c·(b − δ): el término c·δ es común y el receptor lo absorbe en su incógnita b. Queda que evalúa la órbita de cada satélite en el instante que marca la hora corrida: 3,9 km/s × 38,5 µs ≈ 15 cm en un día. Simulé 200 geometrías de cuatro satélites (Python, órbitas circulares, receptor fijo, sin ruido): tras un día el punto se corre 0,11 m de mediana y 0,6 m en el percentil 90; tras 30 días, 3,7 m y 27 m. No son 11,5 km por día.
+
+- Actual: `Pero no es, sin más, el error de tu punto en el mapa: el desvío es casi el mismo en todos los satélites, y un error común de reloj se cancela al restar pseudodistancias, igual que el de tu receptor<Cita f="esa-posicion" />. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite.`
+- Nuevo: `Pero no es, sin más, el error de tu punto en el mapa. Esta cuenta es mía, suponiendo que todos los relojes de arriba se pusieron en hora a la vez y se adelantan igual: ese desvío se suma por igual a todas las pseudodistancias, y el receptor lo absorbe al resolver la incógnita de su propio reloj. Lo que queda es que ubica cada satélite 38,5 µs corrido en su órbita, unos 15 cm (3,9 km/s × 38,5 µs) tras un día. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite.`
 
 ### H5 (menor). Ashby no publica el 7 y el 46 por separado
 El artículo da el total (−4,4647 × 10⁻¹⁰) y los términos con otra agrupación.
@@ -98,8 +101,18 @@ ETSI §8.1.1 describe un modo (*UE-assisted*) en que el teléfono manda sus medi
 - Actual: `y puede medir sus señales<Cita f="etsi" loc="§4.3.3" />.`
 - Nuevo: `y puede medir sus señales<Cita f="etsi" loc="§4.3.3" />. Además, en un modo del GNSS asistido el teléfono manda sus mediciones de satélites y la cuenta la hace la red<Cita f="etsi" loc="§8.1" />.`
 
+### H10 (menor). Rubidio: falta el motivo y la fecha del artículo
+Ashby (2003) dice que se volvió práctica habitual no fijarles el corrimiento porque pueden saltar de frecuencia en el lanzamiento: se los mide ya en órbita y la corrección viaja en el mensaje de navegación. El tema no se contradice con eso.
+- Actual: `Ashby cuenta que en los relojes de rubidio se solía mandar la corrección como dato en vez de fijarla antes del lanzamiento<Cita f="ashby" />.`
+- Nuevo: `Ashby contaba en 2003 que a los relojes de rubidio ya no se les solía fijar ese corrimiento antes del lanzamiento, porque pueden saltar de frecuencia al despegar: se los mide en órbita y la corrección viaja como dato<Cita f="ashby" />.`
+
+### H11 (menor). El fallo de 1943: qué patente y qué reivindicaciones
+Lo que dice el tema es cierto, pero «las reivindicaciones examinadas» incluye la 16, que la Corte no resolvió. La Corte confirmó la invalidez de las demás en la patente 763.772 por anticipación de Stone; dejó sin efecto lo decidido sobre la 16 y lo devolvió; la patente original de Marconi no estaba en discusión.
+- Actual: `En 1943 la Corte Suprema de Estados Unidos dejó firme que eran inválidas casi todas las reivindicaciones examinadas de una patente de Marconi sobre sintonía con cuatro circuitos: **Lodge, Tesla y Stone** ya habían mostrado sus partes<Cita f="corte-1943" />.`
+- Nuevo: `En 1943 la Corte Suprema de Estados Unidos confirmó que en la patente 763.772 de Marconi, sobre sintonía con cuatro circuitos, eran inválidas las reivindicaciones amplias, porque **Stone** se le había anticipado; **Lodge** y **Tesla** también habían mostrado partes. La reivindicación 16 volvió al tribunal inferior, y la patente original de Marconi no estaba en discusión<Cita f="corte-1943" />.`
+
 ## Sin comprobar
 - Que los simuladores se dibujen (sin build).
 - Los trabajos originales de Hertz, Marconi y Braun; el texto se apoya en el discurso del Nobel.
 
-**Estado del tema: OBSERVADO · 9 abiertos**
+**Estado del tema: OBSERVADO · 11 abiertos**
