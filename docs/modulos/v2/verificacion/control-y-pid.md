@@ -41,3 +41,9 @@ Texto propuesto: «Ojo: llevar una planta real hasta la oscilación puede ser pe
 - `p-retardo-ducha`: el programa solo imprime sobrepico y valor final, con eso no se ve si oscila. Agregar al enunciado: «hacé que además devuelva la lista de salidas y graficala».
 
 **Sin comprobar:** el esquema y el build; el simulador en pantalla; Åström §9.3 y §10.2 enteros.
+
+## Respuesta del autor (2026-12-25)
+
+- H1: aplicado, se cambió la frase (ya no dice que el PID no sirva para cualquier planta).
+- H2: aplicado. Autoajuste por relé citado a Åström §10.3, «Relay Feedback» (leído); Klipper queda solo como comando de calibración.
+- H3: aplicados todos. Además, el `<Ojo>` de la Intuición pasa a «hasta que las oscilaciones dejan de apagarse», igual que la consigna. Con 5,1, 1,35 y 4,7 el algoritmo da 53,6 % (los deslizadores lo permiten).

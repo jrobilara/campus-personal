@@ -75,13 +75,13 @@ Manejando a velocidad fija: la voz del presente dice "vas lento, acelerá según
 
 </Analogia>
 
-<SimControl modo="pid" consigna="Poné ki en cero y mirá dónde se queda. Después subí kp de a poco hasta que empiece a oscilar." kp={3} ki={0.3} kd={0} />
+<SimControl modo="pid" consigna="Poné ki en cero y mirá dónde se queda. Después subí kp de a poco hasta que las oscilaciones dejen de apagarse." kp={3} ki={0.3} kd={0} />
 
 Con los valores de arranque el sistema se pasa 11,8 % y se asienta en unos 11,4 s. Sin integral se queda en 0,750. Con $k_i = 0$ y $k_p = 9$ ya no se asienta: la planta responde con 2 s de retardo, como el caño.
 
 <Ojo titulo="Más ganancia no es más precisión">
 
-Subir $k_p$ achica el error que queda hasta que el sistema empieza a oscilar. A partir de ahí es peor que no controlar.
+Subir $k_p$ achica el error que queda hasta que las oscilaciones dejan de apagarse. A partir de ahí es peor que no controlar.
 
 </Ojo>
 
@@ -105,13 +105,13 @@ $e = r - y$ es el error (referencia menos salida), $u$ la orden al actuador y $k
 - **I**: acumula el pasado y, si el sistema se asienta, deja el error en cero<Cita f="astrom" loc="§1.5" />. Con $k_i$ grande se vuelve oscilatorio<Cita f="astrom" loc="§10.1" />.
 - **D**: anticipa con la pendiente del error y amortigua, pero en exceso empeora<Cita f="astrom" loc="§10.1" />.
 
-En el simulador, agregar $k_d = 2$ baja el sobrepico de 11,8 % a 4,0 %, y el asentamiento pasa de 11,4 s a 20,5 s: se pasa menos, pero tarda más en entrar en la banda. No hay mejora gratis.
+En el simulador, agregar $k_d = 2$ (el simulador deriva la medición, no el error) baja el sobrepico de 11,8 % a 4,0 %, y el asentamiento pasa de 11,4 s a 20,5 s: se pasa menos, pero tarda más en entrar en la banda. No hay mejora gratis.
 
-Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. No sirve para cualquier planta. Un péndulo invertido (una escoba en la mano) es inestable a lazo abierto, y en el ejemplo del MIT, ni la realimentación solo proporcional ni la solo derivativa lo estabilizan: hay que combinarlas y elegir bien las dos ganancias<Cita f="mit-6007" loc="Lecture 26" />.
+Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte. Un péndulo invertido (una escoba en la mano) es inestable a lazo abierto, y en el ejemplo del MIT ni la proporcional sola ni la derivativa sola lo estabilizan: hay que combinarlas y elegir bien las dos ganancias<Cita f="mit-6007" loc="Lecture 26" />.
 
 ### Retardo y estabilidad
 
-Un retardo de $L$ segundos no cambia cuánto pasa de cada frecuencia, pero atrasa la fase en $\omega L$<Cita f="astrom" loc="§9.4" />. Cuando la corrección llega media vuelta tarde, empuja en la dirección equivocada: oscila. El **margen de fase** mide cuánto atraso extra aguanta el lazo antes de eso<Cita f="astrom" loc="§9.3" />.
+Un retardo de $L$ segundos no cambia cuánto pasa de cada frecuencia, pero atrasa la fase en $\omega L$<Cita f="astrom" loc="§9.4" />. Cuando la corrección llega media vuelta tarde, empuja en la dirección equivocada: si además llega con fuerza suficiente, la oscilación no se apaga. El **margen de fase** mide cuánto atraso extra aguanta el lazo antes de eso<Cita f="astrom" loc="§9.3" />.
 
 ### Saturación y windup
 
@@ -162,13 +162,13 @@ La derivada amplifica el ruido del sensor. Se filtra (con una constante $T_f = T
 
 Método de frecuencia: con $k_i = k_d = 0$, se sube $k_p$ hasta que oscile sin parar. Esa es la ganancia crítica $k_c$, con período $T_c$. La regla para PID es $k_p = 0{,}6\,k_c$, $T_i = 0{,}5\,T_c$ y $T_d = 0{,}125\,T_c$<Cita f="astrom" loc="§10.3, tabla 10.1" />, donde $k_i = k_p/T_i$ y $k_d = k_p T_d$.
 
-En la planta del simulador, $k_c = 8{,}50$ y $T_c = 7{,}44$ s, así que salen $k_p \approx 5{,}1$, $k_i \approx 1{,}37$ y $k_d \approx 4{,}75$. Probalo: se asienta, pero con un sobrepico de 54 %. El libro advierte justo eso: usa muy poca información de la planta y deja lazos poco robustos<Cita f="astrom" loc="§10.3" />. Tomalo como punto de partida, y cambiá una ganancia por vez para saber qué hizo cada una.
+En la planta del simulador, $k_c = 8{,}50$ y $T_c = 7{,}44$ s, así que salen $k_p \approx 5{,}1$, $k_i \approx 1{,}37$ y $k_d \approx 4{,}75$. Probalo (en el simulador, poné 5,1, 1,35 y 4,7): se asienta, pero con un sobrepico de cerca del 54 %. El libro advierte justo eso: usa muy poca información de la planta y deja lazos poco robustos<Cita f="astrom" loc="§10.3" />. Tomalo como punto de partida, y cambiá una ganancia por vez para saber qué hizo cada una.
 
-Ojo: llevar una planta real hasta la oscilación puede ser peligroso o romper algo. Hay autoajustes que lo hacen por vos, como el `PID_CALIBRATE` del firmware Klipper para el extrusor y la cama de una impresora 3D<Cita f="klipper-pid" />.
+Ojo: llevar una planta real hasta la oscilación puede ser peligroso o romper algo. Existe el autoajuste por relé, que mantiene la oscilación chica<Cita f="astrom" loc="§10.3, Relay Feedback" />. Y algunos firmwares traen su propio comando de calibración, como `PID_CALIBRATE` de Klipper para el extrusor y la cama de una impresora 3D<Cita f="klipper-pid" />.
 
 <Profundizar titulo="Lazo cerrado como función de transferencia">
 
-Con $P(s)$ la planta y $C(s) = k_p + k_i/s + k_d s$ el controlador, de referencia a salida queda $PC/(1+PC)$<Cita f="astrom" loc="§10.1, ec. 10.2" />. Con proporcional sola, el error ante un escalón es $1/(1 + k_p P(0))$: para la planta del simulador, $P(0) = 1$ y con $k_p = 3$ da 0,25. Los polos de $1 + PC = 0$ deciden la estabilidad. Cómo se leen está en [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/).
+Con $P(s)$ la planta y $C(s) = k_p + k_i/s + k_d s$ el controlador, de referencia a salida queda $PC/(1+PC)$<Cita f="astrom" loc="§10.1, ec. 10.2" />. Con proporcional sola, el error ante un escalón es $1/(1 + k_p P(0))$: para la planta del simulador, $P(0) = 1$ y con $k_p = 3$ da 0,25. Las raíces de $1 + PC = 0$ (los polos del lazo cerrado) deciden la estabilidad. Cómo se leen está en [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/).
 
 </Profundizar>
 
