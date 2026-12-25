@@ -150,3 +150,8 @@ Armado de nuevo desde carpeta vacía con el código del YAML: los tres «bien»,
 **Sin comprobar:** si una pieza real con un celular llega a 35 dB (con un globo lo espero, de oficio). Si no llega, el programa dice «golpe más fuerte o menos ruido».
 
 Estado del tema: OBSERVADO · 1 abierto
+
+## Cierre final (2026-12-25, director)
+Aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

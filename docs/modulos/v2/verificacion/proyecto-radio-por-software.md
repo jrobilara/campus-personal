@@ -69,3 +69,8 @@ Armado de nuevo desde carpeta vacía: `prueba.py` da «bien», `radio.py` y `med
 **N1 (menor): la advertencia contradice a «Cómo seguir».** `seguridad` dice «solo emisoras públicas de FM» y `seguir` propone recibir en 1090 MHz. Texto actual: «Escuchá solo emisoras públicas de FM. Captar sin derecho comunicaciones privadas es delito (Código Penal, art. 153), aunque la señal llegue a tu antena». Texto nuevo: «Escuchá solo emisiones abiertas, como la FM o los avisos de posición de los aviones. Captar sin derecho comunicaciones privadas es delito (Código Penal, art. 153), aunque llegue a tu antena». (Que recibir esos avisos no choque con el art. 153 es lectura mía, no asesoramiento legal.)
 
 Estado del tema: OBSERVADO · 1 abierto
+
+## Cierre final (2026-12-25, director)
+N1: se resolvió al revés de lo propuesto. La advertencia queda estricta (solo emisoras públicas de FM) y la sugerencia de 1090 MHz se cambió por la FM en estéreo, porque nadie comprobó la parte legal.
+
+Estado del tema: APROBADO · 0 abiertos
