@@ -25,7 +25,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
 | Proyectos de cultura general (4): VALIDADOS, ya unidos en la rama de la tanda final | publica/proyectos-finales (worktree contenido-electronica) | director | sumar matemática y software, encender cobertura, publicar |
 | TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
-| TRAMO 5: mapa de fuentes de los 11 temas | contenido/senales (worktree contenido-refuerzo) | investigador af2e9a2cd14853222 | 3 escritores de temas |
+| TRAMO 5: fuentes listas (a07751c: FUENTES-senales-a/b/c, con 7 correcciones que MANDAN sobre PLAN-spec2). Temas 1 a 4 (señales, Fourier, filtros, PID) escribiéndose | contenido/senales (worktree contenido-refuerzo) | escritor A (05:07) | EN COLA: escritor B (modulación, líneas y antenas, química; FUENTES-senales-b) y escritor C (semiconductores, amplificar, potencia, FPGA; FUENTES-senales-c), mismo encargo que A; después los 7 proyectos de PLAN-spec2 (b), con las correcciones 4 y 5 (parlante con capacitor de acople o LM386; el reductor lleva capacitor) |
 | TRAMO 5: carrera Ingeniería Electrónica y área senales-control en la app | app/ing-electronica (worktree contenido-ampliacion) | constructor a3b04702d3ce247e0 | revisar, integrar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
