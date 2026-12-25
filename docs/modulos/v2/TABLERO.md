@@ -21,7 +21,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Tanda de 12 proyectos + cultura 9 y 10: PUBLICADA y probada en vivo (8d6e325). En línea: 103 temas y 34 proyectos | main | — | — |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
-| TANDA FINAL (13 proyectos + Electrónica en Materias + e2e/hidratada.ts): SUBIDA (c6b6154), prueba en vivo corriendo. Con esto: 103 temas y 47 proyectos | main | director | mirar resultado |
+| TANDA FINAL (13 proyectos + Electrónica en Materias): PUBLICADA y probada en vivo (c6b6154). En línea: 103 temas y 47 proyectos, todos los temas con proyecto. Sin conexión: 482 archivos, 20,8 MB, 122 s | main | — | — |
 | TRAMO 5: integración: simuladores + 11 temas unidos, build en borrador OK (`CAMPUS_BORRADOR=senales-control`), capturas miradas; con retardo 0 el PID usa Euler implícito a propósito | publica/senales (worktree contenido-energia) | director | sumar contenido/proyectos-senales, encender el área en visibles, trivia y proyectos |
 | TRAMO 5: temas 1 a 4 (señales, Fourier, filtros, PID): VALIDADOS y con arreglos aplicados | contenido/senales (worktree contenido-refuerzo) | director | integrar con los otros 7 |
 | TRAMO 5: temas modulación, líneas y antenas, química: VALIDADOS y con arreglos aplicados (c2ba2dc) | contenido/senales | director | — |
