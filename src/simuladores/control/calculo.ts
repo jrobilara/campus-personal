@@ -20,23 +20,28 @@ export interface DatosPid {
 export const DT = 0.01, PASOS = 6000;
 export type Estado = 'se asienta' | 'queda con error' | 'no se asienta';
 
-/** Escalón de 0 a 1 durante 60 s, integrado con Euler. */
+/** Escalón de 0 a 1 durante 60 s, integrado con Euler (explícito con retardo, implícito sin él). */
 export function pid(p: DatosPid) {
   const salida: number[] = [0];
   const accion: number[] = [];
-  const atraso = Math.round(p.retardoS / DT);
+  const atraso = Math.round(p.retardoS / DT), K = p.gananciaPlanta;
   let y = 0, integral = 0, anterior = 0;
   for (let i = 0; i < PASOS; i++) {
     const e = 1 - y;
     const nueva = integral + p.ki * e * DT;
+    // Sin retardo, la acción depende de la salida del mismo paso: se despeja (Euler implícito).
+    // Con el explícito, Kp o Kd altos hacen explotar un lazo que es estable.
+    const despejada = atraso ? y : (p.tauS * y + DT * K * (p.kp + nueva) + K * p.kd * y) / (p.tauS + DT + DT * K * p.kp + K * p.kd);
+    const medida = atraso ? e : 1 - despejada;
     // La derivada mira la salida (y no el error): así el escalón no da un golpe.
-    const v = p.kp * e + nueva - (p.kd * (y - anterior)) / DT;
+    const v = p.kp * medida + nueva - (p.kd * (atraso ? y - anterior : despejada - y)) / DT;
     const u = Math.max(-p.limite, Math.min(p.limite, v));
     // Anti-windup: con la acción recortada, no se sigue acumulando hacia el mismo lado.
     if (!(p.antiWindup && u !== v && (v - u) * e >= 0)) integral = nueva;
     accion.push(u);
     anterior = y;
-    y += (DT * (-y + p.gananciaPlanta * (i >= atraso ? accion[i - atraso]! : 0))) / p.tauS;
+    const entra = K * (i >= atraso ? accion[i - atraso]! : 0);
+    y = atraso ? y + (DT * (entra - y)) / p.tauS : (p.tauS * y + DT * entra) / (p.tauS + DT);
     salida.push(y);
   }
   let maximo = 0, uMax = 0, ultimoAfuera = -1;

@@ -50,6 +50,17 @@ describe('SimControl · PID', () => {
     expect(correr({ limite: 1.5, ki: 0.6 }).sobrepicoPct).toBeCloseTo(0.1, 1);
     expect(correr({ limite: 1.5, ki: 0.6, antiWindup: false }).sobrepicoPct).toBeCloseTo(37.3, 1);
   });
+  it('sin retardo, el lazo estable no explota por el paso de cálculo (Kp o Kd altos)', () => {
+    // En el sistema continuo estos tres lazos son estables: el final es K·Kp / (1 + K·Kp) sin integral.
+    const p = correr({ kp: 20, ki: 0, gananciaPlanta: 10, tauS: 1, retardoS: 0, limite: 20 });
+    expect([p.estado, p.sobrepicoPct]).toEqual(['se asienta', 0]);
+    expect(p.final).toBeCloseTo(200 / 201, 3);
+    const d = correr({ kp: 1, ki: 0, kd: 10, retardoS: 0 });
+    expect(d.final).toBeCloseTo(0.5 * (1 - Math.exp(-60 / 10)), 2);
+    const pd = correr({ kd: 10, gananciaPlanta: 10, tauS: 1, retardoS: 0, limite: 20 });
+    expect(pd.estado).toBe('se asienta');
+    expect(pd.final).toBeCloseTo(1, 2);
+  });
   it('ganancia crítica 8,50; sin retardo no hay', () => {
     expect(gananciaCritica(1, 10, 2)).toBeCloseTo(8.5, 2);
     expect(gananciaCritica(1, 10, 0)).toBeNull();
