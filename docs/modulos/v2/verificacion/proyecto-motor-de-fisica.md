@@ -1,0 +1,62 @@
+# Proyecto: motor-de-fisica
+Verificador distinto del autor · 2026-12-25 · método: `diseno/ENCARGO-VERIFICADOR.md`. Sobre `55c520f`.
+Armado desde una carpeta vacía con los bloques del YAML. Node 25.9.0, Linux. No se probó en un navegador, en táctil, en Node 18 ni en Windows.
+
+## Lo que hice y dio
+- `pendulo.js` y `pruebas.js` pasan y dan las cifras del texto (+960 %, +4,7 %, −0,08 %; péndulo < 0,01 %).
+- Cambiar cualquiera de los 5 signos del impulso, o la condición `vn < 0`, hace fallar `pruebas.js` ✅.
+- Choques entre 8 círculos sin gravedad, 200 semillas, pasos 1/60, 1/240 y 1/2000: cantidad de movimiento y energía cinética se conservan a 1e-14 ✅.
+- Varas: ver H2. Pelota que rebota con gravedad: H1.
+- Atravesado: con 12 m/s y 1/240, en 697 tiros nada salió del recinto (velocidad máxima 12,8); la soga del nivel se estira como mucho 2,2 %. Ganan 10 de 697.
+- Los tres guiones cargados en un mismo contexto global de Node con un documento simulado: sin choques de nombres, un tiro gana y R reinicia. Es una imitación, no un navegador.
+
+## Fuentes
+| Afirmación | Qué leí | Resultado |
+|---|---|---|
+| Störmer-Verlet simpléctico, RATTLE/SHAKE | Cotter y Reich, texto del PDF, §2.2 | ✅ |
+| Cantidad de movimiento y energía en choques | OpenStax §9.4, pasajes | ✅ |
+| ω² = k/m y 3k/m | Caltech §3.1, texto del PDF | ✅ |
+| Cuadros según la pantalla y marca de tiempo | MDN, pasajes | ✅ |
+
+## Hallazgos
+**H1 (grave): la energía no «se altera un poco»: con rebote 1 y gravedad crece sin parar.** Una pelota (r 0,2) sobre el piso, h = 1/240, soltada desde 1 m: +10, +21, +31, +41, +51, +62 % cada 10 s. Desde 2 m, +32 % al minuto. `rebote: 1` es el valor por defecto y ninguna prueba lo mira (todas las de choque son sin gravedad). La causa es `chocarCirculos`: sube el cuerpo para separarlo sin descontarle velocidad. En `s-energia`:
+- actual: «choca de a pares (las pilas tiemblan) y separar lo superpuesto altera un poco la energía.»
+- nuevo: «choca de a pares (las pilas tiemblan) y separar lo superpuesto no respeta la energía: con rebote 1 y gravedad, una pelota puede rebotar cada vez más alto (soltada desde 1 m, en mi prueba tenía 60 % más de energía al minuto). Con rebote 0,7, como en el juego, la pérdida de cada choque lo tapa. Probalo: es el primer arreglo que le podés hacer.»
+
+**H2 (menor): las varas fallan con latigazos o pasos grandes** y el texto no lo dice. Cadena de 5 varas soltada horizontal, 60 s: a 1/240 la energía se aparta hasta 9 %; con choques entre sus nudos pierde 68 %; a 1/60 pierde 85 %, y con 200 iteraciones termina en `NaN`. En `s-varas`:
+- actual: «SHAKE corrige las posiciones; la soga será una cadena de varas, que no se afloja.»
+- nuevo: «SHAKE corrige las posiciones; la soga será una cadena de varas, que no se afloja. Con latigazos fuertes o pasos grandes la corrección pierde energía o no converge: no subas `h` sin volver a medir.»
+
+**H3 (menor): no se ve nada en pantalla hasta el antepenúltimo paso** de un proyecto de 35 a 50 h. Agregar un paso después de `s-energia`, «Primera versión: miralo moverse»:
+
+`vista.html`
+```html
+<!doctype html>
+<meta charset="utf-8">
+<canvas id="lienzo" width="960" height="540" style="border:1px solid"></canvas>
+<script src="fisica.js"></script>
+<script src="vista.js"></script>
+```
+`vista.js`
+```js
+const lienzo = document.getElementById("lienzo"), ctx = lienzo.getContext("2d");
+const mundo = crearMundo({ rebote: 0.8, quieto: 0.3 });
+mundo.paredes.push({ x1: 0, y1: 0, x2: 16, y2: 0 }, { x1: 0, y1: 0, x2: 0, y2: 9 },
+                   { x1: 16, y1: 0, x2: 16, y2: 9 });
+for (let i = 0; i < 6; i++) agregar(mundo, 2 + 2 * i, 4 + 0.6 * i, 1, 0.3).vx = 3 - i;
+
+function cuadro() {
+  for (let i = 0; i < 4; i++) paso(mundo, 1 / 240);
+  ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+  for (const p of mundo.cuerpos) {
+    ctx.beginPath(); ctx.arc(60 * p.x, lienzo.height - 60 * p.y, 60 * p.r, 0, 2 * Math.PI); ctx.fill();
+  }
+  requestAnimationFrame(cuadro);
+}
+requestAnimationFrame(cuadro);
+```
+Probado solo con documento simulado (30 s, nada fuera del lienzo). Aclarar que en pantallas de 120 Hz va al doble; se arregla en `s-jugar`.
+
+Las horas (35 a 50) no las pude comprobar.
+
+Estado del proyecto: OBSERVADO (1 grave, 0 medios, 2 menores abiertos)
