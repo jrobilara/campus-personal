@@ -1,0 +1,200 @@
+---
+titulo: La energía de un centro de datos
+area: energia
+orden: 9
+resumen: "El camino de la energía hasta el servidor, qué pasa segundo a segundo en un corte, qué dice el PUE y qué no, cómo se cuenta la redundancia y por qué cada watt termina en calor."
+materias: []
+prerrequisitos:
+  - energia/trifasica-y-factor-de-potencia
+  - energia/almacenamiento-de-energia
+  - servidores/monitoreo-y-alertas
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: barroso
+    tipo: libro
+    autor: Luiz André Barroso, Urs Hölzle y Parthasarathy Ranganathan
+    titulo: "The Datacenter as a Computer, Designing Warehouse-Scale Machines"
+    edicion: "3.ª ed., 2018"
+    editorial: Morgan & Claypool
+    ubicacion: "cap. 4 (energía y refrigeración) y cap. 5 (eficiencia)"
+    url: https://pages.cs.wisc.edu/~shivaram/cs744-readings/dc-computer-v3.pdf
+  - id: lbnl-2025
+    tipo: doc-oficial
+    autor: "Sarah J. Smith y otros (Lawrence Berkeley National Laboratory)"
+    titulo: "United States Data Center Energy Usage Report: 2025 Update"
+    edicion: "junio de 2026, datos hasta 2024"
+    url: https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update
+  - id: iea-2026
+    tipo: doc-oficial
+    autor: International Energy Agency (IEA)
+    titulo: Key Questions on Energy and AI, resumen ejecutivo
+    edicion: "2026, cifras de 2025 y proyección a 2030"
+    url: https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary
+  - id: watts-va
+    tipo: doc-oficial
+    autor: Neil Rasmussen (Schneider Electric), copia alojada por UCLA
+    titulo: "Watts and Volt-Amps: Powerful Confusion (White Paper 26)"
+    url: https://bookstack.kb.ucla.edu/books/useful-links/page/more-than-you-want-to-know-about-watts-and-amps/revisions/12635
+  - id: energystar-ups
+    tipo: doc-oficial
+    autor: "U.S. Environmental Protection Agency, programa ENERGY STAR"
+    titulo: "Product Specification for Uninterruptible Power Supplies, Version 2.0"
+    edicion: "vigente desde el 1 de enero de 2019"
+    ubicacion: "§1, definiciones VFD, VI y VFI"
+    url: https://energystar.gov/sites/default/files/asset/document/ENERGY%20STAR%20Uninterruptible%20Power%20Supplies%20Final%20Version%202.0%20Specification.pdf
+  - id: pnnl-ups
+    tipo: doc-oficial
+    autor: Pacific Northwest National Laboratory, Departamento de Energía de EE.UU.
+    titulo: 2022 Grid Energy Storage Technology Cost and Performance Assessment
+    edicion: agosto de 2022
+    ubicacion: "§4.2.4.1, vida de calendario del plomo-ácido"
+    url: https://www.energy.gov/sites/default/files/2022-09/2022%20Grid%20Energy%20Storage%20Technology%20Cost%20and%20Performance%20Assessment.pdf
+  - id: nut
+    tipo: doc-oficial
+    autor: Network UPS Tools
+    titulo: "User Manual, Configuration notes"
+    url: https://networkupstools.org/docs/user-manual.chunked/Configuration_notes.html
+  - id: mit-evt
+    tipo: doc-oficial
+    autor: MIT Electric Vehicle Team
+    titulo: A Guide to Understanding Battery Specifications
+    edicion: diciembre de 2008
+    url: https://web.mit.edu/evt/summary_battery_specifications.pdf
+  - id: nist-811
+    tipo: doc-oficial
+    autor: National Institute of Standards and Technology (NIST)
+    titulo: "Guide for the Use of the SI (SP 811), apéndice B.9"
+    url: https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9
+  - id: ashrae-tc99
+    tipo: doc-oficial
+    autor: "ASHRAE Technical Committee 9.9"
+    titulo: "Data Center Power Equipment Thermal Guidelines and Best Practices"
+    edicion: "revisión de junio de 2016"
+    url: https://www.ashrae.org/file%20library/technical%20resources/bookstore/ashrae_tc0909_power_white_paper_22_june_2016_revised.pdf
+  - id: energystar-sala
+    tipo: doc-oficial
+    autor: "The Green Grid, alojado por ENERGY STAR"
+    titulo: "Case Study: The ROI of Cooling System Energy Efficiency Upgrades"
+    url: https://www.energystar.gov/sites/default/files/asset/document/CaseStudy_TheROIofCoolingSystemEnergyEfficiencyUpgrades.pdf
+  - id: microsoft-asr
+    tipo: doc-oficial
+    autor: "Microsoft Learn"
+    titulo: "About recovery plans in Azure Site Recovery"
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/recovery-plan-overview
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Se cortó la luz a las 3:12">
+
+Tu sala tiene un rack que toma 8 kW, una UPS y un grupo electrógeno (números ilustrativos). A las 3:12 se corta la red. El monitoreo grita y nadie más se despierta. ¿Cuánto tiempo tenés, qué tiene que pasar solo y qué puede salir mal?
+
+Y una segunda pregunta, de fin de mes: ¿por qué la factura es bastante más grande que lo que consumen los servidores?
+
+</CasoReal>
+
+<Intuicion>
+
+La energía hace un camino: **red** → transformador → **UPS** (con un **grupo electrógeno** como segunda entrada) → distribución (**PDU**) → fuente del servidor. La UPS elige entre red y grupo, guarda energía para el hueco y acondiciona la tensión<Cita f="barroso" loc="§4.2" />.
+
+<Analogia titulo="El relevo">
+
+Es una posta: la batería corre los primeros metros y le pasa el testimonio al grupo. La analogía deja de valer en que acá no puede haber ni un instante sin testimonio: la batería tiene que estar ya corriendo mientras el grupo todavía se está atando las zapatillas.
+
+</Analogia>
+
+Todo lo que el servidor consume sale como **calor**, y después hay que sacarlo: por eso el aire acondicionado es parte de la factura<Cita f="barroso" loc="§4.5" />.
+
+Cada eslabón en serie puede fallar. Mirá lo que hace eso con la disponibilidad.
+
+<SimFlujo modo="cadena" consigna="Poné 5 eslabones de 99,9 % (tablero de salida, PDU, cableado, enchufe, fuente única) y leé la disponibilidad y las horas caídas por año. Bajá a 1. La latencia acá no significa nada." saltos={5} disponibilidadPorServicio={0.999} latenciaPorSalto={1} />
+
+Con cinco eslabones de 99,9 % queda 99,50 %, unas 44 horas al año (valores inventados, con fallas independientes). Los eslabones en serie solo restan: la redundancia pone caminos en paralelo. La red no va en esta cadena: tiene respaldo (UPS y grupo).
+
+</Intuicion>
+
+<Formal>
+
+### El corte, segundo a segundo
+
+En una sala con UPS de **doble conversión** (la red se pasa a continua y después se vuelve a generar alterna)<Cita f="barroso" loc="§4.2.1" />:
+
+| Momento | Qué pasa |
+|---|---|
+| 0 s | Cae la red. La UPS sigue entregando alterna desde las baterías, sin interrupción<Cita f="barroso" loc="§4.2.1" />. |
+| primeros segundos | El grupo recibe la orden de arrancar. |
+| 10 a 15 s (típico) | El grupo arranca y asume la carga; el conmutador de la UPS pasa a alimentarse de él<Cita f="barroso" loc="§4.2.1" />. |
+| después | Las baterías vuelven a cargarse y la sala sigue con el grupo, mientras tenga combustible. |
+| vuelve la red | Se transfiere otra vez a la red y el grupo se apaga. |
+
+Si el grupo **no arranca**, te quedan los minutos de batería. Ahí el software tiene que apagar ordenado. En Linux, **NUT** (Network UPS Tools) dispara el apagado cuando la UPS informa "en batería y batería baja", avisando a las máquinas secundarias antes de que se apague la principal<Cita f="nut" />. Ese aviso puede llegar tarde: el umbral depende de la UPS (`battery.charge.low`, `battery.runtime.low`)<Cita f="nut" />. Medí cuánto tarda en apagarse todo y dejá un umbral con margen de sobra (oficio). Probalo en un laboratorio o en una ventana de mantenimiento, no en un corte de verdad. Cuidado: `upsdrvctl shutdown` corta la salida de la UPS de verdad y apaga todo lo que cuelga de ella<Cita f="nut" />.
+
+El orden importa. Al arrancar, primero la base, después la capa intermedia y al final los web<Cita f="microsoft-asr" />; para apagar se usa el orden inverso, primero los web y al final la base (deducción de oficio, no cita).
+
+En una oficina chica suele no haber grupo: la UPS solo compra tiempo para apagar bien.
+
+Ojo con el calor: la UPS puede alimentar los equipos pero no el aire acondicionado<Cita f="energystar-sala" />. Hasta que arranca el grupo, o durante todo el corte si no arranca, la sala se calienta: cuando falla la refrigeración de una sala de datos, que el aire del pasillo frío suba 30 °C en apenas 5 minutos no es raro<Cita f="ashrae-tc99" />. Averiguá qué cuelga de cada cosa.
+
+### Qué UPS tenés
+
+La especificación ENERGY STAR para UPS (versión 2.0, vigente desde 2019), con definiciones tomadas de la regulación del Departamento de Energía de EE.UU., distingue tres comportamientos<Cita f="energystar-ups" loc="definiciones" />:
+
+- **VFD** (en el comercio, *offline* o *standby*): la salida depende de la tensión y frecuencia de entrada.
+- **VI** (*line-interactive*): además corrige tensiones bajas o altas sostenidas.
+- **VFI** (*online*, doble conversión): la salida no depende de la tensión ni la frecuencia de entrada.
+
+La doble conversión tradicional llega a perder hasta 15 % como calor; diseños más nuevos andan en 96 a 98 %<Cita f="barroso" loc="§4.2.1" />.
+
+### W y VA: los dos límites
+
+Una UPS tiene **dos máximos**, en watts y en volt-ampere, y no se puede pasar ninguno<Cita f="watts-va" />. Ejemplo ilustrativo: una UPS de 1 500 VA y 900 W con una carga de 1 000 W y factor de potencia 0,95 pide solo 1 053 VA, pero **está sobrecargada** en watts.
+
+<SimAlterna modo="potencia" consigna="Con 8 kW y factor 0,95 (el rack del caso), ¿cuántos VA pide? Bajá el factor a 0,7: ¿qué pasa con los VA y la corriente sin que cambien los watts?" potenciaKw={8} factorPotencia={0.95} />
+
+La **autonomía** depende de la carga, y no en proporción: a más corriente, la batería entrega menos capacidad<Cita f="mit-evt" loc="Capacity" />. Mirá la curva del fabricante. Y las baterías envejecen: las de plomo-ácido mantenidas a flote en una UPS se estiman en unos 5 años a 25 °C<Cita f="pnnl-ups" loc="§4.2.4.1" />. Se prueban y se cambian con el servicio técnico; una UPS tiene tensiones peligrosas aun desenchufada.
+
+### PUE: lo que mide y lo que no
+
+<Formula nombre="Power Usage Effectiveness" tex="\text{PUE} = \frac{\text{energía total del edificio}}{\text{energía de los equipos de IT}}">
+
+Un PUE de 1 sería una sala donde todo va a servidores y red<Cita f="barroso" loc="§5.1.1" />.
+
+</Formula>
+
+Con 8 kW de IT y 12 kW en total (supuesto), PUE = 1,5: por cada kWh útil pagás 1,5.
+
+En Estados Unidos el promedio estimado (con modelos) bajó de 1,55 en 2018 a 1,45 en 2024<Cita f="lbnl-2025" loc="§3.5 y 3.6" />. Google informó 1,12 para su flota, y aclaró que según cómo se cuente daba 1,06<Cita f="barroso" loc="§5.1.2" />.
+
+Límites:
+
+- No dice **cuánto** se consume: un PUE de 1,1 sobre 10 MW gasta más que un PUE de 2 sobre 1 MW.
+- Empeora con poca carga, así que apagar servidores puede subirlo aunque ahorres<Cita f="barroso" loc="§5.1.2" />.
+- No todos miden lo mismo, ni es lo mismo un promedio anual que un instante<Cita f="barroso" loc="§5.1.2" />.
+
+### Redundancia: N, N+1, 2N
+
+**N** es lo justo. **N+1** suma una unidad de repuesto; **2N** duplica todo en un camino paralelo<Cita f="barroso" loc="§4.2.2" />. Muchas PDU aceptan dos entradas, A y B, y con UPS separadas de cada lado una puede caer sin apagar los servidores<Cita f="barroso" loc="§4.2.2" />.
+
+Los niveles (*tiers*) van de I, un camino sin redundancia, a IV, dos caminos activos a la vez<Cita f="barroso" loc="§4.1.1" />. Los valores teóricos de disponibilidad que se manejan son 99,7 % (II), 99,98 % (III) y 99,995 % (IV), pero en la práctica pesa la operación: más del 70 % de las caídas se atribuyen a error humano<Cita f="barroso" loc="§4.1.1" />.
+
+<Profundizar titulo="Dos caminos que no son dos">
+
+Si cada camino tiene 99,9 % y son **independientes**, ambos caen a la vez con probabilidad $0{,}001^2$: queda 99,9999 %. Si A y B pasan por un mismo tablero **de salida** (después de las UPS) de 99,9 %, ese tablero queda en serie: $0{,}999999 \times 0{,}999 \approx 99{,}9\,\%$. Si lo compartido está antes de las UPS, la falla no apaga nada al instante, pero si no se repone antes de que se agoten las baterías, caen los dos lados. La redundancia que comparte un punto de falla casi no sirve. Es cuenta propia con fallas independientes.
+
+</Profundizar>
+
+### Calor, consumo y plata
+
+Un kW de IT es un kW de calor: **unos 3 412 BTU/h**<Cita f="nist-811" />, el número con que se habla de equipos de aire. Las salas se arman con **pasillos fríos y calientes** para que el aire que sale no vuelva a entrar<Cita f="barroso" loc="§4.5.1" />. Para chips muy densos se usan placas frías con líquido<Cita f="barroso" loc="§4.5.6" />.
+
+Un servidor **ocioso** no es gratis: el modelo de LBNL le asigna a los de IA un 20 % de su potencia nominal, y a los convencionales le pone un piso de 30 % de su máximo<Cita f="lbnl-2025" loc="§3.4.2" />. Lo ideal sería consumir casi nada sin carga (*energy proportionality*)<Cita f="barroso" loc="§5.3" />.
+
+Costo anual, con un promedio de 400 W y precio inventado de USD 0,10 el kWh: 3 504 kWh, por PUE 1,5 son 5 256 kWh, unos **USD 526**.
+
+Las **emisiones** dependen de la red que alimenta: cambian con el lugar y con la hora, porque cambia la mezcla de generación (deducción, no cita).
+
+### La IA y la densidad
+
+En el escenario de referencia del informe de LBNL, el consumo promedio de un servidor de IA con 8 GPU sube fuerte hasta 2026 y pasa los 4 kW<Cita f="lbnl-2025" loc="Figura 8" />: es una proyección. A nivel mundial, la IEA estima 485 TWh en 2025 para todos los centros de datos y proyecta 950 TWh en 2030, cerca del 3 % de la electricidad<Cita f="iea-2026" />. Es una proyección, no un dato.
+
+</Formal>
