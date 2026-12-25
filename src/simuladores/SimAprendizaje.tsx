@@ -113,7 +113,7 @@ function Arbol(p: De<'arbol'>) {
         <table>
           <thead><tr><th scope="col">Atributo</th><th scope="col">Ganancia en la raíz</th></tr></thead>
           <tbody>
-            {ATRIBUTOS.map((a, i) => <tr key={a}><th scope="row">{a}{a === mejor.atributo ? ' ◀︎ el mejor' : ''}</th><td>{num(g[i]!.ganancia, 3)}</td></tr>)}
+            {ATRIBUTOS.map((a, i) => <tr key={a}><th scope="row">{a}{a === mejor.atributo ? ' ← el mejor' : ''}</th><td>{num(g[i]!.ganancia, 3)}</td></tr>)}
           </tbody>
         </table>
       </div>

@@ -42,7 +42,7 @@ export default function SimEscala({ unidad, items }: PropsSimEscala) {
                 <div className="sim-escala-riel">
                   {pos >= 0 && pos <= 1
                     ? <i style={{ left: `${pos * 100}%` }} />
-                    : <span className="sim-escala-fuera" style={pos > 1 ? { float: 'right' } : undefined}>{pos < 0 ? '◀︎ a la izquierda' : 'a la derecha ▶︎'}</span>}
+                    : <span className="sim-escala-fuera" style={pos > 1 ? { float: 'right' } : undefined}>{pos < 0 ? '← a la izquierda' : 'a la derecha →'}</span>}
                 </div>
                 {x.nota && <p className="sim-escala-nota">{x.nota}</p>}
                 <a className="sim-escala-fuente" href={`#fuente-${x.f}`} aria-label={`Fuente del dato: ${x.nombre}`}>ver fuente</a>

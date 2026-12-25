@@ -93,7 +93,7 @@ export default function SimMaquinaEstados(props: PropsSimMaquinaEstados) {
             {def.tiempoReal && (
               <>
                 <Boton clave="pausa" activo={pausado} onClick={() => setPausado((p) => !p)} titulo="Pausa o reanuda el reloj simulado">
-                  {pausado ? '▶︎ Seguir' : '⏸︎ Pausar'}
+                  {pausado ? 'Seguir' : 'Pausar'}
                 </Boton>
                 <Boton clave="esperar" onClick={() => setSim((s) => avanzarSim(preset, s, ESPERA_MS))} titulo="Adelanta el reloj simulado 10 segundos">
                   Esperar 10 s
