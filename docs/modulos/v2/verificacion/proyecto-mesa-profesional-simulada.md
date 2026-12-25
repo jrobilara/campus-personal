@@ -43,3 +43,24 @@ Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
 - **H2:** los tres criterios cambiados. **H3:** ticket 26. La tabla «Artículos usados» pasó a `s-atender-2` por el tope de `s-informe-2`.
 
 Probado desde carpeta vacía: 6 por vencer y 15 vencidas por sector; artículos de cuatro síntomas cubren 148, con cinco se pasa de 150; quince registrados, la suma de `usos` da 15.
+
+## Cierre de ronda 2
+Sobre `e981ed1` (2026-12-25). Armado de nuevo: hoy salen 6 por vencer y 15 vencidas; con seis artículos cubre 200 de 200 (con cuatro, 153 por las cuentas de arriba); las quince atenciones suman `usos` = 15; el ejemplo con el ticket 26 anda.
+H1, H2, H3 **cerrados**.
+
+- **H4 (menor): desde diciembre de 2027 «por vencer» sale vacía** y vencidas, las 40. Avisarlo no alcanza: las fechas tienen que salir del día. En `s-generar-1`, actual `import heapq, random, sqlite3, sys` → nuevo `import heapq, random, sqlite3, sys` más `from datetime import date`; y actual
+```
+for n in range(1, 41):
+    fin = f"{az.choice((2026, 2027, 2027))}-{az.randint(1, 12):02}-01"
+```
+nuevo
+```
+hoy = date.today()
+for n in range(1, 41):
+    a, m = divmod(hoy.year * 12 + hoy.month - 1
+                  + (az.choice((2026, 2027, 2027)) - 2026) * 12 + az.randint(1, 12) - 12, 12)
+    fin = f"{a}-{m + 1:02}-01"
+```
+Probado aparte: con fecha de hoy da las mismas 40 fechas y no mueve el resto del azar, así que las demás cifras no cambian; con 2029 quedan relativas a ese año.
+
+Estado del tema: OBSERVADO · 1 abierto (menor H4)
