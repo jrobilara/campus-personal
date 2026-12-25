@@ -5,7 +5,7 @@ tarjetas:
     fuente: ariane
   - id: t-ariane-herencia
     frente: ¿Por qué corría en vuelo un cálculo que ya no servía en el Ariane 5?
-    dorso: Venía del Ariane 4 y se dejó para no cambiar software que había andado bien.
+    dorso: Venía del Ariane 4 y se mantuvo por comunidad entre modelos; la comisión presume que no quisieron tocar software que había andado bien.
     fuente: ariane
   - id: t-redundancia
     frente: ¿Por qué no sirvió la unidad de respaldo del Ariane 5?
@@ -17,11 +17,11 @@ tarjetas:
     fuente: leveson
   - id: t-patriot
     frente: ¿Por qué el error del Patriot crecía con el tiempo?
-    dorso: Cada décima contada arrastraba una pérdida de precisión, y el reloj no volvía a cero.
-    fuente: gao
+    dorso: "El reloj perdía un poco en cada décima, y el programa mezclaba dos conversiones del tiempo, así que al restar el error no se cancelaba."
+    fuente: skeel
   - id: t-mco
     frente: ¿Qué falló en la interfaz de Mars Climate Orbiter?
-    dorso: Un programa entregaba unidades inglesas donde la especificación pedía métricas.
+    dorso: "Un programa entregaba el impulso en lbf·s donde la especificación pedía N·s."
     fuente: mco
   - id: t-tacoma
     frente: ¿Qué quiere decir que el flameo de Tacoma era autoexcitado?
@@ -75,7 +75,7 @@ ejercicios:
       - { izquierda: Ariane 5, derecha: Un valor que no entra en 16 bits }
       - { izquierda: Therac-25, derecha: Carreras entre partes del programa }
       - { izquierda: Patriot, derecha: Precisión perdida al convertir el tiempo }
-      - { izquierda: Mars Climate Orbiter, derecha: Unidades que no coinciden }
+      - { izquierda: Mars Climate Orbiter, derecha: Impulso en lbf·s leído como N·s }
       - { izquierda: Challenger, derecha: Sello de una junta que falla }
     distractores: [Batería agotada en pleno vuelo]
     explicacion: La causa técnica dice qué se rompió; falta después preguntar cómo llegó a estar así.
@@ -94,7 +94,7 @@ problemas:
     ubicacion: parte III, The Yakima software problem
     dificultad: basico
   - id: p-tabla-gao
-    enunciado: "La copia citada del informe GAO trae en su apéndice II, para 8 horas: tiempo real 28800, tiempo calculado 28799,9725 e inexactitud 0,0025. Restá vos las dos primeras columnas, compará con la tercera y con la cuenta 8 · 36000 · 0,0000000954. ¿Qué número creés que está mal y por qué?"
+    enunciado: "La copia citada del informe GAO trae en su apéndice II, para 8 horas: tiempo real 28800, tiempo calculado 28799,9725 e inexactitud 0,0025. Restá vos las dos primeras columnas, compará con la tercera y con la cuenta 8 · 36000 · 0,0000000954. ¿Qué número no cierra y con qué lo comprobás? Probá también con los metros de la tabla y con la cifra que da Skeel para 8 horas. (No se cotejó con el PDF original: no se sabe si el error es del informe o de la copia.)"
     fuente: gao
     ubicacion: Appendix II
     dificultad: intermedio

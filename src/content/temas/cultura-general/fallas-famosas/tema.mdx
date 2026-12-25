@@ -26,6 +26,13 @@ fuentes:
     autor: "United States General Accounting Office (GAO)"
     titulo: "Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia. GAO/IMTEC-92-26, 1992 (copia en la Universidad de Nueva York)"
     url: https://cs.nyu.edu/exact/resource/mirror/patriot.htm
+  - id: skeel
+    tipo: articulo
+    autor: Robert Skeel
+    titulo: "Roundoff Error and the Patriot Missile"
+    edicion: "SIAM News, vol. 25, n.º 4, julio de 1992, p. 11 (reproducción en la Universidad de Almería)"
+    url: https://w3.ual.es/~plopez/docencia/itis/patriot.htm
+    academica: true
   - id: mco
     tipo: doc-oficial
     autor: "NASA, Mars Climate Orbiter Mishap Investigation Board"
@@ -76,7 +83,7 @@ El primer supuesto a mirar es cuánto entra en una variable. Un entero con signo
   bits={16}
   valor={32767}
   sumando={1}
-  consigna="Mirá qué da 32767 + 1. Después elegí 8 bits, poné el número -1 (sin signo se lee 255) y sumale 1: ¿qué queda?"
+  consigna="Mirá qué da 32767 + 1. Después elegí 8 bits, poné el número 127 y sumale 1: ¿qué queda?"
   titulo="Cuando el número no entra"
 />
 
@@ -93,14 +100,14 @@ El segundo supuesto: que el número guardado es el que escribiste.
 
 <SimLineaTiempo
   titulo="Seis fallas, sesenta años"
-  consigna="Recorré los casos en orden. En cada uno preguntate: ¿qué se daba por sentado?"
+  consigna="Recorré los casos en orden. En cada uno anotá qué creés que se daba por sentado y comparalo después con lo que sigue."
   eventos={[
     { id: "tacoma", anio: 1940, fecha: "7 de noviembre", titulo: "Cae el puente de Tacoma Narrows", detalle: "El viento sostiene una torsión que crece hasta romper un puente colgante muy angosto y liviano.", f: "billah" },
     { id: "therac", anio: 1985, fecha: "junio", titulo: "Primera sobredosis conocida del Therac-25", detalle: "Una máquina de radioterapia da dosis masivas. Hubo seis accidentes conocidos entre 1985 y 1987.", f: "leveson" },
     { id: "challenger", anio: 1986, fecha: "28 de enero", titulo: "Se desintegra el transbordador Challenger", detalle: "Falla el sello de una junta de un cohete lateral, en un lanzamiento con frío récord. Mueren sus siete tripulantes.", f: "rogers" },
     { id: "patriot", anio: 1991, fecha: "25 de febrero", titulo: "Una batería Patriot no intercepta un Scud", detalle: "Tras más de 100 horas encendida, mira en el lugar equivocado. El misil mata a 28 militares estadounidenses.", f: "gao" },
     { id: "ariane", anio: 1996, fecha: "4 de junio", titulo: "Explota el primer Ariane 5", detalle: "Se detienen las dos unidades que miden la orientación del cohete.", f: "ariane" },
-    { id: "mco", anio: 1999, fecha: "23 de septiembre", titulo: "Se pierde Mars Climate Orbiter", detalle: "La sonda llega a Marte demasiado bajo: un programa en tierra entregaba unidades inglesas en vez de métricas.", f: "mco" }
+    { id: "mco", anio: 1999, fecha: "23 de septiembre", titulo: "Se pierde Mars Climate Orbiter", detalle: "La sonda llega a Marte demasiado bajo: un programa en tierra entregaba el impulso en lbf·s donde se esperaban N·s.", f: "mco" }
   ]}
 />
 
@@ -113,7 +120,7 @@ Van separadas la **causa técnica** (qué se rompió) y la **de organización** 
 ### Ariane 5
 
 - **Técnica:** un número de punto flotante de 64 bits, ligado a la velocidad horizontal, se convirtió a entero con signo de 16 bits y no entraba. Se apagó la unidad de respaldo y, unos 0,05 segundos después, la activa: corrían el mismo programa. La computadora principal leyó datos de diagnóstico como si fueran de vuelo y llevó las toberas al extremo<Cita f="ariane" loc="§2.1 y §3.1 e a h" />.
-- **Organización:** de siete conversiones con riesgo se protegieron cuatro, con un tope de carga del procesador como motivo. Se acordó no incluir la trayectoria del Ariane 5 en los requisitos del equipo, que nunca se probó con ella. La cultura del programa preveía fallas al azar del hardware, no errores de diseño<Cita f="ariane" loc="§2.2 y §2.3" />.
+- **Organización:** con un tope de carga del procesador, de siete conversiones con riesgo se protegieron cuatro; las otras tres se dejaron porque se razonó que no podían pasarse o que sobraba margen, y en la que falló ese razonamiento estaba mal. Se acordó no incluir la trayectoria del Ariane 5 en los requisitos del equipo, que nunca se probó con ella. La cultura del programa preveía fallas al azar del hardware, no errores de diseño<Cita f="ariane" loc="§2.2 y §2.3" />.
 
 ### Therac-25
 
@@ -128,7 +135,7 @@ El reloj contaba décimas de segundo como entero, y al pasarlo a número real lo
 
 <Formula nombre="Error de reloj acumulado" tex="e = n \cdot \varepsilon, \qquad n = 36000 \cdot h" />
 
-Acá $h$ son las horas encendido, $n$ las décimas contadas y $\varepsilon$ lo que se pierde en cada una. El informe no escribe $\varepsilon$: la reconstrucción es mía, recortando 0,1 a 23 bits detrás de la coma (Python 3.12.3).
+Acá $h$ son las horas encendido, $n$ las décimas contadas y $\varepsilon$ lo que se pierde en cada una. El informe no escribe $\varepsilon$. Robert Skeel lo explica: 0,1 no termina en binario y se guardaba recortado, con 23 bits detrás de la coma<Cita f="skeel" />. La cuenta del atraso del reloj (Python 3.12.3):
 
 ```python
 paso = 2 ** -23
@@ -139,12 +146,14 @@ for horas in (1, 8, 20, 100):
 
 Imprime `1 0.0034`, `8 0.0275`, `20 0.0687` y `100 0.3433`. El informe da 0,3433 segundos para 100 horas, que corren la ventana de búsqueda 687 metros<Cita f="gao" loc="Appendix II" />.
 
+El atraso solo no alcanza para explicar la falla: al restar los tiempos de dos pulsos, casi se cancelaría. Según Skeel, habían sumado una conversión más precisa en algunas partes del programa y no en todas, y al mezclar las dos el error dejó de cancelarse<Cita f="skeel" />.
+
 - **Organización:** el sistema se pensó para operar pocas horas en un mismo lugar. Dos semanas antes había datos israelíes que mostraban el corrimiento; el aviso no decía cuánto era "mucho tiempo" encendido, y el programa corregido llegó el 26 de febrero, un día tarde<Cita f="gao" loc="Results in Brief y Patriot Project Office Response" />.
 
 ### Mars Climate Orbiter
 
-- **Técnica:** un programa en tierra entregaba impulsos en libra-fuerza por segundo y la navegación los leía en newton por segundo: un factor 4,45. Se buscaba pasar a 226 km de Marte; la estimación posterior dio 57 km, y el mínimo para sobrevivir eran 80<Cita f="mco" loc="§2 y §4" />.
-- **Organización:** la especificación de la interfaz no se cumplió ni se probó de punta a punta. Las discrepancias se veían, pero se avisaron de manera informal; el equipo de navegación estaba aislado y con poca gente, y no se hizo una última corrección posible<Cita f="mco" loc="§5, causas contribuyentes 3, 5, 6 y 8" />.
+- **Técnica:** un programa en tierra entregaba impulsos en libra-fuerza·segundo (lbf·s) y la navegación los leía como newton·segundo (N·s): un factor 4,45. Se buscaba pasar a 226 km de Marte; la estimación posterior dio 57 km, y el mínimo para sobrevivir eran 80<Cita f="mco" loc="§2 y §4" />.
+- **Organización:** la especificación de la interfaz no se cumplió, y no hay constancia de que se probara de punta a punta. Las discrepancias se veían, pero se avisaron de manera informal; el equipo de navegación estaba aislado y con poca gente, y la corrección de último momento que se discutió no estaba preparada<Cita f="mco" loc="§5, causas contribuyentes 3, 5, 6 y 8" />.
 
 ### Tacoma Narrows
 
@@ -160,15 +169,15 @@ Se suele contar como resonancia forzada: un viento que "late" al ritmo del puent
 ### Challenger
 
 - **Técnica:** falló el sello de presión de una junta del cohete lateral derecho, por un diseño demasiado sensible a la temperatura y otros factores<Cita f="rogers" loc="cap. IV, Conclusion" />. Hacía 36 °F (unos 2 °C), 15 °F menos que en cualquier lanzamiento anterior<Cita f="rogers" loc="cap. IV" />.
-- **Organización:** ingenieros del contratista se oponían a lanzar por debajo de 53 °F (unos 12 °C); la gerencia del contratista revirtió esa recomendación y quienes dieron la orden no tenían el cuadro completo. Una restricción abierta por daño en sellos parecidos se venía eximiendo vuelo tras vuelo<Cita f="rogers" loc="cap. V" />.
+- **Organización:** ingenieros del contratista se oponían a lanzar por debajo de 53 °F (unos 12 °C); la gerencia del contratista (Thiokol) cambió su recomendación después de los reparos del centro Marshall de la NASA: a instancias de Marshall, contra sus propios ingenieros y para conformar a un cliente principal. Quienes dieron la orden no tenían el cuadro completo. Una restricción abierta por daño en sellos parecidos se venía eximiendo vuelo tras vuelo<Cita f="rogers" loc="cap. V" />.
 
 ### El patrón
 
-Esta síntesis es mía, a partir de los informes:
+Esta síntesis es mía, a partir de los informes, y no calza igual en los seis:
 
-1. **Un supuesto que cambió sin avisar:** otra trayectoria, horas de uso no previstas, un puente más angosto.
-2. **Señales que estaban:** discrepancias, denuncias, datos de otros usuarios, ingenieros que objetaban.
-3. **Varias barreras juntas:** programa, prueba, revisión, traba física, canal para avisar.
+1. **Algo que se daba por cierto y no lo era** (los seis): que el valor entraba, que el software era seguro, que no se usaría tantas horas seguidas, que el dato venía en N·s, que el viento casi no importaba, que el daño en los sellos era tolerable. En Mars Climate Orbiter no cambió ningún supuesto: no se cumplió una especificación.
+2. **Señales que estaban** (cinco; en Ariane la comisión no señala avisos desoídos): denuncias, datos israelíes, discrepancias de navegación, un puente que ondulaba desde que abrió<Cita f="billah" loc="§III" />, ingenieros que objetaban.
+3. **Más de una barrera floja a la vez** (cinco; lo de Tacoma fue sobre todo un punto ciego del diseño): programa, prueba, revisión, traba física o canal para avisar.
 
 Ante un sistema tuyo, preguntá: ¿qué doy por sentado?, ¿cómo me enteraría si dejara de ser cierto?, ¿qué queda en pie si esto falla?
 

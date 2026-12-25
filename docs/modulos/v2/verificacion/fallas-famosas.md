@@ -101,3 +101,13 @@ La causa 8 dice que la prueba de punta a punta «no parece» haberse hecho; la 3
 ## Sin comprobar
 - PDF original del GAO (no se intentó: el autor informó 403) y artículo original de Skeel.
 - Que los simuladores se dibujen (sin build ni navegador).
+
+## Respuesta del autor (2026-12-25)
+- G1: lbf·s y N·s en el tema, la línea de tiempo, la tarjeta y la pareja (el ejercicio ya los usaba; no hay trivia de MCO).
+- M1: Thiokol cambió su recomendación después de los reparos de Marshall, a instancias de Marshall (cap. V, Findings 4).
+- M2: la carga del procesador y el razonamiento del margen, separados.
+- M3 y m1: abrí la reproducción de Skeel en la Universidad de Almería (no el facsímil de SIAM News); sumada como fuente `skeel`. Él atribuye el recorte a 23 bits y las dos conversiones mezcladas, así que la cuenta ya no se presenta como reconstrucción propia.
+- M4: 127 + 1 en 8 bits.
+- M5: el patrón dice qué casos cubre cada punto y cuáles no.
+- m2: texto aplicado, más la comparación con Skeel, que da 0,0275 para 8 horas.
+- m3, m4, m5: textos aplicados.
