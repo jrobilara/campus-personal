@@ -25,7 +25,7 @@ tarjetas:
     fuente: rfc9846
   - id: t-hsts
     frente: ¿Qué cambia HSTS cuando el certificado falla?
-    dorso: El navegador corta la conexión a ese sitio; la norma pide no ofrecer "continuar igual".
+    dorso: El navegador tiene que cortar la conexión a ese sitio; la norma recomienda además no ofrecer "continuar igual".
     fuente: rfc6797
   - id: t-se-ve
     frente: Nombrá tres cosas que un observador puede ver de una conexión HTTPS.
@@ -81,7 +81,7 @@ ejercicios:
     erroresComunes:
       - valor: 30
         explicacion: Ese es el día en que se intenta renovar. La pregunta pide lo que queda.
-    fuente: le-45
+    fuente: le-integracion
   - id: e-parejas-codigos
     tipo: emparejar
     enunciado: Uní cada situación con el código de estado que mejor la describe.
@@ -122,7 +122,7 @@ casos:
     rol: Administrás la red y los servidores de una oficina de 30 personas.
     contexto: >-
       Lunes 8:00. Todos los navegadores rechazan la intranet. El certificado, de una CA pública y renovado "solo" por una
-      tarea programada, venció el domingo a las 23:00. La intranet tiene HSTS. Hay gente que necesita cargar pedidos antes de las 10.
+      tarea programada, venció el domingo a las 23:00. La intranet tiene HSTS, usa un subdominio de la empresa, no se publica en internet y el DNS tiene API. Hay gente que necesita cargar pedidos antes de las 10.
     inicio: primero
     nodos:
       - id: primero
@@ -150,17 +150,26 @@ casos:
         tipo: decision
         texto: >-
           El registro de la tarea muestra que la renovación falla hace un mes: el desafío HTTP-01 no llega porque se cerró el
-          puerto 80 en el firewall. ¿Cómo seguís?
+          puerto 80 desde internet. ¿Cómo seguís?
         opciones:
-          - texto: Permitir el puerto 80 hacia la ruta del desafío, renovar, recargar el servidor web y verificar
+          - texto: Pasar la renovación a DNS-01, con una credencial limitada, recargar el servidor web y verificar
             va: bien
-            consecuencia: La renovación sale y el servidor empieza a entregar el certificado nuevo después de la recarga.
+            consecuencia: La CA valida por un registro TXT, sin abrir puertos. Tras la recarga se entrega el certificado nuevo.
+          - texto: Abrir el puerto 80 desde internet hacia la intranet y renovar como antes
+            va: expuesto
+            consecuencia: El certificado sale, pero queda accesible desde afuera un servidor que no tenía que estarlo.
           - texto: Poner un certificado autofirmado nuevo, por un año
             va: autofirmado
             consecuencia: Los navegadores no confían en quien lo firmó, así que siguen rechazándolo.
           - texto: Renovar el certificado y dar el tema por cerrado sin recargar nada
             va: sin-recarga
             consecuencia: El archivo nuevo está en el disco, pero el servidor sigue usando el que cargó en memoria.
+      - id: expuesto
+        tipo: desenlace
+        resultado: regular
+        texto: >-
+          La intranet vuelve, con una puerta abierta a internet que nadie había pedido. Queda pendiente cerrarla y pasar a
+          DNS-01, que resolvía lo mismo sin exponer nada.
       - id: autofirmado
         tipo: desenlace
         resultado: mal
@@ -182,23 +191,23 @@ casos:
       - id: cerrado
         tipo: desenlace
         resultado: bien
-        texto: Quedan la tarea corregida, la alerta y una nota de qué puerto necesita y por qué.
+        texto: Quedan la renovación por DNS-01, la alerta y una nota de qué credencial usa, qué puede tocar y dónde se guarda.
       - id: calendario
         tipo: desenlace
         resultado: regular
         texto: El servicio anda, pero la próxima renovación depende de que alguien lea un aviso a tiempo.
     leccion: >-
       Un certificado vencido se arregla renovándolo y recargando, no saltando la verificación. Lo que faltó fue enterarse de
-      que la renovación fallaba: monitoreá los días restantes desde afuera.
-    fuente: le-45
+      que la renovación fallaba: monitoreá los días restantes desde un cliente. Y si se puede validar sin exponer nada, mejor.
+    fuente: le-desafios
 
 problemas:
   - id: p-medir-vencimientos
     enunciado: >-
       Hacé una lista de los servicios HTTPS que administrás y escribí un script que, para cada uno, muestre emisor, nombres y
       días que le quedan al certificado, y avise por debajo de un umbral. Probalo contra equipos tuyos.
-    fuente: le-45
-    ubicacion: recomendaciones de renovación y monitoreo
+    fuente: le-integracion
+    ubicacion: When to Renew
     dificultad: intermedio
   - id: p-hsts-plan
     enunciado: >-
