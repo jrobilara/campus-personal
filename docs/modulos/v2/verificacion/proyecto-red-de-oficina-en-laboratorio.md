@@ -51,3 +51,16 @@ El build no lo detecta: revisar la página a ojo después.
 **H7 (menor, oficio, sin verificar):** `sudo bash incidente.sh &` se suspende si `sudo` pide contraseña en segundo plano. En `s-incidente`: «Corré `sudo -v` y después `sudo bash incidente.sh &`».
 
 Estado del proyecto: OBSERVADO · 7 abiertos (1 grave, 3 medios, 3 menores)
+
+## Cierre de ronda 2
+Sobre `58abf48`. Bloques sacados con `textoCorto` (el de la app), carpeta vacía, orden del texto, en espacio aislado. La VM se simuló con un `systemd-detect-virt` falso; no corrí VirtualBox, KVM, `apt`, `sudo` ni `wg` real.
+
+H1 a H7: **cerrados**. Sin `\n` literales (quedan solo los dos de código); todo corrió: DHCP, `todo bien`, grep del incidente con salida, `aislar` se niega la segunda vez y las sumas no cambian, `bajar` limpia tras cortar `subir` (4 tiempos) y tras cortar el propio `bajar`. «Sin VPN» da `MAL` si el cortafuegos deja entrar desde afuera; «con VPN», con clave mala o sin la regla de `wg0`. Que `bajar` mate los `tcpdump` sigue sin verificar (AppArmor del espacio aislado).
+
+**Freno.** No lo pude saltear: sin marca, con marca ajena, con el `machine-id` propio en una máquina física, en «VM» sin marcar, sin `freno.sh` o con él vacío, los ocho scripts fallan y no cambia dirección, ruta, `nft` ni `ip_forward`. Pegado en una terminal, cierra la sesión. Órdenes con `sudo` sin freno: `apt update`/`install` (instalan paquetes en la PC), `cp /etc/machine-id` (condicionada a ser VM), `ip netns exec of-adm curl` y las líneas sueltas de los scripts: en una PC fallan porque no hay espacios `of-*`; `nft -f firewall.nft` falla por `WAN` sin definir. Si la «PC» es ya una máquina virtual y se marca, los scripts corren, pero solo tocan sus espacios. No frena de más según `systemd-detect-virt(1)` (`--vm` da 0 en cualquier virtualización de hardware): leído, no probado en una VM.
+
+**H8 (medio, nuevo): volver a correr `registro.sh` no saca reglas.** Al quitar `flush ruleset`, las reglas se acumulan. Corrido: borré la regla de admin a internet, repetí `registro.sh` y admin seguía saliendo. En `s-registro`, antes de `ip netns exec of-fw nft -D WAN=wan -f firewall.nft` agregar la línea `ip netns exec of-fw nft flush ruleset` (corrido: admin deja de salir; 822 caracteres).
+
+**H9 (menor, nuevo): «para repetir, renombrá la carpeta `evidencia`» falla** (corrido: `cd: evidencia: No existe el archivo o el directorio`, y el puerto sigue abajo). En `s-aislar`, actual: «Si ya hay evidencia se niega: para repetir, renombrá la carpeta `evidencia`.» → nuevo: «Si ya hay evidencia se niega: para repetir, `bajar`, renombrá `evidencia` y volvé desde `subir`.»
+
+Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 1 medio, 1 menor)

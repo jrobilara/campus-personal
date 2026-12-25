@@ -24,3 +24,8 @@ Contraseña olvidada: se dice en «Seguridad», que la página muestra antes de 
 **H2 (menor):** `amenazas.md`, que el lector escribe primero, no lista el olvido. En `s-amenazas`, actual: «que te cambien el archivo por una versión vieja tuya» → «que olvides la contraseña (las notas se pierden, sin recuperación); que te cambien el archivo por una versión vieja tuya».
 
 Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 0 medios, 2 menores)
+
+## Cierre de ronda 2
+Sobre `58abf48`. H1 y H2: **cerrados**. Bloques sacados con `textoCorto`: el `guardar` nuevo quedó bien sangrado y crear, agregar, ver, alterar y cambiar clave corrieron en una terminal de verdad con los mismos mensajes (misma salvedad: `cryptography` 41 y Argon2id de `libargon2`). Las 7 pruebas no se repitieron: no usan `guardar` y `nucleo.py` no cambió. El corte de luz no se simuló.
+
+Estado del proyecto: APROBADO · 0 abiertos

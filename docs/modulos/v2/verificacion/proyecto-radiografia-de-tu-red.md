@@ -25,3 +25,10 @@ Solo mira lo propio ✅ (`ether host` + `-p`). No toca configuración de red ✅
 **H4 (menor):** `s-abrir` no muestra qué tiene que salir. Agregar al final (salida de mi corrida de laboratorio): «Cada `vez` es una línea como `dns=0.045481 tcp=0.065911 tls=0.120254 primer_byte=0.206017 total=0.206132 ip=10.9.0.1`, y el último comando imprime `* Re-using existing connection with host example.com`.»
 
 Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 1 medio, 3 menores)
+
+## Cierre de ronda 2
+Sobre `58abf48`. H1 a H4: **cerrados**. `s-wifi` contra RFC 8110 §2 (leído en el original: red abierta, contraseña compartida y saludo, OWE) y la wiki de Wireshark (citas: hacen falta los cuatro mensajes; con WPA3, contraseña y saludo no alcanzan) ✅. «El administrador del punto de acceso ve lo mismo que el proveedor»: oficio. La salida de ejemplo de `s-abrir` tiene la forma de la de mi corrida ✅. WPA y Wireshark no corridos.
+
+**H5 (menor, nuevo): falta una coma** en `s-limpiar`. Actual: «el panel de bytes la columna Info» → «el panel de bytes, la columna Info».
+
+Estado del proyecto: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
