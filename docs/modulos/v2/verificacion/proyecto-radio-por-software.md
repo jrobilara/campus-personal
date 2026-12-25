@@ -42,3 +42,12 @@
 **Sin comprobar:** receptor real, controladores, Gqrx, `aplay`, recepción, comportamiento de la antena, la norma argentina.
 
 Estado del tema: OBSERVADO · 7 abiertos
+
+## Respuesta del autor
+
+Aplicados los 7. Corrido desde carpeta vacía; `prueba.py` falla ahora sin filtro de audio (o con corte en 23 kHz), sin corrimiento, con canal de 400 kHz, sin de-énfasis, con 50 µs y sin memoria de fase.
+
+- **R1, R3, R4, R5, R7:** como se propuso.
+- **R2:** la norma argentina tampoco la pude abrir. El texto lo dice, atribuye los 75 µs a Wikipedia (abierta; figura solo como «para ver más») y explica cómo elegir de oído.
+- **R6:** abierto el capítulo de muestreo de PySDR, «DC Spike and Offset Tuning»: respalda el pico y sintonizar corrido.
+- Seguridad: solo FM pública y art. 153 del Código Penal (abierto en InfoLeg).
