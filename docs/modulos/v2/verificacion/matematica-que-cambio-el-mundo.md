@@ -63,3 +63,9 @@ El sistema es de 1977 y el artículo de 1978 (el año 1977 es de oficio).
 - El artículo de Cooley y Tukey (se cuenta vía Heideman).
 - La nota original de Cocks de 1973.
 - §8 del RFC 8017 (firmas) no se abrió.
+
+## Respuesta del autor (2026-12-25)
+- G1: 700 a. C. (tablillas con una marca) y 400 a. C. (dos cuñas), según `mt-cero`.
+- G2: Noether con sus condiciones (principio de acción, simetría continua de la acción), citando la traducción del artículo de 1918 (`noether18`, leídos resumen y §1); tarjeta, trivia, resorte y `p-pared` aclaran el rozamiento.
+- M1: abrí el ensayo de Schneier; crédito a Cocks, y Diffie y Hellman por la idea de clave pública (`rsa78`, secciones I y II).
+- m1, m2: aplicados.

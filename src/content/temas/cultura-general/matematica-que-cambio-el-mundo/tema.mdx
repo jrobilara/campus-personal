@@ -65,12 +65,26 @@ fuentes:
     ubicacion: "introducción y sección sobre Gauss"
     url: https://doi.org/10.1007/BF00348431
     academica: true
+  - id: schneier
+    tipo: articulo
+    autor: Bruce Schneier
+    titulo: "The Secret Story of Nonsecret Encryption"
+    edicion: "Dr. Dobb's Journal, abril de 1998 (versión web del autor)"
+    url: https://www.schneier.com/essays/archives/1998/04/the_secret_story_of.html
+  - id: noether18
+    tipo: articulo
+    autor: Emmy Noether (traducción al inglés de M. A. Tavel)
+    titulo: "Invariant Variation Problems"
+    edicion: "Original de 1918; traducción de 1971, arXiv physics/0503066"
+    ubicacion: "resumen y §1"
+    url: https://arxiv.org/abs/physics/0503066
+    academica: true
   - id: rsa78
     tipo: articulo
     autor: R. L. Rivest, A. Shamir y L. Adleman
     titulo: "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems"
     edicion: "Communications of the ACM 21(2), 1978 (copia del autor, MIT)"
-    ubicacion: "secciones I, II, VI y VII"
+    ubicacion: "secciones I, II, VI, VII y IX"
     url: https://people.csail.mit.edu/rivest/Rsapaper.pdf
     academica: true
   - id: gchq-ellis
@@ -104,7 +118,7 @@ fechaVerificacion: 2026-12-25
 
 <CasoReal titulo="Un teorema que no tenía apuro">
 
-Entre los siglos XVII y XVIII, Fermat y Euler estudiaron qué resto queda al dividir potencias muy grandes. No había ninguna máquina esperando ese resultado. En 1978, tres investigadores lo usaron para armar un sistema con el que cualquiera puede mandarte un secreto sin haber acordado antes una clave<Cita f="rsa78" />. Se llama RSA.
+Entre los siglos XVII y XVIII, Fermat y Euler estudiaron qué resto queda al dividir potencias muy grandes. No había ninguna máquina esperando ese resultado. En 1978, tres investigadores publicaron, apoyándose en él, un sistema con el que cualquiera puede mandarte un secreto sin haber acordado antes una clave<Cita f="rsa78" />. Se llama RSA.
 
 ¿Cuántas ideas de las que usás todos los días nacieron para otra cosa? Acá van seis, y en cada una hay una cuenta que podés hacer vos.
 
@@ -137,7 +151,7 @@ Arriba ves la señal en el tiempo y abajo su **receta**: cuánto hay de cada fre
 
 ### El cero y la posición
 
-En una notación **posicional**, lo que vale una cifra depende de dónde está. Los babilonios ya la usaban, en base 60, y vivieron más de mil años sin un signo para la posición vacía; recién hacia el 400 a. C. pusieron una marca, y solo entre cifras<Cita f="mt-cero" />. El cero como **número**, con reglas para operar, aparece en la India: Brahmagupta las escribió en el siglo VII, aunque con la división por cero no acertó<Cita f="mt-cero" />. Los mayas también tuvieron su cero, por su cuenta<Cita f="mt-cero" />.
+En una notación **posicional**, lo que vale una cifra depende de dónde está. Los babilonios ya la usaban, en base 60, y vivieron más de mil años sin un signo para la posición vacía; hay tablillas de hacia el 700 a. C. con una marca, y hacia el 400 a. C. usaban dos cuñas, siempre solo entre cifras<Cita f="mt-cero" />. El cero como **número**, con reglas para operar, aparece en la India: Brahmagupta las escribió en el siglo VII, aunque con la división por cero no acertó<Cita f="mt-cero" />. Los mayas también tuvieron su cero, por su cuenta<Cita f="mt-cero" />.
 
 Rehacela: $2106 = 2\cdot1000 + 1\cdot100 + 0\cdot10 + 6$. Sacá el cero y 2106 se confunde con 216.
 
@@ -192,7 +206,7 @@ c = pow(4, e, n)
 print(n, phi, d, c, pow(c, d, n))  # 33 20 7 31 4
 ```
 
-Lo público es $(n, e)$; lo secreto, $d$. Para sacar $d$ hace falta conocer $p$ y $q$, y factorizar un $n$ enorme es impracticable con lo que se sabe<Cita f="rsa78" loc="secciones VII y IX" />.
+Lo público es $(n, e)$; lo secreto, $d$. Para sacar $d$ hace falta conocer $p$ y $q$, y factorizar un $n$ enorme es impracticable con lo que se sabe<Cita f="rsa78" loc="sección IX" />.
 
 <SimCripto
   modo="rsa"
@@ -206,13 +220,13 @@ Con primos chicos cualquiera factoriza $n$. Y aun con primos grandes, la cuenta 
 
 </Ojo>
 
-Una vuelta de la historia: el servicio británico GCHQ cuenta que James Ellis concibió la idea de la clave pública y que, trabajando con Clifford Cocks, en 1973 llegaron a lo que después se conocería como RSA. Quedó clasificado, y otros lo pensaron por su cuenta<Cita f="gchq-ellis" />.
+Una vuelta de la historia: el servicio británico GCHQ cuenta que James Ellis concibió la idea de la clave pública y que, con Clifford Cocks, en 1973 llegaron a lo que después se conocería como RSA<Cita f="gchq-ellis" />. Según Bruce Schneier, el método lo describió Cocks<Cita f="schneier" />. Quedó clasificado. Afuera, la idea de clave pública la publicaron Diffie y Hellman en 1976, y Rivest, Shamir y Adleman le dieron este método<Cita f="rsa78" loc="secciones I y II" />.
 
 ### Noether: de la simetría a la conservación
 
-En Gotinga, hacia 1915-1918, Emmy Noether probó que detrás de cada simetría continua de las leyes hay una cantidad que se conserva<Cita f="mt-noether" />. Si da lo mismo **dónde** está el sistema (podés correrlo entero y nada cambia), se conserva la cantidad de movimiento<Cita f="mit-mecanica" />.
+En Gotinga, hacia 1915-1918, Emmy Noether estudió los sistemas que se describen con un principio de acción (se mueven haciendo estacionaria una integral, sin rozamiento en el caso que vemos) y probó que a cada simetría **continua** de esa acción le corresponde una ley de conservación<Cita f="noether18" loc="§1" /><Cita f="mt-noether" />. Si da lo mismo **dónde** está el sistema (podés correrlo entero y nada cambia), se conserva la cantidad de movimiento<Cita f="mit-mecanica" />.
 
-Comprobalo: dos masas de 1 kg unidas por un resorte, que solo mira la distancia entre ellas. La suma de velocidades no puede cambiar. Si atás una a un punto fijo, ya importa dónde estás, y cambia (Python 3.12.3):
+Comprobalo: dos masas de 1 kg, sin rozamiento, unidas por un resorte, que solo mira la distancia entre ellas. La suma de velocidades no puede cambiar. Si atás una a un punto fijo, ya importa dónde estás, y cambia (Python 3.12.3):
 
 ```python
 def simular(pared, pasos=1000, dt=0.01):
