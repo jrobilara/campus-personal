@@ -131,9 +131,9 @@ casos:
         tipo: decision
         texto: Ya no entran duplicados. ¿Cómo lo arreglás de fondo?
         opciones:
-          - texto: La app genera una clave por compra, la API la registra junto con el cobro en una transacción, y recién ahí vuelve el reintento.
+          - texto: La app genera una clave por compra; la API la anota junto al cobro en una transacción y la pasa al proveedor, y recién ahí vuelve el reintento.
             va: final-bien
-            consecuencia: Un reintento devuelve el cobro ya hecho. Las versiones viejas de la app, sin clave, quedan sin reintento.
+            consecuencia: Un reintento devuelve el cobro ya hecho; si hubo un corte entre cobrar y anotar, la API primero consulta al proveedor. Las versiones viejas de la app, sin clave, quedan sin reintento.
           - texto: La app genera una clave nueva en cada intento y la API la registra.
             va: final-mal
             consecuencia: Las claves nunca coinciden, así que no detectan nada.
@@ -159,23 +159,23 @@ casos:
 problemas:
   - id: p-api-probar-con-curl
     enunciado: |
-      Guardá el programa del desplegable "El programa completo" como cobros.py y corré python3 cobros.py en una terminal. En otra, hacé con curl -i: 1) dos veces seguidas el mismo POST a http://127.0.0.1:8765/v1/cobros, con los encabezados "Authorization: Bearer ficha-ana" e "Idempotency-Key: k1" y el cuerpo {"pedido":"P-1","monto":100}; 2) GET de /v1/cobros y comprobá que hay un solo cobro; 3) GET de /v1/cobros/1 con la ficha-beto; 4) GET de /v1/cobros?access_token=ficha-ana sin encabezado. Anotá los códigos y explicá cada uno. Cortá el servidor con Ctrl+C.
+      Guardá el programa del desplegable "El programa completo" como cobros.py y corré python3 cobros.py en una terminal. En otra, hacé con curl -i: 1) dos veces seguidas el mismo POST a http://127.0.0.1:8765/v1/cobros, con los encabezados "Authorization: Bearer ficha-ana" e 'Idempotency-Key: "k1"' y el cuerpo {"pedido":"P-1","monto":100}; 2) GET de /v1/cobros y comprobá que hay un solo cobro; 3) GET de /v1/cobros/1 con la ficha-beto; 4) GET de /v1/cobros?access_token=ficha-ana sin encabezado. Anotá los códigos y explicá cada uno. Cortá el servidor con Ctrl+C.
     fuente: rfc9110
     ubicacion: "§9.2 y §15"
     url: https://www.rfc-editor.org/rfc/rfc9110.html
     dificultad: basico
   - id: p-api-dos-a-la-vez
     enunciado: |
-      Con cobros.py corriendo (python3 cobros.py), mandá con curl un POST a /v1/cobros con "Authorization: Bearer ficha-ana", "Idempotency-Key: lenta", "X-Simular-Demora: 3" y el cuerpo {"pedido":"P-2","monto":5}. Antes de que pasen los 3 segundos, desde otra terminal mandá el mismo pedido sin la cabecera de demora. Mirá qué código recibe el segundo, repetilo cuando el primero haya terminado y explicá la diferencia.
+      Con cobros.py corriendo (python3 cobros.py), mandá con curl un POST a /v1/cobros con "Authorization: Bearer ficha-ana", 'Idempotency-Key: "lenta"', "X-Simular-Demora: 3" y el cuerpo {"pedido":"P-2","monto":5}. Antes de que pasen los 3 segundos, desde otra terminal mandá el mismo pedido sin la cabecera de demora. Mirá qué código recibe el segundo, repetilo cuando el primero haya terminado y explicá la diferencia.
     fuente: idem-draft
     ubicacion: "§2.6"
     url: https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt
     dificultad: intermedio
   - id: p-api-transaccion
     enunciado: |
-      Reemplazá en cobros.py las listas en memoria por una base sqlite3 (viene con Python): una tabla de claves con la clave primaria (cliente, clave) y una de cobros, escritas en la misma transacción. Probá que un reinicio del servidor entre los dos intentos no produce un cobro doble.
+      Reemplazá en cobros.py las listas en memoria por una base sqlite3 (viene con Python): una tabla de claves con la clave primaria (cliente, clave) y una de cobros, escritas en la misma transacción. Probá que un reinicio del servidor entre los dos intentos no produce un cobro doble. Vale porque acá el cobro es una fila de esa base: con un proveedor de pagos externo no alcanzaría.
     fuente: idem-draft
-    ubicacion: "§2.5 y §2.6"
+    ubicacion: "§2.6"
     url: https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt
     dificultad: avanzado
 
