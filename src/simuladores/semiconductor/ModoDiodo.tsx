@@ -39,7 +39,7 @@ export default function ModoDiodo(props: { tension: number; resistencia: number 
         <Grafica
           etiqueta={`Curva corriente contra tensión del diodo y recta de carga. Se cruzan en ${num(d.v, 3)} volts y ${prefijo(i, 'amperes')}.`}
           x={{ min: xMin, max: xMax, marcas: marcasLineales(xMin, xMax, 4), formato: (v) => corto(v), titulo: 'tensión en el diodo (V)' }}
-          y={{ min: -yMax * 0.08, max: yMax, marcas: marcasLineales(0, yMax / 1.15, 4), formato: (v) => prefijo(v, 'A', 2), titulo: 'corriente' }}
+          y={{ min: -yMax * 0.08, max: yMax, marcas: marcasLineales(0, yMax / 1.15, 4), formato: (v) => prefijo(v, 'A'), titulo: 'corriente' }}
           series={[{ puntos: curva, color: 'var(--color-area)' }, { puntos: recta, color: 'var(--sf-naranja)', guiones: true }]}
           marcas={[{ x: d.v, y: i }]}
         />
