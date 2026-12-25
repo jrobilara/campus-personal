@@ -34,6 +34,7 @@ const SIN_TEMAS = {
   'proyecto-final': 'Es el trabajo final: no lleva temas.',
   'programa-no-publicado': 'La universidad no publicó su programa.',
   'programa-sin-relevar': 'Programa sin verificar. Falta leer su programa.',
+  'fuera-de-alcance': 'Queda fuera del campus: no lleva temas.',
   'solo-por-nombre': 'Todavía no hay temas.',
 } as const;
 

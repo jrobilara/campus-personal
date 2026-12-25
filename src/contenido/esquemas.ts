@@ -392,7 +392,7 @@ export const esquemaMateriaPlan = z
     exigeCobertura: z.boolean(),
     programa: url.optional(),
     correlativas: z.array(codigoPlan).default([]),
-    motivo: z.enum(['idioma', 'computacion-transversal', 'practica', 'taller', 'electiva', 'proyecto-final', 'solo-por-nombre', 'programa-sin-relevar', 'programa-no-publicado']).optional(),
+    motivo: z.enum(['idioma', 'computacion-transversal', 'practica', 'taller', 'electiva', 'proyecto-final', 'fuera-de-alcance', 'solo-por-nombre', 'programa-sin-relevar', 'programa-no-publicado']).optional(),
   })
   .superRefine((m, ctx) => {
     if (m.exigeCobertura && !m.programa) ctx.addIssue({ code: 'custom', path: ['programa'], message: 'una materia que exige cobertura lleva la URL de su programa' });

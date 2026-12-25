@@ -32,6 +32,7 @@ describe('qué se dice de cada materia', () => {
     expect(explicarMateria({ exigeCobertura: true }, 0)).toBe('Todavía no hay temas.');
     expect(explicarMateria({ exigeCobertura: false, motivo: 'idioma' }, 0)).toMatch(/idioma/i);
     expect(explicarMateria({ exigeCobertura: false, motivo: 'solo-por-nombre' }, 0)).toBe('Todavía no hay temas.');
+    expect(explicarMateria({ exigeCobertura: false, motivo: 'fuera-de-alcance' }, 0)).toBe('Queda fuera del campus: no lleva temas.');
   });
   it('con temas no hace falta explicar, salvo que el vínculo sea solo por nombre', () => {
     expect(explicarMateria({ exigeCobertura: true }, 3)).toBeNull();
