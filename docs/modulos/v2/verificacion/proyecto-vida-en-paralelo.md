@@ -57,3 +57,13 @@ for h in (1, 4):
 ```
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abierto)
+
+## Cierre de ronda 2
+Sobre `bec87cf` (2026-12-25). Armado de nuevo desde una carpeta vacía: 8 `bien`, `Carrera` falla como debe, `Medir` dio 1,41 con 2 hilos; `hilos.py` 0,85 y 1,27 s; la orden de `sysconfig` imprimió `None`. Sin probar: Python sin GIL, Windows.
+H1, H2 y H3: **cerrados**. Quedan dos de redacción en `s-python` (con ambos cambios queda en 1149 caracteres, tope 1200).
+
+**H4 (menor, nuevo): «Ahí» apunta al Python equivocado.** Viene después de «en la habitual», y en 3.12 `sys._is_gil_enabled()` ni existe. actual «Ahí, `sys._is_gil_enabled()`»; nuevo «En la sin GIL, `sys._is_gil_enabled()`».
+
+**H5 (menor, nuevo): no dice que hay que guardar el programa.** actual «se usa `multiprocessing`. Probalo con `python3 hilos.py` (en Windows, `py`):»; nuevo «se usa `multiprocessing`. Para verlo, guardá esto como `hilos.py` y corré `python3 hilos.py` (en Windows, `py`):».
+
+Estado del proyecto: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)

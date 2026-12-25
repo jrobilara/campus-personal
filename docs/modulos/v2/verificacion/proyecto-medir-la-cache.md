@@ -56,3 +56,10 @@ Pasajes: Drepper y OSTEP, texto del PDF; Dive, cita por WebFetch. La «versión 
 - nuevo: «matriz y lista terminan sin el aviso «las sumas no coinciden»: en cada programa las dos formas de recorrer dan lo mismo»
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 0 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `bec87cf` (2026-12-25). Armado de nuevo desde una carpeta vacía (carga ≈11): `escalera` compila sin avisos y genera el gráfico (no volví a mirarlo); matriz 13 y 185 ms; lista 4, 11 y 528 ms.
+Fuentes: Drepper §3.2 (líneas de 64 bytes) y §3.3.2 (secuencial contra azar, prefetch, escalones de bordes no netos, TLB), texto del PDF ✅ · Dive §11.1 («share data between cores in a larger level three (L3) cache») y §11.3.1 (unas cinco veces, por el orden por filas), cita ✅ · OSTEP cap. 19 (la TLB es una caché de traducciones), texto del PDF, `Version 1.10` ✅. `python3` coherente.
+H1 y H2: **cerrados**.
+
+Estado del proyecto: APROBADO · 0 abiertos

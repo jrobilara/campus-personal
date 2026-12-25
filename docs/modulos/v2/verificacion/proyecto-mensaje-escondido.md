@@ -50,3 +50,12 @@ y cambiar `esconder(foto, f.read(), salida, getpass("Clave: "))` por `esconder(f
 **H6 (menor): dos errores comunes terminan en una pantalla de Python.** Carta guardada en ANSI (`UnicodeDecodeError`) y nombre mal escrito (`FileNotFoundError`). En `s-probar`, al final agregar: «Si sale `UnicodeDecodeError`, la carta no quedó en UTF-8: guardala de nuevo eligiendo esa codificación. `FileNotFoundError` es un nombre de archivo mal escrito.»
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 4 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `bec87cf` (2026-12-25). Armado de nuevo desde una carpeta vacía y corrido: `entran 179952 bytes de texto`; 179952 entran justo y 179953 no; 145 bytes, lectura, clave errada, claves distintas o vacías, máxima 1 y JPEG 95 dan lo que dice el texto. Windows sin probar.
+`-Scope Process`: leído en la doc de Microsoft (Set-ExecutionPolicy): «Affects only the current PowerShell session», se borra al cerrarla; una directiva de grupo se impone. ✅ `python`/`python3`: coherente (explicado en `s-entorno`).
+H1 a H6: **cerrados**.
+
+**H7 (menor, nuevo): `s-leer` ya no dice a qué archivo agregar el código.** actual «Al final, agregá:»; nuevo «Sumá a `esconder.py`:» (el detalle queda en 1197 caracteres, tope 1200).
+
+Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)

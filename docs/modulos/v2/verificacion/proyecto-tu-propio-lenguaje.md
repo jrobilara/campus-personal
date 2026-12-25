@@ -55,3 +55,16 @@ H5 y H6 probados; `pruebas.py` sigue en OK.
 **H7 (menor): 45 a 70 h no se sostiene con todo el código publicado**; la cifra es para escribirlo (lo dice `FUENTES`, no el proyecto). En `s-diseno`, al final del detalle agregar: «Las horas de este proyecto suponen que intentás cada paso antes de mirar el código; copiándolo es mucho menos.»
 
 Estado del proyecto: OBSERVADO (0 graves, 3 medios, 4 menores abiertos)
+
+## Cierre de ronda 2
+Sobre `bec87cf` (2026-12-25). Armado de nuevo desde una carpeta vacía: pruebas intermedias, `pruebas.py` OK y `adivina.chispa` ganado. Casos nuevos: número enorme (calculado y escrito), archivo no UTF-8, BOM, parámetro repetido y «recibe 1 dato»: todos dan un mensaje o corren.
+**MANUAL.md a ciegas:** como yo ya conocía el código, le di a un agente nuevo solo el ejemplo y las reglas de `s-diseno`. Su programa de 20 líneas corrió a la primera. Tuvo que adivinar, entre otras: cómo se usa `mostrar` (solo por el ejemplo), si hay `sino` (no lo usó), precedencia, `+` con números, si `azar` incluye los extremos y el menos unario. No es una persona.
+H1 a H7: **cerrados**.
+
+**H8 (menor, nuevo): las reglas no nombran `mostrar` ni `sino`.** En `s-diseno`: actual «y `=` la cambia; las llaves»; nuevo «y `=` la cambia; `mostrar x` escribe; `si` admite `sino { }`; las llaves».
+
+**H9 (menor, nuevo): la nota de las horas quedó dentro de las reglas del manual.** En `s-diseno` borrar « Las horas suponen intentar antes de copiar.» y agregar al final de `resumen`: « Las horas suponen que intentás cada paso antes de mirar el código.» Con H8 y H9, `s-diseno` queda en 1196 (tope 1200) y `resumen` en 216 (tope 240).
+
+**H10 (menor, nuevo): el mensaje de uso dice `python`.** En `chispa.py` (`s-arrancar`): actual «Uso: python chispa.py PROGRAMA.chispa»; nuevo «Uso: python3 chispa.py PROGRAMA.chispa».
+
+Estado del proyecto: OBSERVADO (0 graves, 0 medios, 3 menores abiertos)
