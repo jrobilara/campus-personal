@@ -61,3 +61,8 @@ Releído el diff y cotejado con el original. Cerrados: H1 (equipo apagado; 5.16 
 `y, con una portátil encendida, supedita la captura de memoria o la imagen a la autoridad judicial; recién después, para secuestrarla, le corta la energía<Cita f="res-232" loc="5.15" />. El orden importa: al cortar se pierde la memoria y un disco cifrado puede quedar inaccesible, así que lo que haga falta capturar se captura antes. Es el procedimiento de quien secuestra, no el tuyo: si la encontrás encendida y puede haber denuncia, no la apagues; aislala y llamá al perito.`
 
 Estado del tema: OBSERVADO · 2 abiertos
+
+## Cierre final (2026-12-24, director)
+H7 y H8: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

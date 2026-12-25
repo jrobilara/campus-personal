@@ -67,3 +67,8 @@ Releído el diff. H1 a H6 cerrados: el caso guarda los registros en otra máquin
 **H8 (menor): el desenlace contradice la opción nueva.** `practica.yaml`, `final-sin-mirar`. La opción buena ya "miró si entraron" y el desenlace dice "sin comprobar". `texto:` "Cerraste la puerta con una mirada rápida, sin revisar a fondo si ya había alguien adentro."
 
 Estado del tema: OBSERVADO · 2 abiertos
+
+## Cierre final (2026-12-24, director)
+H7 y H8: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
