@@ -123,4 +123,6 @@ No se dice por qué el satélite queda mal ubicado (el receptor busca su posici�
 
 D1 a D8: aplicados con el texto exacto. Las cifras de D3 y la fecha de D1, comprobadas además en sus fuentes por el director.
 
+Al armar el sitio faltaba la analogía obligatoria (regla I8) en ciencia argentina: la escribió el director. No afirma ningún hecho nuevo.
+
 Estado: APROBADA · 0 abiertos
