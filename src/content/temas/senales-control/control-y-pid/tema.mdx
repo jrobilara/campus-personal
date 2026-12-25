@@ -67,7 +67,7 @@ Los nombres: la **referencia** es lo que querés; el **error** es referencia men
 
 <SimControl modo="lazo" consigna="Con el lazo cerrado, subí la ganancia. ¿El error llega a cero alguna vez?" lazo="cerrado" kp={4} perturbacion={-10} />
 
-La referencia es 50. A lazo abierto, sin perturbación, clavás 50 porque conocés la planta exacta; con una perturbación de −10 quedás en 40. Con el lazo cerrado y $K_p = 4$ quedás en 40 sin perturbación y en 38 con ella: la perturbación ya no pesa 10 sino 2, pero aparece un error propio del control proporcional. Subiendo a $K_p = 49$ el error total baja a 1,2. Se achica, **no llega a cero**: para sostener la salida hace falta una orden, y una orden proporcional solo existe si hay error.
+La referencia es 50. A lazo abierto, sin perturbación, clavás 50 porque conocés la planta exacta; con una perturbación de −10 quedás en 40. Con el lazo cerrado y $K_p = 4$ quedás en 40 sin perturbación y en 38 con ella: la perturbación ya no pesa 10 sino 2, pero aparece un error propio del control proporcional. Subiendo a $K_p = 49$ el error total baja a 1,2. Se achica, **no llega a cero**: en una planta como esta, para sostener la salida hace falta una orden, y una orden proporcional solo existe si hay error.
 
 <Analogia titulo="Las tres voces del que maneja">
 
@@ -77,7 +77,7 @@ Manejando a velocidad fija: la voz del presente dice "vas lento, acelerá según
 
 <SimControl modo="pid" consigna="Poné ki en cero y mirá dónde se queda. Después subí kp de a poco hasta que las oscilaciones dejen de apagarse." kp={3} ki={0.3} kd={0} />
 
-Con los valores de arranque el sistema se pasa 11,8 % y se asienta en unos 11,4 s. Sin integral se queda en 0,750. Con $k_i = 0$ y $k_p = 9$ ya no se asienta: la planta responde con 2 s de retardo, como el caño.
+Con los valores de arranque el sistema se pasa 11,8 % de lo pedido (el **sobrepico**, *overshoot*) y se asienta en unos 11,4 s: desde ahí queda siempre a menos del 2 % de la referencia. Sin integral se queda en 0,750. Con $k_i = 0$ y $k_p = 9$ ya no se asienta: la planta responde con 2 s de retardo, como el caño.
 
 <Ojo titulo="Más ganancia no es más precisión">
 
@@ -112,6 +112,8 @@ Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cit
 ### Retardo y estabilidad
 
 Un retardo de $L$ segundos no cambia cuánto pasa de cada frecuencia, pero atrasa la fase en $\omega L$<Cita f="astrom" loc="§9.4" />. Cuando la corrección llega media vuelta tarde, empuja en la dirección equivocada: si además llega con fuerza suficiente, la oscilación no se apaga. El **margen de fase** mide cuánto atraso extra aguanta el lazo antes de eso<Cita f="astrom" loc="§9.3" />.
+
+Por eso, a más retardo, menos ganancia. En el simulador, pasar el retardo de 2 a 4 s baja el «Kp crítico» de 8,50 a 4,59. En la ducha es lo mismo: girá poco y esperá a que llegue el agua antes de volver a corregir. La otra salida es acortar el retardo, por ejemplo midiendo más cerca del actuador.
 
 ### Saturación y windup
 
@@ -168,7 +170,7 @@ Ojo: llevar una planta real hasta la oscilación puede ser peligroso o romper al
 
 <Profundizar titulo="Lazo cerrado como función de transferencia">
 
-Con $P(s)$ la planta y $C(s) = k_p + k_i/s + k_d s$ el controlador, de referencia a salida queda $PC/(1+PC)$<Cita f="astrom" loc="§10.1, ec. 10.2" />. Con proporcional sola, el error ante un escalón es $1/(1 + k_p P(0))$: para la planta del simulador, $P(0) = 1$ y con $k_p = 3$ da 0,25. Las raíces de $1 + PC = 0$ (los polos del lazo cerrado) deciden la estabilidad. Cómo se leen está en [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/).
+Con $P(s)$ la planta y $C(s) = k_p + k_i/s + k_d s$ el controlador, de referencia a salida queda $PC/(1+PC)$<Cita f="astrom" loc="§10.1, ec. 10.2" />. Con proporcional sola, el error ante un escalón es $1/(1 + k_p P(0))$: para la planta del simulador, $P(0) = 1$ y con $k_p = 3$ da 0,25. Si la planta ya acumula por su cuenta, como la posición de un motor, $P(0)$ es infinito y ese error se anula aun sin parte integral. Las raíces de $1 + PC = 0$ (los polos del lazo cerrado) deciden la estabilidad. Cómo se leen está en [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/).
 
 </Profundizar>
 

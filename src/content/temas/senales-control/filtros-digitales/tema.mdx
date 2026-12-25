@@ -128,7 +128,7 @@ Si los coeficientes de un FIR son simétricos, todas las frecuencias salen atras
 
 ### Diseñar un pasabajos por ventana
 
-El pasabajos ideal tiene una respuesta al impulso con forma de **sinc** ($\sin x / x$) que no termina nunca. Recortarla de golpe deja ondulaciones (Gibbs otra vez). Multiplicar el recorte por una **ventana** suave, como la de Blackman, lo arregla<Cita f="smith-dsp" loc="cap. 16" />.
+El pasabajos ideal tiene una respuesta al impulso con forma de **sinc** ($\sin x / x$) que no termina nunca. Recortarla de golpe deja ondulaciones (Gibbs otra vez). Multiplicar el recorte por una **ventana** suave, como la de Blackman, las baja muchísimo<Cita f="smith-dsp" loc="cap. 16" />.
 
 ```python
 import math, cmath
@@ -167,7 +167,7 @@ recortada a 20 Hz: 0.061 dB | peor entre 80 y 500 Hz: -32.2 dB
 blackman a 20 Hz: 0.0 dB | peor entre 80 y 500 Hz: -75.6 dB
 ```
 
-Los dos dejan pasar 20 Hz. Con ventana, lo que está lejos del corte queda unos 40 dB más abajo que recortando a secas. Librerías como SciPy ya traen este método<Cita f="scipy-firwin" />.
+Los dos dejan pasar 20 Hz. Con ventana, lo que está lejos del corte queda unos 40 dB más abajo que recortando a secas. El precio está cerca del corte: la ganancia tarda unos 24 Hz en caer de 0,9 a 0,1, contra unos 9 Hz sin ventana. Para angostar esa **transición** hacen falta más coeficientes, o sea más cuentas y más retardo. Librerías como SciPy ya traen este método<Cita f="scipy-firwin" />.
 
 ### La transformada Z, en dos párrafos
 

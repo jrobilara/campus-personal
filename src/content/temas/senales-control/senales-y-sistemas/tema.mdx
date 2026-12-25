@@ -99,7 +99,7 @@ La respuesta al impulso es una receta: "a cada cosa que entra, repetila ahora en
 
 <SimSenal modo="convolucion" consigna="Movés el cursor de 0 a 9: ¿en qué muestra la salida llega al máximo y por qué dura más que la entrada?" entrada="pulso" largoPulso={5} respuesta="promedio" largoRespuesta={5} />
 
-Con un pulso de 5 muestras y un promedio de 5, la salida sube de a 0,2, toca 1,000 en la muestra 4 y baja igual. Dura 9 muestras: las 5 de la entrada más las 5 de la respuesta, menos 1. Cambiá la respuesta a exponencial con $a = 0{,}8$: en la muestra 4 vale 0,672, en la 9 todavía 0,220 y en teoría no termina nunca.
+Con un pulso de 5 muestras y un promedio de 5, la salida sube de a 0,2, toca 1,000 en la muestra 4 y baja igual. Dura 9 muestras: las 5 de la entrada más las 5 de la respuesta, menos 1. Cambiá la respuesta a exponencial con $a = 0{,}8$ (cada muestra de la cola vale 0,8 de la anterior: 0,2, 0,16, 0,128…): en la muestra 4 la salida vale 0,672, en la 9 todavía 0,220 y en teoría no termina nunca.
 
 <Ojo titulo="Lineal no quiere decir recta">
 
@@ -117,7 +117,7 @@ Una señal **continua** $x(t)$ existe en todo instante. Una **discreta** $x[n]$ 
 
 Su **energía** es la suma de los cuadrados, $E = \sum_n |x[n]|^2$ (una integral en continuo), y su **potencia** es la energía promedio por muestra. Un pulso tiene energía finita. Una señal periódica que no sea nula tiene energía infinita pero potencia finita, y con las señales aleatorias suele pasar lo mismo<Cita f="staelin" loc="Lecture 1" />. Un pulso de altura 1 y 5 muestras tiene energía 5. Una senoide de amplitud $A$ tiene potencia $A^2/2$.
 
-Las dos señales de prueba son el **impulso** $\delta[n]$ (vale 1 en $n = 0$ y 0 en el resto) y el **escalón** $u[n]$ (0 antes de $n = 0$ y 1 desde ahí). El escalón es la suma acumulada del impulso, y el impulso es la resta de dos escalones vecinos: $\delta[n] = u[n] - u[n-1]$<Cita f="mit-6007" loc="Lecture 3" />.
+Las dos señales de prueba son el **impulso** $\delta[n]$ (vale 1 en $n = 0$ y 0 en el resto) y el **escalón** $u[n]$ (0 antes de $n = 0$ y 1 desde ahí). El escalón es la suma acumulada del impulso, y el impulso es la resta de dos escalones vecinos: $\delta[n] = u[n] - u[n-1]$<Cita f="mit-6007" loc="Lecture 3" />. En continuo, el impulso $\delta(t)$ es el límite de un pulso de área 1 cada vez más angosto y más alto: lo que cuenta es su área, no su altura<Cita f="mit-6007" loc="Lecture 3" />.
 
 ### Las cuatro preguntas que se le hacen a una caja
 
@@ -162,7 +162,7 @@ En un sistema LTI, $h$ lo dice todo<Cita f="mit-6007" loc="Lecture 5" />:
 - Es **causal** si $h[n] = 0$ para $n$ negativo.
 - Es **estable** si la suma de $|h[n]|$ es finita. El promedio de 5 suma 1. La suma acumulada tiene $h = u[n]$, que suma sin parar: inestable.
 
-La **respuesta al escalón** $s[n]$ es otra señal: la suma acumulada de $h$, y $h[n] = s[n] - s[n-1]$. Con $h$ exponencial de $a = 0{,}8$, $h[0] = 0{,}2$ y $h[4] = 0{,}082$, mientras que $s[4] = 0{,}672$ y $s[9] = 0{,}893$. Si medís con un escalón (encender algo) y lo usás como $h$, calculás mal todo lo demás.
+La **respuesta al escalón** $s[n]$ es otra señal: la suma acumulada de $h$, y $h[n] = s[n] - s[n-1]$. Con la exponencial de antes, $h[n] = 0{,}2 \cdot 0{,}8^n$, $h[0] = 0{,}2$ y $h[4] = 0{,}082$, mientras que $s[4] = 0{,}672$ y $s[9] = 0{,}893$. Si medís con un escalón (encender algo) y lo usás como $h$, calculás mal todo lo demás.
 
 El mismo dibujo aparece en un [circuito RC](/campus-personal/electronica/capacitores-rc-y-rl/): al escalón responde subiendo con $1 - e^{-t/\tau}$ y al impulso, con una exponencial que decae.
 
@@ -174,7 +174,7 @@ Si la salida de una entra a la otra (**cascada**), el conjunto es un solo sistem
 
 Si a un sistema LTI estable le entra una senoide que viene desde siempre, sale una senoide **de la misma frecuencia**, con otra amplitud y otra fase<Cita f="mit-6003" loc="Lecture 9" />. La razón está en la suma: son copias corridas de la misma senoide, y sumarlas da otra de igual frecuencia.
 
-Probalo con un promedio de 2 muestras, $y[n] = (x[n] + x[n-1])/2$. La entrada es 1, 0, −1, 0, 1… (cuatro muestras por ciclo) y viene desde siempre: la muestra anterior a ese primer 1 vale 0. Entonces sale 0,5, 0,5, −0,5, −0,5, 0,5…: mismo período, amplitud 0,71 y atrasada media muestra. Con 1, −1, 1, −1… sale cero: esa frecuencia la borra. Cuánto deja pasar de cada frecuencia es la **respuesta en frecuencia**, la puerta a [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/). Al encender la senoide, en cambio, hay un rato de transitorio.
+Probalo con un promedio de 2 muestras, $y[n] = (x[n] + x[n-1])/2$. La entrada es 1, 0, −1, 0, 1… (cuatro muestras por ciclo) y viene desde siempre: la muestra anterior a ese primer 1 vale 0. Entonces sale 0,5, 0,5, −0,5, −0,5, 0,5…: mismo período, amplitud 0,71 y atrasada media muestra. Con 1, −1, 1, −1… sale cero: esa frecuencia la borra. Cuánto deja pasar de cada frecuencia, y cuánto la atrasa, es la **respuesta en frecuencia**, la puerta a [Fourier y Laplace](/campus-personal/senales-control/fourier-y-laplace/). Al encender la senoide, en cambio, hay un rato de transitorio.
 
 <Profundizar titulo="Volviendo al aplauso">
 

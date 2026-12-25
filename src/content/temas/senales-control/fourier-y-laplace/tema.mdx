@@ -127,7 +127,7 @@ Antes de las calculadoras, para multiplicar números grandes se pasaba a logarit
 
 <SimTransitorio modo="filtro" consigna="Poné la frecuencia en diez veces la de corte (unos 15 915 Hz) y anotá la ganancia en dB. Después en cien veces (unos 159 155 Hz): ¿cuántos dB más perdiste?" resistencia={1000} capacidadNf={100} frecuencia={1591} />
 
-Ese circuito RC tiene un solo **polo**, y de él salen las dos cosas que ves: hasta la frecuencia de corte deja pasar casi todo, y mucho después pierde unos 20 dB cada vez que la frecuencia se multiplica por diez.
+Ese circuito RC tiene un solo **polo**, y de él salen las dos cosas que ves: muy por debajo de la frecuencia de corte deja pasar casi todo (en el corte, el 71 % de la amplitud), y muy por encima pierde unos 20 dB cada vez que la frecuencia se multiplica por diez.
 
 </Intuicion>
 
@@ -161,7 +161,7 @@ $j$ es la unidad imaginaria y $e^{j\theta} = \cos\theta + j\sin\theta$. $X(f)$ e
 
 </Formula>
 
-Su propiedad estrella para sistemas LTI: la **convolución** en el tiempo es un **producto** en frecuencia, $Y(f) = H(f)\,X(f)$<Cita f="mit-6007" loc="Lecture 9" />. La suma de ecos de [Señales y sistemas](/campus-personal/senales-control/senales-y-sistemas/) se vuelve una multiplicación por frecuencia. (Con muestras finitas se usa la DFT, que está en [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/). Ojo: multiplicar dos DFT da una convolución **circular**, donde la cola del final reaparece al principio; para obtener la suma de ecos hay que completar antes las dos señales con ceros hasta $L + M - 1$ muestras<Cita f="smith-dsp" loc="cap. 9, Convolution via the Frequency Domain" />.)
+Su propiedad estrella para sistemas LTI: la **convolución** en el tiempo es un **producto** en frecuencia, $Y(f) = H(f)\,X(f)$<Cita f="mit-6007" loc="Lecture 9" />. $X$ e $Y$ son las transformadas de la entrada y de la salida, y $H$, la de la respuesta al impulso $h$: es la **respuesta en frecuencia** (*frequency response*), que dice cuánto cambia el sistema la amplitud y la fase de cada senoide. La suma de ecos de [Señales y sistemas](/campus-personal/senales-control/senales-y-sistemas/) se vuelve una multiplicación por frecuencia. (Con muestras finitas se usa la DFT, que está en [Señales: frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/). Ojo: multiplicar dos DFT da una convolución **circular**, donde la cola del final reaparece al principio; para obtener la suma de ecos hay que completar antes las dos señales con ceros hasta $L + M - 1$ muestras<Cita f="smith-dsp" loc="cap. 9, Convolution via the Frequency Domain" />.)
 
 ### Distorsión armónica total
 
@@ -183,12 +183,12 @@ Es una transformada de Fourier de la señal multiplicada por $e^{-\sigma t}$, as
 
 La regla útil: la transformada de $x'(t)$ es $sX(s) - x(0)$<Cita f="swarthmore" loc="First Derivative" />. La condición inicial aparece sola.
 
-Un RC con fuente de $V_f = 5$ V y el capacitor ya cargado a $v_0 = 2$ V cumple $RC\,v' + v = V_f$. Con $\tau = RC$:
+Un RC con fuente de $V_f = 5$ V y el capacitor ya cargado a $v_0 = 2$ V cumple $RC\,v' + v = V_f$. De la tabla hacen falta dos renglones, que salen de la integral de arriba: la constante 1 se transforma en $1/s$, y $e^{-at}$, en $1/(s+a)$. Con $\tau = RC$ y $V(s)$ la transformada de $v(t)$:
 
 1. Transformando: $\tau\,(sV - v_0) + V = V_f/s$.
 2. Despejando: $V = \dfrac{V_f/s + \tau v_0}{1 + \tau s}$.
-3. En fracciones simples: $V = \dfrac{V_f}{s} + \dfrac{v_0 - V_f}{s + 1/\tau}$.
-4. Volviendo: $v(t) = 5 - 3\,e^{-t/\tau}$.
+3. En fracciones simples, o sea partido en sumandos que estén en la tabla (comprobalo sacando denominador común): $V = \dfrac{V_f}{s} + \dfrac{v_0 - V_f}{s + 1/\tau}$.
+4. Volviendo, con $a = 1/\tau$ en el segundo término: $v(t) = 5 - 3\,e^{-t/\tau}$.
 
 En $t = \tau$ da 3,90 V. Si te olvidás de la carga inicial te da 3,16 V. Es el mismo resultado que por el camino de [Integrales y ecuaciones diferenciales](/campus-personal/matematica-fisica/integrales-y-edo/), sin adivinar la forma de la solución.
 
@@ -211,7 +211,7 @@ El **teorema del valor final**, $\lim_{t\to\infty} x(t) = \lim_{s\to 0} sX(s)$, 
 
 ### El diagrama de Bode
 
-Se evalúa $H$ en $s = j\omega$ y se dibujan la ganancia en dB y la fase contra la frecuencia en escala logarítmica<Cita f="astrom" loc="§8.4" />. Para $H = 1/(1 + j\omega/\omega_c)$:
+Poner $s = j\omega$, con $\omega = 2\pi f$, es preguntarle al sistema qué le hace a una senoide de frecuencia $f$. Se dibujan la ganancia $|H|$ y la fase contra la frecuencia, en escala logarítmica<Cita f="astrom" loc="§8.4" />. La ganancia suele darse en decibeles: $20\log_{10}|H|$. Es 20 y no 10 porque $|H|$ compara amplitudes, y la potencia va con el cuadrado. Para $H = 1/(1 + j\omega/\omega_c)$:
 
 | Frecuencia | Ganancia | Fase |
 |---|---|---|

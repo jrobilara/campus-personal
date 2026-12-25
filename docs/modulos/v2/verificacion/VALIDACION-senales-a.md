@@ -282,3 +282,9 @@ $P(0) = 1$ y con $k_p = 3$ da 0,25.
 ```text
 $P(0) = 1$ y con $k_p = 3$ da 0,25. Si la planta ya acumula por su cuenta, como la posición de un motor, $P(0)$ es infinito y ese error se anula aun sin parte integral.
 ```
+
+## Cierre (2026-12-25, director)
+
+Los 16 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
