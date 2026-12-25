@@ -79,6 +79,18 @@ fuentes:
     titulo: "Ley 27.078, Argentina Digital (texto actualizado)"
     ubicacion: "art. 12 y art. 28"
     url: https://www.argentina.gob.ar/normativa/nacional/ley-27078-239771/actualizacion
+  - id: ley-19798
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 19.798, Nacional de Telecomunicaciones (texto actualizado)"
+    ubicacion: "art. 6"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-19798-31922/actualizacion
+  - id: ieee-8023ab
+    tipo: doc-oficial
+    autor: "IEEE 802.3ab, grupo de trabajo"
+    titulo: "Presentación sobre la codificación de 1000BASE-T"
+    edicion: "noviembre de 1997"
+    url: https://www.ieee802.org/3/ab/public/nov97/geoff1.pdf
 fechaVerificacion: 2026-12-25
 ---
 
@@ -112,7 +124,7 @@ De noche podés mandar un mensaje con una linterna de dos formas: subiendo y baj
 
 En **AM** (*amplitude modulation*) el mensaje es la altura de la onda. En **FM** (*frequency modulation*) es la frecuencia: la altura queda fija. El ruido de un motor se suma sobre todo como cambios de altura. El receptor de FM recorta la altura antes de leer el mensaje (con un **limitador**), así que buena parte de ese ruido se va<Cita f="montana-fm" />.
 
-<SimSenal modo="modulacion" consigna="Con AM, subí el índice de 0,5 a 1,5 y mirá cuándo se rompe el dibujo. Después pasá a FM y buscá, cerca de 2,4, dónde desaparece la portadora." tipo="am" indice={0.5} portadoraKhz={1000} moduladoraKhz={5} />
+<SimSenal modo="modulacion" consigna="Con AM, subí el índice de 0,5 a 1,5 y mirá cuándo se rompe el dibujo. Pasá a FM, buscá cerca de 2,4 dónde desaparece la portadora y comprobalo con «Ir al primer cero de J₀»." tipo="am" indice={0.5} portadoraKhz={1000} moduladoraKhz={5} />
 
 En el espectro de AM con un tono aparecen tres rayas: la portadora y una a cada lado, las **bandas laterales**. La portadora no cambia con el mensaje: la información está en las laterales<Cita f="pauly-am-fm" loc="Lecture 6" />.
 
@@ -176,7 +188,7 @@ $R_s$ son símbolos por segundo (**baudios**) y $R_b$ bits por segundo.
 
 </Formula>
 
-Con 1000 baudios y 16 símbolos salen 4000 bit/s. Ejemplo real: en Ethernet 1000BASE-T un símbolo dura 8 ns y lleva 2 bits de datos<Cita f="pysdr-dig" />: son 125 millones de símbolos y 250 Mbit/s en cada par de hilos que los lleve.
+Con 1000 baudios y 16 símbolos salen 4000 bit/s. Ejemplo real: en Ethernet 1000BASE-T un símbolo dura 8 ns (125 millones por segundo) y lleva 2 bits de datos en cada par de hilos<Cita f="pysdr-dig" />, o sea 250 Mbit/s por par. Usa los cuatro pares a la vez, en los dos sentidos, y así llega a 1000 Mbit/s. Cada par maneja 5 niveles de tensión y no solo 4: el quinto nivel da margen para corregir errores<Cita f="ieee-8023ab" />.
 
 El dibujo de los símbolos posibles en un plano (amplitud y fase) es la **constelación**. El ruido convierte cada punto en una nube. Con 16QAM los puntos están más apretados que con 4 (QPSK): llevan el doble de bits y necesitan una señal mucho más limpia<Cita f="pysdr-dig" />. Con la misma señal y el mismo ruido, más puntos no siempre es más rápido: si los errores se disparan, se pierde lo ganado. Se suele repartir los bits de modo que puntos vecinos difieran en uno solo (**código Gray**)<Cita f="pauly-digital" loc="Lecture 17" />.
 
@@ -227,7 +239,7 @@ Con 7 dB hay menos de un error cada mil bits; con 0 dB, casi 8 cada cien. El tec
 | Tiempo (**TDM**, **TDMA**) | cada uno usa todo el canal por turnos | <Cita f="mit-602" loc="§15.3" /> |
 | Código (**CDMA**) | todos a la vez y en la misma franja, cada uno con un código que el receptor sabe separar; los códigos ortogonales simples piden estar sincronizados | <Cita f="pauly-digital" loc="Lecture 19" /> |
 
-**OFDM** parte un canal ancho en muchas subportadoras angostas, separadas justo para no pisarse (**ortogonales**). Cada una sufre el canal casi parejo y se corrige fácil. Lo usan WiFi y LTE<Cita f="pauly-digital" loc="Lecture 10" />. Las cuentas de un WiFi 802.11a: canal de 20 MHz con 64 subportadoras, separadas 312,5 kHz; 48 llevan datos. Con 64QAM (6 bits) y 3/4 de bits útiles, un símbolo de 4 µs (incluido su prefijo de guarda) da $48 \times 6 \times 0{,}75 / 4\,\mu s = 54$ Mbit/s<Cita f="pauly-digital" loc="Lecture 10" />.
+**OFDM** parte un canal ancho en muchas subportadoras angostas, separadas justo para no pisarse (**ortogonales**). Cada una sufre el canal casi parejo y se corrige fácil. Lo usan WiFi y LTE<Cita f="pauly-digital" loc="Lecture 10" />. Las cuentas de un WiFi 802.11a: canal de 20 MHz con 64 subportadoras, separadas 312,5 kHz; 48 llevan datos. Con 64QAM (6 bits) y 3/4 de bits útiles, un símbolo de 80 muestras a 20 MHz (64 más 16 de prefijo de guarda), o sea 4 µs, da $48 \times 6 \times 0{,}75 / 4\,\mu s = 54$ Mbit/s<Cita f="pauly-digital" loc="Lecture 10" />.
 
 ### Corregir sin pedir de nuevo
 
@@ -235,7 +247,7 @@ Un **código corrector** agrega bits de más, calculados a partir de los datos, 
 
 <Ojo titulo="Recibir sí, transmitir con permiso">
 
-Escuchar y simular lo podés hacer. **Transmitir** es otra cosa: en Argentina, usar frecuencias del espectro pide autorización o permiso<Cita f="ley-27078" loc="art. 12 y 28" />, y en casi todos los países hay reglas parecidas. Lo que no necesita trámite propio (el router WiFi, un control remoto) usa bandas y potencias reservadas para eso, en equipos hechos para cumplirlas. No armes un transmisor por tu cuenta sin saber en qué banda, con qué potencia y con qué permiso.
+Escuchar y simular lo podés hacer. **Transmitir** es otra cosa: en Argentina, instalar y usar un medio o sistema de telecomunicaciones pide autorización previa, salvo los cableados que quedan dentro de tu propiedad<Cita f="ley-19798" loc="art. 6" />, y usar frecuencias pide además autorización o permiso<Cita f="ley-27078" loc="arts. 12 y 28" />. Que un equipo comprado, como el router WiFi, no te pida ningún trámite no significa que puedas emitir lo que quieras. No armes ni modifiques un transmisor sin averiguar antes en ENACOM en qué banda, con qué potencia y con qué permiso.
 
 </Ojo>
 

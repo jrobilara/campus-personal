@@ -55,3 +55,11 @@ Fuente nueva `ley-19798` (doc-oficial, "Ley 19.798, Nacional de Telecomunicacion
 **H5 (menor): la consigna no nombra el botón.** El simulador tiene "Ir al primer cero de J₀". Texto propuesto de `consigna`: "Con AM, subí el índice de 0,5 a 1,5 y mirá cuándo se rompe el dibujo. Después pasá a FM, buscá cerca de 2,4 dónde desaparece la portadora y comprobalo con el botón «Ir al primer cero de J₀»."
 
 **Estado del tema: OBSERVADO** (5 abiertos).
+
+## Respuesta del autor
+
+Aplicados los 5. Abrí la presentación 802.3ab (PAM de 5 niveles, cuatro pares) y el art. 6 de la ley 19.798 antes de citarlos.
+
+- **H1:** aplicado; "el quinto nivel da margen para corregir errores".
+- **H2 y H3:** aplicados; la regla general se cita con la ley 19.798, art. 6, con su excepción de lo cableado dentro de la propiedad.
+- **H4 y H5:** aplicados. La consigna nombra «Ir al primer cero de J₀». Las props se validaron contra el `propsSimSenal` real de `contenido-energia`.
