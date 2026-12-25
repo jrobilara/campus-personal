@@ -15,15 +15,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
 | Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
-| Informática: 9 temas y 4 proyectos APROBADOS; chequeo completo corriendo (`scratchpad/t3/`) | contenido/informatica | director | mirar resultado, merge a main, push, prueba en vivo |
-| Redes: 7 temas validados; 4 proyectos escritos, en contraste | contenido/redes | verif. a299ccc1bd10f723b · autor a5fea390c15934862 | corregir, Opus de proyectos (red de oficina y bóveda), cobertura, publicar. Sumar informatica/sistemas-de-numeracion al pendrive |
-| IA 4-6 APROBADOS; 1-3 en ronda 2 | contenido/ia | verif. a99766c795ffe40eb · autor a97c39030f8bcbc3d | cerrar; validación Opus del área; proyectos |
-| Mate-física: 6 de 7 APROBADOS | contenido/ampliacion | — | — |
-| Campos, combinatoria, muestreo y ANOVA, en contraste | contenido/ampliacion | verif. aa49641ef8d700dd3 · autor a0ea0450359709f76 | corregir |
-| Análisis de datos: series, modelo relacional, warehouse, en contraste | contenido/ampliacion | verif. a6d8c303708ba65b9 · autor a1640e65b879c2a96 | corregir |
-| Software: diseño, pruebas, Git, escribiéndose | contenido/ampliacion | a4495014dc9fc994f | verificar |
+| Informática: 9 temas y 4 proyectos APROBADOS; chequeo completo hecho (2 e2e cortadas por tiempo, repetidas en verde, f3697ed); Opus revisando los proyectos | contenido/informatica | Opus a46bacfffa7a2867f | aplicar sus cambios, build y unit, merge a main, push, prueba en vivo |
+| Redes: 7 temas validados; 4 proyectos corrigiéndose (1 grave) | contenido/redes | autor a5fea390c15934862 · verif. a299ccc1bd10f723b | ronda 2, Opus de proyectos, cobertura, publicar. Sumar informatica/sistemas-de-numeracion al pendrive |
+| IA: 6 temas APROBADOS (db4fada) | contenido/ia | — | validación Opus del área; 4 proyectos |
+| Mate-física (7), análisis de datos (3), combinatoria y ANOVA: APROBADOS | contenido/ampliacion | — | validación Opus |
+| Software: diseño, pruebas, Git, en contraste | contenido/ampliacion | verif. af0c4e24327465d33 · autor a4495014dc9fc994f | corregir |
+| APIs, datos distribuidos, scripting, virtualización, escribiéndose | contenido/ampliacion | a3192b4d2b2796085 | verificar |
+| Monte Carlo, soporte remoto, activos, escribiéndose | contenido/ampliacion | a74720cf343ffe70b | verificar |
 
-EN COLA (tramo 3): monte-carlo-markov-y-colas + soporte (2) · arquitecturas (2) + servidores (2) · software: requisitos, gestión, plata-normas (cortos). Después: tramo 4 (cultura general) y tramo 5 (SPEC-2).
+EN COLA: validación Opus de IA · proyectos de IA · software: requisitos, gestión, plata-normas (cortos) · proyectos del tramo 3. Después: tramo 4 (cultura general) y tramo 5 (SPEC-2).
 
 Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).
 Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).
