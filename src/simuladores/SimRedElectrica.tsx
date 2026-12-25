@@ -103,7 +103,7 @@ function Transporte(p: De<'transporte'>) {
           const x = transporte(potencia, v, ohm, fp);
           return (
             <div key={v} className={`sim-red-electrica-barra${v === tension ? ' elegida' : ''}`} aria-hidden="true">
-              <span>{corto(v, 1)} kV{v === tension ? ' ◀' : ''}</span>
+              <span>{corto(v, 1)} kV{v === tension ? ' ◀︎' : ''}</span>
               <span className="sim-red-electrica-riel"><i className="sim-red-electrica-relleno" style={{ width: `${Math.min(100, x.perdidasPct)}%` }} /></span>
               <span>{x.viable ? `${num(x.perdidasPct, x.perdidasPct < 10 ? 2 : 0)} %` : 'no va'}</span>
             </div>
