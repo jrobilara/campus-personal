@@ -1,0 +1,332 @@
+titulo: "El eco de tu pieza"
+resumen: "Escuchá tu voz como si estuvieras en el baño, en la escalera o en la cocina, con ecos que grabaste vos y la convolución programada a mano."
+area: senales-control
+temas:
+  - senales-control/senales-y-sistemas
+  - senales-control/fourier-y-laplace
+  - senales-control/filtros-digitales
+tipo: datos
+magnitud: chico
+horas: { min: 4, max: 6 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Celular, PC con Python y un globo" }
+dificultad: intermedio
+materiales:
+  - { nombre: "Celular o grabador que exporte WAV PCM de 16 bits y deje apagar la reducción de ruido y el volumen automático" }
+  - { nombre: "Un globo, o dos tablitas de madera para golpear", nota: "El golpe tiene que ser corto y fuerte" }
+  - { nombre: "PC con Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Auriculares o parlante para escuchar el resultado" }
+prerrequisitos:
+  - "Escribir funciones y listas en Python y correr un archivo desde la terminal"
+  - "Saber qué es una frecuencia de muestreo"
+pasos:
+  - id: s-grabar
+    titulo: "Grabá el golpe en tres lugares"
+    detalle: |-
+      Elegí tres lugares que suenen distinto, por ejemplo baño, escalera y cocina. En cada uno poné el celular a un par de metros, apagá la reducción de ruido y el volumen automático, grabá en WAV de 16 bits y reventá un globo (o golpeá las tablitas) una sola vez. Quedate callado y quieto hasta que termine el eco y **un segundo más**: ese silencio final sirve para medir el ruido del lugar.
+
+      Si la forma de onda toca el tope, alejá el celular y repetí. Nombrá los archivos `golpe_bano.wav`, `golpe_escalera.wav` y `golpe_cocina.wav` (si usás otros lugares, cambiá la lista en los programas).
+
+      Lo que grabaste se aproxima a la **respuesta al impulso** del lugar: lo que devuelve ante un golpe instantáneo. No es exacta: el globo no es un impulso ideal y el celular también colorea el sonido.
+    fuente: smith-conv
+  - id: s-voz
+    titulo: "Grabá tu voz en el lugar más apagado"
+    detalle: |-
+      Metete en un placard con ropa, o hablá de cerca entre almohadones, y grabá unos 5 segundos de voz en `voz.wav`, con el mismo celular y la **misma frecuencia de muestreo** que los golpes. Cuanto menos eco propio tenga, más se va a notar el de los otros lugares.
+
+      La idea de fondo: si el lugar se porta como un sistema lineal e invariante en el tiempo (nada se mueve, nada satura), la voz dentro de ese lugar es la convolución de tu voz seca con su respuesta al impulso.
+  - id: s-wav
+    titulo: "Leé y escribí archivos WAV"
+    detalle: |-
+      Poné los WAV en una carpeta y creá ahí `eco.py`. `leer` devuelve una lista de números entre −1 y 1 y la frecuencia de muestreo; si el archivo es estéreo toma un solo canal. `guardar` hace el camino inverso y recorta lo que se pase.
+
+      `eco.py`:
+
+      ```python
+      import array, cmath, functools, math, operator, sys, wave
+
+      def leer(ruta):
+          with wave.open(ruta, "rb") as w:
+              if w.getsampwidth() != 2:
+                  raise ValueError(f"{ruta}: el WAV tiene que ser PCM de 16 bits")
+              canales, fs = w.getnchannels(), w.getframerate()
+              crudo = array.array("h", w.readframes(w.getnframes()))
+          if sys.byteorder == "big":
+              crudo.byteswap()
+          return [v / 32768 for v in crudo[::canales]], fs
+
+      def guardar(ruta, x, fs):
+          datos = array.array("h", (round(max(-1.0, min(1.0, v)) * 32767) for v in x))
+          if sys.byteorder == "big":
+              datos.byteswap()
+          with wave.open(ruta, "wb") as w:
+              w.setnchannels(1)
+              w.setsampwidth(2)
+              w.setframerate(fs)
+              w.writeframes(datos.tobytes())
+      ```
+    fuente: py-wave
+  - id: s-recortar
+    titulo: "Recortá cada golpe"
+    detalle: |-
+      Antes del golpe hay silencio y después del eco, ruido: los dos sobran. `rms` mide el valor eficaz de un tramo. `recortar` quita el nivel continuo, arranca 1 ms antes de la primera muestra que llega a un cuarto del pico, avanza de a 50 ms mientras el tramo siga a más del doble del ruido (el de los últimos 0,5 s) y apaga suavemente el final.
+
+      Agregá al final de `eco.py`:
+
+      ```python
+      def rms(x):
+          return math.sqrt(sum(v * v for v in x) / len(x))
+
+      def recortar(x, fs):
+          media = sum(x) / len(x)
+          x = [v - media for v in x]
+          pico = max(abs(v) for v in x)
+          inicio = next(i for i, v in enumerate(x) if abs(v) >= 0.25 * pico)
+          inicio = max(0, inicio - fs // 1000)
+          ruido = rms(x[-fs // 2:])
+          ancho = fs // 20
+          fin = inicio + ancho
+          while fin + ancho <= len(x) and rms(x[fin:fin + ancho]) > 2 * ruido:
+              fin += ancho
+          respuesta = x[inicio:fin]
+          cola = min(ancho, len(respuesta))
+          for i in range(cola):
+              respuesta[-1 - i] *= i / cola
+          return respuesta
+      ```
+  - id: s-directa
+    titulo: "Convolución con dos bucles"
+    detalle: |-
+      Cada muestra de la voz dispara una copia entera del eco, a su altura y corrida a su momento; la salida es la suma de todas. La salida mide `len(x) + len(h) - 1`.
+
+      Agregá a `eco.py`:
+
+      ```python
+      def convolucion(x, h):
+          y = [0.0] * (len(x) + len(h) - 1)
+          for k, xk in enumerate(x):
+              for m, hm in enumerate(h):
+                  y[k + m] += xk * hm
+          return y
+      ```
+
+      Probala con diez muestras en `prueba.py`. `casi` compara dos listas con un margen para el redondeo. El tercer caso se hizo a mano.
+
+      `prueba.py`:
+
+      ```python
+      import random
+      import eco
+
+      def casi(a, b):
+          assert len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b)), (a, b)
+
+      X = [3, -1, 4, 1, -5, 9, 2, -6, 5, 3]
+      casi(eco.convolucion(X, [1]), X)
+      casi(eco.convolucion(X, [0, 0, 1]), [0, 0] + X)
+      casi(eco.convolucion([1, 2, 3], [1, 0, 0.5]), [1, 2, 3.5, 1, 1.5])
+      casi(eco.convolucion(X, [1, -2, 3]), eco.convolucion([1, -2, 3], X))
+      print("convolución directa: bien")
+      ```
+
+      Corré `python3 prueba.py`.
+    fuente: smith-conv
+  - id: s-fft
+    titulo: "La misma cuenta, pasando por las frecuencias"
+    detalle: |-
+      Con 5 s de voz y 1 s de eco a 48.000 muestras por segundo, los dos bucles harían más de 10.000 millones de multiplicaciones. Convolucionar en el tiempo es multiplicar en frecuencia, y la FFT lo vuelve barato. `fft` parte la señal en muestras pares e impares, transforma cada mitad y las combina girando una con los factores de `giros`, que se calculan una sola vez; el largo tiene que ser potencia de dos. `convolucion_fft` rellena con ceros hasta que entre toda la salida, multiplica y vuelve (la inversa se saca conjugando).
+
+      Agregá a `eco.py`:
+
+      ```python
+      @functools.lru_cache
+      def giros(n):
+          return [cmath.exp(-2j * math.pi * k / n) for k in range(n // 2)]
+
+      def fft(x):
+          if len(x) == 1:
+              return list(x)
+          pares, impares = fft(x[0::2]), fft(x[1::2])
+          t = list(map(operator.mul, giros(len(x)), impares))
+          return list(map(operator.add, pares, t)) + list(map(operator.sub, pares, t))
+
+      def convolucion_fft(x, h):
+          largo = len(x) + len(h) - 1
+          n = 1
+          while n < largo:
+              n *= 2
+          X = fft(x + [0.0] * (n - len(x)))
+          H = fft(h + [0.0] * (n - len(h)))
+          Y = fft([(a * b).conjugate() for a, b in zip(X, H)])
+          return [v.real / n for v in Y[:largo]]
+      ```
+    fuente: smith-fftconv
+  - id: s-comparar
+    titulo: "Comprobá que da lo mismo"
+    detalle: |-
+      Agregá al final de `prueba.py` y corré de nuevo. Los dos caminos tienen que coincidir salvo redondeo. Para ver que la prueba sirve, rompé algo en `convolucion_fft` (por ejemplo, sacá el `.conjugate()`), mirá cómo falla y volvé atrás.
+
+      `prueba.py`:
+
+      ```python
+      azar = random.Random(7)
+      a = [azar.uniform(-1, 1) for _ in range(300)]
+      b = [azar.uniform(-1, 1) for _ in range(77)]
+      casi(eco.convolucion_fft(a, b), eco.convolucion(a, b))
+      casi(eco.convolucion_fft(X, [0, 0, 1]), [0, 0] + X)
+      print("por FFT: bien")
+      ```
+    fuente: smith-fft
+  - id: s-escuchar
+    titulo: "Tu voz en los tres lugares"
+    detalle: |-
+      `escuchar.py` convoluciona la voz con cada golpe y deja las tres salidas al **mismo volumen eficaz**; si no, se adivina el lugar por lo fuerte que suena. Es un filtro digital muy largo: cada muestra de salida mezcla miles de muestras anteriores. Puede tardar medio minuto por lugar. Bajá el volumen antes de escuchar.
+
+      `escuchar.py`:
+
+      ```python
+      import eco
+
+      LUGARES = ["bano", "escalera", "cocina"]
+      voz, fs = eco.leer("voz.wav")
+      salidas = {}
+      for lugar in LUGARES:
+          golpe, fs_golpe = eco.leer(f"golpe_{lugar}.wav")
+          assert fs_golpe == fs, "grabá todo con la misma frecuencia de muestreo"
+          salidas[lugar] = eco.convolucion_fft(voz, eco.recortar(golpe, fs))
+          print("listo", lugar)
+      nivel = min(0.9 * eco.rms(y) / max(abs(v) for v in y) for y in salidas.values())
+      for lugar, y in salidas.items():
+          k = nivel / eco.rms(y)
+          eco.guardar(f"voz_en_{lugar}.wav", [v * k for v in y], fs)
+      ```
+
+      Corré `python3 escuchar.py`.
+  - id: s-t60
+    titulo: "Medí cuánto tarda en apagarse"
+    detalle: |-
+      El tiempo de reverberación es lo que tarda el eco en caer 60 dB. Casi nunca hay tanto margen: se mide de −5 a −25 dB y se extrapola. `caida` usa la integral de Schroeder (para cada instante, la energía que todavía falta, sin el ruido), una curva más lisa que la onda. `t60` la pasa a dB, ajusta una recta por mínimos cuadrados y calcula cuánto tardaría en bajar 60.
+
+      Agregá a `eco.py`:
+
+      ```python
+      def caida(respuesta, ruido):
+          quedan, suma = [0.0] * len(respuesta), 0.0
+          for i in range(len(respuesta) - 1, -1, -1):
+              suma += respuesta[i] ** 2 - ruido ** 2
+              quedan[i] = max(suma, 1e-12)
+          return quedan
+
+      def t60(respuesta, fs, ruido):
+          e = caida(respuesta, ruido)
+          db = [10 * math.log10(v / e[0]) for v in e]
+          a = next(i for i, d in enumerate(db) if d <= -5)
+          b = next((i for i, d in enumerate(db) if d <= -25), None)
+          if b is None:
+              raise ValueError("no baja 25 dB: golpe más fuerte o lugar más callado")
+          t = [i / fs for i in range(a, b)]
+          mt, md = sum(t) / len(t), sum(db[a:b]) / (b - a)
+          pendiente = (sum((x - mt) * (d - md) for x, d in zip(t, db[a:b]))
+                       / sum((x - mt) ** 2 for x in t))
+          return -60 / pendiente
+      ```
+    fuente: edc
+  - id: s-tabla
+    titulo: "Probá la medición y armá la tabla"
+    detalle: |-
+      Antes de creerle a la medición, probala con un eco inventado de duración conocida. Agregá a `prueba.py`:
+
+      `prueba.py`:
+
+      ```python
+      for real in (0.3, 0.8):
+          fs = 8000
+          x = [azar.gauss(0, 0.3) * 10 ** (-3 * i / fs / real) + azar.gauss(0, 0.001)
+               for i in range(int(1.5 * fs))]
+          x += [azar.gauss(0, 0.001) for _ in range(fs)]
+          medido = eco.t60(eco.recortar(x, fs), fs, eco.rms(x[-fs // 2:]))
+          assert abs(medido - real) < 0.1 * real, (real, medido)
+      print("t60: bien")
+      ```
+
+      Después, `medir.py`:
+
+      ```python
+      import eco
+
+      for lugar in ["bano", "escalera", "cocina"]:
+          x, fs = eco.leer(f"golpe_{lugar}.wav")
+          t = eco.t60(eco.recortar(x, fs), fs, eco.rms(x[-fs // 2:]))
+          print(f"{lugar:10} {t:.2f} s")
+      ```
+
+      Corré `python3 medir.py` y armá una tabla: lugar, volumen aproximado (largo × ancho × alto), qué hay en las paredes y tiempo medido. Repetí el golpe dos veces por lugar: la diferencia entre ambos es tu incertidumbre.
+    fuente: edc
+  - id: s-ciego
+    titulo: "La prueba a ciegas"
+    detalle: |-
+      `ciego.py` copia las tres salidas con las letras a, b y c en orden al azar y anota la clave en un archivo que quien escucha no debe mirar.
+
+      `ciego.py`:
+
+      ```python
+      import random, shutil
+
+      LUGARES = ["bano", "escalera", "cocina"]
+      mezcla = random.sample(LUGARES, len(LUGARES))
+      with open("clave.txt", "w") as clave:
+          for letra, lugar in zip("abc", mezcla):
+              shutil.copy(f"voz_en_{lugar}.wav", f"escucha_{letra}.wav")
+              print(letra, lugar, file=clave)
+      ```
+
+      Corré `python3 ciego.py`. La otra persona, que conoce los lugares, escucha los tres archivos con los ojos cerrados (volumen bajo) y dice cuál es cuál. Al azar, acertar los tres sale una de cada seis veces: corré `ciego.py` otra vez y repetí.
+listoCuando:
+  - "`python3 prueba.py` imprime los tres «bien», y falla si rompés la convolución por FFT"
+  - "Otra persona asigna los tres lugares a los archivos a, b y c sin errores en dos sorteos seguidos"
+  - "Tenés una tabla con el tiempo de reverberación medido en los tres lugares, dos veces cada uno"
+seguridad:
+  - "Reventá los globos lejos de la cara y de los oídos, y avisá antes: el estallido es muy fuerte a poca distancia"
+  - "Empezá a escuchar con el volumen bajo, sobre todo con auriculares"
+  - "No grabes conversaciones ajenas: grabá solo tu voz y tus golpes, y si hay otras personas, pedí permiso"
+seguir:
+  - "Sacar un zumbido de una grabación con un filtro que corte una sola frecuencia"
+  - "Procesar de a bloques (suma solapada) para que no haga falta tener todo el audio en memoria"
+fuentes:
+  - id: smith-conv
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: "The Scientist and Engineer's Guide to Digital Signal Processing"
+    edicion: "versión web libre, © 1997-2026"
+    editorial: California Technical Publishing
+    ubicacion: "cap. 6, «Convolution»"
+    url: https://www.dspguide.com/ch6/2.htm
+  - id: smith-fftconv
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: "The Scientist and Engineer's Guide to Digital Signal Processing"
+    edicion: "versión web libre, © 1997-2026"
+    editorial: California Technical Publishing
+    ubicacion: "cap. 18, «FFT Convolution»"
+    url: https://www.dspguide.com/ch18/2.htm
+  - id: smith-fft
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: "The Scientist and Engineer's Guide to Digital Signal Processing"
+    edicion: "versión web libre, © 1997-2026"
+    editorial: California Technical Publishing
+    ubicacion: "cap. 12, «How the FFT works»"
+    url: https://www.dspguide.com/ch12/2.htm
+  - id: edc
+    tipo: libro
+    autor: Julius O. Smith III
+    titulo: "Physical Audio Signal Processing"
+    edicion: "versión web, 2010"
+    editorial: W3K Publishing
+    ubicacion: "«Energy Decay Curve» (integral de Schroeder)"
+    url: https://ccrma.stanford.edu/~jos/pasp/Energy_Decay_Curve.html
+  - id: py-wave
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "wave, Read and write WAV files"
+    url: https://docs.python.org/3/library/wave.html
+fechaVerificacion: 2026-12-25
