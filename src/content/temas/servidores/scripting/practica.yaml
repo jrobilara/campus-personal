@@ -20,7 +20,7 @@ tarjetas:
     dorso: No; -u solo frena variables sin definir. Para vacía o sin definir se usa la forma con dos puntos y signo de pregunta.
     fuente: man-bash
   - id: t-sc-dos-puntos
-    frente: En un script, ¿qué hace ${DIR:?} cuando DIR está vacía?
+    frente: En un script, ¿qué hace `${DIR:?}` cuando DIR está vacía?
     dorso: Escribe un error y corta el script antes de ejecutar la línea.
     fuente: sc2115
   - id: t-sc-powershell
@@ -49,7 +49,7 @@ ejercicios:
     fuente: man-bash
   - id: e-sc-orden-archivar
     tipo: ordenar
-    enunciado: Ordená los pasos para archivar un log sin escribir en una carpeta que no corresponde y sin quedarte nunca sin una copia completa.
+    enunciado: Ordená los pasos para archivar un log sin escribir en una carpeta que no corresponde, sin que dos corridas trabajen a la vez sobre los mismos archivos y sin quedarte nunca sin una copia completa con su nombre definitivo.
     pasos:
       - 'Comprobar que la carpeta tiene la marca de permiso'
       - 'Tomar el candado, un archivo dentro de la carpeta'
@@ -57,13 +57,13 @@ ejercicios:
       - 'Renombrar el temporal con el nombre final'
       - 'Borrar el log original'
     explicacion: |
-      El candado se crea dentro de la carpeta, así que antes hay que saber que es la correcta. El original se borra al final, cuando la copia ya está completa y con su nombre.
+      El candado se crea dentro de la carpeta, así que antes hay que saber que es la correcta. La compresión va después del candado, para que no haya dos corridas sobre el mismo log. El original se borra al final, cuando la copia ya está completa y con su nombre.
     fuente: man-flock
   - id: e-sc-que-frena
     tipo: opcion-multiple
-    enunciado: "Un script tiene set -euo pipefail y la línea que borra usa \"$DIR/\"*. ¿Qué cambio evita el desastre si DIR llega vacía?"
+    enunciado: "Un script tiene `set -euo pipefail` y la línea que borra usa `\"$DIR/\"*`. ¿Qué cambio evita el desastre si DIR llega vacía?"
     opciones:
-      - texto: 'Escribir la variable como ${DIR:?} para que el script corte si está vacía o sin definir.'
+      - texto: 'Escribir la variable como `${DIR:?}` para que el script corte si está vacía o sin definir.'
         correcta: true
         explicacion: Los dos puntos hacen que también cuente como error la cadena vacía.
       - texto: Confiar en set -u, que ya está puesto.
@@ -91,7 +91,7 @@ ejercicios:
     enunciado: Con set -e, cualquier comando que devuelva un código distinto de cero termina el script.
     respuesta: false
     justificacion: |
-      Hay excepciones: condiciones de if y while, listas con && y ||, comandos de una tubería que no son el último (sin pipefail) y negaciones con !.
+      Hay excepciones: las condiciones de `if`, `elif`, `while` y `until`; en una lista con `&&` u `||`, todos los comandos menos el que va después del último operador; en una tubería, los que no son el último (salvo que `pipefail` haga fallar el conjunto); y un resultado negado con `!`.
     fuente: man-bash
 
 casos:
@@ -154,21 +154,21 @@ casos:
 problemas:
   - id: p-sc-practicar-archivar
     enunciado: |
-      En una carpeta vacía tuya, guardá archivar.sh y preparar.sh del desplegable y corré chmod +x archivar.sh. Creá la zona con Z=$(bash preparar.sh). Después, en orden: ./archivar.sh "$Z/logs" (simulacro), ls -A "$Z/logs" (nada cambió), ./archivar.sh --aplicar "$Z/logs", otra vez la misma orden, ./archivar.sh --aplicar "$Z/vacia" y ./archivar.sh --aplicar "$Z". Anotá qué hizo cada una y su código con echo $?.
+      En una carpeta vacía tuya, guardá `archivar.sh` y `preparar.sh` del desplegable y corré `chmod +x archivar.sh`. Creá la zona con `Z=$(bash preparar.sh)`. Después, en orden: `./archivar.sh "$Z/logs"` (simulacro), `ls -A "$Z/logs"` (nada cambió), `./archivar.sh --aplicar "$Z/logs"`, otra vez la misma orden, `./archivar.sh --aplicar "$Z/vacia"` y `./archivar.sh --aplicar "$Z"`. Anotá qué hizo cada una y su código con `echo $?`.
     fuente: man-bash
     ubicacion: "SHELL BUILTIN COMMANDS"
     url: https://man7.org/linux/man-pages/man1/bash.1.html
     dificultad: basico
   - id: p-sc-cortar
     enunciado: |
-      Con los mismos scripts, creá otra zona con Z=$(bash preparar.sh) y corré PAUSA=5 ./archivar.sh --aplicar "$Z/logs" & sleep 7; kill -KILL $!; luego ls -A "$Z/logs". Buscá el archivo .parcial y comprobá que hay un log ya comprimido y otro intacto. Volvé a correr ./archivar.sh --aplicar "$Z/logs" y verificá con gzip -t "$Z"/logs/*.gz que todo quedó entero. Repetí con kill -TERM y explicá la diferencia.
+      Con los mismos scripts, creá otra zona con `Z=$(bash preparar.sh)` y corré `PAUSA=5 ./archivar.sh --aplicar "$Z/logs" & sleep 7; kill -KILL $!`; luego `ls -A "$Z/logs"`. Buscá el archivo `.parcial` y comprobá que hay un log ya comprimido y otro intacto. Volvé a correr `./archivar.sh --aplicar "$Z/logs"` y verificá con `gzip -t "$Z"/logs/*.gz` que todo quedó entero. Repetí en una zona nueva con `kill -TERM` y explicá la diferencia.
     fuente: man-bash
     ubicacion: "trap y SIGNALS"
     url: https://man7.org/linux/man-pages/man1/bash.1.html
     dificultad: intermedio
   - id: p-sc-limites
     enunciado: |
-      Guardá el primer bloque de código del tema como limites.sh y corré bash limites.sh. Después arreglá los casos 2 y 5: separá la declaración local de la asignación, y reemplazá ((i++)) por una forma que no devuelva falla cuando i vale 0. Volvé a correrlo y explicá por qué ahora se corta en el caso 2 y ya no llega al resto.
+      Guardá el primer bloque de código del tema como `limites.sh` y corré `bash limites.sh`. Primero separá en el caso 2 la declaración de la asignación, corré y explicá por qué ahora se corta ahí. Después comentá la línea que llama a `con_local`, reemplazá `((i++))` por `i=$((i+1))`, corré de nuevo y comprobá que llega a "no se llega acá".
     fuente: man-bash
     ubicacion: "set -e"
     url: https://man7.org/linux/man-pages/man1/bash.1.html
