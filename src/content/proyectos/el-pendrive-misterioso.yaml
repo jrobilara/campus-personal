@@ -1,0 +1,340 @@
+titulo: El pendrive misterioso
+resumen: Investigar como perito un caso que arma un cómplice en una imagen de disco, y aprender qué queda de un archivo cuando creés que lo borraste.
+area: redes-seguridad
+temas:
+  - redes-seguridad/forensia-digital
+  - redes-seguridad/criptografia
+  - servidores/linux-procesos-systemd-logs
+tipo: software
+magnitud: mediano
+horas: { min: 8, max: 10 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Software libre; suponemos PC con Linux. No hace falta pendrive: el disco es un archivo" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC o máquina virtual con Ubuntu o Debian", nota: "Unos 100 MB libres alcanzan" }
+  - { nombre: "Python 3, dosfstools y p7zip" }
+  - { nombre: Un cómplice que arme el caso, opcional: true }
+prerrequisitos:
+  - Usar la terminal y correr un script de Python
+pasos:
+  - id: s-preparar
+    titulo: "Armá las carpetas e instalá lo necesario"
+    detalle: |-
+      Todo se hace sobre archivos comunes: no hace falta ningún pendrive, ni sudo después de instalar, ni tocar /dev.
+      ```
+      sudo apt install dosfstools p7zip-full python3
+      mkdir -p ~/pendrive-misterioso/complice ~/pendrive-misterioso/perito
+      cd ~/pendrive-misterioso
+      ```
+      Hay dos papeles: el cómplice arma el caso y el perito lo investiga. Lo ideal es que sean dos personas. Si sos vos solo, armalo, dejalo unos días y escribí un guion distinto al del ejemplo, con algo que no recuerdes de memoria. Probado con Python 3.12 y mkfs.fat 4.2.
+  - id: s-inventar
+    titulo: "El cómplice inventa archivos y escribe el guion"
+    detalle: |-
+      Nada real: ni documentos tuyos ni datos de nadie.
+      ```
+      cd ~/pendrive-misterioso/complice && mkdir origen
+      printf 'Presupuesto del taller: 40 sillas, 6 mesas.\n' > origen/presupuesto.txt
+      printf 'Reunion el viernes a las 18 en el deposito.\n' > origen/nota.txt
+      printf 'Lista de compras: yerba, pilas, cinta.\n' > origen/compras.txt
+      python3 - <<'FIN'
+      import struct, zlib
+      def t(k, v): return struct.pack(">I", len(v)) + k + v + struct.pack(">I", zlib.crc32(k + v))
+      filas = b"".join(b"\0" + bytes((x*4, y*4, 128)[c] for x in range(64) for c in range(3)) for y in range(64))
+      open("origen/plano.png", "wb").write(b"\x89PNG\r\n\x1a\n" + t(b"IHDR", struct.pack(">IIBBBBB", 64, 64, 8, 2, 0, 0, 0))
+          + t(b"IDAT", zlib.compress(filas)) + t(b"IEND", b""))
+      FIN
+      ```
+      Y guardá como `guion.txt` lo que "pasó" (nombres de hasta 8 letras, punto y 3):
+      ```
+      2026-03-02 09:10 copiar origen/presupuesto.txt PRESUP.TXT
+      2026-03-02 09:12 copiar origen/plano.png PLANO.PNG
+      2026-03-02 09:15 copiar origen/nota.txt NOTA.TXT
+      2026-03-03 18:02 renombrar PLANO.PNG RECETA.TXT
+      2026-03-04 11:20 copiar origen/compras.txt COMPRAS.TXT
+      2026-03-04 11:30 borrar NOTA.TXT
+      2026-01-15 08:00 fechar PRESUP.TXT
+      ```
+  - id: s-caso-1
+    titulo: "Programa del cómplice, parte 1: la tabla FAT"
+    detalle: |-
+      Guardalo como `~/pendrive-misterioso/caso.py`. Se niega a trabajar sobre algo que no sea un archivo común.
+      ```
+      import os, stat, struct, sys
+      from datetime import datetime
+
+      img, guion = sys.argv[1], sys.argv[2]
+      if not stat.S_ISREG(os.stat(img).st_mode):
+          sys.exit("solo trabajo sobre un archivo de imagen, no sobre un dispositivo")
+      d = bytearray(open(img, "rb").read())
+      bps, spc, res, nfat, nroot = struct.unpack_from("<HBHBH", d, 11)
+      spf = struct.unpack_from("<H", d, 22)[0]
+      if d[54:59] != b"FAT16":
+          sys.exit("la imagen tiene que ser FAT16")
+      raiz = (res + nfat * spf) * bps
+      datos = raiz + nroot * 32
+      tam = spc * bps
+      total = (len(d) - datos) // tam
+
+      def fat(n, v=None):
+          if v is None:
+              return struct.unpack_from("<H", d, res * bps + 2 * n)[0]
+          for c in range(nfat):
+              struct.pack_into("<H", d, (res + c * spf) * bps + 2 * n, v)
+
+      def nombre83(n):
+          base, _, ext = n.upper().partition(".")
+          if not 0 < len(base) <= 8 or len(ext) > 3 or not (base + ext).replace("_", "").isalnum():
+              sys.exit(f"nombre no válido: {n} (hasta 8 letras, punto y hasta 3)")
+          return (base.ljust(8) + ext.ljust(3)).encode("ascii")
+      ```
+    fuente: fatspec
+  - id: s-caso-2
+    titulo: "Programa del cómplice, parte 2: copiar"
+    detalle: |-
+      Pegá a continuación, en el mismo archivo y respetando la sangría.
+      ```
+      def buscar(n):
+          for i in range(raiz, datos, 32):
+              if d[i:i + 11] == nombre83(n):
+                  return i
+          sys.exit(f"no existe {n}")
+
+      def marca(t):
+          return ((t.hour << 11) | (t.minute << 5) | (t.second // 2),
+                  ((t.year - 1980) << 9) | (t.month << 5) | t.day)
+
+      for linea in open(guion, encoding="utf-8"):
+          if not linea.strip() or linea.startswith("#"):
+              continue
+          dia, hora, accion, *args = linea.split()
+          h, f = marca(datetime.strptime(f"{dia} {hora}", "%Y-%m-%d %H:%M"))
+          if accion == "copiar":
+              cuerpo = open(args[0], "rb").read()
+              if any(d[i:i + 11] == nombre83(args[1]) for i in range(raiz, datos, 32)):
+                  sys.exit(f"{args[1]} ya existe")
+              libres = [n for n in range(2, total + 2) if fat(n) == 0]
+              usar = libres[: max(1, -(-len(cuerpo) // tam))]
+              for k, n in enumerate(usar):
+                  fat(n, usar[k + 1] if k + 1 < len(usar) else 0xFFFF)
+                  trozo = cuerpo[k * tam:(k + 1) * tam]
+                  p = datos + (n - 2) * tam
+                  d[p:p + len(trozo)] = trozo   # el resto del cluster queda como estaba
+      ```
+    fuente: fatspec
+  - id: s-caso-3
+    titulo: "Programa del cómplice, parte 3: la entrada, renombrar y borrar"
+    detalle: |-
+      Sigue dentro del `copiar`. Borrar es lo que enseña: se marca la primera letra del nombre con 0xE5 y se liberan los clusters en la tabla; el contenido no se toca.
+      ```
+              e = next(i for i in range(raiz, datos, 32) if d[i] in (0, 0xE5))
+              d[e:e + 32] = struct.pack("<11sBBBHHHHHHHI", nombre83(args[1]), 0x20, 0, 0,
+                                        h, f, f, 0, h, f, usar[0], len(cuerpo))
+          elif accion == "renombrar":
+              e = buscar(args[0])
+              d[e:e + 11] = nombre83(args[1])
+          elif accion == "fechar":   # cambia solo "modificado", como haría quien quiere engañar
+              struct.pack_into("<HH", d, buscar(args[0]) + 22, h, f)
+          elif accion == "borrar":
+              e = buscar(args[0])
+              n = struct.unpack_from("<H", d, e + 26)[0]
+              while 2 <= n < 0xFFF8:
+                  n, _ = fat(n), fat(n, 0)
+              d[e] = 0xE5
+          else:
+              sys.exit(f"acción desconocida: {accion}")
+      open(img, "wb").write(d)
+      print("guion aplicado")
+      ```
+    fuente: fatspec
+  - id: s-imagen
+    titulo: "Creá la imagen, aplicá el guion y sellala"
+    detalle: |-
+      ```
+      cd ~/pendrive-misterioso/complice
+      mkfs.vfat -C -F 16 -n PENDRIVE caso.img 16384
+      python3 ../caso.py caso.img guion.txt
+      sha256sum caso.img > custodia.sha256
+      sha256sum guion.txt > sello-guion.sha256
+      chmod a-w caso.img
+      cp caso.img custodia.sha256 sello-guion.sha256 ../perito/
+      ```
+      `-C` crea un archivo nuevo de 16 MiB; si ya existe, falla en vez de pisarlo (para rehacer: `rm -f caso.img`). Tiene que decir `guion aplicado` (en Debian, si `mkfs.vfat` "no existe", usá `/usr/sbin/mkfs.vfat`). El perito recibe la imagen y los dos hashes, nunca el guion: el sello sirve para demostrar al final que no se cambió. Anotá quién entregó qué, a quién y cuándo (la cadena de custodia).
+    fuente: mkfs
+  - id: s-perito-1
+    titulo: "Programa del perito, parte 1: leer el sistema de archivos"
+    detalle: |-
+      Guardalo como `~/pendrive-misterioso/perito.py`. Solo abre la imagen para leer.
+      ```
+      import hashlib, os, stat, struct, sys
+
+      img = sys.argv[1]
+      if not stat.S_ISREG(os.stat(img).st_mode):
+          sys.exit("solo trabajo sobre un archivo de imagen")
+      d = open(img, "rb").read()          # se abre solo para leer
+      bps, spc, res, nfat, nroot = struct.unpack_from("<HBHBH", d, 11)
+      spf = struct.unpack_from("<H", d, 22)[0]
+      raiz = (res + nfat * spf) * bps
+      datos = raiz + nroot * 32
+      tam = spc * bps
+
+      def fat(n):
+          return struct.unpack_from("<H", d, res * bps + 2 * n)[0]
+
+      def fecha(h, f):
+          return f"{1980 + (f >> 9)}-{f >> 5 & 15:02}-{f & 31:02} {h >> 11:02}:{h >> 5 & 63:02}"
+
+      def tipo(c):
+          for firma, t in ((b"\x89PNG", "PNG"), (b"%PDF", "PDF"), (b"\xff\xd8\xff", "JPG"), (b"PK\x03\x04", "ZIP")):
+              if c.startswith(firma):
+                  return t
+          try:
+              c.decode("utf-8")
+              return "texto" if b"\0" not in c else "?"
+          except UnicodeDecodeError:
+              return "?"
+      ```
+    fuente: fatspec
+  - id: s-perito-2
+    titulo: "Programa del perito, parte 2: entradas vivas y borradas"
+    detalle: |-
+      A continuación. A un borrado ya no le queda cadena de clusters: se suponen seguidos, y eso va al informe.
+      ```
+      archivos = []
+      for i in range(raiz, datos, 32):
+          nom, attr, _, _, ch, cf, _, _, mh, mf, ini, largo = struct.unpack_from("<11sBBBHHHHHHHI", d, i)
+          if nom[0] == 0:
+              break
+          if attr & 0x18:                  # etiqueta, carpeta o nombre largo: afuera
+              continue
+          borrado = nom[0] == 0xE5
+          base = ("?" + nom[1:8].decode("latin-1") if borrado else nom[:8].decode("latin-1")).rstrip()
+          ext = nom[8:].decode("latin-1").rstrip()
+          cuantos = max(1, -(-largo // tam))
+          if borrado:                      # la cadena ya no está: se supone contiguo
+              cad = list(range(ini, ini + cuantos))
+              estado = "borrado, PISADO" if any(fat(n) for n in cad) else "borrado"
+          else:
+              cad, n, estado = [], ini, "vivo"
+              while 2 <= n < 0xFFF8 and len(cad) < cuantos:
+                  cad.append(n)
+                  n = fat(n)
+          cuerpo = b"".join(d[datos + (n - 2) * tam:datos + (n - 1) * tam] for n in cad)[:largo]
+          archivos.append((base + ("." + ext if ext else ""), estado, fecha(ch, cf), fecha(mh, mf), largo, ini, ext, cuerpo))
+      ```
+    fuente: fatspec
+  - id: s-perito-3
+    titulo: "Programa del perito, parte 3: informe y recuperación"
+    detalle: |-
+      Cierra el archivo.
+      ```
+      if len(sys.argv) == 2:
+          print("N  nombre        estado           creado            modificado        bytes  tipo   sha256")
+          for k, (nom, est, c, m, largo, ini, ext, cuerpo) in enumerate(archivos):
+              t = tipo(cuerpo)
+              aviso = "  <- la extensión no coincide" if t in ("PNG", "PDF", "JPG", "ZIP") and t != ext else ""
+              ojo = "  <- modificado antes de creado" if m < c else ""
+              print(f"{k:<2} {nom:<13} {est:<16} {c}  {m}  {largo:>5}  {t:<5}  {hashlib.sha256(cuerpo).hexdigest()[:16]}{aviso}{ojo}")
+          print("\nlínea de tiempo")
+          ev = [(c, "creado", a[0]) for a in archivos for c in (a[2],)] + [(a[3], "modificado", a[0]) for a in archivos]
+          for t, que, nom in sorted(ev):
+              print(f"{t}  {que:<10}  {nom}")
+      else:                                # recuperar: perito.py imagen N carpeta
+          a = archivos[int(sys.argv[2])]
+          os.makedirs(sys.argv[3], exist_ok=True)
+          destino = os.path.join(sys.argv[3], f"{int(sys.argv[2]):02}_{a[0].replace('?', '_')}")
+          with open(destino, "xb") as f:   # "x": nunca pisa un archivo que ya existe
+              f.write(a[7])
+          print(destino, hashlib.sha256(a[7]).hexdigest())
+      ```
+  - id: s-mirar
+    titulo: "Primero mirá como mira cualquiera"
+    detalle: |-
+      ```
+      cd ~/pendrive-misterioso/perito
+      sha256sum -c custodia.sha256
+      cp caso.img trabajo.img && chmod u-w trabajo.img
+      7z l trabajo.img
+      ```
+      La suma tiene que coincidir; si no, pará: la imagen cambió. Desde acá trabajás sobre `trabajo.img`. La lista de 7z muestra 3 archivos, como cualquier explorador:
+      ```
+      2026-01-15 08:00:00 ....A           44         2048  PRESUP.TXT
+      2026-03-02 09:12:00 ....A         7858         8192  RECETA.TXT
+      2026-03-04 11:20:00 ....A           39         2048  COMPRAS.TXT
+      ```
+      Anotá qué contarías solo con esto, para compararlo después.
+  - id: s-analizar
+    titulo: "Listá todo y armá la línea de tiempo"
+    detalle: |-
+      `python3 ../perito.py trabajo.img` muestra además el borrado y después los eventos por hora:
+      ```
+      N  nombre        estado           creado            modificado        bytes  tipo   sha256
+      0  PRESUP.TXT    vivo             2026-03-02 09:10  2026-01-15 08:00     44  texto  ded63dca30e9c7a6  <- modificado antes de creado
+      1  RECETA.TXT    vivo             2026-03-02 09:12  2026-03-02 09:12   7858  PNG    0785a2c47d273ca8  <- la extensión no coincide
+      2  ?OTA.TXT      borrado          2026-03-02 09:15  2026-03-02 09:15     44  texto  3521ebc2e242c543
+      3  COMPRAS.TXT   vivo             2026-03-04 11:20  2026-03-04 11:20     39  texto  896f5d80c7fd04e1
+      ```
+      Mirá tres cosas: el nombre que empieza con `?` (la primera letra se perdió), la extensión que no coincide con los primeros bytes y el archivo "modificado" antes de existir. Esto último no prueba engaño: copiar un archivo viejo suele conservar su fecha, y las fechas se pueden escribir a mano (acá las escribió el guion).
+    fuente: fatspec
+  - id: s-recuperar
+    titulo: "Recuperá el borrado y abrí el disfrazado"
+    detalle: |-
+      Recuperá por número (N) a una carpeta aparte; el programa nunca pisa un archivo existente.
+      ```
+      python3 ../perito.py trabajo.img 2 recuperados
+      python3 ../perito.py trabajo.img 1 recuperados
+      file recuperados/*
+      cat recuperados/02__OTA.TXT
+      sha256sum -c custodia.sha256
+      ```
+      Salida del ejemplo: `01_RECETA.TXT: PNG image data, 64 x 64` y el texto `Reunion el viernes a las 18 en el deposito.` Para ver la imagen: `cp recuperados/01_RECETA.TXT recuperados/01.png` y abrila. La última línea tiene que seguir diciendo que la suma coincide. Si un borrado dice PISADO, parte de su contenido puede ser de otro archivo.
+  - id: s-pisar
+    titulo: "Experimentá: qué pasa si después se copia algo más"
+    detalle: |-
+      Sobre otra copia, nunca sobre la evidencia:
+      ```
+      cp trabajo.img pisado.img && chmod u+w pisado.img
+      printf 'dato nuevo\n' > nuevo.txt
+      echo '2026-03-06 10:00 copiar nuevo.txt OTRO.TXT' > guion2.txt
+      python3 ../caso.py pisado.img guion2.txt
+      python3 ../perito.py pisado.img
+      ```
+      `?OTA.TXT` desaparece de la lista: el archivo nuevo ocupó su lugar en el directorio y su cluster. Por eso, apenas pasa algo, se deja de escribir en el disco. Este programa reutiliza el primer hueco; un sistema real puede elegir otro, y en un SSD con TRIM el dato suele perderse aunque no escribas nada.
+  - id: s-informe
+    titulo: "Escribí el informe y después abrí el guion"
+    detalle: |-
+      Cinco apartados en dos páginas: qué recibiste (de quién, cuándo, con qué hash); con qué trabajaste; hallazgos, cada uno con el comando que lo muestra; interpretación, aparte ("se renombró" es una inferencia: vos solo ves una imagen con nombre .TXT); y límites (la letra perdida, los clusters supuestos seguidos, fechas modificables y sin huso horario, y que no sabés quién hizo nada).
+      Recién entonces el cómplice entrega `guion.txt`. En `perito/`, `sha256sum -c sello-guion.sha256` tiene que coincidir. Hacé una tabla: qué pasó, qué encontraste y qué no había forma de saber. En el ejemplo no se puede saber el nombre `NOTA` completo, cuándo se borró ni que `RECETA.TXT` se llamaba `PLANO.PNG` (este programa renombra en el lugar; un sistema real puede dejar rastro).
+    fuente: rfc3227
+listoCuando:
+  - Otra persona corre perito.py sobre tu misma imagen y obtiene las mismas filas y los mismos hashes
+  - El hash de caso.img coincide al principio y al final, y el del guion coincide con el sello
+  - Recuperaste el archivo borrado y detectaste el disfrazado, y tu informe separa lo visto de lo interpretado
+seguridad:
+  - "Trabajá solo con archivos de imagen: no hace falta escribir nada en /dev, y los programas se niegan a abrir un dispositivo"
+  - Todos los archivos del caso son inventados; no metas documentos, fotos ni claves reales
+  - No apliques esto a discos o pendrives de otras personas; examinar datos ajenos sin permiso puede ser delito
+seguir:
+  - "Contrastar con The Sleuth Kit (fls -r -p trabajo.img, e icat con el número que dé): no lo probamos acá"
+  - Sumar subcarpetas y nombres largos a perito.py, que hoy los ignora
+  - Repetirlo con una imagen ext4 y explicar por qué recuperar es más difícil
+fuentes:
+  - id: fatspec
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Microsoft FAT Specification
+    edicion: "30 de agosto de 2005"
+    url: https://academy.cba.mit.edu/classes/networking_communications/SD/FAT.pdf
+    ubicacion: "BPB, tabla FAT, entradas de directorio (0xE5) y formato de fecha y hora"
+  - id: mkfs
+    tipo: doc-oficial
+    autor: dosfstools
+    titulo: mkfs.fat(8), página de manual
+    url: https://man7.org/linux/man-pages/man8/mkfs.fat.8.html
+    ubicacion: "opciones -C, -F y -n"
+  - id: rfc3227
+    tipo: doc-oficial
+    autor: IETF (D. Brezinski y T. Killalea)
+    titulo: "RFC 3227, Guidelines for Evidence Collection and Archiving"
+    url: https://www.rfc-editor.org/rfc/rfc3227.txt
+    ubicacion: "§2, §3.2 y §4.1"
+fechaVerificacion: 2026-12-24

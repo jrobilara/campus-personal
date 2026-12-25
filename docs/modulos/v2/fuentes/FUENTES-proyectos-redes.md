@@ -17,3 +17,13 @@ Consultadas el 2026-12-24. "Corrida" = salida propia del autor.
 | https://www.rfc-editor.org/rfc/rfc9849.html §1 | el SNI va en claro sin ECH |
 
 Corrida: espacio de nombres de red sin privilegios (Ubuntu 24.04, curl 8.5.0, tcpdump 4.99.4, dnsmasq 2.91, demora de 20 ms con netem, servidor HTTPS de prueba). Salidas y tiempos del YAML salen de ahí. No probado: Wireshark, `sudo resolvectl flush-caches`, ni una captura en la red real.
+
+## el-pendrive-misterioso
+
+| Fuente | Qué respalda |
+|---|---|
+| https://academy.cba.mit.edu/classes/networking_communications/SD/FAT.pdf (Microsoft FAT Specification, 2005, copia en MIT) | BPB, FAT, entradas de directorio, 0xE5, fecha y hora |
+| https://man7.org/linux/man-pages/man8/mkfs.fat.8.html | `-C`, `-F`, `-n` |
+| https://www.rfc-editor.org/rfc/rfc3227.txt §2, §3.2, §4.1 | copia, hash, cadena de custodia |
+
+Corrida: los bloques del YAML extraídos tal cual y ejecutados en un directorio de juguete (Python 3.12.3, mkfs.fat 4.2, 7-Zip 23.01); `fsck.fat -n` aceptó la imagen generada. No probado: `apt install`, The Sleuth Kit (queda en "cómo seguir"). Diferencias con el plan: imagen de disco en vez de pendrive, programas propios en vez de Sleuth Kit y Autopsy (no estaban instalados), sin máquina virtual, y sin el tema `informatica/sistemas-de-numeracion` (no existe en esta rama).
