@@ -86,3 +86,8 @@ Sobre `5631e88` (2026-12-25). Armado de nuevo desde una carpeta vacía; Node 25.
 Los dos textos entran en el tope de 1200.
 
 Estado del tema: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)
+
+## Cierre final (2026-12-25, director)
+H4 y H5, aplicados con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos
