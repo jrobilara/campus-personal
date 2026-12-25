@@ -3,7 +3,7 @@
 - **Tema:** `redes-seguridad/amenazas-y-riesgo` (commit 1047c6d)
 - **Fecha:** 2026-12-24
 - **Verificador:** F4 (agente distinto del autor, Sonnet 5.6)
-- **Veredicto:** OBSERVADO (ronda 1). Sin graves.
+- **Veredicto:** OBSERVADO (ronda 2; ver el cierre). Sin graves.
 
 **Método.** PDF bajados y pasajes buscados y leídos: NIST SP 800-30r1, CSF 2.0, SP 800-63B-4, SP 800-51r1, revisión de la British Library, Anderson caps. 2, 3 y 27, NIST IR 8286A r1 (solo para SLE). FIRST, OWASP, CISA y glosario NIST: fragmentos por WebFetch. ISO/IEC 27001: va solo por nombre, no verificado. Tabla, numéricos y SimBayes recalculados con script. SimMatrizPrioridad y SimBayes leídos en `src/simuladores`: las dos consignas se contestan con el estado inicial. Enfoque: no hay pasos operativos de ataque ni de evasión; la práctica es sobre laboratorio propio.
 
@@ -55,4 +55,15 @@
 
 **H6 (menor): páginas del caso.** El párrafo "da por comprobado" cita pp. 6-8, pero la fecha del 28 de octubre está en la p. 4. Corrección: `loc="pp. 4 y 6-8"`.
 
-Estado del tema: OBSERVADO · 6 abiertos
+Resultado de la ronda 1: observado, 6 hallazgos.
+
+## Cierre de ronda 2 (be3eb6e, 2026-12-24)
+
+Releído el diff. H1 a H6 cerrados: el caso guarda los registros en otra máquina antes de reiniciar y la lección coincide con Forensia (aislar, conservar, avisar); spear phishing en §2.2.2; SLE y ARO aclarados; "ya llegaron"; páginas 4 y 6-8. Rangos rehechos con script: doble factor 1 040; curso −570 con factura falsa 0,1 y 1 230 con 0,5. Quedan dos detalles menores surgidos de la corrección.
+
+**H7 (menor): las cuentas del rango no se pueden seguir.** `tema.mdx`, "Cómo estimar sin historial". Se fue el "1 440 + 1 600" y no se dice cuánto queda la frecuencia con curso (el texto lo tomó de mi propuesta de la ronda 1). Reemplazar desde "En el ejemplo:" hasta "salir a buscar." (la segunda vez) por:
+"En el ejemplo: si la cuenta tomada pasara 0,2 veces por año (0,02 con doble factor y 0,14 con curso), el doble factor bajaría 1 440 + 1 600 = 3 040, un neto de 1 040. Con la factura falsa en 0,1 por año (0,07 con curso), el curso da 480 + 450 − 1 500 = −570 y gana el doble factor. Pero si la factura falsa fuera de 0,5 por año (0,35 con curso), el curso daría 480 + 2 250 − 1 500 = 1 230 y pasaría adelante: ese es el dato que conviene salir a buscar."
+
+**H8 (menor): el desenlace contradice la opción nueva.** `practica.yaml`, `final-sin-mirar`. La opción buena ya "miró si entraron" y el desenlace dice "sin comprobar". `texto:` "Cerraste la puerta con una mirada rápida, sin revisar a fondo si ya había alguien adentro."
+
+Estado del tema: OBSERVADO · 2 abiertos
