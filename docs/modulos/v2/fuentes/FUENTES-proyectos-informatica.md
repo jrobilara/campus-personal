@@ -55,6 +55,26 @@ Probado con OpenJDK 17.0.21 y Python 3.12.3 en un Ryzen 5 3450U (4 núcleos, 8 h
 - Hipótesis declarada en el texto: que la memoria compartida limita la grilla grande.
 - Magnitudes: 10 a 14 h es la estimación del plan; costo 0. Gardner (Scientific American, 1970), candidato del plan, no se citó: no tiene copia abierta autorizada que se haya leído.
 
+## tu-propio-lenguaje
+
+Probado con Python 3.12.3, solo biblioteca estándar. El código se volvió a extraer del YAML: `pruebas.py` OK, `adivina.chispa` ganado con un jugador automático, un programa de 20 líneas, errores y recursión de 1000 niveles. El juego de 20 líneas **no lo escribió otra persona**.
+
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Lexema, pieza (token) y línea para errores | s-diseno, s-lexico | ci-scan | cap. 4 | WebFetch (resumen de la página) |
+| 2 | Una regla por nivel de prioridad; descenso recursivo | s-gramatica, s-sint-* | ci-parse | cap. 6 | WebFetch |
+| 3 | Intérprete que recorre el árbol; errores en ejecución | s-evaluar | ci-eval | cap. 7 | WebFetch |
+| 4 | `return` con excepción; comprobar la cantidad de argumentos | s-ejecutar, s-funciones | ci-func | cap. 10 | WebFetch |
+| 5 | Grupos con nombre y `lastgroup` | s-lexico | re | Writing a Tokenizer | WebFetch |
+| 6 | `get_close_matches` | s-valores | difflib | get_close_matches | WebFetch |
+| 7 | Un límite de recursión muy alto puede tirar el intérprete | s-arrancar | recursion | sys.setrecursionlimit | WebFetch |
+| 8 | `unittest.TestCase` | s-pruebas | unittest | Basic example | WebFetch |
+
+- Magnitudes: 45 a 70 h es la estimación del plan, pensada para escribirlo, no copiarlo; el código publicado ronda las 350 líneas.
+- Aho y otros, *Compilers* (candidato del plan), no se citó: no se pudo leer en abierto.
+- Sin probar: Windows; Python 3.10 y 3.11 (el mínimo de 3.10 es prudencial); Pyodide (solo en "seguir").
+
 ## Pedidos al director
 
 - `mensaje-escondido`: el plan pone además `cultura-general/shannon` y `redes-seguridad/criptografia`, que no existen en esta rama. Se sacaron; agregarlos al integrar.
+- `tu-propio-lenguaje`: el plan pone además `software-gestion/pruebas-y-calidad`, que no existe en esta rama. Se sacó; agregarlo al integrar.

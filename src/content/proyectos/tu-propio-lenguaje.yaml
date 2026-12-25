@@ -1,0 +1,609 @@
+titulo: Tu propio lenguaje de programación
+resumen: Inventar un lenguaje chico, escribir en Python el programa que lo entiende y lo ejecuta, con errores claros, y dejar de ver al compilador como magia.
+area: informatica
+temas:
+  - informatica/automatas-y-gramaticas
+  - informatica/compiladores
+  - informatica/paradigmas-de-programacion
+  - informatica/estructuras-de-datos
+tipo: software
+magnitud: grande
+horas: { min: 45, max: 70 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC e internet" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo usa la biblioteca estándar: no hay que instalar librerías" }
+  - { nombre: Editor de texto y una terminal }
+prerrequisitos:
+  - Programar clases, funciones y recursión en Python (o traducirlo a un lenguaje que domines)
+  - Saber qué es un árbol como estructura de datos
+pasos:
+  - id: s-diseno
+    titulo: "Inventá tu lenguaje en una sola página"
+    detalle: |-
+      Antes de programar, escribí `MANUAL.md`, la única página que va a leer quien use tu lenguaje (acá, Chispa), con cinco programas cortos. Uno es `adivina.chispa`:
+
+      ```
+      # Adiviná el número
+      funcion pista(intento, secreto) {
+          si intento < secreto { devolver "Más alto" }
+          devolver "Más bajo"
+      }
+
+      sea secreto = azar(1, 100)
+      sea intento = 0
+      sea veces = 0
+
+      mientras intento != secreto {
+          intento = numero(preguntar("Decí un número del 1 al 100:"))
+          veces = veces + 1
+          si intento != secreto {
+              mostrar pista(intento, secreto)
+          }
+      }
+      mostrar "¡Era " + secreto + "! Lo sacaste en " + veces + " intentos"
+      ```
+
+      Debajo, las reglas: enteros, textos y `verdadero`/`falso`; `+ - * / %` (`/` redondea hacia abajo; `+` también une textos), `== != < <= > >=`, `y o no`; `sea` crea una variable y `=` la cambia; llaves obligatorias, que no abren variables nuevas; `si` y `mientras` exigen verdadero o falso; `funcion` va fuera de todo bloque; internas `preguntar(texto)`, `numero(texto)`, `azar(a, b)`; `#` comenta. Sin punto y coma.
+    fuente: ci-scan
+  - id: s-gramatica
+    titulo: "Escribí la gramática"
+    detalle: |-
+      La gramática dice qué programas están bien formados (`*` es cero o más, `?` opcional). Cada nivel de prioridad tiene su regla:
+
+      ```
+      programa  → (funcion | sentencia)*
+      sentencia → "sea" NOMBRE "=" expr | NOMBRE "=" expr
+                | "mostrar" expr | "devolver" expr | llamada
+                | "mientras" expr bloque | "si" expr bloque ("sino" bloque)?
+      expr      → y ("o" y)*
+      y         → igual ("y" igual)*
+      igual     → orden (("=="|"!=") orden)*
+      orden     → suma (("<"|"<="|">"|">=") suma)*
+      suma      → prod (("+"|"-") prod)*
+      prod      → unaria (("*"|"/"|"%") unaria)*
+      unaria    → ("-"|"no") unaria | primaria
+      ```
+
+      Faltan `funcion`, `bloque`, `llamada` y `primaria`: completalas vos. Y creá `errores.py`:
+
+      ```python
+      class ErrorChispa(Exception):
+        def __init__(self, linea, mensaje):
+          super().__init__(f"línea {linea}: {mensaje}")
+      ```
+
+    fuente: ci-parse
+  - id: s-lexico
+    titulo: "Partí el texto en piezas (analizador léxico)"
+    detalle: |-
+      Primero el texto se corta en piezas: números, nombres, símbolos. `lexico.py` (la sangría es de 2 espacios en todo el proyecto):
+
+      ```python
+      import re
+
+      from errores import ErrorChispa
+
+      RESERVADAS = {"sea", "si", "sino", "mientras", "funcion", "devolver", "mostrar",
+             "y", "o", "no", "verdadero", "falso"}
+
+      PATRON = re.compile(r"""
+        (?P<espacio>[ \t\r]+|\#[^\n]*)
+       | (?P<salto>\n)
+       | (?P<numero>[0-9]+)
+       | (?P<texto>"[^"\n]*")
+       | (?P<nombre>[^\W\d]\w*)
+       | (?P<simbolo>==|!=|<=|>=|[-+*/%<>=(){},])
+       | (?P<otro>.)
+      """, re.VERBOSE)
+
+
+      def separar(fuente):
+        """Convierte el texto en una lista de piezas (tipo, valor, línea)."""
+        piezas, linea = [], 1
+        for m in PATRON.finditer(fuente):
+          tipo, valor = m.lastgroup, m.group()
+          if tipo == "salto":
+            linea += 1
+          elif tipo == "otro":
+            que = "falta cerrar las comillas" if valor == '"' else f"no entiendo el carácter {valor!r}"
+            raise ErrorChispa(linea, que)
+          elif tipo != "espacio":
+            if tipo == "nombre" and valor in RESERVADAS:
+              tipo = "reservada"
+            piezas.append((tipo, valor, linea))
+        piezas.append(("fin", "el final del programa", linea))
+        return piezas
+      ```
+
+    fuente: re
+  - id: s-sint-base
+    titulo: "Empezá el analizador sintáctico"
+    detalle: |-
+      Cada regla de la gramática va a ser un método (se llama descenso recursivo). `sintactico.py`; probá antes el léxico con `python -c "from lexico import separar; print(separar('sea x = 2'))"`.
+
+      ```python
+      from errores import ErrorChispa
+      from lexico import separar
+
+      # De la que menos pega a la que más pega
+      NIVELES = [["o"], ["y"], ["==", "!="], ["<", "<=", ">", ">="], ["+", "-"], ["*", "/", "%"]]
+
+
+      class Analizador:
+        def __init__(self, fuente):
+          self.piezas, self.i = separar(fuente), 0
+
+        def mirar(self):
+          return self.piezas[self.i]
+
+        def avanzar(self):
+          pieza = self.piezas[self.i]
+          self.i += 1
+          return pieza
+
+        def acepta(self, valor):
+          if self.mirar()[1] == valor:        # un texto lleva las comillas: no se confunde
+            return self.avanzar()
+
+        def exige(self, valor):
+          if not self.acepta(valor):
+            _, hay, linea = self.mirar()
+            raise ErrorChispa(linea, f"esperaba '{valor}' y encontré '{hay}'")
+
+        def nombre(self):
+          tipo, valor, linea = self.avanzar()
+          if tipo != "nombre":
+            raise ErrorChispa(linea, f"esperaba un nombre y encontré '{valor}'")
+          return valor
+      ```
+
+    fuente: ci-parse
+  - id: s-sint-bloques
+    titulo: "Leé programas, bloques y funciones"
+    detalle: |-
+      Sigue dentro de la clase. El árbol se arma con tuplas: (clase, línea, partes).
+
+      ```python
+        # --- sentencias ---
+        def programa(self):
+          arbol = []
+          while self.mirar()[0] != "fin":
+            arbol.append(self.funcion() if self.mirar()[1] == "funcion" else self.sentencia())
+          return arbol
+
+        def bloque(self):
+          self.exige("{")
+          cuerpo = []
+          while not self.acepta("}"):
+            if self.mirar()[0] == "fin":
+              self.exige("}")
+            cuerpo.append(self.sentencia())
+          return cuerpo
+
+        def funcion(self):
+          linea = self.avanzar()[2]
+          nombre = self.nombre()
+          self.exige("(")
+          parametros = []
+          while not self.acepta(")"):
+            parametros.append(self.nombre())
+            if not self.acepta(","):
+              self.exige(")")
+              break
+          return ("funcion", linea, nombre, parametros, self.bloque())
+      ```
+
+    fuente: ci-parse
+  - id: s-sint-sentencias
+    titulo: "Reconocé las sentencias"
+    detalle: |-
+      La primera palabra dice qué sentencia es; si es un nombre, hay que mirar la pieza siguiente.
+
+      ```python
+        def sentencia(self):
+          tipo, valor, linea = self.mirar()
+          if self.acepta("sea"):
+            nombre = self.nombre()
+            self.exige("=")
+            return ("sea", linea, nombre, self.expresion())
+          if self.acepta("mostrar"):
+            return ("mostrar", linea, self.expresion())
+          if self.acepta("devolver"):
+            return ("devolver", linea, self.expresion())
+          if self.acepta("mientras"):
+            return ("mientras", linea, self.expresion(), self.bloque())
+          if self.acepta("si"):
+            condicion, entonces = self.expresion(), self.bloque()
+            otro = self.bloque() if self.acepta("sino") else []
+            return ("si", linea, condicion, entonces, otro)
+          if tipo == "nombre":
+            siguiente = self.piezas[self.i + 1][1]
+            if siguiente == "=":
+              self.i += 2
+              return ("asignar", linea, valor, self.expresion())
+            if siguiente == "(":
+              return ("llamar_sola", linea, self.expresion())
+          raise ErrorChispa(linea, f"no puedo empezar una sentencia con '{valor}'")
+      ```
+
+    fuente: ci-parse
+  - id: s-sint-expresiones
+    titulo: "Resolvé la prioridad de operadores"
+    detalle: |-
+      Cada nivel pide primero el de más prioridad y después encadena los suyos: así `2 + 3 * 4` multiplica antes y `10 - 4 - 3` resta de izquierda a derecha.
+
+      ```python
+        # --- expresiones ---
+        def expresion(self, nivel=0):
+          if nivel == len(NIVELES):
+            return self.unaria()
+          izq = self.expresion(nivel + 1)
+          while self.mirar()[1] in NIVELES[nivel]:
+            _, op, linea = self.avanzar()
+            izq = ("binaria", linea, op, izq, self.expresion(nivel + 1))
+          return izq
+
+        def unaria(self):
+          for op in ("-", "no"):
+            pieza = self.acepta(op)
+            if pieza:
+              return ("unaria", pieza[2], op, self.unaria())
+          return self.primaria()
+      ```
+
+    fuente: ci-parse
+  - id: s-arbol
+    titulo: "Terminá el sintáctico y mirá el árbol"
+    detalle: |-
+      El final de `sintactico.py`:
+
+      ```python
+        def primaria(self):
+          tipo, valor, linea = self.avanzar()
+          if tipo == "numero":
+            return ("valor", linea, int(valor))
+          if tipo == "texto":
+            return ("valor", linea, valor[1:-1])
+          if valor in ("verdadero", "falso"):
+            return ("valor", linea, valor == "verdadero")
+          if tipo == "nombre":
+            if not self.acepta("("):
+              return ("variable", linea, valor)
+            argumentos = []
+            while not self.acepta(")"):
+              argumentos.append(self.expresion())
+              if not self.acepta(","):
+                self.exige(")")
+                break
+            return ("llamada", linea, valor, argumentos)
+          if valor == "(":
+            dentro = self.expresion()
+            self.exige(")")
+            return dentro
+          raise ErrorChispa(linea, f"esperaba un valor y encontré '{valor}'")
+
+
+      def analizar(fuente):
+        return Analizador(fuente).programa()
+      ```
+
+      Mirá tu primer árbol: `python -c "from pprint import pprint; from sintactico import analizar; pprint(analizar('sea x = 2 + 3 * 4'))"`. El `'*'` tiene que quedar adentro del `'+'`. Si sale un error de sangría, todos los métodos van con 2 espacios dentro de la clase.
+    fuente: ci-parse
+  - id: s-valores
+    titulo: "Empezá el intérprete: valores y errores"
+    detalle: |-
+      `interprete.py` recorre el árbol y hace lo que dice. `difflib` busca el nombre parecido para sugerirlo:
+
+      ```python
+      import difflib
+      import operator
+      import random
+
+      from errores import ErrorChispa
+
+      ARITMETICA = {"-": operator.sub, "*": operator.mul, "/": operator.floordiv, "%": operator.mod,
+             "<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
+      INTERNAS = {"preguntar": 1, "numero": 1, "azar": 2}     # nombre: cuántos datos recibe
+
+
+      class Devolver(Exception):
+        def __init__(self, valor, linea):
+          self.valor, self.linea = valor, linea
+
+
+      def texto(v):
+        return ("verdadero" if v else "falso") if isinstance(v, bool) else str(v)
+
+
+      def exigir(v, tipo, linea, para):
+        nombres = {int: "un número", bool: "verdadero o falso"}
+        if type(v) is not tipo:
+          raise ErrorChispa(linea, f"{para} necesita {nombres[tipo]} y recibió '{texto(v)}'")
+        return v
+
+
+      def desconocido(nombre, conocidos, linea):
+        parecidos = difflib.get_close_matches(nombre, conocidos, n=1)
+        pista = f". ¿Quisiste decir '{parecidos[0]}'?" if parecidos else ""
+        return ErrorChispa(linea, f"no conozco '{nombre}'{pista}")
+      ```
+
+    fuente: difflib
+  - id: s-correr
+    titulo: "Guardá variables y funciones"
+    detalle: |-
+      Primero los operadores; después la clase, que recibe `mostrar` y `preguntar` de afuera para poder probar sin teclado.
+
+      ```python
+      def operar(op, a, b, linea):
+        if op == "+" and (isinstance(a, str) or isinstance(b, str)):
+          return texto(a) + texto(b)
+        exigir(a, int, linea, f"'{op}'")
+        exigir(b, int, linea, f"'{op}'")
+        if op in ("/", "%") and b == 0:
+          raise ErrorChispa(linea, "no se puede dividir por cero")
+        return a + b if op == "+" else ARITMETICA[op](a, b)
+
+
+      class Interprete:
+        def __init__(self, mostrar=print, preguntar=input):
+          self.variables, self.funciones = {}, {}
+          self.salida, self.entrada = mostrar, preguntar
+
+        def correr(self, programa):
+          for n in programa:                       # primero se anotan las funciones
+            if n[0] == "funcion":
+              self.funciones[n[2]] = n
+          try:
+            self.ejecutar([n for n in programa if n[0] != "funcion"], self.variables)
+          except Devolver as d:
+            raise ErrorChispa(d.linea, "'devolver' solo va adentro de una función")
+      ```
+
+    fuente: ci-func
+  - id: s-ejecutar
+    titulo: "Ejecutá variables, condiciones y bucles"
+    detalle: |-
+      Sigue dentro de `Interprete`:
+
+      ```python
+        def ejecutar(self, sentencias, local):
+          for nodo in sentencias:
+            clase, linea, *d = nodo
+            if clase == "sea":
+              local[d[0]] = self.evaluar(d[1], local)
+            elif clase == "asignar":
+              donde = local if d[0] in local else self.variables
+              if d[0] not in donde:
+                raise desconocido(d[0], [*local, *self.variables], linea)
+              donde[d[0]] = self.evaluar(d[1], local)
+            elif clase == "mostrar":
+              self.salida(texto(self.evaluar(d[0], local)))
+            elif clase == "si":
+              cierto = exigir(self.evaluar(d[0], local), bool, linea, "'si'")
+              self.ejecutar(d[1] if cierto else d[2], local)
+            elif clase == "mientras":
+              while exigir(self.evaluar(d[0], local), bool, linea, "'mientras'"):
+                self.ejecutar(d[1], local)
+            elif clase == "devolver":
+              raise Devolver(self.evaluar(d[0], local), linea)
+            elif clase == "llamar_sola":
+              self.evaluar(d[0], local)
+      ```
+
+      `devolver` lanza una excepción: es la forma más simple de salir de varios bucles y bloques a la vez.
+    fuente: ci-func
+  - id: s-evaluar
+    titulo: "Evaluá expresiones"
+    detalle: |-
+      El método que convierte una rama del árbol en un valor. `y` y `o` no miran la segunda parte si no hace falta:
+
+      ```python
+        def evaluar(self, nodo, local):
+          clase, linea, *d = nodo
+          if clase == "valor":
+            return d[0]
+          if clase == "variable":
+            for donde in (local, self.variables):
+              if d[0] in donde:
+                return donde[d[0]]
+            raise desconocido(d[0], [*local, *self.variables], linea)
+          if clase == "llamada":
+            return self.llamar(d[0], [self.evaluar(a, local) for a in d[1]], linea)
+          if clase == "unaria":
+            v = self.evaluar(d[1], local)
+            if d[0] == "-":
+              return -exigir(v, int, linea, "'-'")
+            return not exigir(v, bool, linea, "'no'")
+          op, a, b = d[0], self.evaluar(d[1], local), None
+          if op in ("y", "o"):                     # si ya se sabe, no mira la otra parte
+            if exigir(a, bool, linea, f"'{op}'") == (op == "o"):
+              return a
+            return exigir(self.evaluar(d[2], local), bool, linea, f"'{op}'")
+          b = self.evaluar(d[2], local)
+          if op in ("==", "!="):
+            iguales = type(a) is type(b) and a == b
+            return iguales == (op == "==")
+          return operar(op, a, b, linea)
+      ```
+
+    fuente: ci-eval
+  - id: s-funciones
+    titulo: "Sumá funciones y recursión"
+    detalle: |-
+      Cada llamada tiene sus propias variables. Final:
+
+      ```python
+        def llamar(self, nombre, valores, linea):
+          if nombre in self.funciones:
+            _, _, _, parametros, cuerpo = self.funciones[nombre]
+          elif nombre not in INTERNAS:
+            raise desconocido(nombre, [*self.funciones, *INTERNAS], linea)
+          cuantos = INTERNAS[nombre] if nombre in INTERNAS else len(parametros)
+          if len(valores) != cuantos:
+            raise ErrorChispa(linea, f"'{nombre}' recibe {cuantos} datos y le pasaste {len(valores)}")
+          if nombre == "preguntar":
+            return self.entrada(texto(valores[0]) + " ")
+          if nombre == "numero":
+            try:
+              return int(texto(valores[0]))
+            except ValueError:
+              raise ErrorChispa(linea, f"'{texto(valores[0])}' no es un número")
+          if nombre == "azar":
+            desde, hasta = (exigir(v, int, linea, "'azar'") for v in valores)
+            if desde > hasta:
+              raise ErrorChispa(linea, "en 'azar' el primer número no puede ser mayor")
+            return random.randint(desde, hasta)
+          try:
+            self.ejecutar(cuerpo, dict(zip(parametros, valores)))
+          except Devolver as d:
+            return d.valor
+          raise ErrorChispa(linea, f"'{nombre}' terminó sin 'devolver'")
+      ```
+
+    fuente: ci-func
+  - id: s-arrancar
+    titulo: "Hacelo correr y jugá"
+    detalle: |-
+      `chispa.py` une las piezas y convierte cualquier falla en un mensaje:
+
+      ```python
+      import sys
+
+      from errores import ErrorChispa
+      from interprete import Interprete
+      from sintactico import analizar
+
+
+      def main():
+        if len(sys.argv) != 2:
+          sys.exit("Uso: python chispa.py PROGRAMA.chispa")
+        sys.setrecursionlimit(10_000)        # para que tu recursión llegue más hondo
+        try:
+          with open(sys.argv[1], encoding="utf-8") as f:
+            fuente = f.read()
+          Interprete().correr(analizar(fuente))
+        except ErrorChispa as e:
+          sys.exit(f"Error en la {e}")
+        except OSError as e:
+          sys.exit(f"No pude leer el archivo: {e}")
+        except RecursionError:
+          sys.exit("Error: demasiadas llamadas o paréntesis anidados (¿una función sin fin?)")
+        except (KeyboardInterrupt, EOFError):
+          sys.exit("\nCortado")
+
+
+      if __name__ == "__main__":
+        main()
+      ```
+
+      Corré `python chispa.py adivina.chispa` (en Windows, `py`). Probá una función que se llame a sí misma sin fin: tiene que avisar, no volcar una pantalla de Python.
+    fuente: recursion
+  - id: s-pruebas
+    titulo: "Fijá el comportamiento con pruebas"
+    detalle: |-
+      `pruebas.py`; agregá un caso por cada error que encuentres. Corré `python pruebas.py`:
+
+      ```python
+      import unittest
+
+      from errores import ErrorChispa
+      from interprete import Interprete
+      from sintactico import analizar
+
+      def correr(fuente):
+        salida = []
+        Interprete(salida.append).correr(analizar(fuente))
+        return salida
+
+      class Pruebas(unittest.TestCase):
+        def test_precedencia(self):
+          self.assertEqual(correr("mostrar 2 + 3 * 4"), ["14"])
+          self.assertEqual(correr("mostrar 10 - 4 - 3"), ["3"])
+
+        def test_recursion(self):
+          f = "funcion f(n) { si n < 2 { devolver 1 } devolver n * f(n - 1) }"
+          self.assertEqual(correr(f + " mostrar f(5)"), ["120"])
+
+        def test_errores(self):
+          casos = {
+            "sea total = 1\nmostrar totl":
+              "línea 2: no conozco 'totl'. ¿Quisiste decir 'total'?",
+            "mostrar 1 / 0": "línea 1: no se puede dividir por cero",
+            "si 1 { }": "línea 1: 'si' necesita verdadero o falso y recibió '1'",
+          }
+          for programa, mensaje in casos.items():
+            with self.assertRaises(ErrorChispa) as e:
+              correr(programa)
+            self.assertEqual(str(e.exception), mensaje)
+
+      if __name__ == "__main__":
+        unittest.main()
+      ```
+
+    fuente: unittest
+listoCuando:
+  - Otra persona, leyendo solo tu MANUAL.md, escribe un programa de 20 líneas que corre
+  - python pruebas.py termina con OK
+  - Ante un nombre mal escrito, el error dice la línea y sugiere el nombre correcto
+seguridad:
+  - "Chispa no tiene funciones para leer archivos ni usar la red: si las sumás, un programa ajeno puede usarlas sobre tus cosas"
+  - "Un programa ajeno igual puede colgar la terminal o llenar la memoria: leelo antes, y cortalo con Ctrl+C"
+  - "No uses eval ni exec de Python para evaluar: ahí sí un programa ajeno podría hacer cualquier cosa con tu cuenta"
+seguir:
+  - Compilar el árbol a bytecode y escribir una máquina virtual que lo ejecute
+  - Sumar listas y un bucle para recorrerlas
+  - Correrlo en el navegador con Pyodide
+  - "Mostrar la columna del error, con una flecha debajo de la línea"
+fuentes:
+  - id: ci-scan
+    tipo: libro
+    autor: Robert Nystrom
+    titulo: Crafting Interpreters
+    edicion: "2021"
+    ubicacion: "cap. 4, Scanning"
+    url: https://craftinginterpreters.com/scanning.html
+  - id: ci-parse
+    tipo: libro
+    autor: Robert Nystrom
+    titulo: Crafting Interpreters
+    edicion: "2021"
+    ubicacion: "cap. 6, Parsing Expressions"
+    url: https://craftinginterpreters.com/parsing-expressions.html
+  - id: ci-eval
+    tipo: libro
+    autor: Robert Nystrom
+    titulo: Crafting Interpreters
+    edicion: "2021"
+    ubicacion: "cap. 7, Evaluating Expressions"
+    url: https://craftinginterpreters.com/evaluating-expressions.html
+  - id: ci-func
+    tipo: libro
+    autor: Robert Nystrom
+    titulo: Crafting Interpreters
+    edicion: "2021"
+    ubicacion: "cap. 10, Functions"
+    url: https://craftinginterpreters.com/functions.html
+  - id: re
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "re: Writing a Tokenizer"
+    url: https://docs.python.org/3/library/re.html
+    ubicacion: "Writing a Tokenizer"
+  - id: difflib
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "difflib: get_close_matches"
+    url: https://docs.python.org/3/library/difflib.html
+  - id: recursion
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "sys.setrecursionlimit"
+    url: https://docs.python.org/3/library/sys.html#sys.setrecursionlimit
+  - id: unittest
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "unittest: Unit testing framework"
+    url: https://docs.python.org/3/library/unittest.html
+fechaVerificacion: 2026-12-25
