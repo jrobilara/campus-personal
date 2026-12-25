@@ -19,7 +19,7 @@
 | 7 | Teorema de Euler y Fermat; vale también con factor común | rsa78 | §VI | ✅ | pasaje leído |
 | 8 | Seguridad por factorización | rsa78 | §IX | ✅ | ver m1 |
 | 9 | GCHQ: Ellis, Cocks, 1973, clasificado | gchq-ellis | ficha | ⚠️ | la ficha lo dice así; ver M1 |
-| 10 | Relleno normalizado | rfc8017 | §7, §8 | ✅ | solo índice y nombres de sección |
+| 10 | Relleno normalizado | rfc8017 | §7, §8 | ✅ | pasaje buscado: §7 define RSAES-OAEP |
 | 11 | Noether, Gotinga; simetría continua ⇒ conservación; traslación ⇒ cantidad de movimiento | mt-noether, mit-mecanica | artículo, §1.3 | ❌ | ver G2 |
 | 12 | Derivada, rectángulos 0,3328-0,3338, logaritmos, DFT, RSA 33, resorte | propia | — | ✅ | salidas idénticas |
 | 13 | `e-rsa-cifrar` 26; `e-fft-ahorro` 102,4; `p-rsa-a-mano` (d = 27, cifrado 8); `p-pared` | — | — | ✅ | resueltos; con rozamiento la suma cae |
@@ -62,4 +62,4 @@ El sistema es de 1977 y el artículo de 1978 (el año 1977 es de oficio).
 ## Sin comprobar
 - El artículo de Cooley y Tukey (se cuenta vía Heideman).
 - La nota original de Cocks de 1973.
-- El texto de §7 y §8 del RFC 8017 más allá de sus títulos.
+- §8 del RFC 8017 (firmas) no se abrió.

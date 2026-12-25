@@ -28,7 +28,7 @@
 | 16 | MCO: causas contribuyentes 3, 5, 6 y 8 | mco | §5 | ⚠️ | ver m4 |
 | 17 | Tacoma: 42 mph, 1 Hz contra 0,2 Hz; flameo autoexcitado | billah | §III-V | ✅ | páginas leídas como imagen |
 | 18 | Tacoma: teoría aceptada, "blind spot", siglo XIX, sin acuerdo total | wsdot | Blind spot, Why did… | ✅ | pasaje leído |
-| 19 | Challenger: junta, 36 °F, 15 °F, siete muertos | rogers | cap. IV | ✅ | pasaje leído (siete muertos: no busqué el pasaje, dato de oficio) |
+| 19 | Challenger: junta, 36 °F, 15 °F, siete muertos | rogers | cap. IV | ✅ | pasaje leído (siete tripulantes: cap. III) |
 | 20 | 53 °F, gerencia revierte, decisores sin el cuadro, restricción eximida | rogers | cap. V | ⚠️ | ver M1 |
 | 21 | El patrón, rotulado como síntesis propia | — | — | ⚠️ | ver M5 |
 | 22 | `e-patriot-reloj` 0,343 (error 0,034); `e-mco-unidades` 44,5 (errores 10 y 2,25) | — | — | ✅ | recalculado |
