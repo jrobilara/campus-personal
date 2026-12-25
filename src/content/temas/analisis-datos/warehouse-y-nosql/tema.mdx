@@ -255,7 +255,7 @@ INSERT INTO fact_venta
 SELECT c.fecha_id, c.sucursal_id, p.producto_key, c.ticket, c.unidades, c.venta, c.costo
 FROM carga c JOIN dim_producto p
   ON p.codigo = c.codigo AND p.vigente_hasta = '9999-12-31';
-SELECT sum(venta) FROM fact_venta;   -- 65500, y marzo pasa a Desayuno
+SELECT sum(venta) FROM fact_venta;   -- 65500: la venta queda dos veces, la copia como Desayuno
 DELETE FROM fact_venta WHERE ticket = 'A1' AND producto_key = 3;
 
 -- BIEN: toma la versión vigente el día de la venta; falla por el UNIQUE

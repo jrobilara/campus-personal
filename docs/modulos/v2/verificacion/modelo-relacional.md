@@ -89,3 +89,8 @@ Re-corrí el SQL del tema en orden desde una base vacía (con el `DROP TABLE` nu
 - Nuevo: `en algunos casos el motor lo aprovecha igual<Cita f="pg-indices" loc="§11.3" /> (SQLite, por ejemplo, después de \`ANALYZE\`).`
 
 Estado del tema: OBSERVADO · 2 abiertos (menores)
+
+## Cierre final (2026-12-25, director)
+Los menores de la ronda 2: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

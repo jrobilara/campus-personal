@@ -83,3 +83,8 @@ Corrí los tres bloques SQL en orden desde una base vacía y probé ventas del 3
 - Nuevo: `SELECT sum(venta) FROM fact_venta;   -- 65500: la venta queda dos veces, la copia como Desayuno`
 
 Estado del tema: OBSERVADO · 1 abierto (menor)
+
+## Cierre final (2026-12-25, director)
+Los menores de la ronda 2: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

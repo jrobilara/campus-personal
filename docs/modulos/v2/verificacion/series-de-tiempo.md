@@ -85,3 +85,8 @@ Re-corrí el `ordenar` (cada par de vecinos) y la fila de suavizado con cuatro l
 - Nuevo: `Suavizado exponencial simple ($\alpha$ de 0,1 a 1, el de menor error absoluto desde el mes 13 hasta el corte)`
 
 Estado del tema: OBSERVADO · 1 abierto (menor)
+
+## Cierre final (2026-12-25, director)
+Los menores de la ronda 2: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

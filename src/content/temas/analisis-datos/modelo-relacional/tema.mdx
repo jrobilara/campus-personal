@@ -233,7 +233,7 @@ SELECT * FROM planilla EXCEPT SELECT * FROM hoja;   -- 0 filas
 SELECT * FROM hoja EXCEPT SELECT * FROM planilla;   -- 0 filas
 ```
 
-Las dos restas vacías muestran que el `JOIN` devuelve las mismas filas: la descomposición no perdió ni inventó nada. Sobre una base en uso, antes de todo esto se hace un respaldo y se frenan las escrituras; la planilla se retira recién con las restas vacías, y si no dan, se borran las tablas nuevas y se sigue con la original. La condición general es que las columnas compartidas sean superclave de al menos una de las dos partes<Cita f="cs186-diseno" />. Partir en (pedido, zona) y (zona, cliente) no la cumple, y el `JOIN` devuelve 7 pares pedido-cliente donde había 4.
+Las dos restas vacías muestran que el `JOIN` devuelve las mismas filas: la descomposición no perdió ni inventó nada. Sobre una base en uso, antes de todo esto se frenan las escrituras y se hace un respaldo; la planilla se retira recién con las restas vacías, y si no dan, se borran las tablas nuevas y se sigue con la original. La condición general es que las columnas compartidas sean superclave de al menos una de las dos partes<Cita f="cs186-diseno" />. Partir en (pedido, zona) y (zona, cliente) no la cumple, y el `JOIN` devuelve 7 pares pedido-cliente donde había 4.
 
 El `precio` del renglón no es redundancia: es el precio cobrado ese día. El pedido 104 pagó 4300 por la misma yerba.
 
@@ -270,7 +270,7 @@ Anteponé `EXPLAIN QUERY PLAN` (SQLite) para ver si recorre (`SCAN`) o busca (`S
 | `cliente_id + 0 = 42` | `SCAN pedido` |
 | solo `fecha = '2026-03-05'` | `SCAN pedido` |
 
-El orden de las columnas importa: un índice compuesto rinde sobre todo cuando filtrás por las primeras; en algunos casos el motor lo aprovecha igual (SQLite, por ejemplo, después de `ANALYZE`)<Cita f="pg-indices" loc="§11.3" />. Y cada índice hay que mantenerlo en cada escritura, así que no se pone uno por columna<Cita f="pg-indices" loc="§11.1" />. PostgreSQL crea por su cuenta los índices de la clave primaria y de `UNIQUE`, no el de la columna que referencia en una foránea<Cita f="pg-restricciones" loc="§5.5.4 y §5.5.5" />.
+El orden de las columnas importa: un índice compuesto rinde sobre todo cuando filtrás por las primeras; en algunos casos el motor lo aprovecha igual<Cita f="pg-indices" loc="§11.3" /> (SQLite, por ejemplo, después de `ANALYZE`). Y cada índice hay que mantenerlo en cada escritura, así que no se pone uno por columna<Cita f="pg-indices" loc="§11.1" />. PostgreSQL crea por su cuenta los índices de la clave primaria y de `UNIQUE`, no el de la columna que referencia en una foránea<Cita f="pg-restricciones" loc="§5.5.4 y §5.5.5" />.
 
 <Profundizar titulo="BCNF: cuando 3FN no alcanza">
 
