@@ -34,7 +34,7 @@ export default function ModoEspectro(props: { onda: Onda; armonicos: number; fre
         <div>
           <p className="sim-circuito-titulo">En frecuencia: cuánto pesa cada armónico</p>
           <Grafica
-            etiqueta={`Espectro: ${e.componentes} componentes no nulas, separadas de a ${prefijo(f, 'hercios')} como mínimo.`}
+            etiqueta={`Espectro: ${e.componentes} componentes no nulas, separadas de a ${prefijo(f, 'Hz')} como mínimo.`}
             x={{ min: 0, max: ARMONICOS_MAX + 1, marcas: [0, 10, 20, 30, 40], formato: (k) => prefijo(k * f, 'Hz'), titulo: 'frecuencia' }}
             y={{ min: 0, max: 1.35, marcas: [0, 0.5, 1], formato: (v) => num(v, 1), titulo: 'amplitud' }}
             series={e.coeficientes.flatMap((b, i) => (b ? [{ puntos: [[i + 1, 0], [i + 1, Math.abs(b)]] as [number, number][], color: 'var(--color-area)', grosor: 3 }] : []))}

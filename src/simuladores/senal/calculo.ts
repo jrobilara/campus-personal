@@ -65,7 +65,7 @@ export function espectro(onda: Onda, armonicos: number) {
   const total = onda === 'cuadrada' ? 1 : 1 / 3;
   const parcial = coeficientes.reduce((s, b) => s + (b * b) / 2, 0);
   let pico = 0;
-  for (let i = 0; i < PUNTOS_PICO; i++) pico = Math.max(pico, sumaArmonicos(onda, armonicos, i / PUNTOS_PICO));
+  for (let i = 0; i <= PUNTOS_PICO / 2; i++) pico = Math.max(pico, Math.abs(sumaArmonicos(onda, armonicos, i / PUNTOS_PICO))); // impar: con medio período alcanza
   return {
     coeficientes,
     componentes: coeficientes.filter((b) => b !== 0).length,

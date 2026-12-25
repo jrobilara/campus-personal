@@ -32,7 +32,7 @@ export default function ModoLinea(props: { z0: number; cargaOhm: number | null; 
   return (
     <div className="sim-cuerpo" data-modo="linea">
       <div className="sim-lienzo">
-        <svg viewBox="0 0 320 92" className="sim-circuito-svg" role="img" aria-label={`Generador, cable de ${prefijo(largo, 'metros')} e impedancia ${prefijo(z0, 'ohms')}, y al final ${textoCarga}.`}>
+        <svg viewBox="0 0 320 92" className="sim-circuito-svg" role="img" aria-label={`Generador, cable de ${prefijo(largo, 'm')} e impedancia ${prefijo(z0, 'Ω')}, y al final ${textoCarga}.`}>
           <circle cx={30} cy={46} r={14} className="sim-circuito-pieza" />
           <path className="sim-circuito-cable" d="M22 46q4 -9 8 0t8 0" />
           <path className="sim-circuito-cable" d="M30 32V26H280V36M30 60V66H280V56" />

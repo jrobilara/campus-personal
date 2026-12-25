@@ -67,7 +67,7 @@ export default function ModoConvolucion(props: DatosConvolucion) {
       ]} />
       <p className="sim-nota">
         y[{n}] es la suma de x[k] · h[{n} − k]: se multiplica barra contra barra los dos primeros gráficos y se suma.
-        {largo === null ? ' Acá la salida no termina nunca.' : ' La salida dura más que la entrada porque el sistema todavía se acuerda de ella.'}
+        {largo === null ? ' Acá la salida no termina nunca.' : largoRespuesta > 1 ? ' La salida dura más que la entrada porque el sistema todavía se acuerda de ella.' : ' Promediando una sola muestra, la salida es igual a la entrada.'}
       </p>
     </div>
   );

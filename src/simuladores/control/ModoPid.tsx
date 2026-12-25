@@ -74,7 +74,7 @@ export default function ModoPid(props: DatosPid) {
       ]} />
       {s.descontrolado && <p className="sim-nota">El lazo se descontrola: la salida va de un extremo al otro y solo la frena el límite de la acción. Ahí un sobrepico no quiere decir nada: bajá las ganancias.</p>}
       <p className="sim-nota">
-        El anti-windup deja de acumular la integral mientras la acción está recortada. El Kp crítico es el que, sin integral ni derivada, deja al lazo oscilando sin parar.
+        El anti-windup deja de acumular la integral mientras la acción está recortada. El Kp crítico es el que, sin integral ni derivada, deja al lazo oscilando sin parar. El estado mira solo los últimos 10 s: una respuesta muy lenta puede figurar con error o sin asentarse aunque siga acercándose.
       </p>
     </div>
   );
