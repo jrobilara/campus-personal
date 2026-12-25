@@ -39,6 +39,21 @@ Código: Python 3.12.3, stdlib, servidor en 127.0.0.1. Corridos: la demo, los cu
 
 Simulaciones (Python 3.12.3): quorum.py (semillas 1 a 5, unos 13 s), anillo y el ejemplo de relojes. El modelo es propio y simplificado: una sola escritura, sin fallas. No abrí el libro de Kleppmann y no lo cito. Simulador: `flujo/sincrono.ts`.
 
+## scripting
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Separación de palabras sin comillas; pipefail; excepciones de -e; -u; ${p:?}; trap; SIGKILL no atrapable. | Formal, práctica | man-bash | Word Splitting, Pipelines, set, Parameter Expansion, trap, SIGNALS | `man bash` 5.2.21 local; la URL de man7 cargó. |
+| 2 | rm con variable vacía y ${VAR:?}. | Formal, caso, tarjeta | sc2115 | página | Leída. |
+| 3 | flock -n. Que los hijos heredan el candado lo medí (el sleep huérfano lo retenía). | Formal, trivia | man-flock | opciones | Leída y probada. |
+| 4 | grep, awk, sed. | Formal | man-grep, posix-awk, man-sed | descripción | Recetas corridas con GNU grep 3.11, GNU sed 4.9 y mawk 1.3.4. |
+| 5 | PowerShell pasa objetos. | Formal, tarjeta | ps-pipelines | about_Pipelines | Leída. PowerShell no está instalado: sin código. |
+| 6 | Persistent=, OnCalendar. | Formal, tarjeta | systemd-timer | [Timer] | Leída; las unidades pasaron `systemd-analyze --user verify` (255). No las activé. |
+| 7 | cron: SHELL=/bin/sh. | Formal, trivia | man-crontab | entorno | Leída. |
+| 8 | Ansible: estado deseado, idempotencia, no todos los módulos. | Formal, trivia | ansible-playbooks | Desired state and idempotency | Leída. Ansible no está instalado. |
+| 9 | Código 0 es éxito. | Formal, tarjeta | mit-shell | Shell Scripting | Leída. |
+
+Código: limites.sh, archivar.sh y preparar.sh corridos (bash 5.2.21) con nombres con espacios y con guion, carpeta vacía, ruta vacía, "/", dos a la vez, .gz distinto y cortes TERM y KILL. ShellCheck no está instalado: **no se pasó**. El manual de gnu.org no respondió (tiempo agotado); usé las páginas man. Inventados: caso, logs y claves de ejemplo.
+
 ## Pedidos al director
 - apis: prerrequisito `redes-seguridad/http-y-tls` no está en esta rama (queda como dice el plan).
 - apis: 3653 (candidata) omitida: sus contenidos mínimos no nombran APIs.
