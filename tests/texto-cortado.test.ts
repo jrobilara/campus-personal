@@ -26,4 +26,4 @@ it('ningún texto del contenido quedó cortado por una coma sin comillas', () =>
     return cortados(parse(datos)).map((c) => `${archivo} ${c}`);
   });
   expect(malos).toEqual([]);
-});
+}, 30_000); // lee todo el contenido: con la PC cargada pasa los 5 s
