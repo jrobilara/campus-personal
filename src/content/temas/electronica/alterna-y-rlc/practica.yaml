@@ -1,0 +1,198 @@
+tarjetas:
+  - id: t-eficaz-senoide
+    frente: ¿Cuánto vale el valor eficaz de una senoide en función de su pico?
+    dorso: "$V_{ef} = V_p / \\sqrt{2}$, unos 0,707 veces el pico."
+    fuente: fiore-ac
+  - id: t-eficaz-significado
+    frente: ¿Qué representa el valor eficaz de una tensión alterna?
+    dorso: La tensión continua que daría la misma potencia en una resistencia.
+    fuente: fiore-ac
+  - id: t-reactancia-capacitor
+    frente: ¿Qué pasa con la reactancia de un capacitor cuando sube la frecuencia?
+    dorso: Baja, porque $X_C = 1/(2\pi f C)$.
+    fuente: fiore-ac
+  - id: t-reactancia-bobina
+    frente: ¿Qué pasa con la reactancia de una bobina cuando sube la frecuencia?
+    dorso: Sube, porque $X_L = 2\pi f L$.
+    fuente: fiore-ac
+  - id: t-fase-capacitor
+    frente: En un capacitor ideal, ¿quién va adelante, la corriente o la tensión?
+    dorso: La corriente, un cuarto de ciclo.
+    fuente: fiore-ac
+  - id: t-impedancia-rlc
+    frente: ¿Cuál es la impedancia de un RLC en serie?
+    dorso: "$Z = \\sqrt{R^2 + (X_L - X_C)^2}$."
+    fuente: openstax-up2
+  - id: t-resonancia-z
+    frente: ¿Cuánto vale la impedancia de un RLC serie en resonancia?
+    dorso: Solo R, porque las reactancias se cancelan.
+    fuente: openstax-up2
+  - id: t-f0
+    frente: ¿Cuál es la frecuencia de resonancia de un LC con componentes ideales, en serie o en paralelo?
+    dorso: "$f_0 = 1/(2\\pi\\sqrt{LC})$."
+    fuente: fiore-ac
+  - id: t-resonancia-paralelo
+    frente: En un LC en paralelo, ¿la impedancia en resonancia es máxima o mínima?
+    dorso: Máxima. Al revés que en serie, donde queda mínima.
+    fuente: fiore-ac
+  - id: t-q-ancho-banda
+    frente: Un circuito resonante tiene un Q alto. ¿Cómo es su ancho de banda?
+    dorso: Angosto, porque BW = f₀/Q.
+    fuente: fiore-ac
+  - id: t-cos-phi
+    frente: ¿Qué es el factor de potencia de una carga?
+    dorso: El coseno del desfasaje entre tensión y corriente, o sea P dividido S.
+    fuente: fiore-ac
+
+ejercicios:
+  - id: e-eficaz-pico
+    tipo: numerico
+    enunciado: |
+      Un osciloscopio muestra una senoide de 17 V de pico. ¿Cuál es su valor eficaz en volts? Respondé con dos decimales.
+    respuesta: 12.02
+    tolerancia:
+      absoluta: 0.05
+    unidad: V
+    explicacion: |
+      $V_{ef} = 17/\sqrt2 = 12{,}02$ V.
+    erroresComunes:
+      - valor: 24.04
+        explicacion: Multiplicaste por √2. El eficaz es menor que el pico.
+      - valor: 8.5
+        explicacion: Dividiste por 2. La división es por √2.
+    fuente: fiore-ac
+  - id: e-impedancia-rlc
+    tipo: numerico
+    enunciado: |
+      En serie hay R = 30 Ω, X_L = 80 Ω y X_C = 40 Ω. ¿Cuál es la impedancia total, en ohms?
+    respuesta: 50
+    tolerancia:
+      absoluta: 0.5
+    unidad: Ω
+    explicacion: |
+      $X_L - X_C = 40$ Ω y $Z = \sqrt{30^2 + 40^2} = 50$ Ω.
+    erroresComunes:
+      - valor: 150
+        explicacion: Sumaste los tres como números comunes. Las reactancias no están en fase con la resistencia.
+      - valor: 70
+        explicacion: Restaste las reactancias pero sumaste R directo. Se componen por Pitágoras.
+    fuente: openstax-up2
+  - id: e-resonancia-lc
+    tipo: numerico
+    enunciado: |
+      ¿A qué frecuencia resuena una bobina de 10 mH con un capacitor de 100 nF? Respondé en Hz, sin decimales.
+    respuesta: 5033
+    tolerancia:
+      relativa: 0.01
+    unidad: Hz
+    explicacion: |
+      $LC = 10^{-2} \cdot 10^{-7} = 10^{-9}$, $\sqrt{LC} = 31{,}6$ µs y $f_0 = 1/(2\pi \cdot 31{,}6\times10^{-6}) = 5033$ Hz.
+    erroresComunes:
+      - valor: 31623
+        explicacion: Calculaste 1/√(LC) y te faltó dividir por 2π. Eso es la frecuencia en radianes por segundo.
+    fuente: openstax-up2
+  - id: e-mas-capacidad-resonancia
+    tipo: opcion-multiple
+    enunciado: En un receptor con bobina fija querés pasar de una emisora de frecuencia alta a una más baja. ¿Qué hacés con el capacitor?
+    opciones:
+      - texto: Aumentar la capacidad
+        correcta: true
+        explicacion: f₀ baja cuando sube C, porque está en la raíz del denominador.
+      - texto: Disminuir la capacidad
+        explicacion: Eso sube f₀.
+      - texto: Dejarla igual y bajar la resistencia
+        explicacion: La resistencia cambia la agudeza del pico, no dónde está.
+      - texto: Poner la capacidad en cero
+        explicacion: Sin capacitor no hay resonancia serie.
+    fuente: openstax-up2
+  - id: e-orden-f0
+    tipo: ordenar
+    enunciado: Ordená los pasos para saber la corriente de un RLC serie a una frecuencia dada.
+    pasos:
+      - Calcular X_L y X_C con la frecuencia.
+      - Restarlas para tener la reactancia neta.
+      - Combinar la reactancia neta con R por Pitágoras para tener Z.
+      - Dividir la tensión eficaz por Z.
+    explicacion: Sin las reactancias no hay Z y sin Z no hay corriente.
+    fuente: openstax-up2
+
+trivia:
+  - id: q-eficaz-220
+    pregunta: Los "220 V" de un enchufe son
+    opciones:
+      - { texto: El valor eficaz, correcta: true }
+      - { texto: El valor pico }
+      - { texto: El valor de pico a pico }
+      - { texto: El valor promedio de un ciclo }
+    explicacion: Es el eficaz. El pico es unos 311 V, y el promedio de una senoide en un ciclo entero es cero.
+    dificultad: basico
+    fuente: openstax-up2
+    ubicacion: §15.4
+  - id: q-xc-doble-frecuencia
+    pregunta: Se duplica la frecuencia sobre un capacitor. ¿Qué pasa con su reactancia?
+    opciones:
+      - { texto: Se reduce a la mitad, correcta: true }
+      - { texto: Se duplica }
+      - { texto: No cambia }
+      - { texto: Se cuadruplica }
+    explicacion: X_C = 1/(2πfC), inversamente proporcional a la frecuencia. La que se duplica es la de la bobina.
+    dificultad: basico
+    fuente: fiore-ac
+    ubicacion: p. 32
+  - id: q-resonancia-corriente
+    pregunta: En un RLC serie en resonancia, la corriente es
+    opciones:
+      - { texto: Máxima y en fase con la tensión, correcta: true }
+      - { texto: "Cero, porque se anulan" }
+      - { texto: Mínima y atrasada }
+      - { texto: Infinita aunque haya R }
+    explicacion: Queda solo R, que limita la corriente. Se cancelan las reactancias, no la corriente.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §15.5
+  - id: q-capacitor-potencia
+    pregunta: ¿Cuánta potencia media consume un capacitor ideal en alterna?
+    opciones:
+      - { texto: Cero, correcta: true }
+      - { texto: V por I eficaces }
+      - { texto: La mitad de V por I }
+      - { texto: V al cuadrado sobre X_C }
+    explicacion: La corriente y la tensión están a 90°, cos φ = 0. Absorbe y devuelve la misma energía.
+    dificultad: intermedio
+    fuente: openstax-up2
+    ubicacion: §15.4
+  - id: q-q-banda
+    pregunta: Un filtro resonante con f₀ = 1000 Hz y ancho de banda de 100 Hz tiene un Q de
+    opciones:
+      - { texto: "10", correcta: true }
+      - { texto: "100" }
+      - { texto: "0,1" }
+      - { texto: "1000" }
+    explicacion: Q = f₀/BW = 1000/100.
+    dificultad: avanzado
+    fuente: fiore-ac
+    ubicacion: p. 298
+  - id: q-factor-potencia-bajo
+    pregunta: Para la misma potencia útil y tensión, un factor de potencia bajo significa
+    opciones:
+      - { texto: Más corriente en los cables, correcta: true }
+      - { texto: Menos corriente en los cables }
+      - { texto: Más tensión en la red }
+      - { texto: Más frecuencia en la red }
+    explicacion: P = V·I·cos φ, así que con cos φ chico hace falta más I.
+    dificultad: avanzado
+    fuente: fiore-ac
+    ubicacion: p. 286
+
+problemas:
+  - id: p-rlc-openstax
+    enunciado: Resolvé los problemas de RLC serie del capítulo 15, calculando las reactancias, Z, la corriente y el desfasaje, y dibujá el diagrama de fasores de cada uno.
+    fuente: openstax-up2
+    ubicacion: cap. 15, problemas 24 a 29 (§15.3) y 36 a 42 (§15.5)
+    url: https://openstax.org/books/university-physics-volume-2/pages/15-problems
+    dificultad: intermedio
+  - id: p-filtro-pc
+    enunciado: Armá un filtro pasabajos con 10 kΩ y 100 nF (corte teórico de 159 Hz). Meté senoides de distintas frecuencias con la salida de audio de la PC a volumen bajo y medí con un multímetro en alterna (fijate que mida bien a esas frecuencias). Graficá salida sobre entrada.
+    fuente: fiore-ac
+    ubicacion: cap. 10, p. 388
+    dificultad: intermedio

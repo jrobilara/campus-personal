@@ -103,6 +103,32 @@ ejercicios:
         explicacion: KCS apunta a que todos contribuyan, y el conocimiento de cada persona entra a la base compartida.
     fuente: kcs-v6
 
+  - id: e-orden-postmortem
+    tipo: ordenar
+    enunciado: Ordená el trabajo de un post-mortem. Cada paso usa lo que produjo el anterior.
+    pasos:
+      - Juntar registros, mensajes del chat y alertas del incidente.
+      - Armar la línea de tiempo con esos datos.
+      - Analizar qué factores contribuyeron, apoyándose en la línea de tiempo.
+      - Definir acciones con responsable y fecha para esos factores.
+      - Revisar el borrador completo en una reunión corta.
+      - Publicar la versión corregida y compartirla.
+    explicacion: |
+      Sin datos no hay línea de tiempo, sin línea de tiempo el análisis es opinión y sin análisis las acciones no apuntan a nada. La reunión revisa antes de que el documento circule.
+    fuente: pagerduty-postmortem
+  - id: e-reescribir-frases
+    tipo: emparejar
+    enunciado: Uní cada frase floja de un informe con la reescritura que la mejora.
+    pares:
+      - { izquierda: 'Juan se equivocó al aplicar el cambio', derecha: 'El proceso dejó aplicar el cambio sin revisión' }
+      - { izquierda: 'Hay que tener más cuidado', derecha: 'Exigir revisión de pares, con responsable y fecha' }
+      - { izquierda: 'El correo andaba todo mal', derecha: 'Las entregas fallaron de 10:00 a 12:00' }
+      - { izquierda: 'Ya está solucionado', derecha: 'Se revirtió a las 12:00 y falta probar que no vuelva' }
+    distractores: ['El equipo tiene que estar más atento']
+    explicacion: |
+      Las buenas describen el sistema, dicen qué se va a hacer y quién, o dan hechos medibles. "Estar atento" repite el problema de "tener cuidado": no se puede comprobar.
+    fuente: google-sre-workbook-pm
+
 casos:
   - id: c-usuaria-enojada-sin-novedades
     titulo: "NADIE ME CONTESTA"
@@ -230,3 +256,60 @@ problemas:
     ubicacion: cap. 10, secciones "Bad Postmortem" y "Good Postmortem"
     url: https://sre.google/workbook/postmortem-culture/
     dificultad: intermedio
+
+trivia:
+  - id: q-sesgo-retrospectiva
+    pregunta: 'Leés el informe y pensás que era obvio lo que iba a pasar. ¿Cómo se llama ese efecto?'
+    opciones:
+      - { texto: 'Sesgo de retrospectiva', correcta: true }
+      - { texto: 'Sesgo de supervivencia' }
+      - { texto: 'Sesgo de selección' }
+      - { texto: 'Regresión a la media' }
+    explicacion: 'Saber el final hace que las señales parezcan claras. Quien decidía en ese momento no tenía esa información.'
+    dificultad: basico
+    fuente: cook-fallan
+    ubicacion: 'punto 8'
+  - id: q-error-humano-sintoma
+    pregunta: 'En un post-mortem sin culpables, ¿cómo se trata un "error humano"?'
+    opciones:
+      - { texto: 'Como síntoma de un problema del sistema', correcta: true }
+      - { texto: 'Como la causa raíz que cierra el caso' }
+      - { texto: 'Como un dato que no hay que anotar' }
+      - { texto: 'Como motivo para una sanción' }
+    explicacion: 'Se pregunta qué condiciones permitieron que pasara. Cerrar en "fue un error" deja todo igual para la próxima persona.'
+    dificultad: basico
+    fuente: pagerduty-blameless
+    ubicacion: 'human error'
+  - id: q-pregunta-como
+    pregunta: 'Querés que un compañero cuente cómo llegó a esa decisión sin ponerse a la defensiva. ¿Qué pregunta hacés?'
+    opciones:
+      - { texto: '¿Cómo llegaste a ese paso?', correcta: true }
+      - { texto: '¿Por qué hiciste eso?' }
+      - { texto: '¿No viste la alerta?' }
+      - { texto: '¿Quién te autorizó?' }
+    explicacion: 'Las preguntas con "cómo" y "qué" hacen describir las condiciones. "Por qué" pide justificarse y las otras ya traen un juicio.'
+    dificultad: intermedio
+    fuente: pagerduty-blameless
+    ubicacion: 'preguntas'
+  - id: q-primera-tarea-postmortem
+    pregunta: 'Según PagerDuty, ¿en qué conviene concentrarse primero al armar un post-mortem?'
+    opciones:
+      - { texto: 'En la línea de tiempo', correcta: true }
+      - { texto: 'En la lista de acciones' }
+      - { texto: 'En el mensaje para los clientes' }
+      - { texto: 'En la reunión de cierre' }
+    explicacion: 'La línea de tiempo junta los cambios de estado y las acciones clave; sobre ella se apoyan el análisis y las tareas.'
+    dificultad: intermedio
+    fuente: pagerduty-postmortem
+    ubicacion: 'Owner Responsibilities'
+  - id: q-articulo-que-nadie-encuentra
+    pregunta: 'Un artículo de la base resuelve el caso, pero usa jerga técnica y nadie lo encuentra al buscar. ¿Qué pide KCS al capturar?'
+    opciones:
+      - { texto: 'Usar las palabras con que lo describe el usuario', correcta: true }
+      - { texto: 'Usar solo el código de error interno' }
+      - { texto: 'Escribir un título más largo y formal' }
+      - { texto: 'Duplicar el artículo en varias carpetas' }
+    explicacion: 'Se busca con las palabras del problema tal como lo vive quien llama. Un código interno solo lo encuentra quien ya conoce la respuesta.'
+    dificultad: avanzado
+    fuente: kcs-v6
+    ubicacion: 'Práctica 1, Capture'

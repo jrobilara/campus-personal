@@ -105,6 +105,36 @@ ejercicios:
         explicacion: El ping a 1.1.1.1 sale por ese enlace y volvió, así que está llevando tráfico.
     fuente: dig-man
 
+  - id: e-pruebas-sin-falla
+    tipo: numerico
+    enunciado: |
+      Una falla aparece en 1 de cada 10 intentos, de forma independiente. Aplicaste un arreglo y querés que, si la falla siguiera igual, la probabilidad de no verla en ninguna prueba sea del 5 % o menos. ¿Cuántas pruebas seguidas sin falla necesitás como mínimo?
+    respuesta: 29
+    tolerancia:
+      absoluta: 0
+    unidad: pruebas
+    explicacion: |
+      Buscás el menor $n$ con $0{,}9^n \le 0{,}05$. Con logaritmos, $n \ge \ln 0{,}05 / \ln 0{,}9 \approx 28{,}4$, así que hacen falta 29. Con 28 todavía quedaría $0{,}9^{28} \approx 5{,}2\,\%$.
+    erroresComunes:
+      - valor: 28
+        explicacion: Redondeaste hacia abajo; con 28 la probabilidad todavía es 5,2 %, por encima del 5 %.
+      - valor: 10
+        explicacion: Diez pruebas limpias dejan un 35 % de chance de que la falla siga ahí sin mostrarse.
+    fuente: openstax-independencia
+  - id: e-orden-de-abajo-hacia-arriba
+    tipo: ordenar
+    enunciado: Vas a diagnosticar de abajo hacia arriba por qué una PC no abre una página. Ordená las comprobaciones desde la capa más baja hasta la aplicación, y para llegar afuera empezá por lo más cercano.
+    pasos:
+      - Ver que el puerto y la placa tengan enlace.
+      - Ver que la interfaz tenga dirección IP.
+      - Hacer ping a la puerta de enlace.
+      - Hacer ping a una IP de afuera.
+      - Resolver el nombre del sitio por DNS.
+      - Probar la página en el navegador.
+    explicacion: |
+      Cada paso depende de los anteriores: sin enlace no hay IP útil, sin IP no llegás al router, sin llegar al router no salís, y sin salida no tiene sentido mirar el nombre ni la aplicación.
+    fuente: ping-man
+
 casos:
   - id: c-no-anda-internet-oficina
     titulo: No anda internet en toda la oficina
@@ -190,3 +220,60 @@ problemas:
     ubicacion: cap. 12, secciones Theory, In Practice y Test and Treat
     url: https://sre.google/sre-book/effective-troubleshooting/
     dificultad: intermedio
+
+trivia:
+  - id: q-diez-pruebas-limpias
+    pregunta: 'Una falla aparece en 1 de cada 10 intentos, independientes. Si siguiera igual, ¿qué chance hay de que 10 pruebas salgan bien?'
+    opciones:
+      - { texto: 'Cerca del 35 %', correcta: true }
+      - { texto: 'Cerca del 10 %' }
+      - { texto: 'Cerca del 1 %' }
+      - { texto: 'Cero' }
+    explicacion: 'Cada intento sale bien con 0,9, así que diez seguidos dan 0,9 elevado a la 10, alrededor de 0,35. Diez pruebas limpias no alcanzan.'
+    dificultad: intermedio
+    fuente: openstax-independencia
+    ubicacion: '§3.2'
+  - id: q-dos-cambios-juntos
+    pregunta: 'Cambiaste el cable y actualizaste el driver a la vez, y la falla desapareció. ¿Qué sabés?'
+    opciones:
+      - { texto: 'No sabés cuál de los dos lo resolvió', correcta: true }
+      - { texto: 'Que el cable era el culpable' }
+      - { texto: 'Que el driver era el culpable' }
+      - { texto: 'Que los dos estaban rotos' }
+    explicacion: 'Con dos cambios a la vez, cualquiera de los dos, o los dos, o ninguno, explica el resultado. Cambiá de a uno y anotá.'
+    dificultad: basico
+    fuente: google-sre-troubleshooting
+    ubicacion: 'Test and Treat'
+  - id: q-coincide-con-despliegue
+    pregunta: 'Los errores empezaron justo después de un despliegue. ¿Cómo tratás ese dato?'
+    opciones:
+      - { texto: 'Como una hipótesis que hay que probar', correcta: true }
+      - { texto: 'Como la causa ya demostrada' }
+      - { texto: 'Como una coincidencia que no vale la pena mirar' }
+      - { texto: 'Como prueba de que la falla es de la red' }
+    explicacion: 'Lo que cambió hace poco es un buen lugar para empezar, pero correlación no es causa: hay que verificarlo, por ejemplo volviendo atrás.'
+    dificultad: basico
+    fuente: google-sre-troubleshooting
+    ubicacion: 'Common Pitfalls'
+  - id: q-delta-debugging
+    pregunta: 'Tenés un archivo de 900 líneas que hace fallar un programa. ¿Qué busca la depuración delta?'
+    opciones:
+      - { texto: 'Un recorte mínimo que todavía haga fallar', correcta: true }
+      - { texto: 'La línea de código del programa con más cambios' }
+      - { texto: 'El recorte más grande que funcione bien' }
+      - { texto: 'Un arreglo automático del programa' }
+    explicacion: 'Va sacando partes de la entrada y reintentando hasta que quitar cualquiera haga desaparecer la falla. No arregla nada: te deja un caso chico para investigar.'
+    dificultad: avanzado
+    fuente: zeller-delta
+    ubicacion: 'resumen y §I'
+  - id: q-ruta-por-defecto
+    pregunta: '¿Qué comando de Linux muestra si la PC tiene una ruta por defecto hacia la puerta de enlace?'
+    opciones:
+      - { texto: 'ip route show', correcta: true }
+      - { texto: 'ip address show' }
+      - { texto: 'dig +short' }
+      - { texto: 'ping -c 3' }
+    explicacion: 'ip route show lista la tabla de rutas. ip address muestra direcciones, dig consulta DNS y ping prueba si un equipo responde.'
+    dificultad: basico
+    fuente: iproute2-route
+    ubicacion: 'ip route show'

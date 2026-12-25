@@ -162,6 +162,33 @@ ejercicios:
     justificacion: La primera devuelve una fila por región. La segunda devuelve una fila por cada venta, con el total de su región repetido.
     fuente: pg-ventana
 
+  - id: e-orden-logico-consulta
+    tipo: ordenar
+    enunciado: Ordená los pasos según el orden lógico en que PostgreSQL procesa una consulta que usa todo esto.
+    pasos:
+      - 'FROM: arma las filas de origen'
+      - 'WHERE: descarta filas'
+      - 'GROUP BY: arma los grupos y sus agregados'
+      - 'HAVING: descarta grupos'
+      - 'Funciones de ventana y columnas del SELECT'
+      - 'ORDER BY: ordena el resultado'
+      - 'LIMIT: recorta las primeras filas'
+    explicacion: |
+      Por eso un filtro sobre una ventana no puede ir en el WHERE, y por eso LIMIT sin ORDER BY devuelve filas sin un orden garantizado. Es el orden lógico: el motor puede ejecutar de otra forma mientras el resultado sea el mismo.
+    fuente: pg-select
+  - id: e-parejas-funciones-ventana
+    tipo: emparejar
+    enunciado: Uní cada función de ventana con lo que devuelve.
+    pares:
+      - { izquierda: 'row_number()', derecha: 'Un número distinto por fila, incluso si empatan' }
+      - { izquierda: 'rank()', derecha: 'El mismo puesto a los empates, con salto después' }
+      - { izquierda: 'dense_rank()', derecha: 'El mismo puesto a los empates, sin saltos' }
+      - { izquierda: 'lag(monto)', derecha: 'El valor de la fila anterior de la partición' }
+      - { izquierda: 'ntile(4)', derecha: 'A cuál de 4 grupos parejos pertenece la fila' }
+    explicacion: |
+      Las tres primeras numeran y solo se diferencian cuando hay empates. lag mira hacia atrás y ntile reparte la partición en la cantidad de grupos que le pidas, lo más parejo posible.
+    fuente: pg-funciones
+
 problemas:
   - id: p-pg-tutorial-ventanas
     enunciado: Creá la tabla `ventas` del tema en un PostgreSQL local (puede ser en un contenedor o instalado) y reproducí los ejemplos del tutorial adaptados a tu tabla. Después escribí tres consultas propias con `PARTITION BY`, una con `rank()` y una con `lag()`, y anotá qué fila cambia si agregás un empate.
@@ -180,3 +207,60 @@ problemas:
     fuente: emc-ds
     ubicacion: cap. 11, §11.3.1 (Window Functions), pp. 343-344
     dificultad: intermedio
+
+trivia:
+  - id: q-count-columna-nulos
+    pregunta: 'Una tabla tiene 10 filas y en 3 la columna descuento es NULL. ¿Qué devuelven count(*) y count(descuento)?'
+    opciones:
+      - { texto: '10 y 7', correcta: true }
+      - { texto: '10 y 10' }
+      - { texto: '7 y 7' }
+      - { texto: '10 y 3' }
+    explicacion: 'count(*) cuenta filas; count de una columna cuenta solo los valores que no son NULL.'
+    dificultad: basico
+    fuente: pg-agregados
+    ubicacion: '§9.21'
+  - id: q-promedio-con-dia-faltante
+    pregunta: 'Vendiste 300 el lunes, nada el martes (no hay fila) y 600 el miércoles. ¿Qué da avg(monto) sobre esas filas?'
+    opciones:
+      - { texto: '450', correcta: true }
+      - { texto: '300' }
+      - { texto: '0' }
+      - { texto: '900' }
+    explicacion: 'El promedio solo ve las dos filas que existen. Para promediar por día de calendario (300) hay que fabricar el martes con un cero.'
+    dificultad: intermedio
+    fuente: pg-series
+    ubicacion: 'generate_series'
+  - id: q-serie-de-dias-filas
+    pregunta: '¿Cuántas filas devuelve generate_series(1, 10, 3)?'
+    opciones:
+      - { texto: '4', correcta: true }
+      - { texto: '3' }
+      - { texto: '10' }
+      - { texto: '2' }
+    explicacion: 'Genera 1, 4, 7 y 10: arranca en el inicio y avanza de a 3 sin pasarse del final.'
+    dificultad: intermedio
+    fuente: pg-series
+    ubicacion: 'generate_series'
+  - id: q-where-antes-de-ventana
+    pregunta: 'La consulta calcula sum(monto) OVER () y tiene WHERE region = ''Sur''. ¿Qué suma la ventana?'
+    opciones:
+      - { texto: 'Solo las ventas del Sur', correcta: true }
+      - { texto: 'Las ventas de todas las regiones' }
+      - { texto: 'Nada: da error de sintaxis' }
+      - { texto: 'El total de cada región por separado' }
+    explicacion: 'WHERE filtra antes de que se calculen las ventanas, así que solo quedan filas del Sur. Si querías el total general, el filtro va en una consulta de afuera.'
+    dificultad: intermedio
+    fuente: pg-ventana
+    ubicacion: '§3.5'
+  - id: q-limit-sin-order
+    pregunta: '¿Qué garantiza SELECT * FROM ventas LIMIT 3, sin ORDER BY?'
+    opciones:
+      - { texto: 'Como mucho 3 filas, sin asegurar cuáles', correcta: true }
+      - { texto: 'Las 3 primeras filas que se insertaron' }
+      - { texto: 'Las 3 filas de mayor monto' }
+      - { texto: 'Las 3 filas de fecha más vieja' }
+    explicacion: 'Sin ORDER BY las filas salen en el orden que al motor le resulte más rápido, y puede cambiar de una corrida a otra.'
+    dificultad: basico
+    fuente: pg-select
+    ubicacion: 'Description, punto de ORDER BY'

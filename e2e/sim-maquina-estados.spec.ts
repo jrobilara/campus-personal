@@ -3,6 +3,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 // SimMaquinaEstados (SIMULADORES.md §2.9): un test por preset sobre la página de pruebas.
 // El reloj de las máquinas con tiempo (breaker, systemd, docker) corre en vivo; el botón "Esperar 10 s" lo adelanta sin dormir.
 const URL = 'ejemplo/simuladores/';
+// Sin service worker: en cada contexto nuevo precachea el sitio entero en segundo plano, y con varios workers a la vez
+// esa carga (ajena a lo que se prueba) demoraba la hidratación de esta página, que tiene decenas de simuladores.
+test.use({ serviceWorkers: 'block' });
 
 async function abrir(page: Page, titulo: string): Promise<Locator> {
   await page.goto(URL);

@@ -30,6 +30,13 @@ fuentes:
     edicion: Wiley, 2015
     editorial: John Wiley & Sons
     ubicacion: cap. 3, §3.2.5, pp. 99-100
+  - id: few-doble-eje
+    tipo: articulo
+    autor: Stephen Few
+    titulo: "Dual-Scaled Axes in Graphs: Are They Ever the Best Solution?"
+    edicion: Visual Business Intelligence Newsletter, marzo de 2008
+    ubicacion: pp. 1-7
+    url: https://www.perceptualedge.com/articles/visual_business_intelligence/dual-scaled_axes.pdf
 fechaVerificacion: 2026-11-11
 ---
 
@@ -128,5 +135,21 @@ donde $p$ es la proporción de esa categoría. Si el Norte tiene 34,7 % de las v
 ### Explorar no es presentar
 
 Los gráficos que usás para entender los datos (densidades, cajas, varios paneles) no son los que le mostrás a quien decide. El libro de EMC distingue los dos públicos: el analista tolera gráficos técnicos con mucha información; el público no técnico prefiere gráficos simples centrados en el mensaje<Cita f="emc-ds" loc="§3.2.5, pp. 99-100" />. Antes de mandar el gráfico, preguntate quién lo va a leer y qué tiene que entender en cinco segundos.
+
+<Profundizar titulo="Color y escala: tres paletas, el daltonismo y los ejes que engañan">
+
+La paleta sale del tipo de dato, no del gusto<Cita f="wilke" loc="cap. 4" />:
+
+- **Cualitativa**: categorías sin orden (regiones, productos). Colores bien distintos y que ninguno grite más que otro.
+- **Secuencial**: valores de menor a mayor. Va de claro a oscuro, sin saltos.
+- **Divergente**: valores a los dos lados de un punto medio con sentido (sobre y bajo el promedio). Dos secuenciales que se juntan en un color claro.
+
+Contá con que parte de tu público no distingue algunos colores: alrededor del 8 % de los varones y el 0,5 % de las mujeres. Las secuenciales bien hechas suelen aguantar; las divergentes rojo-verde pueden quedar indistinguibles. Y con más de unas ocho categorías conviene etiquetar en vez de sumar colores<Cita f="wilke" loc="cap. 19" />.
+
+En un **eje logarítmico**, avanzar un paso es multiplicar por una cantidad fija. Sirve para razones y para datos de magnitudes muy distintas; el cero no existe en ese eje, y hay que rotularlo para que nadie lo lea como lineal<Cita f="wilke" loc="cap. 3, §3.2" />. Engaña cuando quien lo lee espera una escala lineal y ve chica una diferencia enorme.
+
+Con **dos ejes verticales**, el punto donde se cruzan las líneas depende de cómo elegiste las escalas y no significa nada, pero el ojo lo lee igual. Few recomienda dos gráficos, uno cerca del otro, o pasar las series a porcentaje de un mismo mes base<Cita f="few-doble-eje" loc="pp. 5-6" />.
+
+</Profundizar>
 
 </Formal>

@@ -35,6 +35,29 @@ fuentes:
     titulo: 6.006 Spring 2020, Lecture 13 "Dijkstra" (video de la clase)
     url: https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-006-introduction-to-algorithms-spring-2020/lecture-videos/lecture-13-dijkstra/
     verMas: true
+  - id: ocw-6046-mst
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare (6.046J)
+    titulo: 6.046J Design and Analysis of Algorithms, Lecture 12 "Greedy Algorithms and Minimum Spanning Tree"
+    edicion: Spring 2015
+    url: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/4a7fdddff3bc419c70bb470106a1663a_MIT6_046JS15_lec12.pdf
+    ubicacion: pp. 1-3 y 5
+    academica: true
+  - id: ocw-6042-grafos
+    tipo: curso-abierto
+    autor: Albert R. Meyer y Ronitt Rubinfeld (MIT OpenCourseWare)
+    titulo: 6.042J Mathematics for Computer Science, Course Notes Week 5 "Graphs"
+    edicion: Fall 2005
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf
+    ubicacion: §1.2, §2.2 y §3
+    academica: true
+  - id: erickson
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: Algorithms
+    edicion: 1.ª ed., 2019 (versión libre)
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/
+    ubicacion: cap. 6 (orden topológico), cap. 7 (árbol generador mínimo) y cap. 8, §8.4 y §8.6
 fechaVerificacion: 2026-11-11
 ---
 
@@ -139,6 +162,16 @@ Todo DAG finito tiene al menos uno<Cita f="mcs" loc="teorema 10.5.4, p. 435" />,
 <Profundizar titulo="¿Por qué Dijkstra no puede equivocarse con pesos no negativos?">
 
 La idea de la demostración de los apuntes es por inducción sobre los nodos que van saliendo de la cola. Sea $v'$ el siguiente en salir y tomá un camino mínimo del origen a $v'$. Mirá la primera arista $(x, y)$ de ese camino cuyo destino $y$ todavía no salió. Como $x$ ya salió con su distancia correcta, al relajar $(x,y)$ la estimación de $y$ quedó menor o igual que su distancia real, y esa distancia real es a su vez menor o igual que la de $v'$ (los pesos no son negativos). Pero $v'$ salió primero que $y$ porque tenía la estimación más chica, así que todas las desigualdades son igualdades y la estimación de $v'$ es la correcta<Cita f="ocw-6006" loc="p. 3" />.
+
+</Profundizar>
+
+<Profundizar titulo="Cablear todo no es lo mismo que ir de un lado a otro">
+
+El **grado** (*degree*) de un vértice es cuántas aristas lo tocan. Como cada arista toca dos extremos, la suma de todos los grados es el doble de la cantidad de aristas<Cita f="ocw-6042-grafos" loc="§1.2, teorema 1.1" />. Y un grafo puede venir en pedazos: cada **componente conexa** (*connected component*) es un grupo completo de vértices que se alcanzan entre sí (no queda ninguno afuera que se pueda alcanzar)<Cita f="ocw-6042-grafos" loc="§2.2" />.
+
+Ahora querés tirar fibra para que todos los barrios queden conectados pagando lo menos posible. No buscás un camino, buscás un **árbol**: un grafo conexo sin ciclos, que con $n$ vértices usa $n-1$ aristas<Cita f="ocw-6042-grafos" loc="§3.1, teorema 3.1" />. El que suma menos es el **árbol generador mínimo** (*minimum spanning tree*)<Cita f="ocw-6046-mst" loc="p. 1" />. **Kruskal** lo arma así: ordena las aristas de menor a mayor y agrega cada una si une dos grupos que todavía estaban separados<Cita f="ocw-6046-mst" loc="p. 5" />.
+
+No lo confundas con el camino mínimo. Con tres barrios, A–B a 4, B–C a 4 y A–C a 5, el árbol mínimo es A–B y B–C (cuesta 8). Pero para ir de A a C conviene el tramo directo de 5, que el árbol dejó afuera; por el árbol serían 8. El árbol minimiza el total de cable; Dijkstra minimiza la distancia desde un origen.
 
 </Profundizar>
 

@@ -4,13 +4,21 @@ import { px2 } from './formato';
 
 export interface Escala { min: number; max: number; marcas: number[]; formato: (v: number) => string; log?: boolean; titulo: string }
 export interface Serie { puntos: [number, number][]; color: string; guiones?: boolean; grosor?: number }
-export interface Guia { x?: number; y?: number; texto?: string }
+export interface Guia { x?: number; y?: number; texto?: string; abajo?: boolean; alFinal?: boolean }
 export interface Marca { x: number; y: number; texto?: string }
 
 const ANCHO = 340, IZQ = 46, DER = 10, ARR = 18, ABA = 34;
 
-/** Cinco marcas parejas entre min y max. */
-export const marcasLineales = (min: number, max: number, n = 4) => Array.from({ length: n + 1 }, (_, i) => min + ((max - min) * i) / n);
+/** Marcas en números redondos (1, 2, 2,5 o 5 por una potencia de diez), unas `n` entre min y max. */
+export function marcasLineales(min: number, max: number, n = 4): number[] {
+  const crudo = (max - min) / n;
+  if (!(crudo > 0)) return [min];
+  const base = 10 ** Math.floor(Math.log10(crudo));
+  const paso = [1, 2, 2.5, 5, 10].map((m) => m * base).find((p) => p >= crudo * 0.8)!;
+  const marcas: number[] = [];
+  for (let k = Math.ceil(min / paso - 1e-6); k * paso <= max + paso * 1e-6; k++) marcas.push(Number((k * paso).toPrecision(12)));
+  return marcas;
+}
 
 export default function Grafica({ x, y, series, guias = [], marcas = [], alto = 200, etiqueta }: {
   x: Escala; y: Escala; series: Serie[]; guias?: Guia[]; marcas?: Marca[]; alto?: number; etiqueta: string;
@@ -47,8 +55,9 @@ export default function Grafica({ x, y, series, guias = [], marcas = [], alto = 
         {marcas.map((m, i) => <circle key={i} cx={px(m.x)} cy={py(m.y)} r={4} className="sim-circuito-punto" />)}
       </g>
       {guias.map((g, i) => g.texto && (
-        <text key={i} className="sim-circuito-chico" textAnchor={g.x !== undefined && px(g.x) > ANCHO - 70 ? 'end' : 'start'}
-          x={g.x !== undefined ? px(g.x) + (px(g.x) > ANCHO - 70 ? -3 : 3) : IZQ + 3} y={g.x !== undefined ? ARR + 9 : py(g.y!) - 3}>{g.texto}</text>
+        <text key={i} className="sim-circuito-chico" textAnchor={(g.x !== undefined ? px(g.x) > ANCHO - 70 : g.alFinal) ? 'end' : 'start'}
+          x={g.x !== undefined ? px(g.x) + (px(g.x) > ANCHO - 70 ? -3 : 3) : g.alFinal ? ANCHO - DER - 3 : IZQ + 3}
+          y={g.x !== undefined ? ARR + 9 : py(g.y!) + (g.abajo ? 11 : -3)}>{g.texto}</text>
       ))}
     </svg>
   );

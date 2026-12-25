@@ -1,0 +1,212 @@
+tarjetas:
+  - id: t-voltimetro-paralelo
+    frente: ¿Cómo se conecta el multímetro para medir **tensión**?
+    dorso: En paralelo, apoyando las puntas en los dos puntos sin abrir el circuito.
+    fuente: openstax-up2
+  - id: t-amperimetro-serie
+    frente: ¿Cómo se conecta el multímetro para medir **corriente**?
+    dorso: En serie; cortás la alimentación, abrís el circuito, lo intercalás y recién ahí das tensión.
+    fuente: fluke
+  - id: t-borne-amperes
+    frente: Terminaste de medir corriente. ¿Qué hacés antes de medir otra cosa?
+    dorso: Devolvés la punta roja al borne de volts; si no, la próxima medición es un cortocircuito.
+    fuente: fluke
+  - id: t-resistencia-apagado
+    frente: ¿Por qué no se mide resistencia con el circuito alimentado?
+    dorso: Porque el instrumento inyecta su propia señal; la tensión externa arruina la lectura y puede dañarlo.
+    fuente: openstax-up2
+  - id: t-digitos
+    frente: En una especificación "±(0,5 % + 2 dígitos)", ¿qué es un dígito?
+    dorso: Un paso de la última cifra que muestra el rango que estás usando.
+    fuente: fluke
+  - id: t-punta-x10
+    frente: ¿Qué ganás y qué pagás al usar una punta de osciloscopio ×10?
+    dorso: Cargás menos el circuito, pero al osciloscopio le llega la décima parte de la señal.
+    fuente: tek-xyz
+  - id: t-ancho-banda
+    frente: Querés ver bien una senoide de 10 MHz. ¿Qué ancho de banda de osciloscopio buscás, con la regla práctica?
+    dorso: "Unos 50 MHz, cinco veces la frecuencia de la señal. Una cuadrada pide más, porque tiene componentes más rápidas."
+    fuente: tek-xyz
+  - id: t-biseccion
+    frente: En una cadena de etapas donde una falla, ¿dónde conviene medir primero?
+    dorso: En el medio, para descartar la mitad de las etapas con una sola medición.
+    fuente: sre
+
+ejercicios:
+  - id: e-efecto-carga
+    tipo: numerico
+    enunciado: |
+      Un divisor de dos resistencias de 1 MΩ está alimentado con 6 V. Medís el punto medio con un voltímetro de 10 MΩ. ¿Qué tensión lee? Respondé en volts con dos decimales.
+    respuesta: 2.86
+    tolerancia:
+      absoluta: 0.01
+    unidad: V
+    explicacion: |
+      La resistencia de abajo en paralelo con 10 MΩ queda en 0,909 MΩ. $6 \times 0{,}909/1{,}909 = 2{,}86$ V, no los 3 V sin medir.
+    erroresComunes:
+      - valor: 3
+        explicacion: Ese es el valor sin el voltímetro conectado. El instrumento carga el divisor.
+    fuente: openstax-up2
+  - id: e-margen-lectura
+    tipo: numerico
+    enunciado: |
+      Tu multímetro especifica ±(1 % + 3 dígitos) y en el rango usado el último dígito vale 0,01 V. Lee 9,00 V. ¿Cuál es el margen de error, en volts?
+    respuesta: 0.12
+    tolerancia:
+      absoluta: 0.005
+    unidad: V
+    explicacion: |
+      El 1 % de 9,00 es 0,09 V, más 3 dígitos de 0,01 V: $0{,}09 + 0{,}03 = 0{,}12$ V.
+    erroresComunes:
+      - valor: 0.09
+        explicacion: Te faltaron los 3 dígitos.
+      - valor: 0.03
+        explicacion: Te faltó el porcentaje de la lectura.
+    fuente: fluke
+  - id: e-orden-corriente
+    tipo: ordenar
+    enunciado: Querés medir cuánta corriente toma tu circuito a pilas. El fusible del multímetro ya está revisado. Ordená los pasos.
+    pasos:
+      - Cortar la alimentación del circuito.
+      - Abrir el circuito en el punto donde querés medir.
+      - Conectar el multímetro en serie en esa abertura, con la punta roja en el borne de amperes.
+      - Dar alimentación y leer.
+      - Cortar la alimentación y recién ahí sacar el multímetro.
+    explicacion: Nunca se abre ni se conecta con el circuito vivo. Al terminar, la punta roja vuelve al borne de volts.
+    fuente: fluke
+  - id: e-emparejar-instrumentos
+    tipo: emparejar
+    enunciado: Uní cada duda con la herramienta que la contesta mejor.
+    pares:
+      - { izquierda: "¿Llegan los 5 V a la placa?", derecha: Multímetro en volts }
+      - { izquierda: "¿Cómo es la forma de la onda del PWM?", derecha: Osciloscopio }
+      - { izquierda: "¿Qué bytes van por ocho líneas digitales a la vez?", derecha: Analizador lógico }
+      - { izquierda: "¿Está cortada esta pista, con todo apagado?", derecha: Multímetro en continuidad }
+    distractores: [Fuente de alimentación]
+    explicacion: El número estable lo da el multímetro, la forma en el tiempo el osciloscopio y muchas señales digitales el analizador.
+    fuente: tek-xyz
+  - id: e-corriente-paralelo
+    tipo: opcion-multiple
+    enunciado: Con la punta en el borne de amperes, tocás los dos polos de un portapilas. ¿Qué ocurre?
+    opciones:
+      - texto: Un cortocircuito, porque el amperímetro tiene casi cero resistencia.
+        correcta: true
+        explicacion: La corriente solo la limita la pila y los cables; puede saltar el fusible y calentar las pilas.
+      - texto: Lee la tensión de las pilas.
+        explicacion: Para leer tensión la punta tiene que estar en el borne de volts y el selector en volts.
+      - texto: No pasa nada porque las pilas son de baja tensión.
+        explicacion: La tensión baja no impide una corriente grande si la resistencia es casi nula.
+      - texto: Lee la resistencia interna de la pila.
+        explicacion: El amperímetro no calcula resistencias; solo deja pasar corriente.
+    fuente: openstax-up2
+
+casos:
+  - id: c-luz-de-noche
+    titulo: La luz de noche no prende
+    rol: Armaste una luz automática a cuatro pilas AA y dejó de andar al meterla en la caja.
+    contexto: |
+      No prende ni tapando el sensor. Tenés un multímetro. El circuito es de baja tensión.
+    inicio: primer-paso
+    nodos:
+      - id: primer-paso
+        tipo: decision
+        texto: ¿Qué hacés primero?
+        opciones:
+          - texto: Abro la caja, miro cables y soldaduras y mido la tensión en los cables del portapilas.
+            va: alimentacion
+            consecuencia: El portapilas entrega 6 V, pero en la placa llegan 0 V.
+          - texto: Cambio el LED y el transistor por las dudas.
+            va: final-mal
+            consecuencia: Sigue apagada y además sumaste dos soldaduras nuevas que también pueden fallar.
+      - id: alimentacion
+        tipo: decision
+        texto: Hay 6 V en las pilas y nada en la placa. ¿Cómo seguís?
+        opciones:
+          - texto: Con las pilas sacadas, pruebo continuidad de cada cable y muevo el conector.
+            va: final-bien
+            consecuencia: El cable rojo está cortado justo donde la tapa lo aplasta. El pitido va y viene al moverlo.
+          - texto: Puenteo el interruptor y las protecciones con un cable y lo dejo así.
+            va: final-regular
+            consecuencia: Prende, pero queda sin forma de apagarla y sin saber dónde estaba el corte.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Reemplazás el cable, le das aire dentro de la caja y queda anotado que fue mecánico, no electrónico.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Funciona de casualidad y en un mes vuelve a fallar por el mismo lugar.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Terminaste con la placa más dañada que al principio y sin saber la causa.
+    leccion: |
+      Antes de cambiar piezas, medí dónde se pierde la tensión. Lo mecánico (un cable, un contacto) falla más de lo que uno sospecha.
+    fuente: sre
+
+problemas:
+  - id: p-carga-divisor
+    enunciado: Armá dos divisores, uno con resistencias de 1 kΩ y otro con 1 MΩ, medí el punto medio en los dos y explicá por qué solo uno se aparta de la mitad. Calculá la resistencia interna de tu multímetro.
+    fuente: openstax-up2
+    ubicacion: §10.4
+    dificultad: intermedio
+  - id: p-especificacion-multimetro
+    enunciado: Buscá el manual de tu multímetro, anotá la exactitud en continua y calculá el margen para tres lecturas tuyas. Compará con el modelo de referencia del tema.
+    fuente: fluke
+    ubicacion: General Specifications, tabla de exactitud
+    dificultad: basico
+
+trivia:
+  - id: q-voltimetro-resistencia
+    pregunta: ¿Cómo es la resistencia interna de un voltímetro?
+    opciones:
+      - { texto: Muy grande, correcta: true }
+      - { texto: Casi cero }
+      - { texto: Igual a la del circuito medido }
+      - { texto: Negativa }
+    explicacion: Así toma muy poca corriente y altera poco. La que es casi cero es la del amperímetro.
+    dificultad: basico
+    fuente: openstax-up2
+  - id: q-continuidad-apagado
+    pregunta: ¿En qué estado tiene que estar el circuito para probar continuidad?
+    opciones:
+      - { texto: Sin alimentación, correcta: true }
+      - { texto: Alimentado y andando }
+      - { texto: Alimentado pero sin carga }
+      - { texto: Con la punta en el borne de 10 A }
+    explicacion: La continuidad la mide el instrumento con su propia señal.
+    dificultad: basico
+    fuente: fluke
+    ubicacion: Safety Information
+  - id: q-punta-x10
+    pregunta: Con una punta ×10, ¿qué parte de la señal le llega al osciloscopio?
+    opciones:
+      - { texto: La décima parte, correcta: true }
+      - { texto: Diez veces más }
+      - { texto: La misma señal }
+      - { texto: La mitad }
+    explicacion: La punta atenúa; el equipo multiplica por 10 en pantalla si está bien configurado.
+    dificultad: intermedio
+    fuente: tek-xyz
+    ubicacion: Passive Probes
+  - id: q-ancho-banda
+    pregunta: En el ancho de banda nominal de un osciloscopio, ¿cuánto de la amplitud de una senoide se ve?
+    opciones:
+      - { texto: Cerca del 70 %, correcta: true }
+      - { texto: El 100 % }
+      - { texto: El 50 % }
+      - { texto: El 10 % }
+    explicacion: Es el punto de −3 dB. Por eso se pide margen de varias veces sobre la señal.
+    dificultad: avanzado
+    fuente: tek-xyz
+    ubicacion: Bandwidth
+  - id: q-medir-primero
+    pregunta: Un circuito no hace nada y a simple vista se ve bien. ¿Qué medís primero?
+    opciones:
+      - { texto: La alimentación, correcta: true }
+      - { texto: La forma de la señal de salida }
+      - { texto: La resistencia de cada pieza soldada }
+      - { texto: El ancho de banda del reloj }
+    explicacion: Sin alimentación nada anda, y es una sola medición de tensión.
+    dificultad: intermedio
+    fuente: sre

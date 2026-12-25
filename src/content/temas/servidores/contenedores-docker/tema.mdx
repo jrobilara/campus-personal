@@ -106,6 +106,41 @@ fuentes:
     url: https://kubernetes.io/docs/reference/kubectl/quick-reference/
     ubicacion: ejemplos de get pods, describe pods, logs --previous y rollout undo
     edicion: documentación consultada el 2026-11-11
+  - id: ns-man
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: namespaces(7)
+    url: https://man7.org/linux/man-pages/man7/namespaces.7.html
+    ubicacion: DESCRIPTION y tabla de tipos de espacios de nombres
+    edicion: Linux man-pages 6.7 (copia local)
+  - id: cgroups-man
+    tipo: doc-oficial
+    autor: Linux man-pages project
+    titulo: cgroups(7)
+    url: https://man7.org/linux/man-pages/man7/cgroups.7.html
+    ubicacion: DESCRIPTION
+    edicion: Linux man-pages 6.7 (copia local)
+  - id: docker-cache
+    tipo: doc-oficial
+    autor: Docker Inc.
+    titulo: Docker build cache
+    url: https://docs.docker.com/build/cache/
+    ubicacion: invalidación de capas
+    edicion: documentación consultada el 2026-12-24
+  - id: docker-practicas
+    tipo: doc-oficial
+    autor: Docker Inc.
+    titulo: Building best practices
+    url: https://docs.docker.com/build/building/best-practices/
+    ubicacion: secciones Pin base image versions y USER
+    edicion: documentación consultada el 2026-12-24
+  - id: nist-800-190
+    tipo: doc-oficial
+    autor: Murugiah Souppaya, John Morello y Karen Scarfone (NIST)
+    titulo: Application Container Security Guide (SP 800-190)
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-190.pdf
+    ubicacion: §2.2, §3.5.2 (p. 18) y §4.1.2 (p. 19)
+    edicion: septiembre de 2017
 fechaVerificacion: 2026-11-11
 ejemplo: false
 ---
@@ -232,5 +267,18 @@ Cada comando está en la referencia rápida de kubectl<Cita f="k8s-kubectl" loc=
 El log del contenedor actual puede estar vacío porque acaba de arrancar. `kubectl logs mi-pod --previous` muestra el log de la instancia anterior del contenedor, que es donde suele estar el error que lo mató. En Docker puro, si borrás el contenedor con `docker rm`, perdés también esos logs: mirá antes de limpiar.
 
 </Profundizar>
+
+<Profundizar titulo="Qué es un contenedor por debajo: espacios de nombres, cgroups y capas">
+
+No hay una máquina adentro. Un contenedor es un proceso común de Linux al que el kernel le recorta la vista y los recursos.
+
+La vista se recorta con **espacios de nombres** (*namespaces*): cada uno hace que un recurso global parezca propio. El de PID da una numeración de procesos aparte, el de red sus propias interfaces y puertos, y el de montaje sus propios puntos de montaje<Cita f="ns-man" loc="DESCRIPTION" />. Los recursos se limitan y se miden con **grupos de control** (*cgroups*): memoria, CPU y demás<Cita f="cgroups-man" loc="DESCRIPTION" />. Los archivos salen de las **capas** de la imagen.
+
+De ahí sale el límite del aislamiento. Todos los contenedores comparten el kernel del host, así que la frontera es más débil que la de una máquina virtual, que tiene un hipervisor en el medio<Cita f="nist-800-190" loc="§2.2 y §3.5.2, p. 18" />. Por eso se recomienda que la aplicación no corra como root dentro del contenedor<Cita f="nist-800-190" loc="§4.1.2, p. 19" />.
+
+Las capas explican también la caché de construcción. Si una capa cambia, se rehacen esa y todas las que vienen después, aunque den el mismo resultado<Cita f="docker-cache" loc="invalidación de capas" />. Por eso el Dockerfile copia primero la lista de dependencias y las instala, y recién después copia el código: tocar una línea de tu programa no vuelve a instalar todo. Si hacés `COPY . .` antes de instalar, cada cambio paga la instalación de nuevo.
+
+</Profundizar>
+
 
 </Formal>

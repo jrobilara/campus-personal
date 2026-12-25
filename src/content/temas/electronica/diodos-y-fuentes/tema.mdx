@@ -1,0 +1,218 @@
+---
+titulo: "Diodos y fuentes de alimentación"
+area: electronica
+orden: 4
+resumen: Cómo un componente que deja pasar en un solo sentido convierte la alterna en continua, por qué queda rizado y por qué un regulador lineal calienta.
+materias: []
+prerrequisitos: [electronica/capacitores-rc-y-rl]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: 2.ª ed., versión 2.0.10, 2026
+    ubicacion: "cap. 2 (§2.2 a §2.5), cap. 3 (§3.2), cap. 14 (§14.2) y cap. 15 (§15.4)"
+    url: https://www.dissidents.com/resources/SemiconductorDevices.pdf
+  - id: mit6002-nolineal
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare (A. Agarwal y J. Lang)
+    titulo: 6.002 Circuits and Electronics, clase 6, Nonlinear Analysis
+    url: https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/resources/6002_l6/
+    edicion: Spring 2007
+    ubicacion: Lecture 6, método gráfico (recta de carga)
+    academica: true
+  - id: uky-rizado
+    tipo: curso-abierto
+    autor: University of Kentucky (D. Lau)
+    titulo: EE461g Introduction to Electronic Circuits, clase 4
+    url: https://web.engr.uky.edu/~dllau/page0/ee461/lectures/Lecture04.pdf
+    ubicacion: "diapositivas de derivación del rizado y de onda completa"
+    academica: true
+  - id: ti-lm340
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos LM340 y LM7805 (SNOSBT0L)
+    url: https://www.ti.com/lit/ds/symlink/lm340.pdf
+    edicion: rev. septiembre 2016
+    ubicacion: "§6.1 (límites), §6.4 (térmica) y §6.6 (7805)"
+  - id: ti-lm2596
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos LM2596, regulador conmutado reductor
+    url: https://www.ti.com/lit/ds/symlink/lm2596.pdf
+    edicion: rev. marzo 2023
+    ubicacion: "portada y §7.6 (versión de 5 V)"
+  - id: ti-polaridad
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Basics of Ideal Diodes (SLVAE57)
+    url: https://www.ti.com/lit/pdf/slvae57
+    ubicacion: "§2.1, protección con diodo Schottky"
+  - id: ds-1n5819
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: Hoja de datos 1N5817, 1N5818 y 1N5819 (Schottky)
+    url: https://www.vishay.com/docs/88525/1n5817.pdf
+    ubicacion: características eléctricas, tensión directa
+  - id: ds-1n4001
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: Hoja de datos 1N4001 a 1N4007
+    url: https://www.vishay.com/docs/88503/1n4001.pdf
+    ubicacion: características eléctricas, tensión directa
+  - id: chemicon
+    tipo: doc-oficial
+    autor: Nippon Chemi-Con
+    titulo: Precautions and Guidelines, Aluminum Electrolytic Capacitors
+    url: https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf
+    ubicacion: "puntos 2 (polaridad) y 3 (tensión)"
+  - id: se-frecuencia
+    tipo: doc-oficial
+    autor: Secretaría de Energía de la Nación Argentina
+    titulo: Resolución 137/92, Anexo 16, calidad del sistema de transporte
+    url: https://www.argentina.gob.ar/normativa/recurso/74669/res137-92ANEXO16-g/htm
+    ubicacion: "§2.1 a), frecuencia nominal"
+  - id: hse-tension
+    tipo: doc-oficial
+    autor: Health and Safety Executive (Reino Unido)
+    titulo: Electrical safety, preguntas frecuentes
+    url: https://www.hse.gov.uk/electricity/faq.htm
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El enchufe cambia de signo 100 veces por segundo y la impresora quiere 12 V quietos">
+
+La fuente de una impresora de la oficina dice en la etiqueta: entrada 220 V, 50 Hz; salida 12 V de continua. La impresora necesita que esos 12 V estén quietos. El enchufe hace lo contrario: la tensión sube, baja, se vuelve negativa y vuelve, 50 ciclos completos por segundo<Cita f="se-frecuencia" />, o sea 100 cambios de signo.
+
+Y hay una segunda escena, más chica. Armás en la protoboard un circuito con un regulador de 5 V, lo alimentás con 12 V y andando bien. A los dos minutos se apaga solo, lo tocás y te quemás el dedo. Nada está en corto.
+
+¿Qué hay adentro de la fuente que solo deja pasar en un sentido? ¿Y por qué el regulador se cocina haciendo su trabajo?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **diodo** (*diode*) es una válvula de un solo sentido: deja pasar corriente del ánodo al cátodo y casi nada al revés. Adentro hay un cristal de silicio con dos zonas pegadas, una con electrones de sobra (N) y otra donde faltan (P). En el borde se forma una franja sin portadores que hace de barrera<Cita f="fiore-semi" loc="§2.2" />.
+
+- **Polarización directa** (+ en la zona P): si la tensión alcanza para vencer la barrera, conduce.
+- **Polarización inversa**: la barrera se ensancha y no pasa (casi) nada<Cita f="fiore-semi" loc="§2.2" />.
+
+<Analogia titulo="La válvula antirretorno del tanque de agua">
+
+El agua pasa en un sentido si empuja lo suficiente para abrir la tapita, y del otro lado la tapita se cierra sola. La presión que se gasta en mantenerla abierta es la **caída directa** del diodo. La analogía falla en un punto: la tapita abre de golpe, y el diodo empieza a conducir de a poco.
+
+</Analogia>
+
+<SimSemiconductor
+  modo="diodo"
+  consigna="Con 5 V y 330 Ω, anotá la tensión en el diodo. Bajá la resistencia a 33 Ω: ¿la tensión sube diez veces, como la corriente? Después poné una tensión negativa."
+  tension={5}
+  resistencia={330}
+/>
+
+Lo que tenés que ver: la corriente cambia muchísimo y la tensión del diodo apenas se mueve. Por eso en las cuentas rápidas se toma "0,7 V" para un diodo de silicio.
+
+Ahora, con alterna. Un diodo solo recorta los semiciclos negativos (rectificador de **media onda**). Cuatro diodos en **puente** (*bridge rectifier*) los dan vuelta, así que aprovechás los dos<Cita f="fiore-semi" loc="§3.2" />. Queda una tensión que nunca es negativa pero sube y baja. Un capacitor grande en paralelo hace de tanque: se llena en los picos y alimenta la carga entre pico y pico. Lo que baja en ese rato es el **rizado** (*ripple*)<Cita f="fiore-semi" loc="§3.2" />.
+
+<SimSemiconductor
+  modo="rectificador"
+  consigna="Con puente, 1000 µF y 100 mA, mirá el rizado. Pasá a media onda, después subí a 500 mA y al final bajá la capacidad a 0."
+  tensionEficaz={12}
+  tipo="puente"
+  capacidadUf={1000}
+  corrienteMa={100}
+/>
+
+Más capacidad, menos rizado. Más corriente, más rizado. Y nunca llega a cero.
+
+<Ojo titulo="Los 220 V no se tocan">
+
+Lo de rectificar la red es **solo teoría**. No abras fuentes ni cargadores, ni armes nada conectado al enchufe: por encima de unos 50 V de alterna un contacto ya puede lastimarte<Cita f="hse-tension" />, y los capacitores pueden quedar cargados después de desenchufar. Para practicar, partí de la salida de una fuente comercial cerrada, de 12 V o menos.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### La curva real y sus aproximaciones
+
+La corriente de una juntura sigue la ecuación de Shockley<Cita f="fiore-semi" loc="§2.2" />:
+
+<Formula nombre="Ecuación de Shockley" tex="I = I_S \left( e^{V_D / (n V_T)} - 1 \right)">
+
+$V_D$ es la tensión en el diodo, $I_S$ una corriente inversa diminuta que crece con la temperatura, $n$ un factor entre 1 y 2, y $V_T = kT/q$, unos 26 mV a temperatura ambiente.
+
+</Formula>
+
+Resolver un circuito con esa exponencial no sale despejando. Gráficamente, el punto de trabajo es donde la curva del diodo cruza la **recta de carga** $I = (V - V_D)/R$<Cita f="mit6002-nolineal" />. A mano se usa un modelo: conduce con una caída fija, o no conduce<Cita f="fiore-semi" loc="§2.4" />.
+
+Con 5 V y 330 Ω, el modelo de 0,7 V da $I = (5 - 0{,}7)/330 = 13{,}0$ mA. El simulador, que usa la exponencial con sus propios parámetros, da 0,603 V y 13,3 mA. La diferencia en corriente es de un 2 %.
+
+| Diodo | Caída directa orientativa | Para qué |
+|---|---|---|
+| Silicio común | 0,7 V | rectificar |
+| Schottky (metal-semiconductor) | empieza con 0,2 a 0,3 V; con 1 A cae más | menos pérdida, conmutación rápida |
+| LED | de 1,8 V (rojo) a 3-4 V (azul) | emitir luz |
+| Zener | se usa **al revés**, a su tensión nominal | fijar o limitar una tensión |
+
+Todos esos valores dependen de la corriente, la temperatura y el modelo<Cita f="fiore-semi" loc="§2.5" />.
+
+### De la alterna a la continua, con números
+
+Partimos de 12 V eficaces de alterna (lo que daría el secundario de un transformador), puente, 1000 µF y 100 mA de consumo.
+
+1. Pico: $V_p = \sqrt{2} \cdot 12 = 16{,}97$ V.
+2. En el puente la corriente atraviesa **dos** diodos en cada semiciclo<Cita f="fiore-semi" loc="§3.2" />: $16{,}97 - 2 \cdot 0{,}7 = 15{,}57$ V.
+3. Con los dos semiciclos, el capacitor se recarga al doble de la frecuencia de red<Cita f="uky-rizado" />: 100 Hz.
+4. Entre recargas el capacitor entrega la corriente solo. Como $Q = CV$, perder carga es perder tensión.
+
+<Formula nombre="Rizado aproximado" tex="\Delta V \approx \frac{I}{f_r \, C}">
+
+$I$ es la corriente de la carga, $C$ la capacidad y $f_r$ la frecuencia de recarga: 100 Hz con puente y 50 Hz con media onda, en una red de 50 Hz. Vale si el rizado es chico frente al pico<Cita f="uky-rizado" />.
+
+</Formula>
+
+$\Delta V \approx 0{,}1 / (100 \cdot 0{,}001) = 1$ V. La salida va y viene entre 15,57 y 14,57 V. Con media onda cae un solo diodo, pero el rizado se duplica: 2 V.
+
+Al revés también sirve: si querés como mucho 2 V de rizado con 500 mA, $C = I/(f_r \, \Delta V) = 0{,}5 / (100 \cdot 2) = 2500$ µF. Se elige el valor comercial de arriba, con tensión nominal holgada sobre el pico.
+
+Ese capacitor grande suele ser electrolítico y **tiene polaridad**: al revés o por encima de su tensión nominal se daña y puede abrir la válvula de alivio<Cita f="chemicon" />. Fijate la marca antes de conectar.
+
+### El regulador lineal: estable, y pagás en calor
+
+Un regulador como el 7805 entrega 5 V quietos aunque la entrada se mueva. Necesita margen: su **caída mínima** (*dropout*) es de unos 2 V a 1 A<Cita f="ti-lm340" loc="§6.6" />, y para mantener la regulación la hoja pide al menos 7,5 V de entrada<Cita f="ti-lm340" loc="§6.6" />: el **valle** del rizado, no el promedio, tiene que quedar por encima.
+
+El sobrante no desaparece. Se convierte en calor dentro del chip:
+
+<Formula nombre="Potencia disipada en un regulador lineal" tex="P \approx (V_{in} - V_{out}) \cdot I">
+
+más la corriente propia del regulador, unos pocos mA.
+
+</Formula>
+
+En la protoboard agregale capacitores pegados a sus patas: la hoja mide con 0,22 µF a la entrada y 0,1 µF a la salida<Cita f="ti-lm340" loc="§6.6, nota 1" />, y exige el de entrada si el regulador queda lejos del capacitor de filtro<Cita f="ti-lm340" loc="§8.2.1" />.
+
+De 12 V a 5 V con 500 mA: $P = 7 \cdot 0{,}5 = 3{,}5$ W, para entregar 2,5 W útiles. La eficiencia es $V_{out}/V_{in} = 42 \%$.
+
+¿Cuánto calienta? Se multiplica por la **resistencia térmica** (°C por cada watt). Para el encapsulado TO-220 sin disipador, el texto de la hoja de datos da 54 °C/W<Cita f="ti-lm340" loc="§6.1, nota 3" />: $3{,}5 \cdot 54 = 189$ °C por encima del ambiente. Con 25 °C de ambiente serían 214 °C, así que mucho antes salta la protección térmica, pasados los 150 °C<Cita f="ti-lm340" loc="§6.1, nota 3" />. Ese era el apagado misterioso. La misma hoja trae una tabla térmica con 23,9 °C/W para otras condiciones de medición<Cita f="ti-lm340" loc="§6.4" />: aun así daría unos 109 °C. Sin disipador, contá con el número peor.
+
+### La fuente conmutada
+
+Un regulador **conmutado** (*switching regulator*) prende y apaga una llave miles de veces por segundo y guarda la energía en una bobina y un capacitor, con realimentación para fijar la salida<Cita f="fiore-semi" loc="§15.4" />. La llave está casi siempre del todo abierta o del todo cerrada, y en esos dos estados disipa poco. El LM2596 de 5 V, con 12 V de entrada y 3 A, rinde típicamente 80 %<Cita f="ti-lm2596" loc="§7.6" />. El precio: más componentes, ruido y un diseño de placa más delicado.
+
+### Protección contra polaridad invertida
+
+Lo más simple es un diodo en serie con la entrada: con la batería al derecho conduce; al revés, bloquea. Se usa Schottky porque cae menos<Cita f="ti-polaridad" />. A 1 A y 25 °C, un 1N5819 cae como máximo 0,6 V (0,6 W)<Cita f="ds-1n5819" /> y un 1N4001 común, 1,1 V (1,1 W)<Cita f="ds-1n4001" />.
+
+<Profundizar titulo="¿Cuánto cambia la tensión si la corriente se multiplica por diez?">
+
+Con la corriente muy por encima de $I_S$, el "−1" de Shockley se desprecia y se puede despejar: $V_D \approx n V_T \ln(I / I_S)$. Multiplicar $I$ por 10 suma $n V_T \ln 10$. Con $n = 1$ y $V_T = 25{,}85$ mV son unos 60 mV<Cita f="fiore-semi" loc="§2.2" />.
+
+Con los parámetros del simulador ($I_S = 10^{-12}$ A), a 1 mA caen 0,536 V y a 10 mA, 0,595 V. Un diodo real tiene además resistencia interna, y con mucha corriente la caída sube más que eso<Cita f="fiore-semi" loc="§2.4" />.
+
+</Profundizar>
+
+</Formal>

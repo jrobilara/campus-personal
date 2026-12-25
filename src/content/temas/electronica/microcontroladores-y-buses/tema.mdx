@@ -1,0 +1,155 @@
+---
+titulo: "Microcontroladores y buses: GPIO, UART, I2C y SPI"
+area: electronica
+orden: 10
+resumen: Cómo un microcontrolador prende, escucha y conversa con otros chips, y qué revisar cuando el código compila pero la pantalla o el sensor no contestan.
+materias:
+  - carrera: ing-informatica
+    codigo: "3660"
+    nombre: Sistemas Operativos Avanzados
+  - carrera: ing-informatica
+    codigo: "3631"
+    nombre: Fundamentos de Sistemas Embebidos
+  - carrera: ing-informatica
+    codigo: "3638"
+    nombre: Arquitectura de Computadoras
+prerrequisitos:
+  - electronica/logica-secuencial
+  - electronica/transistores-como-llave
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 01/2015
+    ubicacion: "cap. 9 (sueño), 10.8 (watchdog), 13 (puertos), 18 (SPI), 19 (USART), 28 (límites eléctricos)"
+  - id: um10204
+    tipo: doc-oficial
+    autor: NXP Semiconductors
+    titulo: "UM10204, I2C-bus specification and user manual"
+    url: https://www.nxp.com/docs/en/user-guide/UM10204.pdf
+    edicion: Rev. 7.0, octubre 2021
+    ubicacion: "§3.1 y §7.1"
+  - id: berkeley-es
+    tipo: curso-abierto
+    autor: Sanjit A. Seshia (UC Berkeley)
+    titulo: "EECS 149/249A Introduction to Embedded Systems, clase \"Input and Output, Interrupts\""
+    url: https://ptolemy.berkeley.edu/projects/chess/eecs149/lectures/InputOutput.pdf
+    edicion: Fall 2015
+    ubicacion: diapositivas 5 a 28
+    academica: true
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Cuatro cables, el código compila y la pantallita sigue negra">
+
+Sábado a la tarde. Compraste una pantalla OLED chiquita para mostrar la temperatura de tu pieza. Tiene cuatro patas: VCC, GND, SDA y SCL. La enchufás a la placa, copiás el ejemplo de la librería, compila sin un solo error, lo cargás y... negro.
+
+No hay mensaje, no hay excepción, no hay stack trace. El programa sigue corriendo como si todo estuviera bien.
+
+¿Está mal el cable? ¿La dirección de la pantalla? ¿Faltan resistencias? ¿Le estás metiendo 5 V a algo de 3,3 V? En electrónica el error no lo tira el compilador: lo tenés que ir a buscar vos, y para eso hay que saber **quién habla, cuándo y a qué velocidad**.
+
+</CasoReal>
+
+<Intuicion>
+
+Un microprocesador es el cerebro solo: necesita memoria y periféricos afuera. Un **microcontrolador** (*microcontroller*) trae en un mismo chip el procesador, la memoria de programa, la RAM y los periféricos (temporizadores, puertos serie, conversor analógico), listo para colgarlo de una pila y que haga una tarea.
+
+Las patas de uso general son las **GPIO** (*general purpose input/output*). Cada una la configurás como salida (ponés 0 o 1) o como entrada (leés 0 o 1). Todo lo demás, incluidos los buses, son patas que un periférico maneja por vos con una coreografía precisa.
+
+<Analogia titulo="Tres formas de conversar">
+
+**UART** es hablar por teléfono sin metrónomo: los dos acordaron antes la velocidad y cada uno escucha contando el tiempo por su cuenta. **SPI** es un profesor con una campanita: cada campanazo, un bit, y con el dedo señala a quién le habla. **I2C** es una reunión en una sola mesa: todos comparten los mismos dos cables, el que dirige nombra a alguien, y el nombrado contesta "presente".
+
+</Analogia>
+
+Mirá una letra viajando por UART, bit por bit:
+
+<SimBits
+  modo="trama"
+  consigna="Mandá la 'A' a 9600 y anotá cuántos microsegundos tarda. Pasá a 115200 y agregá paridad: ¿cuántos bytes por segundo te quedan?"
+  caracter="A"
+  baudios={9600}
+  paridad="ninguna"
+  bitsParada={1}
+/>
+
+Lo que tenés que notar: la línea descansa en alto, baja para avisar "arranco" (bit de inicio), salen los 8 datos empezando por el **menos significativo**, y vuelve a subir (bit de parada). Para mandar 8 bits útiles gastás 10.
+
+El otro ingrediente es el tiempo. Un **temporizador** (*timer*) es un contador que avanza con el reloj y, al llegar a un tope, avisa:
+
+<SimLogica
+  modo="contador"
+  consigna="Con módulo 6, dale flancos y fijate cada cuántos vuelve a cero. Si el reloj fuera de 1 kHz, ¿cada cuánto 'sonaría' este temporizador?"
+  bits={3}
+  modulo={6}
+  sentido="sube"
+/>
+
+<Ojo titulo="La masa común">
+
+Todas las señales se miden respecto de una referencia. Si la placa y el sensor tienen fuentes distintas y no unís los GND, el "1" de uno no significa nada para el otro. Es la primera cosa que se revisa.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### GPIO, registros y pull-up
+
+Un puerto se maneja escribiendo y leyendo **registros**, posiciones de memoria conectadas al hardware. En el ATmega328P hay tres por puerto: `DDRx` (dirección: entrada o salida), `PORTx` (valor de salida) y `PINx` (lectura)<Cita f="atmega328p" loc="§13.1" />.
+
+Una entrada sin nada conectado queda **flotando** y lee cualquier cosa. La solución es una resistencia a VCC (*pull-up*). El chip trae una interna que se activa por software<Cita f="atmega328p" loc="§13.2" />, de entre 20 y 50 kΩ<Cita f="atmega328p" loc="§28.2" />. Con eso, un botón a masa lee 1 suelto y 0 apretado.
+
+Los límites no son sugerencias: en este chip ninguna pata (salvo RESET) puede ir más de 0,5 V por encima de VCC ni por debajo de masa, y por pata no se pueden superar 40 mA como máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Ese número es el borde del daño, no un valor para diseñar: dejá bastante margen. Alimentado a 3,3 V, meterle 5 V a una entrada está fuera de especificación. La alimentación también tiene tope: trabaja de 2,7 a 5,5 V<Cita f="atmega328p" loc="§28.2" /> y a los 6,0 V llega al máximo absoluto<Cita f="atmega328p" loc="§28.1" />. Cuatro pilas AA nuevas en serie pueden dar unos 6,4 V: nunca directo al micro, siempre con un regulador de baja caída en el medio.
+
+### Sondeo o interrupción
+
+Con **sondeo** (*polling*) el programa pregunta una y otra vez si hay algo. Con **interrupciones** (*interrupts*) el periférico avisa, el procesador suspende lo que hacía, ejecuta una rutina (ISR) y vuelve<Cita f="berkeley-es" loc="diapositivas 7 y 12" />. El sondeo es simple pero quema ciclos esperando; las interrupciones liberan al programa, pero la ISR corre intercalada con el resto y aparecen errores de concurrencia<Cita f="berkeley-es" loc="diapositivas 24 a 28" />. Por eso una variable que comparten la ISR y el `main` se declara `volatile`<Cita f="berkeley-es" loc="diapositiva 23" /> y la ISR se escribe corta.
+
+El **watchdog** es un temporizador con oscilador propio que reinicia el chip (o interrumpe) si el programa no lo resetea a tiempo; en el ATmega328P el plazo va de 16 ms a 8 s<Cita f="atmega328p" loc="§10.8" />.
+
+### UART
+
+Trama: 1 bit de inicio (bajo), de 5 a 9 de datos con el menos significativo primero, paridad opcional y 1 o 2 de parada (alto)<Cita f="atmega328p" loc="§19.4" />. "8N1" es 8 datos, sin paridad, 1 de parada.
+
+<Formula nombre="Caudal útil en 8N1" tex="\text{bytes por segundo} = \frac{\text{baudios}}{10}">
+
+En UART cada símbolo es un bit, así que 9600 baudios son 9600 bits por segundo y 960 bytes por segundo.
+
+</Formula>
+
+No hay cable de reloj: cada lado genera su velocidad. Para 8 bits de datos sin paridad en modo normal, la hoja de datos recomienda que el receptor no se aparte más de un 2 %<Cita f="atmega328p" loc="Tabla 19-2" />. Y no toda velocidad sale exacta: con 16 MHz, 9600 queda con 0,2 % de error y 115200 con −3,5 %<Cita f="atmega328p" loc="Tabla 19-12" />. El TX de un lado va al RX del otro.
+
+### I2C
+
+Dos líneas, SDA (datos) y SCL (reloj). Las salidas son de **drenador abierto** (*open-drain*): solo pueden tirar a masa; el 1 lo pone una resistencia de *pull-up*<Cita f="um10204" loc="§3.1.1" />. Sin esas resistencias el bus no sube nunca.
+
+El controlador abre con START, manda 7 bits de dirección y 1 de lectura o escritura<Cita f="um10204" loc="§3.1.10" />, y después de cada byte hay un noveno pulso: quien recibe baja SDA para confirmar (ACK). Si queda alto es NACK, por ejemplo porque nadie tiene esa dirección<Cita f="um10204" loc="§3.1.6" />. Los datos van con el bit **más** significativo primero<Cita f="um10204" loc="§3.1.5" />. La velocidad llega a 100 kbit/s en modo estándar y 400 kbit/s en modo rápido, entre otros más veloces<Cita f="um10204" loc="§3.1.1" />.
+
+### SPI
+
+Cuatro cables: reloj (SCK), datos hacia el periférico (MOSI), datos de vuelta (MISO) y selección (SS o CS). Los datos van en los dos sentidos a la vez<Cita f="atmega328p" loc="§18" />. Hay cuatro **modos** según si el reloj descansa alto o bajo (CPOL) y en qué flanco se muestrea (CPHA)<Cita f="atmega328p" loc="§18.4" />. Controlador y periférico tienen que usar el mismo.
+
+### Qué bus elegir
+
+| | UART | I2C | SPI |
+|---|---|---|---|
+| Cables de señal | 2 (TX, RX) | 2 compartidos | 3 + 1 por periférico |
+| Reloj compartido | No | Sí | Sí |
+| Cuántos en el bus | De a dos | Muchos, por dirección | Varios, por pata de selección |
+| Usalo para | Consola, GPS, módulos | Sensores, pantallas chicas | Tarjeta SD, pantallas grandes |
+
+Para hablar entre 5 V y 3,3 V: de 5 V hacia 3,3 V alcanza un divisor: 1 kΩ en serie con la señal y 2 kΩ de la entrada a masa (deja 3,33 V; al revés quedan 1,67 V). De 3,3 V hacia 5 V, este chip alimentado a 5 V garantiza leer un 1 desde 0,6·VCC = 3,0 V<Cita f="atmega328p" loc="§28.2" />: pasa, pero con poco margen. En I2C, que es bidireccional, usá un módulo adaptador de niveles.
+
+<Profundizar titulo="¿De cuánto son los pull-ups de I2C?">
+
+Hay un mínimo y un máximo<Cita f="um10204" loc="§7.1" />. Si la resistencia es muy chica, el chip no logra bajar la línea: con 3,3 V, un nivel bajo de 0,4 V y 3 mA de capacidad de hundir, el mínimo es $(3{,}3-0{,}4)/0{,}003 \approx 967\ \Omega$. Si es muy grande, la línea sube lento por culpa de la capacidad del cableado $C_b$: $R_{max} = t_r/(0{,}8473\,C_b)$. Con 100 pF, da unos 11,8 kΩ a 100 kbit/s ($t_r$ = 1000 ns) y 3,5 kΩ a 400 kbit/s ($t_r$ = 300 ns). Por eso 4,7 kΩ suele andar a 100 kbit/s y quedar grande a 400. Muchos módulos ya los traen soldados.
+
+</Profundizar>
+
+</Formal>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Boton, Botones, Interruptor, Lecturas, Slider } from '../ui';
-import { Aviso } from '../circuito/comun';
+import { Aviso, BotonSuave } from '../circuito/comun';
 import { binario, sumar } from './calculo';
 
 export default function ModoSumador(props: { bits: number; a: number; b: number; acarreoInicial: boolean }) {
@@ -17,32 +17,43 @@ export default function ModoSumador(props: { bits: number; a: number; b: number;
   const cambiarBits = (n: number) => { setBits(n); setA((v) => Math.min(v, 2 ** n - 1)); setB((v) => Math.min(v, 2 ** n - 1)); setPaso(null); };
   const con = (f: (v: number) => void) => (v: number) => { f(v); setPaso(null); };
   const actual = paso === null ? null : x.etapas[paso - 1];
+  const pendiente = (i: number) => paso !== null && i >= paso;
+  const clase = (i: number) => (paso !== null && i === paso - 1 ? 'sim-logica-activa' : pendiente(i) ? 'sim-logica-pendiente' : undefined);
+  // El bit menos significativo va a la derecha.
+  const columnas = x.etapas.map((e, i) => ({ e, i })).reverse();
+  type Etapa = (typeof x.etapas)[number];
+  const filas: { nombre: string; valor: (e: Etapa, i: number) => number | string }[] = [
+    { nombre: 'A', valor: (e) => e.a },
+    { nombre: 'B', valor: (e) => e.b },
+    { nombre: 'entra', valor: (e, i) => (pendiente(i) && i > 0 ? '?' : e.entra) },
+    { nombre: 'suma', valor: (e, i) => (pendiente(i) ? '?' : e.s) },
+    { nombre: 'sale', valor: (e, i) => (pendiente(i) ? '?' : e.sale) },
+  ];
 
   return (
     <div className="sim-cuerpo" data-modo="sumador">
       <div className="sim-lienzo">
         <p className="sim-circuito-titulo">Un sumador completo por bit; el acarreo viaja de derecha a izquierda</p>
-        <ol className="sim-logica-etapas" aria-label="Etapas del sumador, desde el bit menos significativo">
-          {x.etapas.map((e, i) => {
-            const pendiente = paso !== null && i >= paso;
-            return (
-              <li key={i} className={paso !== null && i === paso - 1 ? 'sim-logica-activa' : pendiente ? 'sim-logica-pendiente' : undefined}>
-                <span>bit {i}</span><br />
-                <span>{e.a} + {e.b}</span><br />
-                <span>entra {pendiente && i > 0 ? '?' : e.entra}</span>
-                <b>{pendiente ? '?' : e.s}</b>
-                <span>sale {pendiente ? '?' : e.sale}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <table className="sim-logica-etapas" aria-label="Etapas del sumador, una columna por bit">
+          <thead>
+            <tr><th scope="row">bit</th>{columnas.map(({ i }) => <th key={i} scope="col" className={clase(i)}>{i}</th>)}</tr>
+          </thead>
+          <tbody>
+            {filas.map(({ nombre, valor }) => (
+              <tr key={nombre} className={nombre === 'suma' ? 'sim-logica-suma' : undefined}>
+                <th scope="row">{nombre}</th>
+                {columnas.map(({ e, i }) => <td key={i} className={clase(i)}>{valor(e, i)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <div role="status">
         {actual && <p className="sim-nota">Bit {paso! - 1}: {actual.a} + {actual.b} + {actual.entra} da {actual.s} y acarrea {actual.sale}.</p>}
       </div>
       <Botones>
         <Boton clave="paso" onClick={() => setPaso(paso === null || paso >= bits ? 1 : paso + 1)}>Acarreo paso a paso</Boton>
-        <Boton clave="todo" deshabilitado={paso === null} onClick={() => setPaso(null)}>Ver todo</Boton>
+        <BotonSuave clave="todo" apagado={paso === null} onClick={() => setPaso(null)}>Ver todo</BotonSuave>
       </Botones>
       <div className="sim-controles sim-circuito-controles">
         <Slider etiqueta="Bits" clave="bits" valor={bits} min={1} max={8} paso={1} onChange={cambiarBits} />

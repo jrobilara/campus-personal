@@ -152,6 +152,33 @@ ejercicios:
       No rechazar la nula significa que no hay evidencia suficiente en contra, no que sea verdadera. Con pocos datos la potencia es baja, así que un efecto real puede pasar desapercibido.
     fuente: mendenhall
 
+  - id: e-orden-diseno-ab
+    tipo: ordenar
+    enunciado: Ordená el diseño y la ejecución de un test A/B de tamaño fijo.
+    pasos:
+      - Escribir la hipótesis y elegir la métrica principal
+      - Definir el efecto mínimo que vale la pena detectar
+      - Calcular el tamaño de muestra para ese efecto
+      - Asignar usuarios al azar a cada versión
+      - Esperar hasta juntar la muestra calculada
+      - Analizar la métrica principal
+      - Decidir si se implementa
+    explicacion: |
+      El tamaño de muestra sale del efecto mínimo, así que este va antes. Y el análisis se hace recién con la muestra completa: cortar antes infla los falsos positivos.
+    fuente: kohavi-guia
+  - id: e-parejas-errores-test
+    tipo: emparejar
+    enunciado: Uní cada concepto con su definición.
+    pares:
+      - { izquierda: Error de tipo I, derecha: Rechazar la hipótesis nula cuando es cierta }
+      - { izquierda: Error de tipo II, derecha: No rechazar la hipótesis nula cuando es falsa }
+      - { izquierda: Potencia, derecha: Probabilidad de detectar un efecto que existe }
+      - { izquierda: p-valor, derecha: 'Con la nula cierta, chance de datos así de extremos o más' }
+    distractores: [Probabilidad de que la hipótesis nula sea cierta]
+    explicacion: |
+      El distractor es la lectura errónea más común del p-valor: este se calcula suponiendo que la nula es cierta, así que no puede medir qué tan probable es.
+    fuente: mit1805
+
 casos:
   - id: c-cortar-el-test
     titulo: El PM quiere cortar el test el tercer día
@@ -217,3 +244,60 @@ problemas:
     ubicacion: resumen (el fenómeno de la monitorización continua)
     url: https://arxiv.org/abs/1512.04922
     dificultad: intermedio
+
+trivia:
+  - id: q-bonferroni-veinte
+    pregunta: 'Probás 20 métricas y usás Bonferroni con α = 0,05. ¿Contra qué umbral comparás cada p-valor?'
+    opciones:
+      - { texto: '0,0025', correcta: true }
+      - { texto: '0,05' }
+      - { texto: '1' }
+      - { texto: '0,01' }
+    explicacion: 'Bonferroni divide α por la cantidad de pruebas: 0,05 / 20 = 0,0025. Usar 0,05 en cada una es no corregir nada.'
+    dificultad: intermedio
+    fuente: benjamini-hochberg
+    ubicacion: '§3, comparación con Bonferroni'
+  - id: q-srm-grupos-desparejos
+    pregunta: 'Pediste 50/50 y quedaron 50.000 usuarios en A y 48.500 en B. ¿Qué hacés primero?'
+    opciones:
+      - { texto: 'Investigar la asignación antes de leer métricas', correcta: true }
+      - { texto: 'Analizar igual: la diferencia es de apenas 3 %' }
+      - { texto: 'Recortar A hasta que queden iguales' }
+      - { texto: 'Declarar ganador a A por tener más usuarios' }
+    explicacion: 'Con casi 100.000 usuarios, esa brecha es demasiado grande para ser azar. Algo filtra distinto a un grupo, y recortar a mano no arregla el sesgo.'
+    dificultad: avanzado
+    fuente: fabijan-srm
+    ubicacion: '§4'
+  - id: q-unidad-de-asignacion
+    pregunta: 'En un A/B de una tienda web, ¿qué conviene asignar al azar para que la experiencia sea coherente?'
+    opciones:
+      - { texto: 'Cada usuario', correcta: true }
+      - { texto: 'Cada vista de página' }
+      - { texto: 'Cada día de la semana' }
+      - { texto: 'Cada servidor por turnos' }
+    explicacion: 'Si se sortea por vista de página, la misma persona ve las dos versiones. Sortear por días mezcla el efecto con lo que pasó ese día.'
+    dificultad: basico
+    fuente: kohavi-guia
+    ubicacion: '§3, unidad experimental'
+  - id: q-mirar-todos-los-dias
+    pregunta: 'Negocio exige mirar el test todos los días y poder cortarlo. ¿Qué corresponde?'
+    opciones:
+      - { texto: 'Usar un método secuencial pensado para eso', correcta: true }
+      - { texto: 'Usar la prueba z común y cortar con p menor que 0,05' }
+      - { texto: 'Sumar métricas hasta que alguna dé' }
+      - { texto: 'Bajar el tamaño de muestra' }
+    explicacion: 'Los métodos secuenciales dan p-valores que siguen siendo válidos aunque mires. Los p-valores comunes suponen un tamaño fijado de antemano.'
+    dificultad: avanzado
+    fuente: johari-peeking
+    ubicacion: 'resumen'
+  - id: q-significativo-y-diminuto
+    pregunta: 'Con 20 millones de visitas, la conversión pasa de 8,00 % a 8,05 % con p menor que 0,001. ¿Qué concluís?'
+    opciones:
+      - { texto: 'El efecto es detectable, pero chico: falta ver si conviene', correcta: true }
+      - { texto: 'El efecto es enorme porque p es muy chico' }
+      - { texto: 'No es real porque la diferencia es chica' }
+      - { texto: 'Hay 99,9 % de chance de que B sea un 50 % mejor' }
+    explicacion: 'El p-valor chico dice que la diferencia es difícil de explicar por azar, no que sea grande. Con muestras enormes, hasta lo diminuto sale significativo.'
+    dificultad: intermedio
+    fuente: greenland
+    ubicacion: 'Misinterpretations of single P values, punto 7'

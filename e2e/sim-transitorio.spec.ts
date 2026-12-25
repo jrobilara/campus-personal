@@ -18,7 +18,7 @@ test('rc: lectura de control, 5τ y el doble de capacidad', async ({ page }) => 
 
 test('rl: lectura de control y teclado', async ({ page }) => {
   const fig = await figura(page, 'Transitorio: rl');
-  await expect(lectura(fig, 'tau-ms')).toHaveText('1,000');
+  await expect(lectura(fig, 'tau-ms')).toHaveText('1');
   await expect(lectura(fig, 'i-ma')).toHaveText('75,85');
   await control(fig, 'tiempo').focus();
   await page.keyboard.press('ArrowRight');
