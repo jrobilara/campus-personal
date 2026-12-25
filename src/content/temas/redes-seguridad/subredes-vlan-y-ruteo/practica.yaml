@@ -1,0 +1,226 @@
+tarjetas:
+  - id: t-mascara-decide
+    frente: ¿Qué decide un equipo con su máscara antes de mandar un paquete?
+    dorso: Si el destino está en su propia red (lo entrega directo) o si va a la puerta de enlace.
+    fuente: pd-redes
+  - id: t-hosts-27
+    frente: ¿Cuántos hosts utilizables tiene un /27 de IPv4?
+    dorso: 30 (32 direcciones menos la de red y la de difusión).
+    fuente: rfc4632
+  - id: t-slash31
+    frente: ¿Cuántos hosts tiene un /31 en un enlace punto a punto?
+    dorso: Dos; no se reservan red ni difusión.
+    fuente: rfc3021
+  - id: t-nat-firewall
+    frente: ¿Por qué no alcanza con NAT como protección?
+    dorso: Porque solo traduce direcciones; que frene entradas es un efecto lateral, y filtrar es trabajo de un firewall.
+    fuente: rfc4864
+  - id: t-ipv6-difusion
+    frente: ¿Qué usa IPv6 donde IPv4 usaría difusión?
+    dorso: Multicast.
+    fuente: rfc4291
+  - id: t-link-local
+    frente: ¿Hasta dónde llega una dirección fe80::?
+    dorso: Solo hasta su enlace; no pasa por un router.
+    fuente: rfc4291
+  - id: t-switch-desconocido
+    frente: ¿Qué hace un switch con una trama cuyo destino todavía no aprendió?
+    dorso: La manda por todos los otros puertos de esa VLAN.
+    fuente: pd-redes
+  - id: t-troncal
+    frente: ¿Cómo sabe el switch del otro lado de un troncal a qué VLAN pertenece una trama?
+    dorso: Por la etiqueta 802.1Q que lleva el identificador de VLAN.
+    fuente: pd-redes
+  - id: t-prefijo-largo
+    frente: Dos rutas coinciden con un destino, una /16 y otra /24. ¿Cuál se usa?
+    dorso: La /24, el prefijo más largo.
+    fuente: rfc4632
+
+ejercicios:
+  - id: e-prefijo-500
+    tipo: numerico
+    enunciado: Necesitás una subred IPv4 con 500 equipos. ¿Cuál es el prefijo más largo que alcanza? Escribí solo el número que va después de la barra.
+    respuesta: 23
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      Un /23 deja 9 bits de equipo: $2^9 - 2 = 510$ hosts. Un /24 da 254, no alcanza.
+    erroresComunes:
+      - valor: 24
+        explicacion: Un /24 solo tiene 254 hosts.
+      - valor: 22
+        explicacion: Alcanza, pero hay uno más largo que también entra. Un /22 desperdicia la mitad.
+      - valor: 9
+        explicacion: Ese es el número de bits de equipo. El prefijo es 32 menos 9.
+    fuente: rfc4632
+  - id: e-red-21
+    tipo: numerico
+    enunciado: ¿Cuál es el tercer octeto de la dirección de red de 10.20.37.200/21?
+    respuesta: 32
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      /21 son 16 bits más 5 del tercer octeto, o sea bloques de 8. El 37 cae en el bloque 32 a 39. La red es 10.20.32.0.
+    erroresComunes:
+      - valor: 37
+        explicacion: No aplicaste la máscara al tercer octeto.
+      - valor: 40
+        explicacion: Ese es el inicio del bloque siguiente.
+    fuente: rfc4632
+  - id: e-ruta-ganadora
+    tipo: opcion-multiple
+    enunciado: "Un router tiene 10.0.0.0/8 por A, 10.20.0.0/16 por B, 10.20.30.0/24 por C y ruta por defecto por D. ¿Por dónde sale un paquete a 10.20.31.5?"
+    opciones:
+      - { texto: "Por B", correcta: true, explicacion: "Coinciden /8 y /16; gana el /16, que es el más largo." }
+      - { texto: "Por C", explicacion: "El /24 cubre 10.20.30.x, y el destino es 10.20.31.5." }
+      - { texto: "Por A", explicacion: "Coincide, pero es menos específica que el /16." }
+      - { texto: "Por D", explicacion: "La ruta por defecto solo se usa si no coincide ninguna otra." }
+    fuente: rfc4632
+  - id: e-orden-entre-vlan
+    tipo: ordenar
+    enunciado: "Una PC en la VLAN 10 manda el primer paquete a un servidor en la VLAN 20. Hay un switch con puertos de acceso y un troncal a un router que hace de puerta de enlace y ya conoce la MAC del servidor. La caché ARP de la PC está vacía. Ordená."
+    pasos:
+      - La PC aplica su máscara y ve que el servidor está fuera de su red.
+      - La PC averigua por ARP la MAC de su puerta de enlace.
+      - La PC envía la trama a esa MAC y el switch la manda por el troncal con la etiqueta 10.
+      - El router busca la IP del servidor en su tabla y elige la interfaz de la VLAN 20.
+      - El router arma una trama nueva a la MAC del servidor, con la etiqueta 20.
+      - El switch le quita la etiqueta y la entrega al servidor.
+    explicacion: La PC no necesita la MAC del servidor, sino la de la puerta de enlace. El router reemplaza la trama entera; las direcciones IP se mantienen.
+    fuente: pd-redes
+  - id: e-parejas-direcciones
+    tipo: emparejar
+    enunciado: Uní cada dirección con lo que es.
+    pares:
+      - { izquierda: "172.20.0.5", derecha: "Privada de IPv4" }
+      - { izquierda: "fe80::1", derecha: "IPv6 válida solo en el enlace" }
+      - { izquierda: "fd12:3456:789a::1", derecha: "IPv6 local única" }
+      - { izquierda: "ff02::1", derecha: "Multicast de IPv6" }
+    distractores: ["Difusión de IPv6"]
+    explicacion: IPv6 no tiene difusión; ff00::/8 es multicast.
+    fuente: rfc4291
+
+casos:
+  - id: c-vlan-voz-segundo-piso
+    titulo: Los teléfonos del segundo piso no registran
+    rol: Sos quien administra la red de una oficina de dos pisos.
+    contexto: |
+      Lunes 9:00. Mudaron cinco teléfonos IP al segundo piso, en la VLAN 30. La central y la puerta de enlace de esa VLAN están en el primer piso. Los teléfonos se ven entre sí con ping, pero no llegan a la puerta de enlace. Las PC del segundo piso (VLAN 10) andan bien. El viernes se instaló el switch de arriba.
+    inicio: alcance
+    nodos:
+      - id: alcance
+        tipo: decision
+        texto: Los teléfonos se ven entre sí y las PC navegan. ¿Qué mirás primero?
+        opciones:
+          - texto: Reviso qué VLAN lleva el troncal entre los dos switches, en ambas puntas.
+            va: troncal
+            consecuencia: En el switch de arriba el troncal permite 1 y 10. La 30 no figura.
+          - texto: Cambio los cables de los cinco teléfonos.
+            va: final-cables
+            consecuencia: Siguen igual. Si se ven entre sí, el cable estaba bien.
+          - texto: Reinicio la central telefónica.
+            va: final-central
+            consecuencia: Se corta a todo el primer piso y arriba no cambia nada.
+      - id: troncal
+        tipo: decision
+        texto: El troncal no lleva la VLAN 30. ¿Cómo lo arreglás?
+        opciones:
+          - texto: Agrego la VLAN 30 a la lista permitida en las dos puntas, sin quitar las que ya están.
+            va: final-bien
+            consecuencia: En segundos los teléfonos llegan a la puerta de enlace y registran.
+          - texto: Pongo los puertos de los teléfonos en la VLAN 10, que ya funciona.
+            va: final-parche
+            consecuencia: Registran, si la central acepta esa red, pero voz y datos quedan mezclados.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Anotás que un switch nuevo necesita las VLAN en el troncal antes de conectarle nada.
+      - id: final-parche
+        tipo: desenlace
+        resultado: regular
+        texto: Funciona, pero rompiste la separación y el problema del troncal sigue para la próxima VLAN.
+      - id: final-cables
+        tipo: desenlace
+        resultado: mal
+        texto: Perdiste la mañana en la capa que ya habías comprobado.
+      - id: final-central
+        tipo: desenlace
+        resultado: mal
+        texto: Sumaste un corte sin tener evidencia contra la central.
+    leccion: Si los vecinos del mismo switch se ven y la puerta de enlace no, mirá por dónde viaja la VLAN antes de tocar los equipos.
+    fuente: pd-redes
+
+problemas:
+  - id: p-plan-subredes
+    enunciado: "Planificá 172.16.40.0/22 para cuatro redes (400, 200, 100 y 2 equipos; la última es un enlace punto a punto). Escribí red, máscara, rango y difusión de cada una, y el plan IPv6 equivalente con un /56."
+    fuente: rfc4632
+    ubicacion: §3.1
+    dificultad: intermedio
+  - id: p-leer-tu-ruta
+    enunciado: En tu equipo, corré ip route, ip -6 route e ip route get hacia tu puerta de enlace y hacia 192.0.2.10. Explicá en una frase cada línea y cuál ganaría para cada destino.
+    fuente: man-ip-route
+    ubicacion: ip route get
+    dificultad: basico
+
+trivia:
+  - id: q-hosts-26
+    pregunta: ¿Cuántos hosts utilizables tiene un /26?
+    opciones:
+      - { texto: "62", correcta: true }
+      - { texto: "64" }
+      - { texto: "30" }
+      - { texto: "126" }
+    explicacion: Quedan 6 bits de equipo, 64 direcciones, menos la de red y la de difusión.
+    dificultad: basico
+    fuente: rfc4632
+  - id: q-privada
+    pregunta: ¿Cuál de estas direcciones es privada según el RFC 1918?
+    opciones:
+      - { texto: "172.31.10.1", correcta: true }
+      - { texto: "172.32.10.1" }
+      - { texto: "192.169.1.1" }
+      - { texto: "11.0.0.1" }
+    explicacion: El bloque privado 172.16.0.0/12 va de 172.16 a 172.31.
+    dificultad: intermedio
+    fuente: rfc1918
+  - id: q-comprimir-ipv6
+    pregunta: ¿Cómo se escribe de forma canónica 2001:0db8:0000:0000:0000:0000:0002:0001?
+    opciones:
+      - { texto: "2001:db8::2:1", correcta: true }
+      - { texto: "2001:db8::2::1" }
+      - { texto: "2001:db8:0:0::2:1" }
+      - { texto: "2001:0db8::0002:0001" }
+    explicacion: Se sacan los ceros a la izquierda, se comprime toda la tirada de ceros una sola vez y se usan minúsculas.
+    dificultad: intermedio
+    fuente: rfc5952
+    ubicacion: §4
+  - id: q-slash56
+    pregunta: ¿Cuántas subredes /64 entran en un /56?
+    opciones:
+      - { texto: "256", correcta: true }
+      - { texto: "8" }
+      - { texto: "64" }
+      - { texto: "56" }
+    explicacion: Hay 8 bits entre 56 y 64, y 2 a la 8 son 256.
+    dificultad: intermedio
+    fuente: rfc4291
+  - id: q-vlan-alcance
+    pregunta: Dos PC del mismo switch están en VLAN distintas. ¿Qué hace falta para que se comuniquen por IP?
+    opciones:
+      - { texto: "Un equipo que rutee entre las dos redes", correcta: true }
+      - { texto: "Conectarlas con un cable cruzado al mismo puerto" }
+      - { texto: "Que el switch aprenda las dos MAC" }
+      - { texto: "Ponerles la misma máscara" }
+    explicacion: Cada VLAN es un enlace aparte. Se cruza en capa 3, con un router o un switch que rutee.
+    dificultad: basico
+    fuente: pd-redes
+  - id: q-bgp
+    pregunta: ¿Qué protocolo intercambia rutas entre sistemas autónomos en Internet?
+    opciones:
+      - { texto: "BGP", correcta: true }
+      - { texto: "OSPF" }
+      - { texto: "ARP" }
+      - { texto: "802.1Q" }
+    explicacion: OSPF rutea dentro de una organización; ARP y 802.1Q trabajan en el enlace.
+    dificultad: basico
+    fuente: rfc4271

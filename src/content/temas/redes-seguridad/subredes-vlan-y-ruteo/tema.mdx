@@ -1,0 +1,190 @@
+---
+titulo: "Subredes, VLAN y ruteo"
+area: redes-seguridad
+orden: 2
+resumen: "Máscara y prefijo, subredes en IPv4 e IPv6, VLAN y tabla de rutas: cómo decide un equipo si algo está al lado o hay que mandarlo a la puerta de enlace, y dónde se rompe."
+materias:
+  - { carrera: ing-informatica, codigo: "3643", nombre: "Redes de Computadoras" }
+prerrequisitos: [redes-seguridad/tcp-ip, informatica/sistemas-de-numeracion]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: pd-redes
+    tipo: libro
+    autor: Larry L. Peterson y Bruce S. Davie
+    titulo: "Computer Networks: A Systems Approach"
+    edicion: "6.ª ed., versión web libre"
+    ubicacion: "§3.2, §3.3 y §3.4"
+    url: https://book.systemsapproach.org/index.html
+  - id: rfc4632
+    tipo: doc-oficial
+    autor: IETF (V. Fuller y T. Li)
+    titulo: "RFC 4632, Classless Inter-domain Routing (CIDR)"
+    url: https://www.rfc-editor.org/rfc/rfc4632.html
+    ubicacion: "§3.1 y §5.1"
+  - id: rfc1918
+    tipo: doc-oficial
+    autor: IETF (Y. Rekhter y otros)
+    titulo: "RFC 1918, Address Allocation for Private Internets"
+    url: https://www.rfc-editor.org/rfc/rfc1918.html
+  - id: rfc3021
+    tipo: doc-oficial
+    autor: IETF (A. Retana y otros)
+    titulo: "RFC 3021, Using 31-Bit Prefixes on IPv4 Point-to-Point Links"
+    url: https://www.rfc-editor.org/rfc/rfc3021.html
+    ubicacion: "§2.1 y §2.2"
+  - id: rfc3022
+    tipo: doc-oficial
+    autor: IETF (P. Srisuresh y K. Egevang)
+    titulo: "RFC 3022, Traditional IP Network Address Translator (Traditional NAT)"
+    url: https://www.rfc-editor.org/rfc/rfc3022.html
+    ubicacion: "§2 y §2.2"
+  - id: rfc4864
+    tipo: doc-oficial
+    autor: IETF (G. Van de Velde y otros)
+    titulo: "RFC 4864, Local Network Protection for IPv6"
+    url: https://www.rfc-editor.org/rfc/rfc4864.html
+    ubicacion: "§2.2 y §4.2"
+  - id: rfc4291
+    tipo: doc-oficial
+    autor: IETF (R. Hinden y S. Deering)
+    titulo: "RFC 4291, IP Version 6 Addressing Architecture"
+    url: https://www.rfc-editor.org/rfc/rfc4291.html
+    ubicacion: "§2"
+  - id: rfc5952
+    tipo: doc-oficial
+    autor: IETF (S. Kawamura y M. Kawashima)
+    titulo: "RFC 5952, A Recommendation for IPv6 Address Text Representation"
+    url: https://www.rfc-editor.org/rfc/rfc5952.html
+    ubicacion: "§4"
+  - id: rfc4193
+    tipo: doc-oficial
+    autor: IETF (R. Hinden y B. Haberman)
+    titulo: "RFC 4193, Unique Local IPv6 Unicast Addresses"
+    url: https://www.rfc-editor.org/rfc/rfc4193.html
+  - id: rfc6164
+    tipo: doc-oficial
+    autor: IETF (M. Kohno y otros)
+    titulo: "RFC 6164, Using 127-Bit IPv6 Prefixes on Inter-Router Links"
+    url: https://www.rfc-editor.org/rfc/rfc6164.html
+  - id: rfc4271
+    tipo: doc-oficial
+    autor: IETF (Y. Rekhter, T. Li y S. Hares, eds.)
+    titulo: "RFC 4271, A Border Gateway Protocol 4 (BGP-4)"
+    url: https://www.rfc-editor.org/rfc/rfc4271.html
+    ubicacion: "§1"
+  - id: man-ip-route
+    tipo: doc-oficial
+    autor: Proyecto iproute2
+    titulo: "ip-route(8), página de manual"
+    url: https://man7.org/linux/man-pages/man8/ip-route.8.html
+    ubicacion: "ip route get e ip route add"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="La impresora que solo ve media oficina">
+
+Sumaron 40 equipos a la red de la oficina, `192.168.1.0/24`. La impresora nueva quedó configurada a mano como `192.168.1.130/25`, sin puerta de enlace. Los equipos nuevos, que recibieron direcciones de la 128 en adelante, imprimen sin problema. Los viejos, de la 2 a la 90, no.
+
+Desde una PC vieja, `ip neigh` muestra la MAC de la impresora. El cable está bien, la impresora está en el mismo switch y aun así el `ping` no vuelve.
+
+¿Cómo puede llegar la ida y perderse la vuelta?
+
+</CasoReal>
+
+<Intuicion>
+
+Cada equipo decide con su **máscara** si un destino es vecino o hay que pasar por la puerta de enlace. La máscara dice cuántos bits del principio de la dirección identifican la red; el resto identifica al equipo dentro de ella<Cita f="pd-redes" loc="§3.3" />.
+
+<Analogia titulo="La característica telefónica">
+
+Si el número empieza como el tuyo, marcás directo; si no, pasás por la central. El prefijo es esa característica. Y si vos creés que tu característica es más larga que la del vecino, él te llama directo y vos le contestás "eso es larga distancia, no tengo central". Ahí está la impresora.
+
+</Analogia>
+
+<SimBits
+  modo="subred"
+  consigna="Arranca con la impresora en /25: fijate si una PC en .50 cae dentro del rango. Pasá el prefijo a /24 y mirá otra vez. Después a /26: ¿cuántos equipos entran?"
+  titulo="La impresora y su máscara"
+  ip="192.168.1.130"
+  prefijo={25}
+/>
+
+Para la impresora en /25, su red es `.128` a `.255`: la `.50` es "de afuera". El pedido le llega porque las dos están en el mismo enlace y la PC, con /24, le habla directo. La respuesta necesita una puerta de enlace que la impresora no tiene.
+
+Un switch junta equipos en un mismo enlace. Una **VLAN** parte ese switch en varios enlaces lógicos separados. Para pasar de uno a otro, o de tu red a cualquier otra, hace falta un equipo que **rutee**.
+
+<SimGrafo
+  grafo="red-ciudad"
+  modo="camino-minimo"
+  consigna="Leé cada barrio como un router y los minutos como costo del enlace. Anotá el camino de Oeste a Colinas y subí el tráfico hasta ×3: ¿en qué momento conviene dar la vuelta?"
+  titulo="Ruteo por costo"
+/>
+
+Gana el camino de menor costo total, no el de menos saltos.
+
+</Intuicion>
+
+<Formal>
+
+### Máscara, prefijo y cuentas
+
+Una dirección IPv4 son 32 bits. La notación **CIDR** `/n` dice que los primeros n son de red<Cita f="rfc4632" loc="§3.1" />. `/24` equivale a `255.255.255.0`.
+
+- **Dirección de red:** la dirección AND la máscara.
+- **Difusión:** la red con todos los bits de equipo en 1.
+- **Hosts utilizables:** $2^{32-n} - 2$, porque esas dos no se asignan.
+
+Excepciones: en un enlace punto a punto con `/31` las dos direcciones son de equipo y no hay difusión dirigida<Cita f="rfc3021" loc="§2.1 y §2.2" />. Un `/32` nombra una sola dirección.
+
+Para partir una red se le prestan bits a la parte de equipo. `192.168.10.0/24` en cuatro `/26` da las redes `.0`, `.64`, `.128` y `.192`, con 62 hosts cada una.
+
+### Direcciones privadas y NAT
+
+`10.0.0.0/8`, `172.16.0.0/12` y `192.168.0.0/16` son privadas y no se rutean en Internet<Cita f="rfc1918" />. Para salir se usa **NAT** con puertos (NAPT): el router cambia la dirección y el puerto de origen por los suyos y recuerda la correspondencia; las conexiones nacen de adentro salvo que haya una redirección de puertos<Cita f="rfc3022" loc="§2 y §2.2" />. Eso estorba las conexiones entrantes, pero **NAT no es un firewall**: la protección que da es un efecto lateral, y lo que filtra de verdad es un firewall con reglas<Cita f="rfc4864" loc="§2.2 y §4.2" />.
+
+### IPv6
+
+128 bits en ocho grupos hexadecimales. Los ceros a la izquierda se omiten y la tirada más larga de grupos en cero se escribe `::`, una sola vez<Cita f="rfc5952" loc="§4" />. No hay difusión: se usa multicast<Cita f="rfc4291" loc="§2" />.
+
+- `fe80::/10`: **link-local**, vale solo dentro del enlace<Cita f="rfc4291" loc="§2.4" />.
+- `fc00::/7`: **locales únicas**, el equivalente aproximado de las privadas<Cita f="rfc4193" />.
+- Una subred de equipos es **/64**: 64 bits de red y 64 de identificador de interfaz<Cita f="rfc4291" loc="§2.5.1" />. Entre dos routers se puede usar `/127`<Cita f="rfc6164" />.
+
+Con un `/56` del proveedor tenés $2^{8} = 256$ subredes `/64`. No se cuentan hosts: se cuentan subredes. Y como no hace falta NAT para que alcancen las direcciones, el filtrado queda a cargo del firewall.
+
+### Switch y VLAN
+
+El switch aprende en qué puerto está cada MAC mirando las direcciones de origen. Si no conoce el destino, inunda todos los demás puertos, y las difusiones van a todos<Cita f="pd-redes" loc="§3.2" />. Una **VLAN** limita ese alcance. Entre switches, un solo enlace (**troncal**, *trunk*) lleva varias VLAN agregando a la trama una etiqueta **802.1Q** con un identificador de 12 bits; el switch no entrega una trama por un puerto que no está en su VLAN<Cita f="pd-redes" loc="§3.2.5" />. Los nombres de la configuración ("puerto de acceso", "VLAN permitidas en el troncal") cambian según el fabricante.
+
+### La tabla de rutas
+
+Si el destino está en una red propia, se entrega directo; si no, se busca en la tabla, y si nada coincide va a la ruta por defecto<Cita f="pd-redes" loc="§3.3.4" />. Cuando coinciden varias rutas gana **el prefijo más largo**, el más específico<Cita f="rfc4632" loc="§5.1" />.
+
+Las rutas se cargan a mano (**estáticas**, que no se enteran solas de una caída) o las arma un protocolo<Cita f="pd-redes" loc="§3.4" />. **OSPF**, dentro de una organización, reparte el estado de los enlaces y cada router calcula con Dijkstra<Cita f="pd-redes" loc="§3.4.3" />. **BGP** conecta sistemas autónomos (proveedores, grandes redes) y elige según atributos y políticas, no solo por costo<Cita f="rfc4271" loc="§1" />.
+
+### Diagnóstico (solo lee)
+
+```bash
+ip -br address               # tus direcciones y su prefijo
+ip route                     # tabla IPv4
+ip -6 route                  # tabla IPv6
+ip route get 192.0.2.10      # qué ruta usaría, sin mandar nada
+ip neigh                     # MAC de los vecinos
+```
+
+`ip route get` muestra la decisión del núcleo sin enviar paquetes<Cita f="man-ip-route" />. Así se ve (direcciones reemplazadas por rangos de documentación):
+
+```text
+192.0.2.10 via 198.51.100.1 dev eth0 src 198.51.100.23
+```
+
+`via` indica que pasa por una puerta de enlace; si no aparece, el equipo cree que el destino es vecino. En la impresora del caso, esa es la pregunta: ¿qué cree cada punta sobre la otra?
+
+<Profundizar titulo="Cómo se arregla el caso">
+
+La solución es que todos compartan la máscara: la impresora en `/24`. Ponerle puerta de enlace a la impresora en `/25` no alcanza si esa dirección (la `.1`, por ejemplo) queda fuera de su subred: la puerta de enlace tiene que estar en una red conectada.
+
+</Profundizar>
+
+</Formal>

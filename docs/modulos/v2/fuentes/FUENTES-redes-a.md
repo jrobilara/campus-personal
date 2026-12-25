@@ -30,5 +30,27 @@ Números: los del caso real, el caso de guardia (MTU 1500/1400, 192.0.2.10) y lo
 Los simuladores se usan como analogía y el texto lo dice (SimBits `trama` es UART; SimFlujo `cadena` es de servicios).
 No se citó Kurose y Ross (libro no abierto).
 
+## subredes-vlan-y-ruteo
+| Afirmación | Dónde | Fuente · ubicación |
+|---|---|---|
+| Máscara, red/equipo; entrega directa o puerta de enlace por defecto | Intuición; Formal; t-mascara-decide; e-orden-entre-vlan | pd-redes §3.3.4, §3.3.5 |
+| Notación /n; prefijo más largo | Formal; t-prefijo-largo; e-ruta-ganadora | rfc4632 §3.1, §5.1 |
+| 2^(32−n)−2 y cuentas | Formal; t-hosts-27; e-prefijo-500; e-red-21; q-hosts-26 | rfc4632 §3.1 (la resta es cuenta propia, verificada con `ipaddress`) |
+| /31 sin difusión dirigida | Formal; t-slash31 | rfc3021 §2.1, §2.2 |
+| Bloques privados | Formal; q-privada | rfc1918 §3 |
+| NAPT y sesiones desde adentro | Formal | rfc3022 §2, §2.2 |
+| NAT no es mecanismo de seguridad | Formal; t-nat-firewall | rfc4864 §2.2, §4.2 |
+| Notación IPv6 canónica | Formal; q-comprimir-ipv6 | rfc5952 §4 |
+| Sin difusión; fe80::/10; identificador de 64 bits | Formal; t-ipv6-difusion; t-link-local; q-slash56 | rfc4291 §2, §2.4, §2.5.1 |
+| fc00::/7 | Formal; e-parejas-direcciones | rfc4193 |
+| /127 entre routers | Formal | rfc6164 |
+| Aprendizaje, inundación, VLAN, etiqueta 802.1Q de 12 bits | Formal; t-switch-desconocido; t-troncal; c-vlan-voz-segundo-piso; q-vlan-alcance | pd-redes §3.2 (802.1Q se cita por el libro) |
+| Estático vs protocolo; OSPF con Dijkstra | Formal | pd-redes §3.4 |
+| BGP entre sistemas autónomos, con políticas | Formal; q-bgp | rfc4271 §1 |
+| `ip route get` no manda paquetes | Formal; p-leer-tu-ruta | man-ip-route |
+
+Números: la oficina, la impresora, los teléfonos y las redes de los ejercicios son inventados; las cuentas se hicieron con `ipaddress` de Python, y los caminos de `red-ciudad` (18 min; cambia a Sur con tráfico ×3) con sus datos. La salida de `ip route get` está en rangos de documentación.
+Para revisar con cuidado: el diagnóstico de la impresora (supone que responde ARP a un origen fuera de su subred) y la frase de la puerta de enlace fuera de subred.
+
 ## Pedidos al director
 - (ver al final del archivo)
