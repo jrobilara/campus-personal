@@ -1,0 +1,404 @@
+titulo: "El árbol que adivina"
+resumen: "Un clasificador que se imprime en una hoja y otra persona usa sin computadora, para mostrar qué es aprender de datos y por qué se mide aparte. Las horas suponen que intentás cada paso antes de mirar el código."
+area: ia
+temas:
+  - ia/arboles-y-ensambles
+  - ia/aprender-de-datos
+  - ia/evaluacion-y-sobreajuste
+tipo: software
+magnitud: chico
+horas: { min: 2, max: 4 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC e internet (la impresión es opcional)" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo biblioteca estándar: no hay que instalar nada. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Datos de los pingüinos de Palmer (CC0)", nota: "Los baja el primer programa, unos 15 KB" }
+  - { nombre: "Una persona que quiera jugar, y papel o la pantalla" }
+prerrequisitos:
+  - "Leer funciones, bucles, listas y diccionarios en Python"
+  - "Correr un programa desde la terminal"
+pasos:
+  - id: s-datos
+    titulo: "Bajá los pingüinos"
+    detalle: |-
+      En una carpeta nueva guardá `bajar.py` y corré `python3 bajar.py` (en Windows usá `py` donde acá dice `python3`):
+
+      ```python
+      import sys
+      import urllib.request
+      from pathlib import Path
+
+      URL = "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv"
+      destino = Path("penguins.csv")
+      if destino.exists():
+          sys.exit("Ya existe penguins.csv: no lo piso")
+      with urllib.request.urlopen(URL, timeout=30) as r:
+          destino.write_bytes(r.read())
+      print("bajados", destino.stat().st_size, "bytes")
+      ```
+
+      Son mediciones de 344 pingüinos de tres especies (Adelia, barbijo y papúa; en el archivo Adelie, Chinstrap y Gentoo) del archipiélago Palmer, en la Antártida, con licencia CC0. En mi corrida bajó 15241 bytes. El programa no pisa un archivo que ya exista.
+    fuente: palmer
+  - id: s-separar
+    titulo: "Apartá la prueba antes de mirar nada"
+    detalle: |-
+      `datos.py` aparta 1 de cada 4 de cada especie, para el final:
+
+      ```python
+      import csv
+      import random
+
+      MEDIDAS = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+      NOMBRES = ["largo del pico (mm)", "alto del pico (mm)", "largo de la aleta (mm)", "peso (g)"]
+
+
+      def cargar(ruta="penguins.csv"):
+          filas = []
+          with open(ruta, newline="", encoding="utf-8") as f:
+              for r in csv.DictReader(f):
+                  if all(r[m] != "NA" for m in MEDIDAS):
+                      filas.append(([float(r[m]) for m in MEDIDAS], r["species"]))
+          return filas
+
+
+      def partir(filas, semilla=1, parte=0.25):
+          """Aparta para prueba la misma proporción de cada especie."""
+          azar = random.Random(semilla)
+          entreno, prueba = [], []
+          for especie in sorted({y for _, y in filas}):
+              grupo = [f for f in filas if f[1] == especie]
+              azar.shuffle(grupo)
+              corte = round(len(grupo) * parte)
+              prueba += grupo[:corte]
+              entreno += grupo[corte:]
+          return entreno, prueba
+
+
+      def exactitud(predecir, filas):
+          return sum(predecir(x) == y for x, y in filas) / len(filas)
+      ```
+
+      Descarta 2 filas sin medidas: 256 para entrenar, 86 de prueba.
+    fuente: cornell17
+  - id: s-mirar
+    titulo: "Mirá los datos de entrenamiento"
+    detalle: |-
+      `mirar.py`:
+
+      ```python
+      from datos import cargar, partir, NOMBRES
+
+      filas = cargar()
+      entreno, prueba = partir(filas)
+      print(len(filas), "pingüinos:", len(entreno), "para entrenar y", len(prueba), "de prueba")
+      for especie in sorted({y for _, y in entreno}):
+          grupo = [x for x, y in entreno if y == especie]
+          print(f"\n{especie}: {len(grupo)}")
+          for i, nombre in enumerate(NOMBRES):
+              valores = [x[i] for x in grupo]
+              print(f"  {nombre:24} de {min(valores):g} a {max(valores):g}")
+      ```
+
+      Fijate qué medida separa a cada especie. En el entrenamiento, ningún papúa tenía aleta de menos de 203 mm y ningún Adelia de más de 205.
+  - id: s-regla
+    titulo: "Inventá tu regla y medila"
+    detalle: |-
+      Antes de que aprenda la máquina, probá vos. Guardá `regla.py` y cambiá la regla:
+
+      ```python
+      from datos import cargar, partir, exactitud
+
+      entreno, _ = partir(cargar())
+
+
+      def mi_regla(x):
+          pico, alto, aleta, peso = x
+          # Cambiá esta regla por la tuya, mirando lo que imprimió mirar.py
+          if aleta > 205:
+              return "Gentoo"
+          if pico > 44:
+              return "Chinstrap"
+          return "Adelie"
+
+
+      print(f"mi regla, en entrenamiento: {exactitud(mi_regla, entreno):.3f}")
+      ```
+
+      La de ejemplo acierta 0,953 en entrenamiento. Es tu línea de base: si el árbol no le gana, no te dio nada.
+  - id: s-gini
+    titulo: "Programá la mejor pregunta"
+    detalle: |-
+      Gini mide cuán mezclado está un grupo: 0 si es todo de una especie. La ganancia de una pregunta es cuánto baja, pesando cada lado por su tamaño. Guardá `arbol.py`:
+
+      ```python
+      from datos import NOMBRES
+
+
+      def gini(filas):
+          cuentas = {}
+          for _, y in filas:
+              cuentas[y] = cuentas.get(y, 0) + 1
+          return 1 - sum((n / len(filas)) ** 2 for n in cuentas.values())
+
+
+      def cortar(filas, i, umbral):
+          si = [f for f in filas if f[0][i] <= umbral]
+          no = [f for f in filas if f[0][i] > umbral]
+          return si, no
+
+
+      def mejor_pregunta(filas, medidas):
+          """Devuelve (ganancia, medida, umbral) de la mejor pregunta."""
+          mejor = (0, None, None)
+          for i in medidas:
+              valores = sorted({x[i] for x, _ in filas})
+              for a, b in zip(valores, valores[1:]):
+                  umbral = (a + b) / 2
+                  si, no = cortar(filas, i, umbral)
+                  mezcla = (len(si) * gini(si) + len(no) * gini(no)) / len(filas)
+                  if gini(filas) - mezcla > mejor[0]:
+                      mejor = (gini(filas) - mezcla, i, umbral)
+          return mejor
+      ```
+    fuente: cornell17
+  - id: s-crecer
+    titulo: "Hacé crecer el árbol"
+    detalle: |-
+      El árbol elige la mejor pregunta y repite adentro de cada lado. Sumá a `arbol.py`:
+
+      ```python
+      def mayoria(filas):
+          especies = [y for _, y in filas]
+          return max(sorted(set(especies)), key=especies.count)
+
+
+      def crecer(filas, hondo, elegir=lambda: range(4)):
+          _, i, umbral = mejor_pregunta(filas, elegir())
+          if hondo == 0 or i is None:
+              return mayoria(filas)                     # hoja: una especie
+          si, no = cortar(filas, i, umbral)
+          a, b = crecer(si, hondo - 1, elegir), crecer(no, hondo - 1, elegir)
+          return a if a == b else (i, umbral, a, b)     # si no cambia nada, sobra
+
+
+      def predecir(nodo, x):
+          while isinstance(nodo, tuple):
+              i, umbral, si, no = nodo
+              nodo = si if x[i] <= umbral else no
+          return nodo
+      ```
+    fuente: cornell17
+  - id: s-dibujar
+    titulo: "Imprimilo"
+    detalle: |-
+      Sumá a `arbol.py` el dibujo en texto:
+
+      ```python
+      def dibujar(nodo, sangria=""):
+          if not isinstance(nodo, tuple):
+              return f"{sangria}=> {nodo}\n"
+          i, umbral, si, no = nodo
+          pregunta = f"{NOMBRES[i]} es {umbral:g} o menos?"
+          return (f"{sangria}¿El {pregunta}\n{sangria}SÍ:\n" + dibujar(si, sangria + "    ")
+                  + f"{sangria}NO:\n" + dibujar(no, sangria + "    "))
+      ```
+  - id: s-mano
+    titulo: "Calculá la primera ganancia a mano"
+    detalle: |-
+      `primero.py`:
+
+      ```python
+      from arbol import crecer, predecir, dibujar, gini, cortar, mejor_pregunta
+      from datos import cargar, partir, exactitud, NOMBRES
+
+      entreno, _ = partir(cargar())
+      ganancia, i, umbral = mejor_pregunta(entreno, range(4))
+      si, no = cortar(entreno, i, umbral)
+      print(f"primera pregunta: ¿{NOMBRES[i]} <= {umbral:g}?")
+      for nombre, grupo in (("todos", entreno), ("sí", si), ("no", no)):
+          cuentas = {e: sum(y == e for _, y in grupo) for e in ("Adelie", "Chinstrap", "Gentoo")}
+          print(f"  {nombre:6} {cuentas}  Gini {gini(grupo):.4f}")
+      print(f"  ganancia: {ganancia:.4f}\n")
+
+      arbol = crecer(entreno, 2)
+      print(dibujar(arbol))
+      print(f"profundidad 2, en entrenamiento: {exactitud(lambda x: predecir(arbol, x), entreno):.3f}")
+      ```
+
+      Dio `aleta <= 206.5`: a un lado 163 pingüinos (113 Adelia, 49 barbijo, 1 papúa) y al otro 93. Con esas cuentas y una calculadora rehacé: Gini de todos 0,6363; de cada lado 0,4290 y 0,0421; ganancia 0,6363 − (163 × 0,4290 + 93 × 0,0421) / 256 = 0,348. El árbol de profundidad 2 acierta 0,969 en entrenamiento.
+    fuente: cornell17
+  - id: s-hondo
+    titulo: "Elegí la profundidad sin tocar la prueba"
+    detalle: |-
+      `profundidad.py` usa validación cruzada: 5 partes, aprende con 4 y mide en la otra.
+
+      ```python
+      from arbol import crecer, predecir
+      from datos import cargar, partir, exactitud
+
+      entreno, _ = partir(cargar())
+
+
+      def validacion_cruzada(entrenar, filas, k=5):
+          pliegues = [filas[i::k] for i in range(k)]
+          notas = []
+          for i in range(k):
+              resto = [f for j, p in enumerate(pliegues) if j != i for f in p]
+              notas.append(exactitud(entrenar(resto), pliegues[i]))
+          return sum(notas) / k
+
+
+      def un_arbol(hondo):
+          def entrenar(filas):
+              arbol = crecer(filas, hondo)
+              return lambda x: predecir(arbol, x)
+          return entrenar
+
+
+      if __name__ == "__main__":
+          print("hondo  entreno  validación")
+          for hondo in range(1, 7):
+              e = exactitud(un_arbol(hondo)(entreno), entreno)
+              v = validacion_cruzada(un_arbol(hondo), entreno)
+              print(f"{hondo:5}  {e:7.3f}  {v:10.3f}  " + "#" * round((v - 0.75) * 100))
+      ```
+
+      Con 1, 2, 3, 4, 5 y 6 de hondo dio en validación 0,793, 0,949, 0,949, 0,965, 0,965 y 0,965; el entrenamiento llega a 1,000 desde 5. Nos quedamos con 2: es el más corto a menos de dos puntos del mejor (4 pingüinos), y entra en una hoja.
+    fuente: cornell17
+  - id: s-bosque
+    titulo: "Compará con un bosque"
+    detalle: |-
+      Un bosque entrena muchos árboles, cada uno con un sorteo con reposición y mirando 2 medidas al azar por pregunta, y votan. `bosque.py`:
+
+      ```python
+      import random
+
+      from arbol import crecer, predecir
+      from datos import cargar, partir
+      from profundidad import validacion_cruzada, un_arbol
+
+      entreno, _ = partir(cargar())
+
+
+      def un_bosque(arboles=50, hondo=4, semilla=1):
+          def entrenar(filas):
+              azar = random.Random(semilla)
+              bosque = []
+              for _ in range(arboles):
+                  muestra = azar.choices(filas, k=len(filas))          # con reposición
+                  bosque.append(crecer(muestra, hondo, lambda: azar.sample(range(4), 2)))
+              def votar(x):
+                  votos = [predecir(a, x) for a in bosque]
+                  return max(sorted(set(votos)), key=votos.count)
+              return votar
+          return entrenar
+
+
+      if __name__ == "__main__":
+          print(f"un árbol de 3, validación: {validacion_cruzada(un_arbol(3), entreno):.3f}")
+          print(f"bosque de 50,  validación: {validacion_cruzada(un_bosque(), entreno):.3f}")
+      ```
+
+      Dio 0,949 contra 0,965: gana unos 4 pingüinos de 256 y ya no se puede imprimir.
+    fuente: cornell18
+  - id: s-final
+    titulo: "Ahora sí: la prueba"
+    detalle: |-
+      `final.py` mide en la prueba y repite todo con 20 particiones distintas (tardó unos 35 s):
+
+      ```python
+      from bosque import un_bosque
+      from datos import cargar, partir, exactitud
+      from profundidad import un_arbol
+      from regla import mi_regla
+
+      filas = cargar()
+      modelos = {"mi regla": lambda entreno: mi_regla,
+                 "árbol de 2": un_arbol(2), "árbol de 3": un_arbol(3), "bosque": un_bosque()}
+      for nombre, entrenar in modelos.items():
+          notas = []
+          for semilla in range(1, 21):
+              entreno, prueba = partir(filas, semilla)
+              notas.append(exactitud(entrenar(entreno), prueba))
+          print(f"{nombre:11} prueba (partición 1) {notas[0]:.3f} | 20 particiones: "
+                f"media {sum(notas) / 20:.3f}, de {min(notas):.3f} a {max(notas):.3f}")
+      ```
+
+      Media en 20 particiones (mínimo y máximo): tu regla de ejemplo 0,937 (0,907 a 0,977), árbol de 2 0,948 (0,895 a 0,977), árbol de 3 0,955 (0,919 a 0,977), bosque 0,966 (0,930 a 0,988). Las diferencias son chicas frente a lo que cambia al sortear otra vez. Tu regla la armaste mirando la partición 1, así que en las otras 19 corre con ventaja: algunos de esos pingüinos ya los viste.
+  - id: s-jugar
+    titulo: "Imprimí el árbol y las fichas"
+    detalle: |-
+      `jugar.py` escribe árbol, fichas y respuestas:
+
+      ```python
+      import random
+      import sys
+      from pathlib import Path
+
+      from arbol import crecer, dibujar, predecir
+      from datos import cargar, partir, NOMBRES
+
+      semilla = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+      hojas = [Path("arbol.txt"), Path(f"fichas-{semilla}.txt"), Path(f"respuestas-{semilla}.txt")]
+      entreno, prueba = partir(cargar())
+      arbol = crecer(entreno, 2)
+      texto = "Seguí las respuestas hasta una flecha =>\n\n" + dibujar(arbol)
+      diez = random.Random(semilla).sample(prueba, 10)
+      fichas, respuestas = "", ""
+      for n, (x, especie) in enumerate(diez, 1):
+          fichas += f"Pingüino {n}: " + ", ".join(f"{m} {v:g}" for m, v in zip(NOMBRES, x))
+          fichas += "\n  Yo digo que es: ____________\n\n"
+          respuestas += f"{n}: {especie}\n"
+      for hoja, contenido in zip(hojas, (texto, fichas, respuestas)):
+          if hoja.exists() and hoja.read_text(encoding="utf-8") != contenido:
+              sys.exit(f"Ya existe {hoja} y cambió: renombralo")
+          hoja.write_text(contenido, encoding="utf-8")
+      print("Listos:", ", ".join(h.name for h in hojas))
+      print("el árbol acierta", sum(predecir(arbol, x) == y for x, y in diez), "de 10")
+      ```
+  - id: s-persona
+    titulo: "Que juegue otra persona"
+    detalle: |-
+      Corré `python3 jugar.py`, imprimí `arbol.txt` y `fichas-1.txt`, y dáselos a alguien sin explicarle nada de árboles. Corregí con `respuestas-1.txt`. En mi corrida, el árbol aplicado por el programa acertó las 10; sacando 100 veces otras diez, entre 8 y 10. Una persona puede leer mal un número: si falla, seguí con esa persona el camino pregunta por pregunta. Para otra ronda, `python3 jugar.py 2`. Si ya escribiste en las fichas y volvés a correr, el programa corta y no las pisa.
+listoCuando:
+  - "Otra persona, solo con arbol.txt, clasifica bien al menos 8 de las 10 fichas"
+  - "python3 primero.py da ganancia 0.3479 y vos llegás a 0,348 con la calculadora"
+  - "final.py muestra cerca de 0,95 de media para el árbol de 2 en 20 particiones"
+seguridad:
+  - "No hay riesgos físicos. Los programas solo escriben en su carpeta y no pisan lo que ya completaste"
+  - "Sirve para estos tres pingüinos con estas medidas: a cualquier otro bicho también le va a poner una de las tres especies"
+seguir:
+  - "Hacer lo mismo con scikit-learn (DecisionTreeClassifier, export_text y RandomForestClassifier). No se probó acá; los números pueden diferir"
+  - "Armar tu propio conjunto con hojas de árboles de la cuadra"
+  - "Sumar la isla y el sexo como medidas y ver si cambian las preguntas"
+fuentes:
+  - id: palmer
+    tipo: doc-oficial
+    autor: "A. M. Horst, A. P. Hill y K. B. Gorman"
+    titulo: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    ubicacion: "License (CC0)"
+  - id: cornell17
+    tipo: curso-abierto
+    autor: "Kilian Weinberger (Cornell University)"
+    titulo: "CS4780, lectura 17: Decision Trees"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote17.html
+    ubicacion: "Gini impurity; estrategia voraz"
+    edicion: "Fall 2018"
+    academica: true
+  - id: cornell18
+    tipo: curso-abierto
+    autor: "Kilian Weinberger (Cornell University)"
+    titulo: "CS4780, lectura 18: Bagging"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote18.html
+    ubicacion: "Random Forest"
+    edicion: "Fall 2018"
+    academica: true
+  - id: skl-arbol
+    tipo: doc-oficial
+    autor: "scikit-learn"
+    titulo: "User Guide: Decision Trees"
+    url: https://scikit-learn.org/1.7/modules/tree.html
+    ubicacion: "1.10.5 Tips on practical use y 1.10.7"
+    edicion: "1.7"
+fechaVerificacion: 2026-12-25
