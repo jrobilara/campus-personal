@@ -84,3 +84,8 @@ Con 1 kΩ no se usa PWM (la llave queda abierta), así que no hay discontinua ni
 **Texto nuevo** (el paso queda en 1.175 caracteres): «(con 12 V serían 2,8 V, todavía seguro). Apagá todo y recién ahí uní el punto medio a GP26. Copiá a la Pico `control.py` y `main.py`.»
 
 **Estado del tema: OBSERVADO** (1 abierto).
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos
