@@ -185,31 +185,65 @@ pasos:
       ```
       `Persistent=true` hace que, si la PC estaba apagada a las 9, corra al volver. `OnFailure=` dispara el aviso cuando la unidad queda en `failed`.
     fuente: timer
+  - id: s-vigia
+    titulo: "Que alguien mire si el parte dejó de salir"
+    detalle: |-
+      `OnFailure=` solo ve un parte que falló. Uno que nunca arrancó no avisa: para eso va un segundo timer que pregunta a `estado.sh`. `vigia.sh`:
+      ```
+      #!/usr/bin/env bash
+      set -euo pipefail
+      salida=$("${INFORME_DIR:-$HOME/informe}/estado.sh") && exit 0
+      echo "$salida"
+      command -v notify-send >/dev/null && notify-send "El parte dejó de salir" "$salida" || true
+      ```
+      En `unidades`, `parte-vigia.service`:
+      ```
+      [Unit]
+      Description=Mira si el parte sigue saliendo
+
+      [Service]
+      Type=oneshot
+      ExecStart=%h/informe/vigia.sh
+      ```
+      Y `parte-vigia.timer`, que corre a los 15 minutos de iniciar sesión y después cada 6 horas:
+      ```
+      [Unit]
+      Description=Vigía del parte
+
+      [Timer]
+      OnStartupSec=15min
+      OnUnitActiveSec=6h
+
+      [Install]
+      WantedBy=timers.target
+      ```
+      Si lo que falla es systemd de usuario, este tampoco corre: por eso, además, la línea de `.bashrc` del paso que sigue.
+    fuente: timer
   - id: s-activar
     titulo: "Activalo y comprobá que corrió"
     detalle: |-
-      Primero copiá las unidades sin pisar nada. Guardá esto como `instalar.sh` y corrélo con `bash instalar.sh`.
+      Copiá las unidades sin pisar nada: guardá esto como `instalar.sh` y corrélo con `bash instalar.sh`.
       ```
       set -eu
       cd "$HOME/informe"
       u="$HOME/.config/systemd/user"
       mkdir -p "$u"
-      for f in parte.service parte.timer parte-fallo.service; do
-        if [ -e "$u/$f" ]; then echo "ya existe $u/$f: no lo piso"; exit 1; fi
+      for f in unidades/parte*; do
+        if [ -e "$u/${f##*/}" ]; then echo "ya existe ${f##*/}: no lo piso"; exit 1; fi
       done
-      cp unidades/parte.service unidades/parte.timer unidades/parte-fallo.service "$u/"
-      chmod +x informe.sh avisar.sh estado.sh
+      cp unidades/parte* "$u/"
+      chmod +x informe.sh avisar.sh estado.sh vigia.sh
       ```
       Después:
       ```
       systemctl --user daemon-reload
-      systemctl --user enable --now parte.timer
+      systemctl --user enable --now parte.timer parte-vigia.timer
       systemctl --user start parte.service
-      systemctl --user list-timers parte.timer
+      systemctl --user list-timers "parte*"
       ./estado.sh
       ```
-      Estas órdenes de `systemctl` y la de `linger` salen del manual: **no activé las unidades** en una PC.
-      `list-timers` muestra la próxima corrida y `estado.sh` tiene que decir `bien`. El timer de usuario corre mientras tenés sesión; para que corra sin sesión abierta está `loginctl enable-linger`, que puede pedir permisos de administrador. Para sacarlo todo: `systemctl --user disable --now parte.timer`.
+      `estado.sh` tiene que decir `bien`. Agregá una vez al final de `~/.bashrc` la línea `~/informe/estado.sh | head -n 1`: lo ves cada vez que abrís una terminal, aunque ningún timer ande. Sin sesión abierta los timers de usuario no corren (ver `loginctl enable-linger`, puede pedir administrador). Para sacarlo: `systemctl --user disable --now parte.timer parte-vigia.timer`.
+      **No activé estas unidades**: las órdenes de `systemctl` salen del manual.
     fuente: linger
   - id: s-romper
     titulo: "Rompé algo y mirá si te lo cuenta"
@@ -235,16 +269,17 @@ pasos:
     detalle: |-
       ShellCheck lee el script sin ejecutarlo y marca comillas y trampas. Instalalo con el gestor de paquetes de tu distribución (en Ubuntu, el paquete `shellcheck`, que pide `sudo`) y corré:
       ```
-      shellcheck informe.sh avisar.sh estado.sh instalar.sh
+      shellcheck informe.sh avisar.sh estado.sh vigia.sh instalar.sh
       ```
       Por cada aviso, abrí la página de su código (`SCxxxx`) y decidí: arreglar, o dejar un comentario que explique por qué no. Este código se corrió, pero **no se le pasó ShellCheck**: puede marcar algo.
   - id: s-tres-dias
     titulo: "Dejalo tres días y ajustá los límites"
     detalle: |-
-      No toques nada tres días. Después mirá `ls ~/informe/partes`: tiene que haber un parte por día que la PC estuvo encendida. Leé los tres y hacete una pregunta por cada aviso: ¿hice algo por esto? Si la respuesta es no tres veces seguidas, subí ese límite o sacalo, porque una alarma que suena siempre se deja de mirar. Los límites van en el propio script.
+      No toques nada tres días. Después mirá `ls ~/informe/partes`: tiene que haber un parte por cada día en que tu sesión estuvo abierta a las 9 o después. Leé los tres y hacete una pregunta por cada aviso: ¿hice algo por esto? Si la respuesta es no tres veces seguidas, subí ese límite o sacalo, porque una alarma que suena siempre se deja de mirar. Los límites van en el propio script.
       Los partes se acumulan y el script no borra ninguno. Cuando quieras limpiar, miralos primero con `ls` y borrá a mano los viejos.
 listoCuando:
-  - Pasaron tres días y hay un parte por cada día que la PC estuvo encendida, sin que corrieras nada
+  - Con el último parte envejecido o ausente, `vigia.sh` avisó
+  - Pasaron tres días y hay un parte por cada día en que tu sesión estuvo abierta a las 9 o después, sin que corrieras nada
   - El servicio de prueba roto apareció con nombre en el parte
   - Con el parte roto a propósito, `estado.sh` dijo `MAL`
 seguridad:

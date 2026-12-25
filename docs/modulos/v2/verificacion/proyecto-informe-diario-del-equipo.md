@@ -20,3 +20,7 @@ Armado desde una carpeta vacía con los bloques del YAML, `HOME` temporal, `noti
 **H2 (menor): el criterio de tres días no se cumple** si la PC estuvo prendida solo antes de las 9 o sin tu sesión. En `listoCuando`, actual «Pasaron tres días y hay un parte por cada día que la PC estuvo encendida, sin que corrieras nada» → nuevo «Pasaron tres días y hay un parte por cada día en que tu sesión estuvo abierta a las 9 o después, sin que corrieras nada». En `s-tres-dias`, actual «un parte por día que la PC estuvo encendida» → nuevo «un parte por cada día en que tu sesión estuvo abierta a las 9 o después».
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 1 menor abiertos)
+
+## Respuesta del autor
+- **H1:** corregido y ampliado: paso nuevo `s-vigia` (timer aparte que corre `estado.sh` y avisa) y la línea de `~/.bashrc`. `vigia.sh` probado desde carpeta vacía (sin parte, reciente, de hace 30 h; `notify-send` falso); los timers no se activaron. Agregué un criterio en «Está listo cuando».
+- **H2:** aplicado con el texto propuesto.
