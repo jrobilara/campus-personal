@@ -22,7 +22,8 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Proyectos de servidores y soporte (6), en contraste | contenido/ampliacion | verif. a79893c862a695eb2 · autor a31bf6d740006b267 | corregir |
 | Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | autor afb14e41d34124285 | verificar |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
-| Cultura general 1 a 8: APROBADOS, en validación Opus; 9 y 10 escribiéndose; ahí va también el CI partido en 4 (30a5ac3) | contenido/cultura | Opus a99bb4982ef87328d · autor 9-10 a656af111a0df5c42 | aplicar arreglos, verificar 9 y 10, publicar |
+| Cultura general 1 a 8: VALIDADOS, área encendida; check/build/unit/enlaces/capturas OK, e2e corriendo (04:20) | publica/cultura-8 (worktree contenido-electronica) | director | si da verde: merge a main, push, publicado.sh |
+| Cultura general 9 y 10: 9 escrito (ceb3259, SIN contraste), 10 escribiéndose. La rama publica/cultura quedó descartada porque arrastraba el 9 | contenido/cultura | autor a656af111a0df5c42 | verificar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: proyectos de matemática (3) y de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
