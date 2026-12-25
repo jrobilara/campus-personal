@@ -27,3 +27,15 @@ Corrida: espacio de nombres de red sin privilegios (Ubuntu 24.04, curl 8.5.0, tc
 | https://www.rfc-editor.org/rfc/rfc3227.txt §2, §3.2, §4.1 | copia, hash, cadena de custodia |
 
 Corrida: los bloques del YAML extraídos tal cual y ejecutados en un directorio de juguete (Python 3.12.3, mkfs.fat 4.2, 7-Zip 23.01); `fsck.fat -n` aceptó la imagen generada. No probado: `apt install`, The Sleuth Kit (queda en "cómo seguir"). Diferencias con el plan: imagen de disco en vez de pendrive, programas propios en vez de Sleuth Kit y Autopsy (no estaban instalados), sin máquina virtual, y sin el tema `informatica/sistemas-de-numeracion` (no existe en esta rama).
+
+## boveda-de-notas
+
+| Fuente | Qué respalda |
+|---|---|
+| https://www.rfc-editor.org/rfc/rfc9106.txt §4 | t=3, p=4, m=64 MiB, sal 128, clave 256 |
+| https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/ | `Argon2id`, desde 44.0.0 |
+| https://cryptography.io/en/latest/hazmat/primitives/aead/ | `AESGCM`, `InvalidTag`, no repetir nonce |
+| https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf §8.3 | tope de 2^32 invocaciones con nonce al azar |
+| https://docs.python.org/3/library/getpass.html | entrada sin eco y `GetPassWarning` |
+
+Corrida: bloques del YAML extraídos y ejecutados (Python 3.12.3, cryptography 51.0.1): 7 pruebas `ok`, fallo provocado del nonce, comandos con terminal simulada. No probado: `apt install` ni `pip install`. Diferencias con el plan: las notas se cifran como un solo bloque (no una por una), y no está el tema `software-gestion/pruebas-y-calidad` (no existe en esta rama).

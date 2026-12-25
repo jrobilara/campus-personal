@@ -1,0 +1,327 @@
+titulo: Una bóveda para tus notas
+resumen: Guardar notas cifradas con una biblioteca reconocida, comprobar que un byte tocado se nota y entender de qué te protege y de qué no.
+area: redes-seguridad
+temas:
+  - redes-seguridad/criptografia
+  - redes-seguridad/amenazas-y-riesgo
+tipo: software
+magnitud: mediano
+horas: { min: 12, max: 16 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Software libre; suponemos PC con Linux e internet para bajar la biblioteca" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Linux y Python 3.12", nota: "Cada apertura usa 64 MiB de memoria" }
+  - { nombre: "Biblioteca cryptography 51.0.1, en un entorno virtual" }
+  - { nombre: Otra persona que la revise, opcional: true }
+prerrequisitos:
+  - Escribir funciones y manejar excepciones en Python
+  - Usar la terminal
+pasos:
+  - id: s-amenazas
+    titulo: "Escribí contra quién te protegés"
+    detalle: |-
+      Antes del código, guardá una `amenazas.md` con dos columnas. Protege: que alguien se lleve el archivo (notebook robada y apagada, copia en la nube, pendrive perdido) y que lo altere sin que te enteres. No protege: un programa malicioso o un registrador de teclas en tu PC; alguien que use tu sesión mientras la nota está en pantalla (queda en el historial visual de la terminal); una contraseña floja, porque con el archivo en la mano se puede probar sin límite y Argon2id solo encarece cada intento; que te cambien el archivo por una versión vieja tuya, que abre igual; ni que se vea el tamaño. Python tampoco borra la memoria al terminar. Regla del proyecto: solo notas de prueba hasta que pase todo, y lo importante de verdad va en un gestor de contraseñas auditado.
+  - id: s-entorno
+    titulo: "Armá el entorno"
+    detalle: |-
+      ```
+      sudo apt install python3-venv
+      mkdir -p ~/boveda && cd ~/boveda && chmod 700 .
+      python3 -m venv venv
+      . venv/bin/activate
+      pip install "cryptography==51.0.1"
+      python3 -c "from cryptography.hazmat.primitives.kdf.argon2 import Argon2id; print('ok')"
+      ```
+      Tiene que imprimir `ok`. Argon2id apareció en la versión 44, y la que trae Ubuntu 24.04 es la 41: por eso el entorno aparte. Cada vez que abras una terminal nueva, repetí `cd ~/boveda` y `. venv/bin/activate`. Si `pip` no baja la librería, revisá la conexión. No escribas cifrado propio: acá solo se combinan piezas de la librería.
+    fuente: argon2-doc
+  - id: s-derivar
+    titulo: "Derivá la clave y cifrá"
+    detalle: |-
+      Guardalo como `nucleo.py`. Los parámetros de Argon2id son la segunda opción recomendada por el RFC 9106 y van fijos en el código: el archivo no puede pedir otros.
+      ```
+      import json, os, unicodedata
+      from cryptography.exceptions import InvalidTag
+      from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+      from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+
+      MAGIA = b"BOVEDA01"        # formato y versión; fija los parámetros de Argon2id
+      LARGO_CABEZA = 8 + 16 + 12 + 48   # magia, sal, nonce, llave de datos cifrada
+
+      class NoAbre(Exception):
+          pass
+
+      def derivar(clave, sal):
+          # RFC 9106, segunda opción recomendada: t=3, p=4, m=64 MiB, sal 128, clave 256
+          kdf = Argon2id(salt=sal, length=32, iterations=3, lanes=4, memory_cost=64 * 1024)
+          return kdf.derive(unicodedata.normalize("NFC", clave).encode("utf-8"))
+      ```
+    fuente: rfc9106
+  - id: s-sellar
+    titulo: "Cifrá con dos claves"
+    detalle: |-
+      A continuación, en el mismo archivo. Una clave al azar cifra las notas; la que sale de tu contraseña y una sal solo cifra esa primera. Así, cambiar la contraseña es volver a envolver la misma llave.
+      ```
+      def cabeza(clave, llave):
+          sal, n = os.urandom(16), os.urandom(12)
+          envuelta = AESGCM(derivar(clave, sal)).encrypt(n, llave, MAGIA + sal)
+          return MAGIA + sal + n + envuelta
+
+      def sellar(cab, llave, notas):
+          n = os.urandom(12)        # nonce nuevo en cada guardado
+          claro = json.dumps(notas, ensure_ascii=False).encode("utf-8")
+          return cab + n + AESGCM(llave).encrypt(n, claro, MAGIA)
+      ```
+    fuente: aead
+  - id: s-abrir
+    titulo: "Abrí y detectá cambios"
+    detalle: |-
+      Pegá a continuación. AES-GCM devuelve error si cambió un solo bit del cifrado, del nonce o de los datos asociados. Se cifra el conjunto de notas como un bloque: así tampoco se puede quitar o mezclar una sola nota sin que se note. Los mensajes dicen lo que se sabe y nada más: con la primera parte no se distingue contraseña mala de archivo tocado.
+      ```
+      def abrir(clave, datos):
+          if datos[:8] != MAGIA or len(datos) < LARGO_CABEZA + 12 + 16:
+              raise NoAbre("esto no es una bóveda de esta versión, o está dañada")
+          sal, n, envuelta = datos[8:24], datos[24:36], datos[36:LARGO_CABEZA]
+          try:
+              llave = AESGCM(derivar(clave, sal)).decrypt(n, envuelta, MAGIA + sal)
+          except InvalidTag:
+              raise NoAbre("contraseña incorrecta, o alguien alteró el principio del archivo") from None
+          resto = datos[LARGO_CABEZA:]
+          try:
+              claro = AESGCM(llave).decrypt(resto[:12], resto[12:], MAGIA)
+          except InvalidTag:
+              raise NoAbre("la contraseña está bien, pero las notas fueron alteradas o se dañaron") from None
+          return datos[:LARGO_CABEZA], llave, json.loads(claro)
+      ```
+    fuente: aead
+  - id: s-comandos-1
+    titulo: "La línea de comandos, parte 1: guardar sin romper"
+    detalle: |-
+      Guardalo como `boveda.py`. Escribe primero un archivo aparte y recién después reemplaza, y deja la versión previa en `.anterior`. La contraseña se pide sin eco; nunca va como argumento, porque quedaría en el historial.
+      ```
+      import getpass, os, shutil, sys, warnings
+      from nucleo import NoAbre, abrir, cabeza, sellar
+
+      ARCHIVO = os.environ.get("BOVEDA", "notas.boveda")
+
+      def guardar(datos):
+          tmp = ARCHIVO + ".nuevo"
+          with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+              f.write(datos)
+              f.flush()
+              os.fsync(f.fileno())
+          if os.path.exists(ARCHIVO):
+              shutil.copy2(ARCHIVO, ARCHIVO + ".anterior")
+          os.replace(tmp, ARCHIVO)     # o queda la versión vieja o la nueva, no media
+
+      def pedir_nueva():
+          a = getpass.getpass("Contraseña nueva (12 o más): ")
+          if len(a) < 12:
+              sys.exit("muy corta: probá con una frase de varias palabras")
+          if a != getpass.getpass("Repetila: "):
+              sys.exit("no coinciden")
+          return a
+      ```
+    fuente: getpass
+  - id: s-comandos-2
+    titulo: "Parte 2: crear una bóveda"
+    detalle: |-
+      A continuación, en el mismo archivo. `crear` nunca pisa una que ya existe.
+      ```
+      def main():
+          warnings.simplefilter("error", getpass.GetPassWarning)  # sin eco o nada
+          orden = sys.argv[1] if len(sys.argv) == 2 else ""
+          if orden not in ("crear", "agregar", "listar", "ver", "borrar", "clave"):
+              sys.exit("uso: boveda.py crear|agregar|listar|ver|borrar|clave")
+          if orden == "crear":
+              if os.path.exists(ARCHIVO):
+                  sys.exit(f"{ARCHIVO} ya existe; no lo piso")
+              llave = os.urandom(32)
+              guardar(sellar(cabeza(pedir_nueva(), llave), llave, {}))
+              return print("bóveda creada")
+      ```
+    fuente: getpass
+  - id: s-comandos-3
+    titulo: "Parte 3: abrir, listar y cambiar la clave"
+    detalle: |-
+      A continuación, con la sangría dentro de `main`.
+      ```
+          with open(ARCHIVO, "rb") as f:
+              datos = f.read()
+          cab, llave, notas = abrir(getpass.getpass("Contraseña: "), datos)
+          if orden == "listar":
+              return print("\n".join(sorted(notas)) or "(vacía)")
+          if orden == "clave":
+              guardar(sellar(cabeza(pedir_nueva(), llave), llave, notas))
+              return print("contraseña cambiada; la copia .anterior todavía abre con la vieja")
+      ```
+  - id: s-comandos-4
+    titulo: "Parte 4: agregar, ver y borrar"
+    detalle: |-
+      Fin del archivo. El título y la nota se escriben cuando el programa los pide, así no quedan en el historial. Cada guardado usa un nonce nuevo: repetirlo con la misma clave rompe la seguridad de GCM. NIST pide no pasar de 2^32 cifrados con una clave cuando el nonce es al azar; a mano no llegás.
+      ```
+          titulo = input("Título: ")
+          if orden == "agregar":
+              if titulo in notas:
+                  sys.exit("ya hay una nota con ese título")
+              print("Escribí la nota y terminá con Ctrl+D en una línea vacía:")
+              notas[titulo] = sys.stdin.read()
+          elif titulo not in notas:
+              sys.exit("no hay ninguna nota con ese título")
+          elif orden == "ver":
+              return print(notas[titulo], end="")
+          else:
+              del notas[titulo]
+          guardar(sellar(cab, llave, notas))
+          print("guardado")
+
+      if __name__ == "__main__":
+          try:
+              main()
+          except NoAbre as e:
+              sys.exit(f"NO SE ABRE: {e}")
+          except FileNotFoundError:
+              sys.exit(f"no existe {ARCHIVO}: empezá con 'crear'")
+      ```
+    fuente: sp80038d
+  - id: s-pruebas-1
+    titulo: "Escribí las pruebas, parte 1"
+    detalle: |-
+      Guardalo como `test_boveda.py`. `unittest` viene con Python.
+      ```
+      import os, unittest
+      from nucleo import NoAbre, abrir, cabeza, sellar
+
+      CLAVE, NOTAS = "frase larga de prueba", {"compras": "yerba y pilas\n"}
+
+      class Boveda(unittest.TestCase):
+          @classmethod
+          def setUpClass(c):
+              c.llave = os.urandom(32)
+              c.datos = sellar(cabeza(CLAVE, c.llave), c.llave, NOTAS)
+
+          def test_ida_y_vuelta(self):
+              self.assertEqual(abrir(CLAVE, self.datos)[2], NOTAS)
+
+          def test_no_queda_texto_a_la_vista(self):
+              for palabra in (b"compras", b"yerba"):
+                  self.assertNotIn(palabra, self.datos)
+      ```
+  - id: s-pruebas-2
+    titulo: "Pruebas de manipulación"
+    detalle: |-
+      A continuación:
+      ```
+          def test_clave_equivocada(self):
+              with self.assertRaises(NoAbre):
+                  abrir("otra frase cualquiera", self.datos)
+
+          def test_cada_byte_cambiado_se_nota(self):
+              for i in range(len(self.datos)):
+                  roto = bytearray(self.datos)
+                  roto[i] ^= 1
+                  with self.subTest(byte=i), self.assertRaises(NoAbre):
+                      abrir(CLAVE, bytes(roto))
+
+          def test_cortado_o_alargado(self):
+              for roto in (self.datos[:-1], self.datos + b"x", self.datos[:40], b""):
+                  with self.assertRaises(NoAbre):
+                      abrir(CLAVE, roto)
+      ```
+  - id: s-pruebas-3
+    titulo: "Las dos últimas, y a correr"
+    detalle: |-
+      Al final del archivo:
+      ```
+          def test_nonce_nuevo_al_guardar(self):
+              cab = self.datos[:84]
+              a, b = sellar(cab, self.llave, NOTAS), sellar(cab, self.llave, NOTAS)
+              self.assertNotEqual(a[84:96], b[84:96])
+
+          def test_cambiar_contrasena(self):
+              cab, llave, notas = abrir(CLAVE, self.datos)
+              nuevo = sellar(cabeza("la frase nueva y larga", llave), llave, notas)
+              self.assertEqual(abrir("la frase nueva y larga", nuevo)[2], NOTAS)
+              with self.assertRaises(NoAbre):
+                  abrir(CLAVE, nuevo)
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+      Corré `python3 test_boveda.py -v`: tienen que salir 7 `ok`. La de cada byte deriva la clave una vez por byte, así que tarda (en una PC muy cargada, 109 segundos). Para creerle a una prueba, rompé algo a propósito (en `sellar`, cambiá `os.urandom(12)` por `bytes(12)`: tiene que fallar la del nonce) y volvé atrás.
+  - id: s-usar
+    titulo: "Usala con notas inventadas y tocale un byte"
+    detalle: |-
+      ```
+      python3 boveda.py crear
+      python3 boveda.py agregar
+      python3 boveda.py listar
+      python3 boveda.py ver
+      ```
+      `agregar` pide título y texto (usá una nota de compras con "yerba"). Sobre una copia, cambiá el último byte:
+      ```
+      cp notas.boveda rota.boveda
+      python3 -c 'd=bytearray(open("rota.boveda","rb").read()); d[-1]^=1; open("rota.boveda","wb").write(d)'
+      BOVEDA=rota.boveda python3 boveda.py listar
+      ```
+      Salida que dio, tras pedir la contraseña correcta:
+      ```
+      NO SE ABRE: la contraseña está bien, pero las notas fueron alteradas o se dañaron
+      ```
+      Con `d[20]` (la sal) en vez de `d[-1]` vas a ver `contraseña incorrecta, o alguien alteró el principio del archivo`. `grep -c yerba notas.boveda` tiene que dar 0.
+  - id: s-clave
+    titulo: "Cambiá la contraseña, respaldá y pensá en el olvido"
+    detalle: |-
+      ```
+      cp notas.boveda ~/respaldo-notas.boveda
+      python3 boveda.py clave
+      python3 boveda.py listar
+      ```
+      Tienen que aparecer las mismas notas. Ojo: el respaldo y `notas.boveda.anterior` siguen abriendo con la contraseña vieja; si la cambiás porque alguien la vio, borrá esas copias y hacé un respaldo nuevo (y si además pudieron copiar un archivo viejo, creá una bóveda nueva). El respaldo va a otro disco; como está cifrado, puede ir a la nube.
+      Si olvidás la contraseña, las notas se pierden: no hay recuperación ni puerta trasera, y ningún respaldo ayuda. Antes de guardar algo que te duela perder, anotá la frase en papel y guardalo lejos de la PC.
+  - id: s-revisar
+    titulo: "Pedí que alguien la rompa"
+    detalle: |-
+      Dale a otra persona el código, `amenazas.md` y una bóveda de prueba sin la contraseña. Pedile que conteste: ¿qué promesa de la lista no se cumple? ¿Qué falta en la lista? Que pruebe cortar el archivo, cambiar bytes, poner una versión vieja e interrumpir un guardado. Anotá cada hallazgo, escribí la prueba que lo muestra antes de arreglarlo y volvé a correr todo. Que una persona no encuentre nada no la vuelve auditada.
+listoCuando:
+  - Las 7 pruebas pasan, incluida la que cambia cada byte del archivo de a uno
+  - Cambiás un byte a mano en una copia y el programa se niega a abrirla con un mensaje claro
+  - Cambiaste la contraseña y siguen todas las notas; con la vieja ya no abre
+seguridad:
+  - Usá solo notas de prueba hasta que pase todo; para contraseñas y datos importantes, un gestor auditado
+  - "Nunca escribas tu propio algoritmo ni reutilices un nonce; no subas a ningún repositorio la contraseña ni tus notas"
+  - "Contraseña olvidada es nota perdida: decidí antes dónde queda anotada la frase"
+  - No protege de un programa malicioso en tu PC ni de alguien que use tu sesión abierta
+seguir:
+  - Partir la clave en dos partes para que hagan falta dos personas (con una biblioteca, no a mano)
+  - Guardar un contador de versión fuera del archivo para detectar que te lo cambiaron por uno viejo
+fuentes:
+  - id: rfc9106
+    tipo: doc-oficial
+    autor: IETF (A. Biryukov y otros)
+    titulo: "RFC 9106, Argon2 Memory-Hard Function"
+    url: https://www.rfc-editor.org/rfc/rfc9106.txt
+    ubicacion: "§4, segunda opción recomendada"
+  - id: argon2-doc
+    tipo: doc-oficial
+    autor: Python Cryptographic Authority
+    titulo: "cryptography, Key derivation functions: Argon2id"
+    url: https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/
+    ubicacion: "Argon2id (desde la versión 44.0.0)"
+  - id: aead
+    tipo: doc-oficial
+    autor: Python Cryptographic Authority
+    titulo: "cryptography, Authenticated encryption: AESGCM"
+    url: https://cryptography.io/en/latest/hazmat/primitives/aead/
+  - id: sp80038d
+    tipo: doc-oficial
+    autor: NIST (M. Dworkin)
+    titulo: "SP 800-38D, Galois/Counter Mode (GCM) and GMAC"
+    edicion: "noviembre de 2007"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
+    ubicacion: "§8.3"
+  - id: getpass
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: getpass, portable password input
+    url: https://docs.python.org/3/library/getpass.html
+fechaVerificacion: 2026-12-24
