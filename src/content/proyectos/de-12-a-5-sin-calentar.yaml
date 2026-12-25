@@ -1,5 +1,5 @@
 titulo: "De 12 a 5 volts sin calentar"
-resumen: "Una fuente de 5 V para tus placas que casi no calienta, comparada contra un regulador lineal, y la respuesta a por qué todos los cargadores son conmutados."
+resumen: "Un banco de ensayo: un reductor de 12 a 5 V armado por vos, probado con resistencias y comparado contra un regulador lineal, para saber por qué todos los cargadores son conmutados."
 area: electronica
 temas:
   - electronica/electronica-de-potencia
@@ -18,21 +18,23 @@ materiales:
   - { nombre: "Raspberry Pi Pico con MicroPython y cable USB" }
   - { nombre: "MOSFET canal P IRF9Z24 (TO-220) y driver TC4426 (DIP-8)", nota: "El TC4426 invierte: con la entrada en 1, el MOSFET conduce" }
   - { nombre: "Diodo Schottky 1N5822 e inductor de 100 µH, 1,5 A o más de saturación, 0,2 Ω o menos" }
-  - { nombre: "Capacitores: 470 µF 16 V de baja ESR, 220 µF 25 V, 1 µF y tres de 100 nF cerámicos, 0,33 µF" }
+  - { nombre: "Capacitores: 470 µF 16 V de baja ESR, 220 µF 25 V, 1 µF y tres de 100 nF cerámicos, 0,22 µF" }
   - { nombre: "Regulador lineal LM7805 con disipador" }
-  - { nombre: "Resistencias de carga: 10 Ω 5 W (o más), 22 Ω 3 W y 47 Ω 2 W" }
-  - { nombre: "Resistencias de 33 kΩ, 10 kΩ (dos) y 10 Ω de 1/4 W" }
+  - { nombre: "Resistencias de carga: 10 Ω 25 W, 22 Ω 10 W y 47 Ω 5 W", nota: "Aguantan los 12 V completos si la llave falla. Si son de aluminio, atornilladas a un disipador" }
+  - { nombre: "Resistencias de 1/4 W: 100 kΩ, 33 kΩ, dos de 10 kΩ, dos de 1 kΩ y 10 Ω" }
   - { nombre: "Fusible de 1 A con portafusible, protoboard de potencia o placa perforada, borneras" }
   - { nombre: "Multímetro, anteojos de seguridad y, mejor, un segundo multímetro" }
+  - { nombre: "Soldador, estaño y soporte", nota: "Para el último paso" }
 prerrequisitos:
   - "Armar circuitos con MOSFET y leer el patillaje en una hoja de datos"
   - "Programar una Pico en MicroPython desde Thonny y correr Python en la PC"
   - "Ley de Ohm, potencia y polaridad de electrolíticos"
+  - "Haber soldado componentes en una placa perforada"
 pasos:
   - id: s-lineal
     titulo: "Primero el camino fácil: el regulador lineal"
     detalle: |-
-      Con la fuente desenchufada: +12 V → fusible → entrada del LM7805; 0,33 µF de entrada a masa y 0,1 µF de salida a masa, pegados al regulador; salida → 10 Ω 5 W → masa. Atornillalo a un disipador antes de encender: con 0,5 A quedan $(12-5) \times 0{,}5 = 3{,}5$ W de calor.
+      Con la fuente desenchufada: +12 V → fusible → entrada del LM7805; 0,22 µF de entrada a masa y 0,1 µF de salida a masa, pegados al regulador; salida → 10 Ω 25 W → masa. Atornillalo a un disipador antes de encender: con 0,5 A quedan $(12-5) \times 0{,}5 = 3{,}5$ W de calor.
 
       Medí tensión de entrada, corriente de entrada (multímetro en serie, en A), tensión de salida y resistencia real de la carga. El rendimiento es $V_o I_o / (V_i I_i)$, con $I_o = V_o/R$: debería dar cerca de 40 %. Tocá el disipador con cuidado a los dos minutos y anotá. La resistencia de 10 Ω también quema.
     fuente: lm7805
@@ -96,16 +98,16 @@ pasos:
   - id: s-etapa
     titulo: "Armá la etapa de potencia"
     detalle: |-
-      Desenchufado y sin Pico. TC4426: pata 6 a +12 V (con 1 µF y 100 nF a masa, pegados), 3 a masa, 4 a masa, 2 (entrada) con 10 kΩ a masa, 7 (salida) con 10 Ω a la compuerta. IRF9Z24, de frente y con las patas abajo: compuerta, drenador, fuente. **Fuente** a +12 V (después del fusible), con 220 µF y 100 nF a masa; **drenador** al nodo de conmutación.
+      Desenchufado y sin Pico. TC4426: pata 6 a +12 V (con 1 µF y 100 nF a masa, pegados), 3 y 4 a masa, 2 (entrada) con 10 kΩ a masa, 7 (salida) con 10 Ω a la compuerta. IRF9Z24, de frente y con las patas abajo: compuerta, drenador, fuente. **Fuente** a +12 V (después del fusible), con 220 µF y 100 nF a masa; **drenador** al nodo de conmutación. **100 kΩ entre compuerta y fuente**: si falta el driver o se suelta un cable, la llave queda abierta.
 
-      1N5822: cátodo (franja) al nodo, ánodo a masa. Bobina del nodo a la salida. 470 µF de salida a masa, franja a masa. Cables cortos y gruesos en el camino fuente, drenador, diodo y masa.
+      1N5822: cátodo (franja) al nodo, ánodo a masa; comprobalo con el tester en modo diodo, porque al revés pone los 12 V en corto. Bobina del nodo a la salida. 470 µF de salida, franja a masa. Cables cortos y gruesos.
 
-      Conectá la carga de 10 Ω, ponete anteojos y enchufá: con la entrada en 0 el driver tiene que poner 12 V en la compuerta (llave abierta) y la salida queda en 0 V.
+      **Primer encendido con 1 kΩ como carga** (a 12 V son 0,14 W) y, si tu fuente lo permite, limitada a 0,3 A. Ponete anteojos, enchufá y medí la salida: tiene que dar 0 V. Cualquier otra cosa (unos 11 V: drenador y fuente cruzados; 12 V: llave en corto o driver mal), **desenchufá** y revisá.
     fuente: tc4426
   - id: s-abierto
     titulo: "Lazo abierto, con poca carga y después con la llena"
     detalle: |-
-      Unir GP15 con la pata 2 del TC4426 y la masa de la Pico con la de la fuente. La Pico se alimenta por USB. Subí este programa y en la consola de Thonny escribí `d(0.1)`, `d(0.2)`…; `d(0)` apaga. El máximo está limitado a 0,6.
+      **Con los 12 V desenchufados:** GP15, a través de 1 kΩ, a la pata 2 del TC4426, y la masa de la Pico a la de la fuente. El 1 kΩ cuida al driver si la Pico queda encendida sin 12 V.
 
       `abierto.py`:
 
@@ -118,12 +120,14 @@ pasos:
           pwm.duty_u16(int(min(max(x, 0), 0.6) * 65535))
       ```
 
-      Empezá con 47 Ω y subí de a 0,05, midiendo la salida; después con 10 Ω. Anotá la tabla y compará con `explorar.py`. Sin carga la salida sube casi a 12 V: nunca quites la resistencia con la llave andando. Si algo zumba fuerte, humea o el fusible salta, desenchufá.
+      **Orden para encender:** carga puesta, 12 V, y recién entonces el USB. **Para apagar:** `d(0)`, sacá el USB y después los 12 V. Subí el programa y en la consola de Thonny escribí `d(0.1)`, `d(0.2)`…
+
+      Empezá con 47 Ω y subí de a 0,05, midiendo; después, con todo apagado, cambiá a 10 Ω. Anotá la tabla y compará con `explorar.py`. Sin carga la salida sube casi a 12 V. Si algo zumba fuerte, humea o el fusible salta, sacá los 12 V.
     fuente: mpy
   - id: s-control
     titulo: "El control, separado del hardware"
     detalle: |-
-      `Regulador` es un control integral: el ciclo útil crece mientras la salida esté por debajo de 5 V y baja si está arriba. No pasa de 0,65. Se apaga y queda apagado si la salida pasa de 6 V, o si manda un ciclo alto y no lee nada (realimentación cortada). No importa nada de la Pico, así que se prueba en la PC.
+      `Regulador` es un control integral: el ciclo útil crece mientras la salida esté por debajo de 5 V y baja si está arriba. No pasa de 0,65. Se apaga y queda apagado si la salida pasa de 6 V, o si manda un ciclo alto y no lee nada (realimentación cortada). No importa nada de la Pico, así que se prueba en la PC. No detecta todo: si GP26 lee un valor falso mayor que 1 V, sube hasta el tope.
 
       `control.py`:
 
@@ -169,6 +173,10 @@ pasos:
       for _ in range(2000):
           r.paso(0, 0.001)
       assert r.falla == "no hay realimentación"
+      r = control.Regulador()
+      for _ in range(3000):
+          r.paso(2, 0.001)
+      assert r.d == 0.65
       print("bien")
       ```
 
@@ -176,7 +184,7 @@ pasos:
   - id: s-realimentar
     titulo: "Cerrá el lazo en la placa"
     detalle: |-
-      Divisor: 33 kΩ de la salida a GP26, 10 kΩ de GP26 a masa. **Antes** de conectarlo a la Pico, medí con `d(0.3)` y 10 Ω que en el punto medio haya la salida por 10/43 (con 12 V serían 2,8 V, todavía seguro). Copiá `control.py` a la Pico y este `main.py`. Promedia 16 lecturas y actualiza cada milisegundo, aproximadamente. Con Ctrl+C apaga la llave.
+      **Con todo desenchufado**, el divisor: 33 kΩ de la salida a GP26, 10 kΩ de GP26 a masa. **Antes** de conectarlo a la Pico, medí con `d(0.3)` y 10 Ω que en el punto medio haya la salida por 10/43 (con 12 V serían 2,8 V, todavía seguro). Copiá a la Pico `control.py` y `main.py`. Orden: 12 V y después USB (o Ctrl+D en Thonny). Si cortás los 12 V aparece «no hay realimentación» y queda apagado hasta reiniciar: es a propósito. Si aparece con 12 V puestos, desenchufá y revisá el divisor. Con Ctrl+C apaga la llave.
 
       `main.py`:
 
@@ -213,20 +221,24 @@ pasos:
   - id: s-terminar
     titulo: "Terminala y probala media hora"
     detalle: |-
-      Pasala a placa perforada con los lazos de corriente cortos, borneras marcadas «12 V IN» y «5 V OUT», fusible accesible y polaridad escrita. Dejá la carga de 10 Ω encendida media hora y medí la salida al principio y al final.
+      Reservá unas tres horas. Con todo desenchufado, soldala en placa perforada con los lazos de corriente cortos (el 100 kΩ de compuerta, soldado junto al MOSFET), borneras marcadas «12 V IN» y «5 V OUT», fusible accesible y polaridad escrita. Ventilá, usá anteojos y apoyá el soldador en su soporte.
 
-      **Antes de alimentar algo de verdad:** probá los arranques y cortes varias veces con resistencias, mirando que nunca pase de 5,5 V. Aun así, no le enchufes el celular ni nada que te duela romper: un fallo de la llave manda 12 V a la salida. Para alimentar equipos, usá un módulo comercial con protecciones.
+      Antes de encender, repetí la prueba de la carga de 1 kΩ sin Pico: 0 V. Después dejá la carga de 10 Ω media hora y medí la salida al principio y al final. Probá varios arranques y cortes, en el orden indicado y con resistencias, mirando que no pase de 5,5 V.
+
+      **No la uses para alimentar nada:** es un banco de ensayo. Un fallo de la llave manda 12 V a la salida y no tiene límite de corriente. Para alimentar equipos, usá un módulo comercial con protecciones.
 listoCuando:
   - "`python3 prueba.py` termina con «bien» y falla si invertís el signo del control"
   - "La fuente entrega 5 V ± 5 % con 47, 22 y 10 Ω (0,1 a 0,5 A), medido con el multímetro"
   - "Tu tabla muestra al menos 20 puntos de rendimiento por encima del lineal a 0,5 A"
   - "Mostrás en qué carga aparece la conducción discontinua y por qué la salida cambia"
 seguridad:
+  - "Nunca cortocircuites la salida: no limita la corriente, y la bobina y el MOSFET pueden quemarse antes de que salte el fusible"
+  - "Encendé 12 V antes que la Pico y apagá la Pico antes que los 12 V"
   - "La fuente de 12 V no se abre y nada de 220 V: solo su salida"
-  - "Fusible en el positivo de entrada; probá siempre con resistencias, nunca con tu celular ni con una placa cara"
+  - "Fusible en el positivo de entrada; probá solo con resistencias, nunca con tu celular ni con ninguna placa"
   - "Electrolíticos con la polaridad correcta y anteojos al encender: al revés pueden reventar"
-  - "Las resistencias de carga y el regulador lineal queman: apoyalos sobre algo que no se derrita"
-  - "Nunca saques la carga ni cambies cables con la fuente enchufada"
+  - "Resistencias de carga y regulador lineal queman, y con una falla mucho más: sobre cerámica o metal, lejos de papel y sin tocarlas"
+  - "Nunca saques la carga ni cambies cables con la fuente enchufada; al soldar, ventilá y usá anteojos"
   - "La Pico se alimenta por USB y solo comparte masa; a sus patas nunca llegan 12 V"
 seguir:
   - "Pasarla a una placa impresa con plano de masa y ver cómo baja el ruido"

@@ -51,3 +51,11 @@
 **H11 (menor): faltan «desenchufá antes de cablear».** `s-abierto` y `s-realimentar` empiezan con «Unir» y «Divisor» sin decirlo (está solo en `seguridad`). Anteponer «Con la fuente desenchufada:».
 
 **Estado del tema: OBSERVADO** (11 abiertos).
+
+## Respuesta del autor
+
+Aplicados los 11. Desde carpeta vacía: `explorar.py` y `prueba.py` corren; fallan con el signo invertido y sin `d_max`. Sin hardware.
+
+- **H1:** 10 Ω 25 W, 22 Ω 10 W, 47 Ω 5 W; primer encendido con 1 kΩ y fuente limitada; qué hacer si no da 0 V. **H2:** 100 kΩ compuerta-fuente. **H5, H6:** 1 kΩ en serie con GP15 y secuencia escrita de encendido y apagado.
+- **H3, H4, H7, H8, H9, H10, H11:** como se propuso. La soldadura queda, con material, tiempo y cuidados.
+- Agregado: comprobar el 1N5822 antes de alimentar.
