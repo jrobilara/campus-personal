@@ -3,7 +3,7 @@
 - **Tema:** `electronica/fisica-de-semiconductores`
 - **Fecha:** 2026-12-25
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (ronda 2)
 
 **Método.** Fuentes abiertas en el original (MIT 6.012, OpenStax, Fiore cap. 2, PVEducation, Ross, Fonstad, TI SBOA277A, Nobel). Gráfico de movilidad de la clase 3 renderizado y mirado. Cuentas de teoría y práctica rehechas; números del simulador de diodo recalculados. Esquema de tema y práctica, fórmulas KaTeX, props de simuladores y ids de fuentes pasados por script: sin errores. Las respuestas estaban a la vista: no fue resolución a ciegas. Sin builds.
 
@@ -42,3 +42,19 @@
 ## Respuesta del autor
 
 Aplicados H1 a H5 con el texto propuesto (en H4, `fuente: ross-luz` y la nota sobre la clase 7). Ninguno discutido.
+
+## Cierre de ronda 2
+
+Comprobado leyendo el tema y la práctica (no la respuesta del autor). Esquemas, KaTeX, props e ids pasados de nuevo por script, también contra el `props.ts` de `contenido-energia` (0785f83): sin errores. Sin builds.
+
+| Hallazgo | Resultado |
+|---|---|
+| H1 problema de Shockley | cerrado: enunciado y ubicación nuevos |
+| H2 movilidad | cerrado: 1270 y 1,0 S/cm (recalculado: 1,016; razón 3,3·10⁵) |
+| H3 μp del intrínseco | cerrado: 500; (1400+500) sigue dando 3·10⁻⁶ S/cm. `p-semi-dopaje` usa 450 a 10¹⁶, correcto |
+| H4 fuente de las parejas | cerrado: `ross-luz` más la nota de 6.012 clase 7 |
+| H5 fuente de «n = 2» | cerrado: `fiore-semi` |
+
+A ciegas (respuestas quitadas por script; las había visto en la ronda 1): `e-semi-minoritarios` 1000 y `e-semi-termometro` 70 °C; coinciden.
+
+**Estado del tema: APROBADO · 0 abiertos**
