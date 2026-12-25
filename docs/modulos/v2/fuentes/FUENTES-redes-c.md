@@ -26,5 +26,31 @@ ISO/IEC 27001: iso.org respondió 403 y no se esquivó; va solo por nombre.
 ### Números inventados
 Oficina de 30 personas; toda la tabla de pérdidas, frecuencias, costos y efectos de los controles; los dos numéricos; el caso de guardia de las dos fallas; parámetros del SimBayes (1 %, 95 %, 98 %).
 
+## forensia-digital
+| # | Afirmación clave | Dónde está | Fuente | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Evidencia, fases y cadena de custodia; preservar por defecto si hay duda | Intuición, Formal | nist-800-86 | §3 | PDF bajado y leído |
+| 2 | Orden de volatilidad; no trabajar sobre el original | Formal; t-orden-volatilidad, e-orden-volatilidad, q-mas-volatil, q-que-copia | rfc3227 | §2 y §2.1 | RFC leída entera |
+| 3 | No apagar hasta recolectar; riesgo al desconectar; apagar solo si no se puede desconectar; cifrado; decidir por procedimiento | Formal; e-ransomware-red, caso | rfc3227 §2.2, cisa-ransomware, anderson §26.5.1, nist-800-86 §3.1.3 | | RFC y PDF; CISA por WebFetch |
+| 4 | Custodia, notas, desfase con UTC, transparencia, privacidad | Formal; t-custodia, e-reloj-adelantado | rfc3227 | §2, §2.3, §3.1, §4.1 | leída |
+| 5 | Copia lógica vs imagen; hash (un bit); MD5/SHA-1 en 2006 | Intuición, Formal; t-imagen-vs-logica, t-hash-limite, q-hash-distinto, e-orden-imagen | nist-800-86 | §4.2.1, §4.2.2 | PDF |
+| 6 | Bloqueador; verificación que puede no cubrir todo; algoritmo aprobado; copia de trabajo | Formal; t-bloqueador | swgde-adq | §7 a §10 | PDF |
+| 7 | Tiempos de archivo y sus errores; ctime | Formal; e-fecha-sola, t-ctime | nist-800-86 §4.2.3; man-inode | | PDF y página de manual |
+| 8 | Borrado marca libre; TRIM; limpieza interna; copias remanentes en SSD | Formal; t-trim, q-ssd-borrado | nist-800-86 §4.1.3, man-fstrim, swgde-movil, wei | | PDF. swgde-movil habla de dispositivos móviles: se extiende a estado sólido en general |
+| 9 | SP 800-61r3, abril 2025 | Formal | nist-800-61 | §2.1, RS.AN-06/07, RS.MI-01 | PDF |
+| 10 | Registros borrados en el ataque | Formal | bl-informe | pp. 6 y 8 | PDF |
+| 11 | Art. 153 bis | Formal; q-acceso-argentina | ley-26388 | art. 5 | InfoLEG, texto de la ley (no el Boletín Oficial) |
+| 12 | Protocolo 232/2023 | Formal | res-232 | 1.2, 3.3, 5.10 | PDF en argentina.gob.ar; no se revisaron modificaciones posteriores |
+
+### Comandos
+Los tres bloques se corrieron tal cual en carpetas temporales, sin sudo, sobre archivos de prueba (GNU coreutils, e2fsprogs 1.47.0).
+
+### Sitios que bloquearon (403) y no se esquivaron
+commons.erau.edu (Bell y Boddington, SSD) y dfrws.org (Garfinkel): reemplazados por Wei et al. (USENIX FAST 2011).
+
+### Números inventados
+Caso de la notebook, horas y adelanto del reloj, contenidos de los archivos de prueba, caso de guardia.
+
 ## Pedidos al director
 - SimMatrizPrioridad solo trae tickets de mesa de ayuda (impacto × urgencia): se usa como contraste con riesgo, no como matriz de riesgo.
+- forensia-digital: el plan pedía SimLineaTiempo para la secuencia del incidente; solo maneja años, así que no sirve para horas. Se reemplazó por los dos ejercicios `ordenar` y el numérico de relojes.
