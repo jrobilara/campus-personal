@@ -13,6 +13,19 @@ fuentes:
     autor: Computer History Museum
     titulo: "Revolution: Digital Logic, relés y válvulas"
     url: https://www.computerhistory.org/revolution/digital-logic/12/271
+  - id: nobel-2000
+    tipo: doc-oficial
+    autor: Nobel Prize Outreach
+    titulo: "The Nobel Prize in Physics 2000, información de divulgación"
+    url: https://www.nobelprize.org/prizes/physics/2000/popular-information/
+  - id: horowitz
+    tipo: articulo
+    autor: Mark Horowitz, Elad Alon, Dinesh Patil, Samuel Naffziger, Rajesh Kumar y Kerry Bernstein
+    titulo: "Scaling, Power, and the Future of CMOS"
+    edicion: "IEEE International Electron Devices Meeting, 2005 (copia de un curso de la Universidad de Pennsylvania)"
+    ubicacion: "§I y §II"
+    url: https://www.seas.upenn.edu/~leebcc/teachdir/ece252_fall11/Horowitz.pdf
+    academica: true
   - id: chm-1947
     tipo: doc-oficial
     autor: Computer History Museum
@@ -128,7 +141,7 @@ fechaVerificacion: 2026-12-25
 
 <CasoReal titulo="De una cuña de plástico a miles de millones">
 
-Diciembre de 1947, Bell Labs. John Bardeen y Walter Brattain apoyan dos contactos de oro, sostenidos por una cuña de plástico, sobre un trocito de germanio. Una señal chica en un contacto maneja la corriente del otro y sale amplificada<Cita f="chm-1947" />. Es el primer amplificador de estado sólido que funciona.
+Diciembre de 1947, Bell Labs. John Bardeen y Walter Brattain apoyan dos contactos de oro, sostenidos por una cuña de plástico, sobre un trocito de germanio. Una señal chica en un contacto maneja la corriente del otro y sale amplificada<Cita f="chm-1947" />. El Computer History Museum lo presenta como el primer amplificador semiconductor que funcionó.
 
 Hoy, en la tecnología que en 2020 se vendía como «7 nanómetros», entran unos 100 millones de transistores por milímetro cuadrado<Cita f="spectrum-nodo" />. En un chip de 1 cm², como una uña, son unos 10.000 millones.
 
@@ -152,14 +165,14 @@ Cada llave del chip es un MOSFET: una tensión en la puerta (*gate*) deja o no d
 
 <SimSemiconductor
   modo="mosfet"
-  consigna="Poné la tensión de puerta en 0 V y después en 5 V: son el cero y el uno de un chip. Dejala en 2,5 V y mirá el calor: ¿por qué un circuito digital no quiere quedarse a mitad de camino?"
-  titulo="Una de las miles de millones de llaves"
+  consigna="Poné la tensión de puerta en 0 V y después en 5 V: en este circuito son el cero y el uno. Dejala en 2,5 V y mirá el calor: ¿por qué un circuito digital no quiere quedarse a mitad de camino?"
+  titulo="Un transistor como llave"
 />
 
-Con 0 V la llave está abierta y no disipa. Con 5 V está cerrada y disipa unos 10 mW. Con 2,5 V, a medias, unos 360 mW. Los valores son de un transistor de juguete, pero la forma vale: el calor es el límite que vuelve una y otra vez.
+Con 0 V la llave está abierta y no disipa. Con 5 V está cerrada y disipa unos 10 mW. Con 2,5 V, a medias, unos 360 mW. Los valores son de un circuito de juguete con una resistencia de carga. Un chip real usa menos tensión y pares de transistores que quietos casi no gastan, pero la idea vale: quedarse a mitad de camino calienta.
 
 <SimLineaTiempo
-  consigna="Recorré la línea y fijate en «Se apoya en»: ¿de qué dos cosas depende el circuito integrado de Noyce?"
+  consigna="Recorré la línea y fijate en «Se apoya en»: ¿qué invento de 1959 usa la patente de Noyce para conectar las piezas sin hilos sueltos?"
   titulo="De la válvula al microprocesador"
   eventos={[
     { id: "valvula", anio: 1904, titulo: "Válvula de Fleming", detalle: "Un diodo de vacío. En 1906 Lee de Forest le agrega un tercer electrodo y con eso se puede amplificar.", f: "chm-valvulas" },
@@ -167,7 +180,7 @@ Con 0 V la llave está abierta y no disipa. Con 5 V está cerrada y disipa unos 
     { id: "foto", anio: 1955, titulo: "Fotolitografía sobre silicio", detalle: "Jules Andrus y Walter Bond, en Bell Labs, adaptan técnicas de fotograbado para abrir ventanas en una capa de óxido.", f: "chm-foto" },
     { id: "kilby", anio: 1958, fecha: "12 de septiembre de 1958", titulo: "Circuito de Kilby", detalle: "En Texas Instruments arma un circuito entero de material semiconductor, unido con hilos de oro sueltos.", conecta: ["puntual"], f: "chm-kilby" },
     { id: "planar", anio: 1959, titulo: "Proceso planar de Hoerni", detalle: "Dejar la capa de óxido sobre la oblea protege las junturas y permite fabricar todo desde una cara.", conecta: ["foto"], f: "chm-planar" },
-    { id: "noyce", anio: 1959, fecha: "julio de 1959", titulo: "Patente de Noyce", detalle: "Las partes se conectan con líneas de aluminio depositadas sobre el óxido, sin hilos sueltos.", conecta: ["planar", "kilby"], f: "chm-noyce" },
+    { id: "noyce", anio: 1959, fecha: "julio de 1959", titulo: "Patente de Noyce", detalle: "Coinventor, por su lado: parte del proceso planar y une las piezas con líneas de aluminio sobre el óxido, sin hilos sueltos.", conecta: ["planar"], f: "chm-noyce" },
     { id: "mos", anio: 1960, titulo: "MOSFET de Atalla y Kahng", detalle: "En Bell Labs muestran un transistor de compuerta aislada que funciona. Hoy casi todos los chips usan esta familia.", f: "chm-mos" },
     { id: "moore", anio: 1965, titulo: "Moore publica su proyección", detalle: "Los componentes por circuito de costo mínimo venían creciendo cerca del doble por año.", conecta: ["noyce"], f: "moore65" },
     { id: "cpu", anio: 1971, titulo: "Intel 4004", detalle: "Una unidad central de 4 bits en un chip de unos 2300 transistores.", conecta: ["mos"], f: "chm-4004" },
@@ -182,14 +195,14 @@ Con 0 V la llave está abierta y no disipa. Con 5 V está cerrada y disipa unos 
 
 ### Quién hizo qué
 
-El equipo de Bell Labs lo dirigía William Shockley. El Nobel de Física de 1956 fue para Shockley, Bardeen y Brattain<Cita f="nobel-1956" />. El **circuito integrado** tiene dos padres reconocidos: Kilby hizo el primer circuito que funcionó con todo de material semiconductor, y Noyce resolvió cómo conectarlo para fabricarlo en serie<Cita f="chm-noyce" />, sobre el **proceso planar** de Jean Hoerni<Cita f="chm-planar" />. El MOSFET lo mostraron John Atalla y Dawon Kahng, sobre una idea que otros, como Lilienfeld, habían imaginado mucho antes<Cita f="chm-mos" />.
+El equipo de Bell Labs lo dirigía William Shockley. El Nobel de Física de 1956 fue para Shockley, Bardeen y Brattain<Cita f="nobel-1956" />. El **circuito integrado** es una coinvención independiente: Kilby y Noyce trabajaron cada uno por su lado<Cita f="nobel-2000" />. Kilby construyó primero un circuito que funcionó, con todo de material semiconductor; Noyce llegó a un diseño con las conexiones integradas que sí se podía fabricar en serie<Cita f="chm-noyce" />, sobre el **proceso planar** de Jean Hoerni<Cita f="chm-planar" />. Kilby presentó antes su patente, y Noyce ya conocía ese trabajo cuando presentó la suya<Cita f="nobel-2000" />. El MOSFET lo mostraron John Atalla y Dawon Kahng, sobre una idea que otros, como Lilienfeld, habían imaginado mucho antes<Cita f="chm-mos" />.
 
 ### Imprimir un chip
 
 1. Se cubre el silicio con una capa de óxido y encima una resina fotosensible.
 2. Se ilumina a través de una máscara y se lava la resina en las zonas elegidas.
 3. Se ataca químicamente el óxido que quedó descubierto.
-4. Por esas ventanas se introducen impurezas que forman las zonas n y p<Cita f="chm-foto" />.
+4. Se saca la resina que queda y, por esas ventanas, se introducen impurezas que forman las zonas n y p<Cita f="chm-foto" />.
 
 Se repite capa tras capa, sobre obleas de 300 mm<Cita f="asml-duv" /> que dan cientos de chips de una vez. Las capas más finas de los chips recientes se imprimen con **ultravioleta extremo** (*EUV*), de 13,5 nm de longitud de onda, en máquinas que ASML presenta como exclusivas suyas<Cita f="asml-euv" />.
 
@@ -219,7 +232,9 @@ $f$ es la frecuencia, $C$ la capacidad que se conmuta y $V$ la tensión de alime
 
 </Formula>
 
-Robert Dennard y su equipo mostraron que si achicás todas las dimensiones y la tensión por un factor $\kappa$, cada circuito es $\kappa$ veces más rápido y gasta $\kappa^2$ veces menos: el calor por área queda igual<Cita f="dennard" loc="tabla I" />. El mismo artículo avisa que una cosa no escala: la corriente que se filtra con la llave «apagada»<Cita f="dennard" />. Con transistores cada vez más chicos esa **fuga** (*leakage*) pasó a pesar mucho, y para 2006 un grupo de Berkeley hablaba del **muro de potencia**: se pueden poner más transistores de los que se pueden encender a la vez<Cita f="berkeley" />.
+Robert Dennard y su equipo mostraron que si achicás todas las dimensiones y la tensión por un factor $\kappa$, cada circuito es $\kappa$ veces más rápido y gasta $\kappa^2$ veces menos: el calor por área queda igual<Cita f="dennard" loc="tabla I" />. El mismo artículo avisa que no todo escala: entre otras cosas, ni las conexiones entre transistores ni la corriente que se filtra con la llave «apagada»<Cita f="dennard" />.
+
+Ahí estuvo el freno. Esa **fuga** (*leakage*) depende de la tensión umbral del transistor, que por eso no se pudo seguir bajando; y desde la generación de 130 nm la tensión de alimentación bajó muy poco o nada<Cita f="horowitz" loc="§I y §II" />. Mientras tanto la frecuencia había subido más rápido que los propios transistores, y la potencia por área se disparó<Cita f="horowitz" loc="§II" />. Sin la baja de tensión, cada salto de frecuencia se paga en calor. La fuga pasó a pesar mucho, y para 2006 un grupo de Berkeley hablaba del **muro de potencia**: se pueden poner más transistores de los que se pueden encender a la vez<Cita f="berkeley" />.
 
 Entonces los GHz no se frenaron porque se acabara Moore: se siguieron sumando transistores, repartidos en más núcleos.
 

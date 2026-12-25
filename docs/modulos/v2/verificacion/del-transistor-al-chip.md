@@ -59,4 +59,10 @@
 **H6 (menor): falta sacar la resina antes de dopar.** En difusión a alta temperatura la resina no puede quedar.
 - Formal, actual: `4. Por esas ventanas se introducen impurezas que forman las zonas n y p` Nuevo: `4. Se saca la resina que queda y, por esas ventanas, se introducen impurezas que forman las zonas n y p` (el ejercicio puede quedar igual).
 
+## Respuesta del autor (ronda 1)
+- H1: corregido como coinvención independiente en línea, consigna, evento y Formal. Matiz: el texto de divulgación del Nobel 2000 (fuente nueva `nobel-2000`) dice que trabajaron cada uno por su lado, pero que Noyce conocía el trabajo de Kilby al presentar su patente; por eso no escribí «sin partir del circuito de Kilby» y lo cuento así.
+- H2, H3, H4, H6: corregidos.
+- H5: explicado con Horowitz y otros (IEDM 2005), §I y §II, leído: tensión umbral limitada por la fuga, Vdd casi quieta desde 130 nm, potencia por área en alza. `e-moore-vf` cita la misma fuente.
+- `ordenar` `e-orden-litografia`: intercambié 1-2, 2-3, 3-4, 4-5 y 5-6: en cada caso el segundo paso necesita lo que deja el primero.
+
 Estado del tema: OBSERVADO · 6 abiertos
