@@ -69,3 +69,15 @@ Estado del proyecto: OBSERVADO (1 grave, 2 medios, 2 menores abiertos)
 - `restaurar.sh` quedó en dos pasos (`s-restaurar`, `s-restaurar-2`) por el tope.
 
 Probado desde carpeta vacía con los bloques del YAML: clave distinta, vacía, buena y existente; `PAPEL=1` bien y mal; archivo agregado y cambiado mientras copia (no dice «copia completa»); receta manual; `EL PAPEL ABRE`.
+
+## Cierre de ronda 2
+Sobre `73aff88` (2026-12-25). Armado de nuevo desde una carpeta vacía, `HOME` temporal.
+- H1 **cerrado**: `PAPEL=1` sin archivo de frase y frase bien tipeada restaura; mal tipeada, con el archivo correcto presente, no abre (vacía tampoco). `EL PAPEL ABRE` solo con la buena. La frase doble guarda si coinciden.
+- H2 **cerrado**: archivo nuevo durante la copia → `NO SE HIZO`, queda `.parcial-`; sin cambios, copia. Corte con `KILL` igual que antes.
+- H3, H4, H5 **cerrados** (ruta completa; `vfat`; aviso de `mkdir`). La receta, desde carpeta vacía, ver H7.
+
+Nuevos:
+- **H6 (menor):** un error al tipear deja la carpeta creada y sin renglón «MAL:»; repetir da «ya existe», y el texto puede llevar a cambiar la frase sin necesidad. En `s-real`, actual «Si no abre, las copias dependen solo de la notebook:» → nuevo «Si te equivocaste al tipear, repetí con otro nombre (`~/prueba-vuelta-2`). Si con la frase del papel no abre, las copias dependen solo de la notebook:».
+- **H7 (menor):** sin escritorio gráfico, `gpg -d … | tar` no llegó a pedir la frase (probado); con `loopback` la pide y restaura. En escritorio no lo probé. En `s-restaurar-2`, actual `gpg -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -` → nuevo `gpg --pinentry-mode loopback -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -`.
+
+Estado del tema: OBSERVADO · 2 abiertos (menores H6 y H7)
