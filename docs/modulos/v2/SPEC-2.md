@@ -1,7 +1,8 @@
 # SPEC: electrónica como carrera — campus-personal v2
 Amplía la v2 con las materias de Ingeniería Electrónica y las correlativas nuevas de Informática.
-- Estado: BORRADOR
+- Estado: READY
 - Fecha: 2026-12-24
+- Sello del Arquitecto: `arquitecto: 2026-12-25 · kit 3.2.0 · chequeos: tamaño ✅ · entorno ✅ · tope ✅ · hash 193794ac0f88`
 
 ## Pedido original, textual
 > (El dueño adjuntó dos PDF, sin texto: el plan de Ingeniería Electrónica y el plan 2023 de Ingeniería Informática con las correlativas nuevas. Antes había pedido temas "directamente linkeados a las asignaturas que tengo que cursar en un futuro" y "que profundices en electrónica".)
