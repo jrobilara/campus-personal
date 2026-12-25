@@ -5,23 +5,25 @@
 ## Estado
 - Rama · entorno: main · local; el sitio está publicado en GitHub Pages (`https://jrobilara.github.io/campus-personal/`)
 - Accesos temporales a producción: ninguno
-- Producción: v1 TERMINADA y publicada (módulo `COMPLETO 2026-11-12`). 24 temas en 6 áreas, verificados. Chequeo completo verde: astro check 0 errores, 381 unit, 174 e2e. Probado en vivo: portada, temas, "varianza", offline y export/import.
+- Producción: v2 TERMINADA y publicada (módulo `COMPLETO 2026-12-25`). 14 áreas, 114 temas, 54 proyectos, todos verificados y validados. Números del chequeo final y de la prueba en vivo: `CHANGELOG.md`, entrada del 2026-12-25.
 
 ## Próximo paso
-v2 EN OBRA (`docs/modulos/v2/SPEC.md` y `SPEC-2.md`). La base (paquete A) está construida: áreas nuevas ocultas, progreso v2, materias, cobertura, ejercicios nuevos y simuladores en "en construcción". Sigue: el resto de los paquetes, el anexo de props de `SimSenal` y `SimControl`, y escribir y verificar los temas por tramos según `docs/modulos/v2/diseno/CONTRATO-V2.md`; un área se ve recién al sumarla en `src/content/cobertura.yaml`. Sin push todavía.
+Nada en obra. Para sumar temas, proyectos o áreas: `docs/referencia/GUIA-DEL-PROYECTO.md`. Lo que pida el dueño después de mirar el campus manda sobre el TODO.
 
 ## Bloqueos
 - ninguno
 
 ## Te espera
-- Decidir el precache del HTML: pasarlo a runtime caching bajaría a la mitad la primera instalación del service worker, pero se pierde el offline de los temas no visitados (está en el TODO).
-- Vetar o ajustar la lista de temas de v1 (SPEC-0, "Temas de v1"), sigue abierto en el TODO.
+- Bajar los programas que la universidad no deja leer a un programa: lista con enlaces en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md`. Con eso se cubren las 5 materias de Informática que hoy no tienen tema.
+- Decir si el plan de Electrónica adjunto es el vigente y si hay correlativas (no las trae).
+- Mirar el campus en el celular y decir qué temas sobran o faltan.
 
 ## En curso
-- nada: v1 cerrada. El SPEC de v1 quedó `COMPLETO`; `ready --pendientes` no lista nada.
+- nada: v2 cerrada.
 
 ## Contexto
-- Metodología: director que no construye, Opus medio planifica y Sonnet alto ejecuta; el verificador es siempre distinto del autor; cero hallazgos abiertos para dar un tema por terminado.
-- Repo público `jrobilara/campus-personal`; `gh` autenticado con `repo` y `workflow`. Push a `main` despliega solo.
-- Un proceso pesado por vez (build y Playwright juntos dan exit 137). Node 24 con nvm.
+- Metodología: una sesión dirige; Sonnet escribe y contrasta (nunca el mismo agente), Opus planifica y valida; cero hallazgos abiertos para publicar.
+- Repo público `jrobilara/campus-personal`; `gh` autenticado con `repo` y `workflow`. Push a `main` despliega solo, en unos 5 minutos.
+- Un proceso pesado por vez: la PC no tiene swap. Node 24 con nvm. Vitest y build de publicación con `CAMPUS_ESTRICTO=1`.
+- Ningún proyecto de hardware se armó de verdad; cada uno lo avisa en su página.
 - Trampas del stack: `docs/modulos/v1/investigacion/stack-verificado.md` y `docs/referencia/trampas.md`.

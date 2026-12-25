@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { useCatalogo } from '../progreso/catalogo-cliente';
+import { cargarCatalogoPublicado, useCatalogo } from '../progreso/catalogo-cliente';
 import { guardarAjustes, leerAjustes, type TemaPreferido } from '../progreso/ajustes';
 import {
   analizarImport, confirmarImport, contarHuerfanos, deshacerImportacion, exportarProgreso, hayCopiaPrevia, limpiarHuerfanos,
-  reiniciarProgreso, ErrorProgresoDanado, leerParaExportar, type ResumenImport,
+  reiniciarProgreso, ErrorProgresoDanado, leerParaExportar, unirCatalogos, type ResumenImport,
 } from '../progreso/importar';
 import { AVISOS } from '../progreso/avisos';
 import AvisoGuardado from './AvisoGuardado';
@@ -100,9 +100,21 @@ export default function PanelAjustes() {
   }
   async function limpiar() {
     if (!cat) return;
-    try { await mutar((p) => limpiarHuerfanos(p, cat)); } catch (e) { fallo(e); return; }
     setConfirmaHuerfanos(false);
-    setMensaje({ tipo: 'ok', texto: 'Borré los elementos de temas que ya no existen.' });
+    // una copia vieja de la app toma por huérfano lo que todavía no conoce: antes de borrar se pregunta a la publicada
+    let conocido;
+    try { conocido = unirCatalogos(cat, await cargarCatalogoPublicado()); } catch (e) {
+      console.warn('[ajustes] no pude consultar el catálogo publicado', e);
+      setMensaje({ tipo: 'mal', texto: 'No borré nada: para limpiar necesito internet, porque algo de esto puede ser de un tema que esta copia de la app todavía no conoce.' });
+      return;
+    }
+    let habia = 0;
+    try {
+      await mutar((p) => { habia = contarHuerfanos(p, conocido); return limpiarHuerfanos(p, conocido); });
+    } catch (e) { fallo(e); return; }
+    setMensaje(habia > 0
+      ? { tipo: 'ok', texto: 'Borré los elementos de temas que ya no existen.' }
+      : { tipo: 'info', texto: 'No borré nada: son de una versión más nueva de la app. Recargá la página.' });
   }
   async function reiniciar() {
     try { await reiniciarProgreso(almacenIdb); } catch (e) { fallo(e); return; }

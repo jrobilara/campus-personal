@@ -27,12 +27,16 @@ export default function CasoGuardia({ id, titulo, rolHtml, contextoHtml, inicio,
   const [pendiente, setPendiente] = useState<Opcion | null>(null);
   const nodo = porId.get(actual)!;
   const registrado = useRef<string | null>(null);
+  const [errorGuardar, setErrorGuardar] = useState(false);
   const foco = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (nodo.tipo === 'desenlace' && registrado.current !== `${pasos.length}`) {
       registrado.current = `${pasos.length}`;
-      registrar(nodo.resultado);
+      registrar(nodo.resultado).then(
+        () => setErrorGuardar(false),
+        (e) => { console.warn('[caso] no pude guardar el resultado', e); setErrorGuardar(true); },
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actual]);
@@ -45,7 +49,7 @@ export default function CasoGuardia({ id, titulo, rolHtml, contextoHtml, inicio,
     setPendiente(null);
     setTimeout(() => foco.current?.focus(), 0);
   };
-  const reiniciar = () => { setActual(inicio); setPasos([]); setPendiente(null); registrado.current = null; setTimeout(() => foco.current?.focus(), 0); };
+  const reiniciar = () => { setActual(inicio); setPasos([]); setPendiente(null); setErrorGuardar(false); registrado.current = null; setTimeout(() => foco.current?.focus(), 0); };
 
   return (
     <article className="caso" id={id.split('#')[1]} data-testid="caso-guardia">
@@ -93,6 +97,8 @@ export default function CasoGuardia({ id, titulo, rolHtml, contextoHtml, inicio,
             </div>
           )}
         </div>
+
+        {errorGuardar && <p className="error-campo" role="alert">No pude guardar este resultado en el navegador, así que no va a contar en tu progreso.</p>}
 
         <p className="caso-pie">
           <span data-testid="intentos-caso">Intentos: {intentos}</span>

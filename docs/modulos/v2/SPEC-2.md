@@ -1,6 +1,6 @@
 # SPEC: electrónica como carrera — campus-personal v2
 Amplía la v2 con las materias de Ingeniería Electrónica y las correlativas nuevas de Informática.
-- Estado: READY
+- Estado: COMPLETO 2026-12-25
 - Fecha: 2026-12-24
 - Sello del Arquitecto: `arquitecto: 2026-12-25 · kit 3.2.0 · chequeos: tamaño ✅ · entorno ✅ · tope ✅ · hash 193794ac0f88`
 

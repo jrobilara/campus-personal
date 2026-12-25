@@ -6,10 +6,16 @@ import { contarParaHoy, construirCola } from './repaso';
 import { calcularPanel, type Panel } from './metricas';
 import { leerAjustes } from './ajustes';
 
-/** Reloj que se actualiza cada `ms` (para que las tarjetas en aprendizaje vuelvan a su hora). */
+/** Reloj que se actualiza cada `ms` (para que las tarjetas en aprendizaje vuelvan a su hora) y al volver a la pestaña. */
 export function useAhora(ms = 30_000): Date {
   const [ahora, setAhora] = useState(() => new Date());
-  useEffect(() => { const t = setInterval(() => setAhora(new Date()), ms); return () => clearInterval(t); }, [ms]);
+  useEffect(() => {
+    const mirar = () => setAhora(new Date());
+    const t = setInterval(mirar, ms);
+    // en segundo plano el navegador atrasa los intervalos: al volver se mira en el acto
+    document.addEventListener('visibilitychange', mirar);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', mirar); };
+  }, [ms]);
   return ahora;
 }
 

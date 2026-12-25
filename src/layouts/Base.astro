@@ -110,7 +110,9 @@ const estiloArea = colorArea
     <script>
       // La integración PWA no registra el service worker sola (trampa 3): se hace acá.
       import { registerSW } from 'virtual:pwa-register';
-      registerSW({ immediate: true });
+      // Con una ronda empezada la recarga espera (src/lib/recarga.ts).
+      import { pedirRecarga } from '../lib/recarga';
+      registerSW({ immediate: true, onNeedReload: () => pedirRecarga() });
 
       // El botón "Más" del celular.
       const nav = document.querySelector('.nav')!;

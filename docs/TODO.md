@@ -26,6 +26,8 @@
 ## 🟢 Ideas / algún día
 - [ ] Sin conexión: guardar solo lo que se visita, con un botón "guardar todo"
       Hoy se guarda todo y alcanza: bajando de a varios ya no demora. Opciones: páginas al visitarlas (la mitad de descarga, pero sin red no abre lo que nunca abriste), o eso más el botón. Recortes sin pérdida: unas letras de los gráficos que no se usan (cerca de 0,8 MB).
+- [ ] Desafío del día: si salís a la mitad y volvés, retomar donde quedaste con lo respondido fijo
+      Hoy podés salir, ver respuestas y volver a jugarlo desde cero. No está definido en los specs.
 - [ ] Mapa de conexiones entre temas (grafo)
 - [ ] Recordatorio diario de repaso (notificación)
 - [ ] El dueño deja libros nuevos en una carpeta (Kleppmann, Newman, ITIL 4 Foundation, Strang/Grossman, Rosen, Ross/Walpole) para reforzar citas
