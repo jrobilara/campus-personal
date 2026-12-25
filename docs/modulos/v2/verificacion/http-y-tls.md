@@ -95,3 +95,31 @@ El plan pide ese simulador: lo decide el director. Si se queda, consigna: "Usá 
 No recortar: errores de certificado, renovación, HSTS, qué se ve desde afuera ni proxy. Revisar `minutos` (25) después.
 
 **Estado del tema: OBSERVADO** · 8 abiertos (0 graves, 5 medios, 3 menores)
+
+## Cierre de ronda 2 (2026-12-24, `f77829a`)
+Método: diff leído; fuentes nuevas contra el original con WebFetch; comandos `openssl` extraídos del MDX y corridos contra un servidor local con una CA de prueba en el scratchpad (borrada después); ids de fuente cruzados con script; los dos YAML parsean. Sin build.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 TLS 1.2 | CERRADO | "mantiene obsoleta a la 1.2 (así estaba desde 2018)" |
+| H2 blogs como doc-oficial | CERRADO | Chromium y el anuncio de LE son `blog`/`verMas` y no se citan. `ic3-https` respalda la frase; `le-proximos` (actualizada 22/7/2026: 64 el 10/2/2027, 45 el 16/2/2028) y `le-integracion` leídas. Queda el detalle H10 |
+| H3 CA propia | CERRADO | advierte el riesgo de la clave; "selection and addition of trust anchors should be done very carefully" (RFC 9846 C.2, leído) |
+| H4 puerto 80 / caso | CERRADO | caso entero releído: contexto (subdominio, no publicada, DNS con API), pregunta, cuatro opciones, desenlaces y lección son coherentes. DNS-01: registro TXT, sin abrir puertos; el riesgo de la credencial en el servidor está ("Keeping API credentials on your web server is risky", leído) y `cerrado` pide anotar dónde se guarda |
+| H5 SimFlujo | CERRADO | tabla 3 → 240 ms, 2 → 160 ms |
+| H6 "la norma pide" | CERRADO | "recomienda además" |
+| H7 redacción y comandos | CERRADO | `-CAfile` probado: sin él, código 21; con él, 0; con nombre errado, 62. `max-age=0`: §6.1.1 leída ("cease regarding the host as a Known HSTS Host") |
+| H8 largo | CERRADO | unas 1450 palabras sin Profundizar. Ver H9 |
+
+### Hallazgos nuevos abiertos
+**H9 (medio): pasó a Profundizar algo que preguntan la práctica y la trivia.** La explicación de `no-cache`/`no-store` (`t-no-cache`, `q-nocache`) y la de qué prueba CertificateVerify (`t-certificateverify`, `q-firma-saludo`) quedaron solo dentro del bloque plegado; el cuerpo ya no dice ninguna de las dos. Volver a poner en el cuerpo, en versión corta (quedan unas 1490 palabras), y borrar los dos párrafos equivalentes de Profundizar:
+
+Al final de "HTTP: pedido y respuesta":
+> En el **caché**, `Cache-Control: no-store` pide no guardar; `no-cache`, pese al nombre, deja guardar pero obliga a revalidar antes de reutilizar<Cita f="rfc9111" loc="§5.2.2.4 y §5.2.2.5" />.
+
+En "El saludo de TLS 1.3", después de la lista numerada:
+> **CertificateVerify** es una firma del saludo hecha con la clave privada del certificado: copiar el certificado no alcanza<Cita f="rfc9846" loc="§4.5.2" />. **Finished** confirma que los dos tienen las mismas claves<Cita f="rfc9846" loc="§4.5.3" />.
+
+**H10 (menor): "emite hoy a 90 días" citado a una página que no lo dice.** "Upcoming Features" no menciona los 90 días; la Integration Guide sí ("Let's Encrypt's current 90-day certificates"). Reemplazar el comienzo del párrafo por:
+> Let's Encrypt emite hoy a 90 días<Cita f="le-integracion" loc="When to Renew" /> y va a pasar a 64 el 10 de febrero de 2027 y a 45 el 16 de febrero de 2028<Cita f="le-proximos" />.
+
+**Estado del tema: OBSERVADO** · 2 abiertos (0 graves, 1 medio, 1 menor)

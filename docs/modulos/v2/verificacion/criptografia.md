@@ -69,3 +69,18 @@
 - `minutos: 30` es alto para unas 1300 palabras, 3 simuladores y 6 ejercicios (la fórmula da 20).
 
 **Estado del tema: OBSERVADO** · 5 abiertos (0 graves, 3 medios, 2 menores)
+
+## Cierre de ronda 2 (2026-12-24, `192e8e6`)
+Método: diff leído; cuentas rehechas con Python; §8.11.1 y §4.3.4 del libro releídas en el texto; el YAML parsea. Sin build.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 RSA 11×13 | CERRADO | consigna con 17 × 11: n = 187, φ = 160, e = 7, d = 23, 65 → 142 → 65; coincide con `CLAVES_RSA` |
+| H2 nonce en GCM | CERRADO | tema y `t-nonce` dicen que filtra información y permite falsificar |
+| H3 AES-128 y Grover | CERRADO | el párrafo nuevo es fiel a §4.3.4 |
+| H4 ubicaciones | CERRADO | secciones concretas; §8.11.1 define preimagen ("one-way") y recuerda la definición de colisiones; §8.3 cumpleaños |
+| H5 fechas y datos | CERRADO | IR 8547 con "octubre de 2026" y §4.1; "Node 24.7 o posterior"; `minutos: 20` |
+
+Hallazgos nuevos: ninguno.
+
+**Estado del tema: APROBADO** · 0 abiertos
