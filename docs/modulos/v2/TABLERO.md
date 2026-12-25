@@ -22,10 +22,10 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
 | TANDA FINAL (13 proyectos + carrera Electrónica en Materias): check 0, unit 633, build, 40 capturas OK (093ab31); e2e corriendo (scratchpad/fin-e2e) | publica/proyectos-finales (worktree contenido-electronica) | director | publicar (47 proyectos) |
-| TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
-| TRAMO 5: temas 1 a 4 (señales, Fourier, filtros, PID) corregidos (9f9f22c), en ronda 2 | contenido/senales (worktree contenido-refuerzo) | verif. af6a65f521e7e9470 · autor a7b96785b19eb623e | Opus |
+| TRAMO 5: SimSenal y SimControl HECHOS (384c4ba), en revisión de código | app/simuladores-senal (worktree contenido-energia) | revisor ad6ae44f54f0479a8 | integrar |
+| TRAMO 5: temas 1 a 4 (señales, Fourier, filtros, PID) APROBADOS, en validación Opus | contenido/senales (worktree contenido-refuerzo) | Opus (05:40) | aplicar VALIDACION-senales-a con aplicar2.py |
 | TRAMO 5: temas modulación, líneas y antenas, química: ESCRITOS (9aa8073), en contraste | contenido/senales | verif. ad6a528209d30b6b5 · autor ae4fce1e363ec2cc2 | corregir, ronda 2, Opus |
-| TRAMO 5: temas semiconductores, amplificar, potencia, FPGA: ESCRITOS (45abfb1), en contraste | contenido/senales | verificador (05:35) · autor a2984b265cb1926d3 | corregir, ronda 2, Opus |
+| TRAMO 5: temas semiconductores, amplificar, potencia, FPGA: ESCRITOS (45abfb1), en contraste | contenido/senales | verificador a45d2f90aa488cba4 · autor a2984b265cb1926d3 | corregir, ronda 2, Opus |
 | TRAMO 5: los 7 proyectos de PLAN-spec2 (b) | contenido/proyectos-senales (worktree contenido-ampliacion) | escritor adf57326a4f3b01cc | contraste |
 | TRAMO 5: carrera Ingeniería Electrónica y área senales-control: HECHA, unida a la tanda final | publica/proyectos-finales | — | falta encender el área y sumar los códigos E de los 11 temas nuevos |
 
