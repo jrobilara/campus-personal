@@ -31,3 +31,21 @@ Números: Python 3.12, stdlib. Inventados: todas las ventas, el índice de preci
 | 9 | Foráneas apagadas; NULL en PK; ABORT deja la transacción abierta; un escritor, serializable; SCAN y SEARCH. | Formal, práctica | sqlite-fk, sqlite-tabla, sqlite-conflicto, sqlite-aislamiento, sqlite-plan | ver frontmatter | Leídas y probadas en 3.45.1. |
 
 Todo el SQL corrió en sqlite3 3.45.1. Inventados: clientes, pedidos, precios, vendedores y técnicos. La 1FN que muestra la tabla es hipotética. No usé Silberschatz (no lo abrí como libro) ni Codd 1970 (no hizo falta citarlo).
+
+## warehouse-y-nosql
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | OLTP contra OLAP (tabla de Kleppmann), ETL hacia otra base, clave-valor, documento, columna ancha, escalado. | Intuición, Formal | cs186-nosql | nota 17 | Leída. |
+| 2 | BASE, mezcla con ACID. | Formal, trivia | cambridge-nosql | clase 12 | PDF leído. |
+| 3 | Estrella, grano, aditivas/semi/no aditivas, tipo 2. | Formal, práctica | kimball-* | páginas de técnicas | Leídas. No abrí el libro de Kimball y Ross. |
+| 4 | ETL y ELT; lake, esquema al leer, pantano sin catálogo. | Formal | ms-etl, ms-lake | páginas | Leídas. |
+| 5 | Columnas leen menos; imitarlas en filas no alcanza. | Formal | abadi | resumen e introducción | PDF. |
+| 6 | KDD de nueve pasos; minería como paso. | Profundizar | fayyad | pp. 39-43 | PDF. |
+| 7 | Embeber o referenciar, validación; tope de 16 MiB. | Formal | mongo-modelado, mongo-documento | páginas, 2026-12-25 | Leídas. |
+| 8 | Grafo: nodos y relaciones. | Formal | neo4j | página de introducción | Leída. |
+| 9 | Lectores no bloquean escritores. | Intuición | pg-mvcc | §13.1 | Leída. |
+
+SQL corrido en sqlite3 3.45.1; datos inventados. La columna "Cuesta" de la tabla NoSQL es criterio propio, no de una fuente. InfoQ respondió 202 y ACM Queue 403 (artículo sobre BASE): no insistí y usé las diapositivas de Cambridge.
+
+## Pedidos al director
+- Los prerrequisitos están como dice el plan. `warehouse-y-nosql` menciona en texto el tema de Resiliencia (área Arquitecturas) sin enlace.
