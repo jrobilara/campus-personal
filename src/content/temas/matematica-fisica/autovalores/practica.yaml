@@ -1,0 +1,199 @@
+tarjetas:
+  - id: t-base-dimension
+    frente: ¿Qué dos condiciones cumple una base de un subespacio?
+    dorso: Genera el subespacio y es linealmente independiente.
+    fuente: ila
+  - id: t-subespacio-cero
+    frente: ¿Qué vector tiene que estar sí o sí en un subespacio?
+    dorso: El vector cero.
+    fuente: ila
+  - id: t-polinomio-2x2
+    frente: ¿Cuál es el polinomio característico de una matriz de 2×2?
+    dorso: $\lambda^2 - \operatorname{tr}(A)\lambda + \det A$.
+    fuente: ila
+  - id: t-autovalor-cero
+    frente: ¿Qué dice de $A$ que tenga autovalor 0?
+    dorso: Que no es invertible, porque manda un vector no nulo al cero.
+    fuente: ila
+  - id: t-potencias
+    frente: Si $A = PDP^{-1}$, ¿cómo se calcula $A^n$?
+    dorso: $PD^nP^{-1}$, elevando cada número de la diagonal.
+    fuente: ila
+  - id: t-criterio-diagonalizar
+    frente: ¿Cuándo se diagonaliza una matriz de $n \times n$?
+    dorso: Cuando tiene $n$ autovectores linealmente independientes.
+    fuente: ila
+  - id: t-multiplicidad
+    frente: ¿Qué es la multiplicidad geométrica de un autovalor?
+    dorso: La dimensión de su autoespacio.
+    fuente: ila
+  - id: t-simetrica
+    frente: ¿Qué se garantiza de una matriz real simétrica?
+    dorso: Autovalores reales y una base ortonormal de autovectores.
+    fuente: ocw-simetricas
+  - id: t-resto-ortogonal
+    frente: Si $\mathbf{p}$ es la proyección de $\mathbf{v}$ sobre $W$, ¿cómo comprobás que está bien?
+    dorso: $\mathbf{v} - \mathbf{p}$ tiene que ser ortogonal a cada vector de una base de $W$.
+    fuente: ila
+  - id: t-minimos-cuadrados
+    frente: ¿Qué sistema se resuelve para la solución de mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$?
+    dorso: $A^TA\,\mathbf{x} = A^T\mathbf{b}$.
+    fuente: ila
+
+ejercicios:
+  - id: e-mayor-autovalor
+    tipo: numerico
+    enunciado: Hallá el mayor autovalor de $A = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$.
+    respuesta: 6
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      $\lambda^2 - 7\lambda + 6 = 0$, con raíces 6 y 1. Un autovector de 6 es $(2,1)$: $A(2,1) = (12,6)$.
+    erroresComunes:
+      - valor: 7
+        explicacion: Esa es la traza, la suma de los dos autovalores.
+      - valor: 5
+        explicacion: Leíste la diagonal. Solo sirve si la matriz es triangular.
+    fuente: ila
+  - id: e-distancia-recta
+    tipo: numerico
+    enunciado: ¿Cuál es la distancia del vector $(3, 0, 3)$ a la recta generada por $(1, 2, 2)$?
+    respuesta: 3
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      El coeficiente es $\frac{9}{9} = 1$, así que la proyección es $(1,2,2)$. El resto es $(2,-2,1)$, ortogonal a $(1,2,2)$, y su largo es 3.
+    erroresComunes:
+      - valor: 9
+        explicacion: Ese es el producto interno (o el largo al cuadrado del resto); falta dividir o sacar raíz.
+      - valor: 1
+        explicacion: Ese es el coeficiente de la proyección, no la distancia.
+    fuente: ila
+  - id: e-base-no-ortogonal
+    tipo: opcion-multiple
+    enunciado: Querés proyectar $\mathbf{v}$ sobre un plano con base $\mathbf{u}_1, \mathbf{u}_2$ donde $\mathbf{u}_1 \cdot \mathbf{u}_2 = 1$. ¿Qué hacés?
+    opciones:
+      - texto: Resolver $A^TA\,\mathbf{c} = A^T\mathbf{v}$ con los dos vectores como columnas de $A$.
+        correcta: true
+        explicacion: Las ecuaciones normales valen para cualquier base.
+      - texto: Sumar la proyección sobre $\mathbf{u}_1$ y la proyección sobre $\mathbf{u}_2$.
+        explicacion: Eso solo da la proyección si los vectores son ortogonales.
+      - texto: Proyectar primero sobre $\mathbf{u}_1$ y el resultado sobre $\mathbf{u}_2$.
+        explicacion: Termina en un punto de la recta de $\mathbf{u}_2$, que en general no es el más cercano del plano.
+      - texto: Restarle a $\mathbf{v}$ sus proyecciones sobre $\mathbf{u}_1$ y $\mathbf{u}_2$.
+        explicacion: Con base ortogonal eso daría el resto, no la proyección; y acá la base no lo es.
+    fuente: ila
+  - id: e-orden-diagonalizar
+    tipo: ordenar
+    enunciado: Ordená los pasos para calcular $A^{20}$ diagonalizando una matriz de 2×2 con dos autovalores distintos.
+    pasos:
+      - Plantear det(A − λI) = 0.
+      - Resolver esa ecuación y obtener los dos autovalores.
+      - Para cada autovalor, resolver (A − λI)v = 0.
+      - Armar P con esos autovectores y D con sus autovalores, en el mismo orden.
+      - Calcular la inversa de P.
+      - Elevar D a la 20 y multiplicar P por esa potencia y por la inversa de P.
+    explicacion: Cada paso usa lo que produce el anterior. Los autovalores salen de la ecuación, los autovectores de cada autovalor, y P recién se puede invertir cuando está armada.
+    fuente: ila
+  - id: e-parejas-casos
+    tipo: emparejar
+    enunciado: Uní cada matriz con lo que le pasa a sus autovalores y autovectores.
+    pares:
+      - { izquierda: '$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$', derecha: 'Autovalor repetido y una sola dirección propia' }
+      - { izquierda: '$\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$', derecha: 'Autovalor repetido y todo vector no nulo es propio' }
+      - { izquierda: '$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$', derecha: 'Autovalores complejos: ninguna recta queda fija' }
+      - { izquierda: '$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$', derecha: 'Un autovalor es 0, con autovector (0; 1)' }
+    distractores: ['No tiene autovalores, ni reales ni complejos']
+    explicacion: Toda matriz cuadrada tiene autovalores si se admiten los complejos. La cizalla es la que no se diagonaliza por falta de autovectores.
+    fuente: ila
+
+casos: []
+
+problemas:
+  - id: p-ranking-propio
+    enunciado: |
+      Dibujá una web de 5 páginas en la que cada una tenga al menos un enlace saliente y armá la matriz $A$ (columna $j$: a quién enlaza la página $j$). En Python puro, repetí $\mathbf{x} \leftarrow 0{,}85\,A\mathbf{x} + 0{,}15/5$ desde dos repartos distintos que sumen 1, hasta que dejen de cambiar. Compará el orden con el de contar enlaces entrantes.
+    fuente: bryan
+    ubicacion: "§3 y §4"
+    dificultad: intermedio
+  - id: p-recta-datos
+    enunciado: |
+      Tomá cinco pares de datos tuyos (por ejemplo, tamaño de archivo y segundos de copia). Ajustá una recta resolviendo a mano $A^TA\,\mathbf{x} = A^T\mathbf{b}$ y comprobá que los restos suman 0 y que también da 0 la suma de cada resto por su $x$.
+    fuente: ila
+    ubicacion: "§6.5"
+    dificultad: basico
+  - id: p-repetido-3x3
+    enunciado: |
+      Para $B = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}$, hallá los autovalores, sus multiplicidades y una base de cada autoespacio. Comprobá cada par con $B\mathbf{v} = \lambda\mathbf{v}$ (un autovalor es 4 y el otro está repetido).
+    fuente: ila
+    ubicacion: "§5.4"
+    dificultad: avanzado
+
+trivia:
+  - id: q-traza-det
+    pregunta: Una matriz de 2×2 tiene traza 5 y determinante 6. ¿Cuáles son sus autovalores?
+    opciones:
+      - { texto: "2 y 3", correcta: true }
+      - { texto: "5 y 6" }
+      - { texto: "−2 y −3" }
+      - { texto: "1 y 6" }
+    explicacion: Suman la traza y multiplicados dan el determinante.
+    dificultad: basico
+    fuente: ila
+    ubicacion: "§5.2"
+  - id: q-diagonalizable-repetido
+    pregunta: ¿Cuál de estas matrices NO se puede diagonalizar?
+    opciones:
+      - { texto: "Filas (3, 1) y (0, 3)", correcta: true }
+      - { texto: "Filas (3, 0) y (0, 3)" }
+      - { texto: "Filas (3, 1) y (0, 2)" }
+      - { texto: "Filas (1, 1) y (1, 1)" }
+    explicacion: Tiene 3 repetido y una sola dirección propia. La segunda ya es diagonal, la tercera tiene autovalores distintos y la cuarta es simétrica.
+    dificultad: intermedio
+    fuente: ila
+    ubicacion: "§5.4"
+  - id: q-dimension-plano
+    pregunta: ¿Qué dimensión tiene el subespacio de R³ formado por los vectores con x = y?
+    opciones:
+      - { texto: "2", correcta: true }
+      - { texto: "1" }
+      - { texto: "3" }
+      - { texto: "0" }
+    explicacion: Es un plano. Una base es (1, 1, 0) y (0, 0, 1).
+    dificultad: basico
+    fuente: ila
+    ubicacion: "§2.7"
+  - id: q-potencia-autovector
+    pregunta: Si Av = 2v, ¿cuánto es A aplicada tres veces a v?
+    opciones:
+      - { texto: "8v", correcta: true }
+      - { texto: "6v" }
+      - { texto: "2v" }
+      - { texto: "v elevado al cubo" }
+    explicacion: Cada aplicación multiplica por 2, así que son 2·2·2.
+    dificultad: basico
+    fuente: ila
+    ubicacion: "§5.1"
+  - id: q-pagerank-autovalor
+    pregunta: En PageRank, el vector de puntajes es un autovector de la matriz mezclada con autovalor…
+    opciones:
+      - { texto: "1", correcta: true }
+      - { texto: "0" }
+      - { texto: "0,15" }
+      - { texto: "Igual a la cantidad de páginas" }
+    explicacion: El puntaje es el que queda igual al repartirlo una vez más. 0,15 es la mezcla de saltos al azar.
+    dificultad: intermedio
+    fuente: bryan
+    ubicacion: "§3.1"
+  - id: q-pca-direccion
+    pregunta: En PCA, la primera componente va en la dirección del autovector de la matriz de covarianzas con…
+    opciones:
+      - { texto: "El autovalor más grande", correcta: true }
+      - { texto: "El autovalor más chico" }
+      - { texto: "Autovalor igual a 1" }
+      - { texto: "Autovalor igual a 0" }
+    explicacion: El autovalor mide la variación en esa dirección y se quiere conservar la mayor.
+    dificultad: avanzado
+    fuente: ocw-pca
