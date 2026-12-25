@@ -1,0 +1,268 @@
+titulo: "De 12 a 5 volts sin calentar"
+resumen: "Una fuente de 5 V para tus placas que casi no calienta, comparada contra un regulador lineal, y la respuesta a por qué todos los cargadores son conmutados."
+area: electronica
+temas:
+  - electronica/electronica-de-potencia
+  - electronica/transistores-como-llave
+  - electronica/capacitores-rc-y-rl
+  - electronica/diodos-y-fuentes
+  - senales-control/control-y-pid
+tipo: hardware
+magnitud: mediano
+horas: { min: 14, max: 20 }
+costo: { usdMin: 25, usdMax: 45, fecha: "2026-12", nota: "Estimado sin relevar en tiendas. Sin multímetro ni soldador" }
+dificultad: avanzado
+alimentacion: fuente-hasta-12v
+materiales:
+  - { nombre: "Fuente comercial cerrada de 12 V continua, de 1 a 2 A, con protección de corriente" }
+  - { nombre: "Raspberry Pi Pico con MicroPython y cable USB" }
+  - { nombre: "MOSFET canal P IRF9Z24 (TO-220) y driver TC4426 (DIP-8)", nota: "El TC4426 invierte: con la entrada en 1, el MOSFET conduce" }
+  - { nombre: "Diodo Schottky 1N5822 e inductor de 100 µH, 1,5 A o más de saturación, 0,2 Ω o menos" }
+  - { nombre: "Capacitores: 470 µF 16 V de baja ESR, 220 µF 25 V, 1 µF y tres de 100 nF cerámicos, 0,33 µF" }
+  - { nombre: "Regulador lineal LM7805 con disipador" }
+  - { nombre: "Resistencias de carga: 10 Ω 5 W (o más), 22 Ω 3 W y 47 Ω 2 W" }
+  - { nombre: "Resistencias de 33 kΩ, 10 kΩ (dos) y 10 Ω de 1/4 W" }
+  - { nombre: "Fusible de 1 A con portafusible, protoboard de potencia o placa perforada, borneras" }
+  - { nombre: "Multímetro, anteojos de seguridad y, mejor, un segundo multímetro" }
+prerrequisitos:
+  - "Armar circuitos con MOSFET y leer el patillaje en una hoja de datos"
+  - "Programar una Pico en MicroPython desde Thonny y correr Python en la PC"
+  - "Ley de Ohm, potencia y polaridad de electrolíticos"
+pasos:
+  - id: s-lineal
+    titulo: "Primero el camino fácil: el regulador lineal"
+    detalle: |-
+      Con la fuente desenchufada: +12 V → fusible → entrada del LM7805; 0,33 µF de entrada a masa y 0,1 µF de salida a masa, pegados al regulador; salida → 10 Ω 5 W → masa. Atornillalo a un disipador antes de encender: con 0,5 A quedan $(12-5) \times 0{,}5 = 3{,}5$ W de calor.
+
+      Medí tensión de entrada, corriente de entrada (multímetro en serie, en A), tensión de salida y resistencia real de la carga. El rendimiento es $V_o I_o / (V_i I_i)$, con $I_o = V_o/R$: debería dar cerca de 40 %. Tocá el disipador con cuidado a los dos minutos y anotá. La resistencia de 10 Ω también quema.
+    fuente: lm7805
+  - id: s-calculo
+    titulo: "Calculá el inductor y el capacitor"
+    detalle: |-
+      Una llave, un diodo, una bobina y un capacitor forman un *buck*. En conducción continua, $V_o = D \cdot V_i$; con pérdidas de diodo, $D \approx 0{,}45$. La llave conmuta a 50 kHz. El rizado de corriente en la bobina es $\Delta I = (12-5) \times 0{,}45/(50000 \times 100 \times 10^{-6}) = 0{,}63$ A.
+
+      Por debajo de una carga de $\Delta I/2 = 0{,}31$ A la corriente toca cero en cada ciclo: es la **conducción discontinua**, y ahí la fórmula deja de valer. Con 10 Ω (0,5 A) vas a estar en continua; con 22 y 47 Ω, en discontinua. El pico con 0,5 A es 0,82 A: la bobina tiene que aguantar 1,5 A sin saturarse. El rizado de salida lo manda la resistencia interna del capacitor: $0{,}63 \times 0{,}08 \approx 50$ mV.
+    fuente: slva057
+  - id: s-modelo
+    titulo: "Simulalo antes de soldar"
+    detalle: |-
+      Llave cerrada: la bobina ve 12 V. Abierta: sigue por el diodo, sin volverse negativa. Devuelve tensión, rizado, corrientes y ciclo.
+
+      `modelo.py`:
+
+      ```python
+      VIN, L, C, ESR, F = 12.0, 100e-6, 470e-6, 0.08, 50_000
+      R_LLAVE, R_BOBINA, V_DIODO = 0.28, 0.1, 0.4
+
+      def simular(carga, segundos, d=0.0, regulador=None, pasos=30):
+          dt = 1 / F / pasos
+          i = vc = 0.0
+          salidas, corrientes = [], []
+          periodos = int(segundos * F)
+          for p in range(periodos):
+              vout = (vc + ESR * i) / (1 + ESR / carga)
+              if regulador and p % 50 == 0:
+                  d = regulador.paso(vout, 50 / F)
+              for k in range(pasos):
+                  vout = (vc + ESR * i) / (1 + ESR / carga)
+                  llave = min(max(d * pasos - k, 0.0), 1.0)
+                  v_bobina = llave * (VIN - i * R_LLAVE) - (1 - llave) * V_DIODO
+                  i = max(0.0, i + dt / L * (v_bobina - i * R_BOBINA - vout))
+                  vc += dt / C * (i - vout / carga)
+                  if p >= periodos - 100:
+                      salidas.append(vout)
+                      corrientes.append(i)
+          media = sum(salidas) / len(salidas)
+          return media, max(salidas) - min(salidas), min(corrientes), max(corrientes), d
+      ```
+  - id: s-explorar
+    titulo: "Buscá la conducción discontinua"
+    detalle: |-
+      Mirá la tabla de salida contra ciclo útil con dos cargas. Con 10 Ω y ciclos medianos sigue $12 \times D$ menos las caídas; con 47 Ω la tensión queda **muy por encima**, porque la corriente llega a cero y la bobina deja de promediar. La columna `i mín` en 0 lo delata.
+
+      `explorar.py`:
+
+      ```python
+      import modelo
+
+      for carga in (10, 47):
+          for d in (0.1, 0.2, 0.3, 0.45):
+              v, rizado, imin, imax, _ = modelo.simular(carga, 0.15, d=d)
+              print(f"{carga:3} Ω  D={d:.2f}  {v:5.2f} V  rizado {rizado * 1000:4.0f} mV  i mín {imin:.2f} A")
+      ```
+
+      Corré `python3 explorar.py`. Antes de seguir, escribí qué esperás medir en la placa con cada carga.
+    fuente: slva057
+  - id: s-etapa
+    titulo: "Armá la etapa de potencia"
+    detalle: |-
+      Desenchufado y sin Pico. TC4426: pata 6 a +12 V (con 1 µF y 100 nF a masa, pegados), 3 a masa, 4 a masa, 2 (entrada) con 10 kΩ a masa, 7 (salida) con 10 Ω a la compuerta. IRF9Z24, de frente y con las patas abajo: compuerta, drenador, fuente. **Fuente** a +12 V (después del fusible), con 220 µF y 100 nF a masa; **drenador** al nodo de conmutación.
+
+      1N5822: cátodo (franja) al nodo, ánodo a masa. Bobina del nodo a la salida. 470 µF de salida a masa, franja a masa. Cables cortos y gruesos en el camino fuente, drenador, diodo y masa.
+
+      Conectá la carga de 10 Ω, ponete anteojos y enchufá: con la entrada en 0 el driver tiene que poner 12 V en la compuerta (llave abierta) y la salida queda en 0 V.
+    fuente: tc4426
+  - id: s-abierto
+    titulo: "Lazo abierto, con poca carga y después con la llena"
+    detalle: |-
+      Unir GP15 con la pata 2 del TC4426 y la masa de la Pico con la de la fuente. La Pico se alimenta por USB. Subí este programa y en la consola de Thonny escribí `d(0.1)`, `d(0.2)`…; `d(0)` apaga. El máximo está limitado a 0,6.
+
+      `abierto.py`:
+
+      ```python
+      from machine import Pin, PWM
+
+      pwm = PWM(Pin(15), freq=50_000, duty_u16=0)
+
+      def d(x):
+          pwm.duty_u16(int(min(max(x, 0), 0.6) * 65535))
+      ```
+
+      Empezá con 47 Ω y subí de a 0,05, midiendo la salida; después con 10 Ω. Anotá la tabla y compará con `explorar.py`. Sin carga la salida sube casi a 12 V: nunca quites la resistencia con la llave andando. Si algo zumba fuerte, humea o el fusible salta, desenchufá.
+    fuente: mpy
+  - id: s-control
+    titulo: "El control, separado del hardware"
+    detalle: |-
+      `Regulador` es un control integral: el ciclo útil crece mientras la salida esté por debajo de 5 V y baja si está arriba. No pasa de 0,65. Se apaga y queda apagado si la salida pasa de 6 V, o si manda un ciclo alto y no lee nada (realimentación cortada). No importa nada de la Pico, así que se prueba en la PC.
+
+      `control.py`:
+
+      ```python
+      class Regulador:
+          def __init__(self, objetivo=5.0, ki=1.0, d_max=0.65):
+              self.objetivo, self.ki, self.d_max = objetivo, ki, d_max
+              self.d, self.falla = 0.0, ""
+
+          def paso(self, v, dt):
+              if v > 6.0:
+                  self.falla = "tensión alta"
+              if self.d > 0.55 and v < 1.0:
+                  self.falla = "no hay realimentación"
+              if self.falla:
+                  self.d = 0.0
+                  return 0.0
+              self.d += self.ki * (self.objetivo - v) * dt
+              self.d = min(max(self.d, 0.0), self.d_max)
+              return self.d
+      ```
+  - id: s-pruebas
+    titulo: "Pruebas contra el modelo"
+    detalle: |-
+      Tres cargas entre 0,1 y 0,5 A, dentro de 5 V ± 5 %, con poco rizado, y las dos protecciones.
+
+      `prueba.py`:
+
+      ```python
+      import control, modelo
+
+      for carga in (47, 22, 10):
+          r = control.Regulador()
+          v, rizado, imin, _, _ = modelo.simular(carga, 0.8, regulador=r)
+          print(carga, round(v, 3), round(rizado, 3), round(imin, 2), r.falla)
+          assert 4.75 < v < 5.25 and rizado < 0.1 and not r.falla
+          assert (imin == 0) == (carga > 16)  # menos de 0,31 A: discontinua
+
+      r = control.Regulador()
+      assert r.paso(7, 0.001) == 0 and r.paso(4, 0.001) == 0
+
+      r = control.Regulador()
+      for _ in range(2000):
+          r.paso(0, 0.001)
+      assert r.falla == "no hay realimentación"
+      print("bien")
+      ```
+
+      Corré `python3 prueba.py`. Cambiá en `control.py` el `objetivo - v` por `v - objetivo`: tiene que fallar.
+  - id: s-realimentar
+    titulo: "Cerrá el lazo en la placa"
+    detalle: |-
+      Divisor: 33 kΩ de la salida a GP26, 10 kΩ de GP26 a masa. **Antes** de conectarlo a la Pico, medí con `d(0.3)` y 10 Ω que en el punto medio haya la salida por 10/43 (con 12 V serían 2,8 V, todavía seguro). Copiá `control.py` a la Pico y este `main.py`. Promedia 16 lecturas y actualiza cada milisegundo, aproximadamente. Con Ctrl+C apaga la llave.
+
+      `main.py`:
+
+      ```python
+      from machine import Pin, PWM, ADC
+      import time
+      from control import Regulador
+
+      pwm = PWM(Pin(15), freq=50_000, duty_u16=0)
+      adc = ADC(26)
+      reg, n, antes = Regulador(), 0, time.ticks_us()
+      try:
+          while True:
+              v = sum(adc.read_u16() for _ in range(16)) / 16 * 3.3 / 65535 * 43 / 10
+              ahora = time.ticks_us()
+              dt, antes = time.ticks_diff(ahora, antes) / 1e6, ahora
+              pwm.duty_u16(int(reg.paso(v, dt) * 65535))
+              n += 1
+              if n % 500 == 0:
+                  print(f"{v:.2f} V  D={reg.d:.2f}  {reg.falla}")
+              time.sleep_ms(1)
+      finally:
+          pwm.duty_u16(0)
+      ```
+    fuente: mpy
+  - id: s-comparar
+    titulo: "Compará los dos rendimientos"
+    detalle: |-
+      Con las tres cargas, medí $V_i$, $I_i$, $V_o$ y el valor real de R, y calculá $P_o = V_o^2/R$, $\eta = P_o/(V_i I_i)$. Armá la tabla junto a los números del lineal. El conmutado debería quedar muy por encima (el modelo de pérdidas sugiere 80 a 90 %, sin contar lo que consume la Pico por USB; a 0,1 A baja, porque el driver gasta siempre lo mismo).
+
+      Si la salida no está en 5 V ± 0,25 (la referencia del ADC de la Pico no es muy exacta), medí con el multímetro y ajustá `objetivo` en `Regulador`. Si oscila o zumba, bajá `ki`.
+
+      Compará también la temperatura a los 5 minutos: MOSFET, diodo, bobina y regulador lineal.
+  - id: s-terminar
+    titulo: "Terminala y probala media hora"
+    detalle: |-
+      Pasala a placa perforada con los lazos de corriente cortos, borneras marcadas «12 V IN» y «5 V OUT», fusible accesible y polaridad escrita. Dejá la carga de 10 Ω encendida media hora y medí la salida al principio y al final.
+
+      **Antes de alimentar algo de verdad:** probá los arranques y cortes varias veces con resistencias, mirando que nunca pase de 5,5 V. Aun así, no le enchufes el celular ni nada que te duela romper: un fallo de la llave manda 12 V a la salida. Para alimentar equipos, usá un módulo comercial con protecciones.
+listoCuando:
+  - "`python3 prueba.py` termina con «bien» y falla si invertís el signo del control"
+  - "La fuente entrega 5 V ± 5 % con 47, 22 y 10 Ω (0,1 a 0,5 A), medido con el multímetro"
+  - "Tu tabla muestra al menos 20 puntos de rendimiento por encima del lineal a 0,5 A"
+  - "Mostrás en qué carga aparece la conducción discontinua y por qué la salida cambia"
+seguridad:
+  - "La fuente de 12 V no se abre y nada de 220 V: solo su salida"
+  - "Fusible en el positivo de entrada; probá siempre con resistencias, nunca con tu celular ni con una placa cara"
+  - "Electrolíticos con la polaridad correcta y anteojos al encender: al revés pueden reventar"
+  - "Las resistencias de carga y el regulador lineal queman: apoyalos sobre algo que no se derrita"
+  - "Nunca saques la carga ni cambies cables con la fuente enchufada"
+  - "La Pico se alimenta por USB y solo comparte masa; a sus patas nunca llegan 12 V"
+seguir:
+  - "Pasarla a una placa impresa con plano de masa y ver cómo baja el ruido"
+  - "Hacer un elevador para una tira de LED, con su límite de corriente"
+fuentes:
+  - id: slva057
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: "Understanding Buck Power Stages in Switchmode Power Supplies (SLVA057)"
+    ubicacion: "§2.1 a 2.3: conducción continua, discontinua e inductancia crítica"
+    url: https://www.ti.com/lit/pdf/slva057
+  - id: tc4426
+    tipo: doc-oficial
+    autor: Microchip Technology
+    titulo: "TC4426/TC4427/TC4428, 1.5A Dual High-Speed Power MOSFET Drivers"
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/20001422G.pdf
+  - id: irf9z24
+    tipo: doc-oficial
+    autor: Vishay Siliconix
+    titulo: "IRF9Z24, Power MOSFET (canal P), hoja de datos"
+    url: https://www.vishay.com/docs/91090/91090.pdf
+  - id: 1n5822
+    tipo: doc-oficial
+    autor: Vishay General Semiconductor
+    titulo: "1N5820, 1N5821, 1N5822, hoja de datos"
+    url: https://www.vishay.com/docs/88526/1n5820.pdf
+  - id: lm7805
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: "LM340, LM7805 (SNOSBT0), hoja de datos"
+    ubicacion: "capacitores de entrada y salida, y resistencia térmica"
+    url: https://www.ti.com/lit/ds/symlink/lm7800.pdf
+  - id: mpy
+    tipo: doc-oficial
+    autor: MicroPython
+    titulo: "Quick reference for the RP2"
+    ubicacion: "PWM, ADC y time"
+    url: https://docs.micropython.org/en/latest/rp2/quickref.html
+fechaVerificacion: 2026-12-25
