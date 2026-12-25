@@ -48,3 +48,18 @@ No se usan cifras de los temas radio-satelites-y-gps ni ciencia-argentina.
 | docs.python.org unittest | herramienta de las pruebas (no releída) |
 
 Los perfiles `ANTERIOR` y `NUEVA` de las pruebas son inventados.
+
+## museo-interactivo
+| Fuente | Qué se tomó |
+|---|---|
+| plato.stanford.edu/entries/turing-machine/ (primeros 100.000 caracteres) | definición de la máquina y problema de la parada |
+| courses.cs.vt.edu/cs2506/…/L22.ErrorCodes.pdf (pdftotext) | Hamming (7,4), paridades en 1, 2 y 4. Reemplaza a MacKay, cuyo PDF excede el límite de lectura |
+| computationstructures.org/lectures/cmos | NAND CMOS |
+| rfc-editor.org/rfc/rfc791.txt §1.4 | cada datagrama es independiente |
+| w3.org/WAI/WCAG22/Understanding/keyboard y status-messages | 2.1.1 y 4.1.3 |
+| developer.mozilla.org …/Guide/Modules | servir por HTTP |
+| docs.python.org/3/library/http.server | `--bind 127.0.0.1` |
+| commons.wikimedia.org …/Reusing_content_outside_Wikimedia | licencia y atribución |
+| docs.github.com/en/pages …/creating-a-github-pages-site | sitio público; repositorio público en plan gratuito; hasta 10 min |
+
+De la sala argentina solo se nombra Clementina (sin fechas ni cifras). Probado con Node y un DOM simulado; **no se vio en un navegador**, ni con lector de pantalla, ni se publicó.
