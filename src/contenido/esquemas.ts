@@ -114,7 +114,9 @@ export const esAcademica = (f: Fuente): boolean =>
   !f.verMas && (f.tipo === 'libro' || ((f.tipo === 'articulo' || f.tipo === 'curso-abierto') && f.academica));
 
 // ---------- Materias UNLaM de anclaje ----------
-const carrera = z.enum(['ing-informatica', 'lic-gestion-tecnologia', 'ing-electronica']);
+const carrera = z.enum(['ing-informatica', 'lic-gestion-tecnologia', 'ing-electronica'], {
+  error: 'carrera: "ing-informatica", "lic-gestion-tecnologia" o "ing-electronica"',
+});
 /** 4 dígitos, o E01 a E37 (Electrónica: el plan no trae códigos, se usa el número de orden). */
 const codigoMateria = z.string().regex(/^(\d{4}|E(0[1-9]|[12]\d|3[0-7]))$/, 'código de materia: 4 dígitos ("3651") o E01 a E37');
 /** En el plan además hay códigos de 3 dígitos (las transversales). */
@@ -390,10 +392,11 @@ export const esquemaMateriaPlan = z
     exigeCobertura: z.boolean(),
     programa: url.optional(),
     correlativas: z.array(codigoPlan).default([]),
-    motivo: z.enum(['idioma', 'computacion-transversal', 'practica', 'taller', 'electiva', 'proyecto-final', 'solo-por-nombre', 'programa-sin-relevar', 'programa-no-publicado']).optional(),
+    motivo: z.enum(['idioma', 'computacion-transversal', 'practica', 'taller', 'electiva', 'proyecto-final', 'fuera-de-alcance', 'solo-por-nombre', 'programa-sin-relevar', 'programa-no-publicado']).optional(),
   })
   .superRefine((m, ctx) => {
     if (m.exigeCobertura && !m.programa) ctx.addIssue({ code: 'custom', path: ['programa'], message: 'una materia que exige cobertura lleva la URL de su programa' });
+    if (m.codigo.startsWith('E') !== (m.carrera === 'ing-electronica')) ctx.addIssue({ code: 'custom', path: ['codigo'], message: 'los códigos E01 a E37 son de Electrónica (carrera: ing-electronica) y solo de ella' });
     if (!m.exigeCobertura && !m.motivo) ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'decí por qué no se exige cobertura' });
   });
 export type MateriaPlan = z.infer<typeof esquemaMateriaPlan>;

@@ -1,0 +1,290 @@
+titulo: "El sistema solar y la historia, a escala en tu cuadra"
+resumen: "Marcar planetas y dos siglos de computación en tu vereda, hacer adivinar antes de mostrar y sentir con los pies los ceros. Las horas suponen que intentás cada paso antes de mirar el código."
+area: cultura-general
+temas:
+  - cultura-general/ordenes-de-magnitud
+  - cultura-general/historia-de-la-computacion
+  - cultura-general/historia-de-internet
+tipo: datos
+magnitud: chico
+horas: { min: 2, max: 4 }
+costo: { usdMin: 0, usdMax: 5, fecha: "2026-12", nota: "Tiza y papel; la cinta métrica, prestada. Estimación sin relevar precios. Se supone que ya tenés PC y celular" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Python 3.8 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Una pelota que haga de Sol", nota: "Una de fútbol ronda los 22 cm; medí la tuya" }
+  - { nombre: "Cinta métrica (la más larga que consigas)" }
+  - { nombre: "Tiza o cinta de papel, y papelitos para las fichas" }
+  - { nombre: "Celular con un mapa que mida distancias" }
+prerrequisitos:
+  - "Correr un programa de Python desde la terminal"
+  - "Dividir y usar una regla de tres"
+pasos:
+  - id: s-cuadra
+    titulo: "Medí tu cuadra y tu paso"
+    detalle: |-
+      Elegí una vereda tranquila, de una esquina a la otra, **sin cruzar la calle** y sin marcar paredes ni entradas ajenas. Medí su largo: con la cinta, por tramos, o con el mapa del celular.
+
+      Después calibrá tu paso: marcá 10 m con la cinta, caminalos con paso normal y contá. Si fueron 14 pasos, cada uno mide 10 / 14 = 0,71 m. Sirve para marcar lejos sin estirar la cinta veinte veces. Tiene un error de varios metros cada cien, que para este uso alcanza.
+  - id: s-escala
+    titulo: "Escribí el programa de la escala"
+    detalle: |-
+      `escala.py`, en una carpeta nueva. Una escala es una sola división: cuántos km reales representa cada metro de vereda.
+
+      ```python
+      import sys
+
+      SOL_KM = 1_391_400  # diámetro: 2 × 695.700 km
+      # nombre, diámetro en km, distancia media al Sol en millones de km
+      PLANETAS = [("Mercurio", 4879, 57.9), ("Venus", 12104, 108.2), ("Tierra", 12756, 149.6),
+                  ("Marte", 6792, 228.0), ("Júpiter", 142984, 778.5), ("Saturno", 120536, 1432.0),
+                  ("Urano", 51118, 2867.0), ("Neptuno", 49528, 4515.0)]
+      PROXIMA_KM = 40_208_000_000_000  # la estrella más cercana
+
+
+      def calcular(sol_cm):
+          km_por_m = SOL_KM / (sol_cm / 100)
+          filas = [(n, d / km_por_m * 1000, r * 1e6 / km_por_m) for n, d, r in PLANETAS]
+          return filas, PROXIMA_KM / km_por_m / 1000  # (mm, m) por planeta; y km
+      ```
+    fuente: nasa-planetas
+  - id: s-tabla
+    titulo: "Que imprima la tabla"
+    detalle: |-
+      Sumá a `escala.py`:
+
+      ```python
+      if __name__ == "__main__":
+          try:
+              sol, cuadra = (float(a.replace(",", ".")) for a in sys.argv[1:])
+          except ValueError:
+              sys.exit("Uso: python3 escala.py SOL_EN_CM CUADRA_EN_M")
+          if not (sol > 0 and cuadra > 0):
+              sys.exit("Las dos medidas tienen que ser mayores que cero")
+          filas, proxima = calcular(sol)
+          for nombre, mm, m in filas:
+              lugar = "entra" if m <= cuadra else "NO entra"
+              print(f"{nombre:9} {mm:6.2f} mm  a {m:7.1f} m  {lugar}")
+          print(f"Próxima Centauri: a {proxima:.0f} km")
+          maximo = cuadra * SOL_KM / 4515e6 * 100
+          print(f"Para que entre Neptuno, el Sol mide hasta {int(maximo * 10) / 10} cm")
+      ```
+
+      Corré `python3 escala.py 22 100` (en Windows, `py`). Con una pelota de 22 cm y una cuadra de 100 m: Mercurio a 9,2 m, Venus a 17,1, la Tierra a 23,7 (y mide 2 mm, un grano de mostaza) y Marte a 36,1. Júpiter cae a 123 m: ahí se te terminó la cuadra. Neptuno, a 714 m.
+  - id: s-marcar
+    titulo: "Primera pasada: la pelota en la esquina"
+    detalle: |-
+      Poné la pelota en una esquina y marcá, siempre midiendo **desde la pelota**, los planetas que entran. En cada marca, un papel con el nombre y una miga o un punto dibujado del tamaño de la columna «mm».
+
+      Para Júpiter y los que siguen no camines midiendo: marcalos en el mapa del celular, con la herramienta de medir distancias, y anotá qué lugar conocido hay a esa distancia.
+
+      Son distancias medias: los planetas no están alineados, cada uno anda por su lado de la órbita.
+  - id: s-chica
+    titulo: "Segunda pasada: que entre todo"
+    detalle: |-
+      El programa te dice hasta qué tamaño puede tener el Sol para que Neptuno quede en tu cuadra. Con 100 m son 3,0 cm: una bolita o una nuez. Corré de nuevo el programa con el Sol que te dio y el largo de tu cuadra (con 100 m, `python3 escala.py 3 100`) y marcá los ocho: con esas medidas Neptuno queda a 97,3 m.
+
+      El precio se ve en la columna de tamaños: la Tierra ahora mide 0,28 mm, un punto de birome fina, y Júpiter 3 mm. No hay una escala en la que los planetas se vean cómodos **y** las distancias entren en la vereda: casi todo es espacio vacío. Anotá esa frase con tus palabras.
+  - id: s-estrella
+    titulo: "Ubicá la estrella más cercana"
+    detalle: |-
+      Volvé a la pelota de 22 cm. El programa dice que Próxima Centauri queda a 6357 km: casi el radio de la Tierra, que es de unos 6370 km. Con el medidor del mapa, desde tu esquina, buscá una ciudad que esté más o menos a esa distancia y anotala.
+
+      En todo ese camino, a esta escala, no hay ninguna otra estrella: tu pelota en la esquina y la primera vecina allá.
+    fuente: nasa-proxima
+  - id: s-tira
+    titulo: "Armá la tira de la computación"
+    detalle: |-
+      Otra escala: **1 m por década**, desde 1801. `tira.py`:
+
+      ```python
+      HECHOS = [(1801, "Telar de Jacquard con tarjetas perforadas"),
+                (1843, "Notas de Ada Lovelace sobre la máquina de Babbage"),
+                (1890, "Censo de EE. UU. tabulado con tarjetas de Hollerith"),
+                (1945, "ENIAC terminada: unas 18.000 válvulas"),
+                (1948, "La Baby de Manchester corre un programa guardado"),
+                (1969, "Primer mensaje en ARPANET"),
+                (1971, "Intel 4004, un procesador en un chip"),
+                (1983, "Fecha fijada para que ARPANET pase a TCP/IP"),
+                (1989, "Propuesta de la web"),
+                (2007, "iPhone")]
+
+
+      def metros(anio):
+          return (anio - 1801) / 10
+
+
+      if __name__ == "__main__":
+          try:
+              with open("tira.txt", "x", encoding="utf-8") as f:
+                  for anio, que in HECHOS:
+                      print(f"{metros(anio):5.1f} m  {anio}  {que}", file=f)
+          except FileExistsError:
+              raise SystemExit("Ya existe tira.txt: renombralo antes")
+          print(open("tira.txt", encoding="utf-8").read())
+      ```
+  - id: s-fichas
+    titulo: "Comprobá cada hecho y marcá la tira"
+    detalle: |-
+      Antes de escribir una ficha, abrí su fuente (están al final, una por hecho) y confirmá el año. Podés cambiar hechos por otros que te importen, siempre con fuente.
+
+      Marcá la tira en la vereda con un papel por hecho. La última marca, el iPhone, queda a 20,6 m, y 2026 a 22,5 m. Mirala desde la punta: entre el telar y el censo hay casi 9 m con solo tres marcas; entre la ENIAC y hoy se amontonan siete en 8,1 m.
+
+      Ojo al contarlo: la tira muestra **cuándo** pasó cada cosa, no cuánto cambió. Y los huecos son de tu lista de diez, no años en que no pasó nada.
+  - id: s-numeros
+    titulo: "Entendé el número que te contestan"
+    detalle: |-
+      Acá «6.000» suele querer decir seis mil, y `float("6.000")` da 6. `numero.py`:
+
+      ```python
+      import re
+
+
+      def leer_numero(texto):
+          """'6000' y '6.000' son seis mil; '6,5' es seis y medio. None si hay duda."""
+          t = texto.strip()
+          miles = r"[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]+)?"
+          if not re.fullmatch(miles + r"|[0-9]+(,[0-9]+)?", t):
+              return None
+          return float(t.replace(".", "").replace(",", "."))
+
+
+      def preguntar(texto):
+          """Insiste hasta tener un número mayor que cero y sin dudas."""
+          while True:
+              dicho = input(texto + " ").strip()
+              valor = leer_numero(dicho)
+              if not valor:
+                  print("No me queda claro: 6000 o 6.000 es seis mil; decimales con coma")
+              elif "." not in dicho or not input(f"Entiendo {f'{valor:.10g}'.replace('.', ',')}. Enter si está bien, n si no: "):
+                  return valor, dicho
+      ```
+
+      Los puntos solo valen como separadores de miles, de a tres cifras, y los decimales van con coma. «6.5», «6 000» o «mil» dan `None`: ante la duda, el programa vuelve a preguntar en vez de adivinar.
+
+  - id: s-adivinar
+    titulo: "Hacé adivinar antes de mostrar"
+    detalle: |-
+      `adivinar.py`, al lado de `escala.py` y `numero.py`. Si tu pelota no mide 22 cm, cambiá los dos 22 por tu medida. Usalo antes de que la persona vea las marcas:
+
+      ```python
+      import sys
+
+      from escala import calcular
+      from numero import preguntar
+
+      filas, proxima = calcular(22)
+      PREGUNTAS = [("La Tierra, si el Sol es una pelota de 22 cm: ¿cuántos mm?", filas[2][1]),
+                   ("¿A cuántos metros de la pelota va Neptuno?", filas[7][2]),
+                   ("¿Y la estrella más cercana, en km?", proxima)]
+
+      if len(sys.argv) != 2:
+          sys.exit("Uso: python3 adivinar.py NOMBRE_DEL_ARCHIVO")
+      try:
+          salida = open(sys.argv[1], "x", encoding="utf-8")
+      except FileExistsError:
+          sys.exit("Ese archivo ya existe: elegí otro nombre")
+      with salida:
+          for texto, real in PREGUNTAS:
+              valor, dicho = preguntar(texto)
+              error = f"{max(valor / real, real / valor):.1f}".replace(".", ",")
+              es = f"{real:.4g}".replace(".", ",")
+              print(f"{texto} dijo {dicho}, es {es}: {error} veces de diferencia", file=salida)
+          print("Listo: abrí el archivo recién ahora")
+      ```
+  - id: s-contar
+    titulo: "Hacé el recorrido"
+    detalle: |-
+      Corré `python3 adivinar.py prueba1.txt` con alguien, y recién después caminen juntos las marcas: primero las de la pelota grande, que son las de las preguntas, y después las de la chica. Contá como mal adivinado «por más de un orden de magnitud» lo que difiera más de 10 veces en el archivo.
+
+      Pedile que te explique la que peor le salió. Si la explicación es «porque los números son grandes», seguí: ¿cuántas cuadras son 714 m?, ¿cuántas veces entra la pelota entre ella y la Tierra? Respuesta a la segunda: unas 108 (23,7 m / 0,22 m).
+
+      Al terminar, juntá los papeles y borrá lo que se pueda.
+listoCuando:
+  - "Los ocho planetas están marcados en tu cuadra con la escala chica, medidos desde el mismo Sol"
+  - "La tira tiene diez hechos en su lugar y abriste la fuente de cada uno"
+  - "Alguien contestó las tres preguntas antes de ver las marcas, hizo el recorrido y te explicó con sus palabras la que peor le salió"
+seguridad:
+  - "Solo en la vereda: no cruces midiendo ni estires la cinta a través de la calle o de una entrada de autos, y no la dejes tendida donde alguien tropiece"
+  - "Con chicos, un adulto al lado todo el recorrido"
+  - "Si hablás del Sol de verdad: no se mira directo, y menos con lupa, binocular o cámara"
+seguir:
+  - "La misma tira con tiempos de computadora: si un nanosegundo es un paso, ¿a cuánto queda una lectura de disco?"
+  - "Sumar el cinturón de asteroides o Plutón (5906,4 millones de km, 2376 km de diámetro) y ver cuánto más hay que caminar"
+  - "Rehacer la tira solo con hechos de la computación argentina, con sus fuentes"
+fuentes:
+  - id: nasa-planetas
+    tipo: doc-oficial
+    autor: NASA NSSDCA
+    titulo: "Planetary Fact Sheet (metric)"
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+    ubicacion: "filas Diameter y Distance from Sun"
+  - id: nasa-sol
+    tipo: doc-oficial
+    autor: NASA NSSDCA
+    titulo: "Sun Fact Sheet"
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html
+    ubicacion: "Volumetric mean radius"
+  - id: nasa-proxima
+    tipo: doc-oficial
+    autor: "NASA, Imagine the Universe"
+    titulo: "The Nearest Star"
+    url: https://imagine.gsfc.nasa.gov/features/cosmic/nearest_star_info.html
+  - id: nasa-tierra
+    tipo: doc-oficial
+    autor: NASA NSSDCA
+    titulo: "Earth Fact Sheet"
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  - id: chm-jacquard
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "The Storage Engine: 1801, punched cards control Jacquard loom"
+    url: https://www.computerhistory.org/storageengine/punched-cards-control-jacquard-loom/
+  - id: lovelace
+    tipo: articulo
+    autor: "Ada Lovelace (traducción y notas sobre un artículo de L. F. Menabrea)"
+    titulo: "Sketch of the Analytical Engine invented by Charles Babbage"
+    edicion: "Scientific Memoirs, 1843"
+    url: https://psychclassics.yorku.ca/Lovelace/lovelace.htm
+  - id: censo
+    tipo: doc-oficial
+    autor: U.S. Census Bureau
+    titulo: "The Hollerith Machine"
+    url: https://www.census.gov/about/history/bureau-history/census-innovations/technology/hollerith-machine.html
+  - id: eniac
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "Revolution: ENIAC"
+    url: https://www.computerhistory.org/revolution/birth-of-the-computer/4/78
+  - id: baby
+    tipo: doc-oficial
+    autor: University of Manchester
+    titulo: "The Manchester Small Scale Experimental Machine, the Baby"
+    url: https://curation.cs.manchester.ac.uk/computer50/www.computer50.org/mark1/new.baby.html
+  - id: ucla
+    tipo: doc-oficial
+    autor: Leonard Kleinrock, UCLA
+    titulo: "The Day the Infant Internet Uttered its First Words"
+    url: https://www.lk.cs.ucla.edu/internet_first_words.html
+  - id: chm-4004
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "1971, microprocessor integrates CPU function onto a single chip"
+    url: https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/
+  - id: rfc801
+    tipo: doc-oficial
+    autor: Jon Postel (IETF)
+    titulo: "RFC 801, NCP/TCP Transition Plan"
+    url: https://www.rfc-editor.org/rfc/rfc801.txt
+    ubicacion: "The General Plan"
+  - id: web
+    tipo: doc-oficial
+    autor: Tim Berners-Lee (CERN)
+    titulo: "Information Management: A Proposal"
+    url: https://www.w3.org/History/1989/proposal.html
+  - id: iphone
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "Timeline of Computer History: 2007"
+    url: https://www.computerhistory.org/timeline/2007/
+fechaVerificacion: 2026-12-25

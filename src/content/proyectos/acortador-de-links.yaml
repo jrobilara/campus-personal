@@ -1,0 +1,483 @@
+titulo: "Un acortador de links que aguante"
+resumen: "Links cortos propios, guardados en SQLite: validar destinos, soportar pedidos a la vez y medir si una caché ayuda de verdad. Las horas suponen que intentás cada paso antes de mirar el código."
+area: arquitecturas
+temas:
+  - arquitecturas/apis
+  - arquitecturas/escalabilidad-balanceo-cache
+  - analisis-datos/modelo-relacional
+  - redes-seguridad/http-y-tls
+  - informatica/estructuras-de-datos
+tipo: software
+magnitud: mediano
+horas: { min: 12, max: 16 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC y celular" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Celular en tu mismo wifi, para el QR", opcional: true }
+prerrequisitos:
+  - "Programar funciones y clases en Python"
+  - "Saber qué son una tabla, una clave primaria y un pedido HTTP"
+pasos:
+  - id: s-contrato
+    titulo: "Escribí el contrato y armá la tabla"
+    detalle: |-
+      Antes del código, escribí en `openapi.yaml` (formato OpenAPI) qué promete tu API: `POST /links` recibe `url` y, si querés, `codigo`, pide una ficha y contesta 201, 400, 401, 405, 409 o 429; `GET /{codigo}` contesta 302 o 404. Después, en una carpeta nueva, guardalo como `base.py`. La clave primaria ya es el índice por el que se busca.
+
+      ```python
+      import re, secrets, sqlite3, threading, time
+      from urllib.parse import urlsplit
+
+      LETRAS = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+      class Ocupado(Exception):
+          pass
+
+      def abrir(ruta):
+          con = sqlite3.connect(ruta, timeout=5)
+          con.execute("PRAGMA journal_mode=WAL")
+          con.execute("CREATE TABLE IF NOT EXISTS links (codigo TEXT PRIMARY KEY, "
+                      "url TEXT NOT NULL, visitas INTEGER NOT NULL DEFAULT 0)")
+          return con
+
+      def nuevo_codigo(largo=7):
+          return "".join(secrets.choice(LETRAS) for _ in range(largo))
+
+      ```
+    fuente: openapi
+  - id: s-validar
+    titulo: "Aceptá solo direcciones sanas"
+    detalle: |-
+      A continuación. Se miran los caracteres antes de interpretar: un salto de línea en `Location` podría colar otro encabezado. Un `usuario@` adelante sirve para disfrazar el sitio. Esto no sabe si el destino es una estafa.
+
+      ```python
+      def validar(url):
+          """Devuelve la dirección si se puede usar; si no, levanta ValueError."""
+          if not isinstance(url, str) or not 0 < len(url) <= 2000:
+              raise ValueError("falta la dirección o es demasiado larga")
+          if any(not "!" <= c <= "~" for c in url) or "\\" in url:
+              raise ValueError("sin espacios, saltos de línea, acentos ni barras invertidas")
+          partes = urlsplit(url)
+          if partes.scheme not in ("http", "https") or not partes.hostname:
+              raise ValueError("tiene que ser http:// o https:// con un sitio")
+          if "@" in partes.netloc:
+              raise ValueError("sin usuario ni clave adelante del sitio")
+          partes.port                    # un puerto imposible también es ValueError
+          return url
+
+      ```
+    fuente: owasp-redir
+  - id: s-crear
+    titulo: "Crear, buscar y contar, aunque pidan dos a la vez"
+    detalle: |-
+      A continuación. No se pregunta si el código existe: se intenta insertar y la base rechaza al segundo.
+
+      ```python
+      def crear(con, url, codigo=None, generar=nuevo_codigo):
+          validar(url)
+          if codigo is not None:
+              if not isinstance(codigo, str) or not re.fullmatch("[A-Za-z0-9-]{4,30}", codigo):
+                  raise ValueError("el código va con 4 a 30 letras, números o guiones")
+          for _ in range(5):
+              candidato = codigo or generar()
+              try:
+                  with con:              # la clave primaria decide quién llegó primero
+                      con.execute("INSERT INTO links (codigo, url) VALUES (?, ?)", (candidato, url))
+                  return candidato
+              except sqlite3.IntegrityError:
+                  if codigo:
+                      raise Ocupado(codigo) from None
+          raise Ocupado("cinco choques seguidos: hacé el código más largo")
+
+      def buscar(con, codigo):
+          fila = con.execute("SELECT url FROM links WHERE codigo = ?", (codigo,)).fetchone()
+          return fila[0] if fila else None
+
+      def contar(con, codigo, cuantas=1):
+          with con:                      # que sume la base
+              con.execute("UPDATE links SET visitas = visitas + ? WHERE codigo = ?", (cuantas, codigo))
+
+      ```
+    fuente: sqlite-wal
+  - id: s-limite
+    titulo: "Limitá los pedidos, y hacé la cuenta de los códigos"
+    detalle: |-
+      Fin de `base.py`.
+
+      ```python
+      class Limite:
+          """A lo sumo 'tope' pedidos por minuto y por origen (en este proceso)."""
+          def __init__(self, tope):
+              self.tope, self.vistos, self.candado = tope, {}, threading.Lock()
+
+          def demasiados(self, quien):
+              with self.candado:
+                  ahora = time.monotonic()
+                  recientes = [t for t in self.vistos.get(quien, []) if ahora - t < 60]
+                  self.vistos[quien] = recientes + [ahora]
+                  return len(recientes) >= self.tope
+      ```
+
+      Un código tiene 7 símbolos de 57 (sin 0, O, 1, l ni I), sacados con `secrets`: hay 57 a la 7, unos 1,95 billones. Con 10.000 links, la chance de que alguna vez choquen dos ronda 1 en 39.100 (y si pasa, se reintenta); la de adivinar uno probando al azar es 1 en 195 millones por intento. Un código elegido por vos, como `promo`, sí se adivina. No adivinable no es secreto: quien ve el link, entra.
+    fuente: secrets
+  - id: s-servidor
+    titulo: "El servidor: cómo contesta"
+    detalle: |-
+      Guardalo como `acortador.py`.
+
+      ```python
+      import json, os, secrets, sys, time
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+      import base
+
+      def armar(puerto, ruta, ficha, host="127.0.0.1", solo_redirigir=False, cache=False, por_minuto=30):
+          base.abrir(ruta).close()
+          memoria, limite = {}, base.Limite(por_minuto)
+
+          class Pedido(BaseHTTPRequestHandler):
+              timeout = 10                    # corta al que se queda callado
+              def contestar(self, codigo, cuerpo, extra=()):
+                  datos = json.dumps(cuerpo, ensure_ascii=False).encode()
+                  self.send_response(codigo)
+                  self.send_header("Content-Type", "application/json")
+                  self.send_header("Content-Length", str(len(datos)))
+                  self.send_header("Cache-Control", "no-store")
+                  for cabecera in extra:
+                      self.send_header(*cabecera)
+                  self.end_headers()
+                  self.wfile.write(datos)
+
+      ```
+    fuente: py-http
+  - id: s-post
+    titulo: "Crear un link: primero, quién pide"
+    detalle: |-
+      A continuación, dentro de la clase. El límite va antes de mirar la ficha, así también frena a quien prueba fichas. `compare_digest` compara sin delatar por el tiempo cuánto acertaste. La ficha la generás una vez con `python3 -c "import secrets; print(secrets.token_urlsafe(24))"`.
+
+      ```python
+              def do_POST(self):
+                  if solo_redirigir:
+                      return self.contestar(405, {"error": "esta copia solo redirige"}, [("Allow", "GET")])
+                  if self.path != "/links":
+                      return self.contestar(404, {"error": "no existe"})
+                  if limite.demasiados(self.client_address[0]):
+                      return self.contestar(429, {"error": "probá en un minuto"}, [("Retry-After", "60")])
+                  dada = self.headers.get("Authorization", "").encode("latin-1")
+                  if not secrets.compare_digest(dada, f"Bearer {ficha}".encode()):
+                      return self.contestar(401, {"error": "falta la ficha"}, [("WWW-Authenticate", "Bearer")])
+      ```
+    fuente: secrets
+  - id: s-post-2
+    titulo: "Crear un link: después, qué pide"
+    detalle: |-
+      A continuación. Lo mal formado es 400 y el código repetido, 409.
+
+      ```python
+                  try:
+                      largo = int(self.headers.get("Content-Length", ""))
+                      if not 0 < largo <= 4096:
+                          raise ValueError("cuerpo vacío o enorme")
+                      pedido = json.loads(self.rfile.read(largo))
+                      if not isinstance(pedido, dict):
+                          raise ValueError("va un objeto JSON")
+                      con = base.abrir(ruta)
+                      try:
+                          codigo = base.crear(con, pedido.get("url"), pedido.get("codigo"))
+                      finally:
+                          con.close()
+                  except ValueError as e:
+                      return self.contestar(400, {"error": str(e)})
+                  except base.Ocupado:
+                      return self.contestar(409, {"error": "ese código ya existe"})
+                  publica = os.environ.get("BASE", f"http://127.0.0.1:{self.server.server_port}/")
+                  self.contestar(201, {"codigo": codigo, "corto": publica + codigo})
+
+      ```
+  - id: s-get
+    titulo: "Redirigir, con caché opcional"
+    detalle: |-
+      A continuación. Es 302 y no 301: un 301 el navegador puede guardarlo, y no contarías las visitas ni podrías dar de baja el link. La caché guarda 60 s y es de cada proceso. `DEMORA` simula una base lejana.
+
+      ```python
+              def do_GET(self):
+                  codigo = self.path.strip("/")
+                  url, vence = memoria.get(codigo, (None, 0))
+                  con = base.abrir(ruta)
+                  try:
+                      if not cache or time.monotonic() > vence:
+                          time.sleep(float(os.environ.get("DEMORA", "0")))     # base lejana, simulada
+                          url = base.buscar(con, codigo)
+                          if url and cache:
+                              memoria[codigo] = (url, time.monotonic() + 60)
+                      if not url:
+                          return self.contestar(404, {"error": "no existe"})
+                      base.contar(con, codigo)
+                  finally:
+                      con.close()
+                  self.contestar(302, {"destino": url}, [("Location", url)])
+
+              def log_message(self, *a):
+                  pass
+
+          return ThreadingHTTPServer((host, puerto), Pedido)
+      ```
+    fuente: rfc9110
+  - id: s-main
+    titulo: "Arrancalo y creá tu primer link"
+    detalle: |-
+      Fin del archivo. En Windows, `py`.
+
+      ```python
+
+      def main():
+          if len(sys.argv) < 2:
+              sys.exit("uso: acortador.py <puerto> [--cache] [--solo-redirigir]")
+          puerto, solo = int(sys.argv[1]), "--solo-redirigir" in sys.argv
+          host = os.environ.get("HOST", "127.0.0.1")
+          ficha = os.environ.get("FICHA", "")
+          if len(ficha) < 20 and not solo:
+              sys.exit("definí FICHA con 20 caracteres o más")
+          if host != "127.0.0.1" and not solo:
+              sys.exit("fuera de 127.0.0.1 solo con --solo-redirigir")
+          servidor = armar(puerto, "links.db", ficha, host, solo, "--cache" in sys.argv)
+          print(f"en http://{host}:{puerto}/  (Ctrl+C para cortar)")
+          try:
+              servidor.serve_forever()
+          except KeyboardInterrupt:
+              pass
+
+      if __name__ == "__main__":
+          main()
+      ```
+
+      Definí `FICHA` en dos terminales; en una, `python3 acortador.py 8802`, y en la otra:
+
+      ```
+      export FICHA=LA-QUE-GENERASTE      # PowerShell: $env:FICHA="..."
+      python3 -c "import urllib.request as u,os,json; d=json.dumps({'url':'https://example.org/'}).encode(); print(u.urlopen(u.Request('http://127.0.0.1:8802/links',d,{'Authorization':'Bearer '+os.environ['FICHA']})).read())"
+      ```
+  - id: s-prueba
+    titulo: "Pruebas, parte 1"
+    detalle: |-
+      Guardalo como `test_acortador.py`. Cada prueba usa un servidor y una base descartables.
+
+      ```python
+      import http.client, json, os, tempfile, threading, unittest
+      import base
+      from acortador import armar
+
+      FICHA = "ficha-de-prueba-bien-larga"
+
+      class Acortador(unittest.TestCase):
+          def setUp(self):
+              self.carpeta = tempfile.TemporaryDirectory()
+              self.ruta = os.path.join(self.carpeta.name, "links.db")
+              self.servidor = armar(0, self.ruta, FICHA)
+              threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
+
+          def tearDown(self):
+              self.servidor.shutdown()
+              self.servidor.server_close()
+              self.carpeta.cleanup()
+
+          def pedir(self, metodo, camino, cuerpo=None, ficha=FICHA):
+              c = http.client.HTTPConnection("127.0.0.1", self.servidor.server_port, timeout=10)
+              try:
+                  c.request(metodo, camino, cuerpo and json.dumps(cuerpo),
+                            {"Authorization": "Bearer " + ficha})
+                  r = c.getresponse()
+                  return r.status, r.getheader("Location"), json.loads(r.read())
+              finally:
+                  c.close()
+
+      ```
+  - id: s-prueba-2
+    titulo: "Pruebas, parte 2: lo que anda y lo que no entra"
+    detalle: |-
+      A continuación:
+
+      ```python
+          def test_crear_redirigir_y_contar(self):
+              estado, _, datos = self.pedir("POST", "/links", {"url": "https://example.org/apunte"})
+              self.assertEqual(estado, 201)
+              estado, destino, _ = self.pedir("GET", "/" + datos["codigo"])
+              self.assertEqual((estado, destino), (302, "https://example.org/apunte"))
+              con = base.abrir(self.ruta)
+              self.assertEqual(con.execute("SELECT visitas FROM links").fetchone(), (1,))
+              con.close()
+
+          def test_rechaza_lo_que_no_va(self):
+              for url in ("javascript:alert(1)", "ftp://example.org", "//example.org",
+                          "https://banco.example@malo.example", "https://a.example/\r\nX-Otro: 1",
+                          "https://a.example:99999", "https:///sin-sitio", 7):
+                  with self.subTest(url=url):
+                      self.assertEqual(self.pedir("POST", "/links", {"url": url})[0], 400)
+              self.assertEqual(self.pedir("POST", "/links", {"url": "https://a.example"}, "otra")[0], 401)
+              self.assertEqual(self.pedir("GET", "/noexiste")[0], 404)
+
+      ```
+  - id: s-prueba-3
+    titulo: "Pruebas, parte 3: ocho a la vez"
+    detalle: |-
+      Al final. Corré `python3 test_acortador.py`: tienen que pasar 5.
+
+      ```python
+          def test_dos_piden_el_mismo_codigo_a_la_vez(self):
+              juntos, estados = threading.Barrier(8), []
+              def uno(i):
+                  juntos.wait()
+                  estados.append(self.pedir("POST", "/links",
+                                 {"url": f"https://example.org/{i}", "codigo": "promo"})[0])
+              hilos = [threading.Thread(target=uno, args=(i,)) for i in range(8)]
+              for h in hilos:
+                  h.start()
+              for h in hilos:
+                  h.join()
+              self.assertEqual(sorted(estados), [201] + [409] * 7)
+
+          def test_choque_de_codigo_al_azar(self):
+              con = base.abrir(self.ruta)
+              salidas = iter(["AAAAAAA", "AAAAAAA", "BBBBBBB"])
+              base.crear(con, "https://a.example", generar=lambda: next(salidas))
+              self.assertEqual(base.crear(con, "https://b.example", generar=lambda: next(salidas)), "BBBBBBB")
+              con.close()
+
+          def test_limite_por_minuto(self):
+              estados = [self.pedir("POST", "/links", {"url": "https://a.example"})[0] for _ in range(31)]
+              self.assertEqual(estados[-2:], [201, 429])
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+  - id: s-carrera
+    titulo: "Rompé el contador a propósito"
+    detalle: |-
+      Guardalo como `carrera.py` y corrélo. En una corrida, de 200 visitas, leer y escribir aparte dejó 25; sumar en la base, 200.
+
+      ```python
+      import os, tempfile, threading, time
+      import base
+
+      def mal(con, codigo):
+          n = con.execute("SELECT visitas FROM links WHERE codigo = ?", (codigo,)).fetchone()[0]
+          time.sleep(0.001)          # agranda el hueco
+          with con:
+              con.execute("UPDATE links SET visitas = ? WHERE codigo = ?", (n + 1, codigo))
+
+      with tempfile.TemporaryDirectory() as carpeta:
+          for nombre, funcion in (("leer y escribir", mal), ("sumar en la base", base.contar)):
+              ruta = os.path.join(carpeta, nombre + ".db")
+              con = base.abrir(ruta)
+              base.crear(con, "https://example.org", "prueba")
+
+              def visitar():
+                  propia = base.abrir(ruta)
+                  for _ in range(25):
+                      funcion(propia, "prueba")
+                  propia.close()
+
+              hilos = [threading.Thread(target=visitar) for _ in range(8)]
+              for h in hilos:
+                  h.start()
+              for h in hilos:
+                  h.join()
+              total = con.execute("SELECT visitas FROM links").fetchone()[0]
+              print(f"{nombre:17} {total} de 200")
+              con.close()
+      ```
+  - id: s-carga
+    titulo: "Prueba de carga"
+    detalle: |-
+      Guardalo como `carga.py`. Con el servidor andando: `python3 carga.py TUCODIGO 8802`. Solo apunta a tu PC.
+
+      ```python
+      import http.client, sys, threading, time
+
+      puertos = [int(p) for p in sys.argv[2:]]
+      if not puertos:
+          sys.exit("uso: carga.py <codigo> <puerto> [otro puerto]")
+      tiempos, estados = [], []
+
+      def uno(n):
+          for i in range(100):
+              antes = time.perf_counter()
+              c = http.client.HTTPConnection("127.0.0.1", puertos[(n + i) % len(puertos)], timeout=10)
+              c.request("GET", "/" + sys.argv[1])
+              estados.append(c.getresponse().status)      # no sigue la redirección
+              c.close()
+              tiempos.append((time.perf_counter() - antes) * 1000)
+
+      inicio = time.perf_counter()
+      equipo = [threading.Thread(target=uno, args=(n,)) for n in range(8)]
+      for h in equipo:
+          h.start()
+      for h in equipo:
+          h.join()
+      total = time.perf_counter() - inicio
+      tiempos.sort()
+      print(f"{len(tiempos)} pedidos, {len(tiempos) / total:.0f} por segundo, "
+            f"p50 {tiempos[len(tiempos) // 2]:.1f} ms, p95 {tiempos[int(len(tiempos) * .95)]:.1f} ms, "
+            f"mal {len(estados) - estados.count(302)}")
+      ```
+  - id: s-cache
+    titulo: "Caché, dos copias y el QR"
+    detalle: |-
+      En otra terminal, `python3 acortador.py 8803 --cache --solo-redirigir`. Hacé al menos tres vueltas de carga contra 8802, contra 8803 y contra las dos (`carga.py TUCODIGO 8802 8803`), y después otras tres reiniciando ambas con la variable `DEMORA` en 0.02. Anotá p50, p95 y pedidos por segundo de cada una, y decidí con tus números cuándo pondrías la caché: mirá que cada visita igual escribe, y que las dos copias comparten la PC con la carga.
+
+      Antes de abrir nada a la red, repetí el comando que crea un link, contra 8803: tiene que dar error 405. Para el QR en tu wifi: definí `HOST` con la IP de tu PC y arrancá solo la copia que redirige; cortá la que crea y volvé a arrancarla, sin `HOST`, con `BASE` definida como `http://ESA-IP:8803/`. Generá el QR con tu navegador o una app y revisá que diga tu link. Esa parte, con la IP de red y el celular, no la probé.
+    fuente: azure-cache
+listoCuando:
+  - "Las 5 pruebas pasan, incluida la de ocho pedidos del mismo código: gana uno y los otros siete reciben 409"
+  - "Un link tuyo, abierto desde el navegador (o el QR desde el celular en tu wifi), te lleva al destino y suma una visita"
+  - "Tenés una tabla con el p95 sin y con caché, con y sin base lejana, y escribiste cuándo la pondrías"
+seguridad:
+  - "No lo publiques en internet: un acortador abierto sirve para disfrazar estafas, y la culpa y el bloqueo caen sobre tu sitio"
+  - "La ficha no va en el código ni en un repositorio; sin HTTPS viaja a la vista, por eso solo se crea desde tu PC"
+  - "La copia con HOST la ve cualquiera de tu red: usala en tu casa, un rato, y cortala con Ctrl+C. No desactives el cortafuegos"
+  - "Para dar de baja un link hay que borrar su fila de links.db, y no se recupera; la caché puede servirlo 60 s más"
+seguir:
+  - "Vencimiento de links y una página de estadísticas que pida la ficha"
+  - "Poner nginx delante de las dos copias, como en el tema de balanceo; acá no se probó"
+  - "Juntar las visitas en memoria y guardarlas cada segundo: medí cuánto gana y cuántas perdés si cortás el proceso"
+fuentes:
+  - id: openapi
+    tipo: doc-oficial
+    autor: OpenAPI Initiative
+    titulo: OpenAPI Specification
+    url: https://spec.openapis.org/oas/v3.2.0.html
+    edicion: "3.2.0"
+  - id: owasp-redir
+    tipo: doc-oficial
+    autor: OWASP
+    titulo: Unvalidated Redirects and Forwards Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+  - id: sqlite-wal
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: Write-Ahead Logging
+    url: https://www.sqlite.org/wal.html
+    ubicacion: "§2.2 Concurrency"
+  - id: secrets
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "secrets, secure random numbers"
+    url: https://docs.python.org/3/library/secrets.html
+  - id: py-http
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "http.server, HTTP servers"
+    url: https://docs.python.org/3/library/http.server.html
+  - id: rfc9110
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9110, HTTP Semantics"
+    url: https://www.rfc-editor.org/rfc/rfc9110.html
+    edicion: "2022"
+    ubicacion: "§15.4.2 y §15.4.3"
+  - id: azure-cache
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Cache-Aside pattern (Azure Architecture Center)
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside
+    ubicacion: "Problems and considerations"
+fechaVerificacion: 2026-12-25
