@@ -1,0 +1,420 @@
+titulo: "Horarios que evolucionan solos"
+resumen: "Armar tu semana de cursada, trabajo y gimnasio con un algoritmo genético, y averiguar midiendo si le gana a métodos más simples. Las horas suponen que intentás cada paso antes de mirar el código."
+area: ia
+temas:
+  - ia/busqueda-y-geneticos
+  - informatica/complejidad-algoritmica
+tipo: software
+magnitud: mediano
+horas: { min: 10, max: 14 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python y un editor; se supone que ya tenés PC e internet" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Linux o Windows y Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "Tus horarios fijos y lo que querés meter en la semana" }
+prerrequisitos:
+  - "Programar funciones, listas, diccionarios y recursión en Python"
+  - "Saber qué es una combinación (cuántas maneras de elegir k de n)"
+pasos:
+  - id: s-reglas
+    titulo: "Separá lo obligatorio de lo que solo preferís"
+    detalle: |-
+      En papel, escribí tus reglas en dos listas. Las duras, como proposiciones que son verdaderas o falsas:
+
+      - para todo par de sesiones distintas a y b: no (bloque(a) = bloque(b))
+      - para toda sesión a: bloque(a) no está en lo fijo
+      - para toda sesión a: bloque(a) está entre los permitidos de su actividad
+
+      Las preferencias se cumplen más o menos: acostarte tarde y madrugar, dos veces gimnasio seguidas. A cada una ponele un precio en puntos. Menos puntos es mejor semana. Si algo duro se vuelve preferencia, el programa lo va a romper cuando le convenga.
+  - id: s-datos
+    titulo: "Escribí tu semana"
+    detalle: |-
+      Una semana son 7 días de 4 turnos: 28 bloques, numerados (día, turno) desde 0. En una carpeta nueva, `semana.py` (el ejemplo es inventado; después poné lo tuyo):
+
+      ```python
+      DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+      TURNOS = ["mañana", "siesta", "tarde", "noche"]
+      BLOQUES = [(d, t) for d in range(7) for t in range(4)]          # 28 bloques
+      HABILES = range(5)
+
+      # Lo que ya está fijo (la cursada): no se puede usar
+      FIJOS = {(0, 3), (1, 3), (3, 3), (2, 0), (4, 0)}
+
+      # nombre: (cuántos bloques, dónde SE PUEDE, cuánto molesta cada turno)
+      ACTIVIDADES = {
+          "trabajo": (7, [(d, t) for d in HABILES for t in (0, 1, 2)], [0, 2, 1, 9]),
+          "análisis": (4, BLOQUES, [0, 3, 1, 2]),
+          "programación": (4, BLOQUES, [2, 3, 1, 0]),
+          "gimnasio": (3, [(d, t) for d, t in BLOQUES if t != 1], [1, 0, 0, 2]),
+          "compras": (1, [(5, 0), (5, 2), (6, 0), (6, 2)], [1, 0, 0, 0]),
+          "amigos": (2, [(d, t) for d, t in BLOQUES if d >= 4 and t >= 2], [0, 0, 1, 0]),
+      }
+      ```
+  - id: s-precio
+    titulo: "Poné precio a las preferencias"
+    detalle: |-
+      `reglas.py`. Las reglas duras 2 y 3 se cumplen por construcción: esos bloques no se ofrecen. Un choque cuesta 1000:
+
+      ```python
+      from semana import ACTIVIDADES, BLOQUES, DIAS, FIJOS, TURNOS
+
+      # Una sesión = un bloque a elegir. Su dominio ya cumple "solo donde se puede" y "no sobre lo fijo"
+      SESIONES = [n for n, (cuantas, _, _) in ACTIVIDADES.items() for _ in range(cuantas)]
+      DOMINIO = {n: [b for b in donde if b not in FIJOS] for n, (_, donde, _) in ACTIVIDADES.items()}
+      CHOQUE = 1000
+      ```
+    fuente: luke
+  - id: s-aptitud
+    titulo: "La función de aptitud"
+    detalle: |-
+      Sumá a `reglas.py`. Ninguna penalidad resta, y de eso va a depender el método exacto:
+
+      ```python
+      def agregar(puestas, nombre, bloque):
+          """Cuánto suma poner 'nombre' en 'bloque' cuando ya están las sesiones 'puestas'."""
+          dia, turno = bloque
+          costo = ACTIVIDADES[nombre][2][turno]
+          ese_dia = sum(1 for d, _ in FIJOS if d == dia)
+          for otra, (d, t) in puestas:
+              if (d, t) == bloque:
+                  costo += CHOQUE                                  # dura
+              ese_dia += d == dia
+              if otra == nombre and d == dia and nombre != "trabajo":
+                  costo += 10                                      # repetir en el día
+              if otra == nombre == "gimnasio" and abs(d - dia) == 1:
+                  costo += 5                                       # días seguidos
+              if (d == dia - 1 and t == 3 and turno == 0) or (d == dia + 1 and t == 0 and turno == 3):
+                  costo += 3                                       # acostarse tarde y madrugar
+          if ese_dia >= 3:
+              costo += 4                                           # 4.ª cosa del día en más
+          if dia == 6:
+              costo += 6                                           # domingo libre
+          return costo
+      ```
+  - id: s-mostrar
+    titulo: "Sumar toda la semana y mostrarla"
+    detalle: |-
+      Sumá a `reglas.py`:
+
+      ```python
+      def costo(bloques):
+          """El costo de una semana completa: un bloque por sesión. Menos es mejor."""
+          puestas, total = [], 0
+          for nombre, bloque in zip(SESIONES, bloques):
+              total += agregar(puestas, nombre, bloque)
+              puestas.append((nombre, bloque))
+          return total
+
+
+      def mostrar(bloques):
+          en = {b: n for n, b in zip(SESIONES, bloques)}
+          lineas = ["        " + "".join(f"{d:14}" for d in DIAS)]
+          for t, turno in enumerate(TURNOS):
+              fila = ["(cursada)" if (d, t) in FIJOS else en.get((d, t), "-") for d in range(7)]
+              lineas.append(f"{turno:8}" + "".join(f"{c:14}" for c in fila))
+          return "\n".join(lineas)
+      ```
+  - id: s-cuantas
+    titulo: "Contá cuántas semanas hay"
+    detalle: |-
+      `cuantas.py`:
+
+      ```python
+      from math import comb, prod
+
+      from reglas import DOMINIO
+      from semana import ACTIVIDADES
+
+      total = prod(comb(len(DOMINIO[n]), c) for n, (c, _, _) in ACTIVIDADES.items())
+      for n, (c, _, _) in ACTIVIDADES.items():
+          print(f"{n:13} {c} de {len(DOMINIO[n]):2} bloques: {comb(len(DOMINIO[n]), c):>7} maneras")
+      print(f"en total: {total:.2e} semanas (contando las que se pisan)")
+      ```
+
+      Sesiones de la misma actividad son intercambiables, por eso son combinaciones. Con el ejemplo dio 4,52 × 10¹⁵. A un millón de semanas por segundo serían unos 143 años: probar todo no entra.
+  - id: s-voraz
+    titulo: "Hacé primero la solución voraz"
+    detalle: |-
+      Es la línea de base: decide de a una y no vuelve atrás. Arranca por lo que tiene menos lugares. `voraz.py`, que se corre con `python3 voraz.py` (en Windows, `py`):
+
+      ```python
+      from reglas import DOMINIO, SESIONES, agregar, costo, mostrar
+
+
+      def voraz():
+          """Pone cada sesión en el bloque que menos suma ahora, sin volver atrás."""
+          puestas, elegidos = [], {}
+          for i in sorted(range(len(SESIONES)), key=lambda i: len(DOMINIO[SESIONES[i]])):
+              nombre = SESIONES[i]
+              elegidos[i] = min(DOMINIO[nombre], key=lambda b: agregar(puestas, nombre, b))
+              puestas.append((nombre, elegidos[i]))
+          return [elegidos[i] for i in range(len(SESIONES))]
+
+
+      if __name__ == "__main__":
+          semana = voraz()
+          print(mostrar(semana))
+          print("costo voraz:", costo(semana))
+      ```
+
+      Con el ejemplo dio 66.
+    fuente: cs188
+  - id: s-genetico
+    titulo: "Programá el genético"
+    detalle: |-
+      Población de 100, torneo de 3, cruza gen a gen, mutación de una sesión en promedio y las 2 mejores pasan sin tocar (elitismo). `genetico.py`:
+
+      ```python
+      import random
+
+      from reglas import DOMINIO, SESIONES, costo
+
+
+      def nuevo(azar):
+          return [azar.choice(DOMINIO[n]) for n in SESIONES]
+
+
+      def torneo(poblacion, azar):
+          return min(azar.sample(poblacion, 3))[1]                     # el mejor de 3 al azar
+
+
+      def cruza(a, b, azar):
+          return [x if azar.random() < 0.5 else y for x, y in zip(a, b)]
+
+
+      def mutar(semana, azar):
+          return [azar.choice(DOMINIO[n]) if azar.random() < 1 / len(SESIONES) else b
+                  for n, b in zip(SESIONES, semana)]
+      ```
+    fuente: luke
+  - id: s-ciclo
+    titulo: "Armá el ciclo y miralo evolucionar"
+    detalle: |-
+      Sumá a `genetico.py`:
+
+      ```python
+      def genetico(semilla, tamano=100, generaciones=300):
+          azar = random.Random(semilla)
+          poblacion = [(costo(s), s) for s in (nuevo(azar) for _ in range(tamano))]
+          historia = []
+          for _ in range(generaciones):
+              poblacion.sort()
+              historia.append(poblacion[0][0])
+              hijos = poblacion[:2]                                    # elitismo
+              while len(hijos) < tamano:
+                  h = mutar(cruza(torneo(poblacion, azar), torneo(poblacion, azar), azar), azar)
+                  hijos.append((costo(h), h))
+              poblacion = hijos
+          mejor = min(poblacion)
+          return mejor[0], mejor[1], historia + [mejor[0]]
+      ```
+
+      Y `grafico.py`:
+
+      ```python
+      from genetico import genetico
+
+      valor, _, historia = genetico(0)
+      for g in range(0, len(historia), 20):
+          print(f"generación {g:3}  costo {historia[g]:5}  " + "#" * min(60, historia[g] // 4))
+      print("final:", valor)
+      ```
+
+      Con la semilla 0: 3122 al arrancar (semanas llenas de choques), 69 en la generación 40 y 65 al final.
+    fuente: luke
+  - id: s-rival
+    titulo: "Ponele un rival más simple"
+    detalle: |-
+      Antes de creerle al genético, comparalo con algo más simple y el mismo presupuesto: 29500 semanas evaluadas. `escalada.py`:
+
+      ```python
+      import random
+
+      from genetico import nuevo
+      from reglas import DOMINIO, SESIONES, costo
+
+
+      def escalada(semilla, evaluaciones=29500, paciencia=1500):
+          """Cambia una sesión (o intercambia dos); si no empeora, se queda. Si se traba, reinicia."""
+          azar = random.Random(semilla)
+          mejor = (float("inf"), None)
+          actual, quieto = None, paciencia
+          for _ in range(evaluaciones):
+              if quieto >= paciencia:
+                  actual, quieto = nuevo(azar), 0
+                  valor = costo(actual)
+              else:
+                  otra = actual[:]
+                  i, j = azar.sample(range(len(SESIONES)), 2)
+                  if azar.random() < 0.5 and otra[j] in DOMINIO[SESIONES[i]] and otra[i] in DOMINIO[SESIONES[j]]:
+                      otra[i], otra[j] = otra[j], otra[i]
+                  else:
+                      otra[i] = azar.choice(DOMINIO[SESIONES[i]])
+                  v = costo(otra)
+                  quieto = 0 if v < valor else quieto + 1
+                  if v <= valor:
+                      actual, valor = otra, v
+              if valor < mejor[0]:
+                  mejor = (valor, actual)
+          return mejor
+      ```
+    fuente: cs188
+  - id: s-veinte
+    titulo: "Corré 20 semillas de cada uno"
+    detalle: |-
+      `comparar.py` (tardó unos 3 minutos):
+
+      ```python
+      import sys
+
+      from escalada import escalada
+      from genetico import genetico
+      from reglas import SESIONES, costo
+      from voraz import voraz
+
+      # Caso chico: menos sesiones, para que el método exacto termine
+      CHICO = dict(trabajo=5, análisis=2, programación=2, gimnasio=2, compras=1, amigos=1)
+
+
+      def resumen(nombre, costos):
+          ordenados = sorted(costos)
+          print(f"{nombre:9} mejor {ordenados[0]:3}  mediana {(ordenados[9] + ordenados[10]) / 2:5}  "
+                f"peor {ordenados[-1]:3}  media {sum(costos) / len(costos):.2f}", flush=True)
+
+
+      if __name__ == "__main__":
+          print("voraz    ", costo(voraz()), flush=True)
+          resumen("genético", [genetico(s)[0] for s in range(20)])
+          resumen("escalada", [escalada(s)[0] for s in range(20)])
+      ```
+
+      Dio voraz 66. Genético: mejor 60, mediana 63, peor 67 (a veces pierde contra el voraz). Escalada: 58 en las 20.
+  - id: s-exacto
+    titulo: "Traé el método exacto"
+    detalle: |-
+      Ramificación y poda: abandona una rama cuando lo sumado, más lo mínimo que falta, ya no mejora. `exacto.py`:
+
+      ```python
+      import time
+
+      from reglas import DOMINIO, SESIONES, agregar
+
+
+      def exacto(sesiones=SESIONES, limite=120):
+          mejor = [float("inf"), None, True]
+          fin = time.time() + limite
+          puestas = []
+
+          def seguir(k, llevo):
+              if llevo >= mejor[0]:
+                  return
+              if k == len(sesiones):
+                  mejor[0], mejor[1] = llevo, [b for _, b in puestas]
+                  return
+              if time.time() > fin:
+                  mejor[2] = False  # cortado: ¿óptimo?
+                  return
+              # cota: lo que falta suma, como poco, su mejor lugar de hoy
+              faltan = sum(min(agregar(puestas, n, b) for b in DOMINIO[n]) for n in sesiones[k:])
+              if llevo + faltan >= mejor[0]:
+                  return
+              nombre = sesiones[k]
+              desde = puestas[-1][1] if k and sesiones[k - 1] == nombre else (-1, 0)
+              for suma, b in sorted((agregar(puestas, nombre, b), b) for b in DOMINIO[nombre] if b > desde):
+                  puestas.append((nombre, b))
+                  seguir(k + 1, llevo + suma)
+                  puestas.pop()
+
+          seguir(0, 0)
+          return mejor
+      ```
+  - id: s-chico
+    titulo: "Comparalos contra el óptimo en un caso chico"
+    detalle: |-
+      `chico.py`, con 13 sesiones:
+
+      ```python
+      import time
+
+      import reglas
+      from comparar import CHICO, resumen
+      from escalada import escalada
+      from exacto import exacto
+      from genetico import genetico
+      from voraz import voraz
+
+      # Recorta el problema ANTES de usarlo: la lista de sesiones es la misma para todos
+      reglas.SESIONES[:] = [n for n, cuantas in CHICO.items() for _ in range(cuantas)]
+
+      inicio = time.time()
+      valor, _, completo = exacto()
+      print(f"exacto    {valor}  ({'óptimo demostrado' if completo else 'cortado por tiempo'}, "
+            f"{time.time() - inicio:.0f} s)")
+      print("voraz    ", reglas.costo(voraz()))
+      resumen("genético", [genetico(s)[0] for s in range(20)])
+      resumen("escalada", [escalada(s)[0] for s in range(20)])
+      ```
+
+      Tardó unos 3 minutos. Dio óptimo 7 (demostrado en 9 a 16 s), voraz 11, genético entre 7 y 10 (mediana 8) y escalada 7 en las 20 semillas. Con las 21 sesiones, en 150 s el exacto no terminó y lo mejor que tenía costaba 80.
+  - id: s-conclusion
+    titulo: "Decidí cuál te conviene"
+    detalle: |-
+      Con estos números, el genético no conviene: la escalada con reinicios, más corta, dio 58 siempre contra una mediana de 63. El 58 no está demostrado como óptimo. En un caso chico usá el exacto, que además dice cuándo terminó. Con muchas reglas duras cruzadas (turnos de un equipo) probá antes un solucionador de restricciones como CP-SAT. El genético puede pagar cuando no sabés cómo retocar una solución sin romperla y sí cómo combinar pedazos buenos: medilo. Probé cruzar por actividad entera en 6 semillas y no mejoró (media 63,0 contra 61,3).
+    fuente: cpsat
+  - id: s-usar
+    titulo: "Usala una semana"
+    detalle: |-
+      Poné tus actividades en `semana.py`. `semana_final.py` corre 5 escaladas, guarda la mejor y no pisa la anterior:
+
+      ```python
+      import sys
+      from pathlib import Path
+
+      from escalada import escalada
+      from reglas import CHOQUE, costo, mostrar
+
+      destino = Path("mi-semana.txt")
+      if destino.exists():
+          sys.exit("Ya existe mi-semana.txt: renombralo antes")
+      valor, semana = min(escalada(s) for s in range(5))
+      if valor >= CHOQUE:
+          sys.exit("Hay actividades que se pisan: revisá que entre todo en semana.py")
+      destino.write_text(mostrar(semana) + f"\ncosto: {valor}\n", encoding="utf-8")
+      print(destino.read_text(encoding="utf-8"))
+      ```
+
+      Vivila una semana y anotá qué te molestó: cada molestia es una penalidad que falta o un precio mal puesto. Corregí en `reglas.py`, renombrá `mi-semana.txt` y volvé a correr.
+listoCuando:
+  - "mi-semana.txt cumple las tres reglas duras: nada pisado, nada sobre lo fijo, nada fuera de sus bloques"
+  - "Tenés la tabla voraz, genético y escalada con 20 semillas; en el ejemplo: 66, 60 a 67 y 58"
+  - "En el caso chico el exacto dice óptimo demostrado (7 en el ejemplo)"
+  - "Usaste la semana 7 días y corregiste al menos una penalidad"
+seguridad:
+  - "Si son turnos de otras personas, que los revisen antes de aplicarlos: el programa no sabe lo que no le escribiste, ni las reglas laborales de descanso"
+  - "Los datos de otras personas (disponibilidad, motivos) quedan en tu PC: no los publiques con el código"
+seguir:
+  - "Equidad entre personas: penalizar la diferencia de noches o fines de semana"
+  - "Escribirlo como modelo de CP-SAT (OR-Tools) y comparar. No se probó acá"
+  - "Sumar a la escalada la aceptación de cambios peores (recocido simulado) y medir"
+fuentes:
+  - id: luke
+    tipo: libro
+    autor: "Sean Luke"
+    titulo: "Essentials of Metaheuristics"
+    url: https://people.cs.gmu.edu/~sean/book/metaheuristics/Essentials.pdf
+    edicion: "2.ª ed., versión en línea 2.4"
+    ubicacion: "§2.2, §3.2 y §3.3.1"
+  - id: cs188
+    tipo: curso-abierto
+    autor: "UC Berkeley, CS 188"
+    titulo: "Introduction to Artificial Intelligence, 1.5 Local Search"
+    url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/local.html
+    ubicacion: "§1.5.1 y §1.5.4"
+    academica: true
+  - id: cpsat
+    tipo: doc-oficial
+    autor: "Google"
+    titulo: "OR-Tools: CP-SAT Solver"
+    url: https://developers.google.com/optimization/cp/cp_solver
+    ubicacion: "CP-SAT Solver"
+fechaVerificacion: 2026-12-25

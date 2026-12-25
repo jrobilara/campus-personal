@@ -16,3 +16,15 @@
 - Números: salida de la corrida. El plan pedía scikit-learn: se reescribió en Python puro; la versión con biblioteca quedó en `seguir`, sin probar.
 - ISLR cap. 8 (candidata del plan) no se usó: no se abrió.
 - Temas del plan: todos existen.
+
+## horarios-que-evolucionan
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | Reinicios al azar; ciclo del genético; torneo; elitismo | s-precio, s-genetico, s-ciclo | luke | §2.2, §3.2, §3.3.1 | PDF bajado y leído con pdftotext |
+| 2 | Escalada, máximos locales, genético como variante | s-voraz, s-rival | cs188 | §1.5.1 y §1.5.4 | texto de la página |
+| 3 | CP-SAT como solucionador de restricciones | s-conclusion | cpsat | CP-SAT Solver | WebFetch; no se corrió OR-Tools |
+
+- La semana de ejemplo y los precios son inventados. Números: 20 semillas (0 a 19) de la corrida; "cruzar por actividad" se probó con las semillas 100 a 105.
+- El caso de 21 sesiones con el exacto (80 a los 150 s, sin terminar) es una corrida aparte, con `limite=150`.
+- Temas del plan que no existen hoy: `probabilidad-estadistica/combinatoria`, `matematica-fisica/optimizacion`, `matematica-fisica/logica-e-induccion`.
