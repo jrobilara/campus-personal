@@ -5,12 +5,12 @@ import { escalaLog, indiceEn } from '../src/simuladores/circuito/formato';
 export { control, figura, lectura, fijar } from './sim-util-e';
 
 const errores = new WeakMap<Page, string[]>();
-export async function abrir(page: Page) {
+export async function abrir(page: Page, letra = 'd') {
   const e: string[] = [];
   errores.set(page, e);
   page.on('pageerror', (x) => e.push(x.message));
   page.on('console', (m) => { if (m.type() === 'error') e.push(m.text()); });
-  await page.goto('ejemplo/simuladores-d/');
+  await page.goto(`ejemplo/simuladores-${letra}/`);
   await page.addStyleTag({ content: 'astro-dev-toolbar, vite-error-overlay { display: none !important; }' });
 }
 export const sinErrores = (page: Page) => expect(errores.get(page)).toEqual([]);
