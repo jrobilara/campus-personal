@@ -12,7 +12,7 @@ costo: { usdMin: 0, usdMax: 5, fecha: "2026-12", nota: "Orientativo, sin relevar
 dificultad: basico
 materiales:
   - { nombre: "Dos yerbas (o dos preparaciones) que alguien jure distinguir" }
-  - { nombre: "Ocho vasitos iguales por cada persona que pruebe, y cinta para numerarlos" }
+  - { nombre: "Diez vasitos iguales por persona (ocho de prueba y dos de muestra) y cinta para marcarlos" }
   - { nombre: "Dos jarras, colador, balanza de cocina y reloj" }
   - { nombre: Termómetro de cocina, nota: "Si servís la infusión tibia; si la hacés fría, no hace falta", opcional: true }
   - { nombre: "PC con Python 3, o un mazo de cartas para sortear" }
@@ -38,12 +38,12 @@ pasos:
     detalle: |-
       Mismo peso de yerba, misma cantidad de agua, misma temperatura, mismo tiempo de reposo, mismo colador. Cualquier otra diferencia (color, temperatura, un palito flotando) es una pista, y entonces no medís el gusto.
 
-      **Temperatura:** hacela fría, o dejá que las dos jarras bajen juntas y medí: nunca sirvas por encima de 65 °C, y apuntá bastante más abajo. Sin azúcar, edulcorante ni yuyos. Antes, preguntá por alergias, problemas de salud y si alguien no puede tomar mate. Cada persona usa sus propios vasos.
+      **Temperatura:** hacela fría, o dejá que las dos jarras bajen juntas y medí: nunca sirvas por encima de 65 °C, y apuntá bastante más abajo. Sin azúcar, edulcorante ni yuyos. Antes, preguntá por alergias, problemas de salud y si alguien no puede tomar mate. Cada persona usa sus propios vasos. Prepará de más para un vaso de muestra de cada versión por persona.
     fuente: iarc
   - id: s-sortear
     titulo: Sorteá el orden sin mirarlo
     detalle: |-
-      Guardá como `sortear.py`. No muestra la clave: la escribe en un archivo que solo abre quien sirve. Sin semilla usa el azar del sistema.
+      Guardá como `sortear.py`. No muestra la clave: la escribe en un archivo que solo abre quien sirve. Sin semilla usa el azar del sistema. Si prueban varias personas, hacé un sorteo por persona (`clave-ana.csv`, `clave-beto.csv`), que prueben de a una y que no comenten hasta el final.
       ```
       import random, sys
 
@@ -61,7 +61,7 @@ pasos:
           sys.exit(f"Ya existe {sys.argv[1]}: elegí otro nombre")
       print(f"Clave guardada en {sys.argv[1]}. No la abra quien prueba ni quien anota.")
       ```
-      Sin PC: cuatro cartas rojas y cuatro negras, bien mezcladas, dan el orden de los vasos 1 a 8.
+      Sin PC: cuatro cartas rojas y cuatro negras, bien mezcladas, dan el orden de los vasos 1 a 8 (rojas = A; para usar `analizar.py`, anotalas en `clave.csv` como `1;A`, una por línea).
   - id: s-analizar
     titulo: Programá la cuenta antes de tener datos
     detalle: |-
@@ -103,7 +103,7 @@ pasos:
   - id: s-probar
     titulo: Probá a ciegas
     detalle: |-
-      Tres roles. **Quien sirve** abre la clave, numera los vasos, sirve fuera de la vista y se va o se calla. **Quien anota** no vio la clave ni la preparación. **Quien prueba** recibe los ocho, puede volver sobre ellos, toma agua entre uno y otro y al final dice sus cuatro A.
+      Tres roles. **Quien sirve** corre `python3 sortear.py clave.csv`, abre la clave, numera los vasos, sirve fuera de la vista y se va o se calla. **Quien anota** no vio la clave ni la preparación. **Quien prueba** primero toma un vaso marcado «A» y uno marcado «B» (aparte de los ocho, de las mismas jarras); después recibe los ocho, puede volver sobre ellos, toma agua entre uno y otro y al final dice sus cuatro A.
 
       Así ni quien prueba ni quien anota saben la respuesta, y nadie la delata con la cara (doble ciego). Recién entonces se abre la clave: `python3 analizar.py clave.csv` seguido de los cuatro números. Anotá el resultado, salga como salga.
     fuente: openstax-ciego

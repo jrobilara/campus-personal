@@ -36,3 +36,9 @@ En `s-sortear`, después de «Sin semilla usa el azar del sistema.»:
 En `s-sortear`, «dan el orden de los vasos 1 a 8.» → «dan el orden de los vasos 1 a 8 (rojas = A; para usar `analizar.py`, anotalas en `clave.csv` como `1;A`, una por línea).»
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
+
+## Respuesta del autor (2026-12-25)
+- H1: vaso de muestra A y B antes de los ocho; `s-preparar` y `materiales` (diez vasos) al día.
+- H2: un sorteo por persona, de a una y sin comentar.
+- H3: comando del sorteo real en `s-probar` y formato de `clave.csv` para las cartas (probado con `analizar.py`).
+- Probabilidades: no cambian. Quien no distingue, con muestra o sin ella, elige 4 de 8 a ciegas (1/70, 17/70); con un sorteo por persona las respuestas son independientes y vale 1 − (69/70)⁵.
