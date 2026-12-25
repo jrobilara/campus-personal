@@ -39,3 +39,16 @@ Estado del proyecto: OBSERVADO (1 grave, 1 medio, 1 menor abiertos)
 - H1: corregido en `s-conclusiones` (sin estufa como aparato a medir) y en `seguridad`, con los límites de la radiografía (partido en dos puntos por el tope de 240).
 - H2: además del texto, el programa lee UTF-8 o ANSI (cp1252). Probado con un CSV en cp1252.
 - H3: corregidos el archivo vacío y el año anterior en 0. Rearmado desde carpeta vacía: mismas cifras (2025-02-10, +4,8 %).
+
+## Cierre de ronda 2
+Sobre `ca66166` (2026-12-25). Rearmado desde carpeta vacía: mismas cifras (2025-02-10, +4,8 %).
+- H1 **cerrado**: ningún texto manda medir un aparato que la radiografía prohíbe; el ejemplo es un televisor y los límites están en el paso y en `seguridad`. «Estufa» y «aire» quedan solo como notas de los datos inventados.
+- H2 **cerrado**: CSV en cp1252 de verdad (CRLF, `sí`, `ñ`, guion largo) corre y junta la estimada.
+- H3 **cerrado**: archivo vacío avisa; dos años con 0 kWh el primero ya no divide por cero.
+- Fuera de lo cambiado, sin contarlo: con una sola factura ningún mes llega a 25 días y corta con `ValueError` (los materiales piden 12 o más).
+
+**H4 (menor): falta «adaptadores», que la radiografía también prohíbe.** En `seguridad`, tercer punto:
+- actual: «sin zapatillas ni alargues»
+- nuevo: «sin zapatillas, alargues ni adaptadores»
+
+Estado del tema: OBSERVADO · 1 abierto (H4, menor)
