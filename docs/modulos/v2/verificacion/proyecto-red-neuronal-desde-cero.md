@@ -42,3 +42,13 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 3 menores abiertos)
 - **H3, aceptado** (la logística quedó en «alrededor de un minuto», porque ahora son 60 épocas).
 - **H4, aceptado.**
 - Extraído del YAML y corrido desde una carpeta vacía: `entrenar.py` (los dos), `evaluar.py` y `elegir.py` (los dos).
+
+## Cierre de ronda 2
+Sobre `c966695`. Programas extraídos de nuevo; reusé los pesos de la red de la ronda 1 (su código y sus ajustes no cambiaron).
+- `elegir.py` entero para los dos: red 0,1116 · 0,1115 · 0,1153 · 0,2713; logística 0,1617 · 0,1395 · 0,1160 · 0,1152. Igual que el texto.
+- `entrenar.py logistica`: época 46 de 60, validación 0,967; `evaluar.py`: 0,953 (84 errores) contra 0,956 (79). Semillas 1 a 5 de la logística: 0,952 a 0,954. Las 5 de la red no se repitieron.
+- Elegir 1,0 es correcto: es la menor pérdida en validación, criterio dicho antes y sin mirar la prueba. Con 0,5 (0,1160 contra 0,1152, casi empate) daba 0,949; no se cambia por eso.
+- El texto dice «5 dígitos de 1797» y «gana por poco», también en `listoCuando`.
+H1 a H4: **cerrados**. El umbral «4 de 5» de `mio.py` sigue sin probar con otra persona.
+
+Estado del tema: APROBADO · 0 abiertos
