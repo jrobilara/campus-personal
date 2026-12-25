@@ -54,7 +54,7 @@ fuentes:
     tipo: doc-oficial
     autor: Microsoft Learn
     titulo: "Enable Remote Desktop on your PC"
-    edicion: "actualizada el 18 de junio de 2025"
+    edicion: "actualizada el 16 de febrero de 2026"
     ubicacion: "Introducción y Network Level Authentication"
     url: https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access
   - id: ms-rdp-afuera
@@ -75,6 +75,12 @@ fuentes:
     titulo: "sshd_config(5), página de manual"
     ubicacion: "PasswordAuthentication, KbdInteractiveAuthentication, PermitRootLogin, AllowUsers y ClientAliveInterval"
     url: https://man.openbsd.org/sshd_config
+  - id: openssh-sshd8
+    tipo: doc-oficial
+    autor: OpenBSD / OpenSSH
+    titulo: "sshd(8), página de manual"
+    ubicacion: "Descripción (relectura con SIGHUP) y opciones -t y -T"
+    url: https://man.openbsd.org/sshd
   - id: openssh-keygen
     tipo: doc-oficial
     autor: OpenBSD / OpenSSH
@@ -156,19 +162,26 @@ En el servidor, estas opciones de `sshd_config` achican la superficie<Cita f="op
 | `AllowUsers ana beto` | Solo esas cuentas | todas |
 | `ClientAliveInterval 300` | Cada 300 s sin datos comprueba que el cliente siga ahí; no corta a quien está inactivo pero responde | `0` (no comprueba) |
 
-Antes de deshabilitar contraseñas en un servidor real: entrá **con la clave desde una segunda terminal** y dejá abierta la primera, o te podés quedar afuera.
+Orden para no quedarte afuera:
+
+1. Copiá la clave pública y entrá **con ella desde una segunda terminal**.
+2. Dejá abierta la primera sesión hasta el final.
+3. Cambiá las opciones. Si usás `AllowUsers`, incluí tu cuenta, que no sea `root`. De cada opción vale **el primer valor que se lee**<Cita f="openssh-sshd" />, así que un archivo incluido antes puede ganarle a tu cambio.
+4. Validá con `sudo sshd -t` y mirá con `sudo sshd -T` qué quedó vigente<Cita f="openssh-sshd8" loc="opciones -t y -T" />.
+5. Recargá el servicio para que relea la configuración (lo hace al recibir `SIGHUP`)<Cita f="openssh-sshd8" loc="Descripción" />.
+6. Probá una conexión **nueva** desde otra terminal. Recién si entra, cerrá la que tenías.
 
 ### La sesión de asistencia, paso a paso
 
-Con Asistencia rápida (*Quick Assist*) de Windows: quien ayuda inicia sesión y obtiene un código de tiempo limitado; la persona lo escribe y autoriza **ver** la pantalla; el control se pide aparte y la persona puede negarlo<Cita f="ms-quick-assist" loc="Working with Quick Assist" />. Ese código va de la mesa a la persona, nunca al revés, y solo sirve si fue ella quien pidió ayuda<Cita f="ms-quick-assist" loc="Report Abuse" />. La herramienta no deja registro en ninguna de las dos PC<Cita f="ms-quick-assist" loc="Data and privacy" />, así que **el ticket es tu registro**: quién, cuándo, a qué equipo, qué se hizo y cómo se cerró.
+Con Asistencia rápida (*Quick Assist*) de Windows: quien ayuda inicia sesión y obtiene un código de tiempo limitado; la persona lo escribe y autoriza **ver** la pantalla; el control se pide aparte y la persona puede negarlo<Cita f="ms-quick-assist" loc="Working with Quick Assist" />. Ese código va de la mesa a la persona, nunca al revés. **Ojo: el código no prueba quién llama.** Un estafador puede generar uno, leértelo en voz alta, y funciona igual. La defensa es cortar y llamar vos a la mesa, a un número que ya conocías; el código se escribe solo si la ayuda la pediste vos<Cita f="ms-quick-assist" loc="Report Abuse" />. La herramienta no deja registro en ninguna de las dos PC<Cita f="ms-quick-assist" loc="Data and privacy" />, así que **el ticket es tu registro**: quién, cuándo, a qué equipo, qué se hizo y cómo se cerró.
 
-Sobre permisos, la regla es el **mínimo privilegio** (*least privilege*): cada persona y programa opera con lo justo para la tarea<Cita f="saltzer-schroeder" loc="§I.A.3" />. En la práctica: cuentas con nombre (nada de un "admin" compartido, que no dice quién fue), cuenta común para el día a día, elevar solo para la acción que lo exige y volver.
+Sobre permisos, la regla es el **mínimo privilegio** (*least privilege*): cada persona y programa opera con lo justo para la tarea<Cita f="saltzer-schroeder" loc="§I.A.3" />. En la práctica, y esto ya es consejo nuestro: cuentas con nombre (nada de un "admin" compartido, que no dice quién fue), cuenta común para el día a día, elevar solo para la acción que lo exige y volver.
 
 Para cerrar: cortá la sesión, pedí que confirmen que ya no se ve la pantalla, sacá lo que instalaste para la ocasión y revocá los accesos temporales. En accesos remotos largos, muchas organizaciones exigen volver a autenticarse, por ejemplo tras 30 minutos sin actividad<Cita f="nist-800-46" loc="§3.3.1" />. Las capturas para el ticket se recortan a lo necesario: una pantalla entera puede llevarse sueldos o datos de clientes.
 
 ### Reseteo de clave sin pedir la clave
 
-Recuperar una cuenta no es autenticarse: NIST describe códigos de recuperación guardados, códigos enviados a una dirección ya registrada, contactos de recuperación y repetir la verificación de identidad, y exige que cada recuperación **notifique** al titular<Cita f="nist-800-63b" loc="§4.2" />. Admite otros métodos, como un agente, si se documentan y salen de un análisis de riesgo<Cita f="nist-800-63b" loc="§4.2.1" />. Traducido a una mesa: devolver el llamado, mandar el código a lo que **ya estaba** registrado, no a lo que dicta quien llama, y avisar al titular.
+Recuperar una cuenta no es autenticarse: NIST describe códigos de recuperación guardados, códigos enviados a una dirección ya registrada, contactos de recuperación y repetir la verificación de identidad, y exige que cada recuperación **notifique** al titular<Cita f="nist-800-63b" loc="§4.2" />. Admite otros métodos, como un agente, si se documentan y salen de un análisis de riesgo<Cita f="nist-800-63b" loc="§4.2.1" />. Traducido a una mesa: devolver el llamado, mandar el código a lo que **ya estaba** registrado (no a lo que dicta quien llama), que el titular lo escriba en la pantalla de recuperación sin dictárselo a nadie, y avisarle del cambio.
 
 ### El falso soporte
 

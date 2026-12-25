@@ -67,6 +67,12 @@ fuentes:
     editorial: OTexts
     ubicacion: "§5.5 (intervalos de predicción, con remuestreo)"
     url: https://otexts.com/fpp3/prediction-intervals.html
+  - id: aws-disponibilidad
+    tipo: doc-oficial
+    autor: Amazon Web Services
+    titulo: "Availability and Beyond, Understanding availability"
+    ubicacion: "Understanding availability, MTBF, MTTR y ecuación 2"
+    url: https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html
   - id: grinstead-snell
     tipo: libro
     autor: Charles M. Grinstead y J. Laurie Snell
@@ -129,7 +135,7 @@ Un tiempo medio entre fallas (**MTBF**, o MTTF si no se repara) de 1.000.000 de 
 
 <Formula nombre="Disponibilidad" tex="A = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}" />
 
-**MTTR** es el tiempo medio de reparación: la disponibilidad es tiempo arriba sobre tiempo total<Cita f="sre-riesgo" />. Con MTBF de 1.000 h y MTTR de 4 h da 99,60 %. Bajar la reparación a 1 h (repuesto en el estante) sube a 99,90 % sin que nada falle menos.
+En la fórmula, **MTBF** es el tiempo medio que funciona hasta la falla siguiente (sin contar la reparación) y **MTTR**, el tiempo medio de reparación<Cita f="aws-disponibilidad" />: es tiempo arriba sobre tiempo total<Cita f="sre-riesgo" />. Con MTBF de 1.000 h y MTTR de 4 h da 99,60 %. Bajar la reparación a 1 h (repuesto en el estante) sube a 99,90 % sin que nada falle menos.
 
 ### Cuántos repuestos
 
@@ -138,7 +144,8 @@ Si las fallas son independientes y a ritmo constante, las que caen mientras espe
 <SimDistribucion
   distribucion="poisson"
   parametros={{ lambda: 0.5 }}
-  consigna="Con λ = 0,5, ¿cuál es la probabilidad de 0 a 1 fallas en el mes? ¿Y de 0 a 2? ¿Cuántos repuestos guardás? Después duplicá λ y volvé a decidir."
+  mostrarIntervalo
+  consigna="Con λ = 0,5 el intervalo va de 0 a 1: leé la probabilidad. Llevá 'hasta' a 2. ¿Cuántos repuestos guardás? Después poné λ = 1 y volvé a decidir."
 />
 
 Da 0,910 con un repuesto y 0,986 con dos. Pero en esos datos los reemplazos venían **en rachas**, correlacionados, y Poisson ajustó mal<Cita f="schroeder-gibson" loc="§5" />: tomalo como piso.
@@ -147,9 +154,9 @@ Da 0,910 con un repuesto y 0,986 con dos. Pero en esos datos los reemplazos ven�
 
 Planear capacidad es pronosticar la demanda **más allá del plazo que tarda en llegar el recurso**, sumar los saltos que no salen de la historia (un sistema o un sector nuevo) y medir con pruebas de carga cuánto aguanta cada cosa<Cita f="sre-intro" />.
 
-El límite no es 100 %. En un disco se fija un margen. En algo que atiende pedidos, la espera se dispara antes, como viste en [colas](/campus-personal/temas/probabilidad-estadistica/monte-carlo-markov-y-colas/): el umbral sale de la demora que tolerás.
+El límite no es 100 %. En un disco se fija un margen. En algo que atiende pedidos, la espera se dispara antes, como viste en [colas](/campus-personal/probabilidad-estadistica/monte-carlo-markov-y-colas/): el umbral sale de la demora que tolerás.
 
-Con 18 meses de crecimiento, en vez de una recta se sortean miles de futuros repitiendo meses ya vistos (**remuestreo**, *bootstrap*)<Cita f="fpp3" loc="§5.5" />. Supone meses independientes y sin cambio de ritmo ni estación; con estacionalidad hay que modelarla, como en [series de tiempo](/campus-personal/temas/analisis-datos/series-de-tiempo/). Probado con Python 3.12.3, datos inventados:
+Con 18 meses de crecimiento, en vez de una recta se sortean miles de futuros repitiendo meses ya vistos (**remuestreo**, *bootstrap*)<Cita f="fpp3" loc="§5.5" />. Supone meses independientes y sin cambio de ritmo ni estación; con estacionalidad hay que modelarla, como en [series de tiempo](/campus-personal/analisis-datos/series-de-tiempo/). Probado con Python 3.12.3, datos inventados:
 
 ```python
 import random
@@ -190,7 +197,7 @@ La recta dice "12 meses". El rango dice entre 10 y 15, y un sector nuevo lo part
 
 <Profundizar titulo="¿Ese rango acierta? Probarlo en un mundo donde se sabe la verdad">
 
-Se inventan historias, se calcula el intervalo de p10 a p90 (debería acertar cerca del 80 %) y se mira dónde cayó el futuro. Tarda alrededor de medio minuto.
+Se inventan historias, se calcula el intervalo de p10 a p90 (se busca que acierte alrededor del 80 %; al contar meses enteros puede dar algo más) y se mira dónde cayó el futuro. Tarda de medio minuto a un par de minutos, según la máquina.
 
 ```python
 import random
@@ -233,7 +240,7 @@ historia 18 meses, futuro x1.5, semilla 2: dentro 22%, se llenó antes del p10 7
 historia 18 meses, futuro x1.5, semilla 3: dentro 22%, se llenó antes del p10 78%
 ```
 
-Con 18 meses acierta algo menos de lo prometido; con 6, bastante menos, porque el remuestreo no incluye la duda sobre el ritmo promedio. Si el ritmo sube 50 %, el rango deja de valer. Por eso se vuelve a proyectar todos los meses.
+En este mundo inventado, y para llenar estos 3 TB, con 18 meses acierta cerca de 75 % y con 6, cerca de 57 %: el remuestreo no incluye la duda sobre el ritmo promedio. Con otro margen o más ruido los números cambian. Si el ritmo sube 50 %, el rango deja de valer. Por eso se vuelve a proyectar todos los meses.
 
 </Profundizar>
 

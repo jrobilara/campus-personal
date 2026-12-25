@@ -17,8 +17,8 @@ tarjetas:
     dorso: Que desde cualquier estado se puede llegar a cualquier otro, en uno o más pasos.
     fuente: grinstead-snell
   - id: t-aperiodica
-    frente: Una cadena finita irreducible alterna siempre entre A y B. ¿Qué no pasa con ella?
-    dorso: Desde A, la probabilidad de estar en cada estado no converge; oscila, porque es periódica.
+    frente: Una cadena alterna siempre entre A y B. Si arranca en A, ¿la probabilidad de estar en A converge?
+    dorso: "No: oscila entre 1 y 0, porque la cadena es periódica."
     fuente: mit6041-l17
   - id: t-rho
     frente: En una cola de un servidor, ¿qué mide ρ = λ/μ cuando es menor que 1?
@@ -102,7 +102,7 @@ ejercicios:
     pares:
       - { izquierda: "Irreducible y aperiódica", derecha: "Converge a la misma distribución desde cualquier arranque" }
       - { izquierda: "Dos estados que se alternan siempre, arrancando en uno", derecha: "Oscila sin converger" }
-      - { izquierda: "Dos estados de los que nunca se sale", derecha: "Queda para siempre donde arrancó" }
+      - { izquierda: "Dos estados, y desde ninguno se puede pasar al otro", derecha: "Queda para siempre donde arrancó" }
     distractores:
       - "Converge a una distribución distinta según la semilla"
     explicacion: Irreducible y aperiódica olvida el arranque. La que alterna es periódica. La de dos estados sin salida no es irreducible y el arranque manda. La semilla cambia una trayectoria, no las probabilidades.

@@ -59,3 +59,9 @@ Corridas propias (Python 3.12.3): proy.py y cob.py publicados en el tema; repues
 Orden de la baja: probados los cambios de vecinos (listar/migrar, migrar/apagar, apagar/borrar, borrar/entregar); ninguno queda válido. El de asistencia remota (tema 2), igual.
 Inventado: la escena, los 18 meses de crecimiento, MTBF/MTTR de los ejemplos, el caso de guardia.
 Materias: [] (la "gestión de configuración" de 3665 es la de software, no el inventario). PeopleCert: el glosario abierto solo define la práctica de configuración, por eso se citó Atlassian.
+
+## Correcciones de la ronda 1 (F4)
+- Fuentes nuevas, leídas en HTML: `openssh-sshd8` (https://man.openbsd.org/sshd: SIGHUP, -t, -T; sin `sshd` en la máquina, no se probó) y `aws-disponibilidad` (definiciones de MTBF y MTTR; reemplaza la nota de la fila 6 de activos sobre la fórmula).
+- Caso `c-codigo-ya-dictado`: la fuente pasa a `ms-quick-assist` (cortar y reportar; la recuperación de la cuenta es criterio propio). Trivia `q-admin-compartido` cambiada por una de mínimo privilegio.
+- `ms-rdp`: fecha 2026-02-16 (metadato `updated_at` de la página).
+- Colas separadas repartidas por turnos, rehecho (10 semillas de 200 000 pedidos, ρ=0,9): Wq 668, 543 y 481 ms con c = 2, 4 y 8, contra 900 al azar. El tema solo dice que mejora y sigue perdiendo.

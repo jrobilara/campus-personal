@@ -2,7 +2,7 @@
 tarjetas:
   - id: t-para-que
     frente: ¿Cómo sabés si un dato merece estar en el inventario?
-    dorso: Si alguna decisión cambia según su valor (comprar, avisar, ir, dar de baja) y alguien lo va a mantener.
+    dorso: "Criterio de esta lección: si alguna decisión cambia según su valor (comprar, avisar, ir, dar de baja) y alguien lo va a mantener."
     fuente: atlassian-itam
   - id: t-ci
     frente: ¿Qué es un elemento de configuración?
@@ -114,18 +114,18 @@ casos:
             consecuencia: La limpieza da unas semanas de aire hasta que llegan los discos.
           - texto: Esperás a que la alerta llegue al 90 % para justificar el gasto.
             va: final-tarde
-            consecuencia: La alerta salta en junio y los discos llegan en septiembre.
+            consecuencia: La alerta salta en mayo y los discos llegan en agosto.
           - texto: Le pedís al sector nuevo que no suba archivos hasta que haya lugar.
             va: final-freno
             consecuencia: Guardan todo en sus equipos y en cuentas personales.
       - id: final-bien
         tipo: desenlace
         resultado: bien
-        texto: Los discos se instalan antes de que el volumen quede justo, y el pedido siguiente sale con datos de tres meses de seguimiento.
+        texto: El volumen pasa el 85 % unas semanas, pero la limpieza lo sostiene hasta que se instalan los discos en junio. El pedido siguiente sale con datos de tres meses de seguimiento.
       - id: final-recta
         tipo: desenlace
         resultado: mal
-        texto: En junio el volumen se llena y el sistema que guarda ahí deja de escribir. La recta no sabía del sector nuevo.
+        texto: A mitad de año el volumen se llena y el sistema que guarda ahí deja de escribir. La recta no sabía del sector nuevo.
       - id: final-tarde
         tipo: desenlace
         resultado: mal
@@ -155,7 +155,7 @@ problemas:
     ubicacion: "CMDB y comparación con ITAM"
     dificultad: basico
   - id: p-ritmo-de-disco
-    enunciado: "En Linux o macOS corré df -h . y anotá el espacio usado; en Windows miralo en Configuración, Sistema, Almacenamiento. Repetí una vez por semana durante un mes. Con los tres crecimientos semanales calculá en cuántas semanas llegarías al 85 % usando el mayor, el menor y el promedio. No borres nada para el ejercicio."
+    enunciado: "En Linux o macOS corré df -h . y anotá el espacio usado; en Windows miralo en Configuración, Sistema, Almacenamiento. Anotá también el tamaño total. Repetí una vez por semana hasta tener cuatro mediciones. Con los tres crecimientos semanales (si alguno es cero o negativo, escribí que a ese ritmo no se llena) calculá en cuántas semanas llegarías al 85 % usando el mayor, el menor y el promedio. No borres nada para el ejercicio."
     fuente: sre-intro
     ubicacion: "Demand Forecasting and Capacity Planning"
     dificultad: basico
@@ -168,7 +168,7 @@ trivia:
       - { texto: "Quién responde por el equipo" }
       - { texto: "Cuándo vence la garantía" }
       - { texto: "Qué servicios dependen de él" }
-    explicacion: Cada campo cuesta mantenimiento; los que no cambian decisiones se desactualizan y contaminan el resto.
+    explicacion: "Criterio de esta lección: cada campo cuesta mantenimiento, y los que no cambian decisiones se desactualizan y contaminan el resto."
     dificultad: basico
     fuente: atlassian-itam
   - id: q-campo

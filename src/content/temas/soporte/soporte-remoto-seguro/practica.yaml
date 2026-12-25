@@ -8,6 +8,10 @@ tarjetas:
     frente: ¿Por qué un código que se copia a mano no frena a alguien que te engaña?
     dorso: Porque puede pedírtelo y reenviarlo al sitio verdadero; no está atado a tu sesión.
     fuente: nist-800-63b
+  - id: t-codigo-asistencia
+    frente: Quien llama diciendo ser de sistemas te lee un código de Asistencia rápida. ¿Prueba quién es?
+    dorso: "No: un estafador también puede generar uno. Cortá y llamá vos a la mesa, a un número que ya conocías."
+    fuente: ms-quick-assist
   - id: t-rdp-internet
     frente: ¿Qué se recomienda en lugar de redirigir el puerto de RDP desde el router?
     dorso: Entrar primero por VPN y usar RDP dentro de la red.
@@ -74,7 +78,7 @@ ejercicios:
     tipo: opcion-multiple
     enunciado: Alguien llama apurado, dice ser gerente y pide que le resetees la clave y le mandes el código a un celular nuevo. ¿Qué hacés?
     opciones:
-      - texto: Devolver el llamado al número ya registrado y mandar el código solo a un medio que ya estaba registrado.
+      - texto: "Cortar, llamar al número registrado y mandar el código solo a un medio ya registrado, para que lo escriba el titular."
         correcta: true
         explicacion: La identidad se comprueba por un canal que la persona que llama no eligió, y el titular queda avisado.
       - texto: Pedirle DNI y fecha de ingreso, y si coinciden mandar el código al celular nuevo.
@@ -141,7 +145,7 @@ casos:
         texto: Dos días después vuelven a entrar con el segundo factor que habían agregado.
     leccion: |
       Primero se corta el acceso, después se recupera la cuenta desde un equipo sano, y a quien avisa se le agradece.
-    fuente: miramirkhani-2017
+    fuente: ms-quick-assist
 
 problemas:
   - id: p-par-de-claves
@@ -215,12 +219,12 @@ trivia:
     dificultad: intermedio
     fuente: miramirkhani-2017
   - id: q-admin-compartido
-    pregunta: ¿Qué se pierde si toda la mesa usa la misma cuenta de administrador?
+    pregunta: Para instalar un programa hace falta ser administrador. Según el mínimo privilegio, ¿cómo trabaja quien atiende?
     opciones:
-      - { texto: "Saber quién hizo cada cosa", correcta: true }
-      - { texto: "El cifrado de la conexión remota" }
-      - { texto: "La posibilidad de elevar permisos" }
-      - { texto: "La autenticación a nivel de red" }
-    explicacion: Con una cuenta compartida los registros muestran el mismo nombre, y además no se puede quitar el acceso a una sola persona.
+      - { texto: "Con cuenta común, y eleva solo para esa acción", correcta: true }
+      - { texto: "Siempre como administrador, para no perder tiempo" }
+      - { texto: "Como administrador durante todo su turno" }
+      - { texto: "Dándole administrador a la persona que pidió ayuda" }
+    explicacion: Cada persona y programa opera con lo justo para la tarea, y el permiso extra dura lo que dura la tarea.
     dificultad: basico
     fuente: saltzer-schroeder

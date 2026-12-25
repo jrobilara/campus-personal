@@ -66,7 +66,7 @@ fechaVerificacion: 2026-12-25
 
 <CasoReal titulo="Al 90 % de uso, y todavía le queda un 10 %">
 
-Jueves, 15:30. Un servidor de reportes atiende, como máximo, 10 pedidos por segundo: 100 ms cada uno. Le están llegando 9 por segundo (números inventados).
+Jueves, 15:30. Un servidor de reportes atiende, como máximo, 10 pedidos por segundo: cada uno le lleva 100 ms en promedio, unos más y otros menos. Le están llegando 9 por segundo (números inventados).
 
 En el tablero se ve 90 % de uso. Alguien dice: "Tranquilos, queda un 10 % libre".
 
@@ -177,11 +177,11 @@ for v in ([1, 0, 0], [0, 0, 1]):
 [0.8772, 0.0877, 0.0351]
 ```
 
-Arrancar sano o caído da lo mismo. La solución exacta es $(50/57,\ 5/57,\ 2/57)$. Simulando 100 000 pasos con 20 semillas, la fracción de tiempo caído fue de 0,033 a 0,036 (cuenta propia).
+Arrancar sano o caído da lo mismo. La solución exacta es $(50/57,\ 5/57,\ 2/57)$. Simulando 100 000 pasos desde el estado normal, con 20 semillas, la fracción de tiempo caído quedó cerca de 0,035, el valor de $2/57$ (cuenta propia).
 
 ### Llegadas al azar y la cola M/M/1
 
-El **proceso de Poisson** con tasa $\lambda$ supone que las llegadas en intervalos que no se pisan son independientes y que la chance en un intervalo cortísimo es proporcional a su largo. Entonces la cantidad en un tiempo $t$ es Poisson de media $\lambda t$, el tiempo entre llegadas es **exponencial** de media $1/\lambda$, y no tiene memoria<Cita f="mit6041-l14" />.
+El **proceso de Poisson** con tasa $\lambda$ supone que las llegadas en intervalos que no se pisan son independientes, que en un intervalo cortísimo la chance de una llegada es proporcional a su largo (con la misma $\lambda$ a toda hora) y que la de dos o más es despreciable. Entonces la cantidad en un tiempo $t$ es Poisson de media $\lambda t$, el tiempo entre llegadas es **exponencial** de media $1/\lambda$, y no tiene memoria<Cita f="mit6041-l14" />.
 
 **M/M/1** es una cola con estas hipótesis, todas juntas<Cita f="stanford-colas" loc="The M/M/1 Queue" />:
 
@@ -249,7 +249,7 @@ No pide Poisson ni exponenciales<Cita f="stanford-colas" loc="Little's Law" />. 
 
 <Ojo titulo="Antes de usar M/M/1">
 
-Si las llegadas vienen en ráfagas, la fórmula se queda corta. En una simulación propia, con la misma tasa y $\rho = 0{,}9$ pero llegando de a 10 juntos, $W_q$ dio en promedio 5,4 s contra 0,9 s (10 semillas, de 5,0 a 6,1). Con servicio fijo en vez de exponencial pasa lo contrario: la espera cae a la mitad.
+Si las llegadas vienen en ráfagas, la fórmula se queda corta. En una simulación propia, con la misma tasa y $\rho = 0{,}9$ pero llegando en tandas de 10 (las tandas, al azar por Poisson, 0,9 por segundo), $W_q$ dio en promedio 5,4 s contra 0,9 s (10 semillas de 200 000 pedidos, de 5,0 a 6,1). Otro cambio, sin tandas: con llegadas de Poisson y servicio fijo en vez de exponencial, la espera cae a la mitad, de 0,9 a 0,45 s.
 
 </Ojo>
 
@@ -259,14 +259,14 @@ Con $c$ servidores iguales y una cola común (M/M/c), $\rho = \lambda/(c\mu)$ y 
 
 $$\Pi_W=\frac{\frac{(c\rho)^c}{c!}}{(1-\rho)\sum_{n=0}^{c-1}\frac{(c\rho)^n}{n!}+\frac{(c\rho)^c}{c!}},\qquad W_q=\frac{\Pi_W}{c\mu(1-\rho)}$$
 
-La segunda es la espera media en cola<Cita f="adan-resing" loc="§5.2" />. Todos a $\rho = 0{,}9$ y 100 ms de servicio (teoría y simulación propia con 10 semillas):
+La segunda es la espera media en cola<Cita f="adan-resing" loc="§5.2" />. Todos a $\rho = 0{,}9$ y 100 ms de servicio (teoría y simulación propia: 10 semillas de 200 000 pedidos, llegadas de Poisson y servicio exponencial):
 
 | Servidores $c$ | 1 | 2 | 4 | 8 |
 |---|---|---|---|---|
 | $W_q$ teórica | 900 ms | 426 ms | 197 ms | 88 ms |
 | $W_q$ simulada | 894 ms | 423 ms | 195 ms | 87 ms |
 
-Mismo porcentaje de uso y diez veces menos espera: "90 %" solo no dice nada si no sabés cuántos atienden. Con una cola separada por servidor, cada una es otra M/M/1 y la espera vuelve a ser la de $c = 1$.
+Mismo porcentaje de uso y diez veces menos espera: "90 %" solo no dice nada si no sabés cuántos atienden. Con una cola separada por servidor y cada pedido asignado al azar, cada una es otra M/M/1 y la espera vuelve a ser la de $c = 1$. Repartiendo por turnos mejora algo (cada cola recibe las llegadas más parejas), pero sigue perdiendo contra la cola común.
 
 El promedio tampoco es lo peor que ve alguien. En M/M/1 por orden de llegada el tiempo total es exponencial de parámetro $\mu - \lambda$<Cita f="adan-resing" loc="§4.4" />, así que el percentil 95 es $\ln 20/(\mu-\lambda)$: 3,0 s en el caso, con un promedio de 1 s.
 
