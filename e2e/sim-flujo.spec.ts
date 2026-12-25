@@ -1,6 +1,7 @@
 // SimFlujo (SIMULADORES.md §2.8): un test por modo. Para que sean deterministas se pausa el reloj, se ajustan los
 // controles, se reinicia y se adelanta con el botón (paso fijo de 50 ms, semilla 42): nada depende de sleeps.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { hidratada as atendida } from './hidratada';
 
 const URL = 'ejemplo/simuladores/';
 
@@ -15,11 +16,11 @@ const lectura = async (fig: Locator, clave: string) => {
 };
 const texto = async (fig: Locator, clave: string) => (await fig.locator(`[data-lectura="${clave}"]`).textContent()) ?? '';
 
-/** Con `client:visible`, mientras el <astro-island> tenga `ssr` React todavía no tomó el control: hay que esperar. */
+/** Con `client:visible` la isla se carga al verla: hay que traerla a la vista y esperar a que React la atienda. */
 async function hidratada(fig: Locator) {
   await expect(fig).toHaveCount(1);
   await fig.scrollIntoViewIfNeeded();
-  await expect(fig.locator('astro-island[ssr]')).toHaveCount(0);
+  await atendida(fig);
 }
 
 async function abrir(page: Page, titulo: string) {

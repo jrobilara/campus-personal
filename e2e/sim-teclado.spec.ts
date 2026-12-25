@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { hidratada } from './hidratada';
 
 // Pasada de teclado, control por control, por los simuladores de /ejemplo/simuladores-{d,e,f}/:
 // se llega a cada uno con Tab, el foco se ve, se puede operar y el foco no se pierde.
@@ -109,7 +110,7 @@ for (const pagina of ['d', 'e', 'f']) {
     for (let i = 0; i < n; i++) {
       const fig = figs.nth(i);
       await fig.scrollIntoViewIfNeeded();
-      await expect(fig.locator('astro-island[ssr]')).toHaveCount(0);
+      await hidratada(fig);
       const nombre = (await fig.locator('.sim-titulo').count()) ? await fig.locator('.sim-titulo').innerText() : ((await fig.getAttribute('data-simulador')) ?? String(i));
       await recorrer(page, fig, nombre, fallas);
       await operar(page, fig, nombre, fallas);

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { control, figura, lectura } from './sim-util-e';
+import { hidratada } from './hidratada';
 
 // SimLineaTiempo (CONTRATO-V2 §9.15) en /ejemplo/simuladores-f/ (1936, 1945, 1947, 1958).
 test.setTimeout(90_000);
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('ejemplo/simuladores-f/');
   fig = page.locator('figure[data-testid="sim-linea-tiempo"]');
   await fig.scrollIntoViewIfNeeded();
-  await expect(fig.locator('astro-island[ssr]')).toHaveCount(0);
+  await hidratada(fig);
 });
 test.afterEach(() => expect(errores).toEqual([]));
 

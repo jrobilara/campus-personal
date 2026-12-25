@@ -1,5 +1,6 @@
 // Utilidades de los e2e de SimFuncion, SimTransformacion2D, SimDistribucion, SimInferencia, SimBayes y SimSerieTemporal.
 import { expect, type Locator, type Page } from '@playwright/test';
+import { hidratada } from './hidratada';
 
 export const URL_SIM = 'ejemplo/simuladores/';
 
@@ -14,8 +15,8 @@ export async function figura(page: Page, titulo: string): Promise<Locator> {
   const fig = page.locator('figure.sim').filter({ has: page.locator('.sim-titulo', { hasText: new RegExp(`^${titulo.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}$`) }) });
   await expect(fig).toHaveCount(1);
   await fig.scrollIntoViewIfNeeded();
-  // `client:visible`: mientras el <astro-island> tenga `ssr`, React todavía no tomó el control.
-  await expect(fig.locator('astro-island[ssr]')).toHaveCount(0);
+  // `client:visible`: recién acá React toma el control.
+  await hidratada(fig);
   return fig;
 }
 
