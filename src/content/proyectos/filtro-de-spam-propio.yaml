@@ -1,0 +1,370 @@
+titulo: Un filtro de spam hecho por vos
+resumen: "Programar un clasificador de Bayes, elegir a conciencia qué error te duele más y medir cuántos mensajes buenos pierde, también con los tuyos. Las horas suponen que intentás cada paso antes de mirar el código."
+area: probabilidad-estadistica
+temas:
+  - probabilidad-estadistica/bayes-falsos-positivos
+  - probabilidad-estadistica/pruebas-de-hipotesis-ab
+  - probabilidad-estadistica/muestreo-anova-y-efecto
+tipo: software
+magnitud: grande
+horas: { min: 25, max: 35 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Datos abiertos y Python sin bibliotecas; se supone que ya tenés PC e internet" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Python 3 (no hace falta instalar ninguna biblioteca)" }
+  - { nombre: "SMS Spam Collection, de UCI", nota: "Unos 200 KB comprimida; mensajes en inglés" }
+  - { nombre: "Mensajes tuyos (texto, o correo exportado en .mbox)" }
+prerrequisitos:
+  - "Diccionarios, funciones y archivos en Python"
+  - Probabilidad condicional y logaritmos
+pasos:
+  - id: s-datos
+    titulo: "Bajá la colección y separá lo que no vas a mirar"
+    detalle: |-
+      Bajá «SMS Spam Collection» de https://archive.ics.uci.edu/dataset/228/sms+spam+collection (licencia CC BY 4.0, de Almeida y Gómez Hidalgo; consultada el 2026-12-25). Del ZIP, copiá `SMSSpamCollection` a una carpeta nueva como `sms.tsv`: cada línea es `ham` (legítimo) o `spam`, un tabulador y el texto. Son 5.574 mensajes en inglés.
+
+      **No la recorras buscando trucos:** el programa va a apartar la prueba antes de que mires. Anotá ya cuánto te cuesta cada error; en esta guía, perder un mensaje bueno vale 10 veces dejar pasar un spam. Si el sitio cambia, buscá el nombre de la colección; el formato es el que importa.
+    fuente: uci-sms
+  - id: s-inventado
+    titulo: Fabricá un juego inventado
+    detalle: |-
+      Guardá como `inventar.py`. Son 800 mensajes **inventados** en castellano, para probar sin bajar nada: `python3 inventar.py inventado.tsv 1`.
+      ```
+      import random, sys
+
+      azar = random.Random(int(sys.argv[2]))
+      comun = "hola te mando hoy mañana plata banco cuenta premio gratis".split()
+      propias = {"ham": "vamos cena clase mamá llego tarde beso obra mate".split(),
+                 "spam": "ganaste click urgente oferta reclamá préstamo ya".split()}
+      with open(sys.argv[1], "x", encoding="utf-8") as f:  # "x": no pisa
+          for _ in range(800):
+              clase = "spam" if azar.random() < 0.15 else "ham"
+              largo = azar.randint(4, 9)
+              texto = [azar.choice(comun if azar.random() < 0.6 else propias[clase])
+                       for _ in range(largo)]
+              print(clase, " ".join(texto), sep="\t", file=f)
+      ```
+  - id: s-leer
+    titulo: "Leé y sacá los repetidos antes de partir"
+    detalle: |-
+      Lo que sigue va en `spam.py`, en orden. Si el mismo texto cae en entrenamiento y en prueba, la prueba miente.
+      ```
+      import hashlib, html, math, random, re, sys
+      from collections import Counter
+      from pathlib import Path
+
+      def leer(ruta):
+          """Una línea por mensaje: etiqueta (ham o spam), tabulador, texto."""
+          datos, vistos, repetidos = [], {}, 0
+          lineas = Path(ruta).read_text(encoding="utf-8-sig").split("\n")
+          for n, linea in enumerate(lineas, 1):
+              if not linea.strip():
+                  continue
+              etiqueta, tab, texto = linea.partition("\t")
+              if etiqueta not in ("ham", "spam") or not tab:
+                  sys.exit(f"Línea {n}: esperaba ham o spam, un tabulador y el texto")
+              clave = re.sub(r"\d", "9", " ".join(texto.lower().split()))
+              if clave in vistos:
+                  repetidos += 1
+                  if vistos[clave] != etiqueta:
+                      print(f"Línea {n}: igual a otra con la etiqueta contraria", file=sys.stderr)
+                  continue
+              vistos[clave] = etiqueta
+              datos.append((etiqueta == "spam", texto, clave))
+          return datos, repetidos
+      ```
+  - id: s-partir
+    titulo: "Separá en palabras y en tres tramos"
+    detalle: |-
+      Sin `html.unescape`, en esta colección «gt» y «lt» aparecían entre las palabras más «legítimas»: restos de la recolección, no lenguaje.
+      ```
+
+      def palabras(texto, pares=False):
+          t = html.unescape(texto).lower()  # "&lt;" vuelve a ser "<"
+          t = re.sub(r"\d{3,}", " numerolargo ", t)
+          p = re.findall(r"[^\W_]+|[$£€!]", t)
+          if pares:  # variante: también pares de palabras seguidas
+              p += [a + "_" + b for a, b in zip(p, p[1:])]
+          return p
+
+      def partir(datos, semilla):
+          """El tramo sale de una huella del texto: no cambia si agregás mensajes."""
+          tramos = ([], [], [])
+          for d in datos:
+              h = hashlib.sha256(f"{semilla}:{d[2]}".encode()).digest()
+              x = int.from_bytes(h[:4], "big") % 10
+              tramos[0 if x < 6 else 1 if x < 8 else 2].append(d)
+          return tramos  # entrenamiento 60 %, validación 20 %, prueba 20 %
+      ```
+    fuente: slp-bayes
+  - id: s-entrenar
+    titulo: "Bayes ingenuo con suavizado y logaritmos"
+    detalle: |-
+      Intentalo antes: ¿qué pasa sin sumar `alfa` con una palabra que solo apareció en spam?
+      ```
+
+      def entrenar(datos, pares=False, alfa=1.0):
+          cuenta = [Counter(), Counter()]  # legítimo, spam
+          mensajes = [0, 0]
+          for es_spam, texto, _ in datos:
+              cuenta[es_spam].update(palabras(texto, pares))
+              mensajes[es_spam] += 1
+          if not all(mensajes):
+              sys.exit("El entrenamiento necesita mensajes de las dos clases")
+          vocab = set(cuenta[0]) | set(cuenta[1])
+          total = [sum(c.values()) + alfa * len(vocab) for c in cuenta]
+          peso = {w: math.log((cuenta[1][w] + alfa) / total[1])
+                    - math.log((cuenta[0][w] + alfa) / total[0]) for w in vocab}
+          return {"previo": math.log(mensajes[1] / mensajes[0]), "peso": peso, "pares": pares}
+
+      def puntaje(modelo, texto):
+          """Logaritmo de las chances a favor de spam. Palabras nuevas: se ignoran."""
+          peso = modelo["peso"]
+          return modelo["previo"] + sum(peso.get(w, 0.0) for w in palabras(texto, modelo["pares"]))
+      ```
+    fuente: slp-bayes
+  - id: s-umbral
+    titulo: "El umbral: qué error preferís"
+    detalle: |-
+      Con probabilidades bien calibradas, conviene marcar si las chances a favor de spam superan el costo: logaritmo mayor que ln(10). Bayes ingenuo suele exagerar su seguridad, así que también se elige probando en **validación**.
+      ```
+
+      def matriz(puntos, umbral):
+          fp = sum(p > umbral and not y for y, p in puntos)  # legítimo perdido
+          fn = sum(p <= umbral and y for y, p in puntos)     # spam que pasa
+          spam = sum(y for y, _ in puntos)
+          return fp, fn, spam - fn, len(puntos) - spam - fp  # fp, fn, vp, vn
+
+      def elegir_umbral(puntos, costo):
+          orden = sorted(puntos, key=lambda x: x[1])
+          fp, fn = sum(not y for y, _ in orden), 0  # umbral debajo de todo
+          cortes = [(costo * fp + fn, orden[0][1] - 1)]
+          for i, (y, p) in enumerate(orden):  # el umbral sube de a un mensaje
+              fp, fn = fp - (not y), fn + y
+              sigue = orden[i + 1][1] if i + 1 < len(orden) else p + 2
+              if sigue > p:
+                  cortes.append((costo * fp + fn, (p + sigue) / 2))
+          minimo = min(g for g, _ in cortes)
+          mejores = [u for g, u in cortes if g == minimo]
+          return mejores[len(mejores) // 2]
+      ```
+    fuente: elkan
+  - id: s-medir
+    titulo: "Intervalo y otra proporción de spam"
+    detalle: |-
+      ```
+
+      def wilson(k, n, z=1.96):
+          """Intervalo del 95 % para una proporción; sirve aun con k = 0."""
+          p = k / n
+          d = 1 + z * z / n
+          c = (p + z * z / (2 * n)) / d
+          m = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+          return max(0.0, c - m), min(1.0, c + m)
+
+
+      def resumen(nombre, puntos, umbral, costo):
+          fp, fn, vp, vn = matriz(puntos, umbral)
+          bajo, alto = wilson(fp, fp + vn)
+          exh = vp / (vp + fn)
+          prec = vp / (vp + fp) if vp + fp else 0.0
+          L = [f"-- {nombre}: umbral {umbral:.2f}",
+               f"   legítimos perdidos {fp} de {fp + vn} = {fp / (fp + vn):.2%} "
+               f"(95 %: {bajo:.2%} a {alto:.2%})",
+               f"   spam atrapado {vp} de {vp + fn} = {exh:.1%} (exhaustividad)",
+               f"   precisión {prec:.1%}   costo {costo * fp + fn:.0f}"]
+          for real in (0.5, 0.12, 0.01):  # otra proporción de spam
+              v = [exh * real / (exh * real + f * (1 - real)) if exh else 0.0
+                   for f in (fp / (fp + vn), alto)]
+              L.append(f"   si el {real:.0%} fuera spam, de lo marcado sería spam "
+                       f"el {v[0]:.1%} (peor caso del intervalo: {v[1]:.1%})")
+          return L
+      ```
+    fuente: slp-bayes
+  - id: s-comparar
+    titulo: "Compará dos versiones sobre los mismos mensajes"
+    detalle: |-
+      El **bootstrap apareado** remuestrea mensajes, no resultados sueltos de cada versión. Si el intervalo de la diferencia incluye el cero, no hay ganadora.
+      ```
+
+      def bootstrap(puntos_a, ua, puntos_b, ub, costo, veces=2000, semilla=1):
+          """Intervalo de la diferencia de costo, remuestreando los mismos mensajes."""
+          azar = random.Random(semilla)
+          gasto = lambda y, p, u: costo if p > u and not y else 1 if y and p <= u else 0
+          dif = [gasto(y, a, ua) - gasto(y, b, ub) for (y, a), (_, b) in zip(puntos_a, puntos_b)]
+          s = sorted(sum(azar.choices(dif, k=len(dif))) for _ in range(veces))
+          return sum(dif), s[int(veces * 0.025)], s[int(veces * 0.975)]
+      ```
+    fuente: slp-bootstrap
+  - id: s-main
+    titulo: "El programa: argumentos y tramos"
+    detalle: |-
+      ```
+
+      def main():
+          if len(sys.argv) not in (3, 4, 5):
+              sys.exit("uso: python3 spam.py mensajes.tsv carpeta_salida [costo=10] [semilla=1]")
+          salida = Path(sys.argv[2])
+          if salida.exists():
+              sys.exit(f"Ya existe {salida}: elegí otro nombre")
+          costo = float(sys.argv[3]) if len(sys.argv) > 3 else 10.0
+          semilla = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+          datos, repetidos = leer(sys.argv[1])
+          ent, val, pru = partir(datos, semilla)
+          L = [f"{len(datos)} mensajes distintos ({repetidos} repetidos afuera); "
+               f"spam {sum(d[0] for d in datos) / len(datos):.1%}",
+               f"entrena {len(ent)}, valida {len(val)}, prueba {len(pru)}; "
+               f"perder un legítimo cuesta {costo:g}"]
+      ```
+      Lo que sigue va dentro de `main`.
+  - id: s-elegir
+    titulo: "Elegir en validación, medir en prueba"
+    detalle: |-
+      La prueba se usa una sola vez y no decide nada.
+      ```
+          modelos = {}
+          for nombre, pares in (("palabras", False), ("palabras y pares", True)):
+              m = entrenar(ent, pares)
+              v = [(y, puntaje(m, t)) for y, t, _ in val]
+              modelos[nombre] = (m, v, elegir_umbral(v, costo))
+          (ma, va, ua), (mb, vb, ub) = modelos.values()
+          d, bajo, alto = bootstrap(va, ua, vb, ub, costo)
+          L.append(f"En validación, costo A menos costo B: {d:+.0f} (95 %: {bajo:+.0f} a {alto:+.0f})")
+          nombre = "palabras y pares" if bajo > 0 else "palabras"  # en la duda, el simple
+          m, v, u = modelos[nombre]
+          p = [(y, puntaje(m, t)) for y, t, _ in pru]
+          spam = sum(y for y, _ in p)
+          L.append(f"Elegido en validación: {nombre}")
+          L.append(f"Base «todo es legítimo» en prueba: costo {spam}, atrapa 0 de {spam}")
+          L += resumen("prueba, umbral por teoría ln(costo)", p, math.log(costo), costo)
+          L += resumen("prueba, umbral de validación", p, u, costo)
+      ```
+  - id: s-salidas
+    titulo: "Guardá el informe, los errores y la curva"
+    detalle: |-
+      Sigue dentro de `main`, salvo la llamada final. `errores-privado.txt` copia mensajes enteros.
+      ```
+          salida.mkdir()
+          (salida / "informe.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+          errores = [f"{'spam que pasó' if y else 'legítimo perdido'}\t{s:.1f}\t{t}"
+                     for (y, s), (_, t, _) in zip(p, pru) if y != (s > u)]
+          (salida / "errores-privado.txt").write_text("\n".join(errores) + "\n", encoding="utf-8")
+          curva = ["umbral;legitimos_perdidos;spam_que_pasa"]
+          for c in range(-10, 21):
+              fp, fn, _, _ = matriz(v, c)
+              curva.append(f"{c};{fp};{fn}")
+          (salida / "curva-validacion.csv").write_text("\n".join(curva) + "\n", encoding="utf-8")
+          top = sorted(m["peso"], key=m["peso"].get)
+          print("\n".join(L))
+          print("Palabras que más empujan a spam:", ", ".join(top[-8:][::-1]))
+          print("Palabras que más empujan a legítimo:", ", ".join(top[:8]))
+
+      if __name__ == "__main__":
+          main()
+      ```
+  - id: s-correr
+    titulo: "Corré y leé con desconfianza"
+    detalle: |-
+      `python3 spam.py sms.tsv salida 10 1` (en Windows, `python`; costo y semilla son opcionales). Quedan 5.140 mensajes distintos. En prueba, con umbral ln(10): 0 legítimos perdidos de 890 (hasta 0,43 % según el intervalo) y 93 de 106 spam; marcar nada costaba 106 y esto, 13. Con semillas 2 y 3 perdió 1 legítimo y atrapó 91 % y 94 %. El umbral de validación saltó de 4,3 a 9,5 según la semilla: con tan pocos errores, es inestable.
+
+      Si solo el 1 % fuera spam, «precisión 100 %» puede ser mucho menos: mirá el peor caso. Con otra proporción, sumale al umbral L(entrenamiento) − L(nueva), donde L(p) = ln(p/(1−p)). Graficá `curva-validacion.csv` en una planilla.
+    fuente: elkan
+  - id: s-muestrear
+    titulo: "Etiquetá 300 mensajes tuyos, sorteados"
+    detalle: |-
+      `python3 muestrear.py correo.mbox mios.tsv 300`, o un `.txt` de un mensaje por línea. Para que haya spam, sorteá aparte 250 de la entrada y 50 de la carpeta de spam, juntalos y reemplazá cada `?` por `ham` o `spam`.
+      ```
+      import mailbox, random, sys
+
+      def textos(ruta):
+          if not ruta.endswith(".mbox"):  # un mensaje por línea
+              yield from open(ruta, encoding="utf-8-sig", errors="replace")
+              return
+          for m in mailbox.mbox(ruta, create=False):
+              partes = [p for p in m.walk() if p.get_content_type() == "text/plain"]
+              cuerpo = partes[0].get_payload(decode=True) if partes else b""
+              yield f"{m['subject']} {(cuerpo or b'').decode('utf-8', 'replace')[:2000]}"
+
+      origen, destino, cuantos = sys.argv[1], sys.argv[2], int(sys.argv[3])
+      todos = sorted({" ".join(t.split()) for t in textos(origen)} - {""})
+      muestra = random.Random(1).sample(todos, min(cuantos, len(todos)))
+      try:
+          with open(destino, "x", encoding="utf-8") as f:
+              for t in muestra:
+                  print("?", t, sep="\t", file=f)
+      except FileExistsError:
+          sys.exit(f"Ya existe {destino}: no piso tus etiquetas")
+      print(f"{len(muestra)} de {len(todos)} mensajes distintos, en {destino}")
+      ```
+  - id: s-propios
+    titulo: "¿Sirve con los tuyos?"
+    detalle: |-
+      `python3 propios.py sms.tsv mios.tsv 10`. Con `inventado.tsv` en lugar de tus mensajes, el modelo de los SMS atrapa **0 de 133** spam: está en otro idioma. Entrenado con los propios, en validación cruzada, 125.
+      ```
+      import math, sys
+      from spam import leer, entrenar, puntaje, matriz, wilson
+
+      publicos, _ = leer(sys.argv[1])
+      mios, _ = leer(sys.argv[2])
+      umbral = math.log(float(sys.argv[3]))  # el costo, fijado de antemano
+
+      def informar(nombre, puntos):
+          fp, fn, vp, vn = matriz(puntos, umbral)
+          bajo, alto = wilson(fp, fp + vn)
+          print(f"{nombre}: legítimos perdidos {fp} de {fp + vn} "
+                f"(95 %: {bajo:.1%} a {alto:.1%}); spam atrapado {vp} de {vp + fn}")
+
+      m = entrenar(publicos)
+      informar("Entrenado con los SMS públicos", [(y, puntaje(m, t)) for y, t, _ in mios])
+      puntos = []
+      for i in range(5):  # validación cruzada: cada quinto se evalúa sin haberlo visto
+          m = entrenar([d for j, d in enumerate(mios) if j % 5 != i])
+          puntos += [(y, puntaje(m, t)) for y, t, _ in mios[i::5]]
+      informar("Entrenado con los tuyos (cruzada)", puntos)
+      ```
+  - id: s-concluir
+    titulo: Escribí cuántos buenos pierde y decidí
+    detalle: |-
+      De la línea que te sirva, copiá legítimos perdidos **con su intervalo**. Cero de 250 no es cero: el intervalo llega a 1,5 %, unos 15 buenos de cada 1.000. Si eso es demasiado, subí el costo (fijalo y repetí, sin elegir mirando la prueba), juntá más mensajes o usá el filtro solo para **marcar**, nunca para borrar.
+
+      Cerrá con media página: costo elegido, umbral, qué pierde, qué deja pasar y en qué mensajes no lo probaste.
+listoCuando:
+  - "La prueba no comparte textos con el entrenamiento y le gana en costo a «todo es legítimo»"
+  - "Sabés, con intervalo, cuántos mensajes legítimos pierde en los tuyos"
+  - "Tenés escrito el costo de cada error, el umbral que elegiste y por qué"
+seguridad:
+  - "Tus mensajes, las etiquetas, los errores y cualquier modelo quedan en tu PC: nada de repositorios, nubes de terceros ni capturas."
+  - "No abras enlaces ni adjuntos de los mensajes marcados como spam mientras etiquetás."
+  - "El filtro marca, no borra: un legítimo perdido puede ser un turno o una entrevista."
+seguir:
+  - "Entrená con la colección y tus mensajes juntos, y compará con el bootstrap apareado"
+  - "Mirá los errores y probá una sola señal nueva por vez, eligiendo en validación"
+  - "Compará contra un árbol de decisión o una red chica"
+fuentes:
+  - id: uci-sms
+    tipo: doc-oficial
+    autor: "UCI Machine Learning Repository; Tiago Almeida y José María Gómez Hidalgo"
+    titulo: SMS Spam Collection
+    url: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+  - id: slp-bayes
+    tipo: libro
+    autor: Daniel Jurafsky y James H. Martin
+    titulo: "Speech and Language Processing, ap. B: Naive Bayes, Text Classification, and Sentiment"
+    edicion: "3.ª ed., borrador del 19/8/2026"
+    ubicacion: "§B.1, §B.2 y §B.7"
+    url: https://web.stanford.edu/~jurafsky/slp3/B.pdf
+  - id: slp-bootstrap
+    tipo: libro
+    autor: Daniel Jurafsky y James H. Martin
+    titulo: "Speech and Language Processing, cap. 4"
+    edicion: "3.ª ed., borrador del 19/8/2026"
+    ubicacion: "§4.11, Statistical Significance Testing"
+    url: https://web.stanford.edu/~jurafsky/slp3/4.pdf
+  - id: elkan
+    tipo: articulo
+    autor: Charles Elkan
+    titulo: "The Foundations of Cost-Sensitive Learning"
+    edicion: "IJCAI 2001"
+    ubicacion: "§1 y §3"
+    url: https://cseweb.ucsd.edu/~elkan/rescale.pdf
+fechaVerificacion: 2026-12-25

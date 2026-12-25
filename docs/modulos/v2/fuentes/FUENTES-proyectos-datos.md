@@ -50,3 +50,13 @@ Sin datos externos: los genera el experimento. Fisher (*The Design of Experiment
 | Supuestos del ANOVA de una vía | OpenStax, *Introductory Statistics* §13.1 |
 
 Datos: los mide el lector (solo horas). El juego de prueba es inventado.
+
+## filtro-de-spam-propio
+| Afirmación | Fuente y sección |
+|---|---|
+| Colección de 5.574 SMS etiquetados, CC BY 4.0 | UCI, SMS Spam Collection (formato: etiqueta, tabulador, texto) |
+| Bayes ingenuo, suavizado, logaritmos, precisión y exhaustividad | Jurafsky y Martin, SLP3 (19/8/2026), ap. B §B.1, §B.2, §B.7 |
+| Bootstrap apareado entre dos clasificadores | SLP3 cap. 4 §4.11 |
+| Umbral según costos y cambio de proporción base | Elkan, *The Foundations of Cost-Sensitive Learning* (IJCAI 2001), §1 y §3 |
+
+Los temas `ia/aprender-de-datos` e `ia/evaluacion-y-sobreajuste` del plan no existen en la rama: no se listan (tampoco en `clima-y-demanda`).
