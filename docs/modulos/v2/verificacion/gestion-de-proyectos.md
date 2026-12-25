@@ -113,3 +113,19 @@ Después poné 3, tocá «Reiniciar» y repetí.
 ```
 
 **Estado del tema: OBSERVADO** (7 abiertos).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 11da109..8cf2b2c`)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (8cf2b2c) | Script: C margen total 3 y libre 0, F 3 y 3; usando 1, 2 o 3 días en C, a F le quedan 2, 1 o 0. En `e-camino-critico`, C y D comparten 2 días (con 1 o 2 en C, a D le quedan 1 o 0; con 3 la entrega pasa a 16). |
+| H2 | CERRADO (8cf2b2c) | El texto dice que ISTQB enumera las respuestas para el riesgo de producto y que la extensión es propia (§5.2.4). |
+| H3 | CERRADO (8cf2b2c) | Seguido con dos juegos de 10 días inventados: con la ventana que arranca y cierra vacía, Little 2,44 = real 2,44 (resta de fechas); con tareas que vienen de antes y quedan abiertas, 5,0 contra 4,5. Se puede hacer con lo que pide. |
+| H4 | CERRADO (8cf2b2c) | «calculo el 13», y dice de dónde sale. |
+| H5 | CERRADO (8cf2b2c) | «puede haber más de uno». |
+| H6 | CERRADO (8cf2b2c) | «pruebas que ejecutan el programa… fases finales», como §2.1.1. |
+| H7 | CERRADO (8cf2b2c) | Consigna de 151 caracteres con «Reiniciar». |
+
+Hallazgos nuevos: ninguno. YAML parseado, sin `$`. Sin builds.
+
+Estado del tema: APROBADO · 0 abiertos

@@ -109,3 +109,31 @@ Nuevo:
 ```
 
 **Estado del tema: OBSERVADO** (5 abiertos).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 11da109..8cf2b2c`)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (8cf2b2c) | Art. 5 cotejado con el texto actualizado en argentina.gob.ar: escrito o equiparable, lista del inc. c y condición del inc. d, correctos. «La excepción es solo al consentimiento: lo que sigue vale igual» se sostiene: el inc. 2 solo dice cuándo no hace falta el consentimiento; los arts. 4, 6 y 9 no traen esa excepción y el decreto 1558/2001 deja el art. 6 «sin reglamentar». Van citados en la oración siguiente. |
+| H2 | CERRADO (8cf2b2c) | Art. 9 incisos a, b y c leídos en el texto actualizado: los tres coinciden; la ficha dice «arts. 2, 3, 5, 7 y 9». |
+| H3 | CERRADO (8cf2b2c), ver H6 | Quedó el texto que propuse, fiel al art. 14.2 de la ley. |
+| H4 | CERRADO (8cf2b2c) | «si distribuís una obra derivada». |
+| H5 | CERRADO (8cf2b2c) | 2,01 y 0,50. |
+
+El decreto 1558/2001, art. 1 (argentina.gob.ar), además confirma el registro: «destinados a dar informes» incluye las bases privadas que exceden el uso exclusivamente personal.
+
+### Hallazgo nuevo
+
+**H6 (medio): el pedido de acceso no necesita intimación.** `tema.mdx`, «Datos personales». El error es de la redacción que propuse en H3: leída sola, hace creer que un pedido por correo no se contesta. El decreto 1558/2001, art. 14, admite el pedido directo, por intimación fehaciente o por medios electrónicos y teléfono, sin fórmulas; el art. 15 obliga a contestar la solicitud que se le dirija. La ley (art. 14.2) cuenta los diez días desde la intimación fehaciente. Leído en el texto actualizado; no lo leí en InfoLEG.
+
+Actual:
+```text
+El titular puede pedir acceso (respondés en diez días corridos desde que te lo intiman de forma fehaciente)<Cita f="ley-25326" loc="art. 14" />
+```
+Nuevo:
+```text
+El titular puede pedir acceso sin fórmulas, también por correo electrónico o teléfono, y tenés que contestar; el plazo de la ley es de diez días corridos desde que te intiman de forma fehaciente<Cita f="ley-25326" loc="art. 14" />
+```
+El pedido sin fórmulas sale del decreto, así que hay que sumarlo a `fuentes` (`decreto-1558`, arts. 14 y 15, https://www.argentina.gob.ar/normativa/nacional/decreto-1558-2001-70368/actualizacion) y citarlo junto al art. 14.
+
+Estado del tema: OBSERVADO · 1 abierto (H6)

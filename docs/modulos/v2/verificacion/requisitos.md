@@ -77,3 +77,16 @@ Nuevo:
 ```
 
 **Estado del tema: OBSERVADO** (4 abiertos).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 11da109..8cf2b2c`)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (8cf2b2c) | «A mi criterio, primero va…». |
+| H2 | CERRADO (8cf2b2c) | Pide claridad y verificabilidad, C.4; los dos apartados están en el apéndice. |
+| H3 | CERRADO (8cf2b2c) | Consigna de 197 caracteres; antes del primer clic ya hay eventos apagados. |
+| H4 | CERRADO (8cf2b2c) | 1a antes que 2a. |
+
+Hallazgos nuevos: ninguno. YAML parseado, sin `$`. Sin builds.
+
+Estado del tema: APROBADO · 0 abiertos
