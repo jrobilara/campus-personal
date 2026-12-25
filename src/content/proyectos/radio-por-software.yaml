@@ -1,0 +1,388 @@
+titulo: "Tu propia radio, escrita en Python"
+resumen: "Escuchar la FM con un receptor que programaste vos, de los bytes del USB al parlante, y con una antena que mediste y cortaste a mano."
+area: senales-control
+temas:
+  - senales-control/modulacion-y-comunicaciones
+  - senales-control/lineas-y-antenas
+  - senales-control/fourier-y-laplace
+  - senales-control/filtros-digitales
+  - senales-control/senales-y-sistemas
+  - matematica-fisica/senales-frecuencia-ruido
+  - cultura-general/radio-satelites-y-gps
+tipo: hardware
+magnitud: grande
+horas: { min: 25, max: 40 }
+costo: { usdMin: 40, usdMax: 65, fecha: "2026-12", nota: "Receptor RTL-SDR Blog: USD 35 a 50 en rtl-sdr.com, sin envío ni impuestos. Alambre y coaxil estimados" }
+dificultad: avanzado
+alimentacion: usb
+materiales:
+  - { nombre: "Receptor USB RTL-SDR Blog V3 (chip R860/R820T2)", nota: "Las variantes V4 necesitan controladores más nuevos: leé su guía antes de comprar" }
+  - { nombre: "Dos varillas o alambre de cobre rígido de 80 cm, una regleta y coaxil con conector SMA" }
+  - { nombre: "Cinta métrica y alicate" }
+  - { nombre: "Antena de referencia para comparar", nota: "La de fábrica si comprás el kit; con el receptor solo, un alambre de 20 cm en el conector" }
+  - { nombre: "PC con Linux, Python 3.12 o posterior, rtl-sdr, Gqrx y aplay (alsa-utils)", nota: "Solo biblioteca estándar. Probado en Linux con señal simulada, sin receptor" }
+prerrequisitos:
+  - "Funciones, clases y listas en Python"
+  - "Usar la terminal en Linux, instalar paquetes y encadenar programas con tuberías"
+  - "Saber qué es muestrear una señal y qué es un número complejo"
+pasos:
+  - id: s-espectro
+    titulo: "Mirá el espectro de tu ciudad"
+    detalle: |-
+      Instalá `rtl-sdr` y `gqrx-sdr` desde tu distribución (los nombres cambian un poco). Linux suele cargar un controlador de TV que se queda con el receptor: agregá `blacklist dvb_usb_rtl28xxu` en un archivo de `/etc/modprobe.d/` y reiniciá. `rtl_test` tiene que encontrar el dispositivo (cortalo con Ctrl+C).
+
+      Abrí Gqrx, andá a la banda de FM (88 a 108 MHz) con modo WFM y mirá la cascada: cada emisora es una franja de unos 200 kHz. Anotá la frecuencia de dos o tres fuertes y una débil. Probá la ganancia: muy baja no se ve nada; muy alta pueden aparecer emisoras fantasma repetidas. Cerrá Gqrx antes de seguir, porque solo un programa usa el receptor a la vez.
+    fuente: rtl-guia
+  - id: s-dipolo
+    titulo: "Calculá y cortá un dipolo"
+    detalle: |-
+      Un dipolo de media onda son dos brazos en línea. La longitud de onda es $\lambda = c/f$: a 98 MHz, unos 3,06 m, así que media onda mide 1,53 m. Un dipolo de exactamente media onda presenta unos 73 + j42 Ω: la parte imaginaria dice que sobra un poco de largo, así que se corta algo más corto, alrededor de un 5 % (criterio de oficio): **unos 73 cm por brazo**. Usá el centro de tu banda.
+
+      Conectá el conductor central del coaxil a un brazo y la malla al otro, separados un par de centímetros, sin que se toquen. Ponelo lejos de metales, con los brazos **perpendiculares** a la línea hacia las antenas transmisoras, y probá horizontal y vertical.
+
+      Antena adentro o en un balcón seguro, lejos de cables eléctricos, y desenchufada si hay tormenta.
+    fuente: ellingson
+  - id: s-filtro
+    titulo: "Un filtro pasabajos y un diezmador"
+    detalle: |-
+      `pasabajos` arma un filtro FIR: una función sinc (el filtro ideal) recortada y suavizada con la ventana de Hamming, con ganancia 1 en continua. `Diezmador` filtra y se queda con una de cada `cada` muestras, calculando solo esas; guarda la cola para el bloque siguiente.
+
+      `radio.py`:
+
+      ```python
+      import array, cmath, math, operator, sys, wave
+
+      FS_RF, FS_FI, FS_AUDIO, BLOQUE = 960_000, 240_000, 48_000, 96_000
+      TABLA = [(b - 127.5) / 127.5 for b in range(256)]
+
+      def pasabajos(corte, fs, largo):
+          medio = (largo - 1) / 2
+          h = []
+          for n in range(largo):
+              t = 2 * corte / fs * (n - medio)
+              sinc = 1.0 if t == 0 else math.sin(math.pi * t) / (math.pi * t)
+              h.append(sinc * (0.54 - 0.46 * math.cos(2 * math.pi * n / (largo - 1))))
+          return [v / sum(h) for v in h]
+
+      class Diezmador:
+          def __init__(self, taps, cada):
+              self.taps, self.cada = taps, cada
+              self.cola = [0.0] * (len(taps) - 1)
+
+          def __call__(self, x):
+              buf = self.cola + x
+              n, d, h = len(self.taps), self.cada, self.taps
+              salida = [math.sumprod(h, buf[i:i + n]) for i in range(0, len(buf) - n + 1, d)]
+              self.cola = buf[len(salida) * d:]
+              return salida
+      ```
+    fuente: smith-sinc
+  - id: s-bajar
+    titulo: "Traé la emisora al centro"
+    detalle: |-
+      El receptor entrega pares de bytes I y Q: cada par es un número complejo. Se sintoniza 240 kHz **por debajo** de la emisora para que ella no caiga en el centro, donde estos receptores suelen mostrar un pico propio (*DC spike*). Para bajarla se multiplica por $e^{-j 2\pi n/4}$ (un cuarto de la frecuencia de muestreo), que vale 1, −j, −1, j: alcanza con intercambiar y cambiar signos.
+
+      Agregá:
+
+      `radio.py`:
+
+      ```python
+      def bajar(crudo):
+          i = list(map(TABLA.__getitem__, crudo[0::2]))
+          q = list(map(TABLA.__getitem__, crudo[1::2]))
+          a, b = i[:], q[:]
+          menos = operator.neg
+          a[1::4], b[1::4] = q[1::4], list(map(menos, i[1::4]))
+          a[2::4], b[2::4] = list(map(menos, i[2::4])), list(map(menos, q[2::4]))
+          a[3::4], b[3::4] = list(map(menos, q[3::4])), i[3::4]
+          return a, b
+      ```
+    fuente: pysdr-dc
+  - id: s-demodular
+    titulo: "Demodulá con la diferencia de fase"
+    detalle: |-
+      En FM la información está en cuánto gira la fase de una muestra a la siguiente: la fase de `z[n]` por el conjugado de `z[n-1]`. Un desvío de 75 kHz vale 1. `canal` filtra (±100 kHz) y baja a 240.000 muestras por segundo; `fm` demodula.
+
+      `radio.py`:
+
+      ```python
+      class Receptor:
+          def __init__(self, tau=75e-6):
+              h = pasabajos(100e3, FS_RF, 48)
+              self.di, self.dq = Diezmador(h, 4), Diezmador(h, 4)
+              self.audio = Diezmador(pasabajos(15.5e3, FS_FI, 96), 5)
+              self.anterior, self.y = 0j, 0.0
+              self.alfa = 1 - math.exp(-1 / (FS_AUDIO * tau))
+
+          def canal(self, crudo):
+              i, q = bajar(crudo)
+              return list(map(complex, self.di(i), self.dq(q)))
+
+          def fm(self, z):
+              previas = [self.anterior] + z[:-1]
+              self.anterior = z[-1]
+              giro = map(cmath.phase, map(operator.mul, z, map(complex.conjugate, previas)))
+              return [g * FS_FI / (2 * math.pi * 75_000) for g in giro]
+      ```
+    fuente: pysdr
+  - id: s-salida
+    titulo: "De-énfasis y la cadena completa"
+    detalle: |-
+      `deenfasis` atenúa los agudos que la emisora realzó antes de transmitir. `procesar` encadena todo y suma un filtro de 15 kHz (saca el piloto y el estéreo): entrega 48.000 muestras por segundo, mono. Son dos métodos más de la clase: van con su sangría.
+
+      `radio.py`:
+
+      ```python
+          def deenfasis(self, x):
+              salida = []
+              for v in x:
+                  self.y += self.alfa * (v - self.y)
+                  salida.append(self.y)
+              return salida
+
+          def procesar(self, crudo):
+              return self.deenfasis(self.audio(self.fm(self.canal(crudo))))
+      ```
+    fuente: fcc-73317
+  - id: s-programa
+    titulo: "El programa: de un archivo o una tubería"
+    detalle: |-
+      `bloques` lee de a 50 ms, `pcm` pasa a enteros de 16 bits y `main` acepta un archivo o `-` para usar tuberías, tanto a la entrada como a la salida. El tercer argumento, opcional, es el de-énfasis en microsegundos.
+
+      `radio.py`:
+
+      ```python
+      def bloques(f):
+          while crudo := f.read(BLOQUE):
+              if crudo := crudo[:len(crudo) // 40 * 40]:
+                  yield crudo
+
+      def pcm(x):
+          a = array.array("h", (round(max(-1.0, min(1.0, v)) * 32000) for v in x))
+          if sys.byteorder == "big":
+              a.byteswap()
+          return a.tobytes()
+
+      def main(origen, destino, tau_us=75):
+          r = Receptor(tau_us * 1e-6)
+          entrada = sys.stdin.buffer if origen == "-" else open(origen, "rb")
+          w = None
+          if destino != "-":
+              w = wave.open(destino, "wb")
+              w.setparams((1, 2, FS_AUDIO, 0, "NONE", "NONE"))
+          for crudo in bloques(entrada):
+              (w.writeframes if w else sys.stdout.buffer.write)(pcm(r.procesar(crudo)))
+          if w:
+              w.close()
+
+      if __name__ == "__main__":
+          main(sys.argv[1], sys.argv[2], *map(float, sys.argv[3:4]))
+      ```
+  - id: s-simular
+    titulo: "Fabricá una emisora de mentira"
+    detalle: |-
+      Antes de usar el aparato, probá con una señal que conocés. `captura` genera los bytes que daría el receptor: tu emisora con un tono de 1 kHz (desvío 50 kHz) y el piloto de 19 kHz, 240 kHz arriba del centro, una vecina igual de fuerte 200 kHz más allá con un tono de 3 kHz, y ruido. No transmite nada: es un cálculo en tu PC.
+
+      `sintetizar.py`:
+
+      ```python
+      import cmath, math, random
+
+      def captura(segundos):
+          fs, azar, fase1, fase2, datos = 960_000, random.Random(5), 0.0, 0.0, bytearray()
+          for n in range(int(segundos * fs)):
+              audio = 50_000 * math.sin(2 * math.pi * 1000 * n / fs)
+              piloto = 7_500 * math.sin(2 * math.pi * 19_000 * n / fs)
+              fase1 += 2 * math.pi * (240_000 + audio + piloto) / fs
+              fase2 += 2 * math.pi * (440_000 + 50_000 * math.sin(2 * math.pi * 3000 * n / fs)) / fs
+              z = 0.4 * cmath.exp(1j * fase1) + 0.4 * cmath.exp(1j * fase2)
+              for c in (z.real, z.imag):
+                  c += azar.gauss(0, 0.01)
+                  datos.append(max(0, min(255, round(127.5 + 127.5 * c))))
+          return bytes(datos)
+
+      if __name__ == "__main__":
+          open("prueba.bin", "wb").write(captura(2))
+      ```
+  - id: s-pruebas
+    titulo: "Probá el receptor"
+    detalle: |-
+      La prueba exige el tono de 1 kHz con la amplitud que da la teoría (50 de 75 kHz, con el de-énfasis), que ni la vecina ni el piloto pasen y que procesar por bloques dé lo mismo que de una vez.
+
+      `prueba.py`:
+
+      ```python
+      import cmath, math
+      import radio, sintetizar
+
+      def amplitud(x, f):
+          s = sum(v * cmath.exp(-2j * math.pi * f * n / 48_000) for n, v in enumerate(x))
+          return 2 * abs(s) / len(x)
+
+      crudo = sintetizar.captura(0.2)
+      audio = radio.Receptor().procesar(crudo)
+      x = audio[960:960 + 48 * 150]
+      esperado = 50 / 75 / math.sqrt(1 + (2 * math.pi * 1000 * 75e-6) ** 2)
+      print(amplitud(x, 1000), esperado, amplitud(x, 3000))
+      assert abs(amplitud(x, 1000) - esperado) < 0.03 * esperado
+      assert amplitud(x, 3000) < 0.01
+      assert amplitud(x, 19_000) < 0.001
+      r = radio.Receptor()
+      partes = r.procesar(crudo[:96_000]) + r.procesar(crudo[96_000:192_000])
+      assert max(abs(a - b) for a, b in zip(partes, audio)) < 1e-9
+      print("bien")
+      ```
+
+      Corré `python3 prueba.py`. Después cambiá en `bajar` el `return a, b` por `return i, q` (sin corrimiento): tiene que fallar. Volvé atrás. Con `python3 sintetizar.py` y `python3 radio.py prueba.bin tono.wav` se escucha un tono limpio.
+    fuente: pysdr
+  - id: s-escuchar
+    titulo: "Grabá y escuchá una emisora de verdad"
+    detalle: |-
+      Con Gqrx cerrado, para una emisora en 98,3 MHz sintonizá 240 kHz menos (98.060.000):
+
+      ```
+      rtl_sdr -f 98060000 -s 960000 -g 30 -n 9600000 radio.bin
+      python3 radio.py radio.bin radio.wav
+      aplay radio.wav
+      ```
+
+      `-n` son muestras: 10 s (19 MB). El procesamiento tarda del orden de lo que dura la grabación, o más. Si es puro soplido: revisá la frecuencia, subí o bajá `-g` (ganancia en dB) y mové la antena. Si se oye muy distorsionado, puede haber sobrecarga: bajá `-g`. Para un minuto entero usá `-n 57600000` (115 MB).
+
+      Es para tu uso: solo escuchás, no transmitís, y no difundís grabaciones ajenas.
+    fuente: rtlsdr-c
+  - id: s-medir
+    titulo: "Medí cuántos dB ganó tu antena"
+    detalle: |-
+      `medir.py` calcula la potencia dentro del canal durante 1 s y qué parte de los bytes tocó el tope. Son dB relativos al máximo del conversor: solo sirven para comparar con la **misma ganancia y el mismo lugar**.
+
+      `medir.py`:
+
+      ```python
+      import math, sys
+      import radio
+
+      for ruta in sys.argv[1:]:
+          r, z, topes, total = radio.Receptor(), [], 0, 0
+          with open(ruta, "rb") as f:
+              for n, crudo in enumerate(radio.bloques(f)):
+                  z += r.canal(crudo)
+                  topes += crudo.count(0) + crudo.count(255)
+                  total += len(crudo)
+                  if n == 19:
+                      break
+          potencia = sum(abs(v) ** 2 for v in z[100:]) / len(z[100:])
+          print(f"{ruta}: {10 * math.log10(potencia):6.1f} dB, {100 * topes / total:.2f} % en el tope")
+      ```
+
+      Con la emisora débil, grabá 2 s con la antena de referencia y después con el dipolo, poniendo en `-f` tu emisora menos 240000:
+
+      ```
+      rtl_sdr -f 98060000 -s 960000 -g 30 -n 1920000 fabrica.bin
+      rtl_sdr -f 98060000 -s 960000 -g 30 -n 1920000 dipolo.bin
+      python3 medir.py fabrica.bin dipolo.bin
+      ```
+
+      Repetí tres veces alternando: la señal varía sola. Si hay más de 1 % en el tope, bajá `-g` y empezá de nuevo.
+  - id: s-enfasis
+    titulo: "Ajustá el de-énfasis"
+    detalle: |-
+      Las emisoras realzan los agudos antes de transmitir y el receptor los devuelve a su lugar con una constante de tiempo: 50 µs en Europa, 75 µs en EE. UU. Para Argentina y el resto de América, una enciclopedia (Wikipedia, «FM broadcasting») dice 75 µs; la norma argentina no la comprobé, así que confirmalo de oído con la misma grabación:
+
+      ```
+      python3 radio.py radio.bin a75.wav 75
+      python3 radio.py radio.bin a50.wav 50
+      ```
+
+      Escuchá una voz hablada, alternando. Con el correcto suena natural; con 50 donde va 75, los agudos sobran y raspan; con 75 donde va 50, suena apagado. Por eso el programa trae 75.
+    fuente: fcc-73317
+  - id: s-vivo
+    titulo: "Probá en vivo"
+    detalle: |-
+      Los tres programas unidos por tuberías: el receptor manda bytes, Python los convierte y `aplay` suena.
+
+      ```
+      rtl_sdr -f 98060000 -s 960000 -g 30 - | python3 radio.py - - | aplay -f S16_LE -r 48000 -c 1
+      ```
+
+      Cortá con Ctrl+C. Python puro va justo: si el sonido se entrecorta, tu PC no llega a tiempo real. Escuchá entonces la grabación de un minuto, o bajá los 48 coeficientes del primer filtro a 32 y los 96 del de audio a 64 (se oye un poco peor la vecina). En un Ryzen 5 3450U no llegó con 48 y 96 (1,1 s por segundo) y sí con 32 y 64 (0,8 s).
+  - id: s-bloques
+    titulo: "Qué bloque arregla cada ruido"
+    detalle: |-
+      Hacé una tabla probando apagar cosas de a una, escuchando y volviendo atrás: el filtro de canal (poné su corte en 400 kHz y se cuela lo de al lado), el de-énfasis (usá 1 µs: vuelve el soplido agudo), el corrimiento de 240 kHz (sin él y sintonizando justo, escuchá si aparece zumbido del centro), el filtro de audio (subí el corte a 23 kHz: el piloto de 19 kHz queda en la salida, aunque quizás no lo oigas), la antena (acortala: más chasquidos).
+
+      Terminá dibujando el diagrama de tu receptor, con la frecuencia de muestreo en cada flecha, y mostráselo a alguien mientras suena.
+listoCuando:
+  - "`python3 prueba.py` termina con «bien», y falla si sacás el corrimiento de `bajar`"
+  - "Escuchás un minuto seguido de una emisora, grabado o en vivo, con tu programa y tu antena"
+  - "Sabés cuántos dB ganó o perdió tu dipolo frente a la antena de referencia, con tres mediciones de cada una"
+  - "Tenés el diagrama de bloques con la frecuencia de muestreo en cada paso"
+seguridad:
+  - "Solo recepción: este proyecto no transmite nada, y transmitir sin autorización es ilegal"
+  - "Escuchá solo emisoras públicas de FM. Captar sin derecho comunicaciones privadas es delito (Código Penal, art. 153), aunque la señal llegue a tu antena"
+  - "Antena adentro o en un balcón seguro, nunca cerca de cables eléctricos; desconectala si hay tormenta"
+  - "Los extremos del alambre pinchan: doblalos o tapalos, y cuidá los ojos al cortar"
+seguir:
+  - "Leer el nombre de la emisora y el título de la canción (RDS)"
+  - "Escuchar la FM en estéreo: la diferencia entre izquierda y derecha viaja alrededor de 38 kHz"
+fuentes:
+  - id: pysdr
+    tipo: libro
+    autor: Marc Lichtman
+    titulo: "PySDR: A Guide to SDR and DSP using Python"
+    edicion: "versión web, © 2026"
+    ubicacion: "capítulo de RDS, «Quadrature Demod»"
+    url: https://pysdr.org/content/rds.html
+  - id: pysdr-dc
+    tipo: libro
+    autor: Marc Lichtman
+    titulo: "PySDR: A Guide to SDR and DSP using Python"
+    edicion: "versión web, © 2026"
+    ubicacion: "capítulo de muestreo IQ, «DC Spike and Offset Tuning»"
+    url: https://pysdr.org/content/sampling.html
+  - id: codigo-penal
+    tipo: doc-oficial
+    autor: República Argentina
+    titulo: "Código Penal, ley 11.179 (texto actualizado)"
+    ubicacion: "art. 153"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/15000-19999/16546/texact.htm
+  - id: wiki-fm
+    tipo: articulo
+    autor: Wikipedia
+    titulo: "FM broadcasting"
+    edicion: "consultado en diciembre de 2026"
+    url: https://en.wikipedia.org/wiki/FM_broadcasting
+    verMas: true
+  - id: smith-sinc
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: "The Scientist and Engineer's Guide to Digital Signal Processing"
+    edicion: "versión web libre, © 1997-2026"
+    editorial: California Technical Publishing
+    ubicacion: "cap. 16, «Windowed-Sinc Filters»"
+    url: https://www.dspguide.com/ch16/1.htm
+  - id: ellingson
+    tipo: libro
+    autor: Steven W. Ellingson
+    titulo: "Electromagnetics, vol. 2"
+    edicion: "libro abierto, 2020"
+    editorial: Virginia Tech
+    ubicacion: "§7.5, impedancia del dipolo de media onda (73 + j42 Ω)"
+    url: https://vtechworks.lib.vt.edu/items/a8b62b35-3d88-4136-92be-f309749b1c67
+  - id: rtl-guia
+    tipo: doc-oficial
+    autor: RTL-SDR Blog
+    titulo: "RTL-SDR Quick Start Guide"
+    ubicacion: "instalación en Linux y bloqueo del controlador de TV"
+    url: https://www.rtl-sdr.com/rtl-sdr-quick-start-guide/
+  - id: rtlsdr-c
+    tipo: doc-oficial
+    autor: Osmocom
+    titulo: "rtl_sdr.c, opciones del grabador de muestras I/Q"
+    url: https://github.com/osmocom/rtl-sdr/blob/master/src/rtl_sdr.c
+  - id: fcc-73317
+    tipo: doc-oficial
+    autor: "Federal Communications Commission (copia de Cornell LII)"
+    titulo: "47 CFR § 73.317, FM transmission system requirements"
+    ubicacion: "(e): preénfasis de 75 µs (norma de EE. UU.)"
+    url: https://www.law.cornell.edu/cfr/text/47/73.317
+fechaVerificacion: 2026-12-25

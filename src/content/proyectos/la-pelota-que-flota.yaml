@@ -1,0 +1,381 @@
+titulo: "La pelota que flota donde vos decís"
+resumen: "Una pelota de ping-pong quieta en el aire dentro de un tubo: si la empujás vuelve sola, porque un PID escrito por vos maneja el ventilador."
+area: senales-control
+temas:
+  - senales-control/control-y-pid
+  - senales-control/filtros-digitales
+  - electronica/transistores-como-llave
+  - electronica/adc-dac-y-pwm
+  - electronica/microcontroladores-y-buses
+  - electronica/sensores-e-iot
+tipo: hardware
+magnitud: mediano
+horas: { min: 14, max: 20 }
+costo: { usdMin: 25, usdMax: 50, fecha: "2026-12", nota: "Estimado sin relevar en tiendas. Sin PC, multímetro ni soldador" }
+dificultad: avanzado
+alimentacion: fuente-hasta-12v
+materiales:
+  - { nombre: "Placa ESP32 de desarrollo (DevKit) con cable USB de datos" }
+  - { nombre: "Sensor de distancia láser VL53L0X en módulo con I2C (con regulador en la plaquita)" }
+  - { nombre: "Ventilador axial o turbina de 12 V de continua, de 1 A como máximo, con rejilla", nota: "Cuanto más empuje, mejor. Si no levanta la pelota en el paso 1, cambialo antes de seguir" }
+  - { nombre: "Tubo transparente de 50 cm, de 44 a 50 mm por dentro, y pelota de ping-pong (40 mm)" }
+  - { nombre: "Embudo o cono de cartón para pasar del ventilador al tubo" }
+  - { nombre: "Fuente comercial cerrada de 12 V continua, de 1,5 A o más, con protección de cortocircuito" }
+  - { nombre: "MOSFET AO3400A sobre adaptador SOT-23 a protoboard", nota: "Rds(on) garantizada con 2,5 V en la compuerta: anda con los 3,3 V del ESP32" }
+  - { nombre: "Diodo Schottky 1N5822 (3 A, 40 V)" }
+  - { nombre: "Resistencias de 220 Ω y 10 kΩ, potenciómetro de 10 kΩ, protoboard y cables" }
+  - { nombre: "Multímetro" }
+  - { nombre: "Soldador, estaño y soporte", nota: "Si el MOSFET y el sensor no vienen ya soldados" }
+prerrequisitos:
+  - "Cargar un programa en una placa con Arduino IDE y leer el monitor serie"
+  - "Armar un circuito en protoboard sin confundir masa con positivo"
+  - "Compilar un programa C++ en la PC con `g++` (en Windows, con WSL o MinGW)"
+  - "Soldar pines y un componente SOT-23 en su adaptador, o comprarlos ya soldados"
+pasos:
+  - id: s-mecanica
+    titulo: "Que el aire levante la pelota"
+    detalle: |-
+      Armá el ventilador abajo, soplando hacia arriba, con la rejilla puesta; encima el embudo y el tubo vertical. Dejá libre la entrada de aire y la salida de arriba. Con la fuente **desenchufada**, conectá el ventilador directo a los 12 V respetando la polaridad, meté la pelota y enchufá, con la cara apartada de la boca del tubo.
+
+      La pelota tiene que subir con ganas, aunque salga del tubo (poné un tope que no cruce el centro, un aro o dos alambres pegados a la pared, porque ahí arriba va a mirar el sensor). Si apenas vibra: sellá las juntas con cinta, probá un tubo más ajustado o un ventilador con más presión. No sigas hasta lograrlo.
+  - id: s-circuito
+    titulo: "El ventilador manejado por una llave"
+    detalle: |-
+      Todo desenchufado. El MOSFET conmuta el cable negativo del ventilador:
+
+      +12 V de la fuente al positivo del ventilador. Negativo del ventilador al **drenador**. **Fuente** del MOSFET al negativo de la fuente y también a GND del ESP32. GPIO25 a 220 Ω y de ahí a la **compuerta**. 10 kΩ de compuerta a fuente, para que quede apagado mientras la placa arranca. En el AO3400A, la pata 1 es compuerta, la 2 fuente y la 3 drenador (confirmalo en la hoja antes de enchufar).
+
+      El diodo 1N5822 va en paralelo con el ventilador, con la franja (cátodo) hacia +12 V: se come el pico de tensión que genera el motor al cortar.
+
+      El ESP32 se alimenta por USB; los 12 V **nunca** tocan una pata de la placa. Ventilador de 4 cables: usá solo alimentación y negativo. Antes de enchufar, medí con el multímetro que no haya continuidad entre +12 V y GND.
+    fuente: ao3400
+  - id: s-sensor
+    titulo: "Medí la distancia a la pelota"
+    detalle: |-
+      El sensor mira hacia abajo desde la punta del tubo, sin tapar la salida del aire. Entre el sensor y la pelota no puede haber rejilla ni tul. VIN a 3V3, GND a GND, SDA a GPIO21 y SCL a GPIO22. Instalá en Arduino IDE la biblioteca **VL53L0X** de Pololu y cargá este programa.
+
+      `medir/medir.ino`:
+
+      ```cpp
+      #include <Wire.h>
+      #include <VL53L0X.h>
+
+      VL53L0X sensor;
+
+      void setup() {
+        Serial.begin(115200);
+        Wire.begin();
+        sensor.setTimeout(200);
+        if (!sensor.init()) {
+          Serial.println("no encuentro el sensor");
+          while (true) delay(100);
+        }
+        sensor.startContinuous();
+      }
+
+      void loop() {
+        Serial.printf("mm:%u\n", sensor.readRangeContinuousMillimeters());
+      }
+      ```
+
+      Con la pelota apoyada abajo anotá la lectura: es `CERO_MM`. Movela con un alambre a alturas conocidas (10, 20, 30 cm) y compará. El tubo puede reflejar: si la lectura no sigue a la pelota, probá otro tubo o acercá más el sensor.
+    fuente: vl53-lib
+  - id: s-filtro
+    titulo: "Sacá el ruido sin agregar mucho retardo"
+    detalle: |-
+      Creá la carpeta `pelota` con `control.h`, C++ puro que compila en la placa y en la PC. La mediana de las tres últimas lecturas tira un disparate aislado; después un promedio exponencial alisa. Filtrar más da una curva linda y un lazo lento, que oscila.
+
+      `pelota/control.h`:
+
+      ```cpp
+      #pragma once
+      // Unidades: cm, segundos y ciclo útil de 0 a 1.
+      static float menor(float a, float b) { return a < b ? a : b; }
+      static float mayor(float a, float b) { return a > b ? a : b; }
+      static float acotar(float x, float lo, float hi) { return menor(mayor(x, lo), hi); }
+
+      struct Filtro {
+        float m[3] = {0, 0, 0};
+        int n = 0;
+        float y = 0;
+        float paso(float x) {
+          if (n == 0) { m[0] = m[1] = m[2] = x; y = x; }
+          m[n % 3] = x;
+          n++;
+          float mediana = mayor(menor(m[0], m[1]), menor(mayor(m[0], m[1]), m[2]));
+          y += 0.5f * (mediana - y);
+          return y;
+        }
+      };
+      ```
+
+      `acotar` mete un valor entre un mínimo y un máximo.
+  - id: s-pid
+    titulo: "El PID, con sus tres defensas"
+    detalle: |-
+      La salida es un ciclo base (el que casi sostiene la pelota) más tres correcciones: proporcional al error, integral (acumula lo que falta) y derivativa (frena según la velocidad). Defensas: la derivada se calcula sobre la medida, no sobre el error, así mover la perilla no da un golpe; además se filtra; y la integral deja de crecer si la salida ya está en el tope (*anti-windup*).
+
+      Agregá a `control.h`:
+
+      `pelota/control.h`:
+
+      ```cpp
+      struct Pid {
+        float kp = 0, ki = 0, kd = 0;
+        float base = 0.5f, minimo = 0.35f, maximo = 0.65f;
+        float integral = 0, anterior = 0, derivada = 0;
+        bool primera = true;
+        float paso(float referencia, float medida, float dt) {
+          if (primera) { anterior = medida; primera = false; }
+          float cruda = (medida - anterior) / dt;
+          anterior = medida;
+          derivada += dt / (0.05f + dt) * (cruda - derivada);
+          float error = referencia - medida;
+          float sinI = base + kp * error - kd * derivada;
+          float nueva = acotar(integral + ki * error * dt, -0.3f, 0.3f);
+          float u = sinI + nueva;
+          if ((u < maximo || error < 0) && (u > minimo || error > 0)) integral = nueva;
+          return acotar(sinI + integral, minimo, maximo);
+        }
+      };
+      ```
+    fuente: astrom
+  - id: s-modelo
+    titulo: "Una pelota de mentira para probar el control"
+    detalle: |-
+      Antes del aire, probá en la PC. El modelo: el ventilador tarda 0,2 s en cambiar la velocidad del aire, y la fuerza va con el cuadrado de la diferencia entre el aire y la pelota; con 9 m/s de diferencia la sostiene. `paso` avanza 1 milisegundo y los topes del tubo la frenan. No es tu tubo: sirve para pescar errores del programa.
+
+      `prueba.cpp`:
+
+      ```cpp
+      #include <cassert>
+      #include <cmath>
+      #include <cstdio>
+      #include <cstdlib>
+      #include "pelota/control.h"
+
+      struct Mundo {
+        float h = 5, v = 0, aire = 0;  // cm, cm/s, m/s
+        void paso(float u) {
+          aire += 0.001f / 0.2f * (18 * u - aire);
+          float rel = aire - v / 100;
+          v += 981 * (rel * fabsf(rel) / 81 - 1) * 0.001f;
+          h += v * 0.001f;
+          if (h < 0) { h = 0; if (v < 0) v = 0; }
+          if (h > 50) { h = 50; if (v > 0) v = 0; }
+        }
+      };
+      ```
+  - id: s-simular
+    titulo: "Veinte segundos con ruido y un empujón"
+    detalle: |-
+      `simular` corre 20 s: mide 30 veces por segundo con ruido y, cada segundo, un disparate; a los 10 s le pega un empujón. Devuelve el peor apartamiento de los 20 cm pedidos justo antes del empujón y en los últimos 3 s. También comprueba que la salida nunca se pase de sus topes.
+
+      `prueba.cpp`:
+
+      ```cpp
+      struct Resultado { float antes, despues; };
+
+      Resultado simular(float kp, float ki, float kd, float base) {
+        Pid pid; pid.kp = kp; pid.ki = ki; pid.kd = kd; pid.base = base;
+        Filtro filtro;
+        Mundo m;
+        float u = base, antes = 0, despues = 0;
+        srand(1);
+        for (int ms = 0; ms < 20000; ms++) {
+          if (ms % 33 == 0) {
+            float ruido = (rand() % 61 - 30) / 100.0f + (ms % 990 == 0 ? 15 : 0);
+            u = pid.paso(20, filtro.paso(m.h + ruido), 0.033f);
+            assert(u >= pid.minimo - 1e-6f && u <= pid.maximo + 1e-6f);
+          }
+          if (ms == 10000) m.v += 60;
+          m.paso(u);
+          if (ms >= 8000 && ms < 10000) antes = mayor(antes, fabsf(m.h - 20));
+          if (ms >= 17000) despues = mayor(despues, fabsf(m.h - 20));
+        }
+        return {antes, despues};
+      }
+      ```
+  - id: s-pruebas
+    titulo: "Pruebas que fallan si el control está mal"
+    detalle: |-
+      Las cifras son el peor apartamiento de la altura pedida, en cm. Con solo proporcional y la base un poco baja, queda corta para siempre; la integral lo arregla. Agregá:
+
+      `prueba.cpp`:
+
+      ```cpp
+      int main() {
+        Filtro f;
+        for (int i = 0; i < 10; i++) f.paso(20);
+        assert(fabsf(f.paso(60) - 20) < 0.01f);
+
+        Resultado p = simular(0.002f, 0, 0.001f, 0.48f);
+        assert(p.antes > 5);
+        Resultado pid = simular(0.002f, 0.0008f, 0.001f, 0.47f);
+        printf("solo P: %.1f cm. PID: %.1f y tras el empujón %.1f cm\n", p.antes, pid.antes, pid.despues);
+        assert(pid.antes < 2 && pid.despues < 2);
+
+        Pid sat; sat.kp = 0.1f;
+        assert(sat.paso(80, 0, 0.033f) <= sat.maximo);
+        assert(sat.paso(0, 80, 0.033f) >= sat.minimo);
+
+        Pid tope; tope.ki = 0.01f;
+        for (int i = 0; i < 600; i++) tope.paso(80, 0, 0.033f);
+        assert(tope.integral <= 0.16f);
+        assert(tope.paso(20, 30, 0.033f) < 0.65f);
+        puts("control: bien");
+      }
+      ```
+
+      Corré `g++ -std=c++17 prueba.cpp -o prueba && ./prueba`. Después cambiá en `control.h` `-kd * derivada` por `+kd * derivada`, o el último `return acotar(...)` por `return sinI + integral;`: tiene que fallar. Volvé atrás.
+  - id: s-sketch
+    titulo: "El programa de la placa: arranque y comandos"
+    detalle: |-
+      Creá `pelota.ino` junto a `control.h`. Usá el paquete «esp32 by Espressif Systems» 3.0 o posterior. Poné tu `CERO_MM`. `ledcAttach` prepara un PWM de 25 kHz y 10 bits. `comando` permite cambiar ganancias por el monitor serie sin recompilar: `p 0.002`, `i 0.0008`, `d 0.001`, `b 0.47` (base), `a 0.5` (ciclo fijo), `c` (volver a cerrar el lazo), `r 20` (altura fija; `r -1`, perilla). Potenciómetro: extremos a 3V3 y GND, cursor a GPIO34.
+
+      `pelota/pelota.ino`:
+
+      ```cpp
+      #include <Wire.h>
+      #include <VL53L0X.h>
+      #include "control.h"
+
+      const int PIN_PWM = 25, PIN_PERILLA = 34;
+      const float CERO_MM = 500;
+      VL53L0X sensor; Filtro filtro; Pid pid;
+      float manual = 0, fija = -1;
+      unsigned long antes = 0;
+      int fallas = 0;
+
+      void comando(char c, float v) {
+        if (c == 'p') pid.kp = v;
+        if (c == 'i') { pid.ki = v; pid.integral = 0; }
+        if (c == 'd') pid.kd = v;
+        if (c == 'b') { pid.base = v; pid.minimo = v - 0.15f; pid.maximo = v + 0.15f; }
+        if (c == 'a') manual = acotar(v, 0, 1);
+        if (c == 'c') { manual = -1; pid.integral = 0; pid.primera = true; }
+        if (c == 'r') fija = v;
+      }
+      ```
+    fuente: ledc
+  - id: s-arranque
+    titulo: "El programa de la placa: el encendido"
+    detalle: |-
+      `setup` corre una vez: abre el puerto serie, prepara el PWM, deja el ventilador apagado y enciende el sensor. Si el sensor no contesta, se queda avisando y no mueve nada.
+
+      `pelota/pelota.ino`:
+
+      ```cpp
+      void setup() {
+        Serial.begin(115200);
+        Wire.begin();
+        sensor.setTimeout(200);
+        ledcAttach(PIN_PWM, 25000, 10);
+        ledcWrite(PIN_PWM, 0);
+        if (!sensor.init()) {
+          Serial.println("no encuentro el sensor");
+          while (true) delay(100);
+        }
+        sensor.startContinuous();
+        antes = millis();
+      }
+      ```
+    fuente: ledc
+  - id: s-bucle
+    titulo: "El programa de la placa: medir, decidir, actuar"
+    detalle: |-
+      `loop` se repite sin parar: lee un comando si llegó, mide, filtra, calcula y manda el ciclo. El ventilador arranca apagado (`manual = 0`) hasta que escribas `c` o `a`. Si el sensor falla o lee más de 1 m cinco veces seguidas, lo apaga. La línea final tiene el formato `nombre:valor` que dibuja el graficador serie.
+
+      `pelota/pelota.ino`:
+
+      ```cpp
+      void loop() {
+        if (Serial.available()) {
+          String l = Serial.readStringUntil('\n');
+          l.trim();
+          if (l.length()) comando(l[0], l.substring(1).toFloat());
+        }
+        uint16_t mm = sensor.readRangeContinuousMillimeters();
+        unsigned long ahora = millis();
+        float dt = (ahora - antes) / 1000.0f;
+        antes = ahora;
+        if (sensor.timeoutOccurred() || mm > 1000) {
+          if (++fallas > 5) ledcWrite(PIN_PWM, 0);
+          return;
+        }
+        fallas = 0;
+        float h = filtro.paso((CERO_MM - mm) / 10.0f);
+        float ref = fija >= 0 ? fija : 5 + 30 * analogRead(PIN_PERILLA) / 4095.0f;
+        float u = manual >= 0 ? manual : pid.paso(ref, h, mayor(dt, 0.001f));
+        ledcWrite(PIN_PWM, (int)(u * 1023));
+        Serial.printf("ref:%.1f,altura:%.1f,ciclo:%.1f\n", ref, h, u * 100);
+      }
+      ```
+    fuente: plotter
+  - id: s-abierto
+    titulo: "Lazo abierto: mirá cómo se escapa"
+    detalle: |-
+      Cargá `pelota.ino`, abrí el monitor serie a 115200 con «Nueva línea» (sin fin de línea, cada comando frena el lazo un segundo) y probá `a 0.3`, `a 0.4`, `a 0.5`… hasta encontrar el ciclo con el que la pelota flota más o menos quieta. Ese es tu **base**. Anotá cuánto aguanta sin ir al piso o al techo, y cuánto hay que moverlo para cambiar de altura: casi nada.
+
+      Si el ventilador zumba o no responde parejo con 25 kHz, probá 100 Hz en `ledcAttach` (algunos no toleran que se les corte la alimentación tan rápido). Si no arranca por debajo de cierto ciclo, anotalo: la base menos 0,15 tiene que quedar por encima.
+  - id: s-ajuste
+    titulo: "Cerrá el lazo de a una ganancia"
+    detalle: |-
+      Escribí `b` con tu base, `i 0`, `d 0`, `p 0.0005` y `c`. Duplicá `p` hasta que la pelota empiece a oscilar y bajalo a la mitad. Sumá `d` de a 0.0005 hasta que la oscilación se apague. Recién entonces `i 0.0002` y subilo hasta que llegue a la altura pedida sin pasarse mucho.
+
+      Los números del modelo (0.002, 0.0008, 0.001) son orientativos: tu ventilador puede pedir diez veces más o menos. Si al cerrar el lazo se va al techo o al piso, revisá `CERO_MM` y el signo de la altura (tiene que subir cuando la pelota sube).
+
+      Abrí el graficador serie (cerrando el monitor) para ver referencia, altura y ciclo a la vez.
+    fuente: astrom
+  - id: s-empujon
+    titulo: "Soplala y compará tres ajustes"
+    detalle: |-
+      Con el lazo andando, dale un soplido corto desde arriba y mirá en el graficador cuánto tarda en volver a menos de 2 cm de la referencia (contá líneas: cada una es una medición, unas 30 por segundo). Elegí tres ajustes, por ejemplo el tuyo, uno con el doble de `p` y uno sin `d`, y armá una tabla: ganancias, sobrepico, tiempo de vuelta y si queda oscilando. Repetí cada soplido tres veces.
+
+      Terminá mostrándola: girá la perilla y que la pelota la siga.
+listoCuando:
+  - "`prueba.cpp` pasa, y falla si invertís el signo de la derivada o sacás el tope de salida"
+  - "La pelota sigue una altura entre 5 y 35 cm que cambiás con la perilla, sin tocar el piso ni el techo del tubo"
+  - "Tras un soplido vuelve sola a menos de 2 cm en menos de 5 segundos, tres veces seguidas"
+  - "Tenés la tabla de tres ajustes con su tiempo de vuelta"
+seguridad:
+  - "Al soldar: ventilá, usá anteojos y apoyá el soldador en su soporte; la punta quema aunque no se note"
+  - "Ventilador siempre con rejilla y dedos, pelo y cables afuera; si la turbina es potente, usá anteojos y no mires por la boca del tubo"
+  - "Fuente comercial cerrada: no se abre ni se modifica. Nada de baterías de litio sueltas"
+  - "Desenchufá los 12 V antes de tocar cables. Un diodo al revés es un cortocircuito: mirá la franja dos veces"
+  - "Los 12 V nunca van a una pata del ESP32: solo comparten la masa"
+  - "Tocá el MOSFET después de unos minutos: si quema, cortá y revisá corriente y conexiones"
+seguir:
+  - "Que la pelota dibuje una onda cambiando la referencia sola"
+  - "Buscar las tres ganancias con un algoritmo genético sobre el modelo y probar el ganador en el tubo"
+fuentes:
+  - id: astrom
+    tipo: libro
+    autor: Karl J. Åström y Richard M. Murray
+    titulo: "Feedback Systems: An Introduction for Scientists and Engineers"
+    edicion: "v2.10b, edición electrónica, 2009"
+    editorial: Princeton University Press
+    ubicacion: "§10.3 (ajuste), §10.4 (windup) y §10.5 (implementación)"
+    url: https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-complete_22Feb09.pdf
+  - id: vl53-lib
+    tipo: doc-oficial
+    autor: Pololu
+    titulo: "VL53L0X library for Arduino (README)"
+    url: https://github.com/pololu/vl53l0x-arduino
+  - id: ledc
+    tipo: doc-oficial
+    autor: Espressif
+    titulo: "Arduino-ESP32: LED Control (LEDC)"
+    ubicacion: "ledcAttach y ledcWrite"
+    url: https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html
+  - id: ao3400
+    tipo: doc-oficial
+    autor: Alpha & Omega Semiconductor
+    titulo: "AO3400A, 30V N-Channel MOSFET, hoja de datos"
+    url: https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf
+  - id: plotter
+    tipo: doc-oficial
+    autor: Arduino
+    titulo: "Using the Serial Plotter Tool"
+    url: https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-plotter/
+fechaVerificacion: 2026-12-25
