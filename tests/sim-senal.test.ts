@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convolucion, espectro, linea, modulacion, besselJ, coeficiente, sumaArmonicos } from '../src/simuladores/senal/calculo';
+import { convolucion, espectro, linea, modulacion, besselJ, coeficiente, sumaArmonicos, modulada } from '../src/simuladores/senal/calculo';
 import { propsSimSenal } from '../src/simuladores/props';
 
 describe('SimSenal · convolución (PLAN-spec2 d)', () => {
@@ -80,6 +80,24 @@ describe('SimSenal · modulación', () => {
     expect(f.lineas.reduce((s, l) => s + l.amplitud ** 2, 0)).toBeCloseTo(1, 2);
     expect(besselJ(3, 0)).toBeCloseTo(0, 10);
     expect(besselJ(0, 0)).toBeCloseTo(1, 10);
+  });
+});
+
+describe('SimSenal · lo que se dibuja', () => {
+  it('AM: portadora 1 y dos laterales de m/2', () => {
+    const a = modulacion({ tipo: 'am', indice: 0.5, moduladoraKhz: 5 });
+    expect(a.lineas.map((l) => [l.k, l.amplitud])).toEqual([[-1, 0.25], [0, 1], [1, 0.25]]);
+  });
+  it('la onda modulada: AM sube y baja con el coseno del mensaje; FM corre la fase con su seno', () => {
+    expect(modulada('am', 0.5, 0, 20)).toBeCloseTo(1.5, 10);
+    expect(modulada('am', 0.5, 0.5, 20)).toBeCloseTo(0.5, 10);
+    expect(modulada('fm', 2, 0, 20)).toBeCloseTo(1, 10);
+    expect(modulada('fm', 2, 0.25, 20)).toBeCloseTo(Math.cos(2), 10);
+  });
+  it('con carga menor que el cable, la tensión es mínima en la carga', () => {
+    const l = linea({ z0: 50, cargaOhm: 25, frecuenciaMhz: 100, largoM: 1, factorVelocidad: 0.66 });
+    expect(l.envolvente(0)).toBeCloseTo(2 / 3, 10);
+    expect(l.envolvente(l.lambdaM / 4)).toBeCloseTo(4 / 3, 10);
   });
 });
 

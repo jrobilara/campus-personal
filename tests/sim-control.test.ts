@@ -69,6 +69,12 @@ describe('SimControl · PID', () => {
     expect(correr({ ki: 0, kp: 9 }).descontrolado).toBe(false);
     expect(correr({ limite: 1.5, ki: 0.6, antiWindup: false }).descontrolado).toBe(false);
   });
+  it('la acción se recorta también del lado negativo; la ganancia crítica baja con K', () => {
+    const r = correr({ ki: 2, retardoS: 5, limite: 2 });
+    expect(Math.min(...r.accion)).toBe(-2);
+    expect(r.final).toBeCloseTo(0.848, 3);
+    expect(gananciaCritica(2, 10, 2)).toBeCloseTo(4.25, 2);
+  });
   it('ganancia crítica 8,50; sin retardo no hay', () => {
     expect(gananciaCritica(1, 10, 2)).toBeCloseTo(8.5, 2);
     expect(gananciaCritica(1, 10, 0)).toBeNull();
