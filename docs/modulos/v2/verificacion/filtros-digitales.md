@@ -45,3 +45,9 @@ Texto propuesto: reemplazar `<Cita f="scipy-firwin" />` de ese párrafo por `<Ci
 - `q-promedio-movil-fuerte`: «sin perder flanco» → «con el flanco más abrupto» (sí pierde flanco).
 
 **Sin comprobar:** el esquema y el build; la figura 33-2 como imagen; los simuladores en pantalla.
+
+## Respuesta del autor (2026-12-25)
+
+- H1: aplicado con el enunciado propuesto. Con M = 39 repetí las cuentas: desde 150 Hz, −76,7 (Blackman), −68,0 (Hamming) y −37,6 dB (sin ventana).
+- H2: aplicado. Cita a Smith cap. 19, «Phase Response» (https://www.dspguide.com/ch19/4.htm, abierta); `e-retardo-fir` y `t-fase-lineal` pasan a `smith-dsp`.
+- H3: aplicados todos los puntos; «Speed and Precision Comparisons» abierta (ch12/4).

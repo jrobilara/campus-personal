@@ -22,7 +22,7 @@ tarjetas:
   - id: t-fase-lineal
     frente: ¿Qué gana un FIR con coeficientes simétricos?
     dorso: Fase lineal, todas las frecuencias se atrasan lo mismo.
-    fuente: scipy-firwin
+    fuente: smith-dsp
   - id: t-ventana
     frente: ¿Para qué se multiplica la sinc recortada por una ventana?
     dorso: Para suavizar los extremos y que la respuesta en frecuencia no quede llena de ondulaciones.
@@ -40,7 +40,7 @@ tarjetas:
     dorso: La misma DFT, con muchas menos operaciones.
     fuente: smith-dsp
   - id: t-patriot
-    frente: En el caso del Patriot, ¿qué error se fue acumulando?
+    frente: En el caso del Patriot, ¿qué error creció con las horas de encendido?
     dorso: El de representar 1/10 con pocos bits al convertir el tiempo del reloj.
     fuente: arnold-patriot
 
@@ -60,7 +60,7 @@ ejercicios:
         explicacion: Ese es el retardo en muestras. Falta dividir por la frecuencia de muestreo.
       - valor: 105
         explicacion: Eso es lo que dura la ventana entera. El retardo es la mitad de M menos 1.
-    fuente: scipy-firwin
+    fuente: smith-dsp
   - id: e-exponencial-tres
     tipo: numerico
     enunciado: |
@@ -128,7 +128,7 @@ problemas:
     ubicacion: cap. 15 y cap. 19
     dificultad: basico
   - id: p-ventanas
-    enunciado: "Modificá el programa del pasabajos para usar la ventana de Hamming y 40 coeficientes. Anotá cómo cambian el peor rechazo y el ancho de la zona de transición."
+    enunciado: "Modificá el programa del pasabajos para usar la ventana de Hamming y 40 coeficientes (M = 39). Como el filtro corto tiene una transición mucho más ancha, medí el peor rechazo entre 150 y 500 Hz (no desde 80) en los dos programas, y aparte anotá cuánto deja pasar a 80 Hz."
     fuente: smith-dsp
     ubicacion: cap. 16, ventanas de Hamming y Blackman
     dificultad: intermedio
@@ -148,7 +148,7 @@ trivia:
   - id: q-promedio-movil-fuerte
     pregunta: ¿En qué es óptimo el promedio móvil?
     opciones:
-      - { texto: "En reducir ruido blanco sin perder flanco", correcta: true }
+      - { texto: "En reducir ruido blanco con el flanco más abrupto", correcta: true }
       - { texto: "En separar dos frecuencias muy cercanas" }
       - { texto: "En eliminar el alias ya muestreado" }
       - { texto: "En responder sin ningún retardo" }
