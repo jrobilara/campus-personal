@@ -235,7 +235,7 @@ pasos:
   - id: s-comprobar
     titulo: "Corrélo y comparalo con una predicción publicada"
     detalle: |-
-      `python3 pasos.py iss.json LATITUD LONGITUD` (en Windows, `py`). Usá **dos decimales** (alrededor de un kilómetro): alcanza y no escribe tu casa. Sur y oeste van con signo menos. Las horas salen en la hora de tu PC.
+      `python3 pasos.py iss.json LATITUD LONGITUD` (en Windows, `py`), por ejemplo `python3 pasos.py iss.json -34.61 -58.37`: decimales con punto y el guion común del teclado. Usá **dos decimales** (alrededor de un kilómetro): alcanza y no escribe tu casa. Sur y oeste van con signo menos. Las horas salen en la hora de tu PC.
 
       En Heavens-Above, cargá el mismo lugar y compará los pasos visibles. Fijate qué zona horaria muestra la página.
 
@@ -275,7 +275,7 @@ pasos:
       SAOCOM mide, sobre todo, la humedad del suelo con un radar. Puede que aun en un paso visible no lo distingas a ojo: es mucho menos brillante que la Estación.
     fuente: conae
   - id: s-gnss
-    titulo: "Mirá qué satélites de posición te escuchan"
+    titulo: "Mirá qué satélites de posición escucha tu teléfono"
     detalle: |-
       Al aire libre, instalá una app que muestre el estado de los satélites; en Android, por ejemplo, GPSTest, de código abierto. Anotá cuántos ve, cuántos usa y de qué sistemas: GPS (EE. UU.), GLONASS (Rusia), Galileo (Europa), BeiDou (China).
 
@@ -319,11 +319,13 @@ pasos:
       puntos = "".join(f'<circle cx="{x:.1f}" cy="{-y:.1f}" r="{lado / 100:.2f}"/>' for x, y in xy)
       try:
           with open(sys.argv[2], "x", encoding="utf-8") as f:
-              f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-lado:.0f} {-lado:.0f} '
-                      f'{2 * lado:.0f} {2 * lado:.0f}">{puntos}</svg>')
+              f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-lado:.1f} {-lado:.1f} '
+                      f'{2 * lado:.1f} {2 * lado:.1f}">{puntos}</svg>')
       except FileExistsError:
           sys.exit("La salida ya existe: elegí otro nombre")
       ```
+
+      Ojo con comparar: tu número dice cuánto **varía** el punto, y los 4,9 m, a cuánto queda del lugar **verdadero**. Un GPS puede bailar poco y estar todo corrido hacia un lado; eso, este dibujo no lo muestra.
 
       Abrí `baile.svg` en el navegador. ¿Es una nube redonda o se estira para un lado? ¿Hay saltos? Explicalo con la geometría de los satélites, la atmósfera, los rebotes en paredes y la calidad del receptor.
     fuente: gps-precision

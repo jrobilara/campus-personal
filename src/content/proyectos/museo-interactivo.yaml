@@ -222,7 +222,7 @@ pasos:
       console.log('Turing: bien');
       ```
 
-      Para verla, servila solo para tu PC: `python3 -m http.server 8000 --bind 127.0.0.1` y abrí `http://localhost:8000` (abierta como archivo, los módulos no cargan). Recorrela **sin mouse**, con Tab, Shift+Tab, Enter y espacio. Mandá a alguien a usarla sin explicarle nada y anotá dónde se traba.
+      Para verla, servila solo para tu PC: `python3 -m http.server 8000 --bind 127.0.0.1` (en Windows, `py`) y abrí `http://localhost:8000` (abierta como archivo, los módulos no cargan). Recorrela **sin mouse**, con Tab, Shift+Tab, Enter y espacio. Mandá a alguien a usarla sin explicarle nada y anotá dónde se traba.
     fuente: mdn-modulos
   - id: s-shannon-codigo
     titulo: "Shannon: corregí errores"
@@ -275,6 +275,8 @@ pasos:
   - id: s-shannon-sala
     titulo: "Shannon: la sala"
     detalle: |-
+      Cómo corrige: los lugares del bloque van del 1 al 7. Los de control (1, 2 y 4) se eligen para que el XOR de los números de lugar que tienen un 1 dé 0. Si un bit se da vuelta, ese XOR da justo su lugar. Cuesta mandar 7 bits por cada 4, y desde un 20 % de ruido ya casi no ayuda: muchos bloques traen más de un error. Contalo en la sala.
+
       `shannon.html`, más un enlace a ella en `index.html` (hacé lo mismo con cada sala):
 
       ```html
@@ -379,7 +381,7 @@ pasos:
       `red.js`:
 
       ```js
-      // Camino más corto (búsqueda a lo ancho) entre dos nodos, o null
+      // Camino más corto, o null
       export function camino(cables, origen, destino) {
         const cola = [[origen]];
         const vistos = new Set([origen]);
@@ -399,7 +401,7 @@ pasos:
       }
       ```
 
-      `probar-red.mjs` pide además dos funciones tuyas, `partir` y `armar`:
+      `probar-red.mjs` pide dos funciones tuyas: `partir` (texto a paquetes numerados) y `armar` (los ordena y une):
 
       ```js
       import assert from 'node:assert/strict';
@@ -408,7 +410,9 @@ pasos:
       assert.deepEqual(camino(c, 'A', 'F'), ['A', 'B', 'F']);
       assert.deepEqual(camino(c.slice(1), 'A', 'F'), ['A', 'C', 'D', 'F']);
       assert.equal(camino([], 'A', 'F'), null);
-      assert.equal(armar(partir('canción 🚂 larga').reverse()), 'canción 🚂 larga');
+      const p = partir('un tren largo');
+      assert.ok(p.length > 2);
+      assert.equal(armar(p.reverse()), 'un tren largo');
       console.log('Red: bien');
       ```
 
@@ -434,7 +438,7 @@ pasos:
 
       Publicar es opcional. Con GitHub Pages: archivos en un repositorio, `index.html` en la raíz y, en Settings, Pages, elegir rama y carpeta. Con la cuenta gratuita el repositorio tiene que ser **público**, y el sitio lo ve cualquiera. Un cambio puede tardar 10 minutos.
 
-      Antes de subir: sin fotos ni nombres de quienes probaron, sin datos de tu PC, sin imágenes sin licencia, y revisá el nombre y el correo de tus commits.
+      Antes de subir: sin fotos ni nombres de quienes probaron, sin datos de tu PC, sin imágenes sin licencia. Una foto de tu dibujo puede llevar guardado dónde la sacaste: subí una captura de pantalla de la foto. El nombre y el correo de cada commit quedan a la vista: antes del primero, configurá en Git la dirección «noreply» que te da GitHub (Settings, Emails). Lo que subas y después borres sigue en el historial.
     fuente: pages
 listoCuando:
   - "node probar.mjs, probar-hamming.mjs, probar-chip.mjs y probar-red.mjs terminan sin errores"

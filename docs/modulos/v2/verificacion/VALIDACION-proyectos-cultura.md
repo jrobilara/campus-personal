@@ -305,3 +305,9 @@ Leídas con una herramienta que resume y cita, salvo el GAO y el Ariane.
 **Publicables con estos cambios.** Ninguno es grave. Antes de publicar, los medios: S1, S2, S3, M1, M2 y M3. Aplicados con esta redacción, no hace falta otra vuelta.
 
 Estado: APROBADOS CON ARREGLOS · 12 abiertos (0 graves, 6 medios, 6 menores)
+
+## Cierre (2026-12-25, director)
+
+Todos los cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
