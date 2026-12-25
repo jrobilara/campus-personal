@@ -1,0 +1,53 @@
+# Proyecto: red-de-oficina-en-laboratorio
+Verificador distinto del autor · 2026-12-25 · método: `diseno/ENCARGO-VERIFICADOR.md` · sobre `ed11964`.
+
+## Qué hice
+Saqué los archivos del YAML **corrigiendo antes H1** (sin eso no hay nada que copiar) y los corrí como root de un espacio de usuario aislado (`unshare -Urnmpf`), sin VM, sin `apt` ni `sudo`. `wg` no está: lo reemplacé por un script propio (netlink); la sintaxis de `wg set` la comparé con wg(8). Ubuntu 7.0.0, dnsmasq y busybox del sistema.
+
+| Qué | Resultado |
+|---|---|
+| `subir`, `subir` otra vez, `servicios`, `registro`, `vpn`, `probar` | ✅ corrido: dos concesiones DHCP, 10 filas OK, «todo bien» |
+| `incidente`, `aislar`, `sha256sum -c`, admin sin intranet, visitas navegan | ✅ corrido (`aislar` 12 s) |
+| `bajar`, y `subir` cortado a 0,02 / 0,1 / 0,3 s y después `bajar` | ✅ no quedan espacios ni `/run/oficina` |
+| `bajar` mata los `tcpdump` | sin verificar: AppArmor del espacio aislado niega la señal |
+| `tcpdump -r` del informe | sin verificar (no puede cambiar de usuario acá) |
+| VM, `apt`, `sudo`, `wg` real, netem | no corridos |
+| 3 GB RAM y 25 GB (Ubuntu 24.04) | pasaje leído: «Suggested minimum» ✅ |
+| `ip netns delete`/`pids` | pasaje leído ✅ |
+| bridge(8), dnsmasq(8), nft(8), RFC 5737, SP 800-41, RFC 3227 §2 | no releídas para este proyecto; el comportamiento sí se vio al correr |
+
+Si el lector corre los scripts en su PC: solo crean cosas dentro de los espacios `of-*`, así que no se queda sin red; el peligro es `firewall.nft` cargado a mano (H2).
+
+## Hallazgos
+
+**H1 (grave): el YAML tiene `\n` literales en bloques `|-`; la página no muestra bien ningún paso y no se puede copiar ningún script.** En un bloque literal `\n` son dos caracteres. Las cercas quedan pegadas a la prosa («…\n```») y `textoCorto` invierte código y texto: `red.sh`, `firewall.nft`, etc. salen como un párrafo corrido y se pierde lo que sigue a cada cerca de cierre (simulé el algoritmo de `src/lib/texto-corto.ts`). Igual pasa en el `apt install` (`\\\n`), la tabla del plan, las órdenes finales y el grep del incidente (`10\\.10\\.`, que corrido tal cual **no devuelve nada**). Corrección: convertir todos los `\n` de los pasos en salto de línea (con la sangría de 6), `\\\n` en `\`+salto y `\\.` en `\.`, **salvo** las dos líneas de código `f.write(f"{time.strftime…` y `printf '%-4s…`. Este script lo hace; con su salida los bloques son los que corrí:
+```
+import sys
+f = sys.argv[1]; out = []
+for l in open(f, encoding='utf-8').read().split('\n'):
+    if l.startswith('      ') and 'f.write(f"{time' not in l and "printf '%-4s" not in l:
+        l = l.replace('\\\\\\n', '\\\n      ').replace('\\n', '\n      ').replace('10\\\\.', '10\\.').replace('[0-9]*\\\\.', '[0-9]*\\.')
+    out.append(l)
+open(f, 'w', encoding='utf-8').write('\n'.join(out))
+```
+El build no lo detecta: revisar la página a ojo después.
+
+**H2 (medio): no hay aviso ni freno contra correrlo en la PC.** (Probado: `systemd-detect-virt -v` da error fuera de una VM.)
+- `s-red-3`, actual: `subir) subir; echo "oficina arriba" ;;` → nuevo:
+```
+  subir) systemd-detect-virt -qv || { echo "esto va dentro de la VM, no en tu PC"; exit 1; }
+    subir; echo "oficina arriba" ;;
+```
+- `s-firewall`, actual: «`firewall.nft`: se permite lo que está en tu plan y el resto se anota y se descarta.» → nuevo: «`firewall.nft` (cargalo solo con `registro.sh`: a mano borra las reglas del equipo). Niega lo no permitido.»
+
+**H3 (medio): la prueba «sin VPN» no puede fallar.** Con `wg0` abajo, `of-rem` no tiene ruta a 10.10.x: da «no» aunque el cortafuegos permita todo. En `s-probar`, debajo de `ip -n of-rem link set wg0 down` agregar `ip -n of-rem route add 10.10.20.0/24 via 203.0.113.1` (corrido: sigue dando «no», y ahora por la regla). Para que entre en 1200, actual: «`probar.sh`, y corré `sudo bash probar.sh`: todo `OK` y al final `todo como se esperaba`. Un `MAL` en una fila que esperaba `si` suele ser DHCP o rutas; en una que esperaba `no`, el cortafuegos.» → nuevo: «`probar.sh` (`sudo bash probar.sh`): todo `OK` y al final `todo bien`. `MAL` esperando `si` suele ser DHCP o rutas; esperando `no`, el cortafuegos.» (arregla también H5).
+
+**H4 (medio): correr `aislar.sh` dos veces pisa la evidencia.** Corrido: la segunda vez `tcpdump` falla, el script sigue y reescribe `puerto.txt`, `central-al-aislar.log` (152 → 154 líneas) y `SHA256SUMS`. En `s-aislar`, debajo de la línea `cd …/evidencia` agregar: `[ ! -e SHA256SUMS ] || { echo "ya hay evidencia: no la piso"; exit 1; }`
+
+**H5 (menor):** el texto promete `todo como se esperaba`; el script imprime `todo bien`. Ver H3.
+
+**H6 (menor):** `s-plan` prohíbe «cualquiera al router», pero la cadena `entrada` permite DHCP, DNS, ping desde admin y la VPN. Actual «cualquiera al router» → «cualquiera al router (salvo DHCP, DNS, la VPN y el ping de admin)».
+
+**H7 (menor, oficio, sin verificar):** `sudo bash incidente.sh &` se suspende si `sudo` pide contraseña en segundo plano. En `s-incidente`: «Corré `sudo -v` y después `sudo bash incidente.sh &`».
+
+Estado del proyecto: OBSERVADO · 7 abiertos (1 grave, 3 medios, 3 menores)
