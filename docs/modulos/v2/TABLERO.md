@@ -18,14 +18,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| TANDA: 6 proyectos de datos + 6 de servidores + cultura 9 y 10, VALIDADOS; check/unit/build/enlaces/capturas OK, e2e corriendo (04:56) | contenido/ampliacion (2d9ff06) | director | si da verde: merge a main, push, publicado.sh |
-| Proyectos de matemática y física (3): corregidos, en ronda 2 | contenido/proyectos-matematica (worktree contenido-redes) | verif. a5280b0d7a70aab63 · autor ae8bd034721390f02 | Opus de proyectos |
+| Tanda de 12 proyectos + cultura 9 y 10: SUBIDA (8d6e325), 370/370 e2e; prueba en vivo corriendo | main | director | mirar resultado |
+| Proyectos de matemática y física (3): APROBADOS, en validación Opus | contenido/proyectos-matematica (worktree contenido-redes) | Opus af5bbd3174f51f34b | aplicar con aplicarp.py |
 | Proyectos de arquitecturas y software (6): corregidos, en ronda 2 | contenido/ia | verif. ae84f9a1beb69070f · autor afb14e41d34124285 | Opus de proyectos |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
-| Proyectos de cultura general (4): VALIDADOS y con arreglos aplicados | contenido/proyectos-cultura (worktree contenido-informatica) | director | publicar con los de matemática y software |
+| Proyectos de cultura general (4): VALIDADOS, ya unidos en la rama de la tanda final | publica/proyectos-finales (worktree contenido-electronica) | director | sumar matemática y software, encender cobertura, publicar |
 | TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
 | TRAMO 5: mapa de fuentes de los 11 temas | contenido/senales (worktree contenido-refuerzo) | investigador af2e9a2cd14853222 | 3 escritores de temas |
+| TRAMO 5: carrera Ingeniería Electrónica y área senales-control en la app | app/ing-electronica (worktree contenido-ampliacion) | constructor (05:05) | revisar, integrar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
 DESPUÉS: materias y cierre del tramo 4 · tramo 5 (SPEC-2).
