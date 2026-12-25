@@ -1,0 +1,163 @@
+tarjetas:
+  - id: t-equilibrio
+    frente: ¿Cómo se calcula el punto de equilibrio en unidades?
+    dorso: Costo fijo dividido la diferencia entre el precio y el costo variable unitario.
+    fuente: openstax-costos
+  - id: t-fecha-plata
+    frente: ¿Por qué no alcanza con sumar cobros de meses distintos?
+    dorso: Porque cada uno se trae al presente con la tasa antes de sumarlo.
+    fuente: openstax-van
+  - id: t-costo-total
+    frente: La herramienta A no paga licencia. ¿Qué más sumás antes de decir que es la más barata?
+    dorso: Instalación, operación, mantenimiento y retiro durante toda su vida.
+    fuente: nasa-glosario
+  - id: t-software-obra
+    frente: ¿Encontrar código publicado en internet te autoriza a usarlo?
+    dorso: No por sí solo; el programa es una obra protegida y necesitás autorización, que suele dar una licencia.
+    fuente: ley-11723
+  - id: t-copyleft
+    frente: Modificás y distribuís una librería copyleft. ¿Con qué licencia va tu obra derivada?
+    dorso: Con la misma licencia del original.
+    fuente: osi-faq
+  - id: t-derechos-titular
+    frente: Un usuario pide que borres sus datos y corresponde. ¿En qué plazo lo hacés según la ley 25.326?
+    dorso: En cinco días hábiles.
+    fuente: ley-25326
+  - id: t-firma-electronica
+    frente: Desconocen una firma electrónica. ¿Quién tiene que probar que es válida?
+    dorso: Quien la invoca.
+    fuente: ley-25506
+  - id: t-acceso-indebido
+    frente: Entrás sin autorización a un sistema restringido solo para mirar. ¿Qué artículo del Código Penal lo castiga?
+    dorso: El 153 bis, de acceso indebido a un sistema informático.
+    fuente: codigo-penal
+
+ejercicios:
+  - id: e-punto-equilibrio
+    tipo: numerico
+    enunciado: "Tu servicio tiene USD 1.200 de costos fijos por mes. Cobrás USD 12 por abonado y cada uno te cuesta USD 4. ¿Cuántos abonados necesitás para no perder?"
+    respuesta: 150
+    tolerancia: { absoluta: 0 }
+    unidad: abonados
+    explicacion: Cada abonado deja 12 − 4 = 8. Con 1.200 / 8 = 150 cubrís los fijos.
+    erroresComunes:
+      - valor: 100
+        explicacion: Dividiste por el precio y te olvidaste de que cada abonado cuesta 4.
+      - valor: 300
+        explicacion: Dividiste por el costo variable. Se divide por lo que deja cada venta.
+    fuente: openstax-costos
+  - id: e-valor-actual
+    tipo: numerico
+    enunciado: "Te van a pagar USD 3.000 dentro de 3 meses. Con una tasa supuesta del 2 % mensual compuesta, ¿cuál es su valor actual? Redondeá a dólares enteros."
+    respuesta: 2827
+    tolerancia: { absoluta: 1 }
+    unidad: USD
+    explicacion: 3000 / 1,02³ = 3000 / 1,061208 = 2826,97, o sea 2.827 dólares.
+    erroresComunes:
+      - valor: 2820
+        explicacion: Restaste 6 % del total. Traer al presente es dividir por 1,02 tres veces.
+      - valor: 3184
+        explicacion: Multiplicaste. Eso es el valor futuro de 3.000 puestos hoy.
+    fuente: openstax-van
+  - id: e-parejas-leyes
+    tipo: emparejar
+    enunciado: Uní cada situación con la norma que tenés que mirar primero.
+    pares:
+      - { izquierda: Copiaste un programa sin licencia, derecha: Ley 11.723 }
+      - { izquierda: Un usuario pide ver qué datos tenés de su persona, derecha: Ley 25.326 }
+      - { izquierda: Un cliente pregunta si vale firmar el contrato con un certificado, derecha: Ley 25.506 }
+      - { izquierda: Alguien entró sin permiso al servidor, derecha: Código Penal }
+    distractores: [Licencia MIT]
+    explicacion: Las reglas de delitos informáticos están en el Código Penal, en buena parte por la ley 26.388. La MIT es una licencia, no una ley.
+    fuente: codigo-penal
+  - id: e-librerias
+    tipo: opcion-multiple
+    enunciado: Querés meter una librería ajena en un producto cerrado que vas a distribuir. Tiene licencia MIT. ¿Qué hacés?
+    opciones:
+      - texto: Usarla y conservar el aviso de copyright y de permiso.
+        correcta: true
+        explicacion: Es la condición de la MIT.
+      - texto: Publicar todo tu producto bajo MIT.
+        explicacion: La MIT no lo exige; eso describe mejor una condición copyleft.
+      - texto: Usarla sin avisar nada, porque es de código abierto.
+        explicacion: Abierto no quiere decir sin condiciones.
+      - texto: Descartarla, porque no se puede usar en software cerrado.
+        explicacion: La MIT permite sublicenciar y vender.
+    fuente: osi-mit
+
+problemas:
+  - id: p-tu-equilibrio
+    enunciado: "Armá en una planilla los costos fijos y variables de una app que te imagines (servidor, dominio, comisión de cobro, tus horas). Calculá el punto de equilibrio y rehacelo con el precio 20 % más bajo. Anotá qué supuestos usaste."
+    fuente: openstax-costos
+    ubicacion: §3.2
+    dificultad: basico
+  - id: p-inventario-datos
+    enunciado: "Para una app tuya o del trabajo, listá cada dato personal que guarda: para qué, con qué base (consentimiento o excepción), cuánto tiempo, quién accede y cómo se borra. Marcá los huecos y revisalos contra los artículos citados."
+    fuente: ley-25326
+    ubicacion: arts. 4 a 9 y 14 a 16
+    dificultad: intermedio
+
+trivia:
+  - id: q-costo-fijo
+    pregunta: ¿Cuál es un costo fijo típico de un servicio web?
+    opciones:
+      - { texto: "El abono mensual del servidor contratado", correcta: true }
+      - { texto: "La comisión cobrada en cada venta" }
+      - { texto: "El SMS enviado a cada usuario nuevo" }
+      - { texto: "El pago a la pasarela por transacción" }
+    explicacion: El abono no cambia con la cantidad de ventas. Los otros tres crecen con el uso.
+    dificultad: basico
+    fuente: openstax-costos
+  - id: q-van-negativo
+    pregunta: Con la tasa elegida, el valor actual neto de un proyecto da negativo. ¿Qué indica el criterio?
+    opciones:
+      - { texto: "Rechazarlo", correcta: true }
+      - { texto: "Aceptarlo si la suma simple es positiva" }
+      - { texto: "Que la cuenta está mal hecha" }
+      - { texto: "Que no hay ningún ingreso" }
+    explicacion: Puede haber ingresos mayores que la inversión en la suma simple y aun así dar negativo al traerlos al presente.
+    dificultad: intermedio
+    fuente: openstax-van
+  - id: q-dependencia
+    pregunta: Programás en relación de dependencia, contratado para eso, y no hay pacto. ¿De quién es el programa que hiciste en el trabajo?
+    opciones:
+      - { texto: "Del empleador", correcta: true }
+      - { texto: "Tuyo, porque lo escribiste" }
+      - { texto: "De quien lo registre primero" }
+      - { texto: "De nadie, es de dominio público" }
+    explicacion: La ley 11.723 pone como titular a quien emplea a los dependientes contratados para programar.
+    dificultad: intermedio
+    fuente: ley-11723
+    ubicacion: art. 4
+  - id: q-acceso-plazo
+    pregunta: ¿Cuánto tiempo tenés para responder un pedido de acceso a datos personales?
+    opciones:
+      - { texto: "Diez días corridos", correcta: true }
+      - { texto: "Cinco días hábiles" }
+      - { texto: "Treinta días corridos" }
+      - { texto: "Seis meses" }
+    explicacion: Cinco días hábiles es el plazo de rectificación o supresión. Seis meses es el intervalo del acceso gratuito.
+    dificultad: avanzado
+    fuente: ley-25326
+    ubicacion: art. 14
+  - id: q-firma-digital
+    pregunta: ¿Qué distingue a la firma digital de la electrónica en la ley argentina?
+    opciones:
+      - { texto: "Cumple requisitos que permiten verificarla y presumir su autor", correcta: true }
+      - { texto: "Es una imagen de la firma hecha a mano" }
+      - { texto: "Es cualquier clic en «acepto»" }
+      - { texto: "Solo se usa en trámites en papel escaneado" }
+    explicacion: La electrónica es la que no reúne alguno de los requisitos de la digital.
+    dificultad: basico
+    fuente: ley-25506
+    ubicacion: arts. 2, 5 y 7
+  - id: q-copyleft
+    pregunta: ¿Qué pide una licencia copyleft sobre las obras derivadas?
+    opciones:
+      - { texto: "Que usen la misma licencia", correcta: true }
+      - { texto: "Que se vendan siempre gratis" }
+      - { texto: "Que no se modifiquen" }
+      - { texto: "Que pasen al dominio público" }
+    explicacion: Permite derivar, con la condición de mantener la licencia. No prohíbe cobrar.
+    dificultad: basico
+    fuente: osi-faq

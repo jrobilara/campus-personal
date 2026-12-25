@@ -1,0 +1,195 @@
+---
+titulo: "Plata, normas y leyes para quien hace software"
+area: software-gestion
+orden: 6
+resumen: "Punto de equilibrio y valor actual con cuentas, licencias y derecho de autor, datos personales, delitos informáticos y firma digital en Argentina."
+materias:
+  - carrera: ing-informatica
+    codigo: "3655"
+    nombre: Auditoría y Legislación
+  - carrera: ing-informatica
+    codigo: "3644"
+    nombre: Gestión de las Organizaciones
+  - carrera: ing-informatica
+    codigo: "3669"
+    nombre: Innovación y Emprendedorismo
+prerrequisitos: []
+nivel: basico
+minutos: 15
+fuentes:
+  - id: openstax-costos
+    tipo: libro
+    autor: Mitchell Franklin, Patty Graybeal y Dixon Cooper (OpenStax)
+    titulo: "Principles of Accounting, Volume 2: Managerial Accounting"
+    edicion: "1.ª ed., 2019"
+    ubicacion: "§3.2"
+    url: https://openstax.org/books/principles-managerial-accounting/pages/3-2-calculate-a-break-even-point-in-units-and-dollars
+  - id: openstax-van
+    tipo: libro
+    autor: OpenStax
+    titulo: "Principles of Finance"
+    edicion: "1.ª ed., 2022"
+    ubicacion: "§16.2"
+    url: https://openstax.org/books/principles-finance/pages/16-2-net-present-value-npv-method
+  - id: openstax-exp
+    tipo: libro
+    autor: Jay Abramson (OpenStax)
+    titulo: "College Algebra 2e"
+    edicion: "2.ª ed., 2021"
+    ubicacion: "§6.1"
+    url: https://openstax.org/books/college-algebra-2e/pages/6-1-exponential-functions
+  - id: nasa-glosario
+    tipo: doc-oficial
+    autor: NASA
+    titulo: "Systems Engineering Handbook, Appendix B: Glossary"
+    edicion: "NASA/SP-2016-6105 Rev 2"
+    ubicacion: "Life Cycle Cost"
+    url: https://www.nasa.gov/reference/appendix-b-glossary/
+  - id: osi-faq
+    tipo: doc-oficial
+    autor: Open Source Initiative
+    titulo: "Frequently Answered Questions"
+    url: https://opensource.org/faq
+  - id: osi-mit
+    tipo: doc-oficial
+    autor: Open Source Initiative
+    titulo: "The MIT License"
+    url: https://opensource.org/license/mit
+  - id: ley-11723
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)
+    titulo: "Ley 11.723, Régimen Legal de la Propiedad Intelectual"
+    ubicacion: "arts. 1, 2, 4, 55 bis y 72"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/40000-44999/42755/texact.htm
+  - id: ley-25326
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)
+    titulo: "Ley 25.326, Protección de los Datos Personales"
+    ubicacion: "arts. 2, 4, 5, 6, 9, 14, 16, 21 y 24"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/60000-64999/64790/texact.htm
+  - id: ley-25506
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (texto actualizado, InfoLEG)
+    titulo: "Ley 25.506, Firma Digital"
+    ubicacion: "arts. 2, 3, 5 y 7"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/70000-74999/70749/texact.htm
+  - id: ley-26388
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (InfoLEG)
+    titulo: "Ley 26.388, modificación del Código Penal en materia de delitos informáticos"
+    edicion: "2008"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/140000-144999/141790/norma.htm
+  - id: codigo-penal
+    tipo: doc-oficial
+    autor: Nación Argentina (texto actualizado, InfoLEG)
+    titulo: "Código Penal de la Nación Argentina"
+    ubicacion: "arts. 153 bis, 157 bis, 173 inc. 16 y 183"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/15000-19999/16546/texact.htm
+  - id: nqa-27001
+    tipo: articulo
+    autor: NQA (organismo certificador)
+    titulo: "ISO 27001, Information Security Management"
+    edicion: "página del organismo"
+    url: https://www.nqa.com/en-gb/certification/standards/iso-27001
+  - id: nist-csf
+    tipo: doc-oficial
+    autor: National Institute of Standards and Technology (NIST)
+    titulo: "The NIST Cybersecurity Framework (CSF) 2.0"
+    edicion: "NIST CSWP 29, 2024"
+    ubicacion: "función GOVERN"
+    url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Una librería gratis, los DNI y el cobro a tres meses">
+
+Publicás una app. Usaste una librería que encontraste «gratis», guardás el DNI de cada usuario y un cliente te ofrece pagar USD 3.000 dentro de tres meses.
+
+Hay tres problemas distintos y ninguno es de código. ¿Cuál es cada uno?
+
+</CasoReal>
+
+<Intuicion>
+
+<Ojo>
+
+Esto es material de estudio, **no asesoramiento legal ni financiero**. Las leyes se miraron en InfoLEG el 25 de diciembre de 2026: en los textos que abrí no vi cambios de 2025 ni de 2026 en los artículos citados. No revisé el Boletín Oficial. Ante un caso real, consultá a un profesional.
+
+</Ojo>
+
+Tres ideas: cuánto tenés que vender para no perder, que la plata tiene fecha, y que publicar algo en internet no te lo regala.
+
+<Analogia titulo="El puesto de panchos">
+
+El alquiler del puesto lo pagás aunque no vendas nada: es **costo fijo**. El pan y la salchicha se pagan por cada pancho: **costo variable**. Cada venta deja una diferencia, y con esas diferencias primero tapás el alquiler. La analogía se queda corta en software: ahí el costo variable por usuario suele ser chico, pero no cero.
+
+</Analogia>
+
+Cobrar más tarde vale menos que cobrar hoy, porque la plata de hoy puede rendir en el medio. Con interés continuo, el factor es la exponencial de tasa por tiempo<Cita f="openstax-exp" />:
+
+<SimFuncion
+  consigna="x es tasa por tiempo (10 % anual, 7 años: 0,70) y f(x), por cuánto se multiplica la plata. Poné x en 0,70 y después en -0,70. ¿Qué significa cada resultado?"
+  titulo="Crecer y traer al presente"
+  modo="tangente"
+  funcion="exponencial"
+  x0={0.5}
+  rango={[-1, 2]}
+  mostrarSecante={false}
+/>
+
+Lo que tenés que notar: 0,70 casi duplica y -0,70 parte a la mitad. Traer al presente es la cuenta al revés. Si el interés se capitaliza por mes o por año en vez de continuo, los números cambian un poco<Cita f="openstax-exp" />.
+
+</Intuicion>
+
+<Formal>
+
+### Punto de equilibrio
+
+La cantidad que cubre todos los costos, sin ganancia ni pérdida, es costo fijo dividido la diferencia entre precio y costo variable unitario<Cita f="openstax-costos" />. Con USD 600 fijos por mes, un precio de USD 10 y USD 2 de costo por abonado: 600 / 8 = **75 abonados**. Supone precio y costos constantes en ese rango<Cita f="openstax-costos" />.
+
+### Valor actual
+
+Cada cobro futuro se divide por (1 + i) una vez por período; el **valor actual neto** resta la inversión. Con este criterio conviene si da positivo<Cita f="openstax-van" />. Ponés USD 5.900 hoy y cobrás USD 2.000 al final de cada uno de tres meses. Sumado da 6.000, pero con 2 % mensual:
+
+```text
+2000/1,02 + 2000/1,02² + 2000/1,02³ = 5767,77
+5767,77 - 5900 = -132,23
+```
+
+La suma decía que sí y el valor actual dice que no. La tasa es un supuesto y cambia el resultado<Cita f="openstax-van" />.
+
+Para comparar opciones, mirá el **costo total**: no solo la licencia sino diseño, instalación, operación, mantenimiento y retiro<Cita f="nasa-glosario" />.
+
+### Licencias y derecho de autor
+
+En Argentina los programas, en código fuente y objeto, son obras protegidas<Cita f="ley-11723" loc="art. 1" />. Reproducir una obra sin autorización del titular puede ser delito<Cita f="ley-11723" loc="art. 72" />. La licencia es esa autorización<Cita f="ley-11723" loc="art. 55 bis" />. Si te contrataron en relación de dependencia para programar, lo que hiciste en ese trabajo es, salvo pacto en contrario, del empleador<Cita f="ley-11723" loc="art. 4" />.
+
+- **Permisiva** (ej. MIT): podés usarla hasta en un producto cerrado, conservando el aviso<Cita f="osi-mit" />.
+- **Copyleft**: las obras derivadas tienen que ir bajo la misma licencia<Cita f="osi-faq" />.
+
+### Datos personales (ley 25.326)
+
+El DNI de una persona es un dato personal<Cita f="ley-25326" loc="art. 2" />. La regla es pedir consentimiento libre, expreso e informado, con excepciones, como los listados limitados a nombre, DNI y pocos datos más, o los que derivan de un contrato<Cita f="ley-25326" loc="art. 5" />. Además: avisar para qué los usás y quién responde<Cita f="ley-25326" loc="art. 6" />, juntar solo lo necesario y borrar lo que ya no sirve<Cita f="ley-25326" loc="art. 4" />, y protegerlos<Cita f="ley-25326" loc="art. 9" />. El titular puede pedir acceso (respondés en diez días corridos)<Cita f="ley-25326" loc="art. 14" /> y rectificación o supresión (cinco días hábiles)<Cita f="ley-25326" loc="art. 16" />. Las bases privadas que no son de uso exclusivamente personal se registran<Cita f="ley-25326" loc="arts. 21 y 24" />.
+
+En 2026 había proyectos en el Congreso para reemplazar esta ley; no encontré ninguno sancionado.
+
+### Delitos y firma
+
+El Código Penal castiga, entre otras cosas, entrar sin autorización a un sistema de acceso restringido (art. 153 bis), dañar datos o programas (art. 183) y defraudar manipulando un sistema (art. 173, inc. 16)<Cita f="codigo-penal" />. Buena parte entró con la ley 26.388<Cita f="ley-26388" />; el art. 157 bis, de bases de datos, se volvió a sustituir en 2024<Cita f="codigo-penal" />. Probar «a ver si entro» sin permiso escrito no es inocente.
+
+La **firma digital** usa un procedimiento matemático con información que solo controla el firmante y se puede verificar<Cita f="ley-25506" loc="art. 2" />; vale donde la ley pide firma manuscrita<Cita f="ley-25506" loc="art. 3" /> y se presume de su titular salvo prueba en contrario<Cita f="ley-25506" loc="art. 7" />. La **firma electrónica** no reúne esos requisitos: si la desconocen, quien la invoca tiene que probarla<Cita f="ley-25506" loc="art. 5" />.
+
+### Auditoría y gobierno
+
+| Marco | Para qué |
+|---|---|
+| ISO/IEC 27001 | Sistema de gestión de la seguridad de la información; se certifica con auditorías que piden evidencia de que funciona<Cita f="nqa-27001" /> |
+| NIST CSF 2.0, función *Govern* | Que la estrategia y las políticas de riesgo estén fijadas, comunicadas y controladas<Cita f="nist-csf" /> |
+
+**Evidencia** es lo que otro puede revisar: un registro, un acta, un permiso firmado.
+
+### El negocio en cinco preguntas
+
+Mi lista: ¿quién paga?, ¿qué problema le sacás?, ¿cuánto cobrás y cada cuánto?, ¿qué te cuesta cada cliente?, ¿cuántos clientes hacen falta para no perder?
+
+</Formal>
