@@ -31,7 +31,7 @@ En `fuentes`, `ley-25326`: `ubicacion: "arts. 4, 6, 9, 14, 16 y 24"` → `"arts.
 - nuevo: «La persona anota, mira y anula un turno sola, en tu pantalla y en su equipo, en el tiempo que acordaron»
 
 **H3 (menor): anular un número que no existe, o ver una fecha mal escrita, no avisa** (se cree anulado un turno que sigue). Probado sobre una copia: las 3 pruebas siguen en verde.
-- `s-reglas-2`, actual: `        con.execute("UPDATE turnos ...` → nuevo: `        hecho = con.execute("UPDATE turnos ...`, y después del `with`, `    return hecho.rowcount == 1`.
+- `s-reglas-2`, actual: `        con.execute("UPDATE turnos SET anulado = datetime('now', 'localtime') "` → nuevo: `        hecho = con.execute("UPDATE turnos SET anulado = datetime('now', 'localtime') "`; y debajo del bloque `with`, línea nueva: `    return hecho.rowcount == 1`
 - `s-reglas-2`, primera línea de `del_dia`, nueva: `    datetime.date.fromisoformat(dia)      # una fecha mal escrita no es un día libre`
 - `s-ordenes`, actual: `        datos.anular(con, resto[0])` → nuevo: `        print("anulado" if datos.anular(con, resto[0]) else "no hay un turno vigente con ese número")`
 
