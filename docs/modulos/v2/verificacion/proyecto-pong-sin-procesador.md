@@ -120,3 +120,21 @@ Aplicados los 7. Sigue sin haber simulador en esta PC: **ningún Verilog se comp
 - **H2, H3, H6, H7:** como se propuso. **H5:** cubiertos `paleta`, `pintor` y `digito` mirando las fotos; `pong` sigue sin prueba.
 - **H4:** citas a `icepll.cc`, `vga_timing.v`, `blink_count_shift.v` y 6.111 L6 (los cuatro abiertos); `s-pong` sin cita.
 - Patas contra el `icebreaker.pcf` oficial: coinciden las nueve.
+
+## Cierre de ronda 2 (2026-12-25, `a74ac42`)
+
+Leído el YAML completo y armado en orden desde carpeta vacía: cada paso usa solo archivos ya creados; 15 pasos, dentro de los topes; pasa `esquemaProyecto`. **Nada se compiló ni sintetizó.** `tb_cuadro.v` revisado línea por línea (puertos, anchos, `$sformat` de 12 caracteres, un solo flanco por pulso de `cuadro`, 16 archivos PPM de 320×240) y modelado aparte con su retardo de sincronizador: la pelota se ve moverse y en `cuadro11` el marcador pasa a 1 a 0, como promete el paso.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO | orden nuevo con la placa en el último paso; `CARGAR=1`; «nunca se sintetizó ni se probó en una placa» en el resumen y en negrita en `s-cargar` |
+| H2 | CERRADO | cableado por nombres P1A1…; las nueve patas coinciden con `icebreaker.pcf` oficial |
+| H3 | CERRADO | `tb_juego` con los dos tramos apartados (el mismo texto que comprobé en el modelo) |
+| H4 | CERRADO | `icepll.cc`, `vga_timing.v` y 6.111 L6 (abierto en esta ronda: sincronizadores y metaestabilidad); polaridad en la fuente `botones`; `s-pong` sin cita |
+| H5 | CERRADO | las fotos cubren `paleta`, `digito` y `pintor` |
+| H6 | CERRADO | `l <= {l[0], listo}` y `!l[1]` |
+| H7 | CERRADO | comando de instalación y `sudo` |
+
+Sigue sin verificar (no es un hallazgo del texto, que lo declara): que sintetice y llegue a 25,125 MHz.
+
+**Estado del tema: APROBADO** (0 abiertos).
