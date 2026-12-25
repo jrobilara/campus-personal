@@ -114,7 +114,10 @@ describe('contenido real', () => {
     expect(ms.filter((m) => m.exigeCobertura)).toHaveLength(30);
     const electronica = ms.filter((m) => m.carrera === 'ing-electronica');
     expect(electronica.map((m) => m.codigo)).toEqual(Array.from({ length: 37 }, (_, i) => `E${String(i + 1).padStart(2, '0')}`));
-    expect(electronica.every((m) => !m.exigeCobertura && m.motivo === 'solo-por-nombre' && m.anio !== null)).toBe(true);
+    expect(electronica.every((m) => !m.exigeCobertura && m.anio !== null)).toBe(true);
+    expect(Object.fromEntries(electronica.filter((m) => m.motivo !== 'solo-por-nombre').map((m) => [m.codigo, m.motivo]))).toEqual({
+      E07: 'fuera-de-alcance', E14: 'idioma', E21: 'idioma', E37: 'proyecto-final',
+    });
     expect(electronica.map((m) => m.anio).filter((a) => a === 6)).toHaveLength(2);
     expect(ms.filter((m) => m.motivo === 'programa-sin-relevar')).toHaveLength(21);
   });
