@@ -46,6 +46,11 @@ fuentes:
     autor: GPS.gov
     titulo: "Space Segment"
     url: https://www.gps.gov/space-segment
+  - id: gps-otros
+    tipo: doc-oficial
+    autor: GPS.gov
+    titulo: "Other Global Navigation Satellite Systems (GNSS)"
+    url: https://www.gps.gov/other-global-navigation-satellite-systems-gnss
   - id: gps-precision
     tipo: doc-oficial
     autor: GPS.gov
@@ -195,7 +200,7 @@ $$
 
 Con tres se puede salir del paso solo si se sabe otra cosa de antemano (por ejemplo la altura). El error del reloj importa muchísimo: en **1 microsegundo** la luz recorre **300 m**, y en 1 nanosegundo, 30 cm<Cita f="ashby" />. El reloj de cuarzo del receptor es mucho peor que los atómicos de los satélites, y por eso se lo resuelve como incógnita<Cita f="esa-posicion" />.
 
-GPS mantiene al menos 24 satélites en seis planos para que se vean cuatro desde casi cualquier lugar<Cita f="gps-orbitas" />. No es el único sistema de este tipo (**GNSS**): existen también Galileo, europeo, y GLONASS, ruso<Cita f="ashby" />.
+GPS mantiene al menos 24 satélites en seis planos para que se vean cuatro desde casi cualquier lugar<Cita f="gps-orbitas" />. No es el único sistema de este tipo (**GNSS**): existen también Galileo, europeo, GLONASS, ruso, y BeiDou, chino<Cita f="gps-otros" />.
 
 ### Los relojes y la relatividad
 
@@ -208,7 +213,7 @@ Las dos cifras salen de calcular cada efecto por separado; el artículo publica 
 
 <Ojo titulo="«Sin relatividad erraría 11 km por día», con matiz">
 
-La cuenta $38{,}5\ \mu s \times c \approx 11{,}5$ km es correcta como distancia que recorre la luz. Pero no es, sin más, el error de tu punto en el mapa. Esta cuenta es mía, suponiendo que todos los relojes de arriba se pusieron en hora a la vez y se adelantan igual: ese desvío se suma por igual a todas las pseudodistancias, y el receptor lo absorbe al resolver la incógnita de su propio reloj. Lo que queda es que ubica cada satélite 38,5 µs corrido en su órbita, unos 15 cm (3,9 km/s × 38,5 µs) tras un día. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite. Sin modelar estos efectos, el GPS no serviría como está diseñado<Cita f="ashby" />.
+La cuenta $38{,}5\ \mu s \times c \approx 11{,}5$ km es correcta como distancia que recorre la luz. Pero no es, sin más, el error de tu punto en el mapa. Esta cuenta es mía, suponiendo que todos los relojes de arriba se pusieron en hora a la vez y se adelantan igual: ese desvío se suma por igual a todas las pseudodistancias, y el receptor lo absorbe al resolver la incógnita de su propio reloj. Lo que queda es más chico: como busca dónde estaba cada satélite con una hora corrida, lo ubica 38,5 µs más adelante en su órbita. Son unos 15 cm por satélite tras un día (3,9 km/s × 38,5 µs), y crece con cada día sin corregir. Lo que se arruinaría de lleno es la hora que entrega el sistema, y todo lo que no sea idéntico en cada satélite. Sin modelar estos efectos, el GPS no serviría como está diseñado<Cita f="ashby" />.
 
 </Ojo>
 

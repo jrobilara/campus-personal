@@ -118,3 +118,9 @@ No se dice por qué el satélite queda mal ubicado (el receptor busca su posici�
 - Ashby: PMC pidió una verificación de navegador y no insistí. Lo contrasté con mis cuentas y con lo que leyó el verificador.
 - No abrí IS-GPS-200N, ETSI, OpenStax, el catálogo del OIEA, Serquis y Seinhart, el artículo de Aquarius, la serie de I+D, ANSTO, ARSAT ni INVAP: quedan con lo que leyó el verificador.
 - Los simuladores en pantalla y el sitio armado: no corrí builds.
+
+## Cierre (2026-12-25, director)
+
+D1 a D8: aplicados con el texto exacto. Las cifras de D3 y la fecha de D1, comprobadas además en sus fuentes por el director.
+
+Estado: APROBADA · 0 abiertos
