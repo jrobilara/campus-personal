@@ -1,0 +1,248 @@
+tarjetas:
+  - id: t-api-idempotente
+    frente: ¿Qué quiere decir que un método HTTP es idempotente?
+    dorso: Que mandar varios pedidos iguales tiene el mismo efecto buscado en el servidor que mandar uno.
+    fuente: rfc9110
+  - id: t-api-202
+    frente: ¿Qué le dice un 202 Accepted a quien llamó?
+    dorso: Que el pedido se aceptó pero todavía no se terminó de procesar, y que incluso podría no llegar a hacerse.
+    fuente: rfc9110
+  - id: t-api-403-404
+    frente: ¿Por qué un servidor puede contestar 404 aunque el recurso exista?
+    dorso: Porque no quiere revelar que existe a quien no tiene permiso.
+    fuente: rfc9110
+  - id: t-api-problem-type
+    frente: En un error application/problem+json, ¿qué campo identifica el tipo de problema?
+    dorso: El campo type, que es una URI; los clientes deciden por él y no por el texto del título.
+    fuente: rfc9457
+  - id: t-api-clave-nueva
+    frente: Un cliente reintenta un cobro. ¿Qué clave de idempotencia manda?
+    dorso: La misma del primer intento; si genera una nueva, para el servidor es otro cobro.
+    fuente: idem-draft
+  - id: t-api-cursor
+    frente: ¿Por qué un cursor resiste mejor que el desplazamiento una lista a la que entran datos?
+    dorso: Porque pide lo que sigue después de un elemento concreto, no "salteá N posiciones", y las posiciones se corren.
+    fuente: sqlite-ventana
+  - id: t-api-renombrar
+    frente: ¿Por qué renombrar un campo de la respuesta rompe compatibilidad?
+    dorso: Porque equivale a sacar un campo y agregar otro, y los clientes siguen buscando el viejo.
+    fuente: aip180
+  - id: t-api-bola
+    frente: Estás autenticado y pedís /cobros/5012, que es de otra persona. ¿Qué control tiene que frenarte?
+    dorso: La autorización por objeto, que comprueba en cada operación que ese recurso sea tuyo o que tengas permiso.
+    fuente: owasp-bola
+
+ejercicios:
+  - id: e-api-reintento-que
+    tipo: opcion-multiple
+    enunciado: Un POST /v1/cobros con clave de idempotencia se quedó sin respuesta por un corte de red. ¿Qué tiene que hacer el cliente?
+    opciones:
+      - texto: Reintentar con la misma clave y el mismo cuerpo.
+        correcta: true
+        explicacion: Si el cobro ya se hizo, el servidor devuelve el resultado guardado; si no, lo hace una sola vez.
+      - texto: Reintentar con una clave nueva y el mismo cuerpo.
+        explicacion: Una clave nueva es una compra nueva para el servidor. Si el primer intento llegó, cobra dos veces.
+      - texto: Dar el cobro por fallido y pedirle al usuario que empiece de nuevo.
+        explicacion: No recibir respuesta no prueba que no se haya cobrado, y empezar de nuevo genera otra clave.
+      - texto: Cambiar a GET sobre /v1/cobros con el mismo cuerpo, porque GET es seguro.
+        explicacion: GET solo lee; no crea el cobro, y un cuerpo en un GET no tiene un significado definido.
+    fuente: idem-draft
+  - id: e-api-paginas-repetidas
+    tipo: numerico
+    enunciado: |
+      Una lista muestra lo más nuevo primero, de a 20, con desplazamiento. Leés la página 1, entran 3 elementos nuevos y pedís la página 2 (saltar 20). ¿Cuántos elementos de la página 2 ya habías visto en la 1?
+    respuesta: 3
+    tolerancia:
+      absoluta: 0
+    unidad: elementos
+    explicacion: |
+      Los 3 nuevos empujan todo tres lugares: los que ocupaban las posiciones 18, 19 y 20 pasan a la 21, 22 y 23, que caen en la página 2.
+    erroresComunes:
+      - valor: 0
+        explicacion: El desplazamiento cuenta posiciones, no recuerda cuáles viste.
+      - valor: 17
+        explicacion: Esos son los elementos de la página 2 que no habías visto.
+    fuente: sqlite-ventana
+  - id: e-api-parejas-codigos
+    tipo: emparejar
+    enunciado: Uní cada situación con el código de estado que la describe.
+    pares:
+      - { izquierda: 'Se creó el recurso', derecha: '201' }
+      - { izquierda: 'Falta la credencial', derecha: '401' }
+      - { izquierda: 'La credencial es válida pero no alcanza, y no hace falta ocultar el recurso', derecha: '403' }
+      - { izquierda: 'El cliente superó su cupo de pedidos', derecha: '429' }
+      - { izquierda: 'Se aceptó un trabajo que todavía no se hizo', derecha: '202' }
+    distractores: ['200', '500']
+    explicacion: |
+      401 habla de autenticación y 403 de permisos. El 429 es del RFC 6585; los otros, del RFC 9110.
+    fuente: rfc9110
+  - id: e-api-orden-oauth
+    tipo: ordenar
+    enunciado: Ordená el flujo de OAuth 2.0 con código y PKCE, desde que apretás "conectar mi cuenta".
+    pasos:
+      - 'La aplicación redirige el navegador al servidor de autorización con el desafío'
+      - 'Te identificás ante el servidor de autorización y aprobás el acceso'
+      - 'El servidor devuelve el navegador a la aplicación con un código'
+      - 'La aplicación canjea el código y el verificador por un token'
+      - 'La aplicación llama a la API con el token en el encabezado'
+    explicacion: |
+      Cada paso usa algo que produce el anterior. La aplicación nunca ve tu clave.
+    fuente: rfc6749
+  - id: e-api-vf-200
+    tipo: verdadero-falso
+    enunciado: Contestar 200 con un cuerpo que dice que hubo un error es equivalente a contestar un 4xx o 5xx, siempre que el cuerpo explique qué pasó.
+    respuesta: false
+    justificacion: |
+      El código de estado es lo que leen clientes, proxies, cachés y métricas. Con 200, para ellos salió bien.
+    fuente: rfc9110
+
+casos:
+  - id: c-api-cobro-doble
+    titulo: Cobros dobles después de un corte
+    rol: Estás de guardia de la API de cobros de una tienda.
+    contexto: |
+      Sábado 20:40. Hubo dos minutos de cortes de red entre la app móvil y la API. Soporte recibe reclamos de clientes cobrados dos veces por la misma compra. La app reintenta sola cuando no recibe respuesta y la API no usa claves de idempotencia.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: Los cortes siguen apareciendo de a ratos. ¿Qué hacés primero?
+        opciones:
+          - texto: Apago el reintento automático de cobros en la app con la configuración remota.
+            va: despues
+            consecuencia: Dejan de aparecer duplicados nuevos hechos por la app. Algunos usuarios ven un error y preguntan si se cobró.
+          - texto: Subo la cantidad de reintentos para que alguno llegue a destino.
+            va: final-mal
+            consecuencia: Cada reintento que llega y pierde la respuesta suma otro cobro.
+          - texto: Reinicio la API.
+            va: reinicio
+            consecuencia: Se cortan además los pedidos en curso y la app los reintenta.
+      - id: reinicio
+        tipo: decision
+        texto: Después del reinicio aparecen más duplicados. ¿Y ahora?
+        opciones:
+          - texto: Apago el reintento automático de cobros en la app.
+            va: despues
+            consecuencia: La fuente de duplicados se frena.
+          - texto: Bloqueo los cobros repetidos del mismo cliente y monto durante un día.
+            va: final-regular
+            consecuencia: Frenás duplicados, y también a quien compra dos veces lo mismo a propósito.
+      - id: despues
+        tipo: decision
+        texto: Ya no entran duplicados. ¿Cómo lo arreglás de fondo?
+        opciones:
+          - texto: La app genera una clave por compra, la API la registra junto con el cobro en una transacción, y recién ahí vuelve el reintento.
+            va: final-bien
+            consecuencia: Un reintento devuelve el cobro ya hecho. Las versiones viejas de la app, sin clave, quedan sin reintento.
+          - texto: La app genera una clave nueva en cada intento y la API la registra.
+            va: final-mal
+            consecuencia: Las claves nunca coinciden, así que no detectan nada.
+          - texto: Dejo el reintento apagado para siempre.
+            va: final-regular
+            consecuencia: No hay duplicados, pero cada corte termina en una compra dudosa que alguien revisa a mano.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Con los duplicados identificados, se devuelven los cobros de más y los cortes siguientes no cobran dos veces.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Se frenó el daño, pero quedó una regla que molesta a clientes legítimos o trabajo manual permanente.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Siguen apareciendo cobros dobles y la lista de devoluciones crece.
+    leccion: |
+      Un reintento solo es seguro si el servidor puede reconocer que es el mismo pedido. La clave identifica la intención, no el intento.
+    fuente: idem-draft
+
+problemas:
+  - id: p-api-probar-con-curl
+    enunciado: |
+      Guardá el programa del desplegable "El programa completo" como cobros.py y corré python3 cobros.py en una terminal. En otra, hacé con curl -i: 1) dos veces seguidas el mismo POST a http://127.0.0.1:8765/v1/cobros, con los encabezados "Authorization: Bearer ficha-ana" e "Idempotency-Key: k1" y el cuerpo {"pedido":"P-1","monto":100}; 2) GET de /v1/cobros y comprobá que hay un solo cobro; 3) GET de /v1/cobros/1 con la ficha-beto; 4) GET de /v1/cobros?access_token=ficha-ana sin encabezado. Anotá los códigos y explicá cada uno. Cortá el servidor con Ctrl+C.
+    fuente: rfc9110
+    ubicacion: "§9.2 y §15"
+    url: https://www.rfc-editor.org/rfc/rfc9110.html
+    dificultad: basico
+  - id: p-api-dos-a-la-vez
+    enunciado: |
+      Con cobros.py corriendo (python3 cobros.py), mandá con curl un POST a /v1/cobros con "Authorization: Bearer ficha-ana", "Idempotency-Key: lenta", "X-Simular-Demora: 3" y el cuerpo {"pedido":"P-2","monto":5}. Antes de que pasen los 3 segundos, desde otra terminal mandá el mismo pedido sin la cabecera de demora. Mirá qué código recibe el segundo, repetilo cuando el primero haya terminado y explicá la diferencia.
+    fuente: idem-draft
+    ubicacion: "§2.6"
+    url: https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt
+    dificultad: intermedio
+  - id: p-api-transaccion
+    enunciado: |
+      Reemplazá en cobros.py las listas en memoria por una base sqlite3 (viene con Python): una tabla de claves con la clave primaria (cliente, clave) y una de cobros, escritas en la misma transacción. Probá que un reinicio del servidor entre los dos intentos no produce un cobro doble.
+    fuente: idem-draft
+    ubicacion: "§2.5 y §2.6"
+    url: https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt
+    dificultad: avanzado
+
+trivia:
+  - id: q-api-metodo-idempotente
+    pregunta: '¿Cuál de estos métodos NO es idempotente según HTTP?'
+    opciones:
+      - { texto: 'POST', correcta: true }
+      - { texto: 'PUT' }
+      - { texto: 'DELETE' }
+      - { texto: 'GET' }
+    explicacion: 'PUT y DELETE cambian cosas, pero repetirlos deja el mismo efecto. POST no lo promete.'
+    dificultad: basico
+    fuente: rfc9110
+    ubicacion: '§9.2.2'
+  - id: q-api-rfc-errores
+    pregunta: '¿Con qué tipo de contenido se manda un error estándar según el RFC 9457?'
+    opciones:
+      - { texto: 'application/problem+json', correcta: true }
+      - { texto: 'application/error+json' }
+      - { texto: 'text/x-problem' }
+      - { texto: 'application/soap+xml' }
+    explicacion: 'El RFC 9457 reemplazó al 7807 y conservó ese tipo de contenido.'
+    dificultad: intermedio
+    fuente: rfc9457
+    ubicacion: '§3'
+  - id: q-api-402-clave
+    pregunta: 'Según el borrador de Idempotency-Key, llega una clave ya usada con un cuerpo distinto. ¿Qué código propone?'
+    opciones:
+      - { texto: '422', correcta: true }
+      - { texto: '409' }
+      - { texto: '201' }
+      - { texto: '503' }
+    explicacion: '409 es para el mismo pedido mientras el original sigue en curso. Con otro cuerpo, propone 422.'
+    dificultad: avanzado
+    fuente: idem-draft
+    ubicacion: '§2.7'
+  - id: q-api-token-url
+    pregunta: '¿Dónde conviene que viaje un token de acceso?'
+    opciones:
+      - { texto: 'En el encabezado Authorization', correcta: true }
+      - { texto: 'En un parámetro de la URL' }
+      - { texto: 'Como parte de la ruta' }
+      - { texto: 'En el fragmento después del numeral' }
+    explicacion: 'Las URLs quedan en registros e historial; el encabezado está pensado para credenciales.'
+    dificultad: basico
+    fuente: rfc6750
+    ubicacion: '§2'
+  - id: q-api-pkce
+    pregunta: 'En OAuth 2.0, ¿qué flujo prohíbe el RFC 9700?'
+    opciones:
+      - { texto: 'El que entrega tu contraseña a la aplicación', correcta: true }
+      - { texto: 'El de código con PKCE' }
+      - { texto: 'El de credenciales de cliente entre servidores' }
+      - { texto: 'El de renovación con refresh token' }
+    explicacion: 'El flujo de contraseña del dueño expone la clave a la aplicación. El de código con PKCE es el recomendado.'
+    dificultad: intermedio
+    fuente: rfc9700
+    ubicacion: '§2.4'
+  - id: q-api-rest-sin-estado
+    pregunta: '¿Qué significa que REST sea sin estado?'
+    opciones:
+      - { texto: 'Cada pedido trae lo necesario para entenderlo', correcta: true }
+      - { texto: 'El servidor no puede guardar datos en una base' }
+      - { texto: 'Las respuestas nunca se pueden cachear' }
+      - { texto: 'El cliente no puede recordar nada entre pedidos' }
+    explicacion: 'Lo que no se guarda en el servidor es el contexto de la sesión; los recursos sí se guardan.'
+    dificultad: intermedio
+    fuente: fielding-rest
+    ubicacion: '§5.1.3'
