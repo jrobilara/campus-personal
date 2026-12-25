@@ -1,0 +1,152 @@
+tarjetas:
+  - id: t-ariane-conversion
+    frente: ¿Qué conversión detuvo las unidades de orientación del Ariane 5?
+    dorso: De punto flotante de 64 bits a entero con signo de 16 bits, con un valor que no entraba.
+    fuente: ariane
+  - id: t-ariane-herencia
+    frente: ¿Por qué corría en vuelo un cálculo que ya no servía en el Ariane 5?
+    dorso: Venía del Ariane 4 y se dejó para no cambiar software que había andado bien.
+    fuente: ariane
+  - id: t-redundancia
+    frente: ¿Por qué no sirvió la unidad de respaldo del Ariane 5?
+    dorso: Tenía el mismo programa; falló por la misma razón.
+    fuente: ariane
+  - id: t-therac-traba
+    frente: ¿Qué protección tenía el Therac-20 que el Therac-25 no duplicó?
+    dorso: Trabas y circuitos físicos independientes del software.
+    fuente: leveson
+  - id: t-patriot
+    frente: ¿Por qué el error del Patriot crecía con el tiempo?
+    dorso: Cada décima contada arrastraba una pérdida de precisión, y el reloj no volvía a cero.
+    fuente: gao
+  - id: t-mco
+    frente: ¿Qué falló en la interfaz de Mars Climate Orbiter?
+    dorso: Un programa entregaba unidades inglesas donde la especificación pedía métricas.
+    fuente: mco
+  - id: t-tacoma
+    frente: ¿Qué quiere decir que el flameo de Tacoma era autoexcitado?
+    dorso: Que el propio movimiento del puente generaba las fuerzas de aire que lo agrandaban.
+    fuente: billah
+  - id: t-patron
+    frente: Ante un sistema que anduvo bien mucho tiempo, ¿qué conviene preguntar antes de reusarlo?
+    dorso: En qué supuestos se apoyaba y si siguen valiendo en el uso nuevo.
+    fuente: ariane
+
+ejercicios:
+  - id: e-patriot-reloj
+    tipo: numerico
+    enunciado: "Un reloj pierde 0,0000000954 s en cada décima de segundo que cuenta. Después de 100 horas encendido, ¿cuántos segundos atrasa? Con tres decimales."
+    respuesta: 0.343
+    tolerancia: { absoluta: 0.001 }
+    unidad: segundos
+    explicacion: "100 h son 3.600.000 décimas; por 0,0000000954 da 0,343 s."
+    erroresComunes:
+      - valor: 0.034
+        explicacion: Contaste segundos en lugar de décimas.
+    fuente: gao
+  - id: e-mco-unidades
+    tipo: numerico
+    enunciado: "Un programa entrega un impulso de 10 lbf·s y otro lo toma como 10 N·s. Si 1 lbf son 4,45 N, ¿cuántos N·s eran en realidad?"
+    respuesta: 44.5
+    tolerancia: { absoluta: 0.1 }
+    unidad: N·s
+    explicacion: "10 · 4,45 = 44,5. El que lo lee sin convertir se queda 4,45 veces corto."
+    erroresComunes:
+      - valor: 10
+        explicacion: Falta convertir de libra-fuerza a newton.
+      - valor: 2.25
+        explicacion: Se multiplica por 4,45, no se divide.
+    fuente: mco
+  - id: e-orden-ariane
+    tipo: ordenar
+    enunciado: Ordená la cadena de causas y efectos del vuelo 501, de la primera a la última.
+    pasos:
+      - La velocidad horizontal alcanza valores que el programa heredado no esperaba.
+      - Una conversión a entero da error y las unidades de orientación se detienen.
+      - La computadora principal toma datos de diagnóstico como si fueran de vuelo.
+      - Las toberas se van al extremo.
+      - El cohete se rompe por las fuerzas del aire y se autodestruye.
+    explicacion: Cada paso es la causa del siguiente.
+    fuente: ariane
+  - id: e-parejas-causa
+    tipo: emparejar
+    enunciado: Uní cada caso con su causa técnica.
+    pares:
+      - { izquierda: Ariane 5, derecha: Un valor que no entra en 16 bits }
+      - { izquierda: Therac-25, derecha: Carreras entre partes del programa }
+      - { izquierda: Patriot, derecha: Precisión perdida al convertir el tiempo }
+      - { izquierda: Mars Climate Orbiter, derecha: Unidades que no coinciden }
+      - { izquierda: Challenger, derecha: Sello de una junta que falla }
+    distractores: [Batería agotada en pleno vuelo]
+    explicacion: La causa técnica dice qué se rompió; falta después preguntar cómo llegó a estar así.
+    fuente: rogers
+  - id: e-vf-tacoma
+    tipo: verdadero-falso
+    enunciado: El puente de Tacoma cayó porque los remolinos naturales del viento latían al mismo ritmo que la torsión final.
+    respuesta: false
+    justificacion: Esos remolinos habrían latido cerca de 1 Hz y la torsión era de 0,2 Hz; fue una oscilación autoexcitada.
+    fuente: billah
+
+problemas:
+  - id: p-contador
+    enunciado: "Simulá en Python un contador de un byte: empezá en c = 0 y repetí 1000 veces c = (c + 1) % 256. Un control se hace solo si c no es 0: contá cuántas veces se saltea y en qué pasadas. Después cambiá la suma por c = 1 y contá de nuevo."
+    fuente: leveson
+    ubicacion: parte III, The Yakima software problem
+    dificultad: basico
+  - id: p-tabla-gao
+    enunciado: "La copia citada del informe GAO trae en su apéndice II, para 8 horas: tiempo real 28800, tiempo calculado 28799,9725 e inexactitud 0,0025. Restá vos las dos primeras columnas, compará con la tercera y con la cuenta 8 · 36000 · 0,0000000954. ¿Qué número creés que está mal y por qué?"
+    fuente: gao
+    ubicacion: Appendix II
+    dificultad: intermedio
+
+trivia:
+  - id: q-ariane-para-que
+    pregunta: En el momento de la falla, ¿para qué servía en el Ariane 5 el cálculo que dio error?
+    opciones:
+      - { texto: "Para nada: solo tenía sentido antes del despegue", correcta: true }
+      - { texto: "Para decidir cuándo separar los cohetes laterales" }
+      - { texto: "Para medir el combustible que quedaba" }
+      - { texto: "Para comunicarse con la base" }
+    explicacion: Era parte de la alineación de la plataforma, heredada del Ariane 4.
+    dificultad: basico
+    fuente: ariane
+  - id: q-reboot
+    pregunta: ¿Qué acción simple habría reducido el error acumulado del Patriot?
+    opciones:
+      - { texto: "Reiniciarlo cada pocas horas", correcta: true }
+      - { texto: "Apagar la pantalla" }
+      - { texto: "Cambiar la antena de lugar" }
+      - { texto: "Agregar más lanzadores" }
+    explicacion: Reiniciar ponía el reloj en cero; llevaba entre 60 y 90 segundos.
+    dificultad: basico
+    fuente: gao
+  - id: q-therac-20
+    pregunta: El Therac-20 tenía en su software un error presente también en el 25. ¿Por qué no había lastimado a nadie?
+    opciones:
+      - { texto: "Protecciones físicas impedían que el haz saliera", correcta: true }
+      - { texto: "Se usaba con menos pacientes por día" }
+      - { texto: "Su programa estaba escrito en otro lenguaje" }
+      - { texto: "Quien operaba escribía más despacio" }
+    explicacion: El error solo quemaba fusibles. La traba independiente lo volvía una molestia.
+    dificultad: intermedio
+    fuente: leveson
+  - id: q-challenger-frio
+    pregunta: ¿Qué habían recomendado los ingenieros del contratista antes del lanzamiento del Challenger?
+    opciones:
+      - { texto: "No lanzar por debajo de la temperatura de la experiencia previa", correcta: true }
+      - { texto: "Lanzar y revisar los sellos a la vuelta" }
+      - { texto: "Cambiar la trayectoria de ascenso" }
+      - { texto: "Reducir la tripulación" }
+    explicacion: El límite propuesto era 53 °F, el valor más bajo con datos de vuelo.
+    dificultad: intermedio
+    fuente: rogers
+  - id: q-software-sano
+    pregunta: ¿Qué postura recomendó la comisión del Ariane sobre el software crítico?
+    opciones:
+      - { texto: "Suponerlo defectuoso hasta demostrar que es correcto", correcta: true }
+      - { texto: "Suponerlo correcto hasta que falle" }
+      - { texto: "Duplicar la misma unidad tres veces" }
+      - { texto: "Apagar el procesador ante cualquier excepción" }
+    explicacion: Duplicar el mismo programa duplica el mismo error.
+    dificultad: avanzado
+    fuente: ariane

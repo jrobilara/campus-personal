@@ -56,3 +56,23 @@
 - Cuentas propias (Python 3.12.3): logaritmos, derivada, rectángulos, DFT de 8 muestras, RSA con 33 y 55, resorte.
 - No abiertas: el artículo de Cooley y Tukey en la AMS (403; se cuenta vía Heideman), Feynman Lectures (403) y las notas de Cambridge (certificado).
 - El plan daba a elegir entre Noether y Bayes: fue Noether (Bayes ya tiene tema en Probabilidad). No se repiten los mitos de Hardy ni de la proporción áurea.
+
+## fallas-famosas
+
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Vuelo 501: 4/6/1996, explota a unos 40 s; conversión de 64 a 16 bits en código de alineación heredado; fallan respaldo y activa | caso real, Ariane | ariane | Foreword; §2.1; §3.1 e-p | PDF oficial de ESA, escaneado, leído página por página |
+| 2 | 7 variables con riesgo, 4 protegidas; tope de carga del 80 %; trayectoria fuera de requisitos; sin prueba | Ariane, organización | ariane | §2.2 y §2.3 | ídem |
+| 3 | Carrera en la edición (8 s), contador de un byte, trabas físicas del Therac-20, seis accidentes 1985-87 | Therac | leveson | partes I, II, III | reimpresión HTML en MIT 6.033 |
+| 4 | Más de 100 h encendida, 0,3433 s, 687 m, 28 muertos, parche el 26/2 | Patriot | gao | Results in Brief; Appendix II | copia en NYU, cotejada con la de globalsecurity.org |
+| 5 | Factor 4,45; 226, 57 y 80 km; causas contribuyentes | MCO | mco | §2, §4, §5 | PDF de NASA LLIS |
+| 6 | Flameo torsional autoexcitado; 42 mph, 1 Hz contra 0,2 Hz | Tacoma | billah | §III y §IV | copia escaneada del artículo, leída |
+| 7 | Cumplía la teoría aceptada; "blind spot"; sin acuerdo total | Tacoma | wsdot | Blind spot; Why did… | página leída |
+| 8 | Sello de junta, 36 °F, 15 °F menos, 53 °F, exenciones, siete muertos | Challenger | rogers | cap. III, IV y V | páginas de NASA leídas |
+
+Notas:
+- La pérdida por décima (recorte de 0,1 a 23 bits) es reconstrucción propia: el GAO habla de registros de 24 bits y no la escribe. Reproduce su tabla salvo la fila de 8 h.
+- Fila de 8 h: las dos copias dicen 0,0025 s; las columnas restadas dan 0,0275. Se usa como problema, sin atribuir el origen del error.
+- El "patrón" de tres puntos es síntesis propia.
+- No abiertas: PDF del GAO en gao.gov (403) y en DTIC (403), reemplazado por las copias; copia de Lions de la Universidad de Minnesota (error de certificado), reemplazada por ESA.
+- Sin montos de ningún accidente.
