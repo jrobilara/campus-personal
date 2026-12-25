@@ -67,3 +67,22 @@ Estado del proyecto: OBSERVADO (1 grave, 0 medios, 2 menores abiertos)
 - **H3, aceptado, con otra forma** (no entraba un paso 16): `nivel.js`, `index.html` y una primera `pantalla.js` pasaron a los pasos 7 y 8, antes de las pruebas. El paso fijo se cuenta con el reloj, así que no cambia de velocidad a 120 Hz. Las pruebas, el apuntado y el gráfico van después, sumando al final de los mismos archivos.
 - Efectos del cambio: el nivel lo ganan 12 de 533 primeros tiros (antes 13). Ya no hay `cantidadDeMovimiento` (la prueba la calcula en la línea). El lienzo no se achica en ventanas de menos de 960 px.
 - Vuelto a correr desde carpeta vacía: `pendulo.js`, `pruebas.js`, `rebotes.js` (26 s) y la pantalla con lienzo simulado (primera versión y final). Vista en el visor integrado, con los guiones unidos.
+
+## Cierre de ronda 2
+Sobre `5631e88` (2026-12-25). Armado de nuevo desde una carpeta vacía; Node 25.9.0.
+- `pendulo.js`, `pruebas.js` y `rebotes.js` (16 s) pasan y dan las cifras del texto; `rebotes.js` con el `fisica.js` anterior falla (300 %). Invertir los signos del impulso hace fallar `pruebas.js`.
+- Energía, pasos 1/60, 1/240 y 1/1000, 60 s: una pelota desde 0,2 a 20 m, techo, pared, caja, planos inclinados, V, punta de pared y punto fijo, con rebote 1, no suman; con rebote 0 a 0,9 solo bajan. Vara contra pared o piso y péndulo contra pared: pierden o se mantienen.
+- Pasos 7 y 8 leídos de corrido y corridos con lienzo simulado: la primera escena se mueve (la amarilla baja de la repisa); la versión final gana con un tiro y R reinicia.
+- **H1 (grave): cerrado** para el caso informado. **H2** y **H3: cerrados.**
+
+**H4 (menor): con rebote 1 queda ganancia en pilas y con resortes que aprietan contra algo fijo.** 5 bolas apiladas sobre el piso, 5 min: +76 % a 1/60, +28 % a 1/240, +5 % a 1/1000. Un resorte que empuja una bola contra el piso: +40 % a 1/240 (antes 107 %). Con 0,7, como el juego, no la vi. En `s-energia`:
+- actual: «Sin giros ni fricción; las pilas tiemblan. Con vara, chocar una pared quita energía.»
+- nuevo: «Sin giros ni fricción. Con vara se pierde energía; con rebote 1, pilas y resortes la suman.»
+
+**H5 (menor): el lienzo fijo de 960 px no se avisa.** En una ventana angosta queda cortado el canasto; un celular, sin `meta viewport`, lo muestra achicado y con letra ilegible (esto por cómo funcionan los navegadores; no lo probé), y sin teclado no hay R. En `s-nivel`:
+- actual: «`nivel.js`:»
+- nuevo: «Para PC (960 px); en celular, recargá para reiniciar. `nivel.js`:»
+
+Los dos textos entran en el tope de 1200.
+
+Estado del tema: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)
