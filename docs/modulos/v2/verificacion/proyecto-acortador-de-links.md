@@ -43,3 +43,9 @@ Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 1 medio, 3 menores)
 - **H2, aceptado** como 1 en 39.100.
 - **H3 y H4, aceptados**, con el texto propuesto.
 - Código sin cambios; las 5 pruebas del YAML extraído pasan.
+
+## Cierre de ronda 2
+Sobre `03e8fe0` (2026-12-25), extraído de nuevo a una carpeta vacía.
+Las 5 pruebas pasan. `s-cache` (760 caracteres) ya no publica tiempos ni conclusiones de rendimiento; no encontré otra cifra de rendimiento en el proyecto. 39.100, códigos elegidos y reinicio con `BASE`: como se propuso. H1 a H4: **cerrados**.
+
+Estado del tema: APROBADO · 0 abiertos
