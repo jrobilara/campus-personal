@@ -61,6 +61,14 @@ describe('SimControl · PID', () => {
     expect(pd.estado).toBe('se asienta');
     expect(pd.final).toBeCloseTo(1, 2);
   });
+  it('un lazo que se descontrola se marca: el sobrepico de miles % no se muestra', () => {
+    const r = correr({ gananciaPlanta: 10, tauS: 1, retardoS: 5, limite: 20 });
+    expect(r.sobrepicoPct).toBeGreaterThan(1000);
+    expect(r.descontrolado).toBe(true);
+    expect(correr({}).descontrolado).toBe(false);
+    expect(correr({ ki: 0, kp: 9 }).descontrolado).toBe(false);
+    expect(correr({ limite: 1.5, ki: 0.6, antiWindup: false }).descontrolado).toBe(false);
+  });
   it('ganancia crítica 8,50; sin retardo no hay', () => {
     expect(gananciaCritica(1, 10, 2)).toBeCloseTo(8.5, 2);
     expect(gananciaCritica(1, 10, 0)).toBeNull();

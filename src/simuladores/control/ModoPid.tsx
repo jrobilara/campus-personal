@@ -36,7 +36,9 @@ export default function ModoPid(props: DatosPid) {
         <div>
           <p className="sim-circuito-titulo">Salida frente a un escalón de 0 a 1</p>
           <Grafica
-            etiqueta={`La salida termina en ${num(s.final, 3)} con un sobrepico de ${num(s.sobrepicoPct, 1)} por ciento: ${s.estado}.`}
+            etiqueta={s.descontrolado
+              ? 'El lazo se descontrola: la salida va de un extremo al otro y no se asienta.'
+              : `La salida termina en ${num(s.final, 3)} con un sobrepico de ${num(s.sobrepicoPct, 1)} por ciento: ${s.estado}.`}
             x={ejeT} y={{ min: s.yMin * 1.1, max: Math.max(1.3, s.yMax * 1.2), marcas: marcasLineales(s.yMin, Math.max(1, s.yMax), 4), formato: (v) => corto(v, 2), titulo: 'salida' }}
             series={[{ puntos: [[0, 1], [60, 1]], color: 'var(--sf-naranja)', guiones: true, grosor: 1.5 }, { puntos: s.salida, color: 'var(--color-area)' }]}
             guias={s.asentamientoS === null ? [] : [{ x: s.asentamientoS, texto: 'se asentó' }]}
@@ -64,12 +66,13 @@ export default function ModoPid(props: DatosPid) {
       </div>
       <Lecturas items={[
         { clave: 'estado', etiqueta: 'Estado al final', valor: s.estado, tono: s.estado === 'se asienta' ? 'buena' : 'alerta' },
-        { clave: 'sobrepico-pct', etiqueta: 'Sobrepico', valor: num(s.sobrepicoPct, 1), unidad: '%' },
+        { clave: 'sobrepico-pct', etiqueta: 'Sobrepico', valor: s.descontrolado ? '—' : num(s.sobrepicoPct, 1), unidad: s.descontrolado ? undefined : '%' },
         { clave: 'asentamiento-s', etiqueta: 'Tiempo de asentamiento (2 %)', valor: asento ?? '—', unidad: asento === null ? undefined : 's' },
         { clave: 'final', etiqueta: 'Salida a los 60 s', valor: num(s.final, 3) },
         { clave: 'u-max', etiqueta: 'Acción máxima', valor: num(s.uMax, 2) },
         { clave: 'kp-critico', etiqueta: 'Kp crítico (solo proporcional)', valor: critico === null ? '—' : num(critico, 2) },
       ]} />
+      {s.descontrolado && <p className="sim-nota">El lazo se descontrola: la salida va de un extremo al otro y solo la frena el límite de la acción. Ahí un sobrepico no quiere decir nada: bajá las ganancias.</p>}
       <p className="sim-nota">
         El anti-windup deja de acumular la integral mientras la acción está recortada. El Kp crítico es el que, sin integral ni derivada, deja al lazo oscilando sin parar.
       </p>

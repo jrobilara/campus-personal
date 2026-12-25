@@ -61,6 +61,13 @@ test('pid: valores de control y cada control', async ({ page }) => {
   await expect(lectura(fig, 'kp-critico')).toHaveText('4,25');
   await fijar(fig, 'tauS', 20);
   await expect(lectura(fig, 'kp-critico')).not.toHaveText('4,25');
+  // Lazo descontrolado: en vez de un sobrepico de miles %, se dice qué pasa.
+  await fijar(fig, 'gananciaPlanta', 10);
+  await fijar(fig, 'tauS', 1);
+  await fijar(fig, 'retardoS', 5);
+  await fijar(fig, 'limite', 20);
+  await expect(lectura(fig, 'sobrepico-pct')).toHaveText('—');
+  await expect(fig).toContainText('El lazo se descontrola');
 });
 
 test('no desborda a 320 ni a 390 px', async ({ page }) => {
