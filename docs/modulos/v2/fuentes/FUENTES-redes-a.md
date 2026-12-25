@@ -52,5 +52,26 @@ No se citó Kurose y Ross (libro no abierto).
 Números: la oficina, la impresora, los teléfonos y las redes de los ejercicios son inventados; las cuentas se hicieron con `ipaddress` de Python, y los caminos de `red-ciudad` (18 min; cambia a Sur con tráfico ×3) con sus datos. La salida de `ip route get` está en rangos de documentación.
 Para revisar con cuidado: el diagnóstico de la impresora (supone que responde ARP a un origen fuera de su subred) y la frase de la puerta de enlace fuera de subred.
 
+## dns-y-dhcp
+| Afirmación | Dónde | Fuente · ubicación |
+|---|---|---|
+| Árbol, raíz, TLD, autoritativos, resolutor con caché | Intuición; t-dns-vs-ping | pd-redes §9.3.1 |
+| Stub y recursivo | Formal | rfc9499 §6 |
+| Iterativa, delegación por NS | Formal; t-recursiva-iterativa; e-orden-resolucion | rfc1034 §4.2, §4.3 |
+| Puerto 53 UDP/TCP; TTL; tipos de registro | Formal; e-parejas-registros; q-mx | rfc1035 §3.2.2, §4.1.3, §4.2 (AAAA es de RFC 3596, no abierto) |
+| CNAME sin otros datos, excepto DNSSEC | Formal; t-cname-raiz | rfc1034 §3.6.2; rfc4035 §2.5 |
+| Caché negativa: menor entre TTL del SOA y MINIMUM | Formal; e-ttl-negativo; t-nxdomain-cache; q-servfail-nxdomain | rfc2308 §3, §5 |
+| Datos vencidos permitidos | Formal | rfc8767 §4, §5 |
+| DNSSEC, DoT, DoH | Formal; t-dnssec-cifra; q-dnssec | rfc4033 §1; rfc7858; rfc8484 §9 |
+| DORA, Request por difusión, relay | Formal; e-orden-dora; q-request-difusion; t-relay | rfc2131 §3.1 |
+| T1 y T2 | Formal; e-renovacion-t2; q-t1 | rfc2131 §4.4.5 |
+| 169.254/16 | Formal; t-apipa | rfc3927 |
+| SLAAC; router por Neighbor Discovery; DHCPv6 (el 8415 fue reemplazado por el 9915) | Formal; q-ipv6-gateway | rfc4862 §3, §4; rfc4861 §3; rfc9915 §5.2 |
+| Opciones de dig y resolvectl | Formal; problemas | manuales |
+
+La fila AAAA de la tabla no lleva cita propia. Números y casos (oficina, router intruso, TTL 3600/600) inventados; la salida de dig es real con la dirección reemplazada por 192.0.2.10. El `ping -c 3 1.1.1.1` y sus 12 ms son ilustrativos.
+Para revisar: el caso c-dhcp-intruso; la consigna del balanceador (30/s contra 2×10/s).
+
 ## Pedidos al director
-- (ver al final del archivo)
+- `redes-seguridad/subredes-vlan-y-ruteo` tiene de prerrequisito `informatica/sistemas-de-numeracion`, que no está en esta rama: resolver al integrar (ambas áreas son del tramo 2).
+- SimBits no tiene modo Ethernet: en `tcp-ip` se usa la trama UART como analogía.
