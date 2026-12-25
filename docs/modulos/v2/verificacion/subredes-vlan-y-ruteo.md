@@ -45,3 +45,42 @@ La frase de la puerta de enlace fuera de la subred («Cómo se arregla el caso»
 **Pendiente de integración (ya avisado):** el prerrequisito `informatica/sistemas-de-numeracion` no existe en esta rama.
 
 Estado del tema: OBSERVADO · 5 abiertos (3 medios, 2 menores)
+
+## Cierre de ronda 2 (2026-12-24, `git show d1e36c8`)
+
+Leí ip-neighbour(8), bridge(8), pd-redes §3.4.4, el `arp_ignore` de la documentación del núcleo Linux y la guía 802.1Q de Meraki.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 ARP de la impresora | Cerrado, ver H6 | Con respuesta se ve la MAC; sin respuesta, `INCOMPLETE`/`FAILED` (ip-neighbour(8)). Coincide con el caso. El texto no afirma nada sobre `rp_filter`: lo que dije de él en la ronda 1 era de memoria y no quedó publicado |
+| H2 `.130` en el rango | Cerrado, ver H8 | |
+| H3 OSPF y tráfico | Cerrado | pd-redes §3.4.4: en la mayoría de las redes las métricas cambian poco y solo por decisión de quien administra |
+| H4 hosts | Cerrado | La resta se presenta como regla de la subred |
+| H5 VLAN nativa | Cerrado, ver H7 | `pvid`/`untagged` coinciden con bridge(8) |
+
+**H6 (menor): «alguno puede no contestar ni el ARP» quedó sin fuente, y la hay.** Reemplazar en ese párrafo «…de una dirección que considera ajena.» por «…de una dirección que considera ajena (Linux, por ejemplo, se puede configurar así con `arp_ignore=2`)<Cita f="kernel-ip-sysctl" loc="arp_ignore" />.» y agregar en `fuentes`:
+
+```yaml
+  - id: kernel-ip-sysctl
+    tipo: doc-oficial
+    autor: Proyecto del núcleo Linux
+    titulo: "IP Sysctl"
+    url: https://docs.kernel.org/networking/ip-sysctl.html
+    ubicacion: "arp_ignore"
+```
+
+**H7 (menor): la coincidencia de la VLAN nativa va sin cita.** Meraki lo documenta: recomienda configurar igual las dos puntas y advierte que si no, el tráfico sin etiqueta cambia de VLAN. Reemplazar «tiene que ser la misma en las dos puntas.» por «configurala igual en las dos puntas: si no coincide, lo que sale sin etiqueta de una VLAN entra en otra del otro lado<Cita f="meraki-8021q" />.» y agregar:
+
+```yaml
+  - id: meraki-8021q
+    tipo: doc-oficial
+    autor: Cisco Meraki
+    titulo: "Fundamentals of 802.1Q VLAN Tagging"
+    url: https://documentation.meraki.com/Platform_Management/Dashboard_Administration/Design_and_Configure/Configuration_Guides/Routing_and_Firewall/Fundamentals_of_802.1Q_VLAN_Tagging
+```
+
+**H8 (menor, de oficio): reserva para una impresora configurada a mano.** La reserva la recibe un equipo que pide por DHCP. Reemplazar el párrafo «Además, `.130`…» por: «Además, `.130` cae donde se reparten direcciones: dejá que la impresora pida por DHCP y cargale una reserva en el servidor o, si la configurás a mano, usá una dirección fuera del rango, para que no la reciba otro equipo.»
+
+Sigue pendiente de integración el prerrequisito `informatica/sistemas-de-numeracion`.
+
+Estado del tema: OBSERVADO · 3 abiertos (3 menores: H6, H7, H8)

@@ -40,3 +40,16 @@
 **H4 (menor): fuente de `e-parejas-registros`.** AAAA lo define rfc3596, no rfc1035.
 
 Estado del tema: OBSERVADO · 4 abiertos (1 medio, 3 menores)
+
+## Cierre de ronda 2 (2026-12-24, `git show d1e36c8`)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 DNS como tramo | Cerrado | El texto nuevo aclara que no está en el camino |
+| H2 IP pública | **Abierto** | Sin cambios: `1.1.1.1` sigue en el caso y en la analogía |
+| H3 renovar tras el intruso | Cerrado | Libera y vuelve a pedir; tabla de MAC solo si el switch es administrable |
+| H4 fuente de AAAA | Cerrado | La explicación nombra el RFC 3596 |
+
+**H2 (menor), texto.** En «'No anda internet'…»: «Probás desde una PC `ping -c 3 192.0.2.10` (una dirección de afuera) y responde en 12 ms.» En la analogía: «Eso es el ping a `192.0.2.10`.» Si se decide que un resolutor público conocido como destino de `ping` no cae en la regla de rangos de documentación, el hallazgo se cierra sin cambios.
+
+Estado del tema: OBSERVADO · 1 abierto (1 menor: H2)

@@ -57,3 +57,31 @@ Texto propuesto para `final-bien`: «El firewall dejaba pasar el eco (por eso el
 **H10 (menor): fuente de `e-emparejar-capas`.** rfc768 solo respalda UDP; usar `pd-redes`.
 
 Estado del tema: OBSERVADO · 10 abiertos (1 grave, 2 medios, 7 menores)
+
+## Cierre de ronda 2 (2026-12-24, `git show d1e36c8`)
+
+Releí el caso, las tarjetas y los ejercicios corregidos, y leí rfc4459 §3.2 y rfc8085 §3.1 en el original (ambos sin reemplazo en el índice que bajé).
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 VPN contradictoria | Cerrado | El eco pasa y solo se descarta "fragmentation needed"; contexto, pistas, opciones, desenlaces y lección coinciden. `tracepath` mudo tras el túnel es compatible: sus sondas grandes tampoco reciben el aviso |
+| H2 MTU del túnel | Cerrado, ver H11 | 1372 + 8 + 20 = 1400. Con MTU 1400 el MSS sin opciones es 1360 (IPv4) y 1340 (IPv6); el texto no da otra cifra. rfc4459 §3.2: el *MSS clamping* solo sirve para TCP, como dice el caso, y requiere que todo el tráfico pase por los extremos del túnel |
+| H3 cwnd del emisor | Cerrado | |
+| H4 UART contra Ethernet | Cerrado | La cita a pd-redes §2.6 respalda la parte Ethernet (encabezado por trama); la de UART sale del simulador |
+| H5 a H8, H10 | Cerrados | H7 coincide con rfc9293 §2.2 |
+| H9 UDP | Cerrado | rfc8085 §3.1: la aplicación debe controlar su envío |
+
+Ejercicios y tarjetas no cambiaron de respuesta; `e-mss-vpn` (MTU 1480, IPv6) es otro escenario y no se cruza con el caso.
+
+**H11 (menor): el *MSS clamping* no tiene fuente a la vista.** La fuente del caso (rfc2923) no lo respalda; rfc4459 figura solo en FUENTES. Agregar en `tema.mdx`, «MTU», después del párrafo del agujero negro: «En un túnel propio conviene además configurar la MTU real o ajustar el MSS en sus extremos (*MSS clamping*, que solo sirve para TCP)<Cita f="rfc4459" loc="§3.2" />.» y en `fuentes`:
+
+```yaml
+  - id: rfc4459
+    tipo: doc-oficial
+    autor: IETF (P. Savola)
+    titulo: "RFC 4459, MTU and Fragmentation Issues with In-the-Network Tunneling"
+    url: https://www.rfc-editor.org/rfc/rfc4459.html
+    ubicacion: "§3.2"
+```
+
+Estado del tema: OBSERVADO · 1 abierto (1 menor: H11)
