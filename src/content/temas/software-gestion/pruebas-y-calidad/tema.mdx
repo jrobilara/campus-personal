@@ -75,7 +75,7 @@ fuentes:
     autor: NQA (organismo certificador)
     titulo: "ISO 9001:2015 Implementation Guide"
     edicion: "guía del organismo"
-    ubicacion: "PDCA cycle, pp. 4-5"
+    ubicacion: "PDCA cycle, p. 5"
     url: https://www.nqa.com/medialibraries/NQA/NQA-Media-Library/PDFs/NQA-ISO-9001-Implementation-Guide.pdf
   - id: cmmi
     tipo: doc-oficial
@@ -125,7 +125,7 @@ El cartel dice «mayores de 18». Probar con uno de 40 y uno de 10 no te dice qu
 
 </Analogia>
 
-Los bordes entre un grupo de casos y otro son donde más fallas aparecen<Cita f="mit-testing" loc="partitioning" />.
+En los bordes entre un grupo de casos y otro suelen aparecer fallas<Cita f="mit-testing" loc="partitioning" />.
 
 <SimAlgoritmo
   consigna="Con búsqueda binaria y n = 64, buscá el 1, el 64 y el 65. ¿Cuántos elementos mira cada vez y cuál no encuentra? Repetí con la lineal."
@@ -144,7 +144,7 @@ Lo que tenés que notar: el primero, el último y el ausente son entradas distin
 
 ### Elegir los valores
 
-Primero partís las entradas en **clases de equivalencia**: grupos que el programa debería tratar igual, y con un representante de cada uno. Después probás los **valores límite**: el borde de una clase y su vecino de la otra<Cita f="istqb" loc="§4.2" />. Acá el borde es 10.000: probás 9.999, 10.000 y, de paso, 10.001.
+Primero partís las entradas en **clases de equivalencia**: grupos que el programa debería tratar igual, y con un representante de cada uno. Después probás los **valores límite**: el borde de una clase y su vecino de la otra<Cita f="istqb" loc="§4.2" />. Acá el borde cae entre 9.999 y 10.000: probás esos dos. Es la versión de **2 valores**; la de 3 suma los vecinos del otro lado (9.998 y 10.001)<Cita f="istqb" loc="§4.2.2" />.
 
 ### Prueba primero
 
@@ -190,7 +190,7 @@ class PasarelaDeMentira:
         return self.aprueba
 ```
 
-Le pasás esa clase a tu función de cobro y después mirás `cobrado`. Abusar de comprobar llamadas ata la prueba a la implementación: se rompe al refactorizar aunque el resultado sea el mismo<Cita f="swe-dobles" />.
+Le pasás un objeto de esa clase a tu función de cobro y después mirás `cobrado`. Abusar de comprobar llamadas ata la prueba a la implementación: se rompe al refactorizar aunque el resultado sea el mismo<Cita f="swe-dobles" />.
 
 ### Pruebas inestables
 
@@ -208,12 +208,12 @@ def es_dia_de_promo(hoy=None):
 
 ### La calidad como proceso
 
-Probar es control de calidad: mira el **producto** y corrige. El **aseguramiento** (QA) mira el **proceso** y busca prevenir<Cita f="istqb" loc="§1.2.2" />. El costo de la no calidad se reparte en prevenir, evaluar y fallar, antes o después de entregar<Cita f="gust" />. Detectar temprano sale más barato<Cita f="istqb" loc="§1.3" />. Como métricas útiles, mirá cuántos defectos se escapan a producción y cuántas pruebas son inestables, antes que un porcentaje suelto.
+Probar es control de calidad: mira el **producto** y corrige. El **aseguramiento** (QA) mira el **proceso** y busca prevenir<Cita f="istqb" loc="§1.2.2" />. El costo de la calidad se reparte en prevenir, evaluar y fallar (antes o después de entregar)<Cita f="gust" />. Detectar temprano sale más barato<Cita f="istqb" loc="§1.3" />. A mi criterio, como métricas sirven más: mirá cuántos defectos se escapan a producción y cuántas pruebas son inestables, antes que un porcentaje suelto.
 
 | Nombre | Qué es |
 |---|---|
-| Ciclo PDCA (Deming) | Planificar, hacer, verificar y actuar, en vueltas<Cita f="nqa" loc="p. 4" /> |
-| ISO 9001 | Norma de sistemas de gestión de calidad, apoyada en ese ciclo<Cita f="nqa" loc="p. 4" /> |
+| Ciclo PDCA (Deming) | Planificar, hacer, verificar y actuar, en vueltas<Cita f="nqa" loc="p. 5" /> |
+| ISO 9001 | Norma de sistemas de gestión de calidad, apoyada en ese ciclo<Cita f="nqa" loc="p. 5" /> |
 | CMMI | Modelo de madurez con niveles, de inicial a optimizado<Cita f="cmmi" /> |
 
 Un certificado habla de cómo trabaja la organización, no garantiza que tu función cobre bien. Eso lo dice la prueba del borde.

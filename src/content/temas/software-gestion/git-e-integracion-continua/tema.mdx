@@ -30,8 +30,22 @@ fuentes:
     autor: Scott Chacon y Ben Straub
     titulo: Pro Git
     edicion: "2.ª ed. (versión libre en línea)"
-    ubicacion: "§2.4, §7.7 y §10.7"
+    ubicacion: "§2.4, Undoing Things"
     url: https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things
+  - id: progit-reset
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (versión libre en línea)"
+    ubicacion: "§7.7, Reset Demystified"
+    url: https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified
+  - id: progit-datos
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (versión libre en línea)"
+    ubicacion: "§10.7, Maintenance and Data Recovery"
+    url: https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery
   - id: git-rebase
     tipo: doc-oficial
     autor: Git
@@ -72,6 +86,18 @@ fuentes:
     autor: GitHub
     titulo: "Building and testing Python"
     url: https://docs.github.com/en/actions/how-tos/writing-workflows/building-and-testing/building-and-testing-python
+  - id: checkout
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: "actions/checkout, README"
+    edicion: "v7"
+    url: https://github.com/actions/checkout
+  - id: setup-python
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: "actions/setup-python, README"
+    edicion: "v7"
+    url: https://github.com/actions/setup-python
   - id: fowler-ci
     tipo: articulo
     autor: Martin Fowler
@@ -183,9 +209,9 @@ git commit -qm "Une la oferta: 10 % sobre 120"
 git log --oneline --graph
 ```
 
-Si querés abandonar en medio del conflicto, `git merge --abort`; con cambios sin commitear antes de unir, puede no poder reconstruirlos<Cita f="git-merge" />.
+Antes de unir, commiteá: si había cambios sin commitear, abandonar puede no reconstruirlos. Abandonar además tira lo que ya habías resuelto a mano, y eso no vuelve. La orden para abandonar en medio del conflicto es `git merge --abort`<Cita f="git-merge" />.
 
-**Unir** (*merge*) crea un commit con dos padres, o solo adelanta el puntero si no hubo divergencia<Cita f="progit-ramas" loc="§3.2" />. **Rebasar** (*rebase*) reaplica tus commits de a uno sobre otra base: quedan commits nuevos, con otro identificador<Cita f="git-rebase" />. En un conflicto durante un rebase los lados se invierten: lo de arriba (`HEAD`) es la base<Cita f="git-rebase" />. No rebases commits que otros ya pueden tener<Cita f="progit-ramas" loc="§3.6, Perils of Rebasing" />.
+**Unir** (*merge*) crea un commit con dos padres, o solo adelanta el puntero si no hubo divergencia<Cita f="progit-ramas" loc="§3.2" />. **Rebasar** (*rebase*) reemplaza tus commits: los reaplica de a uno sobre otra base y quedan otros, con otro identificador. Los originales dejan de estar en la rama; se pueden recuperar por un tiempo desde el reflog (más abajo)<Cita f="git-rebase" />. En un conflicto durante un rebase los lados se invierten: lo de arriba (`HEAD`) es la base<Cita f="git-rebase" />. No rebases commits que otros ya pueden tener<Cita f="progit-ramas" loc="§3.6, Perils of Rebasing" />.
 
 ```bash
 git switch -qc nota
@@ -207,17 +233,19 @@ Un *pipeline* es igual: un grafo de etapas donde cada una espera a las anteriore
 
 ### Deshacer: primero preguntá si ya lo compartiste
 
-| Querés | Sin compartir | Ya compartido | Qué podés perder |
+Leé la segunda columna **antes** de copiar la orden. Y antes de `git restore archivo`, mirá `git diff`: lo que muestra es lo que se borra.
+
+| Querés | Qué perdés y si vuelve | Sin compartir | Ya compartido |
 |---|---|---|---|
-| Tirar cambios sin preparar | `git restore archivo` | igual, es local | **Esos cambios, para siempre**<Cita f="progit-deshacer" loc="§2.4" /> |
-| Sacar del área de preparación (*staging*) | `git restore --staged archivo` | igual | Nada; el archivo queda editado |
-| Rehacer el último commit | `git commit --amend` | no: commit nuevo | El commit viejo queda suelto<Cita f="progit-deshacer" loc="§2.4" /> |
-| Deshacer el commit, conservando cambios | `git reset --soft HEAD~1` | no | Nada de los archivos<Cita f="progit-deshacer" loc="§7.7" /> |
-| Anular un commit publicado | | `git revert <commit>` | Nada: suma un commit inverso<Cita f="git-revert" /> |
+| Tirar cambios sin preparar | **Esos cambios; no vuelven**<Cita f="progit-deshacer" loc="§2.4" /> | `git restore archivo` | igual, es local |
+| Sacar del área de preparación (*staging*) | El archivo en disco no cambia. Si lo editaste después de prepararlo, la versión preparada se descarta | `git restore --staged archivo` | igual |
+| Rehacer el último commit | El commit viejo sale de la rama; vuelve por el reflog<Cita f="progit-datos" /> | `git commit --amend` | no: commit nuevo |
+| Deshacer el commit, conservando cambios | Nada de los archivos<Cita f="progit-reset" /> | `git reset --soft HEAD~1` | no |
+| Anular un commit publicado | Nada: suma un commit inverso<Cita f="git-revert" /> | | `git revert <commit>` |
 
-Ojo con `git reset --hard`: también pisa tus archivos, y lo no commiteado no vuelve<Cita f="progit-deshacer" loc="§7.7" />. Lo commiteado y «perdido» suele estar en `git reflog`, el registro **local** de dónde estuvo `HEAD`: rescatalo con `git branch rescate 'HEAD@{1}'` (el número, según lo que muestre)<Cita f="progit-deshacer" loc="§10.7" />. No es eterno: por defecto lo inalcanzable vence a los 30 días<Cita f="git-gc" />.
+**Perdés para siempre lo no commiteado que pise** si usás `reset` con `--hard`, que además de mover la rama reescribe tus archivos<Cita f="progit-reset" />. Lo que sí estaba commiteado suele aparecer en `git reflog`, el registro **local** de dónde estuvo `HEAD`: rescatalo con `git branch rescate 'HEAD@{1}'` (el número, según lo que muestre)<Cita f="progit-datos" />. No es eterno: por defecto lo inalcanzable vence a los 30 días<Cita f="git-gc" />.
 
-Si el envío se rechaza porque otro subió antes, traé lo suyo con `git pull --rebase` y volvé a enviar. Forzar un envío puede borrar commits ajenos. Para una rama tuya que rebasaste existe `--force-with-lease`, que se niega si el remoto no está como lo viste; un `fetch` automático de fondo debilita esa protección<Cita f="git-push" />.
+Si el envío se rechaza porque otro subió antes, traé lo suyo con `git pull --rebase` (reescribe tus commits locales sin enviar; los viejos quedan en el reflog) y volvé a enviar. **Antes de forzar un envío:** puede borrar del remoto commits ajenos, que vuelven solo si alguien conserva una copia. Para una rama tuya que rebasaste existe `--force-with-lease`, que se niega si el remoto no está como lo viste; un `fetch` automático de fondo debilita esa protección<Cita f="git-push" />.
 
 ### La clave que «ya borraste»
 
@@ -239,22 +267,26 @@ Un ejemplo para GitHub Actions, en `.github/workflows/pruebas.yml`<Cita f="githu
 ```yaml
 name: pruebas
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   probar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m unittest -v
 ```
 
-No lo ejecuté en GitHub; la orden de la última línea sí, en local. Con **entrega continua** (*continuous delivery*) siempre se puede publicar y alguien decide cuándo; con **despliegue continuo** (*deployment*) cada cambio que pasa sale solo<Cita f="fowler-cd" />.
+El flujo solo pide leer el código. Las versiones son las que muestran hoy los README de cada acción<Cita f="checkout" /><Cita f="setup-python" />.
+
+No lo ejecuté en GitHub; en local probé las pruebas con `python3 -m unittest -v`. Con **entrega continua** (*continuous delivery*) siempre se puede publicar y alguien decide cuándo; con **despliegue continuo** (*deployment*) cada cambio que pasa sale solo<Cita f="fowler-cd" />.
 
 ### Versiones, mantenimiento y métricas
 
-Una etiqueta marca qué se publicó: `git tag -a v1.0.0 -m "Primera versión"`. En versionado semántico, `MAYOR.MENOR.PARCHE`: rompe compatibilidad, agrega sin romper, o corrige<Cita f="semver" />. El mantenimiento puede ser **correctivo** (fallas), **adaptativo** (cambió el entorno) o **perfectivo** (mejoras)<Cita f="toronto" />.
+Una etiqueta marca qué se publicó: `git tag -a v1.0.0 -m "Primera versión"`. En versionado semántico, `MAYOR.MENOR.PARCHE`: rompe compatibilidad, agrega sin romper, o corrige<Cita f="semver" />. El mantenimiento puede ser **correctivo** (fallas), **adaptativo** (cambió el entorno), **perfectivo** (mejoras) o **preventivo** (evitar problemas futuros)<Cita f="toronto" />.
 
 Las cuatro métricas clásicas de **DORA**: tiempo desde el commit hasta producción, frecuencia de despliegue, porcentaje de despliegues que fallan y tiempo de recuperación. La guía actual suma una quinta, los despliegues de retrabajo, y advierte contra convertirlas en objetivo<Cita f="dora" />.
 

@@ -35,7 +35,7 @@ tarjetas:
 ejercicios:
   - id: e-limites-rango
     tipo: numerico
-    enunciado: Un campo acepta enteros de 1 a 100 inclusive. Con análisis de valores límite de 2 valores (cada borde y su vecino de la clase de al lado), ¿cuántos valores distintos probás?
+    enunciado: "Un campo acepta enteros de 1 a 100 inclusive, así que hay tres clases: menores que 1, de 1 a 100 y mayores que 100. Usá la versión de 2 valores de ISTQB: cada valor límite de esas clases y su vecino de la clase de al lado. ¿Cuántos valores distintos probás?"
     respuesta: 4
     tolerancia: { absoluta: 0 }
     unidad: valores
@@ -45,7 +45,9 @@ ejercicios:
       - valor: 2
         explicacion: Probaste 1 y 100. Faltan los vecinos inválidos, 0 y 101.
       - valor: 6
-        explicacion: Esa es la versión de 3 valores, que suma 2 y 99.
+        explicacion: Sumaste 2 y 99. Te piden la versión de 2 valores; la de 3 valores de ISTQB suma también los vecinos de 0 y 101 y da 8.
+      - valor: 8
+        explicacion: Esa es la versión de 3 valores (de -1 a 2 y de 99 a 102). Te piden la de 2.
     fuente: istqb
   - id: e-orden-arreglo
     tipo: ordenar
@@ -76,7 +78,7 @@ ejercicios:
     tipo: emparejar
     enunciado: Uní cada situación con su nombre.
     pares:
-      - { izquierda: Alguien entendió desde como más de, derecha: Error }
+      - { izquierda: Alguien entendió «desde» como «más de», derecha: Error }
       - { izquierda: La condición quedó con el signo equivocado en el código, derecha: Defecto }
       - { izquierda: Al cliente se le cobra de más, derecha: Falla }
       - { izquierda: Se revisa cómo se escriben los requisitos para que no vuelva a pasar, derecha: Aseguramiento }
@@ -133,7 +135,7 @@ trivia:
       - { texto: "Sacando la comprobación" }
     explicacion: Si la fecha entra por parámetro, la prueba elige siempre la misma.
     dificultad: intermedio
-    fuente: swe-pruebas
+    fuente: swe-dobles
   - id: q-fake
     pregunta: Una base de datos en memoria, que funciona pero no sirve para producción, es un…
     opciones:

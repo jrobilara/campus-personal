@@ -92,12 +92,18 @@ fuentes:
     titulo: "unittest: Unit testing framework"
     edicion: "Python 3.12"
     url: https://docs.python.org/3.12/library/unittest.html
+  - id: decimal
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "decimal: Decimal fixed-point and floating-point arithmetic"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/decimal.html
 fechaVerificacion: 2026-12-25
 ---
 
 <CasoReal titulo="Tocaste el IVA y dejaron de salir los mails">
 
-Lunes. Te piden agregar al final del detalle del pedido la frase «Gracias por comprar». Cambiás una línea en la función que calcula el IVA, probás el total, da bien y subís.
+Lunes. Te piden agregar al final del detalle del pedido la frase «Gracias por comprar». Cambiás una línea en la función que calcula el IVA, la mirás por arriba y subís sin correrla.
 
 Al rato nadie recibe la confirmación. La función que calcula también arma el texto, y el asunto del mail sale de **la última línea** de ese texto:
 
@@ -136,7 +142,7 @@ El criterio para cortar es viejo y sigue sirviendo: en vez de repartir el progra
   modo="propagar-falla"
 />
 
-Lo que tenés que notar: la falla viaja por las flechas de dependencia. En el código pasa algo parecido con los **cambios**: el que depende de tus detalles se entera cuando los tocás. La analogía termina ahí, porque acá cae un servicio y en el código se rompe un supuesto.
+La falla viaja por las flechas de dependencia. En el código pasa algo parecido con los **cambios**, aunque ahí no cae un servicio: se rompe un supuesto.
 
 </Intuicion>
 
@@ -144,7 +150,21 @@ Lo que tenés que notar: la falla viaja por las flechas de dependencia. En el c�
 
 ### Primero la red, después mover
 
-**Refactorizar** es reordenar código sin cambiar su comportamiento visible<Cita f="refactoring" />. Para saber que no cambió, escribís una prueba que compare la versión vieja con la nueva. Antes de eso, separamos:
+**Refactorizar** es reordenar código sin cambiar su comportamiento visible<Cita f="refactoring" />. Para saber que no cambió, primero fijás con una prueba lo que hace hoy y la corrés sobre el código sin tocar<Cita f="unittest" />:
+
+```python
+import unittest
+
+class LoQueHaceHoy(unittest.TestCase):
+    def test_procesar(self):
+        enviados = []
+        pedido = {"email": "ana@example.com", "items": [("general", 2, 1500)]}
+        self.assertEqual(procesar(pedido, enviados), 3630)
+        self.assertEqual(enviados, [("ana@example.com", "Tu pedido: $3630",
+                                     "Neto: 3000\nIVA: 630\nTotal: 3630")])
+```
+
+Recién con eso en verde se mueve:
 
 ```python
 from dataclasses import dataclass
@@ -179,13 +199,12 @@ def confirmar(pedido, enviar, regla_iva=iva_general):
 - El que usa `Factura` pide `total` sin saber cómo se obtiene. Eso es depender de la **interfaz** y no de la implementación<Cita f="mit-adt" />.
 - `confirmar` recibe `enviar` desde afuera. No importa ningún servidor de correo: el detalle se adapta a lo que el cálculo pide, y no al revés. Es **inversión de dependencias** (*dependency inversion*)<Cita f="neu" loc="§2" />.
 
-La prueba, con `unittest`<Cita f="unittest" />:
+Con la versión nueva escrita, una segunda prueba la compara con la vieja en más casos:
 
 ```python
-import unittest
-
 class MismoResultado(unittest.TestCase):
-    CASOS = [[("general", 2, 1500)], [("general", 1, 999), ("reducido", 3, 101)], []]
+    CASOS = [[("general", 2, 1500)], [("general", 1, 999), ("reducido", 3, 101)],
+             [("general", 1, 9), ("general", 1, 9)], []]
 
     def test_confirmar_igual_que_procesar(self):
         for items in self.CASOS:
@@ -197,18 +216,40 @@ class MismoResultado(unittest.TestCase):
                 self.assertEqual((total_antes, antes), (total_despues, despues))
 ```
 
-Compara el total y el mail entero: destinatario, asunto y cuerpo. En Python 3.12.3 pasa.
+Compara el total y el mail entero. En Python 3.12.3 las dos pruebas pasan.
+
+El `//` corta los decimales del IVA. Es la regla que ya tenía el código, y el refactor la conserva. Con centavos no uses `float` (`1.1 + 2.2` da `3.3000000000000003`): usá `Decimal`, creado desde texto, y decí cómo redondeás<Cita f="decimal" />. Cambiar eso cambia totales, así que es cambiar la regla, no refactorizar:
+
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+iva = Decimal("999") * Decimal("0.21")                  # Decimal('209.79')
+iva.quantize(Decimal("1"), rounding=ROUND_HALF_UP)      # Decimal('210'); con // daba 209
+```
 
 ### Tres patrones, cada uno con su problema
 
 Un **patrón** es una solución general a un problema que se repite, no una receta para copiar<Cita f="cambridge" loc="§4.1" />.
 
-**Strategy: el mismo trabajo, con distintas formas de hacerlo**<Cita f="cambridge" loc="§4.6" />. Aparece un rubro con alícuota reducida:
+**Strategy: el mismo trabajo, con distintas formas de hacerlo**<Cita f="cambridge" loc="§4.6" />. Aparece un rubro con alícuota reducida. Esto **cambia la regla** (hasta ahora todo pagaba 21 %), así que no es un refactor:
 
 ```python
 def iva_por_rubro(items):
     por_mil = {"reducido": 105}
-    return sum(c * p * por_mil.get(r, 210) // 1000 for r, c, p in items)
+    return sum(c * p * por_mil.get(r, 210) for r, c, p in items) // 1000
+```
+
+Los pedidos sin ese rubro tienen que dar igual, por eso se corta una sola vez, sobre la suma:
+
+```python
+class ReglaPorRubro(unittest.TestCase):
+    def test_sin_reducido_da_lo_mismo(self):
+        items = [("general", 1, 9), ("general", 1, 9)]
+        self.assertEqual(iva_por_rubro(items), iva_general(items))
+
+    def test_con_reducido_paga_menos(self):
+        items = [("reducido", 1, 1000)]
+        self.assertEqual((iva_general(items), iva_por_rubro(items)), (210, 105))
 ```
 
 Se pasa como `regla_iva=iva_por_rubro` y `confirmar` no se toca. En Python una función alcanza: no hace falta una clase por regla. **Sobra** si hay una sola regla y ninguna segunda a la vista.
@@ -288,13 +329,13 @@ Recorriendo los 4 estados por las 3 acciones, las dos versiones dan lo mismo en 
   preset="circuit-breaker"
 />
 
-Ese *circuit breaker* responde distinto al mismo pedido según su estado. El simulador muestra la máquina de estados, no cómo está programada: se puede escribir con clases, con una tabla o con `if`. El porqué está en [resiliencia](/campus-personal/arquitecturas/resiliencia-y-cap/).
+Ese *circuit breaker* responde distinto al mismo pedido según su estado. El simulador muestra la máquina de estados, no cómo está programada: se puede escribir con clases, con una tabla o con `if`. Más en [resiliencia](/campus-personal/arquitecturas/resiliencia-y-cap/).
 
 ### Antipatrones y deuda
 
 - **Objeto dios** (*god object*): una clase que controla todo y deja a las demás como bolsas de datos<Cita f="ncsu" loc="p. 1" />.
 - **Copiar y pegar**: cada regla debería estar implementada en un solo lugar<Cita f="ncsu" loc="p. 5" />.
-- **Abstraer antes de tiempo**: una abstracción que complica lo que necesitás hoy, por un futuro supuesto, arranca bajo sospecha<Cita f="yagni" />. Mi regla práctica, que no es ley: esperá el segundo caso real. Lo mismo con SOLID: son guías, y más clases no es mejor diseño.
+- **Abstraer antes de tiempo**: una abstracción que complica lo que necesitás hoy, por un futuro supuesto, arranca bajo sospecha<Cita f="yagni" />. Mi regla práctica, que no es ley: esperá el segundo caso real. Lo mismo con SOLID, cinco principios de diseño de objetos (la inversión de dependencias es uno)<Cita f="neu" loc="§2" />: los uso como guías, y más clases no es mejor diseño.
 
 La **deuda técnica** (*technical debt*) es el desorden interno que hace cara cada mejora: el esfuerzo extra es el interés. Conviene pagarla donde el código cambia seguido; una zona fea pero quieta puede esperar<Cita f="deuda" />.
 

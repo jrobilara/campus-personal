@@ -68,7 +68,7 @@ ejercicios:
       - { izquierda: El cálculo crea por su cuenta la conexión a la base real, derecha: Inversión de dependencias }
     distractores: [Objeto dios]
     explicacion: Objeto dios no resuelve nada; es un antipatrón. La conexión se recibe desde afuera para que el cálculo no dependa de una base concreta.
-    fuente: cambridge
+    fuente: cornell
   - id: e-acople-texto
     tipo: opcion-multiple
     enunciado: Un reporte obtiene el total cortando el texto de la factura impresa. Alguien agrega una línea al final y el reporte falla. ¿Cuál es el arreglo de fondo?
@@ -86,7 +86,7 @@ ejercicios:
 
 problemas:
   - id: p-rubro-exento
-    enunciado: Copiá el bloque de Factura y sus funciones a una carpeta nueva. Agregá una regla de IVA donde el rubro exento no paga y el resto paga 21 %, con una prueba de un pedido de 1000 exento y 2000 general (total 3420). No toques facturar ni redactar.
+    enunciado: Copiá el bloque de Factura y sus funciones a una carpeta nueva. Agregá una regla de IVA donde el rubro exento no paga y el resto paga 21 % (cortando decimales una sola vez, sobre la suma), con una prueba de un pedido de 1000 exento y 2000 general (total 3420). No toques facturar ni redactar.
     fuente: cambridge
     ubicacion: cap. 4, §4.6
     dificultad: intermedio
@@ -134,7 +134,7 @@ trivia:
       - { texto: "Se ejecuta igual, antes de propagar el error" }
       - { texto: "Se ejecuta en la próxima vuelta del bucle" }
       - { texto: "Se ejecuta dos veces para compensar" }
-    explicacion: La excepción corta el bucle. Si hace falta aislarlos, hay que capturar el error de cada uno.
+    explicacion: En este código la excepción corta el bucle. Si hace falta aislarlos, hay que capturar el error de cada uno.
     dificultad: avanzado
     fuente: cornell
   - id: q-refactor

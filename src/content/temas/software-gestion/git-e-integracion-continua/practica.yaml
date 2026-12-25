@@ -18,7 +18,7 @@ tarjetas:
   - id: t-reflog
     frente: ¿Qué es el reflog?
     dorso: El registro local de dónde estuvo HEAD, útil para recuperar commits que quedaron sueltos.
-    fuente: progit-deshacer
+    fuente: progit-datos
   - id: t-clave
     frente: Subiste una clave y la borraste en otro commit. ¿Qué hacés primero?
     dorso: Revocarla o cambiarla, porque sigue en el historial.
@@ -79,12 +79,12 @@ ejercicios:
 
 problemas:
   - id: p-conflicto-rebase
-    enunciado: "En una carpeta temporal nueva (creala con mktemp -d y entrá en ella), creá un repositorio con nombre y correo inventados y commiteá color.txt con azul. En una rama verde cambialo a verde; volvé a main y cambialo a rojo. Parado en verde, hacé git rebase main y mirá color.txt: ¿qué color quedó bajo HEAD? Abortá con git rebase --abort y comprobá que verde sigue como antes."
+    enunciado: "En una carpeta temporal nueva (creala con mktemp -d y entrá en ella), creá un repositorio con git init -b main, poné nombre y correo inventados solo en él (git config, sin --global) y commiteá color.txt con azul. En una rama verde cambialo a verde; volvé a main y cambialo a rojo. Parado en verde, hacé git rebase main y mirá color.txt: ¿qué color quedó bajo HEAD? Ojo: abortar tira lo que hayas resuelto durante ese rebase, y no vuelve; acá no resolvés nada. Abortá con git rebase --abort y comprobá que verde sigue como antes."
     fuente: git-rebase
     ubicacion: ours y theirs durante un rebase
     dificultad: intermedio
   - id: p-ci-propio
-    enunciado: "En un repositorio de práctica nuevo y privado, sin datos reales, subí las pruebas del tema anterior y el archivo pruebas.yml. Hacé fallar una prueba a propósito, mirá el resultado en la pestaña de acciones, arreglala y compará."
+    enunciado: "En una carpeta nueva: git init -b main, con nombre y correo puestos solo ahí. Copiá del tema de pruebas descuentos.py (ya corregido, con >=) y test_descuentos.py (con test_bordes dentro de la clase), y de este tema el flujo, en .github/workflows/pruebas.yml. Corré python3 -m unittest -v, y commiteá solo esos tres archivos. En GitHub creá un repositorio privado y vacío, agregalo como remoto origin y hacé git push -u origin main; mirá la pestaña Actions. Después volvé a poner > en lugar de >=, commiteá, subí y mirá qué falla. Arreglalo con git revert --no-edit HEAD y subí otra vez."
     fuente: github-python
     ubicacion: ejemplo de flujo de trabajo
     dificultad: intermedio
