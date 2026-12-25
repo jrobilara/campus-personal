@@ -106,3 +106,9 @@ La frase empieza con «En 1964» y sigue con la PDP-8 sin fecha: parece del mism
 - Del informe del Ariane leí dos páginas de 60; los 0,05 segundos y las siete conversiones no los releí. Tampoco los remolinos de 1 Hz de Tacoma.
 - Los simuladores en pantalla, y el sitio armado: no corrí builds.
 - `dig +trace` y `df` no los corrí.
+
+## Cierre (2026-12-25, director)
+
+C1 a C7: aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos
