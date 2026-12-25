@@ -28,6 +28,12 @@ fuentes:
     titulo: "RFC 1035, Domain Names: Implementation and Specification"
     url: https://www.rfc-editor.org/rfc/rfc1035.html
     ubicacion: "§3.2.2 y §4"
+  - id: rfc3596
+    tipo: doc-oficial
+    autor: IETF (S. Thomson y otros)
+    titulo: "RFC 3596, DNS Extensions to Support IP Version 6"
+    url: https://www.rfc-editor.org/rfc/rfc3596.html
+    ubicacion: "§2.1"
   - id: rfc9499
     tipo: doc-oficial
     autor: IETF (P. Hoffman y K. Fujiwara)
@@ -168,7 +174,7 @@ Tu equipo tiene un resolutor mínimo (**stub**) que no recorre el árbol: le pid
 | Registro | Qué guarda |
 |---|---|
 | `A` | Una dirección IPv4<Cita f="rfc1035" loc="§3.2.2" /> |
-| `AAAA` | Una dirección IPv6 |
+| `AAAA` | Una dirección IPv6<Cita f="rfc3596" loc="§2.1" /> |
 | `CNAME` | Alias hacia el nombre canónico |
 | `MX` | Servidor que recibe el correo del dominio |
 | `NS` | Servidor autoritativo de una zona |

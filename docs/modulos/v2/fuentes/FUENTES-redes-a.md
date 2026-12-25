@@ -58,7 +58,7 @@ Para revisar con cuidado: el diagnóstico de la impresora (supone que responde A
 | Árbol, raíz, TLD, autoritativos, resolutor con caché | Intuición; t-dns-vs-ping | pd-redes §9.3.1 |
 | Stub y recursivo | Formal | rfc9499 §6 |
 | Iterativa, delegación por NS | Formal; t-recursiva-iterativa; e-orden-resolucion | rfc1034 §4.2, §4.3 |
-| Puerto 53 UDP/TCP; TTL; tipos de registro | Formal; e-parejas-registros; q-mx | rfc1035 §3.2.2, §4.1.3, §4.2 (AAAA es de RFC 3596, no abierto) |
+| Puerto 53 UDP/TCP; TTL; tipos de registro | Formal; e-parejas-registros; q-mx | rfc1035 §3.2.2, §4.1.3, §4.2 ; rfc3596 §2.1 (AAAA) |
 | CNAME sin otros datos, excepto DNSSEC | Formal; t-cname-raiz | rfc1034 §3.6.2; rfc4035 §2.5 |
 | Caché negativa: menor entre TTL del SOA y MINIMUM | Formal; e-ttl-negativo; t-nxdomain-cache; q-servfail-nxdomain | rfc2308 §3, §5 |
 | Datos vencidos permitidos | Formal | rfc8767 §4, §5 |
@@ -69,7 +69,7 @@ Para revisar con cuidado: el diagnóstico de la impresora (supone que responde A
 | SLAAC; router por Neighbor Discovery; DHCPv6 (el 8415 fue reemplazado por el 9915) | Formal; q-ipv6-gateway | rfc4862 §3, §4; rfc4861 §3; rfc9915 §5.2 |
 | Opciones de dig y resolvectl | Formal; problemas | manuales |
 
-La fila AAAA de la tabla no lleva cita propia. Números y casos (oficina, router intruso, TTL 3600/600) inventados; la salida de dig es real con la dirección reemplazada por 192.0.2.10. El `ping -c 3 1.1.1.1` y sus 12 ms son ilustrativos.
+Números y casos (oficina, router intruso, TTL 3600/600) inventados; la salida de dig es real con la dirección reemplazada por 192.0.2.10. El `ping -c 3 1.1.1.1` y sus 12 ms son ilustrativos.
 Para revisar: el caso c-dhcp-intruso; la consigna del balanceador (30/s contra 2×10/s).
 
 ## Pedidos al director
