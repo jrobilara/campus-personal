@@ -42,3 +42,24 @@ Precios (12/2026): imán Adafruit 9 (12 mm) USD 2,50; LED Adafruit 299 (25) USD 
 Las tensiones de la curva salen de un modelo de un diodo ajustado a los cuatro datos de la hoja (script): 2,2 Ω 0,81 V; 10 Ω 3,70 V; 22 Ω 7,58 V y 2,61 W; 47 Ω 8,45 V; a un quinto de sol el máximo cae cerca de 100 Ω. No son mediciones.
 Precios (12/2026): P126 USD 21 (voltaicsystems.com); medidor USB Adafruit 4232 USD 24,95; panel USB de 10 W entre USD 14 y 92 en un resultado de buscador, sin abrir publicaciones ni confirmar regulación. Power bank no relevado.
 **El circuito no se armó.** Los 8 Wh y 6 de 10 Wh son ejemplos.
+
+## tablero-red-argentina
+
+| id | Qué se leyó | Qué respalda | Notas |
+|---|---|---|---|
+| cammesa-api | PDF completo y Swagger; endpoints de demanda y generación usados el 24/12/2026 | parte abierta sin trámite | sin licencia explícita; la API no publica robots.txt (respuesta vacía) |
+| cammesa-2025 | tabla de potencia instalada | 25.105 / 9.639 / 7.678 / 1.755 MW | |
+| factor-co2 | XLSX 2013-2023 (CC BY), solapas resumen y 4 a) | 34.024.515 t, 73.018 GWh térmicos, 0,429 OM simple | 0,466 es cuenta propia |
+| fiuba-2019 | §4.2 a §4.5, figura 39 (vista como imagen) | secuencia y frecuencia | puntos leídos a ojo |
+| nerc | índice y pasajes de inercia y droop (la usa el tema) | estatismo e inercia | |
+
+datos.energia.gob.ar: robots.txt prohíbe `/api/`; no se usó. El dataset "publicaciones-cammesa" termina en febrero de 2020: no sirve para esto.
+Código: corrido con Python 3.12 en esta PC contra la API real; la página se miró en Chromium sin cabeza. No probados: cron, GitHub Pages, teléfono.
+Parámetros del modelo elegidos a mano (H = 5 s, reserva 600 MW, cortes 2.300 MW, segunda salida 600 MW a los 21 s).
+
+## Pedidos al director
+Enlaces a temas que no están en esta rama, para sumar en `temas` cuando estén:
+- radiografía: `electronica/ohm-y-kirchhoff`
+- generador: `matematica-fisica/campos-electromagneticos`, `electronica/diodos-y-fuentes`
+- ventana: `electronica/ohm-y-kirchhoff`
+- tablero: `servidores/scripting`
