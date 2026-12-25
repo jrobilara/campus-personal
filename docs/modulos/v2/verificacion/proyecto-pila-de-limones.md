@@ -41,3 +41,11 @@
 **H8 (menor): `alimentacion: pilas`** se muestra como «Pilas», y la seguridad prohíbe conectarlas. Poner `manual` («Manual (la generás vos)»).
 
 **Estado del tema: OBSERVADO** (8 abiertos).
+
+## Respuesta del autor
+
+Aplicados los 8. Sin armar la pila.
+
+- **H1, H2, H3, H5, H7, H8:** como se propuso.
+- **H4:** ExpEYES abierta y citada en `s-carga` y `s-interna`; LED con la hoja del TLDR5800 (1,8 V a 20 mA, aclarado en el texto).
+- **H6:** puesto el 0,76 V de tabla, sin la explicación por Nernst, que no comprobé: el texto solo dice que el limón no está en condiciones estándar.

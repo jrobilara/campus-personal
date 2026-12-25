@@ -9,7 +9,7 @@ magnitud: chico
 horas: { min: 2, max: 4 }
 costo: { usdMin: 3, usdMax: 8, fecha: "2026-12", nota: "Estimado: limones, clavos, alambre, LED y resistencias. Sin multímetro" }
 dificultad: basico
-alimentacion: pilas
+alimentacion: manual
 materiales:
   - { nombre: "Limones", cantidad: "4" }
   - { nombre: "Clavos galvanizados (recubiertos de zinc)", cantidad: "5" }
@@ -19,6 +19,7 @@ materiales:
   - { nombre: "Resistencias de 1 MΩ, 100 kΩ, 47 kΩ, 10 kΩ, 4,7 kΩ y 1 kΩ" }
   - { nombre: "Multímetro" }
   - { nombre: "Clavos de hierro sin recubrir, 4 vasos, sal", cantidad: "4 clavos" }
+  - { nombre: "Gomitas o hilo, para atar dos clavos" }
 prerrequisitos:
   - "Medir tensión continua con un multímetro"
   - "Ley de Ohm"
@@ -28,38 +29,39 @@ pasos:
     detalle: |-
       Amasá un limón sobre la mesa para que suelte jugo adentro. Clavá un clavo galvanizado y un trozo de cobre a 2 cm, sin que se toquen. Medí la tensión entre los dos: la punta roja en el cobre.
 
-      Antes de medir, anotá tu apuesta. La tabla de potenciales dice 1,10 V para zinc y cobre; vas a ver algo más bajo, cerca de 0,9 a 1 V. No es que midas mal: esa cifra es de una celda con iones de cobre en solución, y en el limón no los hay. El zinc se gasta, los que reciben los electrones sobre el cobre son los iones H⁺ del ácido (sale hidrógeno, muy poco) y el cobre solo hace de contacto.
+      Antes de medir, anotá tu apuesta. La tabla de potenciales dice 1,10 V para zinc y cobre; vas a ver algo más bajo, cerca de 0,9 a 1 V. No es que midas mal: esa cifra es de una celda con iones de cobre en solución, y en el limón no los hay. El zinc se gasta, los que reciben los electrones sobre el cobre son los iones H⁺ del ácido (sale hidrógeno, muy poco) y el cobre solo hace de contacto. (Para zinc contra H⁺ la tabla da 0,76 V en condiciones estándar; tu limón no está en esas condiciones, así que puede medir otra cosa.)
     fuente: cady
   - id: s-geometria
     titulo: "¿Qué cambia la tensión y qué no?"
     detalle: |-
       Cambiá de a una cosa y anotá cada medición: clavos más o menos hundidos, electrodos a 1 cm y a 4 cm, un limón chico y uno grande, dos clavos en lugar de cobre.
 
-      La tensión sin carga depende sobre todo de **qué** materiales usás, casi nada del tamaño. Con dos electrodos iguales tiene que dar cerca de cero. Guardá la idea: la geometría va a importar mucho en el paso siguiente.
-    fuente: openstax-173
+      La idea a poner a prueba: la tensión sin carga depende sobre todo de **qué** materiales usás y casi nada del tamaño. Con dos electrodos iguales debería dar cerca de cero. Guardá el resultado: la geometría va a importar mucho en el paso siguiente.
   - id: s-carga
     titulo: "La curva tensión contra corriente"
     detalle: |-
       Poné en paralelo con la celda cada resistencia, de la más grande (1 MΩ) a la más chica (1 kΩ). Esperá 30 segundos y anotá la tensión $V$; la corriente es $I = V/R$. Entre una y otra, sacá la resistencia.
 
-      Dibujá $V$ contra $I$ en papel o en una planilla. La tensión se desploma al pedirle corriente, y cae más con el tiempo: en el cobre se juntan burbujas y el ácido cercano se agota.
+      Dibujá $V$ contra $I$ en papel o en una planilla. La tensión cae al pedirle corriente. Como referencia, en una medición publicada (con placas de cobre y zinc) pasó de casi 0,9 V sin carga a 0,33 V con 1 kΩ.
+    fuente: expeyes
   - id: s-interna
     titulo: "La resistencia interna"
     detalle: |-
-      Modelá la celda como una fuente ideal $V_0$ en serie con una resistencia $r$. Con una carga $R$ se ve un divisor: $V = V_0 R/(R+r)$, de donde $r = R\,(V_0/V - 1)$. Calculá $r$ con cada resistencia; esperá miles de ohm, no igual en todas (el modelo es una aproximación).
+      Modelá la celda como una fuente ideal $V_0$ en serie con una resistencia $r$. Con una carga $R$ se ve un divisor: $V = V_0 R/(R+r)$, de donde $r = R\,(V_0/V - 1)$. Calculá $r$ con 10 kΩ, 4,7 kΩ y 1 kΩ (con las grandes la caída es tan chica que la cuenta solo mide ruido); medí $V_0$ sin carga justo antes de cada una. Esperá miles de ohm (la medición publicada da unos 1,7 kΩ), no igual en todas: el modelo es una aproximación.
 
-      Acercá los electrodos y hundilos más, y repetí con 10 kΩ: con más superficie y menos camino, $r$ baja. Calculá la potencia máxima, $V_0^2/(4r)$, que sale con $R = r$. ¿Cuántos limones harían falta para un cargador de 5 W? Hacé la cuenta: es lo mejor del proyecto.
+      Acercá los electrodos, sin cambiar cuánto se hunden, y repetí con 10 kΩ. Después hundilos más, sin moverlos de lugar. ¿Cuál cambia más $r$? Calculá la potencia máxima, $V_0^2/(4r)$, que sale con $R = r$. ¿Cuántos limones harían falta para un cargador de 5 W? Hacé la cuenta: es lo mejor del proyecto.
+    fuente: expeyes
   - id: s-led
     titulo: "Encendé el LED"
     detalle: |-
-      Un LED rojo necesita cerca de 1,8 V, así que una celda no alcanza. Poné limones **en serie**: el cobre de uno con un cable al clavo del siguiente. Medí la tensión con 1, 2, 3 y 4: se tienen que sumar.
+      Un LED rojo pide cerca de 1,8 V (la hoja de uno típico lo da a 20 mA; con la poquísima corriente de los limones es algo menos), así que una celda no alcanza. Poné limones **en serie**: el cobre de uno con un cable al clavo del siguiente. Medí la tensión con 1, 2, 3 y 4: se tienen que sumar.
 
       Conectá la pata larga del LED al cobre libre y la corta al clavo libre, con 3 o 4 limones. Se ve débil: miralo en penumbra. No necesita resistencia, porque la de los limones ya limita la corriente. Con el LED puesto, medí otra vez la tensión total y explicá por qué cayó tanto respecto de la que daban en vacío.
-    fuente: openstax-175
+    fuente: led-rojo
   - id: s-clavos
     titulo: "La misma química, ahora en contra"
     detalle: |-
-      Cuatro vasos con un clavo de hierro cada uno: seco, en agua, en agua con sal, y en agua con sal **atado con alambre a un clavo galvanizado**, tocándose metal con metal. Antes de empezar, ordenalos de más a menos oxidado según lo que sabés.
+      Cuatro vasos con un clavo de hierro cada uno: seco, en agua, en agua con sal, y en agua con sal **junto a un clavo galvanizado**, tocándose metal con metal y atados con una gomita o un hilo (no con el alambre de cobre: sería un tercer metal). Antes de empezar, ordenalos de más a menos oxidado según lo que sabés.
 
       Mirá una vez por día durante una semana y sacá una foto igual cada vez. La oxidación del hierro es una pila chiquita en su superficie. El zinc es más activo: se gasta él y protege al hierro, como en los termotanques y las cañerías enterradas.
     fuente: openstax-176
@@ -68,7 +70,7 @@ pasos:
     detalle: |-
       Una hoja con: la tabla y el gráfico $V$ contra $I$, el valor de $r$ con electrodos cercanos y lejanos, la foto del LED encendido y las cuatro fotos de los clavos, con una frase sobre si tu apuesta acertó.
 
-      Al terminar, tirá los limones usados a la basura o al compost sin los metales, y lavate las manos.
+      Al terminar, tirá los limones usados a la basura, sin los metales, y lavate las manos.
 listoCuando:
   - "El LED rojo enciende con limones en serie y tenés la foto"
   - "Tenés una tabla de al menos 5 cargas con V e I, y su gráfico"
@@ -97,6 +99,17 @@ fuentes:
     edicion: "Journal of Chemical Education, 1998"
     ubicacion: "resumen (ERIC EJ563251): un limón con moneda y clavo galvanizado da alrededor de 1 V"
     url: https://eric.ed.gov/?id=EJ563251
+  - id: expeyes
+    tipo: doc-oficial
+    autor: "IUAC (ExpEYES)"
+    titulo: "Voltage of a lemon cell"
+    url: https://iuac.res.in/phoenix/expeyes17/schoolMenu/2.15.html
+  - id: led-rojo
+    tipo: doc-oficial
+    autor: Vishay Semiconductors
+    titulo: "TLDR5800, LED rojo de 5 mm, hoja de datos"
+    ubicacion: "tensión directa típica: 1,8 V a 20 mA"
+    url: https://www.farnell.com/datasheets/2050755.pdf
   - id: goodisman
     tipo: articulo
     autor: Jerry Goodisman
