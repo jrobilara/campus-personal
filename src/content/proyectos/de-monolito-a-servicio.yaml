@@ -1,0 +1,568 @@
+titulo: "De monolito a servicio, sin apagar nada"
+resumen: "Sacar los avisos de una tienda a un servicio aparte mientras sigue vendiendo, con outbox y una cola, y medir qué mejoró y qué empeoró. Las horas suponen que intentás cada paso antes de mirar el código."
+area: arquitecturas
+temas:
+  - arquitecturas/monolito-y-microservicios
+  - arquitecturas/sincrono-vs-asincrono
+  - arquitecturas/datos-distribuidos
+  - software-gestion/git-e-integracion-continua
+  - software-gestion/pruebas-y-calidad
+tipo: software
+magnitud: grande
+horas: { min: 40, max: 60 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python, Git y un editor; la cola se escribe acá, sin RabbitMQ ni Docker" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Linux o Windows, Python 3.10 o posterior y Git", nota: "Solo biblioteca estándar. Probado en Linux con Python 3.12.3, no en Windows" }
+  - { nombre: "Cuatro terminales para las pruebas a mano" }
+prerrequisitos:
+  - "Programar con funciones, clases, hilos básicos y excepciones en Python"
+  - "Saber qué es una transacción y hacer commits y ramas en Git"
+pasos:
+  - id: s-comun
+    titulo: "El plano, y lo que comparten las piezas"
+    detalle: |-
+      Una tienda con tres módulos (catálogo, pedidos, avisos), de la que vas a sacar los avisos sin dejar de vender. En una carpeta nueva, guardalo como `comun.py`.
+
+      ```python
+      import json, os, sqlite3, urllib.error, urllib.request
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+      def abrir(nombre, esquema):
+          ruta = os.path.join(os.environ.get("DATOS", "."), nombre)
+          con = sqlite3.connect(ruta, timeout=10)
+          con.execute("PRAGMA journal_mode=WAL")
+          con.executescript(esquema)
+          return con
+
+      def servir(puerto, rutas):
+          class Pedido(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  try:
+                      cuerpo = self.rfile.read(int(self.headers["Content-Length"]))
+                      estado, datos = rutas[self.path](json.loads(cuerpo))
+                  except Exception as e:
+                      estado, datos = 500, {"error": type(e).__name__}
+                  self.send_response(estado)
+                  self.end_headers()
+                  self.wfile.write(json.dumps(datos).encode())
+
+              def log_message(self, *a):
+                  pass
+
+          try:
+              ThreadingHTTPServer(("127.0.0.1", puerto), Pedido).serve_forever()
+          except KeyboardInterrupt:
+              pass
+
+      ```
+  - id: s-catalogo
+    titulo: "Cómo se llaman entre sí, y el catálogo"
+    detalle: |-
+      A continuación, en `comun.py`:
+
+      ```python
+      def pedir(url, cuerpo):
+          try:
+              with urllib.request.urlopen(url, json.dumps(cuerpo).encode(), timeout=10) as r:
+                  return r.status, json.loads(r.read())
+          except urllib.error.HTTPError as e:
+              return e.code, json.loads(e.read())
+      ```
+
+      Y guardalo como `catalogo.py`: es el dueño del stock, y nadie más toca su tabla.
+
+      ```python
+      ESQUEMA = """
+      CREATE TABLE IF NOT EXISTS productos (nombre TEXT PRIMARY KEY, quedan INTEGER NOT NULL);
+      INSERT OR IGNORE INTO productos VALUES ('yerba', 100000), ('termo', 3);
+      """
+
+      class SinStock(Exception):
+          pass
+
+      def reservar(con, producto):
+          hecho = con.execute("UPDATE productos SET quedan = quedan - 1 "
+                              "WHERE nombre = ? AND quedan > 0", (producto,))
+          if hecho.rowcount != 1:
+              raise SinStock(producto)
+      ```
+  - id: s-avisos
+    titulo: "Los avisos, y la única puerta hacia ellos"
+    detalle: |-
+      Guardalo como `avisos.py`. El correo es de mentira: una fila. La clave primaria impide anotar dos veces un pedido.
+
+      ```python
+      import os, time
+      import comun
+
+      ESQUEMA = """CREATE TABLE IF NOT EXISTS enviados
+      (pedido INTEGER PRIMARY KEY, cliente TEXT NOT NULL, cuando REAL NOT NULL);"""
+
+      def enviar(base, datos):
+          """Manda el aviso una vez por pedido. El 'correo' es una fila en la base."""
+          if os.path.exists(os.path.join(os.environ.get("DATOS", "."), "correo.caido")):
+              raise ConnectionError("el correo no responde")
+          time.sleep(float(os.environ.get("LENTO", "0")))
+          con = comun.abrir(base, ESQUEMA)
+          with con:
+              con.execute("INSERT OR IGNORE INTO enviados VALUES (?, ?, ?)",
+                          (datos["pedido"], datos["cliente"], time.time()))
+          con.close()
+      ```
+
+      Guardalo como `frontera.py`. Pedidos no llama a avisos: llama a esta puerta. Cortar los accesos directos es lo primero, todavía dentro del monolito.
+
+      ```python
+      import avisos
+
+      ESQUEMA = avisos.ESQUEMA
+
+      def al_vender(con, datos):
+          """La única puerta de pedidos hacia avisos. Devuelve qué hacer después de guardar."""
+          return lambda: avisos.enviar("tienda.db", datos)
+      ```
+    fuente: fowler-strangler
+  - id: s-tienda
+    titulo: "La tienda"
+    detalle: |-
+      Guardalo como `tienda.py`.
+
+      ```python
+      import catalogo, comun, frontera
+
+      ESQUEMA = catalogo.ESQUEMA + """
+      CREATE TABLE IF NOT EXISTS pedidos (id INTEGER PRIMARY KEY, cliente TEXT NOT NULL,
+      producto TEXT NOT NULL, cuando REAL NOT NULL DEFAULT ((julianday('now') - 2440587.5) * 86400));
+      """ + frontera.ESQUEMA
+
+      def comprar(cuerpo):
+          cliente, producto = str(cuerpo["cliente"]), str(cuerpo["producto"])
+          con = comun.abrir("tienda.db", ESQUEMA)
+          try:
+              with con:                      # una sola transacción
+                  catalogo.reservar(con, producto)
+                  numero = con.execute("INSERT INTO pedidos (cliente, producto) VALUES (?, ?)",
+                                       (cliente, producto)).lastrowid
+                  despues = frontera.al_vender(con, {"pedido": numero, "cliente": cliente})
+              despues()                      # con el pedido ya guardado
+              return 201, {"pedido": numero}
+          except catalogo.SinStock:
+              return 409, {"error": "sin stock"}
+          finally:
+              con.close()
+
+      if __name__ == "__main__":
+          comun.abrir("tienda.db", ESQUEMA).close()
+          comun.servir(8811, {"/comprar": comprar})
+      ```
+  - id: s-equipo
+    titulo: "Arrancar y matar piezas desde un programa"
+    detalle: |-
+      Guardalo como `equipo.py`.
+
+      ```python
+      import os, socket, subprocess, sys, time
+
+      PUERTOS = {"tienda": 8811, "cola": 8812}
+
+      def abierto(puerto):
+          with socket.socket() as s:
+              return s.connect_ex(("127.0.0.1", puerto)) == 0
+
+      class Equipo:
+          """Arranca y para las piezas de este proyecto, y solo esas."""
+          def __init__(self, datos, **entorno):
+              self.entorno = dict(os.environ, DATOS=datos, **entorno)
+              self.procesos = {}
+
+          def arrancar(self, *piezas):
+              for p in piezas:
+                  if p in PUERTOS and abierto(PUERTOS[p]):
+                      raise RuntimeError(f"puerto {PUERTOS[p]} ocupado: cerrá ese programa")
+                  self.procesos[p] = subprocess.Popen([sys.executable, p + ".py"], env=self.entorno)
+                  while p in PUERTOS and not abierto(PUERTOS[p]):
+                      if self.procesos[p].poll() is not None:
+                          raise RuntimeError(p + " no arrancó")
+                      time.sleep(0.05)
+
+          def parar(self, *piezas):
+              for p in piezas or list(self.procesos):
+                  hijo = self.procesos.pop(p)
+                  hijo.kill()
+                  hijo.wait()
+      ```
+  - id: s-prueba
+    titulo: "La prueba de punta a punta y el freno en Git"
+    detalle: |-
+      Guardalo como `test_tienda.py` y corrélo (`py` en Windows).
+
+      ```python
+      import tempfile, unittest
+      import comun
+      from equipo import Equipo
+
+      URL = "http://127.0.0.1:8811/comprar"
+
+      class Tienda(unittest.TestCase):
+          """Desde afuera: tiene que seguir pasando durante toda la mudanza."""
+          def test_vende_y_no_vende_lo_que_no_hay(self):
+              with tempfile.TemporaryDirectory() as carpeta:
+                  equipo = Equipo(carpeta)
+                  equipo.arrancar("tienda")
+                  try:
+                      estados = [comun.pedir(URL, {"cliente": "c", "producto": "termo"})[0]
+                                 for _ in range(4)]
+                      self.assertEqual(estados, [201, 201, 201, 409])
+                  finally:
+                      equipo.parar()
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+
+      Hacé `git init`, poné `*.db*`, `*.log` y `__pycache__/` en `.gitignore`, y creá `.git/hooks/pre-commit` con estas dos líneas (en Linux, además `chmod +x`):
+
+      ```
+      #!/bin/sh
+      python3 test_tienda.py
+      ```
+
+      Un commit por paso, y la mudanza en una rama. El gancho no viaja con el repositorio: en un equipo, la prueba corre en un servidor.
+    fuente: githooks
+  - id: s-outbox
+    titulo: "Anotá el aviso junto con el pedido (outbox)"
+    detalle: |-
+      Reemplazá todo `frontera.py` por esto. Pedido y aviso pendiente entran en la misma transacción. Un ajuste decide el camino en cada compra: sin reiniciar.
+
+      ```python
+      import json, sys
+      import avisos, comun
+
+      ESQUEMA = avisos.ESQUEMA + """
+      CREATE TABLE IF NOT EXISTS ajustes (nombre TEXT PRIMARY KEY, valor TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS salida (id INTEGER PRIMARY KEY, datos TEXT NOT NULL,
+      publicado INTEGER NOT NULL DEFAULT 0);
+      """
+
+      def al_vender(con, datos):
+          modo = con.execute("SELECT valor FROM ajustes WHERE nombre = 'avisos'").fetchone()
+          if modo == ("cola",):      # el aviso se anota en la MISMA transacción que el pedido
+              con.execute("INSERT INTO salida (datos) VALUES (?)", (json.dumps(datos),))
+              return lambda: None
+          return lambda: avisos.enviar("tienda.db", datos)
+
+      def cambiar(modo):
+          con = comun.abrir("tienda.db", ESQUEMA)
+          with con:
+              con.execute("INSERT OR REPLACE INTO ajustes VALUES ('avisos', ?)", (modo,))
+          con.close()
+
+      if __name__ == "__main__":
+          if sys.argv[1:] not in (["adentro"], ["cola"]):
+              sys.exit("uso: frontera.py adentro|cola")
+          cambiar(sys.argv[1])
+          print("los avisos van por:", sys.argv[1])
+      ```
+    fuente: outbox
+  - id: s-cola
+    titulo: "Una cola de juguete"
+    detalle: |-
+      Guardalo como `cola.py`. Lo tomado sin confirmar reaparece a los 2 s.
+
+      ```python
+      import json, threading, time
+      import comun
+
+      ESQUEMA = """CREATE TABLE IF NOT EXISTS mensajes
+      (id INTEGER PRIMARY KEY, datos TEXT NOT NULL, visible REAL NOT NULL DEFAULT 0);"""
+      candado = threading.Lock()
+
+      def publicar(cuerpo):
+          with candado, comun.abrir("cola.db", ESQUEMA) as con:
+              con.execute("INSERT INTO mensajes (datos) VALUES (?)", (json.dumps(cuerpo),))
+          return 200, {}
+
+      def tomar(cuerpo):
+          with candado, comun.abrir("cola.db", ESQUEMA) as con:
+              fila = con.execute("SELECT id, datos FROM mensajes WHERE visible <= ? ORDER BY visible, id",
+                                 (time.time(),)).fetchone()
+              if not fila:
+                  return 200, {}
+              con.execute("UPDATE mensajes SET visible = ? WHERE id = ?", (time.time() + 2, fila[0]))
+          return 200, {"id": fila[0], "datos": json.loads(fila[1])}
+
+      def listo(cuerpo):
+          with candado, comun.abrir("cola.db", ESQUEMA) as con:
+              con.execute("DELETE FROM mensajes WHERE id = ?", (cuerpo["id"],))
+          return 200, {}
+
+      if __name__ == "__main__":
+          comun.servir(8812, {"/publicar": publicar, "/tomar": tomar, "/listo": listo})
+      ```
+    fuente: rabbit
+  - id: s-relevo
+    titulo: "El relevo: de la base a la cola"
+    detalle: |-
+      Guardalo como `relevo.py`. Si se corta después de publicar y antes de marcar, al volver publica otra vez: la entrega es «al menos una vez». Acá el precio de no perder nada es que puede haber repetidos.
+
+      ```python
+      import json, time
+      import comun, tienda
+
+      def una_vuelta():
+          con = comun.abrir("tienda.db", tienda.ESQUEMA)
+          filas = con.execute("SELECT id, datos FROM salida WHERE publicado = 0 ORDER BY id LIMIT 50").fetchall()
+          for numero, datos in filas:
+              estado, _ = comun.pedir("http://127.0.0.1:8812/publicar", json.loads(datos))
+              if estado != 200:
+                  break
+              with con:          # si se corta justo antes de esto, al volver publica otra vez
+                  con.execute("UPDATE salida SET publicado = 1 WHERE id = ?", (numero,))
+          con.close()
+
+      if __name__ == "__main__":
+          while True:
+              try:
+                  una_vuelta()
+              except OSError:
+                  pass           # la cola está caída: lo anotado espera en 'salida'
+              except KeyboardInterrupt:
+                  break
+              time.sleep(0.1)
+      ```
+    fuente: outbox
+  - id: s-servicio
+    titulo: "El servicio de avisos, con su propia base"
+    detalle: |-
+      Guardalo como `servicio_avisos.py`. Confirma recién después de mandar, y recibir repetido no hace daño. Con un correo de verdad sí: la clave primaria protege tu base, no la casilla del cliente.
+
+      ```python
+      import time
+      import avisos, comun
+
+      COLA = "http://127.0.0.1:8812"
+
+      def una_vuelta():
+          _, mensaje = comun.pedir(COLA + "/tomar", {})
+          if not mensaje:
+              return False
+          avisos.enviar("avisos.db", mensaje["datos"])       # su propia base
+          comun.pedir(COLA + "/listo", {"id": mensaje["id"]})  # recién ahora se borra
+          return True
+
+      if __name__ == "__main__":
+          while True:
+              try:
+                  if not una_vuelta():
+                      time.sleep(0.1)
+              except OSError:
+                  time.sleep(0.5)    # cola o correo caídos: el mensaje vuelve a los 2 s
+              except KeyboardInterrupt:
+                  break
+      ```
+
+      A mano: `tienda.py`, `cola.py`, `relevo.py` y `servicio_avisos.py`, cada uno en su terminal, y `python3 frontera.py cola`.
+    fuente: idempotente
+  - id: s-mirar
+    titulo: "Mirá lo que pasó, y el problema del monolito"
+    detalle: |-
+      Guardalo como `mirar.py`.
+
+      ```python
+      import os, sqlite3
+
+      def leer(base, consulta):
+          ruta = os.path.join(os.environ.get("DATOS", "."), base)
+          con = sqlite3.connect(ruta, timeout=10)
+          try:
+              return con.execute(consulta).fetchall()
+          except sqlite3.OperationalError:      # la tabla todavía no existe
+              return []
+          finally:
+              con.close()
+
+      def resumen():
+          pedidos = dict(leer("tienda.db", "SELECT id, cuando FROM pedidos"))
+          avisos = [f for base in ("tienda.db", "avisos.db")
+                    for f in leer(base, "SELECT pedido, cuando FROM enviados")]
+          avisados = [n for n, _ in avisos]
+          demoras = [c - pedidos[n] for n, c in avisos if n in pedidos]
+          return {"pedidos": len(pedidos), "sin_avisar": len(set(pedidos) - set(avisados)),
+                  "repetidos": len(avisados) - len(set(avisados)),
+                  "demora_max": round(max(demoras, default=0), 2)}
+
+      if __name__ == "__main__":
+          print(resumen())
+      ```
+
+      El problema del monolito: con avisos adentro y un archivo vacío `correo.caido`, comprá:
+
+      ```
+      python3 -c "import comun; print(comun.pedir('http://127.0.0.1:8811/comprar', {'cliente':'Ana','producto':'yerba'}))"
+      ```
+
+      500, pero guardado. Borralo.
+  - id: s-prueba-mudanza
+    titulo: "Mandá el mismo mensaje tres veces"
+    detalle: |-
+      Guardalo como `test_mudanza.py` y corrélo con las piezas cerradas.
+
+      ```python
+      import os, tempfile, time, unittest
+      import comun, mirar
+      from equipo import Equipo
+
+      class Mudanza(unittest.TestCase):
+          def setUp(self):
+              self.carpeta = tempfile.TemporaryDirectory()
+              os.environ["DATOS"] = self.carpeta.name
+              self.equipo = Equipo(self.carpeta.name)
+              self.equipo.arrancar("cola", "servicio_avisos")
+
+          def tearDown(self):
+              self.equipo.parar()
+              self.carpeta.cleanup()
+
+          def test_mensaje_repetido_avisa_una_vez(self):
+              for _ in range(3):
+                  comun.pedir("http://127.0.0.1:8812/publicar", {"pedido": 7, "cliente": "c"})
+              fin = time.time() + 15
+              while mirar.leer("cola.db", "SELECT 1 FROM mensajes"):
+                  self.assertLess(time.time(), fin, "la cola no se vacía")
+                  time.sleep(0.1)
+              self.assertEqual(mirar.leer("avisos.db", "SELECT pedido FROM enviados"), [(7,)])
+
+      if __name__ == "__main__":
+          unittest.main()
+      ```
+  - id: s-ensayo
+    titulo: "El ensayo: vender mientras se cae todo, parte 1"
+    detalle: |-
+      Guardalo como `ensayo.py`. Usa una carpeta temporal y vende sin parar desde un hilo.
+
+      ```python
+      import os, sys, tempfile, threading, time
+      import comun, frontera, mirar
+      from equipo import Equipo
+      from test_tienda import URL
+
+      corte = float(os.environ.get("CORTE", "5"))     # segundos que dura cada caída
+      esperas, fallidas, fin = [], [], threading.Event()
+
+      def vender():
+          while not fin.wait(0.1):
+              antes = time.perf_counter()
+              try:
+                  estado, _ = comun.pedir(URL, {"cliente": "c", "producto": "yerba"})
+              except OSError:
+                  estado = 0
+              if estado == 201:
+                  esperas.append((time.perf_counter() - antes) * 1000)
+              else:
+                  fallidas.append(estado)
+
+      def paso(texto, segundos):
+          desde = len(esperas)
+          time.sleep(segundos)
+          tramo = sorted(esperas[desde:]) or [0]
+          print(f"{texto:23} ventas {len(esperas):4} fallas {len(fallidas):3} sin avisar "
+                f"{mirar.resumen()['sin_avisar']:3}  p95 {tramo[int(len(tramo) * .95)]:4.0f} ms")
+
+      ```
+  - id: s-ensayo-2
+    titulo: "Parte 2: mudar, tirar cada pieza y revisar"
+    detalle: |-
+      A continuación. Con `CORTE=3600` cada caída dura una hora (usé 1 y 5 s).
+
+      ```python
+      with tempfile.TemporaryDirectory() as carpeta:
+          os.environ["DATOS"] = carpeta
+          equipo = Equipo(carpeta)
+          hilo = threading.Thread(target=vender)
+          try:
+              equipo.arrancar("tienda", "cola", "relevo", "servicio_avisos")
+              hilo.start()
+              paso("avisos adentro", 3)
+              frontera.cambiar("cola")
+              paso("pasé a la cola", 3)
+              for pieza in ("servicio_avisos", "cola", "relevo", "tienda"):
+                  equipo.parar(pieza)
+                  paso("caída: " + pieza, corte)
+                  equipo.arrancar(pieza)
+                  paso("volvió: " + pieza, 3)
+              fin.set()
+              hilo.join()
+              limite = time.time() + 90           # que la cola se vacíe
+              while mirar.resumen()["sin_avisar"] and time.time() < limite:
+                  time.sleep(1)
+              paso("sin ventas, al día", 1)
+              r = mirar.resumen()
+              print(r)
+              if r["sin_avisar"] or r["repetidos"] or not r["pedidos"]:
+                  sys.exit("MAL: hay pedidos sin avisar o repetidos")
+              print("BIEN: cada pedido avisado una sola vez")
+          finally:
+              fin.set()
+              equipo.parar()
+      ```
+    fuente: newman
+  - id: s-conclusion
+    titulo: "Medí y escribí si valió la pena"
+    detalle: |-
+      En mi corrida: se vendió durante las caídas de avisos, cola y relevo; con la tienda caída, no. Al final, ningún pedido sin avisar ni repetido. Repetilo con la variable `LENTO` en 0.3 (correo lento) y `CORTE` en 1: adentro, p95 de 350 a 410 ms; por la cola, menos de 30.
+
+      Lo que empeoró: el aviso más tardío pasó de 0,3 a 55 s, porque un solo consumidor no alcanza a 10 ventas por segundo (un segundo `servicio_avisos.py` ayuda); hay cuatro procesos en vez de uno, dos bases y repetidos que manejar. Con correo rápido, la compra gana apenas milisegundos.
+
+      No conviene partir si sos una persona o un equipo chico, si los límites del módulo todavía cambian, o si alcanza con un monolito modular con outbox y un hilo que mande los avisos. Escribí una página: qué dolor tenías, qué medís ahora y qué harías.
+    fuente: fowler-first
+listoCuando:
+  - "La prueba de punta a punta pasa antes y después de la mudanza, y la del mensaje repetido deja un solo aviso"
+  - "Parás el servicio de avisos una hora, seguís vendiendo, lo prendés y `mirar.py` da 0 sin avisar y 0 repetidos"
+  - "Tu página dice qué mejoró, qué empeoró, con números tuyos, y en qué caso no habrías partido el sistema"
+seguridad:
+  - "Solo datos de clientes inventados: no uses nombres, correos ni ventas de personas reales"
+  - "Las piezas no piden ficha: escuchan solo en 127.0.0.1 y no van así a ninguna red"
+seguir:
+  - "Cambiar `cola.py` por RabbitMQ con confirmaciones y una cola para los mensajes que fallan siempre"
+  - "Repetir con pagos simulados y una saga: qué deshacés si el cobro falla"
+  - "Borrar la tabla vieja de avisos cuando lleves un tiempo sin volver atrás, después de guardar una copia"
+fuentes:
+  - id: fowler-strangler
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: Strangler Fig
+    url: https://martinfowler.com/bliki/StranglerFigApplication.html
+  - id: fowler-first
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: MonolithFirst
+    url: https://martinfowler.com/bliki/MonolithFirst.html
+  - id: newman
+    tipo: articulo
+    autor: Sam Newman
+    titulo: Monolith Decomposition Patterns
+    url: https://samnewman.io/talks/monolith-decomposition-patterns/
+  - id: outbox
+    tipo: articulo
+    autor: Chris Richardson
+    titulo: "Pattern: Transactional outbox"
+    url: https://microservices.io/patterns/data/transactional-outbox.html
+  - id: idempotente
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Idempotent Consumer pattern (Azure Architecture Center)
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer
+  - id: rabbit
+    tipo: doc-oficial
+    autor: Equipo de RabbitMQ
+    titulo: Consumer Acknowledgements and Publisher Confirms
+    url: https://www.rabbitmq.com/docs/confirms
+    ubicacion: "When Consumers Fail or Lose Connection: Automatic Requeueing"
+  - id: githooks
+    tipo: doc-oficial
+    autor: Git
+    titulo: githooks
+    url: https://git-scm.com/docs/githooks
+    ubicacion: pre-commit
+fechaVerificacion: 2026-12-25

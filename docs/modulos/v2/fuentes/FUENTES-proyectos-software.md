@@ -32,3 +32,17 @@
 - Números: corridas en una PC de 8 hilos con poca carga. Con la máquina ocupada todo empeoró varias veces y la diferencia se volvió ruidosa. Las microsegundos de leer la fila salieron de un `timeit` aparte, no publicado.
 - No probado: `HOST` con IP de red, QR, celular, Windows, PowerShell, nginx. El contrato OpenAPI lo escribe el lector: no hay archivo publicado.
 - El plan pedía PostgreSQL/Redis/Docker como opciones: se hizo con SQLite y un diccionario.
+
+## de-monolito-a-servicio
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | Reemplazo gradual en vez de reescritura | s-avisos, s-ensayo-2 | fowler-strangler, newman | artículo; resumen de la charla | WebFetch |
+| 2 | Outbox: aviso en la misma transacción; puede repetir | s-outbox, s-relevo | outbox | Solution | mismo artículo que usa el tema sincrono-vs-asincrono; no reabierto |
+| 3 | Consumidor idempotente; reentrega sin confirmación | s-servicio, s-cola | idempotente, rabbit | Solution; Automatic Requeueing | citas del tema, no reabiertas |
+| 4 | Empezar por un monolito | s-conclusion | fowler-first | artículo | cita del tema, no reabierto |
+| 5 | pre-commit: salida distinta de 0 aborta; tiene que ser ejecutable | s-prueba | githooks | pre-commit y DESCRIPTION | WebFetch, cita literal |
+
+- Números de s-conclusion: corridas de `ensayo.py` (CORTE 5 y 1 s, LENTO 0 y 0.3). El gancho se probó en un repositorio descartable: el commit roto se rechaza.
+- No probado: caídas de una hora, RabbitMQ, Docker, Windows. Newman, *Monolith to Microservices* y Richardson cap. 3 (candidatos, libros pagos) no se abrieron.
+- El plan pedía RabbitMQ/Kafka y PostgreSQL: se hizo una cola propia sobre SQLite.
