@@ -69,7 +69,7 @@
 |---|---|---|---|---|
 | mit111-fpga · l12v | MIT OCW 6.111, 2006 · https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/pages/lecture-notes/ | L12 | LUT como tabla de verdad, acarreo dedicado, memorias y multiplicadores embebidos, síntesis y camino crítico, ASIC vs FPGA | leída |
 | mit111-veri · l5v, l6v | ídem | L5 (bloqueante/no bloqueante, latch sin querer), L6 (FSM, metaestabilidad, sincronizadores) | Lo mismo que el tema enseña de Verilog | leída |
-| mit111-arit · l8v | ídem | L8/9 | Retardo del acarreo en serie lineal con los bits; aceleradores; segmentado | leída |
+| mit111-arit · l8v | ídem | L8/9 | Retardo del acarreo en serie lineal con los bits; sumadores rápidos (salto y anticipación de acarreo) | leída |
 | cummings · cumm | C. E. Cummings, *Nonblocking Assignments in Verilog Synthesis, Coding Styles That Kill!*, SNUG 2000 (copia en curso del MIT) · https://rfsoc.mit.edu/6S965/_static/F24/lectures/CummingsSNUG2000SJ_NBA.pdf | pautas 1-8 | Secuencial: `<=`; combinacional: `=`; no mezclar; una variable en un solo `always` | leída |
 | ice40 · ice40 | Lattice, *iCE40 LP/HX Family Data Sheet*, FPGA-DS-02029-4.3, feb. 2025 · https://www.latticesemi.com/view_document?document_id=49312 | tablas 2.1 y 4.21 | 384 a 7.680 celdas (LUT4 + FF); en HX, contador de 16 bits 255 MHz y de 64 bits 105 MHz | leída |
 | yosys · yosys, nextpnr | Yosys 0.72-dev, *Synthesis starter*, https://yosyshq.readthedocs.io/projects/yosys/en/latest/getting_started/example_synth.html · nextpnr README, https://raw.githubusercontent.com/YosysHQ/nextpnr/master/README.md | `synth_ice40`; lugar y ruteo | Flujo libre: síntesis, luego ubicación y ruteo guiados por tiempo (URL «latest»: fijar versión) | leída |
@@ -80,5 +80,5 @@
 **Error común:** leer el código como secuencia / mezclar asignaciones: cummings y mit111-veri.
 **Sin respaldo o a corregir:**
 - **La iCE40 LP/HX no tiene multiplicadores** en su tabla de recursos: «adentro hay multiplicadores» vale para muchas FPGA, no para esa.
-- No hay banco de pruebas documentado en lo leído (buscar), ni comparación con GPU.
+- **Sin fuente todavía:** segmentación (pipeline), banco de pruebas y comparación con GPU. Buscarlas antes de escribir esas partes.
 - Harris y Harris: sin acceso libre.
