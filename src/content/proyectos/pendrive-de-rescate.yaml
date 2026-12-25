@@ -1,0 +1,251 @@
+titulo: El pendrive de rescate y su checklist
+resumen: "Llegar a la casa de alguien con una PC que no arranca y saber por dónde empezar, sin tocar sus datos: un pendrive verificado y una hoja probada. Las horas suponen que intentás cada paso antes de mirar el código."
+area: soporte
+temas:
+  - soporte/troubleshooting-metodico
+  - soporte/comunicacion-kb-postmortem
+tipo: software
+magnitud: chico
+horas: { min: 4, max: 6 }
+costo: { usdMin: 5, usdMax: 10, fecha: "2026-12", nota: "Un pendrive (precio estimado, sin relevar); el sistema es libre" }
+dificultad: basico
+materiales:
+  - { nombre: "Pendrive de 16 GB o más, vacío", nota: "Se borra entero" }
+  - { nombre: "Imagen de Ubuntu Desktop 24.04 y sus archivos de suma y firma" }
+  - { nombre: Una hoja impresa }
+  - { nombre: "Disco externo para rescatar archivos", opcional: true }
+prerrequisitos:
+  - Usar la terminal para copiar órdenes y leer lo que contestan
+  - Saber entrar al menú de arranque de una PC
+pasos:
+  - id: s-verificar
+    titulo: "Bajá la imagen oficial y verificá firma y suma"
+    detalle: |-
+      De `releases.ubuntu.com/24.04/` bajá la imagen `desktop-amd64.iso`, `SHA256SUMS` y `SHA256SUMS.gpg` a una carpeta. En Ubuntu:
+      ```
+      gpgv --keyring /usr/share/keyrings/ubuntu-archive-keyring.gpg SHA256SUMS.gpg SHA256SUMS
+      sha256sum -c SHA256SUMS --ignore-missing
+      ```
+      La primera prueba que la lista de sumas la firmó quien tiene la clave de Ubuntu; la segunda, que tu archivo es el de la lista. Hacen falta las dos: `Good signature` (o «Firma correcta») y tu imagen con «OK» o «La suma coincide». En otra distribución, importá la clave como explica el tutorial de Ubuntu y compará la huella completa: la de las imágenes es `8439 38DF 228D 22F7 B374 2BC0 D94A A3F0 EFE2 1092`.
+      Windows: `Get-FileHash .\ARCHIVO.iso` en PowerShell. macOS: `shasum -a 256 ARCHIVO.iso`. Compará el resultado con la línea de la lista; para la firma ahí hace falta instalar GnuPG. No se probó en esos dos sistemas, ni estas órdenes con la imagen real: sí con una firma propia.
+    fuente: ubuntu-verificar
+  - id: s-elegir
+    titulo: "Reconocé el pendrive antes de grabar"
+    detalle: |-
+      Grabar **borra todo el destino**: elegir mal es perder el sistema o las fotos. Desconectá discos externos y otros pendrives, y sacá del tuyo lo que quieras conservar.
+      En Linux, antes de enchufarlo y después:
+      ```
+      lsblk -o NAME,SIZE,TYPE,TRAN,MODEL,MOUNTPOINTS
+      ```
+      El pendrive es el renglón **nuevo**, con `usb` en `TRAN` y su tamaño. Fijate el nombre del disco entero (`sdb`, no `sdb1`); puede cambiar cada vez que enchufás.
+      - Windows: en el Administrador de discos, mirá número, tamaño y nombre antes y después.
+      - macOS: `diskutil list external physical`, antes y después.
+
+      Si hay dos renglones que podrían ser, o ninguno es claro, frená: desconectá y volvé a mirar. Hasta el botón de confirmar no se escribió nada y podés cerrar el programa.
+  - id: s-grabar
+    titulo: "Grabalo"
+    detalle: |-
+      Lo más seguro es un programa que muestre nombre y tamaño del destino:
+      - Linux: **Discos** (GNOME Disks). Elegí el pendrive en la lista de la izquierda, menú, «Restaurar imagen de disco».
+      - Windows: **Rufus**, bajado de `rufus.ie`. Revisá que en «Dispositivo» figure tu pendrive.
+      - macOS: **balenaEtcher**. Elegí imagen, destino y «Flash».
+
+      En los tres, leé el nombre y el tamaño una segunda vez antes de aceptar. Después, expulsalo de forma segura. Si Windows ofrece «formatear» el pendrive ya grabado, contestá que no. En Linux, para comprobar lo escrito, reconectalo y corré (cambiá `sdX` por el tuyo; solo lee):
+      ```
+      sudo cmp -n "$(stat -c %s ubuntu.iso)" ubuntu.iso /dev/sdX && echo IGUAL
+      ```
+      Ningún programa gráfico ni pendrive real se probó al escribir este proyecto.
+    fuente: ubuntu-usb
+  - id: s-script
+    titulo: "Opcional: grabar por terminal, con frenos"
+    detalle: |-
+      `dd` no pregunta nada. Si lo usás, que sea con frenos, en `grabar.sh`:
+      ```
+      #!/usr/bin/env bash
+      # sudo ./grabar.sh IMAGEN.iso /dev/sdX    BORRA TODO el pendrive
+      set -euo pipefail
+      export LC_ALL=C
+      fallar() { echo "NO SE GRABÓ: $*" >&2; exit 1; }
+      [[ $# -eq 2 && -f $1 ]] || fallar "uso: $0 imagen.iso /dev/sdX"
+      iso=$1 dev=$2
+      [[ -b $dev ]] || fallar "$dev no es un disco"
+      dato() { lsblk -bdno "$1" "$dev" | tr -d ' '; }
+      [[ $(dato TYPE) == disk ]] || fallar "va el disco entero (sdb), no una partición"
+      [[ $(dato TRAN) == usb ]] || fallar "$dev no está conectado por USB"
+      tam=$(dato SIZE)
+      ((tam < 129 * 1000 ** 3)) || fallar "más de 128 GB: parece un disco externo"
+      ((tam > $(stat -c %s -- "$iso"))) || fallar "la imagen no entra"
+      montado=$(lsblk -no MOUNTPOINT "$dev" | tr -d ' \n')
+      [[ -z $montado ]] || fallar "está montado: expulsá sus particiones primero"
+      lsblk -o NAME,SIZE,TRAN,MODEL,LABEL "$dev"
+      echo "Se borra TODO lo de arriba. Para seguir escribí: BORRAR ${dev##*/}"
+      read -r resp || resp=
+      [[ $resp == "BORRAR ${dev##*/}" ]] || fallar "sin confirmación; no toqué nada"
+      dd if="$iso" of="$dev" bs=4M conv=fsync status=progress
+      ```
+      Un externo chico pasa los frenos: mirá el modelo.
+    fuente: ubuntu-usb
+  - id: s-llave
+    titulo: "Antes de tocar un arranque: la llave de cifrado"
+    detalle: |-
+      Muchas PC con Windows cifran el disco con BitLocker. Cambiar el orden de arranque o la configuración de la placa puede hacer que al próximo inicio pida una **clave de recuperación** de 48 dígitos; sin ella, la persona queda afuera de sus archivos. Antes de tocar nada en una PC ajena (y en la tuya), ubicá esa clave: suele estar en la cuenta Microsoft (`aka.ms/myrecoverykey`), en la cuenta del trabajo, en un papel o en un pendrive. Pedile a su dueño que la busque desde su teléfono; no la anotes en tu hoja.
+      Si no aparece y Windows todavía arranca, no toques el firmware. Lo mismo en una Mac con FileVault: hace falta la clave de la persona. Para arrancar, usá el menú de arranque de una sola vez (suele ser F12, F11, F9 o Esc) antes que cambiar el orden guardado.
+    fuente: bitlocker
+  - id: s-probar
+    titulo: "Probalo en una máquina virtual y en tu PC"
+    detalle: |-
+      En una máquina virtual sin disco, arrancá desde la imagen y elegí probar (*Try Ubuntu*), **no instalar**. Después, con tu PC y la clave de cifrado a mano, arrancá desde el pendrive con el menú de arranque.
+      Dentro del sistema en vivo verificá: teclado en castellano, red, que se vean los discos con `lsblk -f` y que abra la aplicación **Discos** (muestra la salud SMART). Anotá en la hoja la tecla de arranque de tu PC y lo que no anduvo.
+      Arrancar en vivo no escribe en los discos internos mientras no los montes para escritura ni ejecutes el instalador. No abras el instalador «para mirar». Si algo pide reparar o formatear un disco, decí que no. Apagá desde el menú y sacá el pendrive cuando lo pida.
+  - id: s-hoja
+    titulo: "Escribí la hoja: un árbol de decisión"
+    detalle: |-
+      Una carilla, de lo más fácil a lo más difícil. Cada renglón: qué miro, qué pruebo, qué concluyo. Antes: **¿qué cambió?** y ¿hay copia de lo importante?
+      1. **Energía:** ¿luz o ventilador? Probá otro enchufe y el cargador; en notebook, sin periféricos. Nada: servicio técnico (no abrir).
+      2. **Arranque:** ¿llega al logo? ¿qué mensaje exacto? Foto. ¿Arranca el pendrive? Si el pendrive sí, el problema apunta al disco o al sistema.
+      3. **Disco:** ¿aparece en `lsblk`? ¿qué dice SMART? Con ruidos o errores: rescatar primero, no reparar.
+      4. **Red:** `ip a`, `ping` a la puerta de enlace, a una IP de afuera y a un nombre. Si en vivo anda, el problema está en el sistema instalado.
+      5. **Sistema:** lo último instalado o actualizado, modo seguro o recuperación.
+
+      Regla en el pie: un cambio por vez, anotarlo, y deshacerlo si no sirvió. Y cuándo parar: datos sin copia y dudas, parar.
+    fuente: sre-cap12
+  - id: s-montar
+    titulo: "Rescatar archivos: montar sin escribir"
+    detalle: |-
+      Primero, **permiso** de la persona, y mirar solo lo que pide. En el sistema en vivo, identificá la partición por tamaño y tipo, y el disco externo por su nombre:
+      ```
+      lsblk -o NAME,SIZE,FSTYPE,LABEL,TRAN,MOUNTPOINTS
+      sudo mkdir /mnt/paciente
+      sudo mount -o ro /dev/sdXN /mnt/paciente
+      ```
+      Si es `ext4`, usá `-o ro,noload`: sin `noload` puede escribir al montar. `ro` es «solo lectura»: comprobalo con `findmnt /mnt/paciente`. Si dice `BitLocker`, hace falta la clave de la persona (la aplicación Discos puede pedirla); si no la tiene, se termina acá. No corras `fsck`, `chkdsk` ni reparaciones sobre un disco con datos sin copiar. El externo se abre desde el explorador. Si el disco hace ruidos o tarda muchísimo, no insistas: es trabajo de un servicio de recuperación.
+    fuente: mount
+  - id: s-copiar
+    titulo: "Copiar y comprobar"
+    detalle: |-
+      Guardá `copiar.py` en el pendrive o en el externo. Crea una carpeta nueva, compara cada archivo y lista lo que no pudo:
+      ```
+      # copiar.py ORIGEN CARPETA_NUEVA: copia y comprueba; no borra ni pisa nada
+      import hashlib, os, shutil, sys
+
+      def huella(ruta):
+          with open(ruta, "rb") as f:
+              return hashlib.file_digest(f, "sha256").digest()
+
+      if len(sys.argv) != 3:
+          sys.exit("uso: python3 copiar.py ORIGEN CARPETA_NUEVA")
+      origen, destino = map(os.path.realpath, sys.argv[1:])
+      if not os.path.isdir(origen) or os.path.exists(destino):
+          sys.exit("el origen no existe o el destino ya existe")
+      if os.path.commonpath([origen, destino]) == origen:
+          sys.exit("el destino está dentro del origen")
+      os.mkdir(destino)
+      bien, fallos = 0, []
+      for carpeta, subs, archivos in os.walk(origen, onerror=lambda e: fallos.append(e.filename)):
+          hacia = os.path.join(destino, os.path.relpath(carpeta, origen))
+          os.makedirs(hacia, exist_ok=True)
+          fallos += [p for s in subs if os.path.islink(p := os.path.join(carpeta, s))]
+          for nombre in archivos:
+      ```
+      (sigue en el paso siguiente)
+  - id: s-copiar-2
+    titulo: "Terminá el script y usalo"
+    detalle: |-
+      Continúa dentro del último `for`:
+      ```
+              de, a = os.path.join(carpeta, nombre), os.path.join(hacia, nombre)
+              try:
+                  if os.path.islink(de) or not os.path.isfile(de):
+                      raise OSError("enlace o archivo especial")
+                  with open(de, "rb") as f, open(a, "xb") as g:
+                      shutil.copyfileobj(f, g)
+                  if huella(de) != huella(a):
+                      raise OSError("no coincide")
+                  bien += 1
+              except OSError as error:
+                  fallos.append(f"{de} ({error.strerror or error})")
+      print(f"{bien} archivos copiados y comprobados; {len(fallos)} con problemas")
+      for f in fallos:
+          print(" -", f)
+      sys.exit(1 if fallos else 0)
+      ```
+      Uso: `python3 copiar.py /mnt/paciente/Users/NOMBRE /media/ubuntu/EXTERNO/rescate-1` (con `sudo` si no deja leer). Un externo con FAT32 no admite archivos de más de 4 GB. Antes de irte, abrí en el externo tres archivos al azar. Python 3.11 o más nuevo.
+    fuente: py-hashlib
+  - id: s-practicar
+    titulo: "Que te rompan algo y resolvelo con la hoja"
+    detalle: |-
+      Armá una máquina virtual con un sistema instalado **de práctica** y sacale una instantánea. Pedile a alguien que rompa una cosa sin decirte cuál: red desactivada, un DNS mal puesto, el orden de arranque cambiado, un servicio que no inicia. Resolvelo usando solo la hoja, con un reloj. Volvé a la instantánea y repetí con otra falla, tres veces.
+      Cada vez que hayas tenido que improvisar, ese es un renglón que le falta a la hoja. Escribilo como un artículo corto: síntoma con las palabras de la persona, entorno, solución y causa. Nada de esto se hace sobre la PC de verdad de nadie.
+    fuente: kcs
+  - id: s-cerrar
+    titulo: "Cerrá el caso y corregí la hoja"
+    detalle: |-
+      Por cada práctica anotá, sin culpas: qué pasó, cómo lo encontraste, qué te hizo perder tiempo y qué cambiás en la hoja. Explicá el resultado en dos frases que entienda quien no sabe de computadoras («se había cambiado de dónde arranca; lo volví atrás»).
+      Imprimí la versión corregida con fecha, y guardá una copia junto al pendrive. Ponete un recordatorio: cada seis meses, bajar la imagen actual, verificarla y regrabar.
+    fuente: sre-postmortem
+listoCuando:
+  - La imagen pasó la verificación de firma y de suma
+  - El pendrive arrancó en una PC real
+  - Resolviste tres fallas distintas sin salirte de la hoja y le corregiste al menos un paso
+  - Copiaste una carpeta de práctica con `copiar.py` sin problemas en el informe
+seguridad:
+  - "Grabar borra el destino entero: reconocé el pendrive por tamaño y modelo, antes y después de enchufarlo"
+  - "No toques el arranque de una PC sin ubicar su clave de recuperación de cifrado"
+  - Pedí permiso antes de mirar archivos ajenos y no te quedes con copias
+  - No repares ni formatees un disco con datos sin copiar; no abras equipos ni fuentes
+seguir:
+  - Una versión de la hoja para alguien sin experiencia, probada con esa persona
+  - Sumar al pendrive una segunda partición con las herramientas y la hoja
+fuentes:
+  - id: ubuntu-verificar
+    tipo: doc-oficial
+    autor: Canonical
+    titulo: How to verify your Ubuntu download
+    url: https://ubuntu.com/tutorials/how-to-verify-ubuntu
+    ubicacion: "Huellas de las claves, firma y suma"
+  - id: ubuntu-usb
+    tipo: doc-oficial
+    autor: Canonical
+    titulo: Create a bootable USB stick
+    url: https://ubuntu.com/desktop/docs/en/24.04/how-to/create-a-bootable-usb-stick/
+    ubicacion: "Discos, Rufus, balenaEtcher y advertencias de dd"
+  - id: bitlocker
+    tipo: doc-oficial
+    autor: Microsoft Support
+    titulo: Find your BitLocker recovery key
+    url: https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6
+  - id: mount
+    tipo: doc-oficial
+    autor: util-linux (Linux man-pages)
+    titulo: mount(8)
+    url: https://man7.org/linux/man-pages/man8/mount.8.html
+    ubicacion: "--read-only y ro,noload"
+  - id: py-hashlib
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: hashlib, secure hashes and message digests
+    url: https://docs.python.org/3/library/hashlib.html
+    ubicacion: "File hashing, file_digest (desde 3.11)"
+  - id: sre-cap12
+    tipo: libro
+    autor: Beyer, Jones, Petoff y Murphy (eds.)
+    titulo: Site Reliability Engineering
+    edicion: "1.ª ed., 2016"
+    editorial: "O'Reilly"
+    ubicacion: "cap. 12, Effective Troubleshooting"
+    url: https://sre.google/sre-book/effective-troubleshooting/
+  - id: sre-postmortem
+    tipo: libro
+    autor: Beyer, Jones, Petoff y Murphy (eds.)
+    titulo: Site Reliability Engineering
+    edicion: "1.ª ed., 2016"
+    editorial: "O'Reilly"
+    ubicacion: "cap. 15, Postmortem Culture"
+    url: https://sre.google/sre-book/postmortem-culture/
+  - id: kcs
+    tipo: doc-oficial
+    autor: Consortium for Service Innovation
+    titulo: KCS v6 Practices Guide
+    url: https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide
+    ubicacion: "Solve Loop"
+fechaVerificacion: 2026-12-25

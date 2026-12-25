@@ -37,3 +37,18 @@ Probado (Ubuntu 24.04, `HOME` temporal, scripts del YAML): clave que no se pisa,
 Versiones comprobadas el 2026-12-25 (releases de GitHub y etiqueta en Docker Hub): prom/prometheus v3.17.0, grafana/grafana 13.4.1. Imagen: `noble/current` en cloud-images.ubuntu.com (listada, no descargada).
 
 Probado: `bash -n`, `docker compose config`, YAML, `dnsmasq --test`, `costo.py`, `crear-vm.sh`, `respaldar-vm.sh` y `probar-restauracion.sh` con `virsh` y `virt-install` falsos y `qemu-img` real; `virt-install --print-xml` contra `test:///default`; `gpgv` + `sha256sum` con firma propia. No probado: instalación, SSH, `ufw`, libvirt, VM, Docker en marcha, Prometheus, Grafana, DNS en marcha, medidor.
+
+## pendrive-de-rescate
+| id | Qué se leyó |
+|---|---|
+| ubuntu-verificar | Tutorial de Ubuntu: huellas `8439 38DF … EFE2 1092`, `gpg --verify`, `sha256sum` |
+| ubuntu-usb | Ubuntu Desktop 24.04, *Create a bootable USB stick*: Disks, Rufus, balenaEtcher, `dd` |
+| bitlocker | Microsoft Support: cuándo pide la clave y dónde está |
+| mount | mount(8) local: `ro` puede escribir en ext3/4; `ro,noload` |
+| py-hashlib | `hashlib.file_digest`, desde 3.11 |
+| sre-cap12, sre-postmortem | SRE, cap. 12 (qué cambió, trampas) y cap. 15 (sin culpas) |
+| kcs | KCS v6 Practices Guide: Solve Loop |
+
+`Get-FileHash` (Microsoft Learn): SHA-256 por defecto. La huella de la clave de imágenes coincide con la del llavero `ubuntu-archive-keyring` de Ubuntu 24.04.
+
+Probado: `copiar.py` (enlaces, FIFO, sin permiso, destino existente o dentro del origen) y `grabar.sh` con `lsblk` y `dd` falsos; `gpgv` + `sha256sum` con firma propia. No probado: imagen real, pendrive real, Rufus, Discos, balenaEtcher, arranque, `mount`, Windows, macOS.
