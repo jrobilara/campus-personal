@@ -65,3 +65,17 @@
 - `ordenar` `e-orden-hitos-red`: intercambié 1-2 (1969/1972), 2-3 (1972/1983), 3-4 (1983/1989) y 4-5 (1989/1993): ningún intercambio es defendible.
 
 Estado del tema: OBSERVADO · 6 abiertos
+
+## Cierre de ronda 2 (2026-12-25, commit b868e54)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 NIC | Sin frases calcadas ni «primera comunicación»; dice que es el relato de la institución | comparado con `nic-ar` | cerrado |
+| H2 paquetes | La retransmisión queda en TCP o quien la necesite | diff | cerrado |
+| H3 puentes | Quité cada arista y el grafo sigue conexo; la razón nueva es correcta | script | cerrado |
+| H4 Internet/web | `leiner` cuenta la web como algo que surgió sobre Internet | pasaje leído | cerrado |
+| H5 correo 1971 | Lemelson-MIT: primera aplicación de correo en red en 1971. El 1972 y la «gran aplicación» siguen citados a `leiner` en Formal | pasaje leído en el original | cerrado |
+| H6 `e-orden-hitos-red` | La explicación dice de dónde sale cada año | diff | cerrado |
+| `ordenar` | `e-orden-hitos-red`: cambié cada par vecino; con el correo desde 1971 sigue después de 1969 | a mano | ✅ |
+
+Estado del tema: APROBADO · 0 abiertos

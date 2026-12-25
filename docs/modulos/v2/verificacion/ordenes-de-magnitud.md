@@ -53,3 +53,16 @@
 - `ordenar` `e-orden-fermi`: intercambié 1-2, 2-3, 3-4 y 4-5: ningún intercambio permite hacer el paso adelantado.
 
 Estado del tema: OBSERVADO · 4 abiertos
+
+## Cierre de ronda 2 (2026-12-25, commit 2863e98)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 cifras | Intuición, Formal y `e-cifras-om` dan 20 TB con una cifra; sin segunda opción defendible | diff, búsqueda | cerrado |
+| H2 `p-df` | Acá: 251GB y 234G, cociente 1,073. Con redondeo hacia arriba simulado: 1,05 a 1,07 entre 20 y 128 GB y 1,073-1,074 desde 250 GB; solo en raíces de menos de 10 GB se aleja (hasta 1,14). La consigna pide Linux; `-BGB` y `-BG` son de GNU | ejecutado y script | cerrado |
+| H3, H4 | Explicación de kibi; `q-anio` y `t-anio-segundos` citan `bipm` | diff | cerrados |
+| `ordenar` | `e-orden-fermi`: cambié cada par vecino; ningún otro orden vale | a mano | ✅ |
+
+Sugerencias que no abren hallazgo: agregar en `p-df` «(en macOS y Windows estas opciones no existen)»; y el 15.768.000.000.000 de `e-cifras-om` sale de 31.536.000 s, que no es un factor de una cifra (no lo marqué en la ronda 1).
+
+Estado del tema: APROBADO · 0 abiertos

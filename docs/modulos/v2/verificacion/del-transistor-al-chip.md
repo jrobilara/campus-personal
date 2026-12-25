@@ -66,3 +66,19 @@
 - `ordenar` `e-orden-litografia`: intercambié 1-2, 2-3, 3-4, 4-5 y 5-6: en cada caso el segundo paso necesita lo que deja el primero.
 
 Estado del tema: OBSERVADO · 6 abiertos
+
+## Cierre de ronda 2 (2026-12-25, commit 6890be4)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 Kilby y Noyce | La página del Nobel 2000 dice: trabajaron por separado, Kilby presentó antes la patente y Noyce conocía ese trabajo al presentar la suya. El Formal dice justo eso; el autor tiene razón en no escribir «sin partir del circuito de Kilby». La línea ya no conecta con Kilby y la consigna se contesta («proceso planar») | pasaje leído en el original | cerrado |
+| H2 «primer» | Atribuido a CHM y «semiconductor» | diff | cerrado |
+| H3 MOSFET | Consigna (189 caracteres) y texto dicen que es un circuito de juguete | diff, script | cerrado |
+| H4 «no escala» | Interconexiones y fuga, «entre otras cosas» | diff; Dennard tabla II (ronda 1) | cerrado |
+| H5 freno de los GHz | §I y §II: no todas las tensiones escalan; la fuga depende de Vth; desde 130 nm Vdd baja poco o nada; la frecuencia creció más que la velocidad de las compuertas y la densidad de potencia subió. El texto y `e-moore-vf` coinciden | PDF leído en §I y §II | cerrado |
+| H6 resina | Agregado en Formal; `e-orden-litografia` sigue valiendo | diff | cerrado |
+| `ordenar` | `e-orden-litografia`: cambié cada par vecino; cada paso necesita el anterior | a mano | ✅ |
+
+Sugerencia que no abre hallazgo: en el artículo la suba de 30 veces en potencia por área es anterior al freno de Vdd; «Ya antes, la frecuencia había subido…» lo dice mejor que «Mientras tanto».
+
+Estado del tema: APROBADO · 0 abiertos

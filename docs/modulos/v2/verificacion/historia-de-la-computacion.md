@@ -74,3 +74,18 @@
 - `ordenar` `e-orden-hitos`: intercambié los pares vecinos 1-2 (1801/1890), 2-3 (1890/1941), 3-4 (1941/1971) y 4-5 (1971/1991): ningún intercambio es defendible.
 
 Estado del tema: OBSERVADO · 7 abiertos
+
+## Cierre de ronda 2 (2026-12-25, commit 8c592f8)
+
+| Hallazgo | Qué comprobé | Cómo | Resultado |
+|---|---|---|---|
+| H1 Alto | 1973 con `chm-alto`; el orden 4004 (1971), Alto, IBM PC (1981) vale; ningún ejercicio ni trivia usa el año; el salto más largo de la línea no cambia | página de CHM leída en la ronda 1; diff y búsqueda | cerrado |
+| H2 iPhone | Evento y Formal; la tienda es de julio de 2008 (`apple-2008`) | pasaje leído en el original | cerrado |
+| H3 `e-orden-hitos` | La explicación dice de dónde sale cada fecha; Z3 y 4004 están en la cronología de CHM | búsqueda en el texto | cerrado |
+| H4-H7 | Textos aplicados | diff leído | cerrados |
+| `ordenar` | `e-orden-hitos`: cambié cada par vecino; ningún otro orden vale | a mano | ✅ |
+| Fuentes y campos | Sin fuentes sin usar ni inexistentes | script | ✅ |
+
+Sugerencia que no abre hallazgo (la frase es la que propuse): en el Ojo, «un problema así» no tiene antecedente; se lee mejor «problemas matemáticos como ese».
+
+Estado del tema: APROBADO · 0 abiertos
