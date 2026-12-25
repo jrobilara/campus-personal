@@ -46,3 +46,20 @@ Estado del proyecto: OBSERVADO (0 graves, 5 medios, 3 menores abiertos)
 - Cada paso con órdenes no ejecutadas lo dice.
 
 Probado desde carpeta vacía: `bash -n`, `dnsmasq --test`, `docker compose config`; `otro-disco.sh` con `findmnt`/`lsblk` falsos y de verdad sobre dos carpetas del mismo disco (se niega); `respaldar-vm.sh` con `virsh` falso (copia, mismo disco, VM que no se apaga); la línea del aviso. Sin máquina real, disco USB, `fstab`, cron ni DNS en marcha.
+
+## Cierre de ronda 2
+Sobre `3e48496` (2026-12-25). Sin máquina real; nada con `sudo`.
+- `otro-disco.sh`: con `findmnt` y `lsblk` falsos acepta USB y LVM en otro disco; rechaza otra partición del mismo disco, disco sin montar y destino en red. Con los reales de esta PC (solo lectura) rechaza el mismo disco y otra partición suya.
+- `respaldar-vm.sh` con `virsh` falso: mismo disco, se niega sin apagar; otro disco, copia y prende `servicios`; si no apaga, intenta prender `servicios`.
+- El aviso de 25 horas calla con una copia completa y avisa con solo `.parcial` o una vieja.
+- `findmnt --verify` sobre `fstab` de prueba marca UUID inexistente y línea rota; no marca una opción mal escrita.
+- H1 a H8 **cerrados** (H5 sigue sin reproducir).
+
+Nuevos:
+- **H9 (medio): el paso de copia ya no dice cómo se llama el script**, y después se lo invoca por nombre. En `s-backup`, actual «Se apaga, copia y prende. Sin VM real.» → nuevo «`~/lab/respaldar-vm.sh` apaga, copia y prende (se corre en el paso siguiente). Sin probar con una VM real.»
+- **H10 (menor): el `fstab` se comprueba sin decir qué es pasar.** En `s-disco`, actual «y probá con `sudo findmnt --verify`.» → nuevo «y probá con `sudo findmnt --verify` (sin renglones `[E]`) y con `sudo umount /mnt/copias && sudo mount /mnt/copias && findmnt /mnt/copias`. Si algo falla, `sudo cp /etc/fstab.antes /etc/fstab` y no reinicies hasta arreglarlo.»
+- **H11 (menor):** `probar-restauracion.sh` se crea después del `chmod`. Actual `# sudo ./probar-restauracion.sh COPIA` → nuevo `# sudo bash probar-restauracion.sh COPIA`.
+- **H12 (menor): al unir los dos primeros pasos se perdieron dos cuidados.** En `s-instalar`, después de «y abrí algo allá.» (actual «y abrí algo allá.») → nuevo «y abrí algo allá. Preguntá si alguien más la usó. Después, no guardes en el laboratorio datos que no tengas en otro lado.»
+- **H13 (menor):** los materiales ofrecen «o lugar en otra PC» y `otro-disco.sh` rechaza un destino en red. Actual «Disco externo o lugar en otra PC, para las copias» → nuevo «Disco externo ya formateado, para las copias».
+
+Estado del tema: OBSERVADO · 5 abiertos (1 medio: H9; menores H10 a H13)
