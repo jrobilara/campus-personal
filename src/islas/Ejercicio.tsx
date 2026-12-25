@@ -29,6 +29,9 @@ export default function Ejercicio(props: PropsEjercicio) {
   const [hecho, setHecho] = useState<null | { ok: boolean; html: string; extra?: string }>(null);
   const [error, setError] = useState('');
   const [errorGuardar, setErrorGuardar] = useState(false);
+  // Hasta hidratar, todo deshabilitado: un envío nativo del formulario recargaba la página y borraba lo escrito.
+  const [listo, setListo] = useState(false);
+  useEffect(() => setListo(true), []);
   const inputRef = useRef<HTMLInputElement>(null);
   // ordenar: posiciones originales en el orden en que se ven. La mezcla es estable (mismo HTML en servidor y cliente).
   const mezclado = () => (props.tipo === 'ordenar' ? mezclaEstable(id, props.pasos.length) : []);
@@ -131,11 +134,11 @@ export default function Ejercicio(props: PropsEjercicio) {
           <div className="entrada-num">
             <label htmlFor={`${uid}-n`}>Tu respuesta</label>
             <span className="campo">
-              <input ref={inputRef} id={`${uid}-n`} inputMode="decimal" autoComplete="off" value={entrada} disabled={!!hecho}
+              <input ref={inputRef} id={`${uid}-n`} inputMode="decimal" autoComplete="off" value={entrada} disabled={!listo || !!hecho}
                 onChange={(e) => { setEntrada(e.target.value); setError(''); }} aria-invalid={!!error} aria-describedby={error ? `${uid}-e` : undefined} />
               {props.unidad && <span className="unidad">{props.unidad}</span>}
             </span>
-            {!hecho && <button className="btn btn-marca" type="submit">Corregir</button>}
+            {!hecho && <button className="btn btn-marca" type="submit" disabled={!listo}>Corregir</button>}
             {error && <p id={`${uid}-e`} className="error-campo" role="alert">{error}</p>}
           </div>
         </form>
@@ -150,7 +153,7 @@ export default function Ejercicio(props: PropsEjercicio) {
                 const marca = hecho ? (o.correcta ? 'correcta' : elegida === i ? 'incorrecta' : '') : '';
                 return (
                   <label key={i} className={`opcion ${marca}`}>
-                    <input type="radio" name={uid} checked={elegida === i} disabled={!!hecho} onChange={() => setElegida(i)} />
+                    <input type="radio" name={uid} checked={elegida === i} disabled={!listo || !!hecho} onChange={() => setElegida(i)} />
                     <Html html={o.textoHtml} />
                   </label>
                 );
@@ -163,8 +166,8 @@ export default function Ejercicio(props: PropsEjercicio) {
 
       {props.tipo === 'verdadero-falso' && !hecho && (
         <div className="vf">
-          <button type="button" className="btn" onClick={() => responderVF(true)}>Verdadero</button>
-          <button type="button" className="btn" onClick={() => responderVF(false)}>Falso</button>
+          <button type="button" className="btn" disabled={!listo} onClick={() => responderVF(true)}>Verdadero</button>
+          <button type="button" className="btn" disabled={!listo} onClick={() => responderVF(false)}>Falso</button>
         </div>
       )}
 
@@ -182,8 +185,8 @@ export default function Ejercicio(props: PropsEjercicio) {
                   </div>
                   {!hecho && (
                     <div className="orden-botones">
-                      <button type="button" className="btn btn-chico" aria-label={`Subir: ${paso.texto}`} disabled={i === 0} onClick={() => mover(i, -1)}>Subir</button>
-                      <button type="button" className="btn btn-chico" aria-label={`Bajar: ${paso.texto}`} disabled={i === orden.length - 1} onClick={() => mover(i, 1)}>Bajar</button>
+                      <button type="button" className="btn btn-chico" aria-label={`Subir: ${paso.texto}`} disabled={!listo || i === 0} onClick={() => mover(i, -1)}>Subir</button>
+                      <button type="button" className="btn btn-chico" aria-label={`Bajar: ${paso.texto}`} disabled={!listo || i === orden.length - 1} onClick={() => mover(i, 1)}>Bajar</button>
                     </div>
                   )}
                 </li>
@@ -191,7 +194,7 @@ export default function Ejercicio(props: PropsEjercicio) {
             })}
           </ol>
           <p className="meta orden-aviso" role="status">{!hecho && movido ? `Quedó en el lugar ${orden.indexOf(movido.paso) + 1} de ${orden.length}` : ''}</p>
-          {!hecho && <button type="button" className="btn btn-marca" onClick={corregirOrden}>Corregir</button>}
+          {!hecho && <button type="button" className="btn btn-marca" disabled={!listo} onClick={corregirOrden}>Corregir</button>}
         </>
       )}
 
@@ -203,7 +206,7 @@ export default function Ejercicio(props: PropsEjercicio) {
               return (
                 <div key={i} className={`par${hecho ? (bien ? ' correcta' : ' incorrecta') : ''}`}>
                   <label htmlFor={`${uid}-p${i}`}><Html html={x.izquierdaHtml} bloque={false} /></label>
-                  <select id={`${uid}-p${i}`} ref={(el) => { selects.current[i] = el; }} value={elecciones[i] ?? ''} disabled={!!hecho}
+                  <select id={`${uid}-p${i}`} ref={(el) => { selects.current[i] = el; }} value={elecciones[i] ?? ''} disabled={!listo || !!hecho}
                     aria-invalid={!!error && !elecciones[i]}
                     onChange={(e) => { const nuevo = [...elecciones]; nuevo[i] = e.target.value; setElecciones(nuevo); setError(''); }}>
                     <option value="">Elegí…</option>
@@ -215,7 +218,7 @@ export default function Ejercicio(props: PropsEjercicio) {
             })}
           </div>
           {error && <p className="error-campo" role="alert">{error}</p>}
-          {!hecho && <button className="btn btn-marca" type="submit">Corregir</button>}
+          {!hecho && <button className="btn btn-marca" type="submit" disabled={!listo}>Corregir</button>}
         </form>
       )}
 
