@@ -57,3 +57,24 @@
 **H6 (menor): `p-simetria` con valor 0** no aprende nada (XOR desde todo en cero tiene gradiente nulo), y la lección se confunde.
 - Actual: `inicializá todos los pesos en el mismo valor y entrená.`
 - Nuevo: `inicializá todos los pesos y sesgos en un mismo valor distinto de cero (por ejemplo, 0,5) y entrená.`
+
+## Cierre de ronda 2 (2026-12-25, `git diff c7ebe4f..13aacde`)
+
+Leídos en el original: Glorot y Bengio §3.1 y §4.3 (con las leyendas de las figuras 6 y 7) y Goodfellow §6.3.1.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | ABIERTO en parte (ver H7) | La cita a §8.2.5 se fue. §3.1 sostiene lo de la sigmoide (la última capa oculta se satura y frena a las de abajo) y §6.3.1 lo de ReLU (fácil de optimizar, derivadas grandes mientras está activa) |
+| H2 | CERRADO (13aacde) | "de entrada y de salida" en el tema y en `t-pesos-iguales` |
+| H3 | CERRADO (13aacde) | sigmoide "sobre todo en la salida", ReLU en las ocultas; coincide con §6.3 |
+| H4 | CERRADO (13aacde) | "ecs. 4 a 7" |
+| H5 | CERRADO (13aacde) | "Comparalo" |
+| H6 | CERRADO (13aacde) | valor distinto de cero; con 0,5 las dos ocultas quedan iguales (ronda 1) |
+
+Ningún ejercicio, trivia ni tarjeta dependía de lo quitado. YAML leído con un parser.
+
+**H7 (medio, nuevo): §4.3 no midió "el gradiente" a secas.** Lo que llegaba más chico hacia la entrada es el gradiente **retropropagado** (la señal de error de cada capa), en redes con tangente hiperbólica; el mismo párrafo dice que el gradiente **de los pesos** era más o menos parejo entre capas. En este tema "gradiente" es el de los pesos, así que la frase afirma lo contrario de lo medido sobre ellos.
+- Actual: `en redes profundas recién inicializadas de la forma habitual en ese momento, Glorot y Bengio midieron que el gradiente llegaba más chico cuanto más cerca de la entrada, una tendencia que se revertía rápido al entrenar<Cita f="glorot-2010" loc="§4.3" />.`
+- Nuevo: `en redes profundas con tangente hiperbólica, inicializadas de la forma habitual en ese momento, Glorot y Bengio midieron que la señal de error que se retropropaga llegaba más chica cuanto más cerca de la entrada. El gradiente de los pesos, en cambio, arrancaba parejo entre capas, y la situación cambiaba rápido al entrenar<Cita f="glorot-2010" loc="§4.3" />.`
+
+**Estado del tema: OBSERVADO** (1 abierto).

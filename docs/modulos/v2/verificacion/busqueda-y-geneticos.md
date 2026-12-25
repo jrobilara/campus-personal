@@ -58,3 +58,23 @@
 - Borrar en `<Profundizar>`: `Una forma usual de inventar heurísticas admisibles es **relajar** el problema: […]<Cita f="cs188-informada" loc="§1.4.1" />.` (`cs188-informada` sigue usada).
 
 **Nota para el director:** el prerrequisito `informatica/complejidad-algoritmica` no está en esta rama (ya lo anotó el autor).
+
+## Cierre de ronda 2 (2026-12-25, `git diff c7ebe4f..13aacde`)
+
+Se volvió a cotejar la definición contra Hart (§II, pasos 1 a 4), el mapa contra el cálculo con todos los desempates y la traza S-A-B-C-G contra el script (orden S, B, C, A, C). `p-genetico-turnos` programado solo desde el enunciado (Python, semillas 7000-7029 para el genético y 9000-9029 para el azar, 500 y 5000 evaluaciones, cuatro configuraciones del genético y tres formas de contar).
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (13aacde) | la definición, el mapa y el grafo cuentan lo mismo: se termina al sacar el objetivo, no al descubrirlo |
+| H2 | CERRADO (13aacde) | dice el desempate; con él se cierran 4 (Oeste, Centro, Mercado, Colinas) y avisa que con otro serían 5 o 6 |
+| H3 | CERRADO (13aacde) | el distractor nuevo no garantiza no pasarse |
+| H4 | CERRADO (13aacde) | "con costos positivos" y "con una heurística como las de la tabla" |
+| H5 | CERRADO (13aacde) | cuerpo de 1.493 palabras sin código ni etiquetas, dentro de 1.500. `<Formal>` sigue arriba de 700 (orientativo); no queda como hallazgo |
+
+Lo recortado (cruce a mano y relajación) no lo necesita ningún ejercicio, trivia ni tarjeta: la cruza sigue explicada en el paso 4 del ciclo y `cs188-informada` sigue usada. YAML leído con un parser.
+
+**H6 (medio, nuevo): "un punto por cada regla rota" se puede leer de dos maneras y una da lo contrario.** Con tres reglas, la lectura literal resta como mucho 3 puntos (uno por regla). Así el genético no tiene de dónde agarrarse: a 5000 evaluaciones empata con el azar o pierde (1,0 a 1,4 contra 1,0 reglas rotas; ninguna semilla llega a cero en ninguno de los dos). Contando cada incumplimiento, gana en 30 de 30 (0,6 a 1,4 contra 4,8; hasta 16 de 30 en cero contra 0), que es lo que anota `FUENTES-ia-b.md`.
+- Actual: `y una aptitud que reste un punto por cada regla rota.`
+- Nuevo: `y una aptitud que reste un punto por cada incumplimiento: cada turno sin cubrir en cada día, cada noche sin franco al día siguiente y cada franco de diferencia que sobre.`
+
+**Estado del tema: OBSERVADO** (1 abierto).

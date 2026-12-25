@@ -58,3 +58,17 @@
 **H5 (menor): `p-bigrama` con trigramas copia el texto.** Con los commits de este repo, de 20 frases salen copiadas textuales unas 4 con bigramas y 11 con trigramas: parece que "se rompen menos" y en parte es copia.
 - Actual: `generá veinte frases y anotá en qué se rompen. Repetí con trigramas y compará.`
 - Nuevo: `generá veinte frases y anotá en qué se rompen y cuántas son copia textual de tu texto. Repetí con trigramas y compará las dos cosas.`
+
+## Cierre de ronda 2 (2026-12-25, `git diff c7ebe4f..13aacde`)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (13aacde) | `p-evaluar` pide preguntas inventadas o públicas y avisa que no se manden datos del trabajo ni de personas |
+| H2 | CERRADO (13aacde) | modelos, año y "tomados al azar"; "sin buscador" cotejado con §4.4 de la versión publicada (modelos usados tal como vienen, consultados directo) |
+| H3 | CERRADO (13aacde) | "Como criterio de trabajo" |
+| H4 | CERRADO (13aacde) | "(método de Wilson)" |
+| H5 | CERRADO (13aacde) | pide contar las copias textuales |
+
+Ningún ejercicio, trivia ni tarjeta dependía de lo cambiado. YAML leído con un parser.
+
+**Estado del tema: APROBADO** · 0 abiertos
