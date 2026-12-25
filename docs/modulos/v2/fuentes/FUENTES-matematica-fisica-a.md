@@ -17,3 +17,22 @@
 Fuentes: `mcs`, PDF de OCW 6.042J Fall 2010 (abierto y leído). `openstax-cm`, páginas 2.4 y 2.5.
 Inventado: el caso del panel de acceso y sus tests; los conjuntos X e Y. Las leyes de De Morgan y la negación de la implicación salen de las tablas generadas con script.
 Ejecutado: `suma_impares` (imprime 100).
+
+## mecanica
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verificaste |
+|---|---|---|---|---|---|
+| 1 | Incertidumbre por rango o desvío. | Medir, p-medir-g | openstax-up1 | §1.6 | Página leída; cuenta con script. |
+| 2 | g estándar 9,80665 m/s². | Medir | nist-g | página gn | Leída. |
+| 3 | Ecuaciones de aceleración constante; ejemplo de −7 m/s² en asfalto seco. | Caso, Formal, e-frenada-noventa | openstax-up1 | §3.4 | Página leída; script. |
+| 4 | Velocidad cero con aceleración no nula. | Ojo, t-punto-mas-alto | openstax-up1 | §3.3 y §3.5 | Leída. |
+| 5 | Proyectil: ejes independientes, alcance, ángulos complementarios. | Formal, q-proyectil-angulos | openstax-up1 | §4.3 | Leída. |
+| 6 | Primera y tercera ley; peso y normal no son par; centrífuga como fuerza ficticia; diagrama de cuerpo libre. | Formal, tarjetas | openstax-up1 | §5.2, §5.5, §5.7, §6.3 | Leídas. |
+| 7 | Rozamiento y rampa. | Formal, e-rampa-con-roce | openstax-up1 | §6.2 | Leída. |
+| 8 | Trabajo y energía cinética, potenciales, potencia, conservación. | Formal, trivia | openstax-up1 | §7.3, §7.4, §8.1, §8.3 | Leídas. |
+| 9 | Cantidad de movimiento y choques. | Formal, e-choque-pegados | openstax-up1 | §9.3, §9.4 | Leídas. |
+| 10 | Torque, ΣT = Iα, rodadura. | Formal, Profundizar | openstax-up1 | §10.6, §10.7, §11.1 | Leídas. |
+| 11 | Período del oscilador y regímenes de amortiguamiento. | Formal, q-critico | openstax-up1 | §15.1, §15.5 | Leídas. |
+
+Fuentes: OpenStax University Physics vol. 1 (versión web, leída por página); NIST CODATA.
+Inventado: las cinco mediciones de caída, los autos y carros de los choques, las consignas. El ángulo de 11° y 12° sale de arctan 0,2 = 11,31°.
+Para el verificador: §9.4 dice "se conserva en todo sistema cerrado"; el texto usa la condición de §9.3.

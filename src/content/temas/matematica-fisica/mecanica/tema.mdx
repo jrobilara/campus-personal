@@ -1,0 +1,146 @@
+---
+titulo: "Mecánica: Newton, energía y movimiento"
+area: matematica-fisica
+orden: 6
+resumen: Por qué al doble de velocidad se frena en cuatro veces la distancia, y cómo resolver un problema de parcial con un diagrama de fuerzas, las leyes de Newton y las cuentas de energía y choques.
+materias:
+  - carrera: ing-informatica
+    codigo: "3628"
+    nombre: Física I
+prerrequisitos: [matematica-fisica/derivadas-y-gradiente]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: openstax-up1
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 1
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§1.6, §3.3 a §3.5, §4.3, caps. 5 a 9 (§5.2, §5.5, §5.7, §6.2, §6.3, §7.3, §7.4, §8.1, §8.3, §9.3, §9.4), §10.6, §10.7, §11.1, §15.1 y §15.5"
+    url: https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall
+  - id: nist-g
+    tipo: doc-oficial
+    autor: NIST (CODATA)
+    titulo: "Standard acceleration of gravity"
+    url: https://physics.nist.gov/cgi-bin/cuu/Value?gn
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El doble de velocidad, cuatro veces la distancia">
+
+Vas a 60 km/h, pisás el freno a fondo y el auto recorre unos 20 metros hasta parar. La tentación es pensar que a 120 km/h van a ser 40.
+
+Son casi 80. El cálculo supone que los frenos quitan 7 m/s cada segundo (un valor de libro para asfalto seco) en los dos casos<Cita f="openstax-up1" loc="§3.4" />, y no cuenta lo que avanzás antes de reaccionar.
+
+La misma cuenta está detrás de una velocidad máxima frente a una escuela. ¿De dónde sale ese "cuatro veces"?
+
+</CasoReal>
+
+<Intuicion>
+
+La mecánica contesta dos preguntas. **Cómo** se mueve algo: posición, **velocidad** (cuánto cambia la posición por segundo) y **aceleración** (cuánto cambia la velocidad por segundo). Y **por qué**: las **fuerzas**.
+
+La idea que más cuesta: una fuerza no hace falta para moverse, sino para **cambiar** el movimiento. Sin fuerza neta, lo quieto sigue quieto y lo que anda sigue igual, en línea recta<Cita f="openstax-up1" loc="§5.2" />.
+
+La otra es llevar la cuenta de la **energía**. Moverse es tener energía cinética, y crece con el **cuadrado** de la velocidad. Los frenos tienen que sacarla a razón de "fuerza por metro": con el cuádruple de energía y la misma fuerza, necesitás el cuádruple de metros<Cita f="openstax-up1" loc="§7.3" />.
+
+<Analogia titulo="La cuenta del banco">
+
+La energía es como un saldo que pasa de una caja a otra: altura, movimiento, resorte estirado. Si nadie cobra comisión, el total no cambia. El rozamiento es la comisión: la plata no desaparece del mundo (se hace calor), pero sale de tus cajas. La analogía deja de valer en que acá no hay sobregiro de movimiento: la energía cinética nunca es negativa.
+
+</Analogia>
+
+Primero, un tiro sin motor. Lo horizontal y lo vertical van cada uno por su lado: a lo ancho avanza parejo, a lo alto cae<Cita f="openstax-up1" loc="§4.3" />.
+
+<SimMovimiento
+  modo="proyectil"
+  consigna="Con 20 m/s anotá el alcance a 45°, a 30° y a 60°. Después activá el rozamiento con el aire y repetí: ¿30° y 60° siguen empatados?"
+  velocidad={20}
+  angulo={45}
+/>
+
+Ahora un bloque en una rampa, con sus fuerzas dibujadas.
+
+<SimMovimiento
+  modo="plano"
+  consigna="Con 30° y μ = 0,20 anotá la aceleración y cambiá la masa. Después bajá el ángulo a 11° y a 12°: ¿en cuál se mueve?"
+  angulo={30}
+  mu={0.2}
+/>
+
+La masa no cambia la aceleración: pesa más, pero también cuesta más acelerarlo.
+
+<Ojo titulo="Velocidad cero no es aceleración cero">
+
+Una piedra tirada hacia arriba, en el punto más alto, tiene velocidad cero por un instante y sigue acelerando hacia abajo. La aceleración mide cómo **cambia** la velocidad, no cuánto vale<Cita f="openstax-up1" loc="§3.3" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Medir
+
+Toda medición tiene **incertidumbre**, que se puede estimar con el rango o el desvío de medidas repetidas<Cita f="openstax-up1" loc="§1.6" />. Cinco caídas cronometradas de 2,02; 1,98; 2,05; 1,99 y 2,01 s se informan como $(2{,}01 \pm 0{,}04)$ s: promedio y medio rango, un error del 1,7 %.
+
+El valor estándar de la gravedad es 9,80665 m/s²<Cita f="nist-g" />; el real varía un poco según el lugar. Acá usamos $g = 9{,}81$ m/s², como el simulador.
+
+### Movimiento con aceleración constante
+
+<Formula nombre="Las tres ecuaciones" tex="v = v_0 + a t \qquad x = x_0 + v_0 t + \tfrac{1}{2} a t^2 \qquad v^2 = v_0^2 + 2 a (x - x_0)">
+
+$x$ en metros, $v$ en m/s, $a$ en m/s², $t$ en segundos. Solo valen si $a$ es constante<Cita f="openstax-up1" loc="§3.4" />.
+
+</Formula>
+
+Frenada a 120 km/h (33,33 m/s), hasta $v = 0$: $d = \frac{(33{,}33\ \text{m/s})^2}{2 \cdot 7\ \text{m/s}^2} = 79{,}4$ m. A 60 km/h son 19,8 m.
+
+**Caída libre** es esto con $a = -g$, sin aire<Cita f="openstax-up1" loc="§3.5" />. En un **proyectil** sin aire, $a_x = 0$ y $a_y = -g$. Si sale y llega a la misma altura, el alcance es $v_0^2 \sin(2\theta) / g$<Cita f="openstax-up1" loc="§4.3" />: con 20 m/s y 45°, 40,8 m.
+
+### Las leyes y el diagrama de cuerpo libre
+
+1. Sin fuerza neta externa, la velocidad no cambia. Vale en un marco **inercial**, uno que no acelera<Cita f="openstax-up1" loc="§5.2" />.
+2. $\vec F_{\text{neta}} = m \vec a$, en newtons (1 N = 1 kg·m/s²).
+3. Si A empuja a B, B empuja a A con igual fuerza y sentido contrario. El par actúa sobre **cuerpos distintos**<Cita f="openstax-up1" loc="§5.5" />.
+
+Por eso el peso y la **normal** de un libro sobre la mesa **no** son un par: las dos actúan sobre el libro<Cita f="openstax-up1" loc="§5.5" />. La "fuerza centrífuga" solo aparece si describís las cosas desde algo que gira; desde el piso no existe<Cita f="openstax-up1" loc="§6.3" />.
+
+Antes de escribir $F = ma$, hacé el **diagrama de cuerpo libre** (*free-body diagram*): aislá un cuerpo y dibujá solo las fuerzas que **otros** hacen sobre él<Cita f="openstax-up1" loc="§5.7" />.
+
+El **rozamiento** estático vale lo necesario para que no resbale, hasta un máximo $\mu_s N$. El cinético vale $\mu_k N$<Cita f="openstax-up1" loc="§6.2" />. En una rampa, bajando: $a = g(\sin\theta - \mu_k \cos\theta)$, y empieza a resbalar cuando $\tan\theta$ supera $\mu_s$. El simulador usa un solo $\mu$ para los dos.
+
+### Trabajo, energía y potencia
+
+El **trabajo** de una fuerza constante es $W = F d \cos\phi$, en joules. El trabajo neto es igual al cambio de energía cinética $K = \tfrac12 m v^2$<Cita f="openstax-up1" loc="§7.3" />. Las energías potenciales son $mgh$ (cerca del suelo) y $\tfrac12 k x^2$ (resorte)<Cita f="openstax-up1" loc="§8.1" />. La **potencia** es trabajo por segundo, en watts: $P = W/t = \vec F \cdot \vec v$<Cita f="openstax-up1" loc="§7.4" />.
+
+La **energía mecánica** $K + U$ se conserva si las fuerzas no conservativas no hacen trabajo. Con rozamiento o aire, $\Delta(K+U) = W_{nc}$<Cita f="openstax-up1" loc="§8.3" />.
+
+### Cantidad de movimiento y choques
+
+$\vec p = m \vec v$. En un sistema de masa fija sin fuerza externa neta, la suma de las $\vec p$ se conserva<Cita f="openstax-up1" loc="§9.3" />. En un choque **elástico** se conserva además $K$; en uno **inelástico**, no, y si quedan pegados se pierde la mayor cantidad posible<Cita f="openstax-up1" loc="§9.4" />.
+
+Un auto de 1200 kg a 15 m/s engancha a uno quieto de 800 kg: $1200 \cdot 15 = 2000 \cdot v_f$, así que $v_f = 9$ m/s. La energía cinética baja de 135 kJ a 81 kJ.
+
+### Girar y oscilar
+
+El **torque** es la fuerza por el brazo de palanca, $\tau = r F \sin\theta$, en N·m<Cita f="openstax-up1" loc="§10.6" />. Para un eje fijo, $\sum \tau = I \alpha$, donde $I$ es el **momento de inercia** y $\alpha$ la aceleración angular<Cita f="openstax-up1" loc="§10.7" />. Con 20 N a 0,30 m, en ángulo recto, son 6 N·m: lo mismo que 40 N a 0,15 m.
+
+En un **oscilador** (masa y resorte, sin rozamiento) la fuerza es $F = -kx$ y el período $T = 2\pi\sqrt{m/k}$ no depende de la amplitud<Cita f="openstax-up1" loc="§15.1" />. Con amortiguamiento $-c\,v$, oscila cada vez menos si $c^2 < 4mk$, y no oscila desde $c^2 = 4mk$<Cita f="openstax-up1" loc="§15.5" />.
+
+<SimMovimiento
+  modo="oscilador"
+  consigna="Poné el amortiguamiento en 0 y anotá el período; pasá la masa de 1 a 4 kg. Volvé a 1 kg y subí el amortiguamiento hasta 10."
+  masa={1}
+  rigidez={25}
+  amortiguamiento={1}
+/>
+
+<Profundizar titulo="Rodar no es resbalar">
+
+Un cilindro macizo que rueda sin patinar gasta parte de la energía en girar. Con $I = \tfrac12 m r^2$, su aceleración en la rampa es $\tfrac23 g \sin\theta$: a 30°, 3,27 m/s² contra los 4,91 m/s² de un bloque sin rozamiento<Cita f="openstax-up1" loc="§11.1" />. Lo hace girar el rozamiento **estático**, que no hace trabajo porque el punto de contacto está quieto: la energía mecánica se conserva, aunque haya rozamiento<Cita f="openstax-up1" loc="§11.1" />.
+
+</Profundizar>
+
+</Formal>
