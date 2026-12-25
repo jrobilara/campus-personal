@@ -42,3 +42,11 @@ Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
 - H2: un sorteo por persona, de a una y sin comentar.
 - H3: comando del sorteo real en `s-probar` y formato de `clave.csv` para las cartas (probado con `analizar.py`).
 - Probabilidades: no cambian. Quien no distingue, con muestra o sin ella, elige 4 de 8 a ciegas (1/70, 17/70); con un sorteo por persona las respuestas son independientes y vale 1 − (69/70)⁵.
+
+## Cierre de ronda 2
+Sobre `677f691` (2026-12-25). El código no cambió; releí los textos tocados y lo que depende de ellos (materiales, roles, criterio y `listoCuando`).
+- H1 **cerrado**: vaso de muestra A y B antes de los ocho, de las mismas jarras; diez vasos en materiales. No toca el ciego ni las cuentas: sin distinguir sigue siendo 1/70.
+- H2 **cerrado**: un sorteo por persona, de a una y sin comentar; con eso vale 1 − (69/70)⁵ ≈ 7 %.
+- H3 **cerrado**: comando del sorteo real y formato de `clave.csv` para las cartas (van los ocho vasos, con A o B).
+
+Estado del tema: APROBADO · 0 abiertos
