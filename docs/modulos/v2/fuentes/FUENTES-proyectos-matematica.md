@@ -33,3 +33,18 @@
 - La consistencia de la recta (desigualdad del triángulo) es argumento propio; la fuente 6 no la define.
 - Brandes (2001) no se usó: el repositorio de la universidad respondió 403.
 - Probado solo con el mapa inventado, grafos al azar (contra Floyd-Warshall y fuerza bruta) y una grilla de 2025 nodos. No se probó con una exportación real de OpenStreetMap, ni con osmnx o networkx.
+
+## motor-de-fisica
+
+| # | Afirmación clave | Dónde | Fuente (id) | Ubicación | Cómo |
+|---|---|---|---|---|---|
+| 1 | Störmer-Verlet es simpléctico y conserva bien la energía; RATTLE y SHAKE | s-integrador, s-varas, s-paso | cotter | Störmer-Verlet y §2.2 | PDF con pdftotext |
+| 2 | Cantidad de movimiento en todo choque; energía cinética solo en el elástico | s-choques, s-choques-prueba | openstax-choques | §9.4 | WebFetch |
+| 3 | Período del péndulo y del resorte | s-exactos, s-pendulo | openstax-oscilar | §15.4 (el resorte, §15.1, como lo cita el tema publicado de mecánica) | WebFetch §15.4 |
+| 4 | Dos masas y tres resortes: ω² = k/m y 3k/m | s-modos | modos | §3.1 | PDF con pdftotext |
+| 5 | Frecuencia de los cuadros según la pantalla; marca de tiempo | s-jugar | mdn | requestAnimationFrame | WebFetch |
+
+- unige.ch (Hairer, Lubich y Wanner sobre Störmer-Verlet) respondió 403 y farside.ph.utexas.edu falló el certificado: se usaron Cotter y Reich, y Caltech.
+- Las medias aritmético-geométricas del período exacto son matemática estándar; se comprobaron contra la simulación (10° y 90°).
+- La pantalla se probó en el navegador integrado de la herramienta con los guiones unidos en un solo HTML (ese visor no carga archivos vecinos) y, por separado, en Node con un lienzo simulado. No se probó con doble clic en un navegador común ni en pantalla táctil.
+- Un tiro de cada 41 gana el nivel a la primera (13 de 533 combinaciones de ángulo y fuerza).
