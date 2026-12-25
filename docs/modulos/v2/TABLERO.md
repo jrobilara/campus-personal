@@ -18,14 +18,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| Tanda de 12 proyectos + cultura 9 y 10: SUBIDA (8d6e325), 370/370 e2e; prueba en vivo corriendo | main | director | mirar resultado |
-| Proyectos de matemática y física (3): VALIDADOS, unidos en la rama de la tanda final | publica/proyectos-finales | director | — |
-| Proyectos de arquitecturas y software (6): APROBADOS (6d4a384), en validación Opus | contenido/ia | Opus a34343659ce74c359 | aplicar con aplicarp.py, unir en publica/proyectos-finales y encender cobertura `proyectos` de arquitecturas, matematica-fisica, software-gestion y cultura-general |
+| Tanda de 12 proyectos + cultura 9 y 10: PUBLICADA y probada en vivo (8d6e325). En línea: 103 temas y 34 proyectos | main | — | — |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
 | Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
-| Proyectos de cultura general (4): VALIDADOS, ya unidos en la rama de la tanda final | publica/proyectos-finales (worktree contenido-electronica) | director | sumar matemática y software, encender cobertura, publicar |
+| TANDA FINAL de proyectos (13: cultura 4, matemática 3, software 6): todos VALIDADOS y unidos, cobertura `proyectos` completa en las 13 áreas; chequeo corriendo | publica/proyectos-finales (worktree contenido-electronica) | director | build, enlaces, capturas, e2e, publicar (47 proyectos) |
 | TRAMO 5 (SPEC-2 READY): SimSenal y SimControl, construyéndose | app/simuladores-senal (worktree contenido-energia) | constructor aa05661d9d4630fb9 | revisar, integrar |
-| TRAMO 5: fuentes listas (a07751c: FUENTES-senales-a/b/c, con 7 correcciones que MANDAN sobre PLAN-spec2). Temas 1 a 4 (señales, Fourier, filtros, PID) escribiéndose | contenido/senales (worktree contenido-refuerzo) | escritor A a7b96785b19eb623e · escritor B ae4fce1e363ec2cc2 (modulación, líneas y antenas, química) | EN COLA: escritor C (semiconductores, amplificar, potencia, FPGA; FUENTES-senales-c), mismo encargo que A; después los 7 proyectos de PLAN-spec2 (b), con las correcciones 4 y 5 (parlante con capacitor de acople o LM386; el reductor lleva capacitor) |
+| TRAMO 5: fuentes listas (a07751c, con 7 correcciones que MANDAN sobre PLAN-spec2). Temas 1 a 4 ESCRITOS (ebbd292), en contraste | contenido/senales (worktree contenido-refuerzo) | autor a7b96785b19eb623e · verificador (05:18) | corregir, ronda 2, Opus |
+| TRAMO 5: temas modulación, líneas y antenas, química | contenido/senales | escritor ae4fce1e363ec2cc2 | contraste |
+| TRAMO 5: temas semiconductores, amplificar, potencia, FPGA | contenido/senales | escritor a2984b265cb1926d3 | contraste |
+| TRAMO 5: los 7 proyectos de PLAN-spec2 (b), EN COLA (parlante con capacitor de acople o LM386; el reductor lleva capacitor) | — | — | escribir |
 | TRAMO 5: carrera Ingeniería Electrónica y área senales-control en la app | app/ing-electronica (worktree contenido-ampliacion) | constructor a3b04702d3ce247e0 | revisar, integrar |
 
 Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
