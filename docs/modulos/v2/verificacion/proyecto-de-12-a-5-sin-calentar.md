@@ -59,3 +59,28 @@ Aplicados los 11. Desde carpeta vacía: `explorar.py` y `prueba.py` corren; fall
 - **H1:** 10 Ω 25 W, 22 Ω 10 W, 47 Ω 5 W; primer encendido con 1 kΩ y fuente limitada; qué hacer si no da 0 V. **H2:** 100 kΩ compuerta-fuente. **H5, H6:** 1 kΩ en serie con GP15 y secuencia escrita de encendido y apagado.
 - **H3, H4, H7, H8, H9, H10, H11:** como se propuso. La soldadura queda, con material, tiempo y cuidados.
 - Agregado: comprobar el 1N5822 antes de alimentar.
+
+## Cierre de ronda 2 (2026-12-25, `c314955`)
+
+Leído el YAML completo, no la respuesta. `explorar.py` y `prueba.py` sacados de carpeta vacía corren («bien»); sin `d_max` la prueba falla. Pasa `esquemaProyecto`. Sin hardware.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO | Con 12 V: 10 Ω 14,4 W de 25, 22 Ω 6,5 de 10, 47 Ω 3,1 de 5; primer encendido con 1 kΩ (0,14 W) y qué hacer si no da 0 V. Con 1,2 A: bobina (1,5 A), diodo y MOSFET (0,4 W) dentro; el fusible de 1 A termina saltando. La nota pide disipador para las de aluminio |
+| H2 | CERRADO | 100 kΩ en `s-etapa`, materiales y `s-terminar`; consume 0,12 mA, no afecta la conmutación |
+| H3 | CERRADO | primera línea de `seguridad` |
+| H4 | CERRADO | `resumen` y `s-terminar` dicen que es un banco de ensayo |
+| H5 | CERRADO | Orden seguido paso a paso: 12 V → USB arranca en 0; USB antes enclava y queda en 0; sacar el USB deja la entrada en bajo por los 10 kΩ; cortar 12 V enclava. Todos los casos dejan la llave abierta o regulando |
+| H6 | CERRADO | 1 kΩ: con la Pico activa y sin 12 V, unos 2,7 mA; con 12 V quedan 3,0 V (VIH 2,4 V). Retardo de decenas de ns contra 9 µs de pulso (cálculo de oficio) |
+| H7 | CERRADO | soldador, prerrequisito, tiempo y cuidados |
+| H8 | CERRADO | 0,22 µF |
+| H9 | CERRADO | ejecutado |
+| H10 | CERRADO | frase en `s-control` |
+| H11 | ABIERTO (menor) | `s-abierto` y el armado del divisor ya lo dicen, pero después de medir el punto medio (con todo encendido) no manda apagar antes de unirlo a GP26 |
+
+Con 1 kΩ no se usa PWM (la llave queda abierta), así que no hay discontinua ni salida alta que medir; «sin carga sube casi a 12 V» está avisado y el divisor da 2,8 V como máximo.
+
+**H11, texto actual** (`s-realimentar`): «(con 12 V serían 2,8 V, todavía seguro). Copiá a la Pico `control.py` y `main.py`.»
+**Texto nuevo** (el paso queda en 1.175 caracteres): «(con 12 V serían 2,8 V, todavía seguro). Apagá todo y recién ahí uní el punto medio a GP26. Copiá a la Pico `control.py` y `main.py`.»
+
+**Estado del tema: OBSERVADO** (1 abierto).
