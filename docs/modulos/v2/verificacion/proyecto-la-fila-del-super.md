@@ -41,3 +41,9 @@ En `s-protocolo`:
 **H6 (menor): un archivo pasado a mano con coma decimal corta con error crudo** (`10,5`). En `s-protocolo`, al final de «con `t` en segundos»: «, con punto decimal».
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 5 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- H1: tercer criterio con regla escrita antes (margen mayor que la mitad de la media = «no se sabe», con la cuenta de sesiones que faltarían). Exige calcular algo aunque el intervalo incluya el cero; la regla va en `s-recomendar`.
+- H2: tolerancias 8 % (1 caja) y 5 % (2 cajas).
+- H3: texto de `x` corregido. H4: `ubicacion` aclarada. H5: la caja extra supone fila única.
+- H6: además del texto, el programa acepta coma decimal (probado: mismo informe). Rearmado desde carpeta vacía: mismas cifras.

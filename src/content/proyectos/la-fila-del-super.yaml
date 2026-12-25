@@ -60,9 +60,9 @@ pasos:
   - id: s-protocolo
     titulo: Ensayá el protocolo antes de ir
     detalle: |-
-      Arrancá con la fila vacía y la caja libre. `l`: alguien llega; `i`: lo empiezan a atender; `f`: termina. `x`: se va sin atenderse (se descarta a quien llegó último: si se fue otro, anotalo aparte). A los 40 minutos apretá `c`: desde ahí no anotes llegadas, solo `i` y `f` de quienes ya estaban. Cuando termine el último, `q`.
+      Arrancá con la fila vacía y la caja libre. `l`: alguien llega; `i`: lo empiezan a atender; `f`: termina. `x`: se va sin atenderse (el programa descarta a quien llegó último: si se fue otro, no aprietes `x`; anotá a qué hora había llegado y después borrá esa línea `l` del archivo). A los 40 minutos apretá `c`: desde ahí no anotes llegadas, solo `i` y `f` de quienes ya estaban. Cuando termine el último, `q`.
 
-      Si te equivocás, corregí el archivo enseguida, mientras te acordás. Ensayá cinco minutos con videos o familia. Sin notebook: anotá a mano la hora de cada evento y pasalo al mismo formato, `t;evento`, con `t` en segundos.
+      Si te equivocás, corregí el archivo enseguida, mientras te acordás. Ensayá cinco minutos con videos o familia. Sin notebook: anotá a mano la hora de cada evento y pasalo al mismo formato, `t;evento`, con `t` en segundos (decimales con punto o coma).
 
       Aviso: se probó con datos inventados, no midiendo una fila real ni en Windows.
   - id: s-inventar
@@ -110,7 +110,7 @@ pasos:
           lineas = ruta.read_text(encoding="utf-8").split()[1:]
           for n, linea in enumerate(lineas, 2):
               t, e = linea.split(";")
-              t = float(t)
+              t = float(t.replace(",", "."))
               if e == "l" and cierre is None:
                   llegan.append(t)
               elif e == "i" and len(empiezan) == len(terminan) < len(llegan):
@@ -325,13 +325,13 @@ pasos:
   - id: s-recomendar
     titulo: "Compará y escribí la recomendación"
     detalle: |-
-      Para cada franja: ¿la simulada con una caja cae dentro del intervalo medido? Ojo: un intervalo enorme (o que baja de cero, algo imposible en una espera) no confirma nada; juntá más sesiones. Si queda afuera, mirá qué supuesto falla: llegadas en grupo (varianza/media lejos de 1), ritmo que cambia en la franja, gente que se va al ver la fila, quien atiende y además hace otra cosa, o apura el paso cuando hay cola.
+      Regla, para cada franja: si el margen ± es mayor que la mitad de la media medida, la respuesta es **no se sabe**, y harían falta unas n × (margen / mitad de la media)² sesiones (con 4, media 110 y ± 123: 4 × (123/55)² ≈ 20). Si no, ¿la simulada con una caja cae **dentro** o **fuera** del intervalo? Si queda afuera, mirá qué supuesto falla: llegadas en grupo (varianza/media lejos de 1), ritmo que cambia en la franja, gente que se va al ver la fila, quien atiende y además hace otra cosa, o apura el paso cuando hay cola.
 
-      Cerrá con media página: a qué hora ir, cuánto bajaría la espera con otra caja (según el modelo, no medido) y qué no sabés.
+      Cerrá con media página: a qué hora ir, cuánto bajaría la espera con otra caja (según el modelo, que supone una sola fila para las dos cajas; no medido) y qué no sabés.
 listoCuando:
-  - "El simulador coincide con las fórmulas de 1 y 2 cajas en tres semillas, dentro de un 5 %"
+  - "El simulador coincide con las fórmulas en tres semillas: dentro de un 8 % con 1 caja y de un 5 % con 2"
   - "Tenés al menos 4 sesiones por franja, sin ningún dato de personas, y el informe de las tres franjas"
-  - "Decís si la simulación cae dentro del intervalo medido o qué supuesto falla, y cuánto baja la espera con una caja más"
+  - "Por franja, con la regla escrita antes: «dentro», «fuera» y qué supuesto falla, o «no se sabe» y cuántas sesiones faltarían; y cuánto baja con una caja más según el modelo"
 seguridad:
   - "Solo tiempos: no filmes, no grabes ni anotes nombres o rasgos de nadie."
   - "Pedí permiso, ubicate donde no estorbes y dejá de medir si alguien se incomoda."
@@ -359,6 +359,6 @@ fuentes:
     autor: OpenStax (Illowsky y Dean)
     titulo: Introductory Statistics
     edicion: "versión web"
-    ubicacion: "§13.1, One-Way ANOVA"
+    ubicacion: "§13.1, One-Way ANOVA (supuestos; las permutaciones y eta cuadrado no salen de acá)"
     url: https://openstax.org/books/introductory-statistics/pages/13-1-one-way-anova
 fechaVerificacion: 2026-12-25
