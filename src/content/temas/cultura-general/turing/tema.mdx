@@ -88,6 +88,12 @@ fuentes:
     titulo: "Thousands officially pardoned under 'Turing's Law'"
     edicion: "31 de enero de 2017"
     url: https://www.gov.uk/government/news/thousands-officially-pardoned-under-turings-law
+  - id: disculpa
+    tipo: articulo
+    autor: The University of Manchester
+    titulo: "Gordon Brown issues apology for treatment of Alan Turing"
+    edicion: "versión web, con citas textuales de la declaración del primer ministro, 2009"
+    url: https://www.manchester.ac.uk/about/news/gordon-brown-issues-apology-for-treatment-of-alan-turing/
   - id: lagarias
     tipo: articulo
     autor: Jeffrey C. Lagarias
@@ -134,13 +140,13 @@ Con 3 bits hay 8 configuraciones: tarde o temprano repite. Una máquina así no 
   consigna="Recorré la línea y frená en 1940. ¿En qué dos eventos se apoya la Bombe británica y de qué país vienen?"
   titulo="Turing y su época"
   eventos={[
-    { id: "enigma-polaca", anio: 1932, fecha: "diciembre de 1932", titulo: "Polonia lee mensajes de Enigma", detalle: "La Oficina de Cifra polaca, con Rejewski, Zygalski y Różycki, descifra por primera vez mensajes militares alemanes, con ayuda de documentos conseguidos por la inteligencia francesa.", f: "aw-enigma" },
+    { id: "enigma-polaca", anio: 1932, fecha: "diciembre de 1932", titulo: "Polonia lee mensajes de Enigma", detalle: "La Oficina de Cifra polaca, con Marian Rejewski a la cabeza, descifra por primera vez mensajes militares alemanes, con ayuda de documentos conseguidos por la inteligencia francesa.", f: "aw-enigma" },
     { id: "computables", anio: 1936, titulo: "«On Computable Numbers»", detalle: "Turing define su máquina, la universal, y demuestra que hay preguntas que ningún procedimiento mecánico contesta.", f: "turing36" },
     { id: "bomba", anio: 1938, titulo: "La bomba polaca", detalle: "Alemania cambia sus procedimientos y los polacos responden con un aparato que automatiza parte de la búsqueda de la clave.", conecta: ["enigma-polaca"], f: "aw-enigma" },
     { id: "pyry", anio: 1939, fecha: "julio de 1939", titulo: "Los polacos comparten lo que saben", detalle: "Cerca de Varsovia entregan a británicos y franceses sus métodos y copias de Enigma, semanas antes de la guerra.", conecta: ["bomba"], f: "aw-enigma" },
-    { id: "bombe", anio: 1940, titulo: "La Bombe de Turing y Welchman", detalle: "Máquina electromecánica que buscaba la clave diaria a partir de fragmentos de texto adivinados. La primera arrancó en marzo de 1940.", conecta: ["pyry", "bomba"], f: "tnmoc-bombe" },
+    { id: "bombe", anio: 1940, titulo: "La Bombe de Turing y Welchman", detalle: "Máquina electromecánica que buscaba la clave diaria a partir de fragmentos de texto adivinados. La primera, de Turing, arrancó en marzo de 1940; la primera con el tablero de Welchman, en agosto.", conecta: ["pyry", "bomba"], f: "tnmoc-bombe" },
     { id: "imitacion", anio: 1950, titulo: "El juego de la imitación", detalle: "Turing cambia la pregunta «¿puede pensar una máquina?» por un juego de preguntas y respuestas por escrito.", conecta: ["computables"], f: "turing50" },
-    { id: "condena", anio: 1952, titulo: "Condena por ser homosexual", detalle: "Las relaciones entre hombres eran delito. Aceptó un tratamiento hormonal para no ir preso y perdió su habilitación de seguridad.", f: "perdon" },
+    { id: "condena", anio: 1952, titulo: "Condena por tener relaciones con un hombre", detalle: "Las relaciones entre hombres eran delito. Aceptó un tratamiento hormonal para no ir preso y perdió su habilitación de seguridad.", f: "sep-vida" },
     { id: "muerte", anio: 1954, fecha: "7 de junio de 1954", titulo: "Muere en Wilmslow", detalle: "Tenía 41 años.", f: "sep-vida" },
     { id: "indulto", anio: 2013, fecha: "24 de diciembre de 2013", titulo: "Indulto real", detalle: "La reina concede a Turing un indulto póstumo.", f: "perdon" },
     { id: "ley", anio: 2017, fecha: "31 de enero de 2017", titulo: "La «ley Turing»", detalle: "Indulto póstumo a miles de hombres condenados por las mismas leyes, ya derogadas.", f: "ley-turing" }
@@ -160,7 +166,7 @@ La pregunta se llama hoy **problema de la parada** (*halting problem*): dado un 
 3. Si la respuesta es **sí**, `contrera` entra en un bucle infinito. Si es **no**, termina enseguida.
 4. Ahora ejecutá `contrera(contrera)`.
 
-Si `termina` dice que `contrera(contrera)` termina, `contrera` se cuelga. Si dice que no termina, `contrera` termina. Las dos respuestas posibles son falsas, así que `termina` no existe<Cita f="mit-toc" loc="clase 8" />. No depende del lenguaje ni de la potencia de la computadora: el programa que la desmiente se fabrica **a partir de ella**.
+Si `termina` dice que `contrera(contrera)` termina, `contrera` se cuelga. Si dice que no termina, `contrera` termina. Las dos respuestas posibles son falsas, así que `termina` no existe<Cita f="mit-toc" loc="clases 8 y 9" />. No depende del lenguaje ni de la potencia de la computadora: el programa que la desmiente se fabrica **a partir de ella**.
 
 Podés verlo con tres "revisores" inventados. Para poder correrlo, `contrera` devuelve un texto en lugar de colgarse (Python 3.12.3):
 
@@ -188,7 +194,7 @@ El original de 1936 no hablaba de "parar". Turing preguntaba si una máquina sig
 
 ### Lo que el teorema no dice
 
-**No** dice que nunca se pueda saber si un programa termina. Dice que no hay **un** método que acierte en **todos**<Cita f="mit-toc" loc="clase 8" />. Hay muchos casos fáciles. Si el programa tiene memoria finita y no lee nada de afuera, alcanza con anotar los estados por los que pasa: si repite, no termina<Cita f="mit-toc" loc="clase 10" />.
+**No** dice que nunca se pueda saber si un programa termina. Dice que no hay **un** método que acierte en **todos**<Cita f="mit-toc" loc="clases 8 y 9" />. Hay muchos casos fáciles. Si el programa es determinista, tiene memoria finita y no lee nada de afuera, alcanza con anotar los estados por los que pasa: si repite, no termina<Cita f="mit-toc" loc="clase 10" />.
 
 ```python
 def se_detiene(paso, estado):
@@ -212,13 +218,13 @@ Y ni siquiera hace falta un programa grande para quedarte sin respuesta. Tomá u
 
 ### La tesis de Church-Turing
 
-Church y Turing propusieron, cada uno por su lado, que todo lo que se puede calcular siguiendo un método mecánico se puede calcular con una máquina de Turing<Cita f="sep-tesis" />. No es un teorema: "método mecánico" es una idea intuitiva, así que no se puede demostrar<Cita f="sep-maquinas" loc="§3.2" />. Ojo con las versiones infladas ("la física entera es computable", "el cerebro es una máquina de Turing"): son otras tesis<Cita f="sep-tesis" />.
+Church y Turing propusieron, cada uno por su lado, que todo lo que se puede calcular siguiendo un método mecánico se puede calcular con una máquina de Turing<Cita f="sep-tesis" />. No se la considera un teorema: "método mecánico" es una idea intuitiva y, en sentido estricto, no se puede demostrar<Cita f="sep-maquinas" loc="§3.2" />. Ojo con las versiones infladas ("la física entera es computable", "el cerebro es una máquina de Turing"): son otras tesis<Cita f="sep-tesis" />.
 
 ### Enigma: quién hizo qué
 
 Enigma era una máquina de cifrar alemana. Los primeros en leer su versión militar fueron polacos, a fines de 1932<Cita f="aw-enigma" />. En 1938 construyeron un aparato, la **bomba**, y en julio de 1939 entregaron lo que sabían a británicos y franceses<Cita f="aw-enigma" />.
 
-En Bletchley Park, Turing partió de esa base: en enero de 1940 se reunió en París con los criptólogos polacos, y lo que le contaron le sirvió para diseñar la suya<Cita f="gchq" />. Los cambios alemanes habían dejado obsoleta la bomba polaca, así que atacó de otro modo: con fragmentos de texto que se suponían presentes en el mensaje (*cribs*) y aprovechando que Enigma nunca cifraba una letra como ella misma<Cita f="tnmoc-bombe" />. La **Bombe** británica no descifraba mensajes sola: descartaba configuraciones imposibles hasta dejar unas pocas candidatas a clave del día. Gordon Welchman le sumó un tablero que reducía mucho los falsos candidatos, y la fabricó la British Tabulating Machine Company<Cita f="tnmoc-bombe" />. No la confundas con Colossus, que atacaba otro cifrado, el de Lorenz<Cita f="tnmoc-colossus" />.
+En Bletchley Park, Turing partió de esa base: en enero de 1940 se reunió en París con los criptólogos polacos, y, según GCHQ, lo que le contaron fue clave para diseñar la suya<Cita f="gchq" />. Los cambios alemanes habían dejado obsoleta la bomba polaca, así que atacó de otro modo: con fragmentos de texto que se suponían presentes en el mensaje (*cribs*) y aprovechando que Enigma nunca cifraba una letra como ella misma<Cita f="tnmoc-bombe" />. La **Bombe** británica no descifraba mensajes sola: descartaba configuraciones imposibles hasta dejar unas pocas candidatas a clave del día. Gordon Welchman le sumó un tablero que reducía mucho los falsos candidatos, y la fabricó la British Tabulating Machine Company<Cita f="tnmoc-bombe" />. No la confundas con Colossus, que atacaba otro cifrado, el de Lorenz<Cita f="tnmoc-colossus" />.
 
 "Turing descifró Enigma solo" es falso: hubo un trabajo polaco previo, un equipo grande y cerca de dos mil personas dedicadas a las Bombes, en su mayoría mujeres del servicio naval (WRNS)<Cita f="tnmoc-bombe" />.
 
@@ -228,7 +234,7 @@ En 1950 Turing propuso reemplazar esa pregunta, demasiado vaga, por un juego: un
 
 ### La condena
 
-En 1952 Turing fue condenado por tener relaciones con un hombre, entonces delito. La pena fue lo que hoy se llama castración química, y perdió la habilitación para seguir trabajando en criptografía<Cita f="perdon" />. Para evitar la cárcel tuvo que aceptar inyecciones de estrógeno<Cita f="sep-vida" />. Murió el 7 de junio de 1954, a los 41 años. El gobierno británico habla de suicidio<Cita f="ley-turing" />; su biógrafo Andrew Hodges lo considera lo más probable, y hubo quienes plantearon otras explicaciones<Cita f="sep-vida" />. En 2013 recibió un indulto real<Cita f="perdon" />, y en 2017 se extendió a miles de hombres condenados por las mismas leyes<Cita f="ley-turing" />.
+En 1952 Turing fue condenado por tener relaciones con un hombre, entonces delito. La pena fue lo que hoy se llama castración química, y perdió la habilitación para seguir trabajando en criptografía<Cita f="perdon" />. Para evitar la cárcel tuvo que aceptar inyecciones de estrógeno<Cita f="sep-vida" />. Murió el 7 de junio de 1954, a los 41 años. El gobierno británico habla de suicidio<Cita f="ley-turing" />; su biógrafo Andrew Hodges lo considera lo más probable, y hubo quienes plantearon otras explicaciones<Cita f="sep-vida" />. En 2009 el primer ministro Gordon Brown pidió perdón en nombre del gobierno británico<Cita f="disculpa" />. En 2013 recibió un indulto por la Prerrogativa Real de Clemencia<Cita f="perdon" />, y en 2017 la Policing and Crime Act indultó a título póstumo a miles de hombres condenados por las mismas leyes<Cita f="ley-turing" />.
 
 <Profundizar titulo="El mismo truco sirve para otras preguntas">
 

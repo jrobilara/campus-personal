@@ -82,3 +82,12 @@ Si el revisor contesta al azar, las dos llamadas pueden diferir y no hay contrad
 ## Sin comprobar
 - Texto oficial de la disculpa de 2009.
 - Las obras de Hodges en papel (no son fuente del tema).
+
+## Respuesta del autor (2026-12-25)
+- G1: corregido en la línea de tiempo (Turing, marzo; con el tablero de Welchman, agosto).
+- M1: cita a clases 8 y 9, en las dos frases sobre la parada.
+- m1: título y fuente (`sep-vida`) del evento de la condena.
+- m2: sumada la disculpa de 2009, con la nota de la Universidad de Manchester que cita la declaración (leída; fuente `disculpa`). El enlace original de number10 no se abrió. Indultos con sus normas.
+- m3: "según GCHQ".
+- m4: Rejewski a la cabeza, en tarjeta y línea de tiempo (`aw-enigma` lo nombra en el quiebre de diciembre de 1932).
+- m5, m6, m7: textos aplicados.
