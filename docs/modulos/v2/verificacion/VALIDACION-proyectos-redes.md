@@ -226,3 +226,9 @@ qué queda de un archivo cuando creés que lo borraste. Las horas suponen que in
 **Publicables con estos cambios.** Ninguno es grave. Antes de publicar, los medios: R1, R2, B1 y T1. Aplicados con esta redacción, no hace falta otra vuelta.
 
 Estado: APROBADOS CON ARREGLOS · 9 abiertos (0 graves, 4 medios, 5 menores)
+
+## Cierre (2026-12-25, director)
+
+Los 9 hallazgos: aplicados con el texto exacto (12 reemplazos).
+
+Estado: APROBADA · 0 abiertos

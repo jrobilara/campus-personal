@@ -91,7 +91,7 @@ pasos:
   - id: s-comparar
     titulo: Compará la primera vez con las siguientes
     detalle: |-
-      Poné lado a lado `vez1.txt` y `vez2.txt`, y en Wireshark contá con `tcp.flags.syn == 1 && tcp.flags.ack == 0` cuántas conexiones se abrieron. Lo esperable: la segunda vez el DNS sale más rápido por la caché, pero curl abre otra conexión y repite TCP y TLS; en el pedido doble de una sola corrida hay un solo saludo para dos páginas. Deberías contar 3 conexiones para 4 pedidos, como dio el laboratorio (puede haber más si otro programa usó el 443: filtrá por la IP). Anotá lo que viste, aunque no coincida, y buscá por qué.
+      Poné lado a lado `vez1.txt` y `vez2.txt`, y en Wireshark contá con `tcp.flags.syn == 1 && tcp.flags.ack == 0` cuántas conexiones se abrieron. Lo esperable: la segunda vez el DNS sale más rápido por la caché, pero curl abre otra conexión y repite TCP y TLS; en el pedido doble de una sola corrida hay un solo saludo para dos páginas. Deberías contar 3 conexiones para 4 pedidos, como dio el laboratorio (si otro programa usó el 443 puede haber más; no filtres por una IP, porque el sitio tiene varias y pueden cambiar entre pedidos: contá los ClientHello con `tls.handshake.extensions_server_name == "example.com"`). Anotá lo que viste, aunque no coincida, y buscá por qué.
   - id: s-dibujar
     titulo: Dibujá la línea de tiempo
     detalle: |-
@@ -118,7 +118,7 @@ pasos:
   - id: s-limpiar
     titulo: Compartí el dibujo, no la captura
     detalle: |-
-      `captura.pcap` tiene tu MAC, tus direcciones y los sitios que tocó tu PC en ese rato. No la subas a ningún lado. Para mostrar el trabajo usá el dibujo y la tabla. Si sacás pantallazos, tapá con un rectángulo opaco (no con desenfoque) las columnas Source y Destination, las líneas "Ethernet" e "Internet Protocol" del detalle, el panel de bytes, la columna Info (nombres consultados y SNI), y tu usuario y equipo (terminal, rutas y título). Al terminar: `rm ~/radiografia/captura.pcap`.
+      `captura.pcap` tiene tu MAC, tus direcciones y los sitios que tocó tu PC en ese rato. No la subas a ningún lado. Para mostrar el trabajo usá el dibujo y la tabla. Si sacás pantallazos, tapá con un rectángulo opaco (no con desenfoque) las columnas Source y Destination, las líneas "Ethernet" e "Internet Protocol" del detalle, el panel de bytes, la columna Info (nombres consultados y SNI), tu usuario y equipo (terminal, rutas y título) y el nombre de la placa si empieza con `wlx` o `enx`: lleva la MAC. Al terminar: `rm ~/radiografia/captura.pcap`.
 listoCuando:
   - Tu dibujo explica una carga completa con tus milisegundos, y otra persona puede decir cuál fue el tramo más lento
   - El ida y vuelta del saludo TCP medido en Wireshark y el `tcp − dns` de curl difieren en menos de 5 ms

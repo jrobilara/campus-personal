@@ -1,5 +1,5 @@
 titulo: La red de una oficina, entera, en tu PC
-resumen: Diseñar, montar, defender e investigar una red con VLAN, cortafuegos y VPN dentro de una máquina virtual, sin comprar un solo switch.
+resumen: Diseñar, montar, defender e investigar una red con VLAN, cortafuegos y VPN dentro de una máquina virtual, sin comprar un solo switch. Las horas suponen que intentás cada paso antes de mirar el código.
 area: redes-seguridad
 temas:
   - redes-seguridad/subredes-vlan-y-ruteo
@@ -23,7 +23,7 @@ pasos:
   - id: s-vm
     titulo: "Armá la máquina virtual y avisate qué cuesta"
     detalle: |-
-      Pide administrador dos veces: para instalar un programa de máquinas virtuales (virt-manager o VirtualBox) y `sudo` dentro de la VM. Creá una VM con Ubuntu Server 24.04, 2 CPU, 3 GB de memoria y 25 GB de disco, con red NAT, nunca en modo puente. Tu PC necesita 8 GB o más. Adentro de la VM:
+      Pide administrador dos veces: para instalar un programa de máquinas virtuales (virt-manager o VirtualBox) y `sudo` dentro de la VM. Creá una VM con Ubuntu Server 24.04, 2 CPU, 3 GB de memoria y 25 GB de disco, con red NAT, nunca en modo puente. Al instalar, marcá OpenSSH: desde tu PC entrás con `ssh` para pegar los scripts y sacás archivos con `scp`. En VirtualBox eso pide un reenvío de puertos con IP anfitrión 127.0.0.1 (vacía, queda abierto a tu red). Tu PC necesita 8 GB o más. Adentro de la VM:
       ```
       sudo apt update
       sudo apt install nftables wireguard-tools dnsmasq-base busybox-static \
@@ -31,7 +31,7 @@ pasos:
       mkdir ~/oficina && cd ~/oficina
       systemd-detect-virt --vm && sudo cp /etc/machine-id /etc/laboratorio-oficina
       ```
-      La última línea deja la marca de laboratorio (tiene que imprimir el nombre del virtualizador): sin ella los scripts no hacen nada. No la crees en tu PC. Todo se deshace borrando la VM con su disco. Los scripts se probaron en un espacio aislado de Ubuntu 24.04, no en una VM.
+      La última línea deja la marca de laboratorio (tiene que imprimir el nombre del virtualizador): sin ella los scripts no hacen nada. No la crees en tu PC. Lo de adentro se deshace borrando la VM con su disco; el programa queda en tu PC, y virt-manager deja además una red virtual activa (cómo apagarla, en Seguridad). Los scripts se probaron en un espacio aislado de Ubuntu 24.04, no en una VM.
     fuente: ubuntu-req
   - id: s-plan
     titulo: "Relevá la oficina y hacé el plan de direcciones"
@@ -390,7 +390,7 @@ pasos:
       tcpdump -r pc-admin.pcap -nn | head
       grep -E 'DHCPACK|fw-drop|operador' central-al-aislar.log | less
       ```
-      Escribí `incidente.md`: línea de tiempo con hora y evidencia de cada renglón, qué equipo fue, qué intentó, qué lo frenó, qué no sabés (quién, y si hizo algo dentro de su propia VLAN) y qué cambiarías. Y `LEEME.md` para quien venga después: plan, reglas y cómo levantar todo.
+      En `~/oficina` (la carpeta `evidencia` es de root) escribí `incidente.md`: línea de tiempo con hora y evidencia de cada renglón, qué equipo fue, qué intentó, qué lo frenó, qué no sabés (quién, y si hizo algo dentro de su propia VLAN) y qué cambiarías. Y `LEEME.md` para quien venga después: plan, reglas y cómo levantar todo.
       Comprobá que desde admin ya no abre: `sudo ip netns exec of-adm curl -m3 http://10.10.20.10/` falla. Copiá tus archivos fuera de la VM y terminá:
       ```
       cd ~/oficina && sudo bash red.sh bajar
@@ -406,6 +406,7 @@ seguridad:
   - "Los scripts se niegan a correr fuera de la VM marcada: no crees la marca en tu PC ni les saques el freno"
   - Todo dentro de una VM con red NAT; no la pongas en modo puente ni conectes los espacios de nombres a su placa
   - No abras puertos en tu router; la VPN es entre dos espacios de la misma VM
+  - "virt-manager deja en tu PC una red con reglas, reenvío y un dnsmasq. Al terminar, si no tenés otras VM: `sudo virsh net-destroy default`, `sudo virsh net-autostart default --disable` y reiniciá"
   - Sin malware ni escaneos a equipos ajenos; el ruido del incidente apunta solo a las direcciones fijas del laboratorio
   - Las claves de la VPN y las capturas no se publican ni se suben a un repositorio
 seguir:

@@ -1,5 +1,5 @@
 titulo: Una bóveda para tus notas
-resumen: Guardar notas cifradas con una biblioteca reconocida, comprobar que un byte tocado se nota y entender de qué te protege y de qué no.
+resumen: Guardar notas cifradas con una biblioteca reconocida, comprobar que un byte tocado se nota y entender de qué te protege y de qué no. Las horas suponen que intentás cada paso antes de copiar.
 area: redes-seguridad
 temas:
   - redes-seguridad/criptografia
@@ -130,6 +130,11 @@ pasos:
     detalle: |-
       A continuación, en el mismo archivo. `crear` nunca pisa una que ya existe.
       ```
+      def sin_cambios(datos):   # otra terminal pudo guardar mientras escribías
+          with open(ARCHIVO, "rb") as f:
+              if f.read() != datos:
+                  sys.exit("la bóveda cambió mientras tanto; no guardé: repetí el comando")
+
       def main():
           warnings.simplefilter("error", getpass.GetPassWarning)  # sin eco o nada
           orden = sys.argv[1] if len(sys.argv) == 2 else ""
@@ -154,7 +159,9 @@ pasos:
           if orden == "listar":
               return print("\n".join(sorted(notas)) or "(vacía)")
           if orden == "clave":
-              guardar(sellar(cabeza(pedir_nueva(), llave), llave, notas))
+              cab = cabeza(pedir_nueva(), llave)
+              sin_cambios(datos)
+              guardar(sellar(cab, llave, notas))
               return print("contraseña cambiada; la copia .anterior todavía abre con la vieja")
       ```
   - id: s-comandos-4
@@ -174,6 +181,7 @@ pasos:
               return print(notas[titulo], end="")
           else:
               del notas[titulo]
+          sin_cambios(datos)
           guardar(sellar(cab, llave, notas))
           print("guardado")
 
