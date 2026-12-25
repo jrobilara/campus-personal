@@ -51,3 +51,17 @@ Texto propuesto: reemplazar `<Cita f="scipy-firwin" />` de ese párrafo por `<Ci
 - H1: aplicado con el enunciado propuesto. Con M = 39 repetí las cuentas: desde 150 Hz, −76,7 (Blackman), −68,0 (Hamming) y −37,6 dB (sin ventana).
 - H2: aplicado. Cita a Smith cap. 19, «Phase Response» (https://www.dspguide.com/ch19/4.htm, abierta); `e-retardo-fir` y `t-fase-lineal` pasan a `smith-dsp`.
 - H3: aplicados todos los puntos; «Speed and Precision Comparisons» abierta (ch12/4).
+
+## Cierre de ronda 2 (2026-12-25)
+
+Comprobado sobre el tema (8ee3f97), no sobre la respuesta.
+- H1: cerrado en lo sustancial. Con M = 39, de 150 a 500 Hz: −76,7 (Blackman), −68,0 (Hamming) y −37,6 dB (sin ventana); a 80 Hz, −19,5, −26,8 y −24,2. Queda la redacción de abajo.
+- H2: cerrado. Smith cap. 19, «Phase Response»: simetría → fase lineal, con pendiente según el corrimiento, y el filtro de un polo es de fase no lineal. El (M−1)/2 es ese centro de simetría.
+- H3: cerrado en todos los puntos.
+Vuelto a correr: los dos programas (salidas iguales a las publicadas), KaTeX 36/36, fuentes declaradas y usadas.
+
+**H4 (menor): «en los dos programas» no se entiende** (la frase era mía). El tema tiene dos programas y el otro es el de enteros. `practica.yaml`, `p-ventanas`.
+Actual: «…medí el peor rechazo entre 150 y 500 Hz (no desde 80) en los dos programas, y aparte anotá cuánto deja pasar a 80 Hz.»
+Nuevo: «…medí el peor rechazo entre 150 y 500 Hz (no desde 80) en los tres casos (sin ventana, Blackman y Hamming), todos con M = 39, y aparte anotá cuánto deja pasar cada uno a 80 Hz.»
+
+**Estado del tema: OBSERVADO** (1 abierto, menor).
