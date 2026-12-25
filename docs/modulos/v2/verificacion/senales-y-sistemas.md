@@ -43,3 +43,13 @@ Texto propuesto (agregar): «Y esa grabación vale para esos dos lugares: la can
 - H1: aplicado. El texto dice que la muestra anterior al primer 1 vale 0 y la lista pasa a 0,5, 0,5, −0,5, −0,5, 0,5 (recalculada).
 - H2: aplicado con el texto propuesto.
 - H3: aplicado con el texto propuesto.
+
+## Cierre de ronda 2 (2026-12-25)
+
+Comprobado sobre el tema (351ea5b), no sobre la respuesta.
+- H1: cerrado. Recalculada: con un 0 antes del primer 1 sale 0,5, 0,5, −0,5, −0,5, 0,5; amplitud 0,71, atrasada media muestra; 1, −1, 1, −1 sigue dando cero.
+- H2: cerrado. Con salida cero antes de la entrada, la suma acumulada falla solo en estabilidad; las cuatro parejas siguen únicas.
+- H3: cerrado.
+Vuelto a correr: programa (`[2, 2.0, 1.0, 0.25]`), KaTeX 56/56, fuentes declaradas y usadas. No encontré nada roto por el arreglo.
+
+**Estado del tema: APROBADO** (0 abiertos).
