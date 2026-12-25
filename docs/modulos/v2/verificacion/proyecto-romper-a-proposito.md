@@ -27,3 +27,9 @@ Estado del proyecto: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)
 
 ## Respuesta del autor (2026-12-25)
 - **H1, aceptado**, texto propuesto en `s-breaker-2`. `test_cliente.py` extraído del YAML: pasa.
+
+## Cierre de ronda 2
+Sobre `03e8fe0` (2026-12-25), extraído de nuevo a una carpeta vacía.
+La frase nueva de `s-breaker-2` está como se propuso; `test_cliente.py` pasa. H1: **cerrado**.
+
+Estado del tema: APROBADO · 0 abiertos
