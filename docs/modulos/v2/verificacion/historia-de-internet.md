@@ -58,4 +58,10 @@
 - Actual: `explicacion: 1969, 1972, 1983, 1989 y 1993.`
 - Nuevo: `explicacion: "1969, 1972, 1983, 1989 (propuesta del CERN) y 1993 (software al dominio público)."`
 
+## Respuesta del autor (ronda 1)
+- H1: reescrito; dice que el dato sale de un texto de la propia institución y ya no afirma «la primera comunicación en red».
+- H2, H3, H4, H6: corregidos.
+- H5: corregido con Lemelson-MIT (abierta: correo entre máquinas en 1971), fuente nueva `lemelson`.
+- `ordenar` `e-orden-hitos-red`: intercambié 1-2 (1969/1972), 2-3 (1972/1983), 3-4 (1983/1989) y 4-5 (1989/1993): ningún intercambio es defendible.
+
 Estado del tema: OBSERVADO · 6 abiertos

@@ -19,6 +19,11 @@ fuentes:
     titulo: "A Brief History of the Internet"
     edicion: "Internet Society, 1997"
     url: https://www.internetsociety.org/internet/history-internet/brief-history-internet/
+  - id: lemelson
+    tipo: doc-oficial
+    autor: Lemelson-MIT Program
+    titulo: "Ray Tomlinson"
+    url: https://lemelson.mit.edu/resources/ray-tomlinson
   - id: cerf-kahn
     tipo: articulo
     autor: Vinton G. Cerf y Robert E. Kahn
@@ -98,7 +103,7 @@ Una llamada telefónica clásica reserva un camino entero para vos mientras dura
 
 <Analogia titulo="Postales en vez de un tubo propio">
 
-En lugar de tender un tubo entre tu casa y la de otra persona, mandás postales numeradas por el correo de siempre. Cada una puede tomar un recorrido distinto y al final se ordenan. La analogía se queda corta en el tiempo: acá las «postales» viajan en milisegundos, y si una se pierde se vuelve a mandar.
+En lugar de tender un tubo entre tu casa y la de otra persona, mandás postales numeradas por el correo de siempre. Cada una puede tomar un recorrido distinto y al final se ordenan. La analogía se queda corta en el tiempo: acá las «postales» viajan en milisegundos, y si una se pierde la red no avisa: el que necesita todo completo (como TCP) se encarga de volver a mandarla.
 
 </Analogia>
 
@@ -111,7 +116,7 @@ Con varios caminos posibles, la red no depende de un único cable. Probalo con e
   titulo="Una red mallada"
 />
 
-No hay ninguno: cada barrio tiene al menos dos salidas. Colinas es el último porque es el único a tres tramos de Puerto.
+No hay ninguno: todo tramo forma parte de alguna vuelta cerrada, así que si se corta queda otro camino. Colinas es el último porque es el único a tres tramos de Puerto.
 
 <SimLineaTiempo
   consigna="Avanzá hasta 1983 y leé «Se apoya en». ¿Cuántos años pasaron entre el primer mensaje y el cambio a TCP/IP?"
@@ -121,12 +126,12 @@ No hay ninguno: cada barrio tiene al menos dos salidas. Colinas es el último po
     { id: "baran", anio: 1964, titulo: "Baran, en RAND", detalle: "Redes de paquetes para comunicar voz de forma segura en el ámbito militar. Un estudio aparte de ARPANET.", f: "leiner" },
     { id: "davies", anio: 1967, titulo: "Davies y Scantlebury, en el NPL británico", detalle: "Presentan su idea de red de paquetes. De su trabajo se tomó la palabra «paquete».", f: "leiner" },
     { id: "arpanet", anio: 1969, fecha: "29 de octubre de 1969", titulo: "Primer mensaje en ARPANET", detalle: "De UCLA a SRI: llegan la «l» y la «o» de «login» y el sistema se cae.", conecta: ["kleinrock", "davies"], f: "ucla" },
-    { id: "correo", anio: 1972, titulo: "Correo electrónico", detalle: "Ray Tomlinson, en BBN, escribe el programa básico para mandar y leer mensajes. Pasa a ser la gran aplicación de la red.", conecta: ["arpanet"], f: "leiner" },
+    { id: "correo", anio: 1972, titulo: "Correo electrónico", detalle: "Ray Tomlinson, en BBN, ya había mandado correo entre máquinas en 1971; en 1972 escribe el programa básico para mandar y leer. Pasa a ser la gran aplicación.", conecta: ["arpanet"], f: "lemelson" },
     { id: "tcp", anio: 1974, titulo: "Cerf y Kahn publican TCP", detalle: "Un protocolo para unir redes distintas, con equipos intermedios llamados gateways.", conecta: ["arpanet"], f: "cerf-kahn" },
     { id: "corte", anio: 1983, fecha: "1 de enero de 1983", titulo: "ARPANET cambia a TCP/IP", detalle: "Todas las computadoras de la red dejan el protocolo anterior, NCP, en una fecha fijada de antemano.", conecta: ["tcp"], f: "rfc801" },
     { id: "dns", anio: 1983, fecha: "noviembre de 1983", titulo: "Nombres de dominio (DNS)", detalle: "Paul Mockapetris define un sistema de nombres repartido, en lugar de una sola tabla con todas las computadoras.", f: "rfc882" },
     { id: "ietf", anio: 1986, titulo: "Nace la IETF", detalle: "El grupo abierto donde se escriben los estándares de Internet.", f: "ietf" },
-    { id: "nicar", anio: 1987, titulo: "NIC Argentina", detalle: "Nace con el proyecto de informatización de la Cancillería, que entabla la primera comunicación en red del país, según su presentación.", f: "nic-ar" },
+    { id: "nicar", anio: 1987, titulo: "NIC Argentina", detalle: "Surge en la Cancillería, cuando esta se informatizaba, según la propia institución.", f: "nic-ar" },
     { id: "web", anio: 1989, fecha: "marzo de 1989", titulo: "Propuesta de la web", detalle: "Tim Berners-Lee propone en el CERN un sistema de documentos enlazados para no perder información.", conecta: ["corte"], f: "propuesta" },
     { id: "publico", anio: 1993, fecha: "30 de abril de 1993", titulo: "La web pasa al dominio público", detalle: "El CERN libera el software de la World Wide Web.", conecta: ["web"], f: "cern" },
     { id: "comercial", anio: 1995, fecha: "abril de 1995", titulo: "Red troncal privada", detalle: "Estados Unidos deja de financiar la troncal académica NSFNET; el tránsito nacional queda en empresas privadas.", conecta: ["corte"], f: "leiner" }
@@ -155,13 +160,13 @@ Escribir números era incómodo y una sola tabla de nombres no escalaba. El **DN
 
 ### Internet no es la web
 
-**Internet** es la red que transporta paquetes. La **web** es una de las cosas que corren encima: documentos enlazados. Berners-Lee la propuso en 1989 para que el CERN no perdiera información cuando la gente cambiaba de puesto<Cita f="propuesta" />. En 1993 el CERN puso el software en el dominio público<Cita f="cern" />. El correo es anterior a la web por más de quince años<Cita f="leiner" />.
+**Internet** es la red que transporta paquetes. La **web** es una de las cosas que corren encima: documentos enlazados<Cita f="leiner" />. Berners-Lee la propuso en 1989 para que el CERN no perdiera información cuando la gente cambiaba de puesto<Cita f="propuesta" />. En 1993 el CERN puso el software en el dominio público<Cita f="cern" />. El correo es anterior a la web por más de quince años<Cita f="leiner" />.
 
 ### De la universidad a la calle
 
 El correo fue durante más de diez años el uso más grande de la red<Cita f="leiner" />. La salida al mundo comercial no fue un interruptor. La troncal académica de Estados Unidos, NSFNET, prohibía el uso que no fuera de investigación y educación, y eso empujó a que crecieran redes privadas. En abril de 1995 dejó de financiarse y ese dinero pasó a redes regionales, que compraron la conexión a empresas<Cita f="leiner" />.
 
-En la Argentina, la presentación de NIC Argentina cuenta que nació en 1987 con el proyecto de informatización de la Cancillería, que entabló la primera comunicación en red del país<Cita f="nic-ar" />. Es la palabra de la propia institución: tomala como su relato.
+El registro de los dominios .ar arranca en 1987 en la Cancillería, mientras esta se informatizaba<Cita f="nic-ar" />. El dato sale de un texto de la propia institución; no encontramos una segunda fuente sólida que lo cuente completo.
 
 ### Por dónde viaja
 
