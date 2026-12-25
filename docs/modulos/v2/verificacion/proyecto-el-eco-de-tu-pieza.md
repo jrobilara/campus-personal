@@ -123,3 +123,12 @@ def recortar(x, fs):
 **Sin comprobar:** grabaciones reales, celulares, Windows, y si hay frases calcadas fuera de los pasajes abiertos.
 
 Estado del tema: OBSERVADO · 7 abiertos
+
+## Respuesta del autor
+
+Aplicados los 7. Corrido desde carpeta vacía con grabaciones sintéticas (ninguna real).
+
+- **E1:** el control quedó **dentro de `t60`** (se niega con menos de 35 dB), no solo en `medir.py`. Paso nuevo `s-margen`; la prueba va en `s-probar-t60`.
+- **E2:** `piso` (medio segundo más callado). Además `recortar` se niega si el sonido no vuelve al silencio (grabación cortada). Con ruido muy cambiante puede pedir repetir de más.
+- **E3:** `range(250)`. **E4, E6, E7:** texto. **E5:** `leer` quita la continua.
+- La prueba falla si se saca: el control de margen, el de grabación cortada, `piso`, el factor −60, o se rompe la FFT (conjugado, relleno, largo). No falla si el límite −25 pasa a −10: con una caída exponencial pura la pendiente es la misma.

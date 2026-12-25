@@ -13,7 +13,7 @@ dificultad: intermedio
 materiales:
   - { nombre: "Celular o grabador que exporte WAV PCM de 16 bits y deje apagar la reducción de ruido y el volumen automático" }
   - { nombre: "Un globo, o dos tablitas de madera para golpear", nota: "El golpe tiene que ser corto y fuerte" }
-  - { nombre: "PC con Python 3.10 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
+  - { nombre: "PC con Python 3.12 o posterior", nota: "Solo biblioteca estándar. Probado en Linux con 3.12.3, no en Windows" }
   - { nombre: "Auriculares o parlante para escuchar el resultado" }
 prerrequisitos:
   - "Escribir funciones y listas en Python y correr un archivo desde la terminal"
@@ -37,7 +37,7 @@ pasos:
   - id: s-wav
     titulo: "Leé y escribí archivos WAV"
     detalle: |-
-      Poné los WAV en una carpeta y creá ahí `eco.py`. `leer` devuelve una lista de números entre −1 y 1 y la frecuencia de muestreo; si el archivo es estéreo toma un solo canal. `guardar` hace el camino inverso y recorta lo que se pase.
+      Poné los WAV en una carpeta y creá ahí `eco.py`. `leer` devuelve una lista de números entre −1 y 1 y la frecuencia de muestreo; si es estéreo toma un solo canal, y le quita el nivel continuo. `guardar` hace el camino inverso y recorta lo que se pase.
 
       `eco.py`:
 
@@ -52,7 +52,9 @@ pasos:
               crudo = array.array("h", w.readframes(w.getnframes()))
           if sys.byteorder == "big":
               crudo.byteswap()
-          return [v / 32768 for v in crudo[::canales]], fs
+          x = [v / 32768 for v in crudo[::canales]]
+          media = sum(x) / len(x)
+          return [v - media for v in x], fs
 
       def guardar(ruta, x, fs):
           datos = array.array("h", (round(max(-1.0, min(1.0, v)) * 32767) for v in x))
@@ -68,25 +70,29 @@ pasos:
   - id: s-recortar
     titulo: "Recortá cada golpe"
     detalle: |-
-      Antes del golpe hay silencio y después del eco, ruido: los dos sobran. `rms` mide el valor eficaz de un tramo. `recortar` quita el nivel continuo, arranca 1 ms antes de la primera muestra que llega a un cuarto del pico, avanza de a 50 ms mientras el tramo siga a más del doble del ruido (el de los últimos 0,5 s) y apaga suavemente el final.
+      El silencio de antes y el ruido de después sobran. `rms` mide el valor eficaz de un tramo y `piso`, el ruido: el medio segundo más callado, para que no cuenten tus pasos al parar la grabación. `recortar` arranca 1 ms antes de la primera muestra que llega a un cuarto del pico, avanza de a 50 ms mientras el tramo supere el doble del ruido, y apaga suave el final. Si la grabación termina antes, avisa.
 
-      Agregá al final de `eco.py`:
+      `eco.py`:
 
       ```python
       def rms(x):
           return math.sqrt(sum(v * v for v in x) / len(x))
 
+      def piso(x, fs):
+          a = fs // 2
+          return min(rms(x[i:i + a]) for i in range(0, len(x) - a + 1, fs // 10))
+
       def recortar(x, fs):
-          media = sum(x) / len(x)
-          x = [v - media for v in x]
           pico = max(abs(v) for v in x)
           inicio = next(i for i, v in enumerate(x) if abs(v) >= 0.25 * pico)
           inicio = max(0, inicio - fs // 1000)
-          ruido = rms(x[-fs // 2:])
+          ruido = piso(x, fs)
           ancho = fs // 20
           fin = inicio + ancho
           while fin + ancho <= len(x) and rms(x[fin:fin + ancho]) > 2 * ruido:
               fin += ancho
+          if fin + ancho > len(x):
+              raise ValueError("no vuelve al silencio: ¿grabación cortada?")
           respuesta = x[inicio:fin]
           cola = min(ancho, len(respuesta))
           for i in range(cola):
@@ -169,7 +175,7 @@ pasos:
 
       ```python
       azar = random.Random(7)
-      a = [azar.uniform(-1, 1) for _ in range(300)]
+      a = [azar.uniform(-1, 1) for _ in range(250)]
       b = [azar.uniform(-1, 1) for _ in range(77)]
       casi(eco.convolucion_fft(a, b), eco.convolucion(a, b))
       casi(eco.convolucion_fft(X, [0, 0, 1]), [0, 0] + X)
@@ -201,12 +207,25 @@ pasos:
       ```
 
       Corré `python3 escuchar.py`.
+  - id: s-margen
+    titulo: "¿Hay margen sobre el ruido?"
+    detalle: |-
+      Con un golpe flojo o mucho ruido, la cuenta del paso que sigue igual devuelve un número, y es falso. `margen` dice cuántos dB sobresale del ruido el tramo de 10 ms más fuerte del golpe. Vas a exigir 35 o más.
+
+      `eco.py`:
+
+      ```python
+      def margen(respuesta, fs, ruido):
+          paso = fs // 100
+          pico = max(rms(respuesta[i:i + paso]) for i in range(0, len(respuesta), paso))
+          return 20 * math.log10(pico / ruido)
+      ```
   - id: s-t60
     titulo: "Medí cuánto tarda en apagarse"
     detalle: |-
-      El tiempo de reverberación es lo que tarda el eco en caer 60 dB. Casi nunca hay tanto margen: se mide de −5 a −25 dB y se extrapola. `caida` usa la integral de Schroeder (para cada instante, la energía que todavía falta, sin el ruido), una curva más lisa que la onda. `t60` la pasa a dB, ajusta una recta por mínimos cuadrados y calcula cuánto tardaría en bajar 60.
+      El tiempo de reverberación es lo que tarda el eco en caer 60 dB. Se mide de −5 a −25 dB (T20, de oficio) y se extrapola. `caida` usa la integral de Schroeder (la energía que todavía falta en cada instante, sin el ruido), una curva más lisa que la onda. `t60` se niega si falta margen; si no, ajusta una recta por mínimos cuadrados.
 
-      Agregá a `eco.py`:
+      `eco.py`:
 
       ```python
       def caida(respuesta, ruido):
@@ -217,12 +236,13 @@ pasos:
           return quedan
 
       def t60(respuesta, fs, ruido):
+          m = margen(respuesta, fs, ruido)
+          if m < 35:
+              raise ValueError(f"solo {m:.0f} dB sobre el ruido: golpe más fuerte o menos ruido")
           e = caida(respuesta, ruido)
           db = [10 * math.log10(v / e[0]) for v in e]
           a = next(i for i, d in enumerate(db) if d <= -5)
-          b = next((i for i, d in enumerate(db) if d <= -25), None)
-          if b is None:
-              raise ValueError("no baja 25 dB: golpe más fuerte o lugar más callado")
+          b = next(i for i, d in enumerate(db) if d <= -25)
           t = [i / fs for i in range(a, b)]
           mt, md = sum(t) / len(t), sum(db[a:b]) / (b - a)
           pendiente = (sum((x - mt) * (d - md) for x, d in zip(t, db[a:b]))
@@ -230,37 +250,57 @@ pasos:
           return -60 / pendiente
       ```
     fuente: edc
-  - id: s-tabla
-    titulo: "Probá la medición y armá la tabla"
+  - id: s-probar-t60
+    titulo: "Probá que mide bien, y que sabe negarse"
     detalle: |-
-      Antes de creerle a la medición, probala con un eco inventado de duración conocida. Agregá a `prueba.py`:
+      `golpe` inventa una grabación con un eco de duración conocida. La prueba exige acertar con poco ruido, también con pasos al final, y que se niegue con mucho ruido, cortada o sin golpe.
 
       `prueba.py`:
 
       ```python
+      def golpe(real, ruido, fs=8000):
+          x = [azar.gauss(0, ruido) for _ in range(fs)]
+          x += [azar.gauss(0, 0.3) * 10 ** (-3 * i / fs / real) + azar.gauss(0, ruido)
+                for i in range(int(1.5 * fs))]
+          return x + [azar.gauss(0, ruido) for _ in range(fs)]
+
+      def medir(x, fs=8000):
+          return eco.t60(eco.recortar(x, fs), fs, eco.piso(x, fs))
+
+      pasos = [azar.gauss(0, 0.05) for _ in range(800)]
       for real in (0.3, 0.8):
-          fs = 8000
-          x = [azar.gauss(0, 0.3) * 10 ** (-3 * i / fs / real) + azar.gauss(0, 0.001)
-               for i in range(int(1.5 * fs))]
-          x += [azar.gauss(0, 0.001) for _ in range(fs)]
-          medido = eco.t60(eco.recortar(x, fs), fs, eco.rms(x[-fs // 2:]))
-          assert abs(medido - real) < 0.1 * real, (real, medido)
+          for x in (golpe(real, 0.001), golpe(real, 0.003), golpe(real, 0.001) + pasos):
+              assert abs(medir(x) - real) < 0.1 * real, (real, medir(x))
+      malas = [golpe(0.8, 0.01), golpe(0.8, 0.1), golpe(0.8, 0.001)[:10000],
+               [azar.gauss(0, 0.01) for _ in range(16000)]]
+      for x in malas:
+          try:
+              print("midió", medir(x))
+          except ValueError:
+              continue
+          raise AssertionError("tenía que negarse")
       print("t60: bien")
       ```
+  - id: s-tabla
+    titulo: "Armá la tabla de tus lugares"
+    detalle: |-
+      `medir.py` muestra el tiempo de cada lugar, o por qué no se puede medir.
 
-      Después, `medir.py`:
+      `medir.py`:
 
       ```python
       import eco
 
       for lugar in ["bano", "escalera", "cocina"]:
-          x, fs = eco.leer(f"golpe_{lugar}.wav")
-          t = eco.t60(eco.recortar(x, fs), fs, eco.rms(x[-fs // 2:]))
-          print(f"{lugar:10} {t:.2f} s")
+          try:
+              x, fs = eco.leer(f"golpe_{lugar}.wav")
+              t = eco.t60(eco.recortar(x, fs), fs, eco.piso(x, fs))
+              print(f"{lugar:10} {t:.2f} s")
+          except ValueError as error:
+              print(f"{lugar:10} repetir: {error}")
       ```
 
-      Corré `python3 medir.py` y armá una tabla: lugar, volumen aproximado (largo × ancho × alto), qué hay en las paredes y tiempo medido. Repetí el golpe dos veces por lugar: la diferencia entre ambos es tu incertidumbre.
-    fuente: edc
+      Corré `python3 medir.py`. Si pide repetir, grabá de nuevo. Armá una tabla: lugar, volumen aproximado (largo × ancho × alto), qué hay en las paredes y tiempo medido. Hacé un segundo golpe en cada lugar (renombrá el archivo anterior para no perderlo) y volvé a correrlo: la diferencia es tu incertidumbre.
   - id: s-ciego
     titulo: "La prueba a ciegas"
     detalle: |-
@@ -281,7 +321,7 @@ pasos:
 
       Corré `python3 ciego.py`. La otra persona, que conoce los lugares, escucha los tres archivos con los ojos cerrados (volumen bajo) y dice cuál es cuál. Al azar, acertar los tres sale una de cada seis veces: corré `ciego.py` otra vez y repetí.
 listoCuando:
-  - "`python3 prueba.py` imprime los tres «bien», y falla si rompés la convolución por FFT"
+  - "`python3 prueba.py` imprime los tres «bien», y falla si rompés la convolución por FFT o el control de margen"
   - "Otra persona asigna los tres lugares a los archivos a, b y c sin errores en dos sorteos seguidos"
   - "Tenés una tabla con el tiempo de reverberación medido en los tres lugares, dos veces cada uno"
 seguridad:
