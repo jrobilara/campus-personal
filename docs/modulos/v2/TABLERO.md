@@ -14,12 +14,13 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 23:15; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Informática 7-9, corrigiendo (1-6 aprobados) | contenido/informatica | autor a185a6ebd99bdce0e · verif. a3503d13ed12f02e0 | ronda 2; validación Opus del área entera |
-| Proyectos de energía (4), ronda 2 | contenido/energia | verif. a7c2d7627262aaa74 · autor ac43a8ddaed3aafbd | seguridad con Opus; publicar energía |
-| Redes 1-3, verificando | contenido/redes | verif. a0cbfdc0e3f936704 · autor a031b2d21dc4cc8bc | corregir |
-| Redes 4-5, verificando | contenido/redes | verif. "Verificar redes b" · autor aa16104b0575ce394 | corregir |
+| Informática: los 9 APROBADOS por contraste; validación Opus del área | contenido/informatica | acc68771d5d92b620 | aplicar sus arreglos por script y publicar |
+| Energía: 9 temas y 4 proyectos APROBADOS; seguridad de los proyectos con Opus | contenido/energia (cobertura ya encendida) | a07ae86088758be87 | aplicar arreglos, e2e completo, publicar |
+| Redes 1-3, corrigiendo | contenido/redes | autor a031b2d21dc4cc8bc · verif. a0cbfdc0e3f936704 | ronda 2 |
+| Redes 4-5, verificando | contenido/redes | verif. ae30936bfce9d1497 · autor aa16104b0575ce394 | corregir |
 | Redes 6-7, verificando | contenido/redes | verif. ae626e56f87deaf4a · autor a4d804d95c7de5410 | corregir |
 
+`energia-centro-de-datos` no tiene proyecto propio: lo cubre `laboratorio-en-una-pc-vieja` (servidores). Hasta que exista, energia no entra en la lista `proyectos` de cobertura.
 Energía e informática ya tienen main mergeado y compilan en estricto (24/12, 21:55).
 
 ## Tramo 1: PUBLICADO (24/12, 21:39, 5c0c89c)
