@@ -146,7 +146,7 @@ export default function ModoDescenso({ funcion, x0: x0Prop = 3, tasa: tasaProp =
         { clave: 'factor', etiqueta: 'Factor |1 − tasa·f″|', valor: numLectura(factor, 2) },
       ]} />
       <p className="sim-nota">
-        Si el factor es menor que 1 cada paso achica la distancia al mínimo; si es mayor que 1 la agranda y el descenso se dispara.
+        Cerca de un mínimo, si el factor es menor que 1 cada paso achica la distancia; si es mayor que 1 la agranda y el descenso se dispara. Lejos del mínimo, el factor solo no alcanza para saberlo.
         {paso >= pasosMax && ` Llegaste al máximo de ${pasosMax} pasos: reiniciá para probar de nuevo.`}
       </p>
     </div>

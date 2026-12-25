@@ -16,16 +16,15 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 |---|---|---|---|
 | Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
-| Redes: 7 temas y 4 proyectos, SUBIDO a main (d557892); prueba en vivo corriendo | main | director | mirar resultado |
-| IA: 6 temas validados por Opus; 4 proyectos escribiéndose | contenido/ia (ya tiene main con informática) | a46516bccb9e770dc | verificar, Opus, cobertura, publicar |
-| Ampliación: APROBADOS mate-física (7), datos (3), combinatoria, ANOVA, software (6) | contenido/ampliacion | — | validación Opus |
-| Ampliación: APIs, datos distribuidos, scripting, virtualización, en ronda 2 | contenido/ampliacion | verif. a73d6030e958652ab · autor a3192b4d2b2796085 | cerrar |
-| Ampliación: Monte Carlo, soporte remoto, activos, en ronda 2 | contenido/ampliacion | verif. a1f719f2994f135b7 · autor a74720cf343ffe70b | cerrar; después traer main a la rama |
-| Cultura general 1, 2, 3 y 8, escribiéndose | contenido/cultura | a50190af44f9794d9 | verificar |
-| Cultura general 4 a 7, escribiéndose | contenido/cultura | a988fad823064fad5 | verificar |
+| Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
+| Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
+| Proyectos de datos y probabilidad (6), escribiéndose | contenido/ampliacion | ad9c1fa4a9dc62a31 | verificar |
+| Proyectos de servidores y soporte (6), ESCRITOS, sin contraste | contenido/ampliacion | autor a31bf6d740006b267 | lanzar verificador (mirar: laboratorio sin máquina real, frase del backup, `grabar.sh`) |
+| IA: 6 temas validados; 4 proyectos OBSERVADOS (1 grave, 6 medios), main traído, área armada en borrador | contenido/ia | reactivar autor a46516bccb9e770dc al renovar el cupo; verif. a4db0c3bdb2e08eff | corregir, ronda 2, Opus de proyectos, cobertura, publicar |
+| Cultura general 1 a 8: APROBADOS, área armada en borrador, capturas y enlaces bien, main traído | contenido/cultura | — | validación Opus |
 
-EN COLA: validación Opus de la ampliación (partir en 2) · proyectos de las áreas de v1 y software · cultura general 9 y 10 (piden campos-electromagneticos) · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
-Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos). Arreglo chico de app pendiente: `sinFormato` (src/lib/texto-corto.ts) borra los $ de código en los nombres accesibles.
+EN COLA: contraste de proyectos de servidores y soporte · proyectos de arquitecturas, matemática y software (9) · cultura general 9 y 10 · proyectos de cultura · validación Opus de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
+Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos) y build con CAMPUS_ESTRICTO=1.
 
 Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).
 Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).

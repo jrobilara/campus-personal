@@ -251,3 +251,8 @@ Forzar un envío puede borrar del remoto commits ajenos; se recuperan solo si al
 Hallazgos nuevos: ninguno.
 
 **Estado del tema: APROBADO · 0 abiertos**
+
+## Cierre final (2026-12-25, director)
+El build estricto pide un simulador en la intuición (I8): el que ya estaba en la parte formal pasó ahí, con la explicación de *pipeline* delante. El simulador y su consigna no cambiaron.
+
+Estado del tema: APROBADO · 0 abiertos
