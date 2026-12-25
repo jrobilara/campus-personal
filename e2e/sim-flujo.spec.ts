@@ -146,6 +146,7 @@ test.describe('SimFlujo · cola', () => {
   });
 
   test('tickets: con 40 % resuelto con la base de conocimiento la espera media baja, y se cuentan los fuera de SLA', async ({ page }) => {
+    test.slow(); // recorrido largo: con la PC cargada roza los 45 s
     const fig = await abrir(page, 'Cola de tickets');
     await expect(fig.locator('[data-lectura="fuera-de-sla"]')).toBeVisible();
     await correr(fig, 8);
