@@ -31,6 +31,7 @@ export default function PanelAjustes() {
   const [hayCopia, setHayCopia] = useState(false);
   const [textoReiniciar, setTextoReiniciar] = useState('');
   const [confirmaHuerfanos, setConfirmaHuerfanos] = useState(false);
+  const [confirmaDeshacer, setConfirmaDeshacer] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
 
   useEffect(() => { void hayCopiaPrevia(almacenIdb).then(setHayCopia); }, [progreso]);
@@ -91,6 +92,7 @@ export default function PanelAjustes() {
     setMensaje({ tipo: 'ok', texto: 'Listo: importé el progreso. Si te equivocaste de archivo, podés deshacer la importación.' });
   }
   async function deshacer() {
+    setConfirmaDeshacer(false);
     let ok: boolean;
     try { ok = await deshacerImportacion(almacenIdb); } catch (e) { fallo(e); return; }
     await avisarCambioExterno();
@@ -146,8 +148,17 @@ export default function PanelAjustes() {
           <button type="button" className="btn btn-marca" onClick={exportar}>Exportar progreso</button>
           <button type="button" className="btn" onClick={() => archivo.current?.click()}>Importar progreso</button>
           <input ref={archivo} className="archivo-oculto" type="file" accept="application/json,.json" onChange={elegirArchivo} data-testid="archivo-importar" aria-label="Archivo de progreso a importar" tabIndex={-1} />
-          {hayCopia && <button type="button" className="btn" onClick={deshacer}>Deshacer la importación</button>}
+          {hayCopia && <button type="button" className="btn" onClick={() => setConfirmaDeshacer(true)}>Deshacer la importación</button>}
         </div>
+        {hayCopia && confirmaDeshacer && (
+          <div className="aviso info" data-testid="confirmar-deshacer" role="alertdialog" aria-label="Confirmar que se deshace la importación">
+            <p>Volvés al progreso que tenías antes de importar. Lo que estudiaste desde entonces se pierde, y no hay vuelta atrás.</p>
+            <div className="fila-acciones">
+              <button type="button" className="btn btn-peligro" onClick={deshacer}>Sí, deshacer</button>
+              <button type="button" className="btn" onClick={() => setConfirmaDeshacer(false)} autoFocus>Cancelar</button>
+            </div>
+          </div>
+        )}
         {pendiente && (
           <div className="aviso info" data-testid="confirmar-importacion" role="alertdialog" aria-label="Confirmar importación">
             <p>
