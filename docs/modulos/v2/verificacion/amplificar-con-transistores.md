@@ -36,3 +36,8 @@
 **H4 (menor): LM386 incompleto para armarlo.** El circuito típico lleva además 10 Ω en serie con 0,05 µF de la salida a masa (figura 9-1). Proponer agregar: «más 10 Ω y 0,05 µF en serie de la salida a masa, y un parlante que aguante la potencia (mirá su hoja)».
 
 **Estado del tema: OBSERVADO · 4 abiertos**
+
+
+## Respuesta del autor
+
+Aplicados H1 a H4. H1: se agregó además el capacitor de puente calculado (470 µF: 3,4 Ω a 100 Hz y 17 Ω a 20 Hz contra r'e = 32,5 Ω, unos −1 dB a 20 Hz) y la ganancia sin capacitor (−4,5); el ejercicio `e-amp-ganancia` aclara que la resistencia de emisor va puenteada.

@@ -132,7 +132,7 @@ Una etapa que "tiene ganancia 145" en el papel, con un parlante de 8 Ω colgado 
 
 ### Polarizar sin depender de β
 
-La relación entre corriente de colector y de base, $\beta$ (o $h_{FE}$ en la hoja), varía muchísimo entre piezas. En el 2N3904, a 10 mA va de 100 a 300<Cita f="onsemi-3904" />.
+La relación entre corriente de colector y de base, $\beta$ (o $h_{FE}$ en la hoja), varía muchísimo entre piezas. En el 2N3904, a 10 mA va de 100 a 300 (a 1 mA la hoja baja el mínimo a 70)<Cita f="onsemi-3904" />.
 
 **Forma frágil:** una sola resistencia de 1,2 MΩ desde los 9 V a la base. La corriente de base es $(9-0{,}7)/1{,}2\,M\Omega = 6{,}9$ µA y $I_C = \beta I_B$. Con un colector de 4,7 kΩ:
 
@@ -141,7 +141,7 @@ La relación entre corriente de colector y de base, $\beta$ (o $h_{FE}$ en la ho
 | 100 | 0,69 mA | 5,7 V |
 | 300 | 2,1 mA | no llega: el transistor satura |
 
-**Forma firme:** divisor de 47 kΩ y 10 kΩ en la base y una resistencia de 1 kΩ en el emisor. La del emisor se corrige sola: si la corriente sube, sube la tensión del emisor, queda menos tensión entre base y emisor y la corriente vuelve<Cita f="fiore-semi" loc="cap. 5, divisor de tensión" />. Haciendo las cuentas con $V_{BE} = 0{,}7$ V y el equivalente de Thévenin del divisor (1,58 V y 8,2 kΩ), la corriente de colector queda entre 0,80 mA ($\beta = 100$) y 0,85 mA ($\beta = 300$). El colector queda cerca de 5,2 V, en el medio.
+**Forma firme:** divisor de 47 kΩ y 10 kΩ en la base y una resistencia de 1 kΩ en el emisor. La del emisor se corrige sola: si la corriente sube, sube la tensión del emisor, queda menos tensión entre base y emisor y la corriente vuelve<Cita f="fiore-semi" loc="§5.4 y §5.5, Emitter Feedback Bias" />. Haciendo las cuentas con $V_{BE} = 0{,}7$ V y el equivalente de Thévenin del divisor (1,58 V y 8,2 kΩ), la corriente de colector queda entre 0,80 mA ($\beta = 100$) y 0,85 mA ($\beta = 300$). El colector queda cerca de 5,2 V, en el medio.
 
 ### Pequeña señal: la recta tangente
 
@@ -166,6 +166,8 @@ La señal entra por la base y sale por el colector, invertida<Cita f="fiore-semi
 $r_C$ es la resistencia de colector **en paralelo con la carga**, y $r_E$ la parte de la resistencia de emisor que no está puenteada con un capacitor<Cita f="fiore-semi" loc="§7.3, ec. 7.4" />. Con $r_E = 0$ es $-g_m r_C$, despreciando la resistencia de salida del propio transistor.
 
 </Formula>
+
+Para la señal, la resistencia de 1 kΩ del emisor se puentea con un capacitor grande, por ejemplo **470 µF** (columna «sin $r_E$»); en la columna de 100 Ω se parte en 100 + 900 Ω y se puentea solo la de 900 Ω. La cuenta del capacitor: tiene que valer poco al lado de $r'_e$. Con 470 µF la reactancia $1/(2\pi f C)$ es 3,4 Ω a 100 Hz, contra 32,5 Ω, y 17 Ω a 20 Hz, donde la ganancia cae alrededor de 1 dB. Sin ese capacitor, con el 1 kΩ entero, la ganancia sin carga sería apenas $-4700/1032{,}5 \approx -4{,}5$.
 
 Con $R_C = 4{,}7$ kΩ y $r'_e = 32{,}5$ Ω:
 
@@ -202,7 +204,7 @@ Dos transistores que comparten una misma corriente de cola (*tail*) forman un **
 
 En clase B pura, los dos transistores no conducen hasta que la señal supera unos ±0,7 V, y esa zona muerta deforma sobre todo las señales chicas<Cita f="fiore-semi" loc="cap. 9, distorsión de cruce" />. La clase AB la corrige dándoles una corriente de reposo chica, típicamente con dos diodos, que imitan la juntura base-emisor mejor que un par de resistencias<Cita f="fiore-semi" loc="cap. 9, clase AB" />.
 
-Para escuchar algo sin diseñar la salida, existe el integrado: el **LM386** trabaja de 4 a 12 V, trae ganancia 20 (ajustable hasta 200), maneja cargas de 4 a 32 Ω y en la aplicación típica entrega al parlante a través de un capacitor de 250 µF<Cita f="ti-lm386" loc="§9.2.1" />. Con un parlante de 8 Ω y pilas, empezá con el volumen bajo y sin auriculares.
+Para escuchar algo sin diseñar la salida, existe el integrado: el **LM386** trabaja de 4 a 12 V, trae ganancia 20 (ajustable hasta 200), maneja cargas de 4 a 32 Ω y en la aplicación típica entrega al parlante a través de un capacitor de 250 µF, más 10 Ω y 0,05 µF en serie de la salida a masa<Cita f="ti-lm386" loc="§9.2.1, figura 9-1" />. El parlante tiene que aguantar la potencia (mirá su hoja). Con un parlante de 8 Ω y pilas, empezá con el volumen bajo y sin auriculares.
 
 ### Respuesta en frecuencia
 
