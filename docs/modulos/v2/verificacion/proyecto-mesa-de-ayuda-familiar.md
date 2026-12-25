@@ -38,3 +38,9 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 3 menores abiertos)
 - **H1:** aplicada la expresión propuesta; el texto dice que un filtro no alcanza y que la regla es no anotarlo; «Está listo cuando» pide releer. **H2, H3, H4:** aplicados. Acorté mensajes y prosa por el tope.
 
 Probado desde carpeta vacía con datos inventados: frena «la clave es X», «contraseña es», PIN, DNI con puntos, tarjeta con espacios o guiones y teléfono; deja pasar «olvidé la clave», «Windows 11», fechas y «error 1603». Una clave escrita sola pasa. «sí» con tilde cuenta.
+
+## Cierre de ronda 2
+Sobre `67110eb` (2026-12-25). `mesa.py` armado de nuevo: frena `la clave es Perro123`, `mi contraseña es hola`, `PIN 4821`, DNI con puntos, tarjeta en grupos y teléfono con guiones; deja pasar `Perro123` solo, como dice el texto, y ya no promete más («Un filtro no alcanza»). «sí» y «Sí» cuentan.
+H1, H2, H3, H4 **cerrados**.
+
+Estado del tema: APROBADO · 0 abiertos
