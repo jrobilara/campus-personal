@@ -76,3 +76,13 @@ Notas:
 - El "patrón" de tres puntos es síntesis propia.
 - No abiertas: PDF del GAO en gao.gov (403) y en DTIC (403), reemplazado por las copias; copia de Lions de la Universidad de Minnesota (error de certificado), reemplazada por ESA.
 - Sin montos de ningún accidente.
+
+## Correcciones tras la verificación (2026-12-25)
+
+| Afirmación | Fuente (id) | Ubicación | Cómo se verificó |
+|---|---|---|---|
+| Disculpa de 2009 (turing) | disculpa | nota completa | página de la Universidad de Manchester leída |
+| Turbo 1993; LDPC 1962 y 1995 (shannon) | mackay | §11.5 | texto leído |
+| Condición de acción en Noether (matemática) | noether18 | resumen y §1 | traducción en arXiv leída |
+| Cocks describió el método (matemática) | schneier | ensayo | página leída |
+| Recorte a 23 bits y conversiones mezcladas (fallas) | skeel | artículo | reproducción en la Universidad de Almería; reemplaza la nota de "reconstrucción propia" |
