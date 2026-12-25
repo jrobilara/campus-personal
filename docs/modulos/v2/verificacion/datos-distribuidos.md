@@ -53,3 +53,12 @@
 - Nuevo: `Se evitó o se reparó casi toda la pérdida, a costa de tiempo sin servicio o de arreglo a mano.`
 
 Estado del tema: OBSERVADO · 5 abiertos
+
+## Cierre de ronda 2
+Revisado `8779472`. H1 a H5 cerrados. El párrafo de "reparar" separa bien lo que es del modelo (fila `W=3 R=1 reparar=sí` y cantidades); el par nuevo del `emparejar` tiene una sola pareja. `quorum.py` no cambió.
+
+**H6 (menor, nuevo en lo agregado): los relojes vectoriales tampoco dicen qué causó qué.** La frase nueva niega que un número de Lamport diga "que haya causado al otro" y sigue "Para eso hacen falta relojes vectoriales". Un reloj vectorial dice si un suceso pasó antes (pudo influir) o si son concurrentes, no que lo causó (Dynamo §4.4 habla de orden causal entre versiones).
+- Actual: `La inversa no vale: que un suceso tenga un número de Lamport menor no dice que haya causado al otro, ni permite saber si son concurrentes. Para eso hacen falta relojes vectoriales<Cita f="dynamo" loc="§4.4" />.`
+- Nuevo: `La inversa no vale: que un suceso tenga un número de Lamport menor no dice que haya pasado antes en el orden causal; pueden ser concurrentes. Los relojes vectoriales sí distinguen las dos cosas: si uno pudo influir en el otro o si son concurrentes<Cita f="dynamo" loc="§4.4" />.`
+
+Estado del tema: OBSERVADO · 1 abiertos

@@ -45,7 +45,7 @@
 - Tabla, actual: `o aislar de verdad` → nuevo: `o un aislamiento más fuerte que el de un contenedor`.
 
 **M4 (medio): la salida publica datos de la máquina donde se probó** (versión de kernel y cantidad de procesos).
-- Reemplazar en el bloque de salida `procesos visibles: 348` por `procesos visibles: (cientos)` y las dos líneas `kernel: 7.0.0-44-generic` por `kernel: (tu versión)` y `kernel: (la misma)`; antes del bloque: `Salida, sin los datos propios de la máquina:`.
+- Reemplazar en el bloque de salida la cantidad de procesos por `procesos visibles: (cientos)` y las dos líneas de kernel por `kernel: (tu versión)` y `kernel: (la misma)`; antes del bloque: `Salida, sin los datos propios de la máquina:`.
 
 **m1 (menor): Terraform se nombra sin decir que no se probó.** Agregar: `Acá no se corrió ningún ejemplo de Terraform.`
 
@@ -53,3 +53,13 @@
 - `p-vn-factura`, `ubicacion`: `"On-Demand Pricing y Data Transfer"` → `"On-Demand Pricing y Data Transfer; el disco, en la página de precios de Amazon EBS"`.
 
 Estado del tema: OBSERVADO · 7 abiertos
+
+## Cierre de ronda 2
+Revisado `f38103c`. G1, M1 a M4, m1 y m2 cerrados.
+
+- Consigna desde Pausar y Reiniciar, seis adelantos (t = 60 s), con el motor del repo: 2 servidores p95 11125 ms y 415 rechazados; 4, **508 ms**; 6, **317 ms**. Coincide con el texto. No probado en pantalla.
+- `snia-dic`: las dos entradas ya leídas en ronda 1 respaldan la frase. Escape del invitado: NIST 800-125 §3.1.
+- Materia 3660 quitada; sin citas sueltas ni fuentes sin uso en los cuatro temas.
+- Datos de la máquina: ninguno en los cuatro temas ni en el archivo de fuentes (búsqueda de versión de kernel, conteo de procesos, usuario y rutas). Este informe ya no repite los valores.
+
+Estado del tema: APROBADO · 0 abiertos

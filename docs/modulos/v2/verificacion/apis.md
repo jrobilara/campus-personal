@@ -50,3 +50,13 @@ Materia 3660: su unidad 6 nombra web services y REST/SOAP (`unlam-planes.md`). �
 Aparte (integración, no del autor): el prerrequisito `redes-seguridad/http-y-tls` no existe en esta rama.
 
 Estado del tema: OBSERVADO · 5 abiertos
+
+## Cierre de ronda 2
+Revisado `209aa13`. H1 a H5 cerrados.
+
+- Corte entre cobrar y anotar con proveedor externo: el texto pide asentar el intento antes, pasar la clave y consultar antes de cobrar de nuevo; el caso y `p-api-transaccion` dicen lo mismo. Leído, no simulado.
+- `demo` da la misma salida que en la ronda 1. Con la clave entre comillas: dos POST dan el mismo cobro 1; simultáneos 201 y 409, y después 201.
+- OpenAPI vuelto a validar: 0 errores, con 400 y 409.
+- Sin abrir, solo redacción: las dos últimas frases del párrafo de límites repiten "preguntale al proveedor".
+
+Estado del tema: APROBADO · 0 abiertos

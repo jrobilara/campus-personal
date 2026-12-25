@@ -57,3 +57,14 @@ Con los mismos scripts, creá otra zona con `Z=$(bash preparar.sh)` y corré `PA
 **m3 (menor): `.candado` se abre truncando.** Si es un enlace puesto por otro, vacía el archivo de destino (probado dentro de la carpeta temporal). En `archivar.sh`: `exec 9>"$dir/.candado"` → `exec 9>>"$dir/.candado"` (probado: el destino queda intacto).
 
 Estado del tema: OBSERVADO · 7 abiertos
+
+## Cierre de ronda 2
+Revisado `68926ff`. G1, M1 a M3 y m1 a m3 cerrados.
+
+- Todos los textos con `$` de `practica.yaml` pasados por `texto-corto.ts`: ninguno se vuelve fórmula y las órdenes se leen como se escriben.
+- `p-sc-practicar-archivar`, `p-sc-cortar` (KILL y TERM) y `p-sc-limites` corridos al pie de la letra con los bloques nuevos: hacen lo que dicen.
+- `archivar.sh` con `9>>`: dos a la vez (la segunda sale con 4), cortado, repetido (0 archivados) y `.candado` enlazado (destino intacto).
+- `ordenar`, pares vecinos con el enunciado nuevo: candado antes de la marca escribe en carpeta sin verificar; temporal antes del candado deja dos corridas sobre el mismo log; renombrar antes del temporal es imposible; borrar antes de renombrar deja sin copia con nombre definitivo. Un solo orden.
+- `man-loginctl`: `enable-linger` leído en la URL citada y en la página local.
+
+Estado del tema: APROBADO · 0 abiertos
