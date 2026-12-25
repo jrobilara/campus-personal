@@ -128,3 +128,25 @@ Acepto los 11 y apliqué el texto propuesto; `chk` propio (esquemas, props, KaTe
 - H7: borrado el par de Lamarr (quedan cuatro).
 - H8: la tabla dice «casi 12 h».
 - H9: agregado el modo en que calcula la red (§8.1, comprobado: *UE-Assisted*).
+
+## Cierre de ronda 2 (2026-12-25, `git diff 534bf80..5bc5a07`)
+
+Releí solo lo cambiado y lo que depende de eso (ejercicios, trivia, resumen y simuladores, que no cambiaron de datos). Volví sobre el pasaje de la patente de los condensadores. Un script propio: las dos prácticas se leen como YAML, no faltan fuentes citadas, el emparejar quedó en 4 pares y el tema tiene 1415 palabras. Sin build.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 fracción | cerrado | «una fracción de 4,4647 × 10⁻¹⁰ de la frecuencia». |
+| H2 30 s y 12,5 min | cerrado | Texto y `p-mensaje` coinciden con Navipedia. |
+| H3 7 y 88 | cerrado | La patente: siete condensadores en el emisor y cuatro en el receptor; los tres de más mandan señales falsas. «El aparato dibujado usa siete» es cierto para el emisor; 88 figura como lo que permitiría un rollo. |
+| H4 11 km | cerrado | Se presenta como cuenta propia, con su condición. Se puede seguir: desvío común, lo absorbe el receptor, queda 3,9 km/s × 38,5 µs = 0,15 m por satélite. |
+| H5 origen del 7 y el 46 | cerrado | Texto aplicado. |
+| H6 BPSK | cerrado | §3.2.3 en la cita y en la ficha. |
+| H7 par de Lamarr | cerrado | Borrado; 4 pares. |
+| H8 período | cerrado | «casi 12 h», compatible con `p-periodo`. |
+| H9 modo asistido | cerrado | Agregado. `e-vf-rastreo` y `q-pasivo` siguen siendo ciertos: hablan de los satélites y del receptor GPS. |
+| H10 rubidio | cerrado | Con año y motivo, como Ashby. |
+| H11 fallo de 1943 | cerrado | Patente 763.772, reivindicaciones amplias, Stone, la 16 devuelta y la original fuera. `q-marconi` sigue coherente. |
+
+Sugerencia sin abrir hallazgo (la frase la propuse yo): en «Las dos cifras salen de hacer esas cuentas por separado», «esas cuentas» no tiene a qué referirse; más claro: «Las dos cifras salen de calcular cada efecto por separado».
+
+**Estado del tema: APROBADO · 0 abiertos**
