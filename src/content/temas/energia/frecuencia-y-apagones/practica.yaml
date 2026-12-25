@@ -1,0 +1,230 @@
+tarjetas:
+  - id: t-balance-instantaneo
+    frente: En una red sin almacenamiento, ¿qué relación tiene que haber en cada instante entre generación y consumo?
+    dorso: Generación igual a consumo más pérdidas.
+    fuente: nerc-balancing
+  - id: t-signo-frecuencia
+    frente: Si la frecuencia cae por debajo de 50 Hz, ¿qué falta?
+    dorso: Generación (o sobra consumo).
+    fuente: nerc-balancing
+  - id: t-rango-normal
+    frente: ¿Entre qué valores se controla la frecuencia en condiciones normales en Argentina?
+    dorso: 50 Hz ±0,2 Hz.
+    fuente: res-137-92
+  - id: t-inercia
+    frente: ¿Qué hace más inercia cuando se pierde una central?
+    dorso: La frecuencia cae más despacio y da tiempo a que actúen los reguladores.
+    fuente: nerc-balancing
+  - id: t-primaria-vs-secundaria
+    frente: ¿Qué control devuelve la frecuencia a 50 Hz, la primaria o la secundaria?
+    dorso: La secundaria. La primaria solo frena y estabiliza la caída.
+    fuente: nerc-balancing
+  - id: t-dac-dag
+    frente: ¿Qué corta cada una, la DAC y la DAG?
+    dorso: La DAC desconecta carga y la DAG desconecta generación.
+    fuente: fiuba-2019
+  - id: t-tension-local
+    frente: ¿Con qué potencia se controla sobre todo la tensión de una zona?
+    dorso: Con la potencia reactiva.
+    fuente: entsoe-iberia
+  - id: t-arranque-negro
+    frente: ¿Qué es el arranque en negro?
+    dorso: Arrancar una central sin tensión de la red.
+    fuente: fiuba-2019
+  - id: t-demanda-2019
+    frente: ¿Cuánta demanda tenía el SADI justo antes del apagón de 2019?
+    dorso: Unos 13 200 MW, cerca de la mitad del máximo.
+    fuente: fiuba-2019
+
+ejercicios:
+  - id: e-rocof
+    tipo: numerico
+    enunciado: |
+      Se pierden 1500 MW en un sistema con $H = 4$ s y $S = 15\,000$ MW, a 50 Hz. ¿Cuál es la pendiente inicial de la frecuencia en valor absoluto, en Hz/s, con tres decimales?
+    respuesta: 0.625
+    tolerancia:
+      absoluta: 0.005
+    unidad: Hz/s
+    explicacion: |
+      $|df/dt| = \Delta P f_0/(2 H S) = 1500 \cdot 50/(2 \cdot 4 \cdot 15000) = 0{,}625$ Hz/s.
+    erroresComunes:
+      - valor: 1.25
+        explicacion: Te faltó el 2 del denominador, que sale de derivar el cuadrado.
+      - valor: 0.013
+        explicacion: Te faltó multiplicar por la frecuencia nominal de 50 Hz.
+    fuente: openstax-up1
+  - id: e-orden-2019
+    tipo: ordenar
+    enunciado: Ordená lo que pasó el 16 de junio de 2019 según el informe de la UBA.
+    pasos:
+      - Un cortocircuito en una fase hace abrir la línea en T.
+      - La desconexión automática de generación no actúa.
+      - Yacyretá y Salto Grande pierden sincronismo y el sistema se parte en islas.
+      - Salen generadores antes de tiempo y los cortes de carga no alcanzan.
+      - El sistema colapsa por inestabilidad de frecuencia.
+    explicacion: Cada paso agrava el siguiente. Ninguno solo explica el apagón.
+    fuente: fiuba-2019
+  - id: e-parejas-capas
+    tipo: emparejar
+    enunciado: Uní cada capa de control con lo que hace.
+    pares:
+      - { izquierda: Inercia, derecha: Frena el cambio sin que nadie actúe }
+      - { izquierda: Primaria, derecha: Regulador de cada máquina que estabiliza }
+      - { izquierda: Secundaria, derecha: Control central que vuelve a la nominal }
+      - { izquierda: Corte por subfrecuencia, derecha: Relés que desconectan consumo }
+    distractores: [Cambia el cuadro tarifario]
+    explicacion: Las capas actúan en orden de tiempo, de menos a más lenta.
+    fuente: nerc-balancing
+  - id: e-sobrefrecuencia
+    tipo: opcion-multiple
+    enunciado: Una zona con mucha generación queda aislada del resto de la red, con poco consumo. ¿Qué pasa con su frecuencia?
+    opciones:
+      - texto: Sube, porque sobra generación
+        correcta: true
+        explicacion: La energía de más acelera los rotores. En 2019 la isla del noreste perdió máquinas por sobrefrecuencia.
+      - texto: Baja, porque se quedó sola
+        explicacion: Depende del balance. Acá sobra generación, no falta.
+      - texto: No cambia porque la frecuencia es la de toda la red
+        explicacion: Al aislarse, deja de estar sincronizada con el resto.
+      - texto: Se vuelve cero al instante
+        explicacion: Los rotores tienen inercia y no se detienen de golpe.
+    fuente: fiuba-2019
+  - id: e-vf-mas-inercia
+    tipo: verdadero-falso
+    enunciado: Con el doble de inercia, para la misma pérdida de generación, la pendiente inicial de la frecuencia es la mitad.
+    respuesta: true
+    justificacion: H está en el denominador de la pendiente, así que duplicarla la divide por dos.
+    fuente: openstax-up1
+
+trivia:
+  - id: q-baja-frecuencia
+    pregunta: La frecuencia cae a 49,4 Hz. ¿Qué indica?
+    opciones:
+      - { texto: Falta generación respecto del consumo, correcta: true }
+      - { texto: Sobra generación }
+      - { texto: La tensión subió }
+      - { texto: Se cambió la tarifa }
+    explicacion: Los rotores entregan energía guardada y bajan de velocidad.
+    dificultad: basico
+    fuente: nerc-balancing
+  - id: q-frecuencia-arg
+    pregunta: ¿Cuál es la frecuencia nominal del sistema argentino?
+    opciones:
+      - { texto: 50 Hz, correcta: true }
+      - { texto: 60 Hz }
+      - { texto: 100 Hz }
+      - { texto: 25 Hz }
+    explicacion: Se controla dentro de 50 ±0,2 Hz en condiciones normales.
+    dificultad: basico
+    fuente: res-137-92
+    ubicacion: §2.1(a)
+  - id: q-inercia-inversores
+    pregunta: ¿Qué aporta inercia física a la frecuencia sin control adicional?
+    opciones:
+      - { texto: Los rotores de generadores síncronos, correcta: true }
+      - { texto: Los inversores solares sin control especial }
+      - { texto: Las líneas de 500 kV }
+      - { texto: Los medidores domiciliarios }
+    explicacion: Los equipos con electrónica no la tienen por sí solos, aunque pueden emularla.
+    dificultad: intermedio
+    fuente: nerc-balancing
+    ubicacion: cap. 1, p. 8
+  - id: q-causa-2019
+    pregunta: ¿Qué encadenamiento describe el informe de la UBA para el apagón de 2019?
+    opciones:
+      - { texto: "Falla en línea, DAG que no actúa y cortes insuficientes", correcta: true }
+      - { texto: Consumo récord que superó a la generación }
+      - { texto: Falta total de agua en las represas }
+      - { texto: Exceso de generación solar al mediodía }
+    explicacion: Fue un domingo a las 7 con poca demanda. La falla se encadenó con protecciones y cortes que no respondieron como se preveía.
+    dificultad: intermedio
+    fuente: fiuba-2019
+    ubicacion: §4
+  - id: q-primaria
+    pregunta: Después de una pérdida de generación, ¿qué deja la regulación primaria?
+    opciones:
+      - { texto: "La frecuencia estabilizada, pero no en 50 Hz", correcta: true }
+      - { texto: La frecuencia exactamente en 50 Hz }
+      - { texto: La frecuencia en cero }
+      - { texto: La tensión duplicada }
+    explicacion: Volver a la nominal es tarea del control secundario.
+    dificultad: avanzado
+    fuente: nerc-balancing
+    ubicacion: cap. 1, p. 8
+  - id: q-iberia
+    pregunta: Según el informe del apagón ibérico de 2025, ¿qué fue central?
+    opciones:
+      - { texto: Problemas de control de tensión y reactiva entre varios factores, correcta: true }
+      - { texto: Una demanda récord por calor }
+      - { texto: Un solo relé que falló sin otras causas }
+      - { texto: Falta de líneas de baja tensión en viviendas }
+    explicacion: El panel habla de una combinación de factores, con oscilaciones y control de tensión.
+    dificultad: avanzado
+    fuente: entsoe-iberia
+    ubicacion: §1
+
+casos:
+  - id: c-sala-de-control-valle
+    titulo: Cae la frecuencia un domingo a la mañana
+    rol: Sos operador de una sala de control de un sistema ficticio y simplificado.
+    contexto: |
+      Domingo, poca demanda. Se dispara una central de 1000 MW y la frecuencia cae a 49,6 Hz. Los reguladores ya están actuando. Es un ejercicio: los números y el sistema son inventados.
+    inicio: primer-movimiento
+    nodos:
+      - id: primer-movimiento
+        tipo: decision
+        texto: La frecuencia se frenó en 49,6 Hz pero no vuelve. ¿Qué hacés?
+        opciones:
+          - texto: Pido a la reserva rápida disponible que suba potencia y sigo la frecuencia.
+            va: reserva-en-marcha
+            consecuencia: La frecuencia empieza a recuperarse de a poco, como hace el control secundario.
+          - texto: Espero, que la regulación primaria la va a llevar sola a 50 Hz.
+            va: esperar
+            consecuencia: La frecuencia queda clavada cerca de 49,6 y se consume el margen para otra falla.
+      - id: reserva-en-marcha
+        tipo: decision
+        texto: Antes de recuperar los 50 Hz, una línea importante se sobrecarga. ¿Y ahora?
+        opciones:
+          - texto: Reviso qué generación puedo redistribuir para aliviar la línea dentro de los límites del procedimiento.
+            va: final-bien
+            consecuencia: La sobrecarga baja y el sistema queda preparado para otra falla.
+          - texto: Ignoro la alarma y me concentro solo en la frecuencia.
+            va: final-mal
+            consecuencia: La línea se dispara por protección y la falla se encadena.
+      - id: esperar
+        tipo: decision
+        texto: Pasan minutos. Se dispara una segunda máquina. ¿Qué hacés?
+        opciones:
+          - texto: Pido reserva urgente y aviso de posible corte de carga según procedimiento.
+            va: final-regular
+            consecuencia: Se evita el colapso, pero con usuarios cortados que se podían haber evitado.
+          - texto: Desactivo los cortes automáticos para no dejar gente sin luz.
+            va: final-mal
+            consecuencia: La frecuencia sigue bajando y las máquinas se protegen y salen. Se cae todo.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: La frecuencia volvió a 50 Hz y quedó reserva para la próxima.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: El sistema aguantó con cortes parciales que una reserva a tiempo habría evitado.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Una falla se encadenó con otra y el sistema colapsó.
+    leccion: La primaria frena, no arregla. Hay que reponer la reserva antes de la segunda falla y no tocar las defensas automáticas.
+    fuente: nerc-balancing
+
+problemas:
+  - id: p-leer-informe
+    enunciado: Leé el resumen ejecutivo del estudio de la UBA y armá una línea de tiempo con cada acción que debía ocurrir y no ocurrió. Marcá cuáles se habrían podido detectar antes del día.
+    fuente: fiuba-2019
+    ubicacion: "§4, resumen ejecutivo"
+    url: https://www.enre.gov.ar/web/bibliotd.nsf/203df3042bad9c40032578f6004ed613/d50f985c66ad65cd032586d9004ccbd1/$FILE/INFORME_FIUBA-version2%20rev26.pdf
+    dificultad: avanzado
+  - id: p-planilla-frecuencia
+    enunciado: En una planilla, calculá la pendiente inicial para 500, 1000 y 2000 MW perdidos con H de 2 y 6 s, y compará con el simulador. Explicá qué no predice la fórmula.
+    fuente: openstax-up1
+    ubicacion: "§10.4"
+    dificultad: intermedio

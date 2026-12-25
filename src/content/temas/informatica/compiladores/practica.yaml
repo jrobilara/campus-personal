@@ -1,0 +1,149 @@
+tarjetas:
+  - id: t-token-lexema
+    frente: ¿Qué diferencia hay entre un lexema y un token?
+    dorso: El lexema es el pedazo de texto; el token es ese pedazo ya clasificado.
+    fuente: ci
+  - id: t-fase-sintactica
+    frente: ¿Qué recibe y qué arma el análisis sintáctico?
+    dorso: Recibe tokens y arma un árbol sintáctico.
+    fuente: ci
+  - id: t-recursion-izquierda
+    frente: ¿Por qué una regla con recursión a izquierda rompe un parser por descenso recursivo?
+    dorso: La función se vuelve a llamar sin haber consumido ningún token y no termina.
+    fuente: ci
+  - id: t-shift-reduce
+    frente: En un parser LR, ¿cuándo se reduce?
+    dorso: Cuando en el tope de la pila se formó el lado derecho de una regla y el estado y el siguiente token lo indican.
+    fuente: cornell-lr
+  - id: t-tres-direcciones
+    frente: ¿Cuántos operadores tiene como mucho una instrucción de tres direcciones?
+    dorso: Uno.
+    fuente: cornell-ir
+  - id: t-semantico
+    frente: Usás una variable sin declarar en C. ¿Qué fase lo detecta?
+    dorso: El análisis semántico.
+    fuente: cornell-ir
+  - id: t-jit
+    frente: ¿Cuándo traduce a código máquina un compilador JIT?
+    dorso: Mientras el programa se ejecuta, en la máquina del usuario.
+    fuente: ci
+  - id: t-o0
+    frente: ¿Qué nivel de optimización usa gcc si no le pasás ninguno?
+    dorso: "-O0."
+    fuente: gcc-opt
+
+ejercicios:
+  - id: e-orden-fases
+    tipo: ordenar
+    enunciado: Ordená los pasos según el modelo clásico de fases de un compilador, sin contar la optimización.
+    pasos:
+      - Agrupar los caracteres en tokens.
+      - Armar el árbol sintáctico con esos tokens.
+      - Resolver los nombres del árbol y comprobar los tipos.
+      - Generar el código intermedio del programa ya comprobado.
+      - Generar el código de la máquina destino a partir del intermedio.
+    explicacion: Cada paso usa lo que produjo el anterior. Un compilador real puede entrelazarlos.
+    fuente: ci
+  - id: e-quien-detecta
+    tipo: emparejar
+    enunciado: Uní cada error con la etapa que lo detecta.
+    pares:
+      - { izquierda: "En la calculadora, aparece el carácter $ que ningún patrón reconoce", derecha: Análisis léxico }
+      - { izquierda: "Se abre un paréntesis y nunca se cierra", derecha: Análisis sintáctico }
+      - { izquierda: "Se usa en C una variable que no se declaró", derecha: Análisis semántico }
+      - { izquierda: "Se llama a una función declarada pero nunca definida", derecha: Enlazador }
+    distractores: [Optimizador]
+    explicacion: El optimizador trabaja sobre un programa que ya pasó los controles.
+    fuente: ci
+  - id: e-temporales
+    tipo: numerico
+    enunciado: "Pasás a * b + c * d - e a código de tres direcciones, con una variable temporal nueva por cada operación y sin optimizar. ¿Cuántas temporales usás?"
+    respuesta: 4
+    tolerancia: { absoluta: 0 }
+    unidad: temporales
+    explicacion: |
+      t1 = a * b, t2 = c * d, t3 = t1 + t2, t4 = t3 - e. Una por operador.
+    erroresComunes:
+      - valor: 5
+        explicacion: Contaste los operandos. Las temporales salen de las operaciones, que son cuatro.
+      - valor: 2
+        explicacion: Contaste solo las multiplicaciones. La suma y la resta también generan temporal.
+    fuente: cornell-ir
+  - id: e-asociatividad
+    tipo: opcion-multiple
+    enunciado: "Un parser implementa expr -> NUM '-' expr | NUM con recursión. ¿Cuánto da 10 - 4 - 3?"
+    opciones:
+      - { texto: "9", correcta: true, explicacion: "Agrupa a la derecha: 10 - (4 - 3)." }
+      - { texto: "3", explicacion: "Es lo que da la asociatividad a izquierda, la habitual de la resta, pero esta regla agrupa al revés." }
+      - { texto: "17", explicacion: "Ninguna agrupación de dos restas da eso." }
+    fuente: ci
+  - id: e-python-compila
+    tipo: verdadero-falso
+    enunciado: CPython ejecuta el texto del programa línea por línea sin convertirlo antes a otra forma.
+    respuesta: false
+    justificacion: Compila a bytecode y lo ejecuta en su máquina virtual. Por eso un error de sintaxis al final del archivo impide que corra la primera línea.
+    fuente: ci
+
+problemas:
+  - id: p-potencia
+    enunciado: "Sumale a la calculadora el operador ^ con más precedencia que * y asociativo a derecha, y escribí una función que evalúe el árbol. Probá que 2 ^ 3 ^ 2 dé 512 y que 2 * 3 ^ 2 dé 18."
+    fuente: ci
+    ubicacion: Parsing Expressions
+    dificultad: intermedio
+  - id: p-leer-asm
+    enunciado: "Compilá una función corta tuya con gcc -S en -O0 y en -O2 y anotá tres diferencias concretas. Si usás otro compilador, anotá su versión y la arquitectura."
+    fuente: gcc-opt
+    ubicacion: Options That Control Optimization
+    dificultad: intermedio
+
+trivia:
+  - id: q-lexema
+    pregunta: ¿Qué fase convierte la secuencia de caracteres en tokens?
+    opciones:
+      - { texto: "La léxica", correcta: true }
+      - { texto: "La sintáctica" }
+      - { texto: "La semántica" }
+      - { texto: "La de generación de código" }
+    explicacion: La sintáctica ya trabaja con los tokens.
+    dificultad: basico
+    fuente: ci
+  - id: q-tipos
+    pregunta: ¿En qué fase se rechaza multiplicar un texto por un número en C?
+    opciones:
+      - { texto: "Semántica", correcta: true }
+      - { texto: "Léxica" }
+      - { texto: "Sintáctica" }
+      - { texto: "Optimización" }
+    explicacion: La expresión está bien escrita; lo que no cierra son los tipos.
+    dificultad: basico
+    fuente: cornell-ir
+  - id: q-lr
+    pregunta: ¿Cuáles son las dos acciones básicas de un parser LR, de abajo hacia arriba?
+    opciones:
+      - { texto: "Desplazar y reducir", correcta: true }
+      - { texto: "Predecir y expandir" }
+      - { texto: "Plegar y propagar" }
+      - { texto: "Cargar y almacenar" }
+    explicacion: Shift mete un token en la pila y reduce cambia el lado derecho de una regla por su cabeza.
+    dificultad: intermedio
+    fuente: cornell-lr
+  - id: q-fin-linea
+    pregunta: "En C, ¿por qué gcc puede reportar un ; faltante en la línea siguiente?"
+    opciones:
+      - { texto: "Recién ahí llega un token que no puede continuar", correcta: true }
+      - { texto: "Numera las líneas empezando desde cero" }
+      - { texto: "Lee el archivo desde el final hacia atrás" }
+      - { texto: "Agrega solo el ; al final de cada línea" }
+    explicacion: El salto de línea no termina una instrucción en C, así que la anterior podría seguir.
+    dificultad: intermedio
+    fuente: ci
+  - id: q-jit
+    pregunta: ¿Qué distingue a un compilador JIT de uno tradicional (ahead of time)?
+    opciones:
+      - { texto: "Genera código máquina durante la ejecución", correcta: true }
+      - { texto: "No tiene análisis sintáctico" }
+      - { texto: "Solo traduce a otro lenguaje de alto nivel" }
+      - { texto: "Genera el binario antes de distribuirlo" }
+    explicacion: Traduce en la máquina donde corre y puede usar lo que observa al ejecutar.
+    dificultad: avanzado
+    fuente: ci

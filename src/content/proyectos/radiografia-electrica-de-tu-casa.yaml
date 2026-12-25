@@ -1,0 +1,140 @@
+titulo: Radiografía eléctrica de tu casa
+resumen: "Descubrir qué aparatos te comen la factura y cuánto gasta lo que está apagado pero enchufado, con la factura, las chapas, el medidor mirado desde afuera y un medidor enchufable."
+area: energia
+temas:
+  - energia/instalacion-y-protecciones
+  - energia/trifasica-y-factor-de-potencia
+  - electronica/ohm-y-kirchhoff
+tipo: hardware
+magnitud: chico
+horas: { min: 3, max: 5 }
+costo: { usdMin: 25, usdMax: 45, fecha: "2026-12", nota: "Orientativo: ARS 47.200 a 68.600 según un buscador, sin abrir las publicaciones; dólar BNA venta 1.655 del 24/12/2026" }
+dificultad: basico
+alimentacion: medidor-comercial
+materiales:
+  - { nombre: "Medidor de consumo enchufable comprado armado, con ficha argentina, certificación de seguridad y 10 A de máximo", nota: "Que muestre W, kWh acumulados y factor de potencia. No lo compres si necesita un adaptador para entrar en tu toma" }
+  - { nombre: La última factura de luz (mejor las del último año) }
+  - { nombre: "Planilla de cálculo, o papel y calculadora" }
+  - { nombre: Teléfono para sacar fotos de chapas y del medidor }
+prerrequisitos:
+  - Multiplicar potencia por tiempo para sacar energía
+pasos:
+  - id: s-inventario
+    titulo: Listá tus aparatos y apostá antes de medir
+    detalle: |-
+      Recorré la casa y anotá cada aparato eléctrico, incluidos los fijos (termotanque, bomba, aire, horno). Copiá lo que dice la **chapa** o la etiqueta sin mover ni desarmar nada: potencia en W, o tensión y corriente. Si la chapa está detrás de un mueble pesado, buscá el modelo en el manual.
+
+      Al lado poné cuántas horas por día creés que anda y estimá: kWh por mes = W × horas por día × 30 / 1000. Marcá los tres que apostás que más gastan. La chapa suele decir el máximo, no el promedio: una heladera o un horno cortan y vuelven a arrancar.
+    fuente: openstax-potencia
+  - id: s-factura
+    titulo: Sacá de la factura los kWh y lo que cuesta cada uno
+    detalle: |-
+      Anotá los kWh del período, cuántos días abarca y las fechas de lectura. Dividí: kWh por día = kWh del período / días.
+
+      Separá los cargos fijos de los que dependen del consumo. El precio por kWh que te sirve para ahorrar es el variable, con sus impuestos: un aparato que apagás no baja el cargo fijo. Si tu factura tiene escalones con precios distintos, usá el del último escalón que pagaste.
+  - id: s-medidor-calle
+    titulo: Leé el medidor desde afuera dos días seguidos
+    detalle: |-
+      Parado en el piso, sin lluvia, sin abrir ninguna tapa ni tocar nada, sacale una foto al visor del medidor a la misma hora, con 24 horas de diferencia. La resta son los kWh de ese día en toda la casa. Si el visor alterna pantallas, anotá la que dice kWh, sin apretar precintos.
+
+      Comparalo con tus kWh por día de la factura. Si hoy no se parece (hace calor y prendiste el aire, por ejemplo), anotalo. Si no tenés acceso al medidor, saltá este paso y usá solo la factura.
+  - id: s-preparar
+    titulo: Conocé el límite del medidor enchufable
+    detalle: |-
+      El medidor va directo al toma de la pared y el aparato al medidor. Nada de zapatillas, alargues ni adaptadores, ni antes ni después del medidor (salvo la zapatilla de consumos chicos de más adelante), ni dos medidores encadenados.
+
+      Calculá la corriente de cada aparato resistivo: W / 220. Una pava de 2.000 W son 9,1 A: entra justo en 10 A, y solo por los minutos de un hervor. Una estufa de más de 1.500 W no se mide: son horas cerca del máximo. Un horno de 2.450 W son 11,1 A: **no se mide**. Tampoco aires, termotanques conectados fijos ni motores grandes (bomba, compresor de aire): al arrancar pueden tomar varias veces su corriente normal. Esos se calculan con chapa y horas. Si el medidor o la ficha se calientan, apagá el aparato y desenchufalo. Si hay humo, chispas, olor a quemado o plástico derretido, **no toques la ficha**: bajá la llave general, sin abrir nada, y llamá a un matriculado.
+
+      Lavarropas y microondas: medilos solo si la chapa declara 2.000 W o menos. Si para llegar al enchufe hay que arrastrar un mueble pesado, sacar un panel o desarmar algo, no se mide: va calculado con la chapa.
+    fuente: enre-consejos
+  - id: s-medir
+    titulo: Medí diez aparatos de enchufe
+    detalle: |-
+      Antes de intercalar el medidor, apagá el aparato (la PC, desde el sistema) y desenchufalo tirando de la ficha, con manos y piso secos. De cada uno anotá: W andando, factor de potencia, Wh acumulados y minutos medidos. Para lo que se usa en tandas (pava, microondas, lavarropas) medí un uso completo y multiplicá los Wh por los usos del mes. Para lo parejo (router, PC, ventilador) alcanza con W × horas.
+
+      Un factor de potencia bajo (una fuente barata puede dar 0,5) significa más corriente para los mismos watts. En una casa monofásica del área de EDENOR y EDESUR no hay recargo por factor de potencia y se cobra la energía activa, en kWh (en otro lado, mirá tu cuadro tarifario): no la confundas con los VA.
+    fuente: enre-consumo
+  - id: s-heladera
+    titulo: Dejá la heladera 24 horas
+    detalle: |-
+      Hacelo solo si llegás al enchufe sin arrastrarla, sin alargue y sin que el medidor quede apretado contra la pared; si no, usá la referencia de abajo. Con manos y piso secos, desenchufala tirando de la ficha, esperá 5 minutos y enchufala a través del medidor. Al rato fijate que haya arrancado. Después no la mires por un día entero: el compresor arranca y corta, así que los watts de un instante no sirven. Anotá los Wh de las 24 horas y multiplicá por 30 para el mes.
+
+      Como referencia, la tabla del ENRE pone una heladera con freezer en 90 Wh por hora: 2,16 kWh por día, unos 65 kWh al mes. La tuya puede estar lejos en cualquier dirección. Si da mucho más, mirá el burlete, la distancia a la pared y si está al lado del horno.
+    fuente: enre-consumo
+  - id: s-espera
+    titulo: Cazá lo que gasta apagado
+    detalle: |-
+      Apagá con el control o el botón (sin desenchufar) el televisor, el decodificador, la consola, el microondas, los cargadores sin teléfono. Medí los W de cada uno. kWh por mes = W × 24 × 30 / 1000: 1 W permanente son 0,72 kWh.
+
+      Cerca de cero el medidor se equivoca mucho: uno de ejemplo declara ±1 % o ±0,2 W y no mide por debajo de 0,2 W. Para cosas chiquitas, enchufá en el medidor (no entre el medidor y la pared) una zapatilla con varias, solo consumos chicos, y medí el conjunto.
+    fuente: brennenstuhl
+  - id: s-sumar
+    titulo: Sumá todo y comparalo con la factura
+    detalle: |-
+      Armá la planilla: aparato, kWh por mes, pesos por mes (kWh × precio variable) y una columna que diga «medido» o «calculado con chapa».
+
+      Sumá los kWh y dividí por los de la factura llevados a 30 días. Si llegás al 70 %, está muy bien. Si te quedás corto, revisá lo fijo (termotanque, bomba, aire, luces) y las horas que supusiste. Si te pasás, casi seguro usaste la potencia máxima de algo que corta solo. No compares una semana de invierno con una factura de verano.
+  - id: s-tablero
+    titulo: Mirá el tablero desde afuera
+    detalle: |-
+      Con la tapa cerrada, sin destornillador, anotá qué dice cada llave visible: por ejemplo C16 o C20 (curva y corriente de una térmica), o 30 mA (sensibilidad del diferencial). Si hay rótulos de circuitos, copialos.
+
+      Si no hay diferencial, la tapa falta, hay cables a la vista, manchas negras u olor a quemado, no toques: es trabajo de un electricista matriculado.
+  - id: s-diferencial
+    titulo: Apretá el botón de prueba del diferencial
+    detalle: |-
+      **Avisá antes: corta la luz.** Apagá bien la PC, el servidor o cualquier equipo médico que dependa de la red (si hay un equipo médico, no hagas la prueba sin un plan de respaldo).
+
+      Hacela solo si el tablero está sano: tapa puesta, sin cables a la vista, manchas ni olor a quemado. De día o con linterna, con manos y piso secos, apretá el botón T o «test» del diferencial. Tiene que saltar; después subí la palanca. Si no salta, no vuelve a subir o salta de nuevo, no insistas y llamá a un matriculado. La prueba dice que el aparato dispara, no que la puesta a tierra esté bien.
+    fuente: srt-900
+  - id: s-decidir
+    titulo: Elegí un cambio y hacé la cuenta
+    detalle: |-
+      Ordená la planilla de mayor a menor. Elegí una sola cosa: desenchufar lo que gasta en espera, cambiar un hábito o reemplazar un aparato de enchufe. Si es algo fijo (termotanque, bomba, aire) o del tablero, la cuenta la hacés vos y el trabajo, un matriculado. Calculá el ahorro en kWh y en pesos por año. Si implica comprar algo: años de repago = precio / ahorro anual.
+
+      Escribí también el hallazgo que no esperabas y comparalo con tu apuesta del primer paso.
+listoCuando:
+  - "La planilla explica al menos el 70 % de los kWh de tu factura, con cada fila marcada como medida o calculada"
+  - "Encontraste al menos un gasto que no conocías y sabés cuántos kWh por mes es"
+seguridad:
+  - "No abras tableros, enchufes ni artefactos, ni pongas un multímetro o una pinza en la instalación de 220 V. El medidor de la calle se mira, no se toca."
+  - "El medidor enchufable tiene un máximo: con 10 A, no midas hornos, aires, termotanques ni motores grandes. Si algo se calienta, derrite o huele, apagalo y dejá de usar ese toma."
+  - "Manos secas y piso seco al enchufar. No desenchufes tirando del cable."
+  - "El botón de prueba del diferencial corta la luz: avisá, apagá lo sensible y nunca lo hagas si alguien depende de un equipo eléctrico sin respaldo."
+seguir:
+  - "Repetí la medición en verano y en invierno y compará"
+  - "Medí antes y después del cambio que elegiste"
+  - "Usá los kWh de la heladera en «Cuánto da el sol en tu ventana» para ver cuántos paneles harían falta"
+fuentes:
+  - id: openstax-potencia
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§9.5, Electrical Energy and Power"
+    url: https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power
+  - id: enre-consumo
+    tipo: doc-oficial
+    autor: ENRE, en argentina.gob.ar
+    titulo: Consumo básico de electrodomésticos
+    url: https://www.argentina.gob.ar/enre/uso-eficiente-y-seguro/consumo-basico-electrodomesticos
+  - id: enre-consejos
+    tipo: doc-oficial
+    autor: "ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar"
+    titulo: "Consejos para reducir el riesgo de accidentes eléctricos en casa"
+    url: https://www.argentina.gob.ar/noticias/consejos-para-reducir-el-riesgo-de-accidentes-electricos-en-casa
+  - id: srt-900
+    tipo: doc-oficial
+    autor: Superintendencia de Riesgos del Trabajo (SRT)
+    titulo: "Guía Práctica de interpretación de la Resolución SRT 900/2015, protocolo de puesta a tierra"
+    edicion: "2015"
+    ubicacion: "prueba mensual de los dispositivos diferenciales"
+    url: https://www.argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf
+  - id: brennenstuhl
+    tipo: doc-oficial
+    autor: Hugo Brennenstuhl GmbH
+    titulo: "Power Meter PM 231, operating instructions (ejemplo de ficha técnica; es la versión británica, de otra ficha)"
+    ubicacion: "Technical data"
+    url: https://nonprod.docs.rs-online.com/b2e7/0900766b8153adf2.pdf
+fechaVerificacion: 2026-12-24
