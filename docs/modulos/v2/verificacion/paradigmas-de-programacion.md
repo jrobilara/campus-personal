@@ -53,3 +53,15 @@ Con eso se ve además que una promo que depende del tipo de cliente toca tambié
 **H4 (menor): la tabla "Cómo elegir" no dice que es propia.** Dice "guía de criterio, no una ley" y en el mismo párrafo vienen citas. Corrección: "Es una guía de criterio mía, no sale de las fuentes ni es una ley."
 
 Estado del tema: OBSERVADO (4 abiertos).
+
+## Cierre de ronda 2 (2026-12-24, `git diff 2a008e7..b6545ff`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (b6545ff) | Coincide con EWD215: abolir el `goto` de los lenguajes de alto nivel, salvo quizá el código máquina |
+| H2 | CERRADO (b6545ff) | Revisado a mano (sin Prolog): con `nivel(C, N)` el corte deja un solo cliente |
+| H3 | CERRADO (b6545ff) | Bloques extraídos del tema y corridos en orden: 23500 en las versiones estructurada, de objetos, funcional y SQL |
+| H4 | CERRADO (b6545ff) | La tabla dice que el criterio es propio |
+
+Hallazgos nuevos: ninguno.
+
+Estado del tema: APROBADO · 0 abiertos

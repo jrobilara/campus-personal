@@ -47,3 +47,44 @@ y en la prosa: "sobre todas las palabras de hasta 5 símbolos de `0`, `7`, `.`, 
 **H5 (menor): la consigna del breaker.** `cerrado` tampoco tiene flecha a sí mismo, así que hay dos respuestas posibles. Corrección: "Subí la tasa de falla a 80 % y seguí el diagrama: estando abierto, ¿por qué estado tiene que pasar para volver a cerrado?"
 
 Estado del tema: RECHAZADO (5 abiertos).
+
+## Cierre de ronda 2 (2026-12-24, `git diff 2a008e7..b6545ff`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (b6545ff) | `acepta` extraída del tema contra la regex: 1.948.717 cadenas de hasta 6 símbolos (dígitos, `.`, `d`, letras, espacio, salto de línea, `٣`, `-`), 0 diferencias. Código y tabla describen el mismo autómata; el tema no tiene dibujo del AFD. Las 55.987 que cita son las de su alfabeto de 6 |
+| H2 | CERRADO (b6545ff) | Dice `fullmatch`; `re.match` sin ancla responde en 0,01 ms |
+| H3 | CERRADO (b6545ff) | Cinco corridas con 24 `a`: 0,9 a 1,5 s (antes, con carga, hasta 2,6); cada 2 `a`, unas 4 veces más |
+| H4 | CERRADO (b6545ff) | Avisa lo mal cerrado y la sanitización; ver H6 y H7 |
+| H5 | CERRADO (b6545ff) | La consigna tiene una sola respuesta (semi-abierto) |
+
+### Hallazgos nuevos
+**H6 (medio): tres afirmaciones nuevas sin cita.** La regla del proyecto pide cita en toda afirmación del contenido, así que las necesita. Hay fuente oficial para las tres, abiertas hoy: `html.parser` 3.12 ("This parser does not check that end tags match start tags"), la página del Nu Html Checker y la hoja de OWASP sobre XSS (sección "HTML Sanitization"). Además, el validador en línea del W3C figura fuera de servicio desde el 20/12/2026 (su página de estado): conviene decir que el Nu se corre en la propia máquina.
+
+**H7 (menor): la pila propia, tal como está dicha, rechaza HTML correcto.** Con `<p>uno<br>dos</p>` o `<p><img src=x></p>` una pila sobre `html.parser` da mal cerrado (probado): `<br>` e `<img>` no llevan cierre. Lo omitió mi texto de H4.
+
+**Texto exacto para H6 y H7.** En `tema.mdx`, Profundizar del HTML, desde "Ojo:" hasta el final:
+
+```mdx
+Ojo: un parser de HTML puede seguir de largo ante lo mal cerrado; `html.parser` de Python no comprueba que las etiquetas de cierre coincidan con las de apertura<Cita f="python-htmlparser" />. Para rechazarlo corré en tu máquina un validador, como el Nu Html Checker<Cita f="vnu" />, o llevá tu propia pila sobre las etiquetas que el parser va leyendo, salteando las que no llevan cierre, como `<br>` e `<img>`. Y que estén bien cerradas no lo vuelve seguro: el HTML de usuarios además se sanitiza<Cita f="owasp-xss" loc="HTML Sanitization" />.
+```
+En `fuentes:` del frontmatter (y sus filas en `FUENTES-informatica-c.md`):
+```yaml
+  - id: python-htmlparser
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "html.parser: Simple HTML and XHTML parser"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/html.parser.html
+  - id: vnu
+    tipo: doc-oficial
+    autor: Proyecto validator
+    titulo: "The Nu Html Checker (vnu)"
+    url: https://validator.github.io/validator/
+  - id: owasp-xss
+    tipo: doc-oficial
+    autor: OWASP Foundation
+    titulo: "Cross Site Scripting Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+```
+
+Estado del tema: OBSERVADO · 2 abiertos (H6, H7)

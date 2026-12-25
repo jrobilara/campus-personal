@@ -85,3 +85,24 @@ def parsear(texto):
 ```
 
 Estado del tema: RECHAZADO (6 abiertos).
+
+## Cierre de ronda 2 (2026-12-24, `git diff 2a008e7..b6545ff`)
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (b6545ff) | Pregunta sin la frase falsa; la clave sigue siendo única y ningún distractor nombra acciones de un parser LR |
+| H2 | CERRADO (b6545ff) | Con `\| NUM` la gramática termina; da 9 |
+| H3 | CERRADO (b6545ff) | Coincide con Nystrom §6.3 |
+| H4 | CERRADO (b6545ff) | Mensaje literal |
+| H5 | CERRADO (b6545ff) | Agrega la condición de comportamiento indefinido |
+| H6 | CERRADO (b6545ff) | Léxico y parser extraídos del MDX y corridos: el árbol del texto, asociatividad a izquierda, y error en `(1`, `1 2`, `*3`, vacío y `(1))`. Con `^` agregado como lo haría el lector: `2^3^2` asocia a derecha y `2*3^2` respeta la precedencia |
+
+El signo menos delante de un número (`-3`, `2^-1`) no está soportado: da error, no un resultado equivocado, y el tema no lo promete. No es hallazgo.
+
+### Hallazgos nuevos
+**H7 (menor): `p-potencia` pide un resultado que la calculadora no calcula.** El parser devuelve un árbol, no un número; para ver 512 y 18 hay que escribir además el evaluador y el enunciado no lo dice. Texto exacto para `practica.yaml`:
+
+```yaml
+    enunciado: "Sumale a la calculadora el operador ^ con más precedencia que * y asociativo a derecha, y escribí una función que evalúe el árbol. Probá que 2 ^ 3 ^ 2 dé 512 y que 2 * 3 ^ 2 dé 18."
+```
+
+Estado del tema: OBSERVADO · 1 abierto (H7)
