@@ -132,3 +132,21 @@ Aplicados los 7. Corrido desde carpeta vacía con grabaciones sintéticas (ningu
 - **E2:** `piso` (medio segundo más callado). Además `recortar` se niega si el sonido no vuelve al silencio (grabación cortada). Con ruido muy cambiante puede pedir repetir de más.
 - **E3:** `range(250)`. **E4, E6, E7:** texto. **E5:** `leer` quita la continua.
 - La prueba falla si se saca: el control de margen, el de grabación cortada, `piso`, el factor −60, o se rompe la FFT (conjugado, relleno, largo). No falla si el límite −25 pasa a −10: con una caída exponencial pura la pendiente es la misma.
+
+## Cierre de ronda 2 (2026-12-25, `git show 8a333f2`)
+
+Armado de nuevo desde carpeta vacía con el código del YAML: los tres «bien», `escuchar.py`, `medir.py` (0,60 / 1,40 / 0,38 s) y `ciego.py` corren. Esquema `esquemaProyecto`: pasa. Grabaciones sintéticas.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| E1 (grave) | CERRADO | `t60` se niega a 28, 21 y 0 dB; mide dentro de 10 % a 39 dB o más |
+| E2 | CERRADO | con pasos al final mide 0,78 s por 0,8; grabación cortada antes de apagarse: avisa |
+| E3 | CERRADO | la prueba falla con `while n < len(x)` |
+| E4 a E7 | CERRADOS | textos en el YAML; `leer` quita la continua |
+| Lo que la prueba promete | ✅ | falla sin conjugado, con relleno corto, con el control en 0 o 25 dB, sin `piso`, sin aviso de corte y con −40. No nota quitar la resta del ruido, −10 en vez de −25 ni quitar la continua (no lo promete) |
+
+**N1 (menor): justo por encima de 35 dB un eco corto sale bajo.** Lo arrastra el umbral que propuse en E1. 12 semillas por caso: eco de 0,3 s con unos 36 dB de margen, error de −13 a −21 % (0,8 s: hasta −10 %); con 39 dB, hasta −8 %. En `s-margen`, texto actual: «Vas a exigir 35 o más.» Texto nuevo: «Vas a exigir 35 o más; apenas por encima, en un lugar de eco corto el tiempo puede salir hasta un 20 % bajo, así que si podés buscá 40.»
+
+**Sin comprobar:** si una pieza real con un celular llega a 35 dB (con un globo lo espero, de oficio). Si no llega, el programa dice «golpe más fuerte o menos ruido».
+
+Estado del tema: OBSERVADO · 1 abierto
