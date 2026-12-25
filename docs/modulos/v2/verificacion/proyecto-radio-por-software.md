@@ -51,3 +51,21 @@ Aplicados los 7. Corrido desde carpeta vacía; `prueba.py` falla ahora sin filtr
 - **R2:** la norma argentina tampoco la pude abrir. El texto lo dice, atribuye los 75 µs a Wikipedia (abierta; figura solo como «para ver más») y explica cómo elegir de oído.
 - **R6:** abierto el capítulo de muestreo de PySDR, «DC Spike and Offset Tuning»: respalda el pico y sintonizar corrido.
 - Seguridad: solo FM pública y art. 153 del Código Penal (abierto en InfoLeg).
+
+## Cierre de ronda 2 (2026-12-25, `git show d3b6d54`)
+
+Armado de nuevo desde carpeta vacía: `prueba.py` da «bien», `radio.py` y `medir.py` corren. Esquema: pasa.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| R1 | CERRADO | antena de referencia sin `opcional`, igual en materiales, `s-medir` y `listoCuando` |
+| R2 | CERRADO | 75 µs atribuido a Wikipedia y dicho que la norma no se comprobó |
+| R3 | CERRADO | §7.5 y «criterio de oficio» |
+| R4 | CERRADO | la prueba falla sin filtro de audio y con corte en 23 kHz; también sin corrimiento, con canal de 400 kHz, sin de-énfasis, con 50 µs y sin memoria de fase |
+| R5, R7 | CERRADOS | texto y comandos en el YAML |
+| R6 | CERRADO | PySDR, muestreo, «DC Spike and Offset Tuning»: pasaje leído |
+| Nuevo: art. 153 del Código Penal | ✅ | captar comunicaciones privadas: leído en argentina.gob.ar (ley 26.388). El enlace citado de InfoLeg me respondió 403 y no lo comprobé |
+
+**N1 (menor): la advertencia contradice a «Cómo seguir».** `seguridad` dice «solo emisoras públicas de FM» y `seguir` propone recibir en 1090 MHz. Texto actual: «Escuchá solo emisoras públicas de FM. Captar sin derecho comunicaciones privadas es delito (Código Penal, art. 153), aunque la señal llegue a tu antena». Texto nuevo: «Escuchá solo emisiones abiertas, como la FM o los avisos de posición de los aviones. Captar sin derecho comunicaciones privadas es delito (Código Penal, art. 153), aunque llegue a tu antena». (Que recibir esos avisos no choque con el art. 153 es lectura mía, no asesoramiento legal.)
+
+Estado del tema: OBSERVADO · 1 abierto
