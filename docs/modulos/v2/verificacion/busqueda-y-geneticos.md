@@ -78,3 +78,8 @@ Lo recortado (cruce a mano y relajación) no lo necesita ningún ejercicio, triv
 - Nuevo: `y una aptitud que reste un punto por cada incumplimiento: cada turno sin cubrir en cada día, cada noche sin franco al día siguiente y cada franco de diferencia que sobre.`
 
 **Estado del tema: OBSERVADO** (1 abierto).
+
+## Cierre final (2026-12-25, director)
+El hallazgo abierto: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

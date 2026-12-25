@@ -78,3 +78,8 @@ Ningún ejercicio, trivia ni tarjeta dependía de lo quitado. YAML leído con un
 - Nuevo: `en redes profundas con tangente hiperbólica, inicializadas de la forma habitual en ese momento, Glorot y Bengio midieron que la señal de error que se retropropaga llegaba más chica cuanto más cerca de la entrada. El gradiente de los pesos, en cambio, arrancaba parejo entre capas, y la situación cambiaba rápido al entrenar<Cita f="glorot-2010" loc="§4.3" />.`
 
 **Estado del tema: OBSERVADO** (1 abierto).
+
+## Cierre final (2026-12-25, director)
+El hallazgo abierto: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
