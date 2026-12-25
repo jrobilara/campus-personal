@@ -7,14 +7,29 @@
 ## 🟠 Importante
 
 ## 🟡 Cuando se pueda
-- [ ] Decisión del usuario: precache del HTML. Pasarlo a runtime caching bajaría a la mitad la primera instalación del SW, pero se pierde el offline de los temas no visitados
-- [ ] El dueño veta o ajusta la lista de temas de v1 (está en el SPEC-0, sección "Temas de v1")
+- [ ] Vos: mirar la lista de temas y decir cuáles sobran o faltan
+      Son 114. Están en la portada del campus, área por área.
+- [ ] Vos: bajar los programas de las materias que no se pudieron leer
+      La página de la universidad no deja que los lea un programa. Abrilos en tu navegador y guardá los PDF. La lista con los enlaces está en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md` (21 materias, más Inteligencia Artificial). Hoy esas materias están unidas a los temas solo por el nombre, y cinco no tienen ningún tema.
+- [ ] Vos: decir si el plan de Electrónica que mandaste es el vigente
+      No trae el nombre de la universidad ni correlativas. Si hay uno más nuevo o con correlativas, mandalo.
+- [ ] Vos: cuando hagas un proyecto, contar qué no salió como decía
+      Ninguno de hardware se armó de verdad (ni placa, ni reductor, ni pila de limones, ni generador a mano). Las horas y los precios son estimados.
+- [ ] Probar en una máquina real lo que solo se leyó
+      Proyectos de servidores, redes y software: discos, pendrive de rescate, SSH, cortafuegos, Docker, Wireshark, GitHub Actions y un celular. El Verilog del Pong y el de lógica programable no se compilaron en una placa. Detalle en "no comprobé" de cada `docs/modulos/v2/verificacion/VALIDACION-*.md`.
+- [ ] Revisar fuentes que no dejaron entrar o no se reabrieron
+      Varias páginas respondieron error (InfoLEG, CISA y otras) y la segunda pasada se apoyó en la primera. Clima y demanda y "tu luz en gráficos" quedan con una sola fuente abierta.
+- [ ] Mirar en pantalla los simuladores y `/materias/`, y compararlos con `docs/modulos/v2/prototipo/index.html`
+      Sobre todo en el celular, claro y oscuro.
+- [ ] Revisar las pruebas inestables (`progreso.spec.ts`, reiniciar; `sim-maquina-estados.spec.ts`)
 
 ## 🟢 Ideas / algún día
-- [ ] v2: mapa de conexiones entre temas (grafo)
-- [ ] v2: recordatorio diario de repaso (notificación)
-- [ ] v2: el dueño deja libros nuevos en una carpeta (Kleppmann, Newman, ITIL 4 Foundation, Strang/Grossman, Rosen, Ross/Walpole) para reforzar citas
-- [ ] v2: skill del repo para crear/actualizar módulos con la metodología v1 (investigar → escribir → verificar → corregir → integrar), basada en docs/referencia/GUIA-DEL-PROYECTO.md
-- [ ] v2: simuladores de reintentos con jitter, partición de red (CAP) y peeking en A/B (tests A/A)
+- [ ] Sin conexión: guardar solo lo que se visita, con un botón "guardar todo"
+      Hoy se guarda todo y alcanza: bajando de a varios ya no demora. Opciones: páginas al visitarlas (la mitad de descarga, pero sin red no abre lo que nunca abriste), o eso más el botón. Recortes sin pérdida: unas letras de los gráficos que no se usan (cerca de 0,8 MB).
+- [ ] Mapa de conexiones entre temas (grafo)
+- [ ] Recordatorio diario de repaso (notificación)
+- [ ] El dueño deja libros nuevos en una carpeta (Kleppmann, Newman, ITIL 4 Foundation, Strang/Grossman, Rosen, Ross/Walpole) para reforzar citas
+- [ ] Skill del repo para crear/actualizar módulos con la metodología, basada en `docs/referencia/GUIA-DEL-PROYECTO.md`
+- [ ] Simuladores de reintentos con jitter, partición de red (CAP) y peeking en A/B (tests A/A)
 
 ## Reportado por el usuario

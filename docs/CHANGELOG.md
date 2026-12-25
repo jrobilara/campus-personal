@@ -4,6 +4,29 @@
 
 kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, hook-git-seguro, hook-sensible, cambios-metodo, hooks-lib, candado, scripts, inicio, cierre, githooks, docs, estado, director-obrero
 
+## 2026-12-25 — v2: de 24 temas a 114, con trivia, simulacros y proyectos
+
+### Added
+- 90 temas nuevos: ahora son 14 áreas y 114 temas. Áreas nuevas: electrónica (17), electricidad y energía (9), informática (9), redes y seguridad (7), inteligencia artificial (6), software y gestión (6), cultura general (10) y señales, control y comunicaciones (6). Además, 20 temas más en las seis áreas de antes.
+- Ponete a prueba: desafío del día (5 preguntas), trivia con reloj opcional y racha, y simulacro de examen que corrige al entregar y dice qué repasar. 640 preguntas.
+- 54 proyectos para hacer (16 de una tarde, 24 de un fin de semana y 14 de varias semanas), con horas, costo, materiales, pasos para tildar y "está listo cuando". Las tres medidas en cada área; los de hardware, solo en baja tensión.
+- Materias: los planes de Ingeniería en Informática (con correlativas), Ingeniería Electrónica y la Licenciatura, con los temas que preparan cada materia. Electrónica y la Licenciatura, solo por nombre.
+- Dos tipos de ejercicio: ordenar pasos y emparejar.
+- 17 simuladores nuevos (29 en total).
+- En total: 1.064 tarjetas, 645 ejercicios, 274 problemas y 45 casos de guardia.
+
+### Changed
+- Los 24 temas de la v1 suman un bloque para profundizar, 2 ejercicios y su trivia.
+- El progreso pasa a la versión 2: el de antes se migra solo, al abrir y al importar, y el guardado viejo queda de respaldo. Un archivo exportado ahora no se abre en una versión vieja de la app.
+- La copia para usar sin conexión se baja de a 8 archivos, no de a uno. PENDIENTE: cuánto tarda en quedar lista en el sitio publicado.
+- Técnico: proyectos, materias y `cobertura.yaml` como archivos de contenido; reglas I16 a I27; el banco de tarjetas y de trivia sale en `tarjetas.json` y `trivia.json`; cada tema y cada proyecto, con informe de verificación en `docs/modulos/v2/verificacion/`.
+
+### Fixed
+- Sin conexión, los filtros del repaso por tema abren (antes la dirección con filtro no se reconocía).
+- Los ejercicios no se pueden enviar antes de estar listos (un envío temprano recargaba la página).
+- En el celular, una dirección larga en las fuentes ya no desborda.
+- PENDIENTE: resultado del chequeo completo final y de la prueba en vivo.
+
 ## 2026-11-12 — v1 publicada y cerrada (F6b, F7 y cierre del módulo)
 
 ### Added
