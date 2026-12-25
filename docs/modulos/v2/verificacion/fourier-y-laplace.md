@@ -54,3 +54,15 @@ Texto propuesto: «La que usamos acá, y en el simulador, es la THD sin ruido: l
 - H3 y H4: aplicados.
 - H5: aplicado. Nueva fuente `mit-6334` (MIT 6.334, cap. 3, ec. 3.14, PDF abierto); `e-thd-medida` pasa a citarla.
 - H6: aplicados (a) y (b).
+
+## Cierre de ronda 2 (2026-12-25)
+
+Comprobado sobre el tema (c8a0aca), no sobre la respuesta.
+- H1: cerrado. −20,04 y −40,00 dB: la diferencia da los 20 dB que dice el párrafo.
+- H2: cerrado. Smith cap. 9, «Convolution via the Frequency Domain» (leído en vivo), explica la convolución circular y completar con ceros para que entren N + M − 1 puntos.
+- H3 y H4: cerrados.
+- H5: cerrado. MIT 6.334, cap. 3, ec. 3.14 (PDF bajado y la página vista): raíz de la suma de los cuadrados de los armónicos sobre la fundamental. `e-thd-medida` sigue dando 5 %.
+- H6: cerrado.
+Vuelto a calcular: KaTeX 65/65, fuentes declaradas y usadas. No encontré nada roto por el arreglo.
+
+**Estado del tema: APROBADO** (0 abiertos).
