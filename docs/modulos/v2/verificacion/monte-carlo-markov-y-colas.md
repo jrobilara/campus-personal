@@ -65,3 +65,20 @@
 - Dorso nuevo: "No: oscila entre 1 y 0, porque la cadena es periódica."
 
 **Estado del tema: OBSERVADO · 7 abiertos**
+
+## Cierre de ronda 2 (2026-12-25, `git diff 1a7ad6e~1 1a7ad6e`)
+Colas separadas y tandas rehechas con código propio a partir del texto, con 3 y 4 bloques de 10 semillas de 200 000 pedidos. Los programas publicados no cambiaron.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (1a7ad6e) | Al azar: 867 a 901 ms (c = 1: 900). Por turnos: c = 2: 650 a 672; c = 4: 530 a 557; c = 8: 469 a 489; teoría 659 / 538 / 478. El texto dice "mejora algo" y sigue perdiendo contra la común (426 / 197 / 88): se cumple. |
+| H2 | CERRADO (1a7ad6e) | El texto dice que las tandas llegan por Poisson, 0,9 por segundo. Teoría 5,4 s; mis bloques 5,17 / 5,71 / 5,40 / 5,57 (semillas sueltas de 4,3 a 7,1; el "de 5,0 a 6,1" es el de sus 10 semillas). Servicio fijo sin tandas: 0,45 s. |
+| H3 | CERRADO (1a7ad6e) | La definición pide λ constante y descarta dos o más, como mit6041-l14 (pasaje leído). |
+| H4 | CERRADO (1a7ad6e) | "100 ms en promedio". |
+| H5 | CERRADO (1a7ad6e) | El par ya no se confunde con la cadena que alterna. |
+| H6 | CERRADO (1a7ad6e) | "Cerca de 0,035", desde el estado normal. |
+| H7 | CERRADO (1a7ad6e) | Frente y dorso claros. |
+
+Hallazgos nuevos: ninguno.
+
+Estado del tema: APROBADO · 0 abiertos

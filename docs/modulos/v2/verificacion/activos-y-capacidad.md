@@ -65,3 +65,22 @@
 - Nuevo: "Criterio de esta lección: si alguna decisión cambia según su valor (comprar, avisar, ir, dar de baja) y alguien lo va a mantener."
 
 **Estado del tema: OBSERVADO · 7 abiertos**
+
+## Cierre de ronda 2 (2026-12-25, `git diff 1a7ad6e~1 1a7ad6e`)
+Enlaces comparados con la forma de los temas publicados; página de AWS releída; programas sin cambios.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (1a7ad6e) | Los dos enlaces son `/campus-personal/<area>/<slug>/`; no queda ningún `/temas/`. |
+| H2 | CERRADO (1a7ad6e) | Con `mostrarIntervalo` arranca en 0 a 1; `hasta` = 2 y λ = 1 contestan la consigna (menos de 240 caracteres). Leído en el componente, sin navegador. |
+| H3 | ABIERTO en parte | El cuerpo define MTBF y MTTR como AWS. Quedan `t-disponibilidad`, `e-disponibilidad` y `q-mttr` con `fuente: sre-riesgo`, que no trae la fórmula con MTBF. Ver H8. |
+| H4 | CERRADO (1a7ad6e) | La conclusión se limita a este mundo y a estos 3 TB. |
+| H5 | CERRADO (1a7ad6e) | 85 % en mayo, discos en junio; en la rama de espera, agosto. |
+| H6 | CERRADO (1a7ad6e) | Cuatro mediciones, tamaño total y qué hacer si no crece. |
+| H7 | CERRADO (1a7ad6e) | Rotulado "Criterio de esta lección" en la tarjeta y en la trivia. |
+
+**H8 (menor): tres ítems de práctica citan la fuente vieja para la fórmula.** En `practica.yaml`, en `t-disponibilidad`, `e-disponibilidad` y `q-mttr`:
+- Actual: `fuente: sre-riesgo`
+- Nuevo: `fuente: aws-disponibilidad`
+
+Estado del tema: OBSERVADO · 1 abierto (H8, que completa H3)

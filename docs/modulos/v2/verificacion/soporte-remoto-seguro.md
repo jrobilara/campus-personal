@@ -62,3 +62,18 @@
 - Nuevo: `edicion: "actualizada el 16 de febrero de 2026"`
 
 **Estado del tema: OBSERVADO · 5 abiertos**
+
+## Cierre de ronda 2 (2026-12-25, `git diff 1a7ad6e~1 1a7ad6e`)
+Releídos tema, tarjetas, ejercicios, caso y trivia buscando "código" y "llam". sshd(8) (`SIGHUP`, `-t`, `-T`) y sshd_config(5) (`Include`, primer valor): citas literales vía WebFetch. No se probó en un servidor.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (1a7ad6e) | Dice que el código no prueba quién llama y que la defensa es cortar y llamar a un número conocido; lo mismo en `t-dos-sentidos`, `t-codigo-asistencia` y `e-om-reseteo`. En ningún lado un código acredita a quien llama. Que cualquiera con cuenta Microsoft puede generarlo está en "Before you begin". |
+| H2 | CERRADO (1a7ad6e) | Los seis pasos están en orden y coinciden con los manuales. "Un archivo incluido antes" cubre `sshd_config.d/` sin nombrarlo (`Include` y primer valor, leídos); `sshd -T` muestra lo que quedó vigente. |
+| H3 | CERRADO (1a7ad6e) | La trivia nueva tiene una sola respuesta defendible y la cubre mínimo privilegio; el consejo propio quedó rotulado. |
+| H4 | CERRADO (1a7ad6e) | El caso cita `ms-quick-assist`. |
+| H5 | CERRADO (1a7ad6e) | Fecha igual al `updated_at` de la página. |
+
+Hallazgos nuevos: ninguno.
+
+Estado del tema: APROBADO · 0 abiertos
