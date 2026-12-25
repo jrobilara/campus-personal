@@ -40,12 +40,22 @@ fuentes:
     autor: Computer History Museum
     titulo: "Timeline of Computer History: Computers"
     url: https://www.computerhistory.org/timeline/computers/
+  - id: chm-alto
+    tipo: doc-oficial
+    autor: Computer History Museum
+    titulo: "Revolution: The Xerox Alto (fechado «1973 ca.»)"
+    url: https://www.computerhistory.org/revolution/networking/19/381/2183
+  - id: apple-2008
+    tipo: doc-oficial
+    autor: Apple
+    titulo: "iPhone 3G on Sale Tomorrow (10 de julio de 2008)"
+    url: https://www.apple.com/newsroom/2008/07/10iPhone-3G-on-Sale-Tomorrow/
   - id: rojas-z1
     tipo: articulo
     autor: Raúl Rojas
     titulo: "The Z1: Architecture and Algorithms of Konrad Zuse's First Computer"
     edicion: "preprint arXiv 1406.1886, v3, 2025"
-    ubicacion: "resumen e introducción"
+    ubicacion: "resumen (Z1 sin saltos) y apartado de la arquitectura (juego de instrucciones prácticamente igual al del Z3)"
     url: https://arxiv.org/abs/1406.1886
   - id: chm-abc
     tipo: doc-oficial
@@ -161,15 +171,15 @@ Preguntar quién inventó la computadora es como preguntar quién inventó la co
     { id: "z3", anio: 1941, titulo: "Z3 de Konrad Zuse", detalle: "Con unos 2300 relés y aritmética binaria de coma flotante. Leía el programa de una cinta y no tenía saltos condicionales.", f: "chm-linea" },
     { id: "abc", anio: 1942, fecha: "1939 a 1942", titulo: "Atanasoff-Berry (ABC)", detalle: "Electrónica, hecha para resolver sistemas de ecuaciones. No se podía programar.", f: "chm-abc" },
     { id: "colossus", anio: 1944, titulo: "Colossus", detalle: "Tommy Flowers y su equipo. Válvulas para ayudar a descifrar mensajes alemanes. Programable de forma limitada y secreta durante décadas.", f: "tnmoc" },
-    { id: "eniac", anio: 1946, fecha: "presentada en 1946", titulo: "ENIAC", detalle: "Unas 18.000 válvulas. Pasar a otro problema era recablear y mover llaves. Sus seis primeras programadoras casi no figuraron en la presentación.", f: "chm-eniac" },
-    { id: "baby", anio: 1948, fecha: "21 de junio de 1948", titulo: "Manchester Baby", detalle: "Primera computadora electrónica digital con programa almacenado que ejecutó uno. Era un banco de pruebas de su memoria, de 32 palabras.", f: "manchester" },
+    { id: "eniac", anio: 1946, fecha: "presentada en 1946", titulo: "ENIAC", detalle: "Unas 18.000 válvulas. Pasar a otro problema era recablear y mover llaves, y podía llevar días.", f: "chm-eniac" },
+    { id: "baby", anio: 1948, fecha: "21 de junio de 1948", titulo: "Manchester Baby", detalle: "Primera computadora electrónica digital que ejecutó un programa guardado en memoria de lectura y escritura. Era un banco de pruebas de su memoria, de 32 palabras.", f: "manchester" },
     { id: "unix", anio: 1969, fecha: "hacia 1969", titulo: "Primer UNIX", detalle: "Ken Thompson y Dennis Ritchie, en Bell Labs, sobre una minicomputadora PDP-7. En 1973 lo reescriben en C.", f: "unix" },
     { id: "micro", anio: 1971, titulo: "Intel 4004", detalle: "Una unidad central de 4 bits en un solo chip, con unos 2300 transistores. Hoff, Mazor, Faggin y Shima.", f: "chm-4004" },
-    { id: "alto", anio: 1974, titulo: "Xerox Alto", detalle: "Ventanas, íconos, mouse y red local en una computadora de investigación. Inspiró a las Lisa y Macintosh de Apple.", f: "chm-linea" },
+    { id: "alto", anio: 1973, titulo: "Xerox Alto", detalle: "Ventanas, íconos, mouse y red local en una computadora de investigación. Inspiró a las Lisa y Macintosh de Apple.", f: "chm-alto" },
     { id: "pc", anio: 1981, fecha: "agosto de 1981", titulo: "IBM PC", detalle: "Arquitectura abierta y piezas compradas a otros, con un procesador Intel 8088. Se vuelve un estándar de la industria.", conecta: ["micro"], f: "ibm-pc" },
     { id: "gnu", anio: 1983, fecha: "27 de septiembre de 1983", titulo: "Proyecto GNU", detalle: "Richard Stallman anuncia que va a escribir un sistema operativo completamente libre.", f: "fsf" },
     { id: "linux", anio: 1991, fecha: "25 de agosto de 1991", titulo: "Linus Torvalds anuncia Linux", detalle: "Desde la Universidad de Helsinki avisa que está haciendo un sistema libre como pasatiempo, «nada grande como GNU».", conecta: ["gnu"], f: "linux" },
-    { id: "iphone", anio: 2007, titulo: "iPhone", detalle: "Teléfono, reproductor y navegador con pantalla táctil, que suma funciones con aplicaciones.", f: "chm-2007" }
+    { id: "iphone", anio: 2007, titulo: "iPhone", detalle: "Teléfono, reproductor de música y navegador con pantalla táctil. La tienda de aplicaciones de terceros llegó al año siguiente, en 2008.", f: "chm-2007" }
   ]}
 />
 
@@ -177,7 +187,7 @@ El hueco largo va del censo a la Z3. No es que no pasara nada: hubo calculadoras
 
 <Ojo titulo="Lovelace: ni la que inventó todo ni una traductora">
 
-El Computer History Museum señala que sus notas traen la primera descripción publicada de una secuencia de pasos para resolver ciertos problemas, y también que los biógrafos discuten cuánto es suyo y cuánto de la colaboración con Babbage<Cita f="chm-ada" />. Ella misma advierte que la máquina no pretende crear nada: hace lo que sepamos ordenarle<Cita f="lovelace" loc="nota G" />.
+El Computer History Museum dice que nadie había publicado antes, paso por paso, cómo una máquina resolvería un problema así, y que entre sus biógrafos no hay acuerdo sobre cuánto pensó ella y cuánto salió del trabajo con Babbage<Cita f="chm-ada" />. Ella misma advierte que la máquina no pretende crear nada: hace lo que sepamos ordenarle<Cita f="lovelace" loc="nota G" />.
 
 </Ojo>
 
@@ -219,7 +229,7 @@ En 1947 se encontró una polilla en un relé de la Mark II de Harvard, y Grace H
 
 ### Del salón al bolsillo
 
-En 1964 IBM anunció la familia System/360, de grandes computadoras (*mainframes*) compatibles entre sí. La PDP-8, la primera minicomputadora con éxito comercial, costaba 18.000 dólares, un quinto de un System/360 chico<Cita f="chm-linea" />. En 1971, el 4004 puso la unidad central en un chip<Cita f="chm-4004" />, y en 1981 llegó la IBM PC<Cita f="ibm-pc" />.
+En 1964 IBM anunció la familia System/360, de grandes computadoras (*mainframes*) compatibles entre sí. La PDP-8, la primera minicomputadora con éxito comercial, costaba 18.000 dólares, un quinto de un System/360 chico<Cita f="chm-linea" />. En 1971, el 4004 puso la unidad central en un chip<Cita f="chm-4004" />, y en 1981 llegó la IBM PC<Cita f="ibm-pc" />. El iPhone es de 2007<Cita f="chm-2007" />, y las aplicaciones de terceros se pudieron bajar desde su tienda a partir de julio de 2008<Cita f="apple-2008" />.
 
 En software, UNIX mostró que un sistema operativo podía ser chico y escribirse en un lenguaje de alto nivel: en 1973 se reescribió en C<Cita f="unix" />. GNU planteó el software libre<Cita f="fsf" /> y en 1991 apareció Linux, otro proyecto libre<Cita f="linux" />.
 

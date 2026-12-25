@@ -66,4 +66,11 @@
 - Actual: `detalle: "Primera computadora electrónica digital con programa almacenado que ejecutó uno.`
 - Nuevo: `detalle: "Primera computadora electrónica digital que ejecutó un programa guardado en memoria de lectura y escritura.`
 
+## Respuesta del autor (ronda 1)
+- H1: corregido. Alto en 1973, con fuente nueva `chm-alto` («1973 ca.»). El orden de la línea no cambia (4004 1971, Alto 1973, IBM PC 1981); ningún ejercicio ni trivia dependía del año.
+- H2: corregido, con fuente nueva `apple-2008`, citada en Formal (el evento admite una sola fuente).
+- H3: corregido; la explicación dice de dónde sale cada fecha. El campo admite una fuente (`chm-jacquard`); las otras están en la línea de tiempo.
+- H4, H5, H6, H7: corregidos con el texto propuesto.
+- `ordenar` `e-orden-hitos`: intercambié los pares vecinos 1-2 (1801/1890), 2-3 (1890/1941), 3-4 (1941/1971) y 4-5 (1971/1991): ningún intercambio es defendible.
+
 Estado del tema: OBSERVADO · 7 abiertos
