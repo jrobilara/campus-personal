@@ -1,0 +1,134 @@
+tarjetas:
+  - id: t-deseo-requisito
+    frente: ¿Cómo distinguís un requisito de un deseo?
+    dorso: El requisito se puede comprobar con el sistema terminado; sobre el deseo dos personas pueden discutir sin fin.
+    fuente: nasa-c
+  - id: t-necesidad-solucion
+    frente: "El usuario pide «un botón rojo de urgente». ¿Qué averiguás antes de anotarlo?"
+    dorso: Qué necesidad hay detrás, por ejemplo que el técnico sepa qué atender primero.
+    fuente: odu-relevar
+  - id: t-funcional-desempeno
+    frente: ¿Qué dice un requisito de desempeño que no dice uno funcional?
+    dorso: Qué tan bien tiene que hacerlo, con un valor que se pueda medir.
+    fuente: nasa-req
+  - id: t-criterio-aceptacion
+    frente: ¿Qué es un criterio de aceptación de una historia de usuario?
+    dorso: Una condición que la implementación tiene que cumplir para que se acepte.
+    fuente: istqb
+  - id: t-camino-alternativo
+    frente: "En «avisar una falla», ¿qué es «no hay red»?"
+    dorso: Un camino alternativo del caso de uso.
+    fuente: odu-casos
+  - id: t-porque
+    frente: ¿Para qué se anota el porqué al lado de un requisito?
+    dorso: Para que no se pierda la razón cuando haya que discutirlo o cambiarlo.
+    fuente: nasa-req
+  - id: t-trazabilidad
+    frente: ¿Qué pregunta contesta la trazabilidad cuando alguien quiere sacar una necesidad?
+    dorso: Qué requisitos y pruebas dependen de ella.
+    fuente: nasa-req
+
+ejercicios:
+  - id: e-tiempos-de-carga
+    tipo: numerico
+    enunciado: "El requisito pide que al menos 9 de cada 10 cargas tarden 60 segundos o menos. Se midieron 20, en segundos: 32, 41, 38, 55, 60, 47, 72, 35, 49, 58, 44, 61, 39, 53, 57, 90, 42, 46, 50, 36. ¿Qué porcentaje cumple?"
+    respuesta: 85
+    tolerancia: { absoluta: 0 }
+    unidad: "%"
+    explicacion: |
+      Pasan de 60 tres cargas: 72, 61 y 90. Cumplen 17 de 20, o sea 85 %. Como se pide 90 %, el requisito **no** se cumple, aunque el promedio (50,25 segundos) esté bien por debajo de 60.
+    erroresComunes:
+      - valor: 80
+        explicacion: Contaste la carga de 60 segundos como incumplida. El requisito dice 60 o menos.
+      - valor: 15
+        explicacion: Ese es el porcentaje que no cumple.
+    fuente: nasa-c
+  - id: e-parejas-niveles
+    tipo: emparejar
+    enunciado: Uní cada frase del pedido de la mesa de ayuda con lo que es.
+    pares:
+      - { izquierda: "«Quiero un botón rojo que diga urgente»", derecha: Solución pedida }
+      - { izquierda: "La cajera no puede dejar la caja para avisar una falla", derecha: Necesidad }
+      - { izquierda: "El sistema permitirá cargar un ticket indicando el equipo", derecha: Requisito funcional }
+      - { izquierda: "El 90 % de las cargas tardará 60 segundos o menos", derecha: Requisito no funcional }
+    distractores: [Camino alternativo]
+    explicacion: La solución es una forma posible de cubrir la necesidad. El funcional dice qué se hace y el otro, qué tan bien.
+    fuente: nasa-req
+  - id: e-cual-se-verifica
+    tipo: opcion-multiple
+    enunciado: ¿Cuál de estas frases se puede verificar tal como está?
+    opciones:
+      - texto: La búsqueda de tickets mostrará resultados en 2 segundos o menos con 10.000 tickets cargados.
+        correcta: true
+        explicacion: Tiene una acción, un límite y la condición en la que se mide.
+      - texto: La búsqueda de tickets será rápida incluso con muchos datos.
+        explicacion: Ni «rápida» ni «muchos» tienen valor.
+      - texto: La pantalla de búsqueda será intuitiva para los técnicos nuevos.
+        explicacion: «Intuitiva» no dice qué medir.
+      - texto: El sistema buscará de la mejor manera posible según el caso.
+        explicacion: No hay ningún resultado que la pueda incumplir.
+    fuente: nasa-c
+
+problemas:
+  - id: p-pedido-propio
+    enunciado: "Tomá un pedido real que te hayan hecho («que ande mejor», «un reporte lindo»). Escribí la necesidad, un requisito funcional, uno no funcional con número y condición de medida, y tres criterios de aceptación; uno tiene que ser un caso que sale mal. Pasalo por la lista de verificación de claridad del apéndice."
+    fuente: nasa-c
+    ubicacion: C.4, requirements validation checklist
+    dificultad: intermedio
+  - id: p-caso-de-uso-reapertura
+    enunciado: "Con el simulador de arriba, escribí el caso de uso «resolver un incidente»: camino básico y dos alternativos (faltan datos del usuario; el usuario dice que sigue fallando). Después listá los sustantivos y dibujá las relaciones entre ellos."
+    fuente: odu-casos
+    ubicacion: Use Cases, basic and alternative paths
+    dificultad: basico
+
+trivia:
+  - id: q-no-verificable
+    pregunta: ¿Qué palabra vuelve imposible de verificar un requisito?
+    opciones:
+      - { texto: "Amigable", correcta: true }
+      - { texto: "Ticket" }
+      - { texto: "Segundos" }
+      - { texto: "Enviar" }
+    explicacion: No hay medida que diga cuándo algo es «amigable». Las otras nombran una cosa, una unidad y una acción.
+    dificultad: basico
+    fuente: nasa-c
+  - id: q-basico-alternativo
+    pregunta: En un caso de uso, ¿qué es el camino básico?
+    opciones:
+      - { texto: "El recorrido en el que todo sale bien", correcta: true }
+      - { texto: "La primera pantalla que ve el usuario" }
+      - { texto: "El listado de errores posibles" }
+      - { texto: "El orden en que se programa" }
+    explicacion: Los demás recorridos se agregan como alternativos. Un caso de uso no es una pantalla.
+    dificultad: basico
+    fuente: odu-casos
+  - id: q-observacion
+    pregunta: ¿Qué técnica muestra cómo se trabaja hoy sin depender de que te lo cuenten?
+    opciones:
+      - { texto: "Observar al usuario trabajando", correcta: true }
+      - { texto: "Mandar un cuestionario" }
+      - { texto: "Leer el pedido otra vez" }
+      - { texto: "Dibujar el diagrama de clases" }
+    explicacion: Al observar ves pasos que quien los hace ya ni nombra.
+    dificultad: basico
+    fuente: odu-relevar
+  - id: q-tres-c
+    pregunta: En las «3 C» de una historia de usuario, ¿qué es la confirmación?
+    opciones:
+      - { texto: "Los criterios de aceptación", correcta: true }
+      - { texto: "La firma del contrato" }
+      - { texto: "La tarjeta donde se anota" }
+      - { texto: "La charla sobre cómo se usará" }
+    explicacion: Las tres son tarjeta, conversación y confirmación.
+    dificultad: intermedio
+    fuente: istqb
+  - id: q-sustantivos
+    pregunta: Al armar un primer modelo del dominio, ¿qué palabras del relato son candidatas a clases?
+    opciones:
+      - { texto: "Los sustantivos", correcta: true }
+      - { texto: "Los verbos" }
+      - { texto: "Los adjetivos" }
+      - { texto: "Los adverbios" }
+    explicacion: Los verbos sugieren operaciones. Es un punto de partida que después se corrige.
+    dificultad: intermedio
+    fuente: odu-dominio

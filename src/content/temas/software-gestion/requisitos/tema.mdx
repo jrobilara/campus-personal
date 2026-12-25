@@ -1,0 +1,162 @@
+---
+titulo: "Requisitos que sirven"
+area: software-gestion
+orden: 1
+resumen: "De «que sea rápido y fácil» a un requisito con número y criterio de aceptación, siguiendo un solo pedido de una mesa de ayuda de punta a punta."
+materias:
+  - carrera: ing-informatica
+    codigo: "3630"
+    nombre: Introducción a la Gestión de Requisitos
+  - carrera: ing-informatica
+    codigo: "3647"
+    nombre: Requisitos Avanzados
+  - carrera: ing-informatica
+    codigo: "3637"
+    nombre: Análisis de Sistemas
+prerrequisitos: []
+nivel: basico
+minutos: 10
+fuentes:
+  - id: odu-relevar
+    tipo: curso-abierto
+    autor: Steven J. Zeil (Old Dominion University)
+    titulo: "CS 350: Eliciting Requirements"
+    edicion: "Fall 2020"
+    url: https://www.cs.odu.edu/~zeil/cs350/f20/Public/eliciting/index.html
+    academica: true
+  - id: odu-casos
+    tipo: curso-abierto
+    autor: Steven J. Zeil (Old Dominion University)
+    titulo: "CS 330: Use Cases"
+    edicion: "Fall 2018"
+    url: https://www.cs.odu.edu/~zeil/cs330/f18/Public/useCases/index.html
+    academica: true
+  - id: odu-dominio
+    tipo: curso-abierto
+    autor: Steven J. Zeil (Old Dominion University)
+    titulo: "CS 330: Example, Starting a Domain Model"
+    edicion: "Fall 2019"
+    url: https://www.cs.odu.edu/~zeil/cs330/f19/Public/quizDomainModel/index.html
+    academica: true
+  - id: nasa-req
+    tipo: doc-oficial
+    autor: NASA
+    titulo: "Systems Engineering Handbook, 4.2 Technical Requirements Definition"
+    edicion: "NASA/SP-2016-6105 Rev 2"
+    ubicacion: "§4.2"
+    url: https://www.nasa.gov/reference/4-2-technical-requirements-definition/
+  - id: nasa-c
+    tipo: doc-oficial
+    autor: NASA
+    titulo: "Systems Engineering Handbook, Appendix C: How to Write a Good Requirement"
+    edicion: "NASA/SP-2016-6105 Rev 2"
+    ubicacion: "Apéndice C"
+    url: https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/
+  - id: istqb
+    tipo: doc-oficial
+    autor: International Software Testing Qualifications Board (ISTQB)
+    titulo: "Certified Tester Foundation Level Syllabus"
+    edicion: "v4.0.1, 2024"
+    ubicacion: "§4.5"
+    url: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+  - id: scrum
+    tipo: doc-oficial
+    autor: Ken Schwaber y Jeff Sutherland
+    titulo: "The Scrum Guide"
+    edicion: "noviembre de 2020"
+    ubicacion: "Product Owner y Product Backlog"
+    url: https://scrumguides.org/scrum-guide.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Cumple todo lo escrito y nadie lo quiere">
+
+Una empresa pide un sistema de tickets. El pedido entra en una línea: «que sea rápido y fácil de usar».
+
+Tres meses después el sistema anda. Cargar un ticket pide 14 campos, y la cajera con la impresora fiscal trabada prefiere llamar por teléfono. ¿Es rápido? Nadie puede decir que no, porque nadie dijo cuánto. ¿Qué había que escribir el primer día?
+
+</CasoReal>
+
+<Intuicion>
+
+Un requisito es una frase que, con el sistema terminado, se puede comprobar. Si dos personas pueden mirar lo mismo y discutir si se cumple, todavía es un deseo.
+
+<Analogia titulo="La receta del médico">
+
+«Tomá algo para el dolor» no se puede cumplir ni incumplir. «Un comprimido cada 8 horas durante 3 días» sí. La analogía llega hasta ahí: en software el número no lo sabe nadie de antemano, hay que ir a buscarlo.
+
+</Analogia>
+
+Para buscarlo, preguntás y mirás. En la **entrevista** pedís que te cuenten un caso («¿qué hacés cuando se traba la impresora?»). En la **observación** te sentás al lado y mirás cómo trabaja. Hablás con todas las **partes interesadas** (*stakeholders*): quien carga, quien atiende, quien paga. Pueden querer cosas que se contradicen<Cita f="odu-relevar" />.
+
+Lo que te piden suele venir como solución: «poné un botón rojo de urgente». La **necesidad** es otra cosa: que el técnico sepa qué atender primero sin que lo llamen. Escribí la necesidad y después discutí botones.
+
+Un sistema de tickets ya armado muestra cuántas reglas esconde «fácil de usar»:
+
+<SimMaquinaEstados
+  consigna="Mirá qué eventos están apagados. Sin tocar los selectores: «clasificar», «asignar y empezar», «aplicar solución», «el usuario confirma». Anotá una regla por cada cosa que no te dejó hacer."
+  titulo="Escribile los requisitos a este sistema"
+  preset="incidente-itil"
+/>
+
+Lo que tenés que notar: no se puede asignar sin clasificar, y «resuelto» no es «cerrado» hasta que el usuario confirma. Cada una de esas reglas fue, o debió ser, una frase que alguien acordó. Los estados son los de una herramienta de ejemplo, no una norma.
+
+</Intuicion>
+
+<Formal>
+
+Seguimos ese pedido hasta el final. Los números de abajo son inventados para el ejemplo.
+
+### 1. Necesidad y contexto
+
+Observás las cajas: la cajera carga el ticket de pie, con clientes esperando. Necesidad: **avisar la falla sin dejar la caja**. El **sistema** es la aplicación de tickets; el **contexto**, lo que la rodea: la cajera, los técnicos, la red del local.
+
+### 2. Funcional y no funcional
+
+Un requisito **funcional** dice qué hace el sistema; uno de **desempeño**, qué tan bien<Cita f="nasa-req" />. Los de desempeño y demás cualidades suelen llamarse **no funcionales**.
+
+- Funcional: «El sistema permitirá cargar un ticket con caja, equipo afectado y descripción opcional».
+- No funcional: «En al menos 9 de cada 10 cargas, pasarán 60 segundos o menos entre que la cajera abre el formulario y lo envía, medido durante una semana».
+
+Palabras como «rápido» o «amigable» no se pueden verificar, y el requisito dice qué se necesita, no cómo construirlo<Cita f="nasa-c" />. Anotá al lado el **porqué** («la caja está atendiendo»): si no, se pierde<Cita f="nasa-req" />.
+
+### 3. Historia y criterios de aceptación
+
+Una **historia de usuario** se suele escribir como «Como [rol] quiero [meta] para [beneficio]». Sus **criterios de aceptación** son las condiciones que se tienen que cumplir para darla por buena, incluidos los casos que salen mal<Cita f="istqb" loc="§4.5" />.
+
+> Como cajera quiero avisar una falla desde la caja para no dejar de atender.
+
+```text
+Dado que estoy en la caja 2
+Cuando elijo "impresora fiscal" y envío sin descripción
+Entonces veo un número de ticket y el técnico de turno lo recibe
+```
+
+### 4. Caso de uso
+
+Un **caso de uso** junta los escenarios de una meta: el camino básico, donde todo sale bien, y los **alternativos**<Cita f="odu-casos" />. No es una pantalla.
+
+```text
+Caso: Avisar una falla          Actor: cajera
+1. Elige el equipo.  2. Envía.  3. Recibe el número.
+2a. No hay red: el aviso queda guardado y la pantalla dice "sin enviar".
+1a. Ya hay un ticket abierto de ese equipo: ve ese número y se suma.
+```
+
+### 5. Modelo del dominio
+
+Es un dibujo de las cosas del problema y sus relaciones. Para arrancar, los sustantivos del relato son candidatos a clases<Cita f="odu-dominio" />. En notación de diagrama de clases, simplificada:
+
+```text
+Caja 1 ──── * Equipo 1 ──── * Ticket * ──── 0..1 Técnico
+```
+
+Una caja tiene varios equipos, cada equipo junta muchos tickets, y un ticket puede no tener técnico todavía. Dibujarlo obliga a preguntar: ¿un ticket puede ser de dos equipos?
+
+### 6. Priorizar, cambiar, rastrear
+
+Primero va lo que más valor o más riesgo tiene; ese orden es una decisión de alguien con nombre. En Scrum es el Product Owner<Cita f="scrum" />. Acá: primero cargar y ver el número; las estadísticas, después.
+
+Los requisitos cambian, así que conviene acordar de entrada cómo se cambia uno. La **trazabilidad** une cada requisito con la necesidad que lo originó, en los dos sentidos<Cita f="nasa-req" />. A mi criterio alcanza con un identificador: `R-07 → necesidad N-02 → prueba P-07`. Si alguien pide sacar N-02, sabés qué se cae.
+
+</Formal>
