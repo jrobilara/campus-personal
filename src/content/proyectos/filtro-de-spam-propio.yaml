@@ -310,6 +310,7 @@ pasos:
     titulo: "Etiquetá 300 mensajes tuyos, sorteados"
     detalle: |-
       `python3 muestrear.py correo.mbox mios.tsv 300`, o un `.txt` de un mensaje por línea. Para que haya spam, sorteá aparte 250 de la entrada y 50 de la carpeta de spam, juntalos y reemplazá cada `?` por `ham` o `spam`.
+      Lo que sigue va en `muestrear.py`, debajo de lo del paso anterior.
       ```
       origen, destino, cuantos = sys.argv[1], sys.argv[2], int(sys.argv[3])
       todos = sorted({" ".join(t.split()) for t in textos(origen)} - {""})

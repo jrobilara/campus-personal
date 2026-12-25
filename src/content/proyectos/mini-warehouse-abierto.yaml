@@ -310,7 +310,7 @@ pasos:
       python3 -c "t=open('inventado-2024.csv').read(); open('repetido.csv','x').write(t+t.splitlines()[-1])"
       python3 warehouse.py inventado.db r3 repetido.csv
       ```
-      Las dos primeras cargas deben terminar en 40.000 y dar las mismas cinco huellas; la del archivo repetido tiene que frenar sin crear `r3`. Después, con los reales: `python3 warehouse.py ciudad.db respuestas 2024.csv 2025.csv`. En la PC de la prueba tardó entre 80 y 100 segundos y, con la máquina ocupada, más de 4 minutos (depende de tu PC) y quedaron 2.242.679 solicitudes. Borrá `ciudad.db`, cargá en otra carpeta y compará huellas.
+      Las dos primeras cargas deben terminar en 40.000 y dar las mismas cinco huellas; la del archivo repetido tiene que frenar sin crear `r3`. Después, con los reales: `python3 warehouse.py ciudad.db respuestas 2024.csv 2025.csv`. En la PC de la prueba tardó entre 80 y 100 segundos y, con la máquina ocupada, más de 4 minutos (depende de tu PC). Quedaron 2.242.679 solicitudes. Borrá `ciudad.db`, cargá en otra carpeta y compará huellas.
   - id: s-indice
     titulo: "Medí un índice antes y después"
     detalle: |-

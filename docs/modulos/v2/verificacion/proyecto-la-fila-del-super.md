@@ -63,3 +63,8 @@ En `listoCuando`, tercer punto:
 - nuevo: «y hasta cuántas sesiones harían falta»
 
 Estado del tema: OBSERVADO · 1 abierto (H7, medio)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

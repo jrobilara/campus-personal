@@ -68,3 +68,8 @@ Sobre `17fc1b0` (2026-12-25). Rearmado desde carpeta vacía siguiendo los pasos 
 - agregar: «Lo que sigue va en `muestrear.py`, debajo de lo del paso anterior.»
 
 Estado del tema: OBSERVADO · 1 abierto (H5, menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

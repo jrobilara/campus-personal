@@ -42,3 +42,8 @@ Sobre `f04cbf0` (2026-12-25). Solo cambió texto; no volví a cargar los datos. 
 - nuevo: «(depende de tu PC). Quedaron 2.242.679 solicitudes.»
 
 Estado del tema: OBSERVADO · 1 abierto (H3, menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos

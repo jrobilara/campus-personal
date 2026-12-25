@@ -52,3 +52,8 @@ Sobre `ca66166` (2026-12-25). Rearmado desde carpeta vacía: mismas cifras (2025
 - nuevo: «sin zapatillas, alargues ni adaptadores»
 
 Estado del tema: OBSERVADO · 1 abierto (H4, menor)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
