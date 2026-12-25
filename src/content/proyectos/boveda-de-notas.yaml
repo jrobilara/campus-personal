@@ -32,7 +32,7 @@ pasos:
       pip install "cryptography==51.0.1"
       python3 -c "from cryptography.hazmat.primitives.kdf.argon2 import Argon2id; print('ok')"
       ```
-      Tiene que imprimir `ok`. Argon2id apareció en la versión 44, y la que trae Ubuntu 24.04 es la 41: por eso el entorno aparte. Cada vez que abras una terminal nueva, repetí `cd ~/boveda` y `. venv/bin/activate`. Si `pip` no baja la librería, revisá la conexión. No escribas cifrado propio: acá solo se combinan piezas de la librería.
+      Tiene que imprimir `ok`. Argon2id apareció en la versión 44, y la que trae Ubuntu 24.04 es la 41: por eso el entorno aparte. Cada vez que abras una terminal nueva, repetí `cd ~/boveda` y `. venv/bin/activate`. El código se probó con esa versión y Python 3.12; la instalación con `apt` y `pip`, no. Si `pip` falla, revisá la conexión. No escribas cifrado propio: acá solo se combinan piezas de la librería.
     fuente: argon2-doc
   - id: s-derivar
     titulo: "Derivá la clave y cifrá"
