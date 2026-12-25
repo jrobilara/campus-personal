@@ -14,7 +14,7 @@ alimentacion: manual
 materiales:
   - { nombre: "Alambre de cobre esmaltado de 0,2 mm (0,18 a 0,22 sirve; con 0,25 las cuatro bobinas no entran)", cantidad: "130 m o más" }
   - { nombre: "Imanes de neodimio en disco, de 20 mm de diámetro y 5 mm de espesor, iguales", cantidad: "4", nota: "Con 3 mm de espesor, comprá 8 y apilalos de a dos" }
-  - { nombre: "Disco de madera o MDF de 80 mm de diámetro y 6 mm; bulón M6 de 100 mm con tuercas y arandelas como eje" }
+  - { nombre: "Disco de madera o MDF de 80 mm de diámetro y 6 mm; bulón M6 de 100 mm con tuercas y arandelas como eje", nota: "Pedí el disco ya cortado y con el agujero para el M6 bien centrado: si está corrido, cabecea y roza las bobinas" }
   - { nombre: "Taladro de mano a manivela (no eléctrico) y algo para fijarlo, como una prensa" }
   - { nombre: "Madera: base, placa para las bobinas y dos apoyos para el eje; cinta, epoxi y lija fina", nota: "Apoyos de 15 mm de espesor, con el agujero de 7 mm a 50 mm de la base" }
   - { nombre: "LED rojos de 5 mm tipo Vishay TLHR5400 (máx. 30 mA)", cantidad: "2" }
@@ -45,7 +45,7 @@ pasos:
   - id: s-senal
     titulo: Pasá un imán y mirá el signo
     detalle: |-
-      Los imanes de neodimio, lejos de chicos y de personas con marcapasos: tragar dos o más es una urgencia médica.
+      Los imanes de neodimio, lejos de chicos y de personas con marcapasos o desfibrilador implantado; si tenés uno, no hagas este proyecto. Tragar dos o más es una urgencia médica, aunque no duela: guardalos contados, en una caja cerrada. Ponete anteojos antes de separarlos y deslizá uno de costado, sin meter los dedos en el medio: se juntan de golpe, pellizcan y se astillan. Usá uno solo y dejá lejos los demás.
 
       Conectá una bobina al multímetro en tensión continua (mV), punta roja en el borne de V y negra en COM. Acercá un imán rápido y mirá el signo; alejalo y cambia. Dalo vuelta y se invierte.
 
@@ -54,14 +54,14 @@ pasos:
   - id: s-rotor
     titulo: Armá el rotor con los polos alternados
     detalle: |-
-      Juntá los imanes en una pila y marcá con fibra, al separar cada uno, la cara que quedaba hacia arriba: todas las marcadas son el mismo polo. En el disco, con el centro de cada imán a 27 mm del centro y uno cada 90°, pegalos con la marca hacia arriba, abajo, arriba, abajo. Separalos deslizándolos; si se juntan de golpe pellizcan y se astillan: usá anteojos.
+      Juntá los imanes en una pila y marcá con fibra, al separar cada uno, la cara que quedaba hacia arriba: todas las marcadas son el mismo polo. En el disco, con el centro de cada imán a 27 mm del centro y uno cada 90°, pegalos con la marca hacia arriba, abajo, arriba, abajo. Van de a uno: los vecinos se atraen y patinan sobre el epoxi fresco. Sujetá cada uno con cinta y esperá a que cure antes de acercar el siguiente. Separalos deslizándolos; si se juntan de golpe pellizcan y se astillan: usá anteojos.
 
-      Pegá con epoxi, dejá curar lo que diga el envase y asegurá con cinta fuerte alrededor. Pasá el bulón desde la cara de los imanes: de ese lado queda solo la cabeza, sin arandela ni tuerca; la tuerca va atrás. Tomalo con el taladro. Girá primero despacio y con la cara lejos del plano del disco. Solo taladro de mano, nunca eléctrico.
+      Usá el epoxi con guantes y ventilando, dejá curar lo que diga el envase y asegurá con cinta fuerte alrededor. Pasá el bulón desde la cara de los imanes: de ese lado queda solo la cabeza, sin arandela ni tuerca; la tuerca va atrás. Tomalo con el taladro. Girá primero despacio y con la cara lejos del plano del disco. Solo taladro de mano, nunca eléctrico.
     fuente: cpsc-imanes
   - id: s-estator
     titulo: Fijá las cuatro bobinas y conectalas en serie
     detalle: |-
-      Numeralas del 1 al 4 siguiendo la ronda y pegalas en una placa frente a los imanes, cada 90° y con su centro a 27 mm del eje, la cara marcada hacia ellos, a 2 o 3 mm. Entre vecinas quedan unos 3 mm. Con el taladro fijo, verificá a mano que nada roce.
+      Numeralas del 1 al 4 siguiendo la ronda y pegalas en una placa frente a los imanes, cada 90° y con su centro a 27 mm del eje, la cara marcada hacia ellos, a 2 o 3 mm. Entre vecinas quedan unos 3 mm. Sujetá los cables con cinta, lejos del rotor, para que no se enganchen. Con anteojos y el taladro fijo, verificá a mano que nada roce.
 
       Las vecinas ven polos opuestos, así que la 2 y la 4 van al revés: A es el inicio de la 1; uní fin 1 con fin 2, inicio 2 con inicio 3, fin 3 con fin 4; B es el inicio de la 4. Entre A y B tiene que medir unos 69 Ω (cuatro veces una). Sumalas de a una girando parejo, en tensión alterna (lectura orientativa): si al agregar una el número baja, invertí sus dos puntas.
   - id: s-antiparalelo
@@ -69,7 +69,7 @@ pasos:
     detalle: |-
       De A, una resistencia de 330 Ω. Entre el otro extremo de la resistencia y B, los dos LED en paralelo pero **invertidos**: la pata larga (ánodo) de uno junto a la corta del otro. Así cada uno conduce en un sentido y protege al otro de la tensión inversa (aguantan 6 V). No pongas uno solo.
 
-      Girá la manivela cada vez más rápido, sin pasar de 3 vueltas por segundo. Despacio se ve el parpadeo alternado; rápido parecen encendidos a la vez (filmalos en cámara lenta). Son tenues: miralos de frente y con poca luz. Con 4 V de pico pasan unos 5 mA; con 12 V, 25 mA, debajo del máximo de 30 mA. Si no prenden, armá el puente del paso siguiente y seguí «Si no prende, medí antes de tocar».
+      Girá la manivela cada vez más rápido, sin que el eje pase de 12 vueltas por segundo (3 de manivela si tu taladro multiplica por 4). Despacio se ve el parpadeo alternado; rápido parecen encendidos a la vez (filmalos en cámara lenta). Son tenues: miralos de frente y con poca luz. Con 4 V de pico pasan unos 5 mA; con 12 V, 25 mA, debajo del máximo de 30 mA. Si no prenden, armá el puente del paso siguiente y seguí «Si no prende, medí antes de tocar».
     fuente: tlhr5400
   - id: s-puente
     titulo: Rectificá con un puente y un capacitor
@@ -80,7 +80,7 @@ pasos:
 
       D3: ánodo en −, cátodo en A. D4: ánodo en −, cátodo en B.
 
-      El capacitor va entre los rieles: la pata larga a +, la franja del cuerpo a **−**. Al revés puede calentarse y reventar. Después, con el eje quieto y mirando dos veces la polaridad, del riel + a la resistencia de 330 Ω, de ahí a la pata larga de un LED, y la corta al riel −. Girá: el LED prende parejo y sigue un instante al frenar. Si no prende, medí entre los rieles: si hay más de 2,5 V, el LED está al revés: frená, porque invertido aguanta 6 V.
+      Antes de poner el capacitor, girá despacio y medí en continua entre los rieles, punta roja en +: tiene que dar positivo. Si da negativo o casi cero, revisá las franjas de los diodos. Con el eje quieto, el capacitor va entre los rieles: la pata larga a +, la franja del cuerpo a **−**. Al revés puede calentarse y reventar. Después, con el eje quieto y mirando dos veces la polaridad, del riel + a la resistencia de 330 Ω, de ahí a la pata larga de un LED, y la corta al riel −. Girá: el LED prende parejo y sigue un instante al frenar. Si no prende, medí entre los rieles: si hay más de 2,5 V, el LED está al revés: frená, porque invertido aguanta 6 V.
     fuente: 1n5817
   - id: s-diagnostico
     titulo: Si no prende, medí antes de tocar
@@ -122,13 +122,13 @@ listoCuando:
 seguridad:
   - "Imanes de neodimio lejos de chicos y de personas con marcapasos: tragar dos o más es una urgencia médica. Pellizcan y se astillan al chocar."
   - "Rotor: anteojos, pelo y mangas recogidos, y la cara fuera del plano del disco por si se despega un imán. No lo gires hasta que el adhesivo haya curado."
-  - "Usá solo el taladro de mano: uno eléctrico gira tan rápido que puede pasar los 12 V, romper el capacitor y despedir un imán."
+  - "Usá solo el taladro de mano, sin pasar de 12 vueltas del eje por segundo: uno eléctrico gira tan rápido que puede pasar los 12 V, romper el capacitor y despedir un imán."
   - "El electrolítico tiene polaridad: la franja va al negativo. Puede reventar si va al revés o supera su tensión."
   - "El multímetro se usa solo en V y en Ω: no muevas la punta roja al borne de A. Nunca conectes este circuito a un enchufe."
 seguir:
-  - "Movelo con agua o con una hélice de cartón y anotá qué velocidad conseguís"
+  - "Movelo con agua (la parte eléctrica, lejos y seca) o con una hélice de cartón, sin pasar de 12 V, y anotá qué velocidad conseguís"
   - "Poné tres bobinas a 120° entre sí alrededor del disco (con 4 imanes quedan desfasadas 120° eléctricos) y mirá las tres fases"
-  - "Agregá un imán a cada pila para acercar el flujo y medí cuánto cambia Φ"
+  - "Con anteojos, pegá un imán más en cada pila y medí cuánto cambia Φ; antes alejá las bobinas lo que mide ese imán, o chocan"
 fuentes:
   - id: openstax-faraday
     tipo: libro

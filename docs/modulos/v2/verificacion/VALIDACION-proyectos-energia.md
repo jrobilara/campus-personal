@@ -212,3 +212,9 @@ Los cinco números del ejemplo se leen en el campus sin decir de quién son.
 **Cierre:** aplicados los 19 con esta redacción, los cuatro quedan aprobados sin otra vuelta. Si se cambia el texto de un grave o de un medio, que lo mire otro agente.
 
 Estado: APROBADOS CON ARREGLOS · 19 abiertos (2 graves, 9 medios, 8 menores)
+
+## Cierre (2026-12-24, director)
+
+Todos los arreglos quedaron aplicados con el texto exacto (por script, cada uno encontrado una sola vez).
+
+Estado: APROBADOS · 0 abiertos
