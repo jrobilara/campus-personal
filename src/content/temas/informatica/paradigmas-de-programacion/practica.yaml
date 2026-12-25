@@ -1,0 +1,151 @@
+tarjetas:
+  - id: t-paradigma-que-es
+    frente: ¿Qué es un paradigma de programación?
+    dorso: Una forma de programar basada en un conjunto coherente de principios, que sirve mejor para cierto tipo de problemas.
+    fuente: vanroy
+  - id: t-goto
+    frente: ¿Cuál es el problema que Dijkstra le encuentra al goto sin restricciones?
+    dorso: Cuesta relacionar el texto del programa con el punto de la ejecución en el que estás.
+    fuente: dijkstra
+  - id: t-polimorfismo
+    frente: Una caja llama a porcentaje() en cada regla sin preguntar de qué clase es. ¿Cómo se llama eso?
+    dorso: Polimorfismo.
+    fuente: vanroy
+  - id: t-composicion
+    frente: Querés reutilizar el código de una clase que no tiene relación "es un" con la tuya. ¿Qué conviene?
+    dorso: Composición, que tu objeto tenga uno de esa clase y le delegue.
+    fuente: nyu-oop
+  - id: t-funcion-pura
+    frente: ¿Qué hace que una función sea pura?
+    dorso: Su resultado depende solo de sus entradas y no produce efectos sobre el resto del programa.
+    fuente: python-funcional
+  - id: t-alias
+    frente: ¿Qué pasa si una función modifica la lista que le pasaste?
+    dorso: El cambio se ve desde todos los nombres que apuntan a esa lista (alias).
+    fuente: mit-mutabilidad
+  - id: t-declarativo
+    frente: En un programa declarativo, ¿qué escribís vos y qué decide la implementación?
+    dorso: Escribís qué resultado querés; la implementación decide cómo calcularlo.
+    fuente: python-funcional
+  - id: t-anotaciones
+    frente: ¿Python rechaza al ejecutar una llamada que no respeta las anotaciones de tipo?
+    dorso: No, las anotaciones no se verifican al ejecutar; hace falta una herramienta aparte.
+    fuente: python-typing
+
+ejercicios:
+  - id: e-estilos
+    tipo: emparejar
+    enunciado: Uní cada rasgo con el estilo que mejor describe.
+    pares:
+      - { izquierda: "Un bucle que va actualizando un acumulador con ifs adentro", derecha: Estructurado }
+      - { izquierda: "Reglas distintas que responden al mismo mensaje, cada una a su modo", derecha: Orientado a objetos }
+      - { izquierda: "map y reduce sobre tuplas que nadie modifica", derecha: Funcional }
+      - { izquierda: "Hechos, reglas y una consulta que el motor intenta probar", derecha: Lógico }
+    explicacion: Es el énfasis de cada estilo. Un mismo programa puede mezclarlos.
+  - id: e-descuento
+    tipo: numerico
+    enunciado: "Con la regla del tema (10 % para socios, 5 % desde 100.000, se aplica el mayor), una socia compra por 250.000 pesos. ¿Cuántos pesos de descuento le corresponden?"
+    respuesta: 25000
+    tolerancia: { absoluta: 0.5 }
+    unidad: pesos
+    explicacion: Le tocan las dos reglas (10 % y 5 %) y vale la mayor. 250.000 × 10 / 100 = 25.000.
+    erroresComunes:
+      - valor: 37500
+        explicacion: Sumaste los dos porcentajes. La regla dice que se aplica solo el mayor.
+      - valor: 12500
+        explicacion: Aplicaste el 5 % de compra grande, pero el de socio es mayor.
+  - id: e-alias
+    tipo: opcion-multiple
+    enunciado: "Se ejecuta a = [1, 2]; b = a; b.append(3); print(len(a)) en Python. ¿Qué imprime?"
+    opciones:
+      - { texto: "3", correcta: true, explicacion: "a y b son dos nombres de la misma lista, así que el append se ve desde los dos." }
+      - { texto: "2", explicacion: "Sería así si b = a copiara la lista, pero la asignación no copia." }
+      - { texto: "Da un error porque b no es una lista", explicacion: "b apunta a la misma lista que a y tiene sus métodos." }
+    fuente: mit-mutabilidad
+  - id: e-herencia
+    tipo: verdadero-falso
+    enunciado: Si dos clases comparten varias líneas de código, con eso alcanza para que una herede de la otra.
+    respuesta: false
+    justificacion: La herencia afirma que la hija es un caso de la madre y puede usarse en su lugar. Para compartir código sin esa relación, conviene componer.
+    fuente: nyu-oop
+  - id: e-refactor
+    tipo: opcion-multiple
+    enunciado: "Los porcentajes y montos mínimos de las promos cambian todas las semanas y los define el área comercial. Las condiciones siempre son tipo de cliente y monto mínimo. ¿Qué diseño te ahorra tocar código en cada cambio?"
+    opciones:
+      - { texto: "Guardar las reglas en una tabla que la consulta lee", correcta: true, explicacion: "Cambiar una promo es cambiar una fila." }
+      - { texto: "Una clase hija nueva por cada porcentaje", explicacion: "Cada cambio seguiría siendo código nuevo y un despliegue." }
+      - { texto: "Reemplazar los ifs por lambdas dentro del código", explicacion: "Los valores siguen escritos en el programa." }
+
+problemas:
+  - id: p-mayorista
+    enunciado: "Tomá los cuatro programas y sumá la regla 'mayorista: 15 % desde 100.000'. Anotá cuántas líneas viejas tocaste en cada uno y qué pruebas necesitaste para no romper a los socios."
+    fuente: vanroy
+    ubicacion: §5, data abstraction
+    dificultad: intermedio
+  - id: p-pura
+    enunciado: "Buscá en un código tuyo una función que modifique un argumento o una variable global. Separala en una función pura que calcula y otra chica que aplica el cambio, y escribí un test de la pura."
+    fuente: vanroy
+    ubicacion: §4.4, named state
+    dificultad: basico
+
+trivia:
+  - id: q-poo
+    pregunta: ¿Cuál es el rasgo que deja que un código use objetos distintos a través de la misma interfaz?
+    opciones:
+      - { texto: "Polimorfismo", correcta: true }
+      - { texto: "Recursión" }
+      - { texto: "Evaluación perezosa" }
+      - { texto: "Backtracking" }
+    explicacion: El que llama pide lo mismo y cada objeto responde a su manera.
+    dificultad: basico
+    fuente: vanroy
+  - id: q-reduce
+    pregunta: ¿Qué operación combina todos los elementos de una secuencia en un solo valor?
+    opciones:
+      - { texto: "reduce", correcta: true }
+      - { texto: "map" }
+      - { texto: "filter" }
+      - { texto: "zip" }
+    explicacion: map transforma uno a uno, filter selecciona y zip agrupa por posición.
+    dificultad: basico
+    fuente: mit-mfr
+  - id: q-map-perezoso
+    pregunta: "En Python 3, ¿qué devuelve map(print, [1, 2]) antes de que alguien lo recorra?"
+    opciones:
+      - { texto: "Un iterador, sin imprimir nada todavía", correcta: true }
+      - { texto: "Una lista vacía, después de imprimir" }
+      - { texto: "La lista [1, 2], ya impresa" }
+      - { texto: "None, después de imprimir" }
+    explicacion: map es perezoso; imprime recién cuando se consume, por ejemplo con list().
+    dificultad: intermedio
+    fuente: python-funcional
+  - id: q-anotacion
+    pregunta: "Con def doble(x: int) -> int: return x * 2, ¿qué devuelve doble(\"21\") en Python?"
+    opciones:
+      - { texto: "El texto 2121", correcta: true }
+      - { texto: "El número 42" }
+      - { texto: "Un error de tipo al llamar" }
+      - { texto: "El valor None" }
+    explicacion: La anotación no se verifica al ejecutar y multiplicar un texto por 2 lo repite.
+    dificultad: intermedio
+    fuente: python-typing
+  - id: q-backtracking
+    pregunta: ¿Qué hace Prolog cuando una meta falla y quedaban alternativas pendientes?
+    opciones:
+      - { texto: "Vuelve a la última alternativa y prueba otra", correcta: true }
+      - { texto: "Aborta el programa con una excepción" }
+      - { texto: "Borra el hecho que provocó la falla" }
+      - { texto: "Reordena las cláusulas y empieza de nuevo" }
+    explicacion: Es el backtracking.
+    dificultad: intermedio
+    fuente: lpn
+  - id: q-corte
+    pregunta: ¿Para qué sirve el corte de Prolog?
+    opciones:
+      - { texto: "Para descartar alternativas pendientes", correcta: true }
+      - { texto: "Para terminar el intérprete" }
+      - { texto: "Para negar el resultado de una meta" }
+      - { texto: "Para borrar hechos de la base" }
+    explicacion: Poda puntos de elección creados desde que se entró al predicado.
+    dificultad: avanzado
+    fuente: swi-corte

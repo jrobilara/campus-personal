@@ -1,0 +1,173 @@
+tarjetas:
+  - id: t-hex-cuatro-bits
+    frente: ¿Cuántos bits representa un dígito hexadecimal?
+    dorso: Exactamente 4, porque 16 es 2 a la cuarta.
+    fuente: dive
+  - id: t-negar-complemento
+    frente: ¿Cómo cambiás el signo de un número en complemento a dos?
+    dorso: Invertís todos los bits y sumás 1.
+    fuente: dive
+  - id: t-rango-8-bits
+    frente: ¿Qué rango tiene un entero de 8 bits con signo?
+    dorso: De -128 a 127.
+    fuente: dive
+  - id: t-c-signo-ub
+    frente: En C, ¿qué garantiza el estándar si un int con signo se desborda?
+    dorso: Nada. Es comportamiento indefinido.
+    fuente: n1570
+  - id: t-decimal-desde-texto
+    frente: ¿Por qué conviene crear un Decimal desde un texto y no desde un flotante?
+    dorso: Porque el flotante ya trae el error de representación y Decimal lo copia tal cual.
+    fuente: python-flotante
+  - id: t-nan-igualdad
+    frente: ¿Qué da comparar NaN consigo mismo con el operador de igualdad?
+    dorso: Falso. NaN no es igual a ningún valor, ni a sí mismo.
+    fuente: goldberg
+  - id: t-codigo-vs-utf8
+    frente: ¿Qué diferencia hay entre el punto de código de la ñ y su UTF-8?
+    dorso: El punto de código (U+00F1) es su número en Unicode; UTF-8 lo escribe con dos bytes, c3 b1.
+    fuente: rfc3629
+  - id: t-endianness
+    frente: En little-endian, ¿qué byte va primero en memoria?
+    dorso: El menos significativo.
+    fuente: dive
+  - id: t-paridad-limite
+    frente: ¿Qué error no detecta un bit de paridad?
+    dorso: Un cambio de una cantidad par de bits, por ejemplo dos a la vez.
+    fuente: kfupm-codigos
+
+ejercicios:
+  - id: e-byte-con-signo
+    tipo: numerico
+    enunciado: Un byte vale 11101011 y se lee como entero de 8 bits en complemento a dos. ¿Qué número es?
+    respuesta: -21
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      El bit de la izquierda vale $-128$ y los demás suman: $-128 + 64 + 32 + 8 + 2 + 1 = -21$.
+    erroresComunes:
+      - valor: 235
+        explicacion: Ese es el valor sin signo. Con signo, el bit más alto pesa en negativo.
+      - valor: -107
+        explicacion: Leíste el primer bit como un signo menos delante de los otros siete. Eso es signo y magnitud, no complemento a dos.
+    fuente: dive
+  - id: e-negar-en-bits
+    tipo: ordenar
+    enunciado: Ordená los pasos para obtener el patrón de 8 bits de un número negativo, como -5, partiendo de su valor positivo.
+    pasos:
+      - Escribir el valor positivo en binario, completado con ceros hasta 8 bits.
+      - Invertir los 8 bits.
+      - Sumar 1 al resultado de la inversión.
+      - Comprobar que ese resultado más el positivo original dé 0 en los 8 bits.
+    explicacion: Sumar 1 antes de invertir da otro número. La comprobación necesita el resultado final, así que va al último.
+    fuente: dive
+  - id: e-desborde-en-c
+    tipo: opcion-multiple
+    enunciado: En C, la variable x es un int que vale INT_MAX y el programa calcula x + 1. ¿Qué dice el estándar?
+    opciones:
+      - texto: El comportamiento es indefinido
+        correcta: true
+        explicacion: El resultado no entra en el tipo. Puede parecer que da la vuelta, pero el compilador puede suponer que nunca pasa.
+      - texto: Da la vuelta y queda en INT_MIN
+        explicacion: Es lo que suele hacer el hardware, pero C no lo promete para tipos con signo.
+      - texto: Da la vuelta módulo 2 a la 32 como cualquier entero
+        explicacion: Esa regla es de los tipos sin signo.
+      - texto: El programa se detiene con un error de ejecución
+        explicacion: El estándar no lo exige. Hasta el sanitizador avisa y sigue, salvo que compiles con -fno-sanitize-recover.
+    fuente: n1570
+  - id: e-bytes-utf8
+    tipo: emparejar
+    enunciado: Uní cada carácter con sus bytes en UTF-8.
+    pares:
+      - { izquierda: "Letra A", derecha: "41" }
+      - { izquierda: "Letra ñ", derecha: "c3 b1" }
+      - { izquierda: "Signo euro", derecha: "e2 82 ac" }
+      - { izquierda: "Cara sonriente (U+1F600)", derecha: "f0 9f 98 80" }
+    distractores: ["f1"]
+    explicacion: UTF-8 usa de 1 a 4 bytes según el punto de código. El f1 es el número de la ñ en Unicode (U+00F1), no su codificación en UTF-8.
+    fuente: rfc3629
+  - id: e-comparar-flotantes
+    tipo: verdadero-falso
+    enunciado: En Python, sumar diez veces 0.1 con un bucle y comparar con 1.0 usando == da verdadero.
+    respuesta: false
+    justificacion: El bucle da 0.9999999999999999 porque cada suma redondea. Para comparar flotantes calculados se usa una tolerancia, como math.isclose.
+    fuente: python-flotante
+
+problemas:
+  - id: p-medir-deriva
+    enunciado: Sumá 0.1 un millón de veces en un bucle, con un flotante y con Decimal creado desde texto. No uses sum(), que desde Python 3.12 compensa el error y lo esconde. Anotá la diferencia con 100000 y cuánto tarda cada versión en tu máquina.
+    fuente: python-flotante
+    ubicacion: cap. 15, sum y decimal
+    dificultad: basico
+  - id: p-mirar-bytes
+    enunciado: Guardá un archivo con "año €" en UTF-8 y miralo en hexadecimal (xxd o el visor de tu editor). Marcá qué bytes corresponden a cada carácter y verificalo con encode() de Python.
+    fuente: rfc3629
+    ubicacion: §3, tabla de secuencias
+    dificultad: basico
+  - id: p-cazar-ub
+    enunciado: Compilá el programa de la comparación x + 1 > x con -O0, -O2 y -fsanitize=signed-integer-overflow. Anotá qué imprime cada uno y con qué versión del compilador.
+    fuente: n1570
+    ubicacion: §6.5, párrafo 5
+    dificultad: intermedio
+
+trivia:
+  - id: q-hex-ff
+    pregunta: ¿Cuánto vale 0xFF leído como entero sin signo?
+    opciones:
+      - { texto: "255", correcta: true }
+      - { texto: "-1" }
+      - { texto: "256" }
+      - { texto: "1515" }
+    explicacion: F vale 15, así que 15 por 16 más 15 es 255. El -1 es la lectura con signo de esos 8 bits.
+    dificultad: basico
+    fuente: dive
+  - id: q-suma-flotante
+    pregunta: ¿Por qué 0.1 + 0.2 no da exactamente 0.3 en Python?
+    opciones:
+      - { texto: "Porque 0.1 y 0.2 no tienen escritura exacta en base 2", correcta: true }
+      - { texto: "Porque Python redondea mal los decimales al imprimir" }
+      - { texto: "Porque la CPU tiene un defecto en la suma" }
+      - { texto: "Porque 0.3 es un número demasiado chico para el formato" }
+    explicacion: Cada número se guarda como la fracción binaria más cercana, y los errores se ven al sumar. No es un defecto de la máquina.
+    dificultad: basico
+    fuente: python-flotante
+  - id: q-rango-16
+    pregunta: ¿Cuál es el mayor entero de 16 bits con signo en complemento a dos?
+    opciones:
+      - { texto: "32767", correcta: true }
+      - { texto: "32768" }
+      - { texto: "65535" }
+      - { texto: "65536" }
+    explicacion: Es 2 a la 15 menos 1. El -32768 existe, pero el 32768 no entra, y 65535 es el máximo sin signo.
+    dificultad: basico
+    fuente: dive
+  - id: q-bcd
+    pregunta: ¿Cómo se escribe el número decimal 13 en BCD?
+    opciones:
+      - { texto: "0001 0011", correcta: true }
+      - { texto: "0000 1101" }
+      - { texto: "0011 0001" }
+      - { texto: "1101 0000" }
+    explicacion: BCD codifica cada dígito por separado, el 1 como 0001 y el 3 como 0011. El 1101 es la conversión a binario.
+    dificultad: intermedio
+    fuente: kfupm-codigos
+  - id: q-little
+    pregunta: El valor 0x1234 se guarda en 2 bytes en little-endian. ¿Qué byte queda en la dirección más baja?
+    opciones:
+      - { texto: "34", correcta: true }
+      - { texto: "12" }
+      - { texto: "43" }
+      - { texto: "21" }
+    explicacion: Little-endian guarda primero el byte menos significativo, que es 34. Los dígitos dentro de cada byte no se invierten.
+    dificultad: intermedio
+    fuente: dive
+  - id: q-utf8-bytes
+    pregunta: ¿Cuántos bytes ocupa en UTF-8 la palabra año, con la ñ como un solo punto de código (U+00F1)?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "3" }
+      - { texto: "5" }
+      - { texto: "6" }
+    explicacion: La a y la o ocupan 1 byte cada una y la ñ, 2. Contar caracteres no es contar bytes.
+    dificultad: intermedio
+    fuente: rfc3629

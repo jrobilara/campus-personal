@@ -1,0 +1,261 @@
+---
+titulo: "Cómo ejecuta la CPU: ciclo, registros y assembler"
+area: informatica
+orden: 4
+resumen: "Qué hace el procesador con tu código: el ciclo buscar, decodificar y ejecutar, el assembler que genera el compilador, la pila de llamadas y por qué dos programas con la misma cuenta tardan distinto."
+materias:
+  - { carrera: ing-informatica, codigo: "3638", nombre: "Arquitectura de Computadoras" }
+prerrequisitos: [informatica/sistemas-de-numeracion, electronica/logica-secuencial]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: mit-isa
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 9: Designing an Instruction Set (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 9, §9.1, diapositiva Instruction Set Architecture (ISA)"
+    academica: true
+  - id: mit-pipeline
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.004 Computation Structures, unidad 15: Pipelining the Beta (diapositivas anotadas)"
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s1/
+    edicion: Spring 2017
+    ubicacion: "unidad 15, §15.1"
+    academica: true
+  - id: mit-microcodigo
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare (Arvind y Krste Asanovic)
+    titulo: "6.823 Computer System Architecture, clase 4: Microprogramming"
+    url: https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/resources/l04_microprog/
+    edicion: Fall 2005
+    ubicacion: "diapositivas 2 a 5 y 27 a 28"
+    academica: true
+  - id: dive-arq
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, cap. 5: What von Neumann Knew (computer architecture)"
+    edicion: "versión web 1.2"
+    ubicacion: "§5.6 a §5.9"
+    url: https://diveintosystems.org/book/C5-Arch/instrexec.html
+  - id: dive-asm
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, cap. 7: Under the C, Diving into 64-bit Assembly"
+    edicion: "versión web 1.2"
+    ubicacion: "§7.1 a §7.5"
+    url: https://diveintosystems.org/book/C7-x86_64/basics.html
+  - id: ostep-io
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 36: I/O Devices"
+    edicion: "versión 1.10"
+    ubicacion: "§36.3 a §36.6"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf
+  - id: gcc-opt
+    tipo: doc-oficial
+    autor: Free Software Foundation
+    titulo: "Using the GNU Compiler Collection: Options That Control Optimization"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html
+    edicion: "GCC 13.3.0"
+    ubicacion: "-fassociative-math"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="La misma cuenta, unas cuatro veces más lenta">
+
+Tenés que sumar 4096 números, y lo repetís 100.000 veces. Escribís dos funciones en C. La primera acumula todo en una variable. La segunda lleva cuatro acumuladores, suma de a cuatro elementos y al final junta los cuatro.
+
+En una notebook con un AMD Ryzen 5 3450U (x86-64, Ubuntu 24.04, GCC 13.3.0 con `-O1`, fijando el programa a un núcleo), tres corridas dieron entre 0,97 y 1,13 s para la primera, y 0,26 a 0,27 s para la segunda. El resultado impreso fue el mismo.
+
+```c
+double una_cadena(const double *a) {
+    double s = 0;
+    for (int i = 0; i < N; i++) s += a[i];
+    return s;
+}
+double cuatro_cadenas(const double *a) {
+    double s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+    for (int i = 0; i < N; i += 4) {
+        s0 += a[i]; s1 += a[i+1]; s2 += a[i+2]; s3 += a[i+3];
+    }
+    return (s0 + s1) + (s2 + s3);
+}
+```
+
+Las dos hacen las mismas sumas sobre los mismos datos. Mirando el C no se ve por qué una tarda tanto más. ¿Qué está haciendo la máquina?
+
+</CasoReal>
+
+<Intuicion>
+
+La CPU no entiende C. Entiende **instrucciones** muy chicas: traer un número de memoria, sumar dos, comparar, saltar. El **assembler** es la forma legible de esas instrucciones<Cita f="dive-arq" loc="§5.8" />.
+
+Para ejecutarlas repite un ciclo: **buscar** (*fetch*) la instrucción que está en la dirección que marca el **contador de programa** (*program counter*, PC), **decodificarla**, **ejecutarla** en la **ALU** (la unidad de cuentas) y **guardar** el resultado. El PC avanza a la siguiente instrucción, salvo que un salto lo cambie. Los datos con los que trabaja están en los **registros**, unas pocas casillas muy rápidas dentro del chip<Cita f="dive-arq" loc="§5.6" />.
+
+<Analogia titulo="Una receta seguida al pie de la letra">
+
+El PC es el dedo que marca el renglón. La mesada son los registros: entra poco, pero está a mano. La alacena es la memoria: entra mucho y hay que ir a buscar. Un «volvé al paso 3 si todavía no está dorado» es un salto condicional.
+
+</Analogia>
+
+Podés armar una CPU de juguete en Python. Este programa suma 1 + 2 + 3 (salida obtenida con Python 3.12.3):
+
+```python
+memoria = [
+    ("cargar", "r1", 0),      # 0: suma = 0
+    ("cargar", "r2", 1),      # 1: i = 1
+    ("sumar",  "r1", "r2"),   # 2: suma = suma + i
+    ("sumar1", "r2", None),   # 3: i = i + 1
+    ("saltar_si_menor_igual", "r2", 2),  # 4: si i <= 3, volver a 2
+    ("parar",  None, None),   # 5
+]
+reg = {"r1": 0, "r2": 0}
+pc, ejecutadas = 0, 0
+while True:
+    op, a, b = memoria[pc]          # buscar (y decodificar)
+    pc += 1
+    ejecutadas += 1
+    if op == "cargar":   reg[a] = b
+    elif op == "sumar":  reg[a] += reg[b]
+    elif op == "sumar1": reg[a] += 1
+    elif op == "saltar_si_menor_igual":
+        if reg[a] <= 3:  pc = b
+    elif op == "parar":  break
+print(reg, "pc =", pc, "instrucciones ejecutadas =", ejecutadas)
+```
+
+```text
+{'r1': 6, 'r2': 4} pc = 6 instrucciones ejecutadas = 12
+```
+
+Son 6 renglones de programa, pero 12 instrucciones ejecutadas, porque tres de ellas se repiten.
+
+El PC, mirado como circuito, es un registro que avanza con cada flanco de reloj. Acá lo tenés simplificado: un PC real además se puede cargar con la dirección de un salto, y suma el tamaño de cada instrucción.
+
+<SimLogica
+  modo="contador"
+  consigna="Con 4 bits y módulo 16, dale cinco flancos y leé el valor: es la 'dirección' de la próxima instrucción. Después bajá el módulo a 6 (arranca de nuevo) y dale flancos: ¿cuándo vuelve a 0, como un lazo de seis instrucciones?"
+  titulo="Un contador de programa de juguete"
+  bits={4}
+  modulo={16}
+/>
+
+La ALU es un circuito que hace cuentas con un ancho fijo, el de los registros.
+
+<SimLogica
+  modo="sumador"
+  consigna="Con 4 bits, sumá 9 + 8. ¿Qué valor queda en la suma y qué pasa con el acarreo final?"
+  titulo="El sumador de la ALU"
+  bits={4}
+  a={9}
+  b={8}
+/>
+
+Queda 1 y el acarreo vale 1: el 17 no entra en 4 bits. La ALU, además del resultado, deja **banderas** (*flags*) que dicen si dio cero, si fue negativo o si hubo acarreo, y los saltos condicionales las leen<Cita f="dive-asm" loc="Conditional Control" />.
+
+</Intuicion>
+
+<Formal>
+
+### ISA y microarquitectura
+
+La **arquitectura del conjunto de instrucciones** (*instruction set architecture*, ISA) es el contrato entre quien diseña el circuito y quien programa: qué instrucciones hay, qué registros, cómo se accede a memoria<Cita f="mit-isa" loc="ISA" />. La **microarquitectura** es la forma concreta de cumplirlo. Una misma ISA se puede implementar de maneras muy distintas<Cita f="mit-microcodigo" loc="ISA to Microarchitecture Mapping" />.
+
+Por eso no hay «un» assembler: x86-64, ARM y RISC-V tienen instrucciones distintas. Incluso para la misma ISA hay dos sintaxis. La misma instrucción de x86-64, desensamblada con `objdump -d` y con `objdump -d -M intel`:
+
+```text
+cmp    %rdi,%rax      # sintaxis AT&T
+cmp    rax,rdi        # sintaxis Intel
+```
+
+### De C a assembler
+
+```c
+long suma_hasta(long n) {
+    long s = 0;
+    for (long i = 1; i <= n; i++) s += i;
+    return s;
+}
+long doble_suma(long n) { return suma_hasta(n) + 1; }
+```
+
+Con `gcc -O1 -fno-inline -fcf-protection=none -fno-asynchronous-unwind-tables -S -masm=intel` (GCC 13.3.0, x86-64), sacando las directivas y agregando comentarios:
+
+```text
+suma_hasta:
+        test    rdi, rdi      ; n <= 0?
+        jle     .L4
+        add     rdi, 1        ; límite = n + 1
+        mov     eax, 1        ; i = 1
+        mov     edx, 0        ; s = 0
+.L3:
+        add     rdx, rax      ; s += i
+        add     rax, 1        ; i++
+        cmp     rax, rdi      ; ¿llegó al límite?
+        jne     .L3           ; si no, otra vuelta
+.L1:
+        mov     rax, rdx      ; el resultado va en rax
+        ret
+.L4:
+        mov     edx, 0
+        jmp     .L1
+```
+
+Acá están los cuatro verbos: mover (`mov`), sumar (`add`), comparar (`cmp`, `test`) y saltar (`jmp`, `jle`, `jne`). En la convención de x86-64 en Linux, el primer argumento llega en `rdi` y el resultado vuelve en `rax`<Cita f="dive-asm" loc="§7.5.1" />. Con `-O0` el mismo C guarda cada variable en memoria y lee y escribe en cada vuelta.
+
+### Llamadas y pila
+
+`doble_suma` queda así con las mismas opciones:
+
+```text
+doble_suma:
+        call    suma_hasta
+        add     rax, 1
+        ret
+```
+
+`call` apila la **dirección de retorno** (la de la instrucción que sigue) y salta a la función. `ret` la desapila y la pone de nuevo en el PC, que en x86-64 es `rip`<Cita f="dive-asm" loc="§7.5" />. La pila también guarda variables locales y los argumentos que no entran en los registros. Cada llamada sin terminar ocupa su lugar, y por eso una recursión sin fin la desborda.
+
+### Cuánto tarda
+
+<Formula nombre="Tiempo de CPU" tex="t = I \times CPI \times T_{clk}">
+
+$I$ es la cantidad de instrucciones **ejecutadas**, $CPI$ el promedio de ciclos por instrucción y $T_{clk}$ el período del reloj, o sea 1 dividido la frecuencia<Cita f="mit-pipeline" loc="Single-Cycle Beta Performance" />.
+
+</Formula>
+
+El compilador y la ISA pesan sobre $I$; la microarquitectura, sobre $CPI$ y $T_{clk}$. Por eso los GHz solos no sirven para comparar procesadores distintos<Cita f="dive-arq" loc="§5.6.1" />.
+
+### Segmentación
+
+La **segmentación** (*pipeline*) divide cada instrucción en etapas, por ejemplo cinco: buscar, leer registros, operar, acceder a memoria y escribir. Mientras una instrucción está en la ALU, la siguiente ya se está leyendo. Cada instrucción no tarda menos (puede tardar algo más), pero se termina hasta una por ciclo, con un ciclo más corto<Cita f="mit-pipeline" loc="Pipelined Implementation" />.
+
+El ideal se rompe con las **dependencias** (*hazards*):
+
+- **De datos:** una instrucción necesita el resultado de otra que todavía está en camino. El procesador puede reenviarlo por un atajo (*forwarding*) o frenar<Cita f="dive-arq" loc="§5.8.1" />.
+- **De control:** ante un salto condicional todavía no se sabe qué viene. La **predicción de saltos** (*branch prediction*) adivina, y si falla, tira lo que había empezado<Cita f="dive-arq" loc="§5.8.2" />.
+
+Los procesadores **superescalares** tienen varias unidades y ejecutan en paralelo las instrucciones que no dependen entre sí, incluso fuera de orden<Cita f="dive-arq" loc="§5.9.1" />.
+
+Ahí está la respuesta del caso. En `una_cadena` cada suma necesita el total anterior: es una sola fila. En `cuatro_cadenas` hay cuatro filas independientes que pueden avanzar a la vez. El assembler lo muestra: un `addsd` por vuelta que siempre acumula en `xmm0`, contra cuatro `addsd` sobre `xmm0`, `xmm1`, `xmm2` y `xmm3`. Esa lectura es una inferencia: se midió el tiempo, no los ciclos.
+
+¿Y por qué el compilador no lo hizo solo? Porque sumar flotantes en otro orden puede dar otro resultado. GCC no reagrupa esas sumas salvo que se lo pidas con opciones como `-fassociative-math`<Cita f="gcc-opt" />. En este ejemplo los números son enteros chicos y el total salió igual; con datos cualesquiera puede diferir en los últimos dígitos.
+
+### Núcleo no es hilo de hardware
+
+Un **núcleo** (*core*) es un procesador completo dentro del chip. Un **hilo de hardware** es un juego de registros más que permite a un núcleo llevar dos o más secuencias de instrucciones, compartiendo sus unidades de ejecución. El sistema operativo ve los dos como «CPU», pero dos hilos de un núcleo no rinden como dos núcleos<Cita f="dive-arq" loc="§5.9.2" />.
+
+### Entrada y salida
+
+Un disco o una placa de red es muchísimo más lento que la CPU. Preguntarle todo el tiempo si terminó (**sondeo**, *polling*) gasta CPU. Con **interrupciones**, el dispositivo avisa y el procesador salta a una rutina del sistema operativo; si el dispositivo es muy rápido, sondear puede convenir<Cita f="ostep-io" loc="§36.4" />. Con **DMA** (acceso directo a memoria), un controlador copia el bloque entre el dispositivo y la RAM sin que la CPU mueva byte por byte, e interrumpe al final<Cita f="ostep-io" loc="§36.5" />.
+
+<Profundizar titulo="Microprograma: una CPU adentro de la CPU">
+
+El control que decide qué hace cada señal se puede armar de dos maneras: con circuito fijo (**cableado**) o con una memoria que guarda **microinstrucciones**, de modo que cada instrucción de la ISA dispara una pequeña rutina interna<Cita f="mit-microcodigo" loc="Microcoded Microarchitecture" />. Esto facilita instrucciones complejas, que se agregan sumando rutina y no circuito, a cambio de gastar varios ciclos por instrucción<Cita f="mit-microcodigo" loc="Performance Issues" />. Las dos técnicas se mezclan: el curso pone como ejemplo un procesador x86 mayormente cableado con algo de microcódigo<Cita f="mit-microcodigo" loc="ISA to Microarchitecture Mapping" />.
+
+</Profundizar>
+
+</Formal>

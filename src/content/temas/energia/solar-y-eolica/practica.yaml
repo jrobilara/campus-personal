@@ -1,0 +1,180 @@
+tarjetas:
+  - id: t-kwp
+    frente: ¿Qué significan los kWp de un panel?
+    dorso: La potencia en condiciones de ensayo, con 1000 W/m², celda a 25 °C y espectro AM1,5. No es lo que da siempre.
+    fuente: pveducation
+  - id: t-hsp
+    frente: ¿Qué son las horas solares pico?
+    dorso: Las horas a 1000 W/m² que darían la misma energía solar que el día real completo.
+    fuente: pveducation
+  - id: t-temperatura
+    frente: ¿Un panel de silicio rinde más o menos cuando se calienta?
+    dorso: Menos. La potencia máxima cae del orden de 0,4 a 0,5 % por cada °C.
+    fuente: pveducation
+  - id: t-mpp
+    frente: ¿Qué es el punto de máxima potencia de un panel?
+    dorso: El punto de la curva I-V donde el producto de tensión por corriente es máximo.
+    fuente: pveducation
+  - id: t-isla
+    frente: ¿Por qué un inversor conectado a red se apaga cuando se corta la luz?
+    dorso: Para no energizar una línea que se cree apagada y donde puede haber personal trabajando.
+    fuente: irec-red
+  - id: t-cubo
+    frente: Si el viento se duplica, ¿cómo cambia la potencia que trae?
+    dorso: Se multiplica por ocho, porque va con el cubo de la velocidad.
+    fuente: ece333
+  - id: t-betz
+    frente: ¿Qué dice el límite de Betz?
+    dorso: Una turbina no puede capturar más de 16/27, cerca de 59,3 %, de la potencia del viento que pasa por su área.
+    fuente: ece333
+  - id: t-balance-neto
+    frente: ¿Qué es el balance neto de facturación?
+    dorso: Compensar en la factura lo que costó la energía que tomaste con el valor de la que inyectaste a la red.
+    fuente: ley-27424
+
+ejercicios:
+  - id: e-energia-julio
+    tipo: numerico
+    enunciado: |
+      En julio un punto de La Matanza da 3,2 kWh por día por cada kWp (dato del atlas, redondeado). Tu sistema es de 3 kWp. ¿Cuántos kWh por día podés esperar en julio? Respondé con un decimal.
+    respuesta: 9.6
+    tolerancia:
+      absoluta: 0.2
+    unidad: kWh
+    explicacion: |
+      $3 \cdot 3{,}2 = 9{,}6$ kWh por día. El valor del atlas ya incluye las pérdidas.
+    erroresComunes:
+      - valor: 72
+        explicacion: Multiplicaste por 24 horas. Los 3,2 ya son por día.
+      - valor: 7.2
+        explicacion: Volviste a descontar un rendimiento de 0,75 que el dato del atlas ya tenía adentro.
+    fuente: solar-atlas
+  - id: e-potencia-viento
+    tipo: numerico
+    enunciado: |
+      Una turbina (números ilustrativos) tiene un rotor de 80 m de diámetro y Cp = 0,45. Con viento de 10 m/s y ρ = 1,225 kg/m³, ¿qué potencia entrega? Respondé en MW con dos decimales.
+    respuesta: 1.39
+    tolerancia:
+      absoluta: 0.03
+    unidad: MW
+    explicacion: |
+      $A = \pi \cdot 40^2 = 5027$ m². $P = 0{,}5 \cdot 1{,}225 \cdot 5027 \cdot 10^3 \cdot 0{,}45 = 1{,}385$ MW.
+    erroresComunes:
+      - valor: 3.08
+        explicacion: Te olvidaste de Cp. Esa es la potencia que trae el viento, no la que se captura.
+      - valor: 5.54
+        explicacion: Usaste el diámetro como radio. El radio es 40 m.
+    fuente: ece333
+  - id: e-orden-solar-red
+    tipo: ordenar
+    enunciado: Ordená el camino de la energía en un sistema solar conectado a la red sin batería.
+    pasos:
+      - La luz llega al panel y genera corriente continua.
+      - El inversor busca el punto de máxima potencia y convierte a alterna.
+      - La casa consume primero lo que hay.
+      - El excedente sale a la red por el medidor.
+      - La distribuidora compensa en la factura.
+    explicacion: Primero se genera y se convierte, después se autoconsume, y solo lo que sobra se inyecta y se compensa.
+    fuente: sandia-pv
+  - id: e-parejas-renovables
+    tipo: emparejar
+    enunciado: Uní cada idea con lo que describe.
+    pares:
+      - { izquierda: kWp, derecha: Potencia en condiciones de ensayo }
+      - { izquierda: Horas solares pico, derecha: Horas equivalentes a 1000 W/m² }
+      - { izquierda: MPPT, derecha: Buscar el punto de máxima potencia }
+      - { izquierda: Betz, derecha: Tope de captura de un rotor }
+    distractores: [Energía acumulada en la batería]
+    explicacion: La batería guarda energía y se mide en kWh, ninguna de estas cuatro cosas es eso.
+    fuente: pveducation
+  - id: e-folleto-600w
+    tipo: opcion-multiple
+    enunciado: El inversor de un sistema de 4 kWp marca 600 W un mediodía muy nublado de julio. ¿Qué explicación es la más probable?
+    opciones:
+      - texto: Poca luz más las pérdidas del sistema
+        correcta: true
+        explicacion: Con unos 200 W/m² y 0,75 de rendimiento, 4 kWp dan unos 600 W.
+      - texto: Los paneles se calentaron y perdieron el 85 % de la potencia
+        explicacion: El calor resta del orden de 0,45 % por °C, no alcanza para eso, y en julio hace frío.
+      - texto: El folleto mintió porque los kWp deberían verse siempre
+        explicacion: El kWp es una condición de ensayo con 1000 W/m², no un mínimo garantizado.
+    fuente: pveducation
+
+trivia:
+  - id: q-doble-viento
+    pregunta: Si la velocidad del viento se duplica, la potencia que trae se multiplica por
+    opciones:
+      - { texto: "8", correcta: true }
+      - { texto: "2" }
+      - { texto: "4" }
+      - { texto: "16" }
+    explicacion: La potencia va con v³, y 2³ = 8.
+    dificultad: basico
+    fuente: ece333
+    ubicacion: clase 6
+  - id: q-betz
+    pregunta: El límite de Betz es aproximadamente
+    opciones:
+      - { texto: 59 %, correcta: true }
+      - { texto: 25 % }
+      - { texto: 90 % }
+      - { texto: 100 % }
+    explicacion: Es 16/27. Capturar todo exigiría que el aire quede quieto detrás del rotor.
+    dificultad: intermedio
+    fuente: ece333
+    ubicacion: clase 6
+  - id: q-calor
+    pregunta: Un panel de silicio se calienta por encima de 25 °C. Su potencia máxima
+    opciones:
+      - { texto: Baja, correcta: true }
+      - { texto: Sube }
+      - { texto: No cambia }
+      - { texto: Se vuelve cero }
+    explicacion: Baja del orden de 0,4 a 0,5 % por cada grado.
+    dificultad: basico
+    fuente: pveducation
+  - id: q-corte
+    pregunta: "Sistema solar conectado a red, sin batería ni modo isla. Se corta la luz al mediodía. ¿Qué pasa?"
+    opciones:
+      - { texto: El inversor se desconecta y la casa queda sin luz, correcta: true }
+      - { texto: La casa sigue con luz gracias a los paneles }
+      - { texto: El inversor sigue inyectando a la red }
+      - { texto: Los paneles dejan de recibir luz }
+    explicacion: Sin una fuente de referencia y por seguridad de quien repara, el inversor se apaga.
+    dificultad: intermedio
+    fuente: irec-red
+  - id: q-kwh-kwp
+    pregunta: "El kWp es una unidad de"
+    opciones:
+      - { texto: Potencia, correcta: true }
+      - { texto: Energía }
+      - { texto: Tensión }
+      - { texto: Corriente }
+    explicacion: Es potencia en condiciones de ensayo. La energía se mide en kWh.
+    dificultad: basico
+    fuente: pveducation
+  - id: q-autorizacion
+    pregunta: Según la ley 27.424, antes de conectar un sistema solar a la red hace falta
+    opciones:
+      - { texto: Autorización de la distribuidora, correcta: true }
+      - { texto: Nada si el inversor es bueno }
+      - { texto: Permiso de Transener }
+      - { texto: Una inscripción en CAMMESA como generador }
+    explicacion: El artículo 8 pide autorización previa, que se gestiona ante el distribuidor.
+    dificultad: avanzado
+    fuente: ley-27424
+    ubicacion: art. 8
+
+problemas:
+  - id: p-atlas-propio
+    enunciado: Consultá en el Global Solar Atlas el punto donde vivís y anotá kWh/kWp de julio y enero. Estimá cuánto daría un sistema de 1 kWp en cada mes y compará con tu consumo mensual de la factura.
+    fuente: solar-atlas
+    ubicacion: punto a elección
+    url: https://globalsolaratlas.info/
+    dificultad: basico
+  - id: p-viento-cubo
+    enunciado: En una planilla, inventá una semana de velocidades de viento (168 horas, entre 0 y 15 m/s). Calculá la potencia media usando la media de v³ y usando el cubo de la media, y explicá la diferencia.
+    fuente: ece333
+    ubicacion: clase 7
+    url: https://courses.grainger.illinois.edu/ece333/fa2021/handouts/ECE_333_Lecture%207%20-%20Wind%20Data%20Analysis.pdf
+    dificultad: intermedio

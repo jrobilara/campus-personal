@@ -1,0 +1,146 @@
+---
+titulo: Energía solar y eólica
+area: energia
+orden: 2
+resumen: "Por qué un techo de 4 kWp casi nunca entrega 4 kW, cuánta energía esperar en julio y en enero, el cubo del viento y el límite de Betz, y qué pasa con tus paneles cuando se corta la luz."
+materias: []
+prerrequisitos:
+  - energia/como-se-genera
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: pveducation
+    tipo: curso-abierto
+    autor: Christiana Honsberg y Stuart Bowden
+    titulo: PVEducation
+    ubicacion: "Average Solar Radiation, Module Measurement, Effect of Temperature, IV Curve y Shading"
+    url: https://www.pveducation.org/pvcdrom/modules-and-arrays/module-measurement
+  - id: ece333
+    tipo: curso-abierto
+    autor: George Gross (University of Illinois, ECE 333)
+    titulo: "Green Electric Energy, clases 6 y 7 (conversión y datos de viento)"
+    edicion: "Fall 2018 y Fall 2021"
+    url: https://courses.grainger.illinois.edu/ece333/fa2018/handouts/ECE_333_Lecture%206_Limits%20on%20Conversion.pdf
+    academica: true
+  - id: sandia-pv
+    tipo: doc-oficial
+    autor: Sandia National Laboratories (Whitaker, Newmiller, Ropp, Norris)
+    titulo: "Distributed Photovoltaic Systems Design and Technology Requirements"
+    edicion: SAND2008-0946 P, febrero de 2008
+    ubicacion: "§2.1 (conectado a red sin almacenamiento) y §2.2 (con almacenamiento)"
+    url: https://www1.eere.energy.gov/solar/pdfs/distributed_pv_system_design.pdf
+  - id: irec-red
+    tipo: doc-oficial
+    autor: N.C. Solar Center e IREC (financiado por el Departamento de Energía de EE.UU.)
+    titulo: "Connecting to the Grid: A Guide to Distributed Generation Interconnection Issues"
+    edicion: 6.ª ed., 2009
+    ubicacion: "cap. 3, Islanding"
+    url: https://www.energy.gov/sites/prod/files/2013/11/f4/connecting_to_the_grid_2009.pdf
+  - id: ley-27424
+    tipo: doc-oficial
+    autor: Congreso de la Nación Argentina (texto en InfoLEG)
+    titulo: "Ley 27.424, generación distribuida de energías renovables (texto actualizado)"
+    ubicacion: "arts. 3, 8, 12 y 40"
+    url: https://servicios.infoleg.gob.ar/infolegInternet/anexos/305000-309999/305179/texact.htm
+  - id: solar-atlas
+    tipo: doc-oficial
+    autor: Banco Mundial y Solargis
+    titulo: Global Solar Atlas
+    edicion: datos 1.7, consultados en diciembre de 2026
+    ubicacion: "punto -34,77, -58,62 (La Matanza)"
+    url: https://api.globalsolaratlas.info/data/lta?loc=-34.77,-58.62
+  - id: cpsc-co
+    tipo: doc-oficial
+    autor: U.S. Consumer Product Safety Commission
+    titulo: Carbon Monoxide Information Center
+    url: https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center
+  - id: cammesa-2025
+    tipo: doc-oficial
+    autor: CAMMESA
+    titulo: Informe Anual 2025 (resumen)
+    edicion: "datos de 2025"
+    url: https://microfe.cammesa.com/static-content/CammesaWeb/download-manager-files/Informe%20Anual/2026/Resumen%20Anual%202025.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El inversor marca 600 W">
+
+Un techo en La Matanza, ocho paneles de 500 Wp cada uno. El folleto dice **4 kW**. Un mediodía nublado de julio mirás la app del inversor y marca 600 W (números ilustrativos). ¿Te estafaron? ¿Está roto? ¿O el folleto dice algo distinto de lo que entendiste?
+
+</CasoReal>
+
+<Intuicion>
+
+Los 4 kW del folleto son **kilowatt pico** (kWp): lo que entregarían los paneles en el laboratorio, con **1000 W/m²** de luz, la celda a **25 °C** y un espectro de referencia (AM1,5)<Cita f="pveducation" loc="Module Measurement" />. Son condiciones de ensayo, no una promesa de todos los días. Con menos luz, menos potencia, aproximadamente en proporción.
+
+<Analogia titulo="El consumo de un auto en el folleto">
+
+Es como el consumo de fábrica de un auto: sirve para comparar modelos en las mismas condiciones, no para saber cuánto gastás vos en hora pico. La analogía deja de valer en que el panel no "maneja distinto": lo que cambia es el clima.
+
+</Analogia>
+
+Para saber **energía** (kWh), se usa la idea de las **horas solares pico** (*peak sun hours*): cuántas horas a 1000 W/m² juntarían la misma energía que todo el día real<Cita f="pveducation" loc="Average Solar Radiation" />. Un día con 5 horas solares pico da con 4 kWp unos 20 kWh ideales, y menos en la práctica por las pérdidas.
+
+Con y sin batería cambia mucho cuánto aprovechás de lo que generás. Probalo.
+
+<SimRedElectrica modo="solar-bateria" consigna="Con 4 kWp y la batería en 0, anotá cuánto se inyecta a la red y cuánto se toma. Subí la batería a 10 kWh: ¿qué cambia en la autonomía?" panelesKwp={4} bateriaKwh={0} />
+
+<Ojo>
+
+**Un sistema conectado a red sin batería no te da luz en un corte.** Y con batería, tampoco por sí sola: para tener respaldo hacen falta además un inversor preparado para funcionar aislado y un circuito de cargas críticas separado de la red<Cita f="sandia-pv" loc="§2.2" />. La "autonomía" del simulador mide cuánto de tu consumo cubrís vos, no si vas a tener luz en un apagón. El inversor tiene que desconectarse cuando la red se cae, para no dejar con tensión una línea que creen apagada y donde puede haber gente trabajando<Cita f="irec-red" loc="cap. 3, Islanding" />. Nunca enchufes un grupo electrógeno a la instalación de tu casa para "alimentar todo": esa corriente sale hacia la red y puede electrocutar a quien está reparando<Cita f="irec-red" loc="cap. 3" />. Lo hace un matriculado con una llave de transferencia. El grupo va siempre al aire libre, nunca en un garaje o adentro: el escape tiene monóxido de carbono, que no se ve ni se huele<Cita f="cpsc-co" />. Tampoco toques cables de paneles al sol ni desenchufes sus conectores con el sistema generando: en serie juntan tensiones de continua peligrosas y al separarlos puede formarse un arco.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### La curva del panel y el punto de máxima potencia
+
+Un panel no es una batería de tensión fija. Su corriente depende de la tensión en la que lo hacés trabajar (curva **I-V**), y hay un punto donde el producto $V \cdot I$ es máximo, el **MPP** (*maximum power point*)<Cita f="pveducation" loc="IV Curve" />. El inversor conectado a red suele seguirlo de forma automática (**MPPT**, *tracking*) y convierte la continua en alterna sincronizada con la red<Cita f="sandia-pv" loc="§2.1" />.
+
+### Lo que le resta potencia
+
+- **Luz:** con 200 W/m² (un día muy nublado, valor ilustrativo), 4 kWp dan unos $4000 \times 0{,}2 = 800$ W en los paneles. Sumando pérdidas de cables, inversor y suciedad (rendimiento 0,75, supuesto) salen 600 W. El inversor está bien.
+- **Temperatura:** el panel rinde **menos** cuando se calienta. En silicio la potencia máxima cae entre 0,4 % y 0,5 % por cada °C<Cita f="pveducation" loc="Effect of Temperature" />. Con celda a 60 °C (35 °C arriba de 25) y 0,45 %/°C, 4 kWp quedan en unos 3,37 kW.
+- **Sombra:** las celdas en serie comparten la corriente, así que la peor manda. Tapar media celda de un módulo sin protección puede bajar su salida a la mitad; los **diodos de bypass** lo alivian<Cita f="pveducation" loc="Shading" />.
+
+### Cuánto da de verdad: La Matanza
+
+El Global Solar Atlas estima para un punto de La Matanza, con paneles inclinados óptimamente, 1 583 kWh al año por cada kWp instalado (unos 4,3 kWh por día), con 99 kWh/kWp en julio y 163 en enero<Cita f="solar-atlas" />. Con 4 kWp, unos **12,8 kWh por día en julio** y **21 en enero** (es un modelo con promedios de años, no el dato de tu techo).
+
+<Formula nombre="Energía solar diaria (estimación)" tex="E \approx P_{pico}\cdot HSP\cdot PR">
+
+$P_{pico}$ en kWp, $HSP$ las horas solares pico del día y $PR$ el rendimiento del sistema (0,7 a 0,85 como orden de magnitud supuesto). Con los valores de "kWh/kWp" del atlas las pérdidas ya están incluidas.
+
+</Formula>
+
+### Viento: el cubo manda
+
+La potencia que trae el viento a través de un rotor es
+
+<Formula nombre="Potencia en el viento" tex="P = \tfrac{1}{2}\,\rho\,A\,v^{3}\,C_p">
+
+$\rho \approx 1{,}225$ kg/m³ (aire al nivel del mar), $A$ el área que barre el rotor, $v$ la velocidad del viento y $C_p$ la fracción que captura la turbina.
+
+</Formula>
+
+Como $v$ está al cubo, **el doble de viento trae ocho veces más potencia**<Cita f="ece333" loc="clase 6" />. No toda se puede sacar: el aire tiene que seguir de largo. El **límite de Betz** pone $C_p \le 16/27 \approx 59{,}3\,\%$, y en turbinas reales lo que se logra suele quedar por debajo de 50 %<Cita f="ece333" loc="clase 6" />.
+
+Con un rotor de 100 m de diámetro y 8 m/s, el viento trae 2,46 MW, Betz permite 1,46 MW y con $C_p = 0{,}45$ (supuesto) salen 1,11 MW. A 16 m/s el viento trae 19,7 MW, pero una turbina real limita su salida a su potencia nominal.
+
+<Profundizar titulo="El promedio del cubo no es el cubo del promedio">
+
+Si un lugar tiene media hora a 4 m/s y media hora a 12 m/s, la media es 8 m/s. Pero la potencia sigue a $v^3$: el promedio de $4^3$ y $12^3$ es 896, contra $8^3 = 512$. Usar la media te da 43 % menos de lo real: el valor verdadero es 1,75 veces el de la cuenta ingenua. Por eso se trabaja con la distribución de velocidades, a menudo de Rayleigh, y no solo con la media<Cita f="ece333" loc="clase 7" />. Para una Rayleigh, el cociente $E[v^3]/E[v]^3$ es $6/\pi \approx 1{,}91$ (cuenta propia).
+
+</Profundizar>
+
+### Variabilidad y factor de planta
+
+El sol es de día y el viento puede soplar de noche, así que se complementan en parte; cuánto, depende del lugar. En Argentina, en 2025 la eólica generó 18 632 GWh y la solar 5 106 GWh<Cita f="cammesa-2025" loc="Generación renovable" />. Como referencia propia: con la potencia instalada de septiembre de 2025, el factor de planta aproximado fue 47 % y 27 % (ver el tema anterior).
+
+### Generar en tu casa: ley 27.424
+
+La ley 27.424 define al **usuario-generador**, que puede autoconsumir e inyectar excedentes a la red, con un esquema de **balance neto de facturación**: se compensa en la factura el costo de lo que tomás con el valor de lo que entregás<Cita f="ley-27424" loc="arts. 3 y 12" />. No es un kWh por otro: lo inyectado se paga a una **tarifa de inyección** referida al precio estacional mayorista, distinta de lo que pagás por consumir<Cita f="ley-27424" loc="art. 12, inc. a" />. No calcules el repago como si fuera 1 a 1. Antes de conectar hace falta **autorización** de la distribuidora<Cita f="ley-27424" loc="art. 8" />. La ley invita a las provincias y a la Ciudad de Buenos Aires a adherir<Cita f="ley-27424" loc="art. 40" />: confirmá la situación en tu jurisdicción y contratá a un instalador matriculado.
+
+</Formal>

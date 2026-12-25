@@ -89,8 +89,8 @@
 .caso-pie { margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: var(--suave); }
 
 /* Problemas */
-.problemas { list-style: none; padding: 0 !important; display: grid; gap: 0.8rem; }
-.problema { border: 1px solid var(--linea); background: var(--superficie); border-radius: 12px; padding: 0.9rem 1.1rem; }
+.problemas { list-style: none; padding: 0 !important; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+.problema { border: 1px solid var(--linea); background: var(--superficie); border-radius: 12px; padding: 0.9rem 1.1rem; overflow-wrap: anywhere; }
 .problema > :first-child { margin-top: 0; }
 .problema .meta { margin: 0; }
 .dificultad { display: inline-block; font: 650 0.78rem var(--f-titulo); border: 1.5px solid var(--color-area); color: var(--color-area); border-radius: 999px; padding: 0.15rem 0.6rem; margin-bottom: 0.4rem; }

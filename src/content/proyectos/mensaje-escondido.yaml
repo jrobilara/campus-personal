@@ -1,0 +1,296 @@
+titulo: Un mensaje escondido en una foto
+resumen: Meter una carta adentro de una foto que se ve igual, cifrada con una clave, y entender de paso qué son los bits, los bytes y por qué JPEG la destruye.
+area: informatica
+temas:
+  - informatica/sistemas-de-numeracion
+tipo: software
+magnitud: chico
+horas: { min: 2, max: 4 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Python, Pillow y cryptography son libres; se supone que ya tenés PC e internet" }
+dificultad: basico
+materiales:
+  - { nombre: PC con Linux o Windows y Python 3.10 o posterior }
+  - { nombre: "Librerías Pillow y cryptography, en un entorno virtual" }
+  - { nombre: Una foto tuya, nota: "Sirve una del celular: el primer programa la convierte a PNG" }
+prerrequisitos:
+  - Usar la terminal y correr un programa de Python
+  - Leer funciones, bucles y listas en Python
+pasos:
+  - id: s-entorno
+    titulo: "Armá la carpeta y el entorno virtual"
+    detalle: |-
+      Un entorno virtual es una carpeta con sus propias librerías: lo que instales ahí no toca el resto del sistema. En una carpeta nueva, en Linux:
+
+      ```
+      python3 -m venv venv
+      source venv/bin/activate
+      pip install Pillow cryptography
+      ```
+
+      En Windows, con PowerShell: `py -m venv venv`, `venv\Scripts\Activate.ps1` y el mismo pip. Si PowerShell no te deja activar: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process`, que vale solo para esa ventana. Con el entorno activado el comando es `python`; fuera de él, en Ubuntu es `python3`. En Ubuntu o Debian, si el primer comando dice que falta ensurepip, instalá el paquete python3-venv y repetilo. Probado en Linux (Python 3.12.3, Pillow 13.0.0, cryptography 51.0.1), no en Windows. Hace falta Python 3.10 o posterior. Anda si `python -c "import PIL, cryptography"` no muestra nada.
+    fuente: ps-scope
+  - id: s-foto
+    titulo: "Prepará una foto tuya en PNG"
+    detalle: |-
+      Guardá esto como `preparar.py`:
+
+      ```python
+      import sys
+      from pathlib import Path
+      from PIL import Image, ImageOps
+
+      origen, destino = sys.argv[1:]
+      if Path(destino).exists():
+          sys.exit(f"Ya existe {destino}: elegí otro nombre")
+      img = ImageOps.exif_transpose(Image.open(origen)).convert("RGB")
+      limpia = Image.frombytes("RGB", img.size, img.tobytes())  # solo píxeles, sin metadatos
+      limpia.save(destino, "PNG")
+      print(f"{destino}: {img.width}×{img.height}, entran {img.width * img.height * 3 // 8 - 48} bytes de texto")
+      ```
+
+      Corré `python preparar.py mi-foto.jpg foto.png`. PNG comprime sin perder nada: los píxeles que guardás son los que vas a leer. Usá una foto común: el programa quita la transparencia y no sirve para imágenes de 16 bits. También quita el perfil de color, así que los tonos pueden cambiar apenas. Además deja afuera los metadatos, que pueden incluir dónde la sacaste. Con una imagen de 800×600 la salida fue `foto.png: 800×600, entran 179952 bytes de texto` (48 menos que la capacidad: el largo, la sal, el nonce y la etiqueta que vas a ver). Si dice que no puede identificar la imagen (pasa con HEIC), exportala antes como JPEG.
+    fuente: png
+  - id: s-bytes
+    titulo: "Pasá texto a bytes y calculá cuánto entra"
+    detalle: |-
+      Cada píxel RGB son tres números de 0 a 255. Cambiar el último bit (el menos significativo) de uno lo mueve en 1 como mucho: no se nota. Así que entra un bit por canal, o ancho × alto × 3 / 8 bytes. El texto va en UTF-8, que usa de 1 a 4 bytes por carácter. Probá en `python`:
+
+      ```
+      >>> s = 'ñ 🚂 a'
+      >>> len(s), len(s.encode())
+      (5, 9)
+      >>> 'ñ'.encode(), '🚂'.encode()
+      (b'\xc3\xb1', b'\xf0\x9f\x9a\x82')
+      ```
+
+      Cinco caracteres, nueve bytes: la ñ ocupa 2 y el tren 4. Por eso lo que se cuenta para saber si entra son bytes, no letras.
+    fuente: rfc3629
+  - id: s-cifrar
+    titulo: "Cifrá antes de esconder"
+    detalle: |-
+      Sin cifrar, quien sepa dónde mirar lee todo. Guardá esto como `cifrado.py` (AES-GCM y scrypt, nada casero):
+
+      ```python
+      import os
+      import sys
+
+      from cryptography.exceptions import InvalidTag
+      from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+      from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+
+
+      def derivar(clave, sal):
+          # Convierte tu clave en 32 bytes, gastando memoria a propósito
+          return Scrypt(salt=sal, length=32, n=2**17, r=8, p=1).derive(clave.encode("utf-8"))
+
+
+      def cifrar(datos, clave):
+          sal, nonce = os.urandom(16), os.urandom(12)   # distintos cada vez
+          return sal + nonce + AESGCM(derivar(clave, sal)).encrypt(nonce, datos, None)
+
+
+      def descifrar(cuerpo, clave):
+          sal, nonce, secreto = cuerpo[:16], cuerpo[16:28], cuerpo[28:]
+          try:
+              return AESGCM(derivar(clave, sal)).decrypt(nonce, secreto, None)
+          except (InvalidTag, ValueError):
+              sys.exit("Clave equivocada, o los datos se modificaron")
+      ```
+
+      scrypt convierte tu clave en 32 bytes a propósito lento (128 MiB; 1,9 s en la prueba), así probar claves sale caro. Sal y nonce no son secretos, pero van nuevos cada vez: repetir nonce con la misma clave rompe AES-GCM.
+    fuente: aead
+  - id: s-esconder
+    titulo: "Escribí los bits en los píxeles"
+    detalle: |-
+      Primera parte de `esconder.py`. Adelante del mensaje van 4 bytes con su largo, para saber dónde termina.
+
+      ```python
+      import sys
+      from getpass import getpass
+      from pathlib import Path
+      from PIL import Image
+
+      from cifrado import cifrar, descifrar
+
+
+      def a_bits(datos):
+          for byte in datos:
+              for i in range(7, -1, -1):        # del bit más pesado al más liviano
+                  yield (byte >> i) & 1
+
+
+      def esconder(foto, mensaje, salida, clave):
+          if Path(salida).exists():
+              sys.exit(f"Ya existe {salida}: elegí otro nombre")
+          img = Image.open(foto).convert("RGB")
+          cuerpo = cifrar(mensaje.encode("utf-8"), clave)
+          datos = len(cuerpo).to_bytes(4, "big") + cuerpo
+          canales = bytearray(img.tobytes())     # R, G, B, R, G, B...
+          if len(datos) * 8 > len(canales):
+              sys.exit(f"No entra: son {len(datos)} bytes y hay lugar para {len(canales) // 8}")
+          for i, bit in enumerate(a_bits(datos)):
+              canales[i] = (canales[i] & 0b11111110) | bit
+          Image.frombytes("RGB", img.size, bytes(canales)).save(salida, "PNG")
+          print(f"Escondidos {len(datos)} bytes en {salida} (entraban {len(canales) // 8})")
+      ```
+
+    fuente: pillow
+  - id: s-leer
+    titulo: "Leelos de vuelta"
+    detalle: |-
+      Sumá a `esconder.py`:
+
+      ```python
+      def leer_bytes(canales, desde, cuantos):
+          res = bytearray()
+          for b in range(desde, desde + cuantos):
+              byte = 0
+              for c in canales[b * 8:b * 8 + 8]:
+                  byte = (byte << 1) | (c & 1)
+              res.append(byte)
+          return bytes(res)
+
+
+      def leer(foto, clave):
+          canales = Image.open(foto).convert("RGB").tobytes()
+          largo = int.from_bytes(leer_bytes(canales, 0, 4), "big")
+          if not 0 < largo <= len(canales) // 8 - 4:
+              sys.exit("Acá no hay un mensaje (o la foto se modificó)")
+          return descifrar(leer_bytes(canales, 4, largo), clave).decode("utf-8")
+
+
+      def clave_nueva():
+          clave = getpass("Clave: ")
+          if not clave or getpass("Repetila: ") != clave:
+              sys.exit("Clave vacía o no coincide")
+          return clave
+
+
+      if __name__ == "__main__":
+          match sys.argv[1:]:
+              case ["esconder", foto, mensaje, salida]:
+                  with open(mensaje, encoding="utf-8") as f:
+                      esconder(foto, f.read(), salida, clave_nueva())
+              case ["leer", foto]:
+                  print(leer(foto, getpass("Clave: ")), end="")
+              case _:
+                  sys.exit("Uso: esconder FOTO MENSAJE.txt SALIDA.png  |  leer FOTO.png")
+      ```
+
+  - id: s-probar
+    titulo: "Escondé una carta y recuperala"
+    detalle: |-
+      Escribí `carta.txt` con tildes y un emoji, guardala como UTF-8 y corré:
+
+      ```
+      python esconder.py esconder foto.png carta.txt secreta.png
+      python esconder.py leer secreta.png
+      ```
+
+      Pide la clave sin mostrarla (dos veces al esconder). La salida de la prueba, con una carta de 97 bytes:
+
+      ```
+      Escondidos 145 bytes en secreta.png (entraban 180000)
+      Te espero el jueves a las 8, en la estación de Morón 🚂
+      Llevá el cuaderno: ¡no te olvides!
+      ```
+
+      Los 145 son 97 de la carta, 4 del largo, 16 de sal, 12 de nonce y 16 que agrega AES-GCM para detectar cambios. Con otra clave tiene que decir `Clave equivocada, o los datos se modificaron`. Si sale `UnicodeDecodeError`, la carta no quedó en UTF-8: guardala de nuevo con esa codificación; `FileNotFoundError` es un nombre mal escrito. Si Windows no dibuja el emoji, probá en Windows Terminal.
+  - id: s-diferencia
+    titulo: "Mirá qué cambió"
+    detalle: |-
+      `diferencia.py` resta las dos imágenes y multiplica la resta por 255 para que se vea:
+
+      ```python
+      import sys
+      from PIL import Image, ImageChops
+
+      a, b, salida = sys.argv[1:]
+      dif = ImageChops.difference(Image.open(a).convert("RGB"), Image.open(b).convert("RGB"))
+      valores = dif.tobytes()
+      print("máxima diferencia:", max(valores))
+      print("canales distintos:", sum(v != 0 for v in valores), "de", len(valores))
+      dif.point(lambda v: min(v * 255, 255)).save(salida)
+      ```
+
+      Con `python diferencia.py foto.png secreta.png dif.png` dio `máxima diferencia: 1` y `canales distintos: 591 de 1440000`. Abrí `dif.png`: es casi toda negra, con puntitos de color en el borde de arriba, porque se llena en orden desde ahí. Cambia cerca de la mitad de los bits usados (la otra mitad ya valía lo que hacía falta), así que tu número va a ser otro en cada corrida. Si la máxima es mayor que 1, estás comparando fotos que no corresponden.
+  - id: s-jpeg
+    titulo: "Rompelo con JPEG"
+    detalle: |-
+      JPEG (el común, basado en la transformada coseno) comprime con pérdida: guarda algo parecido, no lo mismo. Probá:
+
+      ```
+      python -c "from PIL import Image; Image.open('secreta.png').save('comprimida.jpg', quality=95)"
+      python diferencia.py secreta.png comprimida.jpg dif2.png
+      python -c "from PIL import Image; Image.open('comprimida.jpg').save('vuelta.png')"
+      python esconder.py leer vuelta.png
+      ```
+
+      Con calidad 95, que a ojo no se distingue, la prueba dio `máxima diferencia: 4` y `canales distintos: 338349 de 1440000`, y al leer: `Acá no hay un mensaje (o la foto se modificó)`. Los últimos bits son justo lo primero que se pierde. Por lo mismo, mandá `secreta.png` como archivo y no como foto: muchas aplicaciones recomprimen las fotos.
+    fuente: jpeg
+  - id: s-entregar
+    titulo: "Que lo lea otra persona"
+    detalle: |-
+      Pasale `secreta.png`, `esconder.py` y `cifrado.py`, y la clave por otro camino (en persona o por teléfono). Esa persona arma su entorno virtual como en el primer paso y corre `leer`. Si le dice que no hay mensaje, comparé con ella el tamaño del archivo en bytes: si cambió, el canal que usaron modificó la imagen. Mandalo dentro de un .zip o copialo con un pendrive.
+listoCuando:
+  - Otra persona, en su PC, recupera tu carta con la clave, con las tildes y el emoji iguales
+  - Con una clave equivocada el programa avisa y no muestra nada del mensaje
+  - "diferencia.py entre foto.png y secreta.png informa máxima diferencia 1"
+seguridad:
+  - "Esconder no es cifrar: el método se detecta con análisis y los 4 bytes del largo van a la vista. Lo que protege el contenido es el cifrado"
+  - "Usá fotos propias, y no publiques la foto original junto a la que lleva el mensaje. Tu carta.txt queda en el disco sin cifrar: borrala si no querés que otro la lea"
+  - "La protección es tan buena como la clave: usá una frase larga que no uses en otro lado, y no guardes nada que te complicaría perder o que se lea"
+seguir:
+  - "Detectar si una foto trae algo: mirá solo el último bit de cada canal como imagen en blanco y negro y compará una foto limpia con una cargada"
+  - Repartir los bits en posiciones que dependan de la clave, en vez de llenar en orden
+  - Esconder un archivo cualquiera (leer en modo binario) en lugar de texto
+fuentes:
+  - id: rfc3629
+    tipo: doc-oficial
+    autor: F. Yergeau (IETF)
+    titulo: "RFC 3629: UTF-8, a transformation format of ISO 10646"
+    url: https://www.rfc-editor.org/rfc/rfc3629
+    ubicacion: "§3, definición de UTF-8"
+  - id: png
+    tipo: doc-oficial
+    autor: W3C
+    titulo: Portable Network Graphics (PNG) Specification (Third Edition)
+    url: https://www.w3.org/TR/png-3/
+    ubicacion: "Abstract e Introduction (compresión sin pérdida)"
+  - id: jpeg
+    tipo: doc-oficial
+    autor: ITU-T
+    titulo: "Recommendation T.81 (JPEG)"
+    url: https://www.w3.org/Graphics/JPEG/itu-t81.pdf
+    ubicacion: "§4.2, Lossy and lossless compression"
+  - id: pillow
+    tipo: doc-oficial
+    autor: Pillow
+    titulo: Image file formats
+    url: https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html
+    ubicacion: JPEG y PNG
+  - id: aead
+    tipo: doc-oficial
+    autor: Python Cryptographic Authority
+    titulo: "cryptography: Authenticated encryption (AESGCM)"
+    url: https://cryptography.io/en/latest/hazmat/primitives/aead/
+    ubicacion: AESGCM
+  - id: kdf
+    tipo: doc-oficial
+    autor: Python Cryptographic Authority
+    titulo: "cryptography: Key derivation functions (Scrypt)"
+    url: https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/
+    ubicacion: Scrypt
+  - id: ps-scope
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Set-ExecutionPolicy
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy
+    ubicacion: "-Scope Process"
+  - id: venv
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "venv: Creation of virtual environments"
+    url: https://docs.python.org/3/library/venv.html
+    ubicacion: "How venvs work (activación)"
+fechaVerificacion: 2026-12-24

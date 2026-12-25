@@ -341,7 +341,7 @@ describe('datos de las islas', () => {
     expect(bytes(armarCatalogo({ areas: cargarAreas(), temas, proyectos: [] }))).toBeLessThan(200 * 1024);
     expect(bytes(armarTrivia(temas))).toBeLessThan(1.5 * 1024 * 1024);
     expect(bytes(armarTarjetas(temas))).toBeLessThan(5 * 1024 * 1024);
-  });
+  }, 30_000);
   it('el catálogo se expande a ids globales y el ejemplo lleva su área', () => {
     const e = temaEjemplo();
     const tema = { id: e.tema.id, area: 'analisis-datos', data: e.tema.data, practica: e.practica.data };

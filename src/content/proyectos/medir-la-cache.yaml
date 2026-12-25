@@ -1,0 +1,423 @@
+titulo: Descubrí la caché de tu PC con un programa
+resumen: Medir cuánto tarda tu máquina en buscar un dato, ver en un gráfico los escalones de sus cachés y entender por qué el mismo código puede tardar quince veces más. Las horas suponen que intentás cada paso antes de copiar.
+area: informatica
+temas:
+  - informatica/memoria-y-cache
+  - informatica/cpu-y-assembler
+  - informatica/complejidad-algoritmica
+  - informatica/estructuras-de-datos
+tipo: software
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "gcc, Python y matplotlib son libres; se supone que ya tenés PC e internet" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Linux (o Windows con WSL) y al menos 1 GB de RAM libre" }
+  - { nombre: Compilador gcc }
+  - { nombre: "Python 3 y matplotlib, en un entorno virtual" }
+prerrequisitos:
+  - Leer y compilar un programa en C (punteros, arreglos, structs)
+  - Usar la terminal
+pasos:
+  - id: s-sistema
+    titulo: "Preguntale a tu sistema qué cachés tiene"
+    detalle: |-
+      Antes de medir, anotá lo que dice el sistema. En Linux corré `lscpu -C`. (En los comandos de esta guía, Python es `python3`; con el entorno virtual activado también vale `python`.) En la PC de la prueba (un procesador AMD de 4 núcleos y 8 hilos) las tres primeras columnas fueron:
+
+      ```
+      NAME ONE-SIZE ALL-SIZE
+      L1d       32K     128K
+      L1i       64K     256K
+      L2       512K       2M
+      L3         4M       4M
+      ```
+
+      Te sirve ONE-SIZE: el tamaño de cada caché. ALL-SIZE suma las de todos los núcleos, y tu programa corre en uno. L1d guarda datos, L1i instrucciones. Los tuyos van a ser otros: es común ver L1d de 32 a 128 KiB, L2 de 256 KiB a varios MiB y L3 de unos pocos MiB a decenas. En Windows usá WSL (Ubuntu) para todo el proyecto: no se probó, y al ser una máquina virtual puede informar o medir distinto. Si no tenés gcc: `sudo apt install gcc`.
+    fuente: lscpu
+  - id: s-ciclo
+    titulo: "Armá un recorrido que la PC no pueda adivinar"
+    detalle: |-
+      En un recorrido en orden, el procesador pide por adelantado y la memoria parece rápida. Acá cada nodo dice cuál sigue, en un ciclo al azar. Cada nodo llena una línea (64 bytes). Empezá `escalera.c`:
+
+      ```c
+      #define _POSIX_C_SOURCE 200809L
+      #include <stdio.h>
+      #include <stdlib.h>
+      #include <stdint.h>
+      #include <time.h>
+
+      typedef union nodo { union nodo *sig; char linea[64]; } nodo;  /* un nodo = una línea de caché */
+
+      static uint64_t azar(void) {                 /* xorshift: igual en cualquier sistema */
+          static uint64_t s = 88172645463325252ULL;
+          s ^= s << 13; s ^= s >> 7; s ^= s << 17;
+          return s;
+      }
+
+      static double ahora(void) {
+          struct timespec t;
+          clock_gettime(CLOCK_MONOTONIC, &t);
+          return t.tv_sec * 1e9 + t.tv_nsec;
+      }
+
+      /* Arma un solo ciclo al azar que pasa por todos los nodos (algoritmo de Sattolo) */
+      static void armar(nodo *v, size_t n) {
+          size_t *p = malloc(n * sizeof *p);
+          if (!p) { perror("malloc"); exit(1); }
+          for (size_t i = 0; i < n; i++) p[i] = i;
+          for (size_t i = n - 1; i > 0; i--) {
+              size_t j = azar() % i, t = p[i];
+              p[i] = p[j]; p[j] = t;
+          }
+          for (size_t i = 0; i < n; i++) v[i].sig = &v[p[i]];
+          free(p);
+      }
+      ```
+
+    fuente: drepper
+  - id: s-medir
+    titulo: "Medí nanosegundos por acceso"
+    detalle: |-
+      Terminá `escalera.c`. Prueba de 1 KiB a 256 MiB, dos tamaños por cada duplicación, 20 veces cada uno:
+
+      ```c
+      static nodo *recorrer(nodo *p, size_t pasos) {
+          for (size_t i = 0; i < pasos; i++) p = p->sig;   /* cada acceso espera al anterior */
+          return p;
+      }
+
+      int main(void) {
+          const size_t max = 256u << 20, pasos = 1u << 19;
+          nodo *v = aligned_alloc(64, max);
+          if (!v) { perror("aligned_alloc"); return 1; }
+          nodo * volatile salida;                  /* para que el compilador no borre el recorrido */
+          puts("bytes,repeticion,ns");
+          for (size_t base = 1024; base <= max; base *= 2)
+              for (size_t tam = base; tam <= max && tam < base * 2; tam += base / 2) {
+                  size_t n = tam / sizeof(nodo);
+                  armar(v, n);
+                  nodo *p = recorrer(v, n < pasos ? pasos : n);      /* calentar */
+                  for (int r = 0; r < 20; r++) {
+                      double t0 = ahora();
+                      p = recorrer(p, pasos);
+                      printf("%zu,%d,%.3f\n", tam, r, (ahora() - t0) / pasos);
+                  }
+                  salida = p;
+                  fprintf(stderr, "%zu KiB listo\n", tam / 1024);
+              }
+          (void)salida;
+          free(v);
+      }
+      ```
+
+  - id: s-correr
+    titulo: "Compilá y corré"
+    detalle: |-
+      Cerrá el navegador y lo que más consuma. Después:
+
+      ```
+      gcc -O2 -std=c17 -Wall -Wextra escalera.c -o escalera
+      ./escalera > escalera.csv
+      ```
+
+      Necesita unos 300 MiB libres y en la prueba tardó 26 s. Va avisando cada tamaño terminado; el archivo empieza así:
+
+      ```
+      bytes,repeticion,ns
+      1024,0,3.137
+      1024,1,2.946
+      1024,2,2.961
+      ```
+
+      Si falla `aligned_alloc`, bajá `max` a `64u << 20`. Si todos los tiempos dan cerca de cero, revisá que no hayas quitado la línea `salida = p`: sin usar el resultado, el compilador puede borrar el recorrido.
+  - id: s-graficar
+    titulo: "Cargá los datos y dibujá las curvas"
+    detalle: |-
+      Con un entorno virtual (`python3 -m venv venv`, `source venv/bin/activate`, `pip install matplotlib`; en Ubuntu puede pedir el paquete python3-venv), empezá `graficar.py`:
+
+      ```python
+      import collections
+      import csv
+      import statistics
+
+      import matplotlib
+      matplotlib.use("Agg")                  # guarda el PNG sin abrir ventanas
+      import matplotlib.pyplot as plt
+
+      datos = collections.defaultdict(list)
+      with open("escalera.csv") as f:
+          for fila in csv.DictReader(f):
+              datos[int(fila["bytes"])].append(float(fila["ns"]))
+
+      tam = sorted(datos)
+      for t in tam:                          # las 20 repeticiones, como puntos
+          plt.plot([t] * len(datos[t]), datos[t], ".", color="gray", alpha=0.4)
+      plt.plot(tam, [statistics.median(datos[t]) for t in tam], label="mediana")
+      plt.plot(tam, [min(datos[t]) for t in tam], label="mínimo")
+      ```
+
+    fuente: matplotlib
+  - id: s-ejes
+    titulo: "Marcá tus cachés y usá ejes logarítmicos"
+    detalle: |-
+      Sigue `graficar.py`. Con ejes logarítmicos, 1 KiB y 256 MiB, o 2 y 160 ns, entran en el mismo dibujo:
+
+      ```python
+      # Cambiá estos tres por los de tu PC (lscpu -C, columna ONE-SIZE)
+      for nombre, limite in [("L1d", 32 << 10), ("L2", 512 << 10), ("L3", 4 << 20)]:
+          plt.axvline(limite, linestyle="--", color="black", linewidth=0.8)
+          plt.text(limite, 0.03, f" {nombre}", transform=plt.gca().get_xaxis_transform())
+
+      plt.xscale("log", base=2)
+      plt.yscale("log")
+      marcas = [1 << i for i in range(10, 29, 2)]
+      plt.xticks(marcas, [f"{m >> 10} K" if m < 1 << 20 else f"{m >> 20} M" for m in marcas])
+      plt.xlabel("tamaño del arreglo (bytes)")
+      plt.ylabel("ns por acceso")
+      plt.legend()
+      plt.savefig("escalera.png", dpi=130)
+      ```
+
+      Corré `python3 graficar.py` y abrí `escalera.png`.
+    fuente: matplotlib
+  - id: s-leer
+    titulo: "Leé los escalones"
+    detalle: |-
+      Las medianas de la prueba, redondeadas:
+
+      ```
+      hasta 16 KiB      2 ns     (L1: 32 KiB)
+      48 a 256 KiB      7 ns     (L2: 512 KiB)
+      384 KiB a 2 MiB   10 a 70 ns  (L3: 4 MiB)
+      16 MiB o más      130 a 165 ns  (memoria principal)
+      ```
+
+      El primer salto cae pegado a L1. El segundo empieza antes de los 512 KiB y el tercero es una rampa que arranca antes de los 4 MiB: L3 la comparten los núcleos, y con arreglos grandes se suma otro costo, traducir direcciones (la TLB). Además la PC tenía otros programas corriendo, que ocupan caché. Está bien si ves al menos dos escalones cerca de tus tamaños, aunque tus nanosegundos sean otros. Si es una línea casi plana y baja, no estás recorriendo al azar. Si hay mucho serrucho, cerrá programas, enchufá la notebook y repetí; en Linux podés fijar un núcleo con `taskset -c 2 ./escalera`.
+    fuente: drepper
+  - id: s-matriz
+    titulo: "Sumá una matriz por filas y por columnas"
+    detalle: |-
+      Las mismas sumas en otro orden. Primera parte de `matriz.c`:
+
+      ```c
+      #define _POSIX_C_SOURCE 200809L
+      #include <stdio.h>
+      #include <stdlib.h>
+      #include <time.h>
+      #define N 4096
+
+      static double ms(void) {
+          struct timespec t;
+          clock_gettime(CLOCK_MONOTONIC, &t);
+          return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+      }
+
+      __attribute__((noinline)) long suma_filas(const int *m) {
+          long s = 0;
+          for (size_t f = 0; f < N; f++)
+              for (size_t c = 0; c < N; c++)
+                  s += m[f * N + c];          /* vecinos en memoria */
+          return s;
+      }
+
+      __attribute__((noinline)) long suma_columnas(const int *m) {
+          long s = 0;
+          for (size_t c = 0; c < N; c++)
+              for (size_t f = 0; f < N; f++)
+                  s += m[f * N + c];          /* salta N*4 = 16 KiB cada vez */
+          return s;
+      }
+      ```
+
+    fuente: dive
+  - id: s-matriz-medir
+    titulo: "Medí los dos órdenes"
+    detalle: |-
+      Segunda parte de `matriz.c`:
+
+      ```c
+      int main(void) {
+          int *m = malloc(sizeof *m * N * N);          /* 64 MiB */
+          if (!m) { perror("malloc"); return 1; }
+          for (size_t i = 0; i < (size_t)N * N; i++) m[i] = i % 7;
+          puts("forma,repeticion,ms");
+          for (int r = 0; r < 20; r++) {
+              double t0 = ms(); long a = suma_filas(m);
+              double t1 = ms(); long b = suma_columnas(m);
+              double t2 = ms();
+              if (a != b) { fputs("las sumas no coinciden\n", stderr); return 1; }
+              printf("filas,%d,%.1f\ncolumnas,%d,%.1f\n", r, t1 - t0, r, t2 - t1);
+          }
+          free(m);
+      }
+      ```
+
+      Y para resumir, `resumen.py`:
+
+      ```python
+      import collections
+      import csv
+      import statistics
+      import sys
+
+      tiempos = collections.defaultdict(list)
+      for fila in csv.DictReader(open(sys.argv[1])):
+          tiempos[fila["forma"]].append(float(fila["ms"]))
+      for forma, t in tiempos.items():
+          print(f"{forma:16} mediana {statistics.median(t):7.1f} ms   (de {min(t):.1f} a {max(t):.1f})")
+      ```
+
+  - id: s-assembler
+    titulo: "Compará y mirá el assembler"
+    detalle: |-
+      Compilá sin vectorizar, para comparar solo el orden de acceso:
+
+      ```
+      gcc -O2 -fno-tree-vectorize -std=c17 matriz.c -o matriz
+      ./matriz > matriz.csv && python3 resumen.py matriz.csv
+      gcc -O2 -fno-tree-vectorize -std=c17 -S -masm=intel matriz.c
+      ```
+
+      Dio 11,9 ms por filas y 186,2 ms por columnas: unas 16 veces. En `matriz.s` (x86-64, gcc 13.3) los dos bucles internos hacen lo mismo:
+
+      ```
+      .L3:                              .L9:
+        movsx rcx, DWORD PTR [rax]        movsx rcx, DWORD PTR [rax]
+        add   rax, 4                      add   rax, 16384
+        add   rdx, rcx                    add   rdx, rcx
+        cmp   rax, rsi                    cmp   rax, rsi
+        jne   .L3                         jne   .L9
+      ```
+
+      (Puestos lado a lado a mano.) Solo cambia cuánto salta. Sin `-fno-tree-vectorize`, gcc suma de a varios por filas y bajó a 5,4 ms; columnas siguió en 177,5. En otro procesador u otro gcc vas a ver otras instrucciones.
+    fuente: gcc
+  - id: s-lista
+    titulo: "Enfrentá lista enlazada y arreglo"
+    detalle: |-
+      Mismos números y mismo recorrido lineal. Primera parte de `lista.c`:
+
+      ```c
+      #define _POSIX_C_SOURCE 200809L
+      #include <stdio.h>
+      #include <stdlib.h>
+      #include <time.h>
+      #define N (1u << 22)
+
+      typedef struct nodo { int valor; struct nodo *sig; } nodo;
+
+      static double ms(void) {
+          struct timespec t;
+          clock_gettime(CLOCK_MONOTONIC, &t);
+          return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+      }
+
+      int main(void) {
+          int *arreglo = malloc(N * sizeof *arreglo);
+          nodo *nodos = malloc(N * sizeof *nodos);
+          size_t *orden = malloc(N * sizeof *orden);
+          if (!arreglo || !nodos || !orden) { perror("malloc"); return 1; }
+          srand(1);
+          for (size_t i = 0; i < N; i++) { orden[i] = i; arreglo[i] = i % 7; }
+      ```
+
+  - id: s-lista-medir
+    titulo: "Desordená la lista y medí"
+    detalle: |-
+      Segunda parte de `lista.c`:
+
+      ```c
+          puts("forma,repeticion,ms");
+          for (int mezclada = 0; mezclada <= 1; mezclada++) {
+              if (mezclada)                   /* desordenar dónde queda cada nodo */
+                  for (size_t i = N - 1; i > 0; i--) {
+                      size_t j = (((size_t)rand() << 15) ^ (size_t)rand()) % (i + 1);
+                      size_t t = orden[i]; orden[i] = orden[j]; orden[j] = t;
+                  }
+              for (size_t i = 0; i < N; i++) {
+                  nodos[orden[i]].valor = arreglo[i];
+                  nodos[orden[i]].sig = i + 1 < N ? &nodos[orden[i + 1]] : NULL;
+              }
+              for (int r = 0; r < 20; r++) {
+                  long a = 0, l = 0;
+                  double t0 = ms();
+                  for (size_t i = 0; i < N; i++) a += arreglo[i];
+                  double t1 = ms();
+                  for (nodo *p = &nodos[orden[0]]; p; p = p->sig) l += p->valor;
+                  double t2 = ms();
+                  if (a != l) { fputs("las sumas no coinciden\n", stderr); return 1; }
+                  if (!mezclada) printf("arreglo,%d,%.1f\n", r, t1 - t0);
+                  printf("%s,%d,%.1f\n", mezclada ? "lista mezclada" : "lista en orden", r, t2 - t1);
+              }
+          }
+          free(arreglo); free(nodos); free(orden);
+      }
+      ```
+
+    fuente: drepper
+  - id: s-resultados
+    titulo: "Corré la lista y explicá la diferencia"
+    detalle: |-
+      ```
+      gcc -O2 -fno-tree-vectorize -std=c17 lista.c -o lista
+      ./lista > lista.csv && python3 resumen.py lista.csv
+      ```
+
+      En la prueba:
+
+      ```
+      arreglo          mediana     2.8 ms   (de 2.7 a 2.9)
+      lista en orden   mediana     8.5 ms   (de 8.1 a 9.0)
+      lista mezclada   mediana   488.2 ms   (de 479.1 a 556.8)
+      ```
+
+      Las tres recorren 4 millones de enteros: las tres son O(n). La lista en orden ya pierde, porque cada nodo ocupa 16 bytes contra 4 (entran menos por línea) y el siguiente hay que leerlo para saber dónde está. Mezclada, casi cada paso va a buscar a la memoria principal: unas 170 veces más que el arreglo (con la PC muy cargada, otra corrida dio 70). Escribí una conclusión de una oración por cada experimento, con tu número al lado.
+listoCuando:
+  - Tu escalera.png muestra al menos dos escalones cerca de los tamaños que informa lscpu
+  - Podés decir, con tus números, cuántas veces más lento fue sumar por columnas y por qué
+  - "matriz y lista terminan sin el aviso «las sumas no coinciden»: en cada programa las formas de recorrer dan lo mismo"
+seguridad:
+  - "Los programas piden hasta 256 MiB: en una máquina con poca memoria libre bajá los tamaños antes de correrlos"
+seguir:
+  - Multiplicar matrices por bloques y ver qué tamaño de bloque gana en tu PC
+  - Contar fallos de caché con perf stat y comparar los dos órdenes de la matriz
+  - Cambiar el tamaño del nodo a 16 o 128 bytes y explicar cómo cambia la escalera
+fuentes:
+  - id: drepper
+    tipo: articulo
+    autor: Ulrich Drepper
+    titulo: "What Every Programmer Should Know About Memory"
+    edicion: "versión 1.0, 2007"
+    url: https://www.akkadia.org/drepper/cpumemory.pdf
+    ubicacion: "§3.2 y §3.3.2"
+  - id: dive
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, cap. 11: Storage and the Memory Hierarchy"
+    edicion: "versión web"
+    url: https://diveintosystems.org/book/C11-MemHierarchy/locality.html
+    ubicacion: "§11.1 (L3 compartida entre núcleos) y §11.3 (localidad)"
+  - id: ostep-tlb
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 19: Paging, Faster Translations (TLBs)"
+    edicion: "versión 1.10"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf
+    ubicacion: "cap. 19"
+  - id: lscpu
+    tipo: doc-oficial
+    autor: util-linux
+    titulo: lscpu(1), página de manual
+    url: https://man7.org/linux/man-pages/man1/lscpu.1.html
+  - id: gcc
+    tipo: doc-oficial
+    autor: GNU
+    titulo: "GCC: Options That Control Optimization"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Optimize-Options.html
+    edicion: "GCC 13.3"
+    ubicacion: "-O2 y -ftree-vectorize"
+  - id: matplotlib
+    tipo: doc-oficial
+    autor: Matplotlib
+    titulo: "Axis scales"
+    url: https://matplotlib.org/stable/users/explain/axes/axes_scales.html
+fechaVerificacion: 2026-12-25

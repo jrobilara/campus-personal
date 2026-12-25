@@ -1,0 +1,215 @@
+---
+titulo: "Complejidad: cuánto cuesta un algoritmo"
+area: informatica
+orden: 2
+resumen: Por qué un reporte que andaba bien se vuelve eterno cuando crecen los datos, cómo estimarlo duplicando la entrada y qué quieren decir O, Θ, amortizado y NP sin mística.
+materias:
+  - carrera: ing-informatica
+    codigo: "3662"
+    nombre: Matemática Aplicada
+  - carrera: ing-informatica
+    codigo: "3640"
+    nombre: Algoritmos y Estructuras de Datos
+prerrequisitos: []
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-intro
+    tipo: curso-abierto
+    autor: Erik Demaine, Jason Ku y Justin Solomon (MIT OpenCourseWare)
+    titulo: "6.006 Introduction to Algorithms, apuntes de las clases 1 a 5"
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/
+    edicion: Spring 2020
+    ubicacion: "clases 1 (modelo), 2 (amortizado), 3 (ordenar) y 5 (cota inferior)"
+    academica: true
+  - id: mcs
+    tipo: libro
+    autor: Eric Lehman, F. Thomson Leighton y Albert R. Meyer
+    titulo: Mathematics for Computer Science
+    edicion: "revisión de 2015, MIT OpenCourseWare"
+    ubicacion: "§13.7, Asymptotic Notation"
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf
+  - id: erickson-rec
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 1: Recursion"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§1.5 y §1.6, Quicksort y el patrón dividir y conquistar"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf
+  - id: erickson-pd
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 3: Dynamic Programming"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§3.4, The Pattern: Smart Recursion"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
+  - id: erickson-voraz
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 4: Greedy Algorithms"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "cap. 4 y sus ejercicios (vuelto con monedas)"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf
+  - id: erickson-np
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 12: NP-Hardness"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§12.1 a §12.3"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="El reporte que se volvió eterno">
+
+Un script arma un reporte: para cada cliente, recorre **toda** la lista de facturas y suma las suyas. Medido en Python 3.12.3, en una máquina de escritorio (tus tiempos van a ser otros):
+
+| Clientes (= facturas) | Tiempo |
+|---|---|
+| 1000 | 0,07 s |
+| 2000 | 0,27 s |
+| 4000 | 1,11 s |
+| 8000 | 5,30 s |
+
+Los datos crecen 8 veces y la espera, unas 75. Con 100000 clientes la cuenta da más de diez minutos (estimación). Con un diccionario, la versión de 8000 tardó 0,006 s. ¿Cómo se ve venir eso antes de que pase en producción?
+
+</CasoReal>
+
+<Intuicion>
+
+No se mide en segundos, que dependen de la máquina. Se **cuentan operaciones** en función del tamaño de la entrada, $n$<Cita f="mit-intro" loc="clase 1" />. Lo que importa es la **forma** de la curva: si al duplicar $n$ el trabajo se duplica, se cuadruplica o apenas sube.
+
+El reporte lento hace, por cada uno de los $n$ clientes, $n$ comparaciones: $n^2$ en total. El del diccionario pasa una vez por las facturas y una por los clientes: algo proporcional a $n$.
+
+<Analogia titulo="Saludar en una reunión">
+
+Si entran $n$ personas y cada una saluda a todas las demás, los saludos crecen como $n^2$: duplicar la gente cuadruplica los apretones de manos. Si en cambio cada una saluda solo al anfitrión, hay $n$ saludos. La cantidad de gente es la misma; cambia **cómo** se organiza.
+
+</Analogia>
+
+<SimAlgoritmo
+  modo="crecimiento"
+  consigna="Arranca con n = 20: compará las operaciones de n² y de 2ⁿ. Llevá n cerca de 50 y mirá cuánto tarda cada una."
+  titulo="Cómo crece cada función"
+  n={20}
+/>
+
+Mirá que $2^n$ no es "un poco más caro": cerca de $n = 50$ ya son días, mientras $n^2$ sigue en microsegundos.
+
+**Un truco práctico:** medí con $n$, $2n$ y $4n$. Si el tiempo se multiplica por ~2 (o apenas más, como en $n \log n$), pinta lineal o casi; por ~4, cuadrático; si apenas sube, logarítmico. Arriba, de 2000 a 4000 dio ×4,1 y de 4000 a 8000, ×4,8. Es una pista, no una demostración: la caché, el recolector de memoria y otros procesos meten ruido.
+
+<Ojo titulo="O no es un cronómetro">
+
+Decir que algo es $O(n^2)$ no te dice cuántos segundos tarda. Dos algoritmos del mismo orden pueden diferir mucho por sus constantes, y con $n$ chico uno de orden peor puede ganar<Cita f="mcs" loc="§13.7" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### O, Ω y Θ
+
+<Formula nombre="O grande" tex="f(n) = O(g(n)) \iff \exists\, c > 0,\, n_0 \;:\; f(n) \le c \cdot g(n) \;\; \forall n \ge n_0">
+
+$f$ es el costo de tu algoritmo (no negativo), $g$ la función de referencia, $c$ una constante y $n_0$ desde dónde vale<Cita f="mcs" loc="Definición 13.7.9" />.
+
+</Formula>
+
+**Ω** es la cota por abajo: $f = \Omega(g)$ si $g = O(f)$. **Θ** son las dos a la vez: $f = \Theta(g)$ si $f = O(g)$ y $g = O(f)$<Cita f="mcs" loc="§13.7.3 y §13.7.5" />. Por eso "$n$ es $O(n^2)$" es cierto (una cota floja), y "este algoritmo tarda al menos $O(n^2)$" no tiene sentido: para "al menos" está Ω.
+
+### Peor caso, promedio y amortizado
+
+O, Ω y Θ describen **una función**. Aparte, hay que decir **cuál** función:
+
+- **Peor caso**: la entrada de tamaño $n$ que más cuesta.
+- **Promedio**: el costo esperado, suponiendo cómo se reparten las entradas (o las elecciones al azar del algoritmo).
+- **Amortizado**: el costo por operación repartido sobre una **secuencia** de operaciones. No tiene nada de azar<Cita f="mit-intro" loc="clase 2" />.
+
+El **quicksort** que elige siempre el último elemento como pivote es $O(n^2)$ en el peor caso, por ejemplo con datos ya ordenados. Su promedio es $O(n \log n)$ si suponés que todas las permutaciones de la entrada son igual de probables, algo que los datos reales no tienen por qué cumplir. Eligiendo el pivote al azar, la suposición deja de hacer falta: el azar lo pone el algoritmo<Cita f="erickson-rec" loc="§1.5, Analysis" />.
+
+El ejemplo clásico de amortizado es agregar al final de una lista de Python: es un **arreglo dinámico**. De vez en cuando se llena y hay que copiarlo entero, así que **una** operación puede costar $\Theta(n)$. Pero como al agrandarse deja lugar de sobra, $n$ agregados cuestan $\Theta(n)$ en total: $\Theta(1)$ amortizado cada uno<Cita f="mit-intro" loc="clase 2" />. En CPython 3.12.3, mil `append` cambiaron el tamaño reservado (según `sys.getsizeof`) 28 veces, no mil.
+
+### Órdenes que vas a ver
+
+| Orden | Ejemplo (peor caso) |
+|---|---|
+| $\Theta(1)$ | leer un elemento de un arreglo por índice |
+| $\Theta(\log n)$ | búsqueda binaria en un arreglo ordenado |
+| $\Theta(n)$ | recorrer una lista buscando un valor |
+| $\Theta(n \log n)$ | ordenar por mezcla (*merge sort*) |
+| $\Theta(n^2)$ | ordenar por inserción |
+| $\Theta(2^n)$ | probar todos los subconjuntos de $n$ cosas |
+
+<Cita f="mit-intro" loc="clases 1 a 3" />
+
+### Buscar y ordenar
+
+La **búsqueda binaria** mira el medio y descarta la mitad. Exige que los datos estén ordenados<Cita f="mit-intro" loc="clase 3" />. En un arreglo de 1 000 000 de elementos, hace a lo sumo 20 miradas.
+
+<SimAlgoritmo
+  modo="buscar"
+  consigna="Con n = 1000 y buscando el 1000, compará 'Elementos mirados' en binaria y en lineal."
+  titulo="Lineal contra binaria"
+  metodo="binaria"
+  n={1000}
+  objetivo={1000}
+/>
+
+Ordenar **comparando elementos** tiene un piso: $\Omega(n \log n)$ comparaciones en el peor caso<Cita f="mit-intro" loc="clase 5" />. La razón: hay $n!$ órdenes posibles y cada comparación tiene dos respuestas, así que el árbol de decisiones necesita altura al menos $\log_2(n!)$. Merge sort alcanza ese piso. Ordenar sin comparar (por conteo, por dígitos) puede ganarle, pero solo con claves acotadas<Cita f="mit-intro" loc="clase 5" />.
+
+<SimAlgoritmo
+  modo="ordenar"
+  consigna="Elegí 'Ya ordenados' y mirá las comparaciones de Rápido y de Mezcla (usá 'Al final'). ¿Por qué Rápido se dispara?"
+  titulo="El pivote y los datos ordenados"
+  algoritmo="rapido"
+  datos={[5, 2, 8, 1, 9, 3, 7, 4]}
+/>
+
+**Dividir y conquistar** (*divide and conquer*) parte el problema en trozos, resuelve cada uno y combina<Cita f="erickson-rec" loc="§1.6" />. Merge sort: ordena las mitades y las mezcla. Su costo cumple $T(n) = 2\,T(n/2) + \Theta(n)$, que da $\Theta(n \log n)$<Cita f="mit-intro" loc="clase 3" />.
+
+### Voraz contra programación dinámica
+
+Un algoritmo **voraz** (*greedy*) toma en cada paso lo que mejor se ve y no vuelve atrás. A veces es óptimo y a veces no: hay que **demostrarlo**<Cita f="erickson-voraz" />. Para dar vuelto con monedas 1, 3 y 4, el monto 6 sale así:
+
+```python
+def voraz(m, monedas):
+    r = []
+    for c in sorted(monedas, reverse=True):
+        while m >= c:
+            m -= c
+            r.append(c)
+    return r
+
+def minimo(m, monedas):
+    mejor = [[]] + [None] * m
+    for x in range(1, m + 1):
+        cands = [mejor[x - c] + [c] for c in monedas if c <= x and mejor[x - c] is not None]
+        mejor[x] = min(cands, key=len) if cands else None
+    return mejor[m]
+
+print(voraz(6, [1, 3, 4]), minimo(6, [1, 3, 4]))   # [4, 1, 1] [3, 3]
+```
+
+El voraz agarra el 4 y termina con tres monedas; lo óptimo son dos. `minimo` es **programación dinámica** (*dynamic programming*): resuelve montos chicos, los guarda en una tabla y no repite cuentas<Cita f="erickson-pd" loc="§3.4" />. Prueba $\Theta(m \cdot k)$ candidatos, con $k$ monedas. Ojo: además cada candidato copia una lista que crece con el monto, así que con monedas fijas el tiempo total crece como $m^2$. Guardando en la tabla solo la última moneda usada se evita la copia y queda $\Theta(m \cdot k)$.
+
+Sin tabla, repetir subproblemas sale carísimo: un Fibonacci recursivo ingenuo hizo 2 692 537 llamadas para $n = 30$.
+
+### P, NP y NP-completo
+
+Se habla de **problemas de decisión** (respuesta sí o no)<Cita f="erickson-np" />:
+
+- **P**: se resuelven en tiempo polinomial.
+- **NP**: si la respuesta es sí, hay una prueba que se **verifica** en tiempo polinomial. La N viene de "no determinista", no de "no polinomial".
+- **NP-hard**: si tuvieran un algoritmo polinomial, P sería igual a NP.
+- **NP-completo**: NP-hard y además en NP.
+
+Todo P está en NP. Si P = NP o no, nadie lo sabe; se cree que no<Cita f="erickson-np" />. Que un problema sea NP-completo significa que no se conoce un algoritmo polinomial, no que cada caso concreto sea imposible: instancias chicas o con estructura especial pueden resolverse.
+
+<Profundizar titulo="Cómo repartir el costo del arreglo que crece">
+
+Supongamos que al llenarse se duplica el espacio (CPython crece con otro factor; la idea es la misma). Para llegar a $n$ elementos se copian, en total, menos de $1 + 2 + 4 + \dots + n \le 2n$ elementos. Sumando los $n$ agregados, el trabajo total es proporcional a $n$, así que cada agregado cuesta una constante **repartida**<Cita f="mit-intro" loc="clase 2" />. Si en vez de duplicar agrandaras de a un lugar, cada agregado copiaría todo y los $n$ costarían $\Theta(n^2)$.
+
+</Profundizar>
+
+</Formal>
