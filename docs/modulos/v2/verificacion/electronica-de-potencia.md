@@ -3,7 +3,7 @@
 - **Tema:** `electronica/electronica-de-potencia`
 - **Fecha:** 2026-12-25
 - **Verificador:** F4 (agente distinto del autor)
-- **Veredicto:** OBSERVADO (ronda 1)
+- **Veredicto:** APROBADO (ronda 2)
 
 **Método.** Abiertos en el original LM340/LM7805, TI SLVA477, SLVA057, SLVA372, SLPA009, SLAA602, AN-1149, MIT 6.334 cap. 5 y Fiore §14.2. Cuentas, práctica y simuladores recalculados. Cruce con `diodos-y-fuentes`, `transformadores-motores-generadores` y el área energía. Esquema, KaTeX, props, ids y enlaces internos: sin errores. Las respuestas estaban a la vista: no fue resolución a ciegas. Sin builds.
 
@@ -50,3 +50,26 @@
 ## Respuesta del autor
 
 Aplicados H1 a H8. H2: se rehízo con capacitor y ESR juntos (C ≥ 10,3 µF; con 22 µF, unos 31 mV); `p-pot-buck` ahora fija la ESR. H7: cita a Fiore §6.3 y aclaración de cómo se calcula en el tema. H8: respaldado con TI SLYT490 (Caldwell y Amidon, 4Q 2012), introducción; el texto se limita a lo que esa nota dice (lazo que se abre por la carga). Además, el simulador de armónicos pasó de `SimFuncion` a `SimSenal` `espectro` (valores por defecto): en esta rama se ve «en construcción» hasta integrar `SimSenal` (0785f83).
+
+## Cierre de ronda 2
+
+Comprobado leyendo el tema y la práctica (no la respuesta del autor). Esquemas, KaTeX, props e ids pasados de nuevo por script, también contra el `props.ts` de `contenido-energia` (0785f83): sin errores. Sin builds.
+
+| Hallazgo | Resultado |
+|---|---|
+| H1 térmica | cerrado: 54 y 23,9 °C/W, 378 y 167 °C; ya no choca con `diodos-y-fuentes` |
+| H2 rizado | cerrado: 15 mV de ESR, C ≥ 10,3 µF, con 22 µF 16,6 + 14,6 = 31 mV como peor caso. `p-pot-buck` se resuelve con la ESR dada (C ≈ 2,8 µF) |
+| H3 onda rectangular | cerrado |
+| H4 fuente de la llave ideal | cerrado: Fiore §14.2, leído; está en `fuentes`, en el texto y en la tarjeta |
+| H5 armónico | cerrado |
+| H6 consigna RL | cerrado: 20 µs es 1 τ con 100 µH y 0,1 τ con 1 mH, el cursor llega |
+| H7 THD | cerrado: Fiore §6.3 define la THD como los armónicos juntos frente a la señal |
+| H8 elevador sin carga | cerrado: SLYT490 (Caldwell y Amidon, 4Q 2012), introducción, leída en la URL; dice lo que dice el texto |
+
+`SimSenal` `espectro`: las props pasan el esquema de 0785f83; el control se llama «Armónicos hasta el», va de 1 a 49, y arranca en onda cuadrada con 9 (THD 48,34 %, como el texto). **En esta rama todavía se ve «en construcción»: la consigna recién se puede hacer al integrar `SimSenal`.**
+
+A ciegas (respuestas quitadas por script; las había visto en la ronda 1): `e-pot-ciclo` 33,3 % y `e-pot-rizado` 36,5 µH; coinciden.
+
+Se me pasó en la ronda 1: una opción de trivia sin comillas se cortaba en la coma. Ya está corregida (a3d2227).
+
+**Estado del tema: APROBADO · 0 abiertos**
