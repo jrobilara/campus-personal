@@ -23,7 +23,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | IA: 6 temas validados; 4 proyectos OBSERVADOS (1 grave, 6 medios), main traído, área armada en borrador | contenido/ia | reactivar autor a46516bccb9e770dc al renovar el cupo; verif. a4db0c3bdb2e08eff | corregir, ronda 2, Opus de proyectos, cobertura, publicar |
 | Cultura general 1 a 8: APROBADOS, área armada en borrador, capturas y enlaces bien, main traído | contenido/cultura | — | validación Opus |
 
-PAUSADO POR CUPO (81 %) hasta las 4:10; nadie corriendo. AL RENOVAR, en este orden y con tope de 5: 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
+EL DUEÑO AUTORIZÓ (25/12, ~03:06) SEGUIR DE A UN SUBAGENTE POR VEZ aunque el cupo pase el 80 %; los frenos de 88 y 92 % siguen. A las 4:10 se renueva y vuelve el tope de 5. En este orden (el 1 ya corre): 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
 DESPUÉS: proyectos de arquitecturas, matemática y software (9) · proyectos de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
 En contenido/ia hay arreglos chicos de la app (flechas en lugar de emoji) que salen con el área.
 Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos) y build con CAMPUS_ESTRICTO=1.
