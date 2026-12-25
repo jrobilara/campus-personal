@@ -23,7 +23,7 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Proyectos de matemática y física (3): escritos, en contraste | contenido/proyectos-matematica (worktree contenido-redes) | verificador nuevo (04:41) · autor ae8bd034721390f02 | corregir |
 | Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | autor afb14e41d34124285 | verificar |
 | IA: PUBLICADA y probada en vivo (7803c7d) | main | — | — |
-| Cultura general 1 a 8: SUBIDA, 368/368 e2e; prueba en vivo corriendo (04:33) | main | director | mirar resultado |
+| Cultura general 1 a 8: PUBLICADA y probada en vivo (b837652) | main | — | — |
 | Cultura general 9 y 10: APROBADOS, en validación Opus | contenido/cultura | Opus a7148968c638062ab | aplicar con aplicar2.py, publicar |
 | Proyectos de cultura general (4), escribiéndose | contenido/proyectos-cultura (worktree contenido-informatica) | autor a5bf0f9710d2862d2 | verificar |
 
