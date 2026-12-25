@@ -36,7 +36,7 @@ ejercicios:
     tolerancia: { absoluta: 0 }
     unidad: días
     explicacion: |
-      A termina el 3; B el 9; C el 5; D el 7. E empieza cuando terminó B (9) y termina el 14; F termina el **15**. El camino crítico es A, B, E, F, y C y D tienen 2 días de margen.
+      A termina el 3; B el 9; C el 5; D el 7. E empieza cuando terminó B (9) y termina el 14; F termina el **15**. El camino crítico es A, B, E, F, y C y D comparten un solo margen de 2 días: lo que use C ya no lo tiene D.
     erroresComunes:
       - valor: 19
         explicacion: Sumaste las seis duraciones. Las tareas en paralelo no se suman.
@@ -87,7 +87,7 @@ problemas:
     ubicacion: CP Algorithm, Latest Start and Finish Times, Slack
     dificultad: intermedio
   - id: p-medir-flujo
-    enunciado: "Durante dos semanas anotá cada día cuántas tareas tenés empezadas y cuántas terminaste. Calculá el trabajo en curso promedio, el ritmo de terminación y el tiempo de ciclo que predice Little; comparalo con lo que tardaron de verdad y explicá la diferencia."
+    enunciado: "Durante 10 días hábiles, al final de cada día anotá cuántas tareas quedan empezadas sin terminar y cuántas terminaste ese día. Por cada tarea anotá el día que la empezaste (aunque sea anterior) y el día que la terminaste. Dividí el promedio de tareas sin terminar por las terminadas por día: es el tiempo de ciclo que predice Little. Comparalo con el promedio de días hábiles entre inicio y fin de las terminadas y explicá la diferencia."
     fuente: little
     ubicacion: §2 y §4.2
     dificultad: intermedio

@@ -94,7 +94,7 @@ Lo que te piden suele venir como solución: «poné un botón rojo de urgente».
 Un sistema de tickets ya armado muestra cuántas reglas esconde «fácil de usar»:
 
 <SimMaquinaEstados
-  consigna="Mirá qué eventos están apagados. Sin tocar los selectores: «clasificar», «asignar y empezar», «aplicar solución», «el usuario confirma». Anotá una regla por cada cosa que no te dejó hacer."
+  consigna="Mirá qué eventos están apagados. Sin tocar los selectores: «clasificar», «asignar y empezar», «aplicar solución», «el usuario confirma». Antes de cada clic, anotá una regla por cada evento apagado."
   titulo="Escribile los requisitos a este sistema"
   preset="incidente-itil"
 />
@@ -139,8 +139,8 @@ Un **caso de uso** junta los escenarios de una meta: el camino básico, donde to
 ```text
 Caso: Avisar una falla          Actor: cajera
 1. Elige el equipo.  2. Envía.  3. Recibe el número.
-2a. No hay red: el aviso queda guardado y la pantalla dice "sin enviar".
 1a. Ya hay un ticket abierto de ese equipo: ve ese número y se suma.
+2a. No hay red: el aviso queda guardado y la pantalla dice "sin enviar".
 ```
 
 ### 5. Modelo del dominio
@@ -155,7 +155,7 @@ Una caja tiene varios equipos, cada equipo junta muchos tickets, y un ticket pue
 
 ### 6. Priorizar, cambiar, rastrear
 
-Primero va lo que más valor o más riesgo tiene; ese orden es una decisión de alguien con nombre. En Scrum es el Product Owner<Cita f="scrum" />. Acá: primero cargar y ver el número; las estadísticas, después.
+A mi criterio, primero va lo que más valor o más riesgo tiene; ese orden es una decisión de alguien con nombre. En Scrum es el Product Owner<Cita f="scrum" />. Acá: primero cargar y ver el número; las estadísticas, después.
 
 Los requisitos cambian, así que conviene acordar de entrada cómo se cambia uno. La **trazabilidad** une cada requisito con la necesidad que lo originó, en los dos sentidos<Cita f="nasa-req" />. A mi criterio alcanza con un identificador: `R-07 → necesidad N-02 → prueba P-07`. Si alguien pide sacar N-02, sabés qué se cae.
 

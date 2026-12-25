@@ -48,7 +48,7 @@ Leyes miradas en InfoLEG el 2026-12-25.
 | Programas protegidos; titular empleador; licencia; art. 72 | Formal, t-software-obra, q-dependencia | ley-11723 | arts. 1, 4, 55 bis, 72 |
 | MIT conserva el aviso; copyleft, misma licencia | Formal, e-librerias, q-copyleft, t-copyleft | osi-mit, osi-faq | licencia y FAQ |
 | Dato personal, consentimiento y excepciones, información, calidad, seguridad, plazos, registro | Formal, t-derechos-titular, q-acceso-plazo, p-inventario-datos | ley-25326 | arts. 2, 4, 5, 6, 9, 14, 16, 21, 24 |
-| Digital contra electrónica | Formal, t-firma-electronica, q-firma-digital | ley-25506 | arts. 2, 3, 5, 7 |
+| Digital contra electrónica | Formal, t-firma-electronica, q-firma-digital | ley-25506 | arts. 2, 3, 5, 7, 9 |
 | Acceso indebido, daño, fraude, bancos de datos | Formal, t-acceso-indebido, e-parejas-leyes | codigo-penal, ley-26388 | arts. 153 bis, 157 bis, 173 inc. 16, 183 |
 | ISO 27001 y auditorías; función Govern | cuadro | nqa-27001, nist-csf | página; CSF 2.0 (pdftotext) |
 

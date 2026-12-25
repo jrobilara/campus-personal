@@ -108,13 +108,13 @@ Seis tareas para sumar fotos a los tickets (duraciones inventadas, en días):
 
 **Ida:** cada tarea empieza cuando terminó la última que espera<Cita f="mit-cpm" />. A termina el día 2; B el 5; C el 6; D el 10; E empieza el 10 y termina el **12**; F termina el 9.
 
-**Vuelta:** desde el 12 hacia atrás, ves lo más tarde que puede terminar cada una sin mover el final. El **margen** (*slack*) es la diferencia entre el inicio tardío y el temprano<Cita f="mit-cpm" />. C tiene que terminar antes de los arranques más tardíos de E (día 10) y F (día 9): puede terminar el 9 y terminaba el 6, margen 3. F también tiene 3.
+**Vuelta:** desde el 12 hacia atrás, ves lo más tarde que puede terminar cada una sin mover el final. El **margen** (*slack*) es la diferencia entre el inicio tardío y el temprano<Cita f="mit-cpm" />. C tiene que terminar antes de los arranques más tardíos de E (día 10) y F (día 9): puede terminar el 9 y terminaba el 6, margen 3. F también tiene 3, pero son los mismos 3 días: F espera a C, así que si C los usa, F se queda sin margen.
 
-El **camino crítico** es A, B, D, E: el más largo, con margen cero. Atrasar un día D atrasa un día la entrega; atrasar C hasta tres días, no. Si acortás mucho D, otro camino puede pasar a ser el crítico<Cita f="mit-cpm" />.
+El **camino crítico** es A, B, D, E: el más largo, con margen cero (puede haber más de uno). Atrasar un día D atrasa un día la entrega; atrasar C hasta tres días, no. Si acortás mucho D, otro camino puede pasar a ser el crítico<Cita f="mit-cpm" />.
 
 ### Estimar con rango
 
-Para D pedís tres números: optimista 3, probable 5, pesimista 13. La estimación de tres puntos pondera (optimista + 4 · probable + pesimista) / 6 = 6 días, con un desvío de (13 − 3) / 6, casi 1,7<Cita f="istqb" loc="§5.1.4" />. ISTQB la describe para esfuerzo de pruebas; la cuenta sirve igual. Con las demás fijas, D entre 3 y 13 mueve la entrega del día 10 al 20. Decí «probablemente el 13, puede llegar al 20», no «el 12». Toda estimación descansa en supuestos y tiene error<Cita f="istqb" loc="§5.1.4" />.
+Para D pedís tres números: optimista 3, probable 5, pesimista 13. La estimación de tres puntos pondera (optimista + 4 · probable + pesimista) / 6 = 6 días, con un desvío de (13 − 3) / 6, casi 1,7<Cita f="istqb" loc="§5.1.4" />. ISTQB la describe para esfuerzo de pruebas; la cuenta sirve igual. Con las demás fijas, D entre 3 y 13 mueve la entrega del día 10 al 20. Decí «calculo el 13, puede llegar al 20», no «el 12»: el 13 sale de la estimación ponderada, no del valor más probable. Toda estimación descansa en supuestos y tiene error<Cita f="istqb" loc="§5.1.4" />.
 
 ### Lo empezado sin terminar
 
@@ -123,7 +123,7 @@ La **ley de Little** dice L = λ · W: el promedio de cosas adentro es el ritmo 
 Con 20 tareas empezadas y 5 terminadas por semana, cada una tarda en promedio 4 semanas. Hipótesis: son promedios del mismo período y medidos en las mismas unidades, y lo que entra es lo mismo que sale. Para pronosticar suponés además que el ritmo se mantiene: bajar a 10 empezadas daría 2 semanas **solo si** se siguen terminando 5.
 
 <SimFlujo
-  consigna="Con 2 técnicos, subí a 8 tickets por hora y tocá «Adelantar 2,5 h» varias veces. Después poné 3 técnicos y repetí. ¿Cuándo se acumula la cola?"
+  consigna="Con 2 técnicos, subí a 8 tickets por hora y tocá «Adelantar 2,5 h» varias veces. Después poné 3, tocá «Reiniciar» y repetí. ¿Cuándo se acumula la cola?"
   titulo="Entra más de lo que sale"
   modo="cola"
   etiquetas="tickets"
@@ -143,12 +143,12 @@ Cada técnico toma un ticket por vez: ese es un límite de trabajo en curso. Lo 
 | Freno | Un objetivo por sprint<Cita f="scrum" /> | Límite explícito de trabajo en curso: se empieza algo cuando hay lugar<Cita f="kanban" /> |
 | Qué mirás | Lo que cumple la «definición de terminado»<Cita f="scrum" /> | Trabajo en curso, terminados por período, edad y tiempo de ciclo<Cita f="kanban" /> |
 
-Los dos ajustan sobre la marcha. En el modelo en **cascada** las fases van en secuencia y las pruebas de punta a punta llegan al final; en el iterativo se entrega por partes y se corrige antes<Cita f="istqb" loc="§2.1" />.
+Los dos ajustan sobre la marcha. En el modelo en **cascada** las fases van en secuencia y las pruebas que ejecutan el programa recién llegan en las fases finales; en el iterativo se entrega por partes y se corrige antes<Cita f="istqb" loc="§2.1" />.
 
 ### Sumar gente, riesgos y cierre
 
 Fred Brooks observó que sumar gente a un proyecto de software atrasado lo atrasa más<Cita f="odu-equipo" />. Es una observación de su experiencia, no una ley física. Una razón: con n personas hay n(n − 1) / 2 pares que pueden tener que hablarse<Cita f="odu-equipo" />. De 4 a 7 personas, pasan de 6 a 21.
 
-Un **riesgo** se describe con su probabilidad y su impacto, y se responde: mitigar, aceptar, transferir o tener un plan B<Cita f="istqb" loc="§5.2" />. Mi criterio para lo demás: cada riesgo con un nombre al lado; con un proveedor, por escrito qué entrega, cuándo y cómo se acepta; una reunión sirve si termina en una decisión; y al cerrar, anotar qué se estimó y qué costó.
+Un **riesgo** se describe con su probabilidad y su impacto, y se responde: mitigar, aceptar, transferir o tener un plan B<Cita f="istqb" loc="§5.2" />. ISTQB enumera esas respuestas para el riesgo del producto que se prueba; acá las extiendo a los riesgos del proyecto. Mi criterio para lo demás: cada riesgo con un nombre al lado; con un proveedor, por escrito qué entrega, cuándo y cómo se acepta; una reunión sirve si termina en una decisión; y al cerrar, anotar qué se estimó y qué costó.
 
 </Formal>
