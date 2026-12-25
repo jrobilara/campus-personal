@@ -14,11 +14,11 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 23:15; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Informática 7-9, verificando (1-6 aprobados) | contenido/informatica | verif. a3503d13ed12f02e0 · autor a185a6ebd99bdce0e | validación Opus del área entera; prerrequisito logica-e-induccion con el tramo 3 |
-| Proyectos de energía (4), verificando | contenido/energia | verif. a7c2d7627262aaa74 · autor ac43a8ddaed3aafbd | seguridad con Opus; publicar energía |
-| Redes 1-3, escribiendo | contenido/redes | a031b2d21dc4cc8bc | verificador nuevo |
-| Redes 4-5, escribiendo | contenido/redes | aa16104b0575ce394 | verificador nuevo |
-| Redes 6-7, escribiendo | contenido/redes | a4d804d95c7de5410 | verificador nuevo |
+| Informática 7-9, corrigiendo (1-6 aprobados) | contenido/informatica | autor a185a6ebd99bdce0e · verif. a3503d13ed12f02e0 | ronda 2; validación Opus del área entera |
+| Proyectos de energía (4), ronda 2 | contenido/energia | verif. a7c2d7627262aaa74 · autor ac43a8ddaed3aafbd | seguridad con Opus; publicar energía |
+| Redes 1-3, verificando | contenido/redes | verif. a0cbfdc0e3f936704 · autor a031b2d21dc4cc8bc | corregir |
+| Redes 4-5, verificando | contenido/redes | verif. "Verificar redes b" · autor aa16104b0575ce394 | corregir |
+| Redes 6-7, verificando | contenido/redes | verif. ae626e56f87deaf4a · autor a4d804d95c7de5410 | corregir |
 
 Energía e informática ya tienen main mergeado y compilan en estricto (24/12, 21:55).
 
@@ -36,6 +36,8 @@ Electrónica: los 13, con validación Opus y sus 7 arreglos aplicados; main ya m
 
 ## Falta lanzar, en este orden
 1. (hecho) 2. (en marcha) 3. SimSenal/SimControl (`PLAN-spec2.md` d). 5. IA (6 temas) y los proyectos de informática, redes e IA. 7. Tramos 3, 4 y 5 (`SPEC-2.md`, sellarlo antes).
+
+**Al integrar:** `subredes-vlan-y-ruteo` pide `informatica/sistemas-de-numeracion` (informática sale antes que redes). `criptografia` y autómatas suman `matematica-fisica/logica-e-induccion` con el tramo 3; los proyectos de energía, `campos-electromagneticos` y `servidores/scripting`.
 
 ## Trampas de esta sesión
 - El archivo `ENCARGO-ESCRITOR.md` suelto en `contenido-electronica` se borra antes de mergear main ahí.
