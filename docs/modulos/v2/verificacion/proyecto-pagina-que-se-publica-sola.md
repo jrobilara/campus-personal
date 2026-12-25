@@ -42,3 +42,10 @@ En `s-flujo`:
 - nuevo: «Si `push` pide credenciales, no es tu contraseña: seguí la guía de GitHub para SSH o token. Si falla el flujo, abrí el primer paso en rojo.»
 
 Estado del proyecto: OBSERVADO · 5 abiertos (0 graves, 1 medio, 4 menores)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado:** `group: pages-${{ github.ref }}`. No probado en Actions.
+- **H2, aceptado** el texto; el changelog del 24/9/2026 confirma el retiro y no dice que las acciones viejas fallen.
+- **H3 y H4, aceptados.**
+- **H5, aceptado** con una precisión: el permiso que pide el texto es el de escribir repositorio y flujos (Workflows), y se sumó la fuente de autenticación.
+- Las 3 pruebas del YAML extraído pasan.

@@ -141,7 +141,7 @@ pasos:
   - id: s-revisar
     titulo: "La revisión automática: leer una página"
     detalle: |-
-      Guardalo como `revisar.py`. Junta enlaces, anclas, título e imágenes sin `alt`. Los dos patrones del principio buscan claves y números largos: es una red con agujeros, no una auditoría.
+      Guardalo como `revisar.py`. Junta enlaces, anclas, título e imágenes sin `alt`. Los dos patrones del principio buscan claves y números largos: es una red con agujeros, no una auditoría: un DNI, con o sin puntos, pasa.
 
       ```python
       import pathlib, re, sys
@@ -284,7 +284,7 @@ pasos:
   - id: s-flujo
     titulo: "El flujo: probar, construir y publicar"
     detalle: |-
-      Guardalo como `.github/workflows/publicar.yml`. Es la estructura que documenta GitHub, sin `configure-pages`, que es para generadores. Las versiones son las de su página al 25/12/2026; ya hay mayores más nuevas: mirá cada acción antes de cambiarlas.
+      Guardalo como `.github/workflows/publicar.yml`. Es la estructura que documenta GitHub, sin `configure-pages`, que es para generadores. Las versiones son las de su página al 25/12/2026. Algunas declaran Node 20, ya retirado: si Actions avisa o falla, pasá a `upload-pages-artifact@v5` y `deploy-pages@v5`.
 
       ```yaml
       name: publicar
@@ -295,7 +295,7 @@ pasos:
       permissions:
         contents: read
       concurrency:
-        group: pages
+        group: pages-${{ github.ref }}
       jobs:
         probar:
           runs-on: ubuntu-latest
@@ -333,7 +333,7 @@ pasos:
       git push -u origin main
       ```
 
-      En la pestaña Actions mirá los dos trabajos, `probar` y `publicar`; el segundo muestra la dirección del sitio. Si falla, abrí el primer paso en rojo y leé el mensaje.
+      En la pestaña Actions mirá los dos trabajos, `probar` y `publicar`; el segundo muestra la dirección del sitio. Si `push` pide credenciales, no va tu contraseña: usá SSH o un token que pueda escribir el repositorio y sus flujos (Workflows). Si falla el flujo, abrí el primer paso en rojo.
     fuente: gh-fuente
   - id: s-romper
     titulo: "Rompé algo, y después volvé atrás"
@@ -360,7 +360,7 @@ seguridad:
   - "No publiques teléfono, domicilio, documento ni fotos o datos de otras personas sin su permiso"
   - "Pages no es para cobrar ni pedir contraseñas o tarjetas"
 seguir:
-  - "Sumar una ficha por cada proyecto terminado, con captura y enlace al código"
+  - "Sumar una ficha por proyecto terminado, con enlace al código y captura (hay que hacer que `construir` copie las imágenes)"
   - "Un dominio propio, siguiendo la documentación de Pages"
   - "Que la revisión corra también antes de cada commit con un gancho de Git"
 fuentes:
@@ -386,6 +386,11 @@ fuentes:
     autor: GitHub
     titulo: Setting your commit email address
     url: https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address
+  - id: gh-auth
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: About authentication to GitHub
+    url: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github
   - id: progit-revert
     tipo: libro
     autor: Scott Chacon y Ben Straub

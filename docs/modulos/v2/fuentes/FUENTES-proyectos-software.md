@@ -78,6 +78,7 @@
 - Releases al 2026-12-25: checkout v7.0.1, configure-pages v6.0.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1. El ejemplo oficial sigue en mayores anteriores; se publicó el del ejemplo y se avisa.
 - Probado: generador, revisión, 3 pruebas, vista local, push a un repositorio local descartable, clon limpio, commit roto y `revert`. **No probado:** nada en GitHub (flujo, Pages, dominio), Windows.
 - El precio del dominio es una estimación sin relevar en un vendedor.
+- Ronda de verificación: grupo de concurrencia por rama; aviso de Node 20 (changelog de GitHub del 2026-09-24: los ejecutores usan Node 24); autenticación (About authentication to GitHub: sin contraseña, token o SSH).
 
 ## app-para-alguien-real
 
