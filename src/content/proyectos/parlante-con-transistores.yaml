@@ -1,0 +1,140 @@
+titulo: "Un amplificador con transistores sueltos"
+resumen: "Un parlantito para el taller en el que conocés cada pieza: medís el punto de trabajo, escuchás la distorsión, la corregís y sabés arreglarlo cuando falle."
+area: electronica
+temas:
+  - electronica/amplificar-con-transistores
+  - electronica/fisica-de-semiconductores
+  - electronica/capacitores-rc-y-rl
+  - electronica/medir-y-diagnosticar
+  - electronica/diodos-y-fuentes
+tipo: hardware
+magnitud: mediano
+horas: { min: 12, max: 18 }
+costo: { usdMin: 15, usdMax: 30, fecha: "2026-12", nota: "Estimado sin relevar en tiendas. Sin multímetro ni soldador" }
+dificultad: avanzado
+alimentacion: pilas
+materiales:
+  - { nombre: "Portapilas de 6 AA con 6 pilas alcalinas (9 V)", nota: "Con recargables son 7,2 V y el punto de trabajo cambia" }
+  - { nombre: "Transistores: 1 2N3904, 1 BD139 (NPN) y 1 BD140 (PNP)" }
+  - { nombre: "Parlante de 8 Ω y 0,5 W o más", cantidad: "1" }
+  - { nombre: "Diodos 1N4001", cantidad: "2" }
+  - { nombre: "Resistencias de 1/4 W: 6,8 kΩ, 1,2 kΩ, 220 Ω, 33 Ω, 10 kΩ y dos de 2,2 Ω" }
+  - { nombre: "Resistencia de 47 Ω y 2 W, para el primer encendido" }
+  - { nombre: "Electrolíticos de 16 V: 47 µF, 10 µF y 1000 µF" }
+  - { nombre: "Fusible rápido o polifusible de 0,5 A, para el cable positivo" }
+  - { nombre: "Cable de audio con ficha de 3,5 mm, protoboard y cables" }
+  - { nombre: "Multímetro con alterna en escala baja (2 V), corriente en mA y, mejor, medición de hFE" }
+  - { nombre: "Caja para montarlo y celular con una aplicación generadora de tonos" }
+prerrequisitos:
+  - "Ley de Ohm, divisor resistivo y armar en protoboard siguiendo un esquema"
+  - "Medir tensión, corriente y continuidad con un multímetro"
+  - "Saber reconocer base, colector y emisor, y la polaridad de un diodo y un electrolítico"
+pasos:
+  - id: s-cuenta
+    titulo: "Calculá el punto de trabajo en papel"
+    detalle: |-
+      La etapa es un 2N3904 en emisor común. El divisor 6,8 kΩ (a +9 V) y 1,2 kΩ (a masa) pone la base cerca de 1,35 V; con el consumo de base queda en 1,27 V. El emisor queda unos 0,7 V más abajo, sobre 33 Ω: $I_C \approx 0{,}57/33 = 17$ mA. El colector, con 220 Ω a +9 V: $9 - 0{,}0167 \times 220 = 5{,}3$ V.
+
+      La resistencia interna del emisor es $r_e = 26\,\mathrm{mV}/I_C = 1{,}6$ Ω, así que la ganancia sin carga es $220/(33+1{,}6) = 6{,}4$. Anotá estos cuatro números (base, emisor, colector, ganancia) antes de tocar nada: son tu hipótesis.
+    fuente: fiore
+  - id: s-etapa
+    titulo: "Armá una sola etapa y medí el punto"
+    detalle: |-
+      **Sin pilas.** El fusible va en el cable positivo. 6,8 kΩ de + a base; 1,2 kΩ de base a masa; 33 Ω de emisor a masa; 220 Ω de + al colector. Para la entrada, el + de un 47 µF a la base y el − a la punta del cable de audio; la malla a masa. Usá solo un canal: nunca unas izquierdo y derecho.
+
+      Con la cara plana hacia vos y las patas abajo, el 2N3904 es emisor, base, colector (confirmalo en la hoja). Revisá con el multímetro que + y masa no estén en corto, poné las pilas y medí contra masa: base ≈1,27 V, emisor ≈0,55 V, colector ≈5,3 V. Con ±15 % está bien. Si el colector marca 9 V, no conduce; si marca casi lo mismo que el emisor, está saturado: revisá las resistencias.
+    fuente: n3904
+  - id: s-ganancia
+    titulo: "Meté un tono y medí la ganancia"
+    detalle: |-
+      Del colector, poné el + de un 10 µF; del otro lado, 10 kΩ a masa. Así medís solo la alterna. Con la aplicación generá un seno de 400 Hz (muchos multímetros miden mal la alterna a frecuencias altas), con el volumen bajo.
+
+      Medí en ~V la entrada (punta del cable) y la salida (sobre los 10 kΩ). Subí el volumen hasta tener unos 0,2 V a la entrada: la salida debería rondar 1,2 V, o sea unas 6,3 veces. Tu número puede diferir un 10 %; si da mucho menos, mirá si la resistencia de 33 Ω es la correcta.
+  - id: s-recorte
+    titulo: "Subí hasta que recorte"
+    detalle: |-
+      Subí el volumen de a poco anotando entrada y salida. Al principio la salida sigue la entrada; cuando la entrada supera unos 0,3 V, la relación cae: el colector no puede pasar de los 9 V ni bajar del emisor, y la punta del seno queda cortada. Graficá salida contra entrada y marcá dónde deja de ser recta.
+
+      Si tu celular no llega a tanto, anotá cuál es su máximo: también es un resultado. Con un osciloscopio o una tarjeta de sonido con divisor podés ver la forma aplanada, pero no hace falta.
+
+      Explicalo con la recta de carga: el colector en reposo está más cerca de los 9 V (a 3,7 V) que del emisor (a 4,75 V), así que se aplana primero arriba.
+    fuente: fiore
+  - id: s-calor
+    titulo: "Calentalo con los dedos"
+    detalle: |-
+      Sin tono, con el multímetro en continua en el colector, apretá el 2N3904 entre dos dedos un minuto. La unión base-emisor necesita unos 2 mV menos por cada grado: conduce más y el colector **baja**. Con unos 10 °C, la cuenta da cerca de 0,1 V menos. Soltalo y mirá cómo vuelve.
+
+      Los 33 Ω son los que frenan la deriva: si sube la corriente, sube el emisor y queda menos tensión entre base y emisor. Sin ellos, el corrimiento sería varias veces mayor. No lo pruebes sin ellos.
+  - id: s-salida
+    titulo: "Agregá el par complementario y escuchá el cruce"
+    detalle: |-
+      Sin pilas. BD139: base al extremo inferior de los 220 Ω (ese punto hoy es el colector del 2N3904), colector a +9 V, emisor a una resistencia de 2,2 Ω. BD140: base al mismo punto, colector a masa, emisor a otra de 2,2 Ω. Unidas las dos resistencias, de ahí el + del 1000 µF; el − al parlante y el otro borne a masa. Con la cara escrita hacia vos, los dos son emisor, colector, base.
+
+      Sacá el 10 µF y los 10 kΩ. Poné las pilas y escuchá con volumen bajo: el sonido es áspero, y con volumen bajo casi no suena. Los transistores no conducen hasta tener unos 0,6 V en la base, así que cerca del cero nadie maneja el parlante: es la **distorsión de cruce**.
+    fuente: bd139
+  - id: s-diodos
+    titulo: "Corregilo con dos diodos"
+    detalle: |-
+      **Sin pilas.** Entre los 220 Ω y el colector del 2N3904 intercalá los dos 1N4001 en serie, con las franjas (cátodo) hacia el 2N3904. La base del BD139 va arriba de los diodos (al lado de los 220 Ω) y la del BD140 abajo (al colector). Pegá los diodos tocando los transistores de salida: si se calientan, los diodos lo compensan.
+
+      Un diodo mal puesto o suelto deja los dos transistores conduciendo a fondo. Por eso, **la primera vez** poné la resistencia de 47 Ω en serie con el positivo. Sin tono, medí sobre ella: normal, de 1 a 3 V; más de 5 V, sacá las pilas y revisá. Si está bien, sacá las pilas, quitá los 47 Ω, volvé a poner y medí sobre una de 2,2 Ω: unos 0,08 V (hasta 0,2 V). Si pasa de 0,3 V, sacá las pilas.
+    fuente: fiore
+  - id: s-medir
+    titulo: "Compará la ganancia completa con la calculada"
+    detalle: |-
+      Ahora el colector tiene carga: la base del BD139 ve $\beta \times (2{,}2 + 8)$ Ω. Medí tu β con el hFE del multímetro (sin él, usá 100). Con β = 100 son 1020 Ω, en paralelo con 220 Ω: 181 Ω. Ganancia en el colector: $181/34{,}6 = 5{,}2$. El par no amplifica tensión, y la resistencia de 2,2 Ω se queda con una parte: $\times\, 8/10{,}2$. Total: **4,1** (entre 3,7 y 4,8 para β de 50 a 200).
+
+      Medí 400 Hz en la entrada y sobre el parlante, con volumen moderado. Tiene que diferir menos de 20 % de tu cuenta. Si no, buscá por etapas: ¿está bien la continua? ¿llega señal a la base?
+  - id: s-consumo
+    titulo: "Medí el consumo"
+    detalle: |-
+      Sin pilas, poné el multímetro en mA en serie con el positivo (cable rojo en la toma de mA), encendé y anotá en silencio: cerca de 55 mA. Después a volumen normal: sube hasta unos 100 mA. Sacá el multímetro de la serie **antes** de volver a medir tensión: en modo mA es casi un cable.
+
+      Con alcalinas de unos 2000 mAh, estimá cuántas horas suena. Calculá también la potencia en el parlante con la tensión eficaz medida: $P = V^2/8$. Antes de recortar son de algunas décimas de watt como mucho.
+  - id: s-caja
+    titulo: "Caja y prueba de una hora"
+    detalle: |-
+      Montalo en una caja con respiración, con las patas sin tocarse, los diodos pegados a los transistores y el fusible accesible. Si soldás, ventilá y usá anteojos. Ponele una llave en el positivo.
+
+      Dejalo sonar música a volumen medio una hora y tocá cada tanto los transistores de salida: tibios está bien, si no podés dejar el dedo, apagá y revisá la corriente de reposo. Anotá la tensión de las pilas al empezar y al terminar.
+
+      Entregalo con una hoja: esquema, tensiones de cada punto medidas y qué revisar si no suena. Esa hoja es la que te deja arreglarlo dentro de un año.
+listoCuando:
+  - "Suena una hora a volumen medio y podés dejar el dedo en los transistores de salida"
+  - "La ganancia completa medida difiere menos de 20 % de la calculada con tu β"
+  - "La corriente de reposo (sobre 2,2 Ω) está entre 0,03 y 0,2 V"
+  - "Tenés la hoja con el esquema y las tensiones medidas en cada punto"
+seguridad:
+  - "Solo pilas AA; nada de litio suelto ni de fuentes conectadas a 220 V. El fusible va porque unas AA en corto entregan varios amperes y calientan"
+  - "No lo uses con auriculares, y empezá siempre con el volumen bajo"
+  - "Cambiá cables solo sin pilas. Un diodo abierto puede quemar los transistores de salida: hacé el primer encendido con los 47 Ω"
+  - "Electrolíticos con la polaridad correcta; al revés pueden reventar. Usá anteojos al encender por primera vez"
+  - "Los transistores de salida y la resistencia de 47 Ω pueden quemar al tocarlos si algo está mal"
+seguir:
+  - "Armar el mismo parlante con un LM386 y comparar consumo, ganancia y sonido"
+  - "Agregar un control de volumen y uno de graves con una resistencia variable y un capacitor"
+fuentes:
+  - id: fiore
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: "2.ª ed., v2.0.10, 2026, libre"
+    ubicacion: "cap. 5 (polarización), cap. 7 (§7.2 a 7.4) y cap. 9 (clase B y AB, diodos)"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: n3904
+    tipo: doc-oficial
+    autor: onsemi
+    titulo: "2N3903, 2N3904, hoja de datos"
+    url: https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf
+  - id: bd139
+    tipo: doc-oficial
+    autor: onsemi
+    titulo: "BD135, BD137, BD139, hoja de datos"
+    ubicacion: "disposición de patas (TO-225) y ganancia de continua"
+    url: https://www.onsemi.com/pdf/datasheet/bd135-d.pdf
+  - id: bd140
+    tipo: doc-oficial
+    autor: onsemi
+    titulo: "BD136, BD138, BD140, hoja de datos"
+    url: https://www.onsemi.com/pdf/datasheet/bd136-d.pdf
+fechaVerificacion: 2026-12-25
