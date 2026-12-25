@@ -31,3 +31,13 @@ Datos: columnas de «Datos Región»: AÑO, MES, Fecha, Tipo día, nueve regione
 | `SCAN` contra `SEARCH` | SQLite, EXPLAIN QUERY PLAN §1.1 |
 
 Columnas: nro_solicitud, periodo, categoria, prestacion, tipo, fecha_ingreso, hora_ingreso, comuna, barrio, calle, altura, esquina_proxima, canal, long, lat, genero, estado_general (2024 suma lat_wgs84 y long_wgs84). 2024 usa `;` y d/m/aaaa; 2025, `,` y aaaa-mm-dd. datos.transporte.gob.ar (SUBE) se descartó: certificado vencido.
+
+## mate-a-ciegas
+| Afirmación | Fuente y sección |
+|---|---|
+| Sacar sin reposición de dos grupos es hipergeométrico | OpenStax, *Introductory Statistics* §4.5 |
+| Cegamiento y doble ciego | OpenStax §1.4 |
+| Región de rechazo, errores, significancia y potencia | MIT OCW 18.05 (2022), Reading 17b, §3, §4.2, §4.3 |
+| Bebidas a más de 65 °C: grupo 2A | IARC, gacetilla del 15/6/2016 (OPS) |
+
+Sin datos externos: los genera el experimento. Fisher (*The Design of Experiments*) no se cita: no hay copia abierta que haya leído.
