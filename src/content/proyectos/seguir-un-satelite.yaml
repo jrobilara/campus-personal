@@ -251,7 +251,7 @@ pasos:
       - **Con J2:** hasta 18 km de distancia y el inicio de un paso hasta 9 s corrido.
       - **Sin J2:** al día 1, la mitad de los pasos se corre más de 22 s (Estación) o 95 s (SAOCOM). Al día 3, hasta 3 y casi 4 minutos. Al día 7 la lista de la Estación ya ni son los mismos pasos.
 
-      Probalo: en `pasos.py`, poné `False` en el valor por omisión de `con_j2` en la línea `def pasos` y compará las listas. Después volvé a `True`.
+      Esas cifras cuentan todos los pasos sobre 10°, se vean o no. Probalo con la Estación: en `pasos.py`, poné `False` en el valor por omisión de `con_j2` en la línea `def pasos` y compará las listas. Después volvé a `True`.
 
       Esto compara dos cálculos con los **mismos** datos. Además, los datos envejecen: el roce cambia y un satélite puede encender motores. Bajalos el día que salís.
     fuente: str3
@@ -286,7 +286,7 @@ pasos:
   - id: s-dispersion
     titulo: "Quedate quieto media hora y mirá cuánto bailás"
     detalle: |-
-      Dejá el celular quieto al aire libre y grabá 30 minutos con una app que exporte GPX, con un punto cada pocos segundos (que no los descarte por estar quieto). `dispersion.py`:
+      Dejá el celular quieto al aire libre, a tu vista y sin que le pegue el sol fuerte, y grabá 30 minutos con una app que exporte GPX, con un punto cada pocos segundos (que no los descarte por estar quieto). `dispersion.py`:
 
       ```python
       import sys
@@ -307,7 +307,7 @@ pasos:
             f"95 % dentro de {d[int(0.95 * (len(d) - 1))]:.1f} m, máxima {d[-1]:.1f} m")
       ```
 
-      Corré `python3 dispersion.py recorrido.gpx baile.svg`. GPS.gov indica unos 4,9 m como típico a cielo abierto. La app puede suavizar, así que tu número es el de teléfono y app juntos.
+      Corré `python3 dispersion.py recorrido.gpx baile.svg`. GPS.gov indica unos 4,9 m como típico a cielo abierto. La app puede suavizar: tu número es de ambos.
     fuente: gps-precision
   - id: s-dibujo
     titulo: "Dibujá el baile y explicalo"

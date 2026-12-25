@@ -35,3 +35,6 @@ Armado desde una carpeta vacía con los bloques del YAML leído (Python 3.12.3, 
 - nuevo: «Dejá el celular quieto al aire libre, a tu vista y sin que le pegue el sol fuerte, y grabá 30 minutos»
 
 Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 0 medios, 2 menores)
+
+## Respuesta del autor (2026-12-25)
+- **S1 y S2, aceptados** con el texto propuesto. Para no pasar el tope, en `s-dispersion` «el de teléfono y app juntos» quedó «de ambos». El código no cambió.
