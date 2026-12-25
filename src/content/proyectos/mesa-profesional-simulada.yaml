@@ -1,0 +1,315 @@
+titulo: Una mesa de ayuda profesional, simulada
+resumen: "Llegar a una entrevista de soporte o infraestructura con algo para mostrar: tickets, plazos, artículos y un problema encontrado con datos inventados. Las horas suponen que intentás cada paso antes de mirar el código."
+area: soporte
+temas:
+  - soporte/itil-incidente-problema-cambio
+  - soporte/prioridad-y-sla
+  - soporte/comunicacion-kb-postmortem
+  - soporte/activos-y-capacidad
+  - soporte/troubleshooting-metodico
+  - analisis-datos/sql-analitico
+tipo: software
+magnitud: grande
+horas: { min: 30, max: 40 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Solo Python, que trae SQLite incluido" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Python 3.11 o más nuevo", nota: "Sin instalar ningún paquete" }
+  - { nombre: "Editor de texto" }
+prerrequisitos:
+  - Leer y escribir SQL con GROUP BY y JOIN
+  - Correr un programa de Python en la terminal
+pasos:
+  - id: s-armar
+    titulo: "Definí la empresa inventada y sus reglas"
+    detalle: |-
+      Una distribuidora que no existe: 40 equipos, cuatro sectores, dos personas en la mesa, 200 tickets en unas seis semanas. **Todo es inventado**: ni nombres, ni equipos, ni reclamos de un lugar real, menos aún de tu trabajo. Nada sale de tu máquina: son archivos, sin servidor ni puertos abiertos.
+      Creá una carpeta nueva y adentro `articulos`:
+      ```
+      mkdir ~/mesa-simulada && mkdir ~/mesa-simulada/articulos && cd ~/mesa-simulada
+      ```
+      Si `mkdir` dice que ya existe, usá otro nombre. En Windows y macOS los programas de Python son los mismos (`python` en vez de `python3` en Windows); no se probaron ahí.
+      Las herramientas reales (GLPI y otras) hacen la parte de cargar y mostrar tickets. Acá la base es tuya y chica para que las cuentas se vean: si después instalás una, ya sabés qué preguntarle.
+  - id: s-acuerdo
+    titulo: "Escribí servicios, prioridades y plazos"
+    detalle: |-
+      En `acuerdo.md`: los servicios (red, correo, cuentas, impresión, puestos), qué es incidente y qué solicitud, y la tabla. La prioridad sale de impacto y urgencia (1 = alto): `impacto + urgencia - 1`, de 1 a 5.
+      Plazos en **minutos de horario laboral** (días de 9 horas, lunes a viernes), para primera respuesta y para resolución. Son de ejemplo, no una norma:
+      ```
+      prioridad  respuesta  resolución
+      1                 30         240
+      2                 60         480
+      3                120         960
+      4                240        1920
+      5                480        2880
+      ```
+      Escribí también quién puede cambiar una prioridad y con qué motivo, qué pasa si un plazo no se cumple (sin consecuencia es un objetivo, no un acuerdo) y cuándo se avisa al usuario. Decidilo **antes** de mirar datos.
+  - id: s-generar-1
+    titulo: "Generá los datos, parte 1: base y equipos"
+    detalle: |-
+      `generar.py` no pisa bases.
+      ```
+      # generar.py mesa.db
+      import heapq, random, sqlite3, sys
+
+      if len(sys.argv) != 2:
+          sys.exit("uso: python3 generar.py mesa.db")
+      try:
+          open(sys.argv[1], "x").close()
+      except FileExistsError:
+          sys.exit("ya existe; no la piso")
+      az = random.Random(7)
+      db = sqlite3.connect(sys.argv[1])
+      SERVICIO = {"no imprime": "impresión", "correo no sincroniza": "correo", "sin red": "red",
+                  "olvidé la clave": "cuentas", "PC muy lenta": "puestos", "pide acceso": "cuentas"}
+      db.executescript("""
+      CREATE TABLE equipos(id TEXT PRIMARY KEY, dueno TEXT, sector TEXT, garantia TEXT);
+      CREATE TABLE tickets(id INTEGER PRIMARY KEY, llegada INT, respuesta INT, resuelto INT,
+        equipo TEXT, sintoma TEXT, servicio TEXT, tipo TEXT, prioridad INT, reabierto INT);
+      CREATE TABLE atencion(ticket INT PRIMARY KEY, articulo TEXT, alcanzo TEXT, nota TEXT);""")
+      for n in range(1, 41):
+          fin = f"{az.choice((2026, 2027, 2027))}-{az.randint(1, 12):02}-01"
+          sector = ("ventas", "depósito", "administración", "soporte")[n % 4]
+          db.execute("INSERT INTO equipos VALUES(?,?,?,?)",
+                     (f"EQ-{n:02}", f"persona-{n:02}", sector, fin))
+      ```
+    fuente: py-sqlite
+  - id: s-generar-2
+    titulo: "Parte 2: llegadas al azar y una fila con prioridad"
+    detalle: |-
+      A continuación. Las llegadas son al azar, en promedio una cada 81 minutos.
+      ```
+      tickets, minuto = [], 0.0
+      for i in range(1, 201):
+          minuto += az.expovariate(1 / 81)
+          equipo, sintoma = f"EQ-{az.randint(1, 40):02}", az.choice(list(SERVICIO))
+          if i > 100 and az.random() < 0.15:      # algo pasa en la segunda mitad
+              equipo, sintoma = "EQ-12", "no imprime"
+          impacto = az.choices((1, 2, 3), (1, 3, 6))[0]
+          urgencia = az.choices((1, 2, 3), (2, 4, 4))[0]
+          tickets.append((i, int(minuto), equipo, sintoma, impacto + urgencia - 1))
+      ```
+    fuente: py-sqlite
+  - id: s-generar-3
+    titulo: "Parte 3: dos personas y una fila con prioridad"
+    detalle: |-
+      Fin del archivo. Cada persona que se libera toma lo más urgente que esté esperando: la espera aparece sola.
+      ```
+      libres, cola, k, reloj = [0, 0], [], 0, 0
+      while k < 200 or cola:
+          reloj = max(reloj, min(libres))
+          if not cola:
+              reloj = max(reloj, tickets[k][1])
+          while k < 200 and tickets[k][1] <= reloj:
+              heapq.heappush(cola, (tickets[k][4], k))
+              k += 1
+          i, llegada, equipo, sintoma, prio = tickets[heapq.heappop(cola)[1]]
+          fin = reloj + max(10, int(az.expovariate(1 / 110)))
+          libres[libres.index(min(libres))] = fin
+          falla = equipo == "EQ-12" and sintoma == "no imprime"
+          db.execute("INSERT INTO tickets VALUES(?,?,?,?,?,?,?,?,?,?)", (i, llegada, reloj,
+              fin, equipo, sintoma, SERVICIO[sintoma],
+              "solicitud" if sintoma == "pide acceso" else "incidente",
+              prio, int(az.random() < (0.3 if falla else 0.06))))
+      db.commit()
+      print("listo: 200 tickets y 40 equipos")
+      ```
+  - id: s-copia
+    titulo: "Generá la base y respaldala antes de tocarla"
+    detalle: |-
+      ```
+      python3 generar.py mesa.db
+      python3 copia.py mesa.db mesa-original.db
+      ```
+      `copia.py` no pisa y comprueba que la copia se puede leer:
+      ```
+      # copia.py ORIGEN DESTINO_NUEVO
+      import os, sqlite3, sys
+
+      if len(sys.argv) != 3 or not os.path.isfile(sys.argv[1]):
+          sys.exit("uso: python3 copia.py base.db copia-nueva.db")
+      if os.path.exists(sys.argv[2]):
+          sys.exit("el destino ya existe; no lo piso")
+      a, b = sqlite3.connect(sys.argv[1]), sqlite3.connect(sys.argv[2])
+      a.backup(b)
+      estado = b.execute("PRAGMA integrity_check").fetchone()[0]
+      cuantos = b.execute("SELECT count(*) FROM tickets").fetchone()[0]
+      print(f"integridad: {estado}; tickets en la copia: {cuantos}")
+      ```
+      Tiene que decir `integridad: ok; tickets en la copia: 200`. Para probar que la copia sirve, corré el informe sobre ella cuando lo tengas. Es la primera práctica de cambio: antes de tocar, poder volver.
+    fuente: py-sqlite
+  - id: s-informe-1
+    titulo: "El informe, parte 1: plazos, espera y reaperturas"
+    detalle: |-
+      `informe.py` abre la base en solo lectura:
+      ```
+      # informe.py mesa.db : solo lee
+      import pathlib, sqlite3, sys
+
+      if len(sys.argv) != 2:
+          sys.exit("uso: python3 informe.py mesa.db")
+      uri = pathlib.Path(sys.argv[1]).resolve().as_uri() + "?mode=ro"
+      db = sqlite3.connect(uri, uri=True)
+      PLAZOS = """WITH plazos(p, resp, reso) AS (VALUES (1,30,240), (2,60,480),
+        (3,120,960), (4,240,1920), (5,480,2880)) """
+
+      def tabla(titulo, sql):
+          print(f"\n== {titulo} ==")
+          cursor = db.execute(PLAZOS + sql)
+          print(" | ".join(c[0] for c in cursor.description))
+          for fila in cursor:
+              print(" | ".join(str(v) for v in fila))
+
+      tabla("Plazos por prioridad", """SELECT prioridad, count(*) AS tickets,
+        round(100.0 * avg(respuesta - llegada <= resp)) AS respuesta_ok_pct,
+        round(100.0 * avg(resuelto - llegada <= reso)) AS resolucion_ok_pct,
+        round(avg(respuesta - llegada)) AS espera_min
+        FROM tickets JOIN plazos ON p = prioridad GROUP BY prioridad""")
+      tabla("Reaperturas por servicio", """SELECT servicio, count(*) AS tickets,
+        sum(reabierto) AS reabiertos, round(100.0 * avg(reabierto)) AS pct
+        FROM tickets GROUP BY servicio ORDER BY pct DESC""")
+      ```
+    fuente: sqlite-window
+  - id: s-informe-2
+    titulo: "Parte 2: problemas, tendencia, garantías y artículos"
+    detalle: |-
+      Sigue (con funciones de ventana):
+      ```
+      tabla("Candidatos a problema", """SELECT equipo, sintoma, count(*) AS veces,
+        sum(reabierto) AS reabiertos FROM tickets WHERE tipo = 'incidente'
+        GROUP BY equipo, sintoma HAVING count(*) >= 5 ORDER BY veces DESC""")
+      tabla("Por semana", """, s AS (SELECT llegada / 2700 + 1 AS semana, count(*) AS entran
+        FROM tickets GROUP BY semana) SELECT semana, entran,
+        entran - lag(entran) OVER (ORDER BY semana) AS contra_anterior,
+        sum(entran) OVER (ORDER BY semana) AS acumulado FROM s""")
+      tabla("Garantías por vencer", """SELECT id, sector, garantia FROM equipos
+        WHERE garantia <= date('now', '+60 days') ORDER BY garantia LIMIT 10""")
+      cubiertos = {l.split(":", 1)[1].strip()
+                   for f in pathlib.Path("articulos").glob("*.md")
+                   for l in f.read_text(encoding="utf-8").splitlines()
+                   if l.startswith("Síntoma:")}
+      sintomas = [s for (s,) in db.execute("SELECT sintoma FROM tickets")]
+      con = sum(s in cubiertos for s in sintomas)
+      print(f"\nartículos cubren {con} de {len(sintomas)} tickets")
+      tabla("Artículos usados", """SELECT articulo, count(*) AS usos,
+        sum(alcanzo = 'si') AS alcanzaron FROM atencion GROUP BY articulo""")
+      ```
+  - id: s-articulos
+    titulo: "Escribí artículos para lo que más se repite"
+    detalle: |-
+      Corré `python3 informe.py mesa.db` y guardá la salida. Elegí los síntomas con más tickets y escribí un artículo por cada uno en `articulos/KB-01.md`, `KB-02.md`... Cuatro campos, en renglones que empiecen así, y el síntoma **escrito igual** que en la base:
+      ```
+      Síntoma: no imprime
+      Entorno: impresora compartida del sector, desde Windows
+      Resolución: 1. ¿Está encendida y con papel? 2. ¿Hay trabajos trabados en la cola? 3. ...
+      Causa: (si se sabe; si no, "sin determinar")
+      ```
+      La resolución se ordena de lo simple y probable a lo complejo, con qué se espera ver en cada paso y cuándo escalar. Para `olvidé la clave`, incluí cómo se verifica la identidad: devolver el llamado al número registrado, y nunca pedir la contraseña ni el código.
+      Meta medible: que la línea `artículos cubren` pase de 0 a la cantidad que te fijes.
+    fuente: kcs
+  - id: s-atender
+    titulo: "Atendé una muestra y anotá si el artículo alcanzó"
+    detalle: |-
+      Quince tickets:
+      ```
+      python3 -c 'import sqlite3
+      for f in sqlite3.connect("mesa.db").execute("SELECT id, prioridad, equipo, sintoma FROM tickets WHERE id % 13 = 0"): print(*f)'
+      ```
+      En cada uno anotá qué preguntarías, qué probarías y qué descarta; compará con el artículo y registralo con `registrar.py`:
+      ```
+      # registrar.py mesa.db TICKET KB-01 si|no "nota"
+      import pathlib, sqlite3, sys
+
+      if len(sys.argv) != 6 or sys.argv[4] not in ("si", "no"):
+          sys.exit('uso: registrar.py mesa.db TICKET KB-01 si|no "nota"')
+      base, ticket, articulo, alcanzo, nota = sys.argv[1:]
+      ruta = pathlib.Path("articulos") / f"{articulo}.md"
+      texto = ruta.read_text(encoding="utf-8") if ruta.is_file() else ""
+      db = sqlite3.connect(pathlib.Path(base).resolve().as_uri() + "?mode=rw", uri=True)
+      fila = db.execute("SELECT sintoma FROM tickets WHERE id = ?", (ticket,)).fetchone()
+      campos = ("Entorno:", "Resolución:", "Causa:", f"Síntoma: {fila and fila[0]}\n")
+      if not fila or not all(c in texto for c in campos):
+          sys.exit("no existe el ticket, o el artículo no es de ese síntoma o está incompleto")
+      try:
+          with db:
+              db.execute("INSERT INTO atencion VALUES(?,?,?,?)", (ticket, articulo, alcanzo, nota))
+      ```
+  - id: s-atender-2
+    titulo: "Terminá registrar.py y corregí los artículos"
+    detalle: |-
+      Cierre del archivo:
+      ```
+      except sqlite3.IntegrityError:
+          sys.exit("ese ticket ya está registrado")
+      print("anotado")
+      ```
+      Ejemplo: `python3 registrar.py mesa.db 13 KB-01 no "faltaba revisar la cola"`, usando el número y el artículo de un ticket con el mismo síntoma. Cada `no` es una corrección al artículo, en el momento. Volvé a correr el informe y mirá «Artículos usados»: cuántas veces alcanzó cada uno.
+  - id: s-problema
+    titulo: "Encontrá el problema detrás de los tickets"
+    detalle: |-
+      En «Candidatos a problema» hay algo que no parece azar. Antes de concluir, mirá: ¿desde qué semana? ¿reabre más que el resto? ¿es el equipo, el sector o el síntoma? Con `SELECT` propios, compará contra los otros equipos.
+      Escribí `problema.md`: identificador, tickets vinculados, qué se sabe, **causa probable** (inventada y marcada como hipótesis), cómo la confirmarías, solución temporal y cómo vas a saber que se resolvió (por ejemplo, ningún `no imprime` de ese equipo en dos semanas). Mientras la causa no se elimine, queda como error conocido y abierto.
+      La base es de mentira y la «falla» está puesta a propósito en `generar.py`: el valor está en el método, no en haberla encontrado.
+    fuente: itil-glosario
+  - id: s-cambio
+    titulo: "Planificá el cambio que lo arregla"
+    detalle: |-
+      `cambio.md`: qué se hace (por ejemplo, reemplazar el equipo o actualizar su controlador), de qué tipo es (estándar, normal o de emergencia) y por qué; a quién afecta; riesgo; **cómo se vuelve atrás**; en qué horario; quién aprueba; qué se comprueba después y en qué plazo se da por bueno. Sumá el aviso a los usuarios, sin prometer lo que no sabés.
+      Agregá una línea de capacidad: cuántos tickets por semana entran y qué pasaría con la espera si crecieran un 30 %. Podés probarlo en una copia de `generar.py` cambiando 81 por 62 (es 81 dividido 1,3) y generando **otra** base: la original no se toca.
+  - id: s-postmortem
+    titulo: "Escribí un post-mortem sin culpas"
+    detalle: |-
+      Imaginá que la falla dejó a un sector sin imprimir un día de cierre. En `postmortem.md`, una carilla: resumen; impacto medido con tus consultas (tickets, reaperturas, espera); línea de tiempo; causas contribuyentes (no «culpables»); qué funcionó; qué no; y acciones, cada una con quién, cuándo y cómo se comprueba.
+      Releélo buscando frases que señalen a una persona («no revisó») y cambialas por lo que el sistema permitió («no había aviso cuando…»). Pedile a alguien que lo lea y te diga qué no entendió.
+    fuente: sre-postmortem
+  - id: s-tablero
+    titulo: "Tres decisiones tomadas con los datos"
+    detalle: |-
+      `tablero.md`, con la salida del informe pegada y tres decisiones. Cada una: el número que la motiva, qué se cambia, qué esperás que pase y con qué consulta lo vas a revisar. Por ejemplo: un artículo más para el síntoma sin cubrir; renovar primero las garantías vencidas del sector que más reclama; mover una prioridad cuyo plazo nunca se cumple. Un porcentaje sobre muy pocos tickets no alcanza para decidir: mirá la columna de cantidad.
+      Practicá contarlo en tres minutos: problema, dato, decisión, cómo lo verificás. Y decí que los datos son simulados.
+listoCuando:
+  - El informe corre sobre la base y muestra plazos, espera, reaperturas y cobertura de artículos
+  - Atendiste quince tickets y corregiste al menos un artículo que no alcanzó
+  - Tenés el problema, el cambio con vuelta atrás y el post-mortem escritos
+  - Mostrás un tablero con tres decisiones, cada una con su número y cómo se revisa
+seguridad:
+  - Datos inventados; nada de tickets, nombres ni equipos de un lugar real
+  - Todo en archivos locales, sin servidor expuesto a internet
+  - Copiá la base antes de cambiarla y trabajá las pruebas sobre otra
+seguir:
+  - Cargar los mismos datos en GLPI u otro sistema libre y armar ahí el tablero
+  - Proyectar cuántas personas hacen falta si los tickets crecen un 30 por ciento
+fuentes:
+  - id: itil-glosario
+    tipo: doc-oficial
+    autor: PeopleCert
+    titulo: DevOps Fundamentals, Syllabus (glosario con definiciones de ITIL 4)
+    url: https://www.peoplecert.org/-/media/peoplecert/images/landing-pages/devops-launch-indian/peoplecert-devops-fundamentals.pdf
+    ubicacion: "Glosario: Incident y Problem"
+  - id: py-sqlite
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: sqlite3, DB-API 2.0 interface for SQLite
+    url: https://docs.python.org/3/library/sqlite3.html
+    ubicacion: "uri y mode=ro, Connection.backup"
+  - id: sqlite-window
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: Window Functions
+    url: https://www.sqlite.org/windowfunctions.html
+    ubicacion: "lag y agregados como ventana"
+  - id: kcs
+    tipo: doc-oficial
+    autor: Consortium for Service Innovation
+    titulo: KCS v6 Practices Guide
+    url: https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide
+    ubicacion: "Solve Loop"
+  - id: sre-postmortem
+    tipo: libro
+    autor: Beyer, Jones, Petoff y Murphy (eds.)
+    titulo: Site Reliability Engineering
+    edicion: "1.ª ed., 2016"
+    editorial: "O'Reilly"
+    ubicacion: "cap. 15, Postmortem Culture"
+    url: https://sre.google/sre-book/postmortem-culture/
+fechaVerificacion: 2026-12-25

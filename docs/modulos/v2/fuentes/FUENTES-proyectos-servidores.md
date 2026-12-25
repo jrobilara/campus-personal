@@ -62,3 +62,15 @@ Probado: `copiar.py` (enlaces, FIFO, sin permiso, destino existente o dentro del
 | dial | arXiv 1607.06891, resumen (§II según el tema aprobado, no releído) |
 
 Probado: `mesa.py` con los CSV del texto, dato privado, separador `;`, fila corta, sin filas. No probado: Asistencia rápida, doble factor, los instructivos con personas.
+
+## mesa-profesional-simulada
+| id | Qué se leyó |
+|---|---|
+| itil-glosario | PeopleCert, *DevOps Fundamentals Syllabus*, glosario: Incident y Problem (texto extraído del PDF) |
+| py-sqlite | `sqlite3`: `uri=True` con `mode=ro`/`rw`, `Connection.backup` |
+| sqlite-window | SQLite, *Window Functions*: `lag` y agregados como ventana |
+| kcs, sre-postmortem | las del pendrive y la mesa familiar |
+
+Las páginas de Atlassian (problemas; impacto y urgencia) no entregaron el texto: no se citan. El plan pedía GLPI en Docker: se usó SQLite con Python (sin instalar nada y corrido entero); GLPI queda en «seguir».
+
+Probado: los cinco programas sacados del YAML, incluidos los rechazos y la base con 30 % más de llegadas. No probado: Windows, macOS.
