@@ -1,0 +1,288 @@
+titulo: El parte diario de tu equipo
+resumen: Enterarte de que se llena el disco o falló un servicio antes de que se note, con un parte que se arma solo y se queda en tu máquina. Las horas suponen que intentás cada paso antes de mirar el código.
+area: servidores
+temas:
+  - servidores/scripting
+  - servidores/linux-procesos-systemd-logs
+  - servidores/monitoreo-y-alertas
+tipo: software
+magnitud: chico
+horas: { min: 3, max: 4 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Software libre; suponemos una PC con Linux que ya tenés" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Linux y systemd", nota: "También sirve una máquina virtual o WSL con systemd activado" }
+  - { nombre: ShellCheck, opcional: true, nota: "Se instala con el gestor de paquetes" }
+prerrequisitos:
+  - Usar la terminal y editar un archivo de texto
+  - Saber qué hacen una variable y un if en Bash
+pasos:
+  - id: s-preparar
+    titulo: "Armá la carpeta y decidí qué te importa"
+    detalle: |-
+      Antes del código, anotá en una hoja qué cuatro cosas querés saber cada mañana y a partir de qué número te importa. Acá van: disco lleno, poca memoria, servicios caídos y muchos errores. Todo se hace con tu usuario, sin `sudo`, y los scripts solo leen el sistema y escriben en `~/informe`.
+      ```
+      mkdir ~/informe && mkdir ~/informe/unidades && cd ~/informe
+      id -nG
+      systemctl --user is-system-running
+      ```
+      Si `mkdir` dice que ya existe, mirá qué hay adentro antes de seguir: no guardes encima de algo tuyo. En la segunda salida buscá `adm` o `systemd-journal`: sin uno de esos grupos ves solo tus propios registros. La tercera tiene que responder `running` o `degraded`; si da error, no hay systemd de usuario y el paso del timer no va a andar.
+      Probado en Ubuntu 24.04, sin WSL ni máquina virtual. En Windows usá WSL con systemd; en macOS esto no corre: no hay systemd ni `/proc`.
+    fuente: journalctl
+  - id: s-script-1
+    titulo: "El script, parte 1: carga, memoria y disco"
+    detalle: |-
+      Guardalo como `informe.sh`. Los límites se pueden cambiar desde afuera (`LIM_DISCO=50 ./informe.sh`).
+      ```
+      #!/usr/bin/env bash
+      # Parte diario: lee el sistema y escribe un archivo NUEVO en tu carpeta.
+      set -euo pipefail
+      umask 077
+      export LC_ALL=C
+      DIR=${INFORME_DIR:-$HOME/informe}
+      LIM_DISCO=${LIM_DISCO:-90}    # % usado
+      LIM_MEM=${LIM_MEM:-10}        # % de memoria disponible
+      LIM_CARGA=${LIM_CARGA:-150}   # carga de 15 min, en % de los núcleos
+      LIM_ERR=${LIM_ERR:-50}        # errores en 24 h
+      avisos=()
+      carga=$(cut -d' ' -f3 /proc/loadavg)
+      nucleos=$(nproc)
+      if awk -v c="$carga" -v n="$nucleos" -v l="$LIM_CARGA" 'BEGIN{exit !(c*100 > n*l)}'; then
+        avisos+=("carga $carga con $nucleos núcleos")
+      fi
+      mem=$(awk '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{printf "%d", a*100/t}' /proc/meminfo)
+      ((mem >= LIM_MEM)) || avisos+=("queda $mem % de memoria disponible")
+      discos=$(df -P -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs) ||
+        avisos+=("df terminó con error")
+      while read -r _ _ _ _ uso punto; do
+        if [[ $uso =~ ^([0-9]+)% ]] && ((BASH_REMATCH[1] >= LIM_DISCO)); then
+          avisos+=("disco $punto al $uso")
+        fi
+      done <<<"$discos"
+      ```
+    fuente: bash-ref
+  - id: s-script-2
+    titulo: "Parte 2: servicios caídos y errores del journal"
+    detalle: |-
+      A continuación, en el mismo archivo. Si `systemctl` o `journalctl` fallan, el script corta: no queremos un parte que diga «0 caídos» porque no pudo preguntar.
+      ```
+      ver_caidos() { systemctl "$@" --failed --no-legend --plain | awk '{print $1}'; }
+      caidos_sistema=$(ver_caidos --system)
+      caidos_usuario=$(ver_caidos --user)
+      for u in $caidos_sistema $caidos_usuario; do avisos+=("servicio caído: $u"); done
+
+      errores=$(journalctl -q --no-hostname -o short-iso -p err --since "24 hours ago")
+      cuantos=$(grep -c '^[0-9]' <<<"$errores" || true)
+      quienes=$(awk '/^[0-9]/{p=$2; sub(/[\[:].*/,"",p); n[p]++} END{for(p in n) print n[p], p}' <<<"$errores" |
+        sort -rn | awk 'NR<=5')
+      ((cuantos <= LIM_ERR)) || avisos+=("$cuantos errores en 24 horas")
+
+      grupos=$(id -nG)
+      if ((EUID != 0)) && ! grep -qwE 'adm|systemd-journal|wheel' <<<"$grupos"; then
+        avisos+=("no ves los registros del sistema: el conteo está incompleto")
+      fi
+      ```
+    fuente: journalctl
+  - id: s-script-3
+    titulo: "Parte 3: escribir sin pisar y avisar"
+    detalle: |-
+      Fin del archivo. El parte se arma en un temporal y aparece entero o no aparece; `ln` falla si el nombre ya existe, así que nunca reemplaza uno viejo.
+      ```
+      mkdir -p "$DIR/partes"
+      tmp=$(mktemp "$DIR/partes/.parcial.XXXXXX")
+      trap 'rm -f -- "$tmp"' EXIT
+      {
+        echo "Parte del $(date '+%F %H:%M') · avisos: ${#avisos[@]}"
+        if ((${#avisos[@]})); then printf 'AVISO: %s\n' "${avisos[@]}"; fi
+        printf '\n== Disco ==\n%s\n' "$discos"
+        printf '\nMemoria disponible: %s %% · carga 15 min: %s en %s núcleos\n' "$mem" "$carga" "$nucleos"
+        printf '\n== Errores en 24 h: %s; quiénes más ==\n%s\n' "$cuantos" "$quienes"
+        printf '\n== Los últimos 5 ==\n'
+        tail -n 5 <<<"$errores" | cut -c1-160
+      } >"$tmp"
+      final="$DIR/partes/$(date +%F_%H%M%S).txt"
+      ln -- "$tmp" "$final"
+      cat "$final"
+      if ((${#avisos[@]})) && command -v notify-send >/dev/null; then
+        notify-send "Parte: ${#avisos[@]} aviso(s)" "$final" || true
+      fi
+      ```
+      Tener avisos no es fallar: el script sale con 0. Sale distinto de 0 solo si no pudo armar el parte.
+    fuente: bash-ref
+  - id: s-probar
+    titulo: "Corrélo a mano y hacé saltar un aviso"
+    detalle: |-
+      ```
+      chmod +x informe.sh
+      ./informe.sh
+      LIM_DISCO=0 ./informe.sh | head -n 8
+      ls -l partes
+      ```
+      La primera corrida imprime el parte. La segunda tiene que mostrar una línea `AVISO: disco ...` por cada disco: así sabés que la alarma suena. En `partes` quedan dos archivos con permisos `-rw-------`: nadie más los lee. Pueden tener nombres de programas y mensajes internos, así que no los pegues en un foro sin mirar.
+      Si no sale el escritorio con una notificación, puede faltar `notify-send`: el parte está igual.
+  - id: s-aviso
+    titulo: "Que avise cuando no corrió o falló"
+    detalle: |-
+      Un parte que deja de llegar se parece a una semana tranquila. Guardá `avisar.sh`, que se usa cuando el script falla:
+      ```
+      #!/usr/bin/env bash
+      set -euo pipefail
+      DIR=${INFORME_DIR:-$HOME/informe}
+      mkdir -p "$DIR"
+      echo "$(date '+%F %T') el parte no se generó; ver: journalctl --user -u parte.service" >>"$DIR/FALLO"
+      command -v notify-send >/dev/null && notify-send "Falló el parte del equipo" || true
+      ```
+      Y `estado.sh`, que mira desde afuera si hay un parte reciente:
+      ```
+      #!/usr/bin/env bash
+      set -euo pipefail
+      DIR=${INFORME_DIR:-$HOME/informe}
+      shopt -s nullglob
+      partes=("$DIR"/partes/*.txt)
+      ((${#partes[@]})) || { echo "MAL: nunca se generó un parte"; exit 1; }
+      ultimo=${partes[-1]}
+      if [[ -f $DIR/FALLO && $DIR/FALLO -nt $ultimo ]]; then
+        echo "MAL: $(tail -n 1 "$DIR/FALLO")"; exit 1
+      fi
+      horas=$((($(date +%s) - $(stat -c %Y "$ultimo")) / 3600))
+      ((horas < 26)) || { echo "MAL: el último parte es de hace $horas horas"; exit 1; }
+      echo "bien: $ultimo"
+      head -n 8 "$ultimo"
+      ```
+  - id: s-unidades
+    titulo: "Escribí las tres unidades"
+    detalle: |-
+      Dentro de `unidades`. `parte.service`:
+      ```
+      [Unit]
+      Description=Parte diario del equipo
+      OnFailure=parte-fallo.service
+
+      [Service]
+      Type=oneshot
+      ExecStart=%h/informe/informe.sh
+      ```
+      `parte.timer`:
+      ```
+      [Unit]
+      Description=Parte diario, todos los días
+
+      [Timer]
+      OnCalendar=*-*-* 09:00:00
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+      ```
+      `parte-fallo.service`:
+      ```
+      [Unit]
+      Description=Aviso de que el parte falló
+
+      [Service]
+      Type=oneshot
+      ExecStart=%h/informe/avisar.sh
+      ```
+      `Persistent=true` hace que, si la PC estaba apagada a las 9, corra al volver. `OnFailure=` dispara el aviso cuando la unidad queda en `failed`.
+    fuente: timer
+  - id: s-activar
+    titulo: "Activalo y comprobá que corrió"
+    detalle: |-
+      Primero copiá las unidades sin pisar nada. Guardá esto como `instalar.sh` y corrélo con `bash instalar.sh`.
+      ```
+      set -eu
+      cd "$HOME/informe"
+      u="$HOME/.config/systemd/user"
+      mkdir -p "$u"
+      for f in parte.service parte.timer parte-fallo.service; do
+        if [ -e "$u/$f" ]; then echo "ya existe $u/$f: no lo piso"; exit 1; fi
+      done
+      cp unidades/parte.service unidades/parte.timer unidades/parte-fallo.service "$u/"
+      chmod +x informe.sh avisar.sh estado.sh
+      ```
+      Después:
+      ```
+      systemctl --user daemon-reload
+      systemctl --user enable --now parte.timer
+      systemctl --user start parte.service
+      systemctl --user list-timers parte.timer
+      ./estado.sh
+      ```
+      Estas órdenes de `systemctl` y la de `linger` salen del manual: **no activé las unidades** en una PC.
+      `list-timers` muestra la próxima corrida y `estado.sh` tiene que decir `bien`. El timer de usuario corre mientras tenés sesión; para que corra sin sesión abierta está `loginctl enable-linger`, que puede pedir permisos de administrador. Para sacarlo todo: `systemctl --user disable --now parte.timer`.
+    fuente: linger
+  - id: s-romper
+    titulo: "Rompé algo y mirá si te lo cuenta"
+    detalle: |-
+      Primero un servicio de prueba que falla a propósito. `systemd-run` crea una unidad temporal; no toca ninguno de tus servicios.
+      ```
+      systemd-run --user --unit=prueba-parte false
+      ./informe.sh | grep AVISO
+      systemctl --user reset-failed prueba-parte.service
+      ```
+      Tiene que aparecer `AVISO: servicio caído: prueba-parte.service`. Después rompé el parte mismo con un límite que no es un número:
+      ```
+      systemctl --user set-environment LIM_DISCO=roto
+      systemctl --user start parte.service
+      systemctl --user unset-environment LIM_DISCO
+      ./estado.sh
+      ```
+      Los dos scripts se probaron a mano (con un `systemctl` de mentira y `LIM_DISCO=roto`); el camino por systemd, no.
+      `start` devuelve error y `estado.sh` tiene que decir `MAL`, con la línea de `FALLO`. No dejes el `unset` para después: hasta que lo corras, todas las corridas fallan. Cerrá arrancando `parte.service` una vez más: `estado.sh` vuelve a `bien`.
+    fuente: unit
+  - id: s-revisar
+    titulo: "Pasale ShellCheck"
+    detalle: |-
+      ShellCheck lee el script sin ejecutarlo y marca comillas y trampas. Instalalo con el gestor de paquetes de tu distribución (en Ubuntu, el paquete `shellcheck`, que pide `sudo`) y corré:
+      ```
+      shellcheck informe.sh avisar.sh estado.sh instalar.sh
+      ```
+      Por cada aviso, abrí la página de su código (`SCxxxx`) y decidí: arreglar, o dejar un comentario que explique por qué no. Este código se corrió, pero **no se le pasó ShellCheck**: puede marcar algo.
+  - id: s-tres-dias
+    titulo: "Dejalo tres días y ajustá los límites"
+    detalle: |-
+      No toques nada tres días. Después mirá `ls ~/informe/partes`: tiene que haber un parte por día que la PC estuvo encendida. Leé los tres y hacete una pregunta por cada aviso: ¿hice algo por esto? Si la respuesta es no tres veces seguidas, subí ese límite o sacalo, porque una alarma que suena siempre se deja de mirar. Los límites van en el propio script.
+      Los partes se acumulan y el script no borra ninguno. Cuando quieras limpiar, miralos primero con `ls` y borrá a mano los viejos.
+listoCuando:
+  - Pasaron tres días y hay un parte por cada día que la PC estuvo encendida, sin que corrieras nada
+  - El servicio de prueba roto apareció con nombre en el parte
+  - Con el parte roto a propósito, `estado.sh` dijo `MAL`
+seguridad:
+  - "Corrélo con tu usuario, no como root, y no escribas claves dentro del script"
+  - Los partes pueden traer mensajes internos del sistema; quedan en tu máquina y no los pegues sin leerlos
+  - El script no envía nada afuera ni borra partes anteriores
+seguir:
+  - Guardar un renglón por día con disco y memoria en un CSV y graficar la tendencia
+  - Calcular en cuántos días se llena el disco a este ritmo, como la alerta por predicción del tema de monitoreo
+fuentes:
+  - id: timer
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: systemd.timer(5)
+    url: https://man7.org/linux/man-pages/man5/systemd.timer.5.html
+    ubicacion: "OnCalendar=, AccuracySec= y Persistent="
+  - id: journalctl
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: journalctl(1)
+    url: https://man7.org/linux/man-pages/man1/journalctl.1.html
+    ubicacion: "Descripción (quién lee qué) y opciones -p, -q, --since y --no-hostname"
+  - id: unit
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: systemd.unit(5)
+    url: https://man7.org/linux/man-pages/man5/systemd.unit.5.html
+    ubicacion: "OnFailure= y User Unit Search Path"
+  - id: linger
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: loginctl(1)
+    url: https://man7.org/linux/man-pages/man1/loginctl.1.html
+    ubicacion: "enable-linger"
+  - id: bash-ref
+    tipo: doc-oficial
+    autor: GNU Project (Linux man-pages)
+    titulo: bash(1)
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    ubicacion: "SHELL BUILTIN COMMANDS, set (-e, -u y pipefail)"
+fechaVerificacion: 2026-12-25
