@@ -351,7 +351,10 @@ export const propsSimSenal = z
   .superRefine((p, ctx) => {
     if (p.modo === 'modulacion' && p.tipo === 'am' && p.indice > 2) ctx.addIssue({ code: 'custom', path: ['indice'], message: 'en AM el índice llega hasta 2 (con más de 1 ya hay sobremodulación)' });
   });
-export const propsSimControl = z.strictObject({ ...base, modo: z.string().trim().min(1) });
+export const propsSimControl = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('lazo'), lazo: z.enum(['abierto', 'cerrado']).default('cerrado'), kp: num(0.1, 50).default(4), gananciaPlanta: num(0.1, 10).default(1), tauS: num(1, 60).default(10), referencia: num(0, 100).default(50), perturbacion: num(-20, 20).default(-10) }),
+  z.strictObject({ ...base, modo: z.literal('pid'), kp: num(0, 20).default(3), ki: num(0, 5).default(0.3), kd: num(0, 10).default(0), gananciaPlanta: num(0.1, 10).default(1), tauS: num(1, 20).default(10), retardoS: num(0, 5).default(2), limite: num(1, 20).default(10), antiWindup: z.boolean().default(true) }),
+]);
 
 export const ESQUEMAS_SIMULADORES = {
   SimFuncion: propsSimFuncion,

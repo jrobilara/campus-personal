@@ -376,12 +376,6 @@ describe('simuladores v2', () => {
   usos.push(['SimEscala', { consigna: 'x', unidad: 's', items: [1, 2, 3].map((v) => ({ nombre: `n${v}`, valor: v, f: 'ross' })) }]);
   usos.push(['SimLineaTiempo', { consigna: 'x', eventos: [1, 2, 3, 4].map((v) => ({ id: `e${v}`, anio: 1900 + v, titulo: 't', detalle: 'd', f: 'ross' })) }]);
   it('son 29 en el catálogo', () => expect(NOMBRES_SIMULADORES).toHaveLength(29));
-  it('SimControl: por ahora consigna y modo de texto (sus props llegan en un anexo)', () => {
-    for (const s of ['SimControl'] as const) {
-      expect(ESQUEMAS_SIMULADORES[s].safeParse({ consigna: 'x', modo: 'algo' }).success).toBe(true);
-      expect(ESQUEMAS_SIMULADORES[s].safeParse({ consigna: 'x' }).success).toBe(false);
-    }
-  });
   it('los 48 usos validan solo con los valores por defecto', () => {
     expect(usos).toHaveLength(48);
     for (const [nombre, props] of usos) {
