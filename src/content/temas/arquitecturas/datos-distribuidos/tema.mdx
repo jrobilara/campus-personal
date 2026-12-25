@@ -1,0 +1,265 @@
+---
+titulo: "Datos distribuidos: réplicas, particiones y consenso"
+area: arquitecturas
+orden: 6
+resumen: Qué se pierde cuando se cae una réplica, qué garantiza un quórum y qué no, cómo repartir datos entre nodos, por qué una transacción entre dos bases es difícil y qué resuelve Raft.
+materias:
+  - carrera: ing-informatica
+    codigo: "3641"
+    nombre: Bases de Datos Aplicada
+prerrequisitos:
+  - arquitecturas/resiliencia-y-cap
+  - analisis-datos/modelo-relacional
+nivel: avanzado
+minutos: 15
+fuentes:
+  - id: pg-standby
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: Log-Shipping Standby Servers
+    url: https://www.postgresql.org/docs/17/warm-standby.html
+    edicion: PostgreSQL 17
+    ubicacion: "§26.2.5 y §26.2.8"
+  - id: pg-failover
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: Failover
+    url: https://www.postgresql.org/docs/17/warm-standby-failover.html
+    edicion: PostgreSQL 17
+    ubicacion: "§26.3"
+  - id: pg-prepare
+    tipo: doc-oficial
+    autor: PostgreSQL Global Development Group
+    titulo: PREPARE TRANSACTION
+    url: https://www.postgresql.org/docs/17/sql-prepare-transaction.html
+    edicion: PostgreSQL 17
+  - id: vogels-eventual
+    tipo: articulo
+    autor: Werner Vogels
+    titulo: Eventually Consistent - Revisited
+    url: https://www.allthingsdistributed.com/2008/12/eventually_consistent.html
+    edicion: diciembre de 2008, versión del artículo de Communications of the ACM 52(1), 2009
+  - id: dynamo
+    tipo: articulo
+    autor: Giuseppe DeCandia y otros
+    titulo: "Dynamo: Amazon's Highly Available Key-value Store"
+    url: https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+    edicion: SOSP 2007
+    ubicacion: "§4"
+    academica: true
+  - id: cass-dynamo
+    tipo: doc-oficial
+    autor: Apache Cassandra
+    titulo: Dynamo (arquitectura de Cassandra)
+    url: https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html
+    edicion: documentación consultada el 2026-12-25
+    ubicacion: Data Versioning y Tunable Consistency
+  - id: cass-repair
+    tipo: doc-oficial
+    autor: Apache Cassandra
+    titulo: Read repair
+    url: https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html
+    edicion: documentación consultada el 2026-12-25
+  - id: gilbert-lynch
+    tipo: articulo
+    autor: Seth Gilbert y Nancy A. Lynch
+    titulo: Perspectives on the CAP Theorem
+    url: https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf
+    edicion: Computer (IEEE) 45(2), 2012
+    ubicacion: "§2"
+    academica: true
+  - id: mongo-clave
+    tipo: doc-oficial
+    autor: MongoDB
+    titulo: Choose a Shard Key
+    url: https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/
+    edicion: documentación consultada el 2026-12-25
+    ubicacion: Monotonically Changing Shard Keys
+  - id: cs186-2pc
+    tipo: curso-abierto
+    autor: UC Berkeley, CS 186
+    titulo: Note 16, Distributed Transactions
+    url: https://cs186berkeley.net/notes/note16/
+    ubicacion: Two-Phase Commit y Distributed Recovery
+    academica: true
+  - id: sagas
+    tipo: articulo
+    autor: Hector Garcia-Molina y Kenneth Salem
+    titulo: Sagas
+    url: https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf
+    edicion: ACM SIGMOD 1987
+    ubicacion: "§1"
+    academica: true
+  - id: azure-outbox
+    tipo: doc-oficial
+    autor: Microsoft
+    titulo: Transactional Outbox pattern with Azure Cosmos DB
+    url: https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos
+    edicion: documentación consultada el 2026-12-25
+  - id: raft
+    tipo: articulo
+    autor: Diego Ongaro y John Ousterhout
+    titulo: In Search of an Understandable Consensus Algorithm (versión extendida)
+    url: https://raft.github.io/raft.pdf
+    edicion: USENIX ATC 2014; versión extendida del 20 de mayo de 2014
+    academica: true
+  - id: lamport-relojes
+    tipo: articulo
+    autor: Leslie Lamport
+    titulo: Time, Clocks, and the Ordering of Events in a Distributed System
+    url: https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+    edicion: Communications of the ACM 21(7), 1978
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La foto que va y vuelve">
+
+Un usuario cambia su foto de perfil. Recarga y ve la vieja. Recarga otra vez y ve la nueva. Una tercera, y vuelve la vieja. No hay errores en los registros y la base principal tiene la nueva. (Caso ilustrativo.)
+
+Detrás hay tres copias de los datos, y cada recarga puede caer en una distinta.
+
+¿Qué tendría que prometer el sistema para que eso no pase, y cuánto cuesta prometerlo?
+
+</CasoReal>
+
+<Intuicion>
+
+Copiar datos en varias máquinas sirve para seguir andando cuando una se rompe. El precio es que las copias no cambian en el mismo instante, y hay que decidir qué pasa en el medio.
+
+<Analogia titulo="Tres carteleras">
+
+Un club tiene tres carteleras con el horario de la cancha. Si el encargado cambia una y avisa "listo" antes de ir a las otras, termina rápido, pero quien mira otra ve el horario viejo. Si recién avisa cuando cambió las tres, nadie ve algo viejo después del aviso, pero con una cartelera trabada no puede avisar nunca. Y mientras está caminando de una a otra, dos socios pueden ver cosas distintas.
+
+</Analogia>
+
+<SimFlujo
+  modo="sincrono-vs-asincrono"
+  titulo="Esperar a la réplica o no esperarla"
+  consigna="Leé A como la base principal y B como la réplica. Encendé 'Servicio B caído', apretá Adelantar 10 s dos veces y compará errores, espera y pendientes en los dos carriles."
+/>
+
+Arriba (replicación síncrona) cada escritura espera a B: con B caído hay errores y esperas largas. Abajo (asíncrona) se contesta en unos 160 ms y lo que falta copiar se acumula. La analogía termina en la cola: acá es una pieza aparte, y en una base asíncrona lo pendiente está **solo en la principal**. Si esa máquina se pierde, se pierde con ella.
+
+</Intuicion>
+
+<Formal>
+
+### Con líder
+
+Las escrituras van a un líder que las envía a las réplicas. En PostgreSQL la replicación es asíncrona por defecto: un commit confirmado puede no haber llegado a la réplica, y al promoverla se pierde en proporción al retraso<Cita f="pg-standby" loc="§26.2.8" />. La síncrona espera a que la réplica tenga el registro en disco; eso no alcanza para **leerlo** allí, para lo que hace falta `remote_apply`. Y si las réplicas síncronas requeridas no responden, los commits quedan esperando<Cita f="pg-standby" loc="§26.2.8" />. Promover una réplica exige además impedir que el líder viejo vuelva creyéndose líder: dos principales terminan en pérdida de datos<Cita f="pg-failover" />.
+
+La réplica tampoco es un backup: un borrado equivocado se copia igual que cualquier otro cambio.
+
+Dos garantías que el usuario nota: **leer lo que uno escribió** (*read-your-writes*) y **lecturas monótonas** (no ver algo más viejo que lo ya visto). Una forma de lograrlas es atender la sesión siempre en el mismo servidor, o recordar la última versión vista<Cita f="vogels-eventual" />.
+
+### Varios líderes o ninguno
+
+Con más de un nodo que acepta escrituras, dos pueden cambiar lo mismo a la vez. Cassandra resuelve cada columna con "gana la última marca de tiempo", así que depende de tener los relojes sincronizados<Cita f="cass-dynamo" loc="Data Versioning" />. Dynamo en cambio registra con relojes vectoriales qué versión desciende de cuál, y si hay ramas se las devuelve a la aplicación<Cita f="dynamo" loc="§4.4" />.
+
+```text
+  t=10.0s 'foto A' con marca 15.0: queda 'foto A'     <- ese nodo adelanta 5 s
+  t=12.0s 'foto B' con marca 12.0: queda 'foto A'     <- se escribió después y se perdió
+```
+
+Lamport mostró que entre máquinas solo hay un orden parcial de "pasó antes", dado por la causalidad (los mensajes); los relojes lógicos lo respetan sin mirar la hora<Cita f="lamport-relojes" />.
+
+### Quórum
+
+De `N` réplicas, se espera confirmación de `W` al escribir y respuesta de `R` al leer. Si `R + W > N`, los dos conjuntos se cruzan en al menos una<Cita f="vogels-eventual" />.
+
+| N = 3 | Escribir aguanta | Leer aguanta | ¿Se cruzan? |
+|---|---|---|---|
+| W=3, R=1 | 0 caídas | 2 | sí |
+| W=2, R=2 | 1 | 1 | sí |
+| W=1, R=3 | 2 | 0 | sí |
+| W=1, R=1 | 2 | 2 | no |
+
+La promesa útil es angosta: **una lectura que empieza después de confirmada la escritura ve esa versión** (o una posterior). Vale si el conjunto de réplicas es fijo y estricto, ninguna olvida lo que confirmó, no hay escrituras concurrentes y las versiones se comparan bien. Dynamo usa un quórum "flojo" (*sloppy*): escribe en los primeros `N` nodos sanos, que pueden no ser los de siempre, y el cruce deja de estar garantizado<Cita f="dynamo" loc="§4.6" />.
+
+Aun así no es **linealizable** (comportarse como una sola copia<Cita f="gilbert-lynch" loc="§2" />). Simulé una escritura que va llegando a tres réplicas mientras se hacen dos lecturas seguidas (Python 3.12.3, 20.000 pruebas por semilla, semillas 1 a 5):
+
+```text
+[lecturas que retroceden] [lecturas viejas después del "listo"]
+W=1 R=1 reparar=no: [1038, 1034, 1036, 1136, 1021] [5808, 5830, 5853, 5805, 5785]
+W=2 R=2 reparar=no: [420, 444, 429, 458, 409] [0, 0, 0, 0, 0]
+W=2 R=2 reparar=sí: [0, 0, 0, 0, 0] [0, 0, 0, 0, 0]
+W=3 R=1 reparar=no: [1038, 1034, 1036, 1136, 1021] [0, 0, 0, 0, 0]
+W=3 R=1 reparar=sí: [0, 0, 0, 0, 0] [0, 0, 0, 0, 0]
+```
+
+Con `W=2 R=2` nunca se lee viejo después del "listo", y sin embargo cientos de veces la segunda lectura ve **menos** que la primera. "Reparar" es escribir la versión nueva en `W` réplicas antes de contestar la lectura; Cassandra lo hace para que dos lecturas de quórum no retrocedan<Cita f="cass-repair" />. Un cero en una simulación no demuestra nada en general, y con varios escritores hace falta más que esto.
+
+Otra letra chica: la escritura se manda a todas y `W` solo dice cuántas respuestas se esperan<Cita f="cass-dynamo" loc="Tunable Consistency" />. Una escritura que "falló" por no llegar a `W` puede haber quedado en alguna réplica.
+
+<Profundizar titulo="El programa: quorum.py">
+
+```python
+"""N=3 réplicas, sin líder, sin reloj global: cada réplica guarda (versión, valor).
+Una escritura va llegando a las réplicas en momentos distintos; mientras tanto se hacen dos lecturas,
+una después de la otra. ¿Puede la segunda ver algo más viejo que la primera?"""
+import random, sys
+
+N = 3
+
+
+def prueba(azar, w, r, reparar):
+    version = [1] * N                      # las tres arrancan con la versión 1
+    llega = azar.sample(range(1, 100), N)  # instante en que la versión 2 llega a cada réplica
+
+    def aplicar(ahora):
+        for i in range(N):
+            if llega[i] <= ahora:
+                version[i] = 2
+
+    def leer(ahora):
+        aplicar(ahora)
+        elegidas = azar.sample(range(N), r)
+        visto = max(version[i] for i in elegidas)
+        if reparar:                        # antes de contestar, lo deja escrito en w réplicas
+            tengan = [i for i in range(N) if version[i] >= visto]
+            faltan = [i for i in range(N) if version[i] < visto]
+            for i in azar.sample(faltan, max(0, w - len(tengan))):
+                version[i] = visto
+        return visto
+
+    t1, t2 = sorted(azar.sample(range(0, 101), 2))
+    antes, despues = leer(t1), leer(t2)
+    confirmada = sorted(llega)[w - 1]      # el escritor recibe el "listo" acá
+    vieja = leer(max(confirmada, t2) + 0) == 1  # una tercera lectura, posterior al "listo"
+    return antes > despues, vieja
+
+
+def correr(w, r, reparar, semilla, veces=20000):
+    azar = random.Random(semilla)
+    casos = [prueba(azar, w, r, reparar) for _ in range(veces)]
+    return sum(c[0] for c in casos), sum(c[1] for c in casos)
+
+
+if __name__ == "__main__":
+    print("20000 pruebas por semilla (1 a 5): [retrocesos] [lecturas viejas después del listo]")
+    for w, r, reparar in [(1, 1, False), (2, 2, False), (2, 2, True), (3, 1, False), (3, 1, True)]:
+        fila = [correr(w, r, reparar, s) for s in range(1, 6)]
+        print(f"W={w} R={r} reparar={'sí' if reparar else 'no'}: "
+              f"{[f[0] for f in fila]} {[f[1] for f in fila]}")
+```
+
+</Profundizar>
+
+### Particionar
+
+Replicar copia todo; **particionar** (*sharding*) reparte. Por **rango**, las consultas por intervalo son baratas, pero una clave que solo crece (la fecha, un id correlativo) manda todas las altas al mismo nodo<Cita f="mongo-clave" />. Por **hash** se reparte mejor y se pierde el orden. Con `hash % nodos`, agregar un nodo mueve casi todo; el **hash consistente** ubica nodos y claves en un anillo, y los nodos virtuales emparejan la carga<Cita f="dynamo" loc="§4.2" />. Con 100.000 claves, de 4 a 5 nodos, mi script movió el 80 % con módulo y el 17 % con un anillo de 100 puntos por nodo.
+
+### Transacciones entre nodos
+
+La **confirmación en dos fases** (2PC): el coordinador pide preparar; cada participante deja asentado en disco que puede y vota; con todos los sí, el coordinador asienta la decisión y la comunica. Si cae después de los votos y antes de avisar, los participantes quedan bloqueados<Cita f="cs186-2pc" />, y una transacción preparada sigue reteniendo sus bloqueos<Cita f="pg-prepare" />.
+
+La **saga** parte el trabajo en transacciones locales, cada una con una compensación que lo deshace a nivel del negocio<Cita f="sagas" loc="§1" />. No aísla: otros ven los pasos intermedios. El **outbox** guarda el dato y el evento en la misma transacción local y otro proceso publica; la entrega es al menos una vez, así que quien consume tiene que ser idempotente<Cita f="azure-outbox" />.
+
+### Consenso: Raft
+
+Sirve para que un grupo acuerde una misma secuencia de operaciones. Sus hipótesis: los nodos fallan deteniéndose y pueden volver con lo guardado en disco, **no mienten** (no son bizantinos); la red puede demorar, perder, duplicar o reordenar. La seguridad no depende de los tiempos; para **avanzar** hace falta una mayoría viva y comunicada: con 5 nodos, 3<Cita f="raft" loc="§2" />. Hay como mucho un líder por mandato, se elige por mayoría con temporizadores al azar, y solo gana quien tiene las entradas confirmadas<Cita f="raft" loc="§5.2 y §5.4" />.
+
+Para leer sin datos viejos, el líder primero comprueba con una mayoría que sigue siéndolo. Y si cae después de confirmar y antes de contestar, el cliente reintenta: hace falta un número de serie por pedido para no ejecutarlo dos veces<Cita f="raft" loc="§8" />. Es la clave de idempotencia del tema anterior.
+
+</Formal>

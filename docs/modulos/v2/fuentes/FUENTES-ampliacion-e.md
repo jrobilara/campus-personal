@@ -20,6 +20,25 @@
 
 Código: Python 3.12.3, stdlib, servidor en 127.0.0.1. Corridos: la demo, los cuatro pasos con curl, el 409 con dos pedidos y una variante con sqlite3 para el problema de la transacción. Las salidas de paginación salen de un script propio. Simulador: esperas calculadas con `flujo/sincrono.ts`. Inventados: caso, facturas, fichas y montos.
 
+## datos-distribuidos
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Asíncrona por defecto y pérdida; síncrona; remote_apply; commits que esperan. | Formal, práctica, trivia | pg-standby | §26.2.8 | Página de PostgreSQL 17 leída. |
+| 2 | Dos principales: hay que aislar al viejo (STONITH). | Formal, caso | pg-failover | §26.3 | Leída. |
+| 3 | R+W>N, leer lo propio, lecturas monótonas, sesiones. | Formal, práctica | vogels-eventual | Client/Server-side Consistency | Leída. |
+| 4 | LWW depende de relojes; escrituras a todas, W solo espera; quórums que se cruzan. | Formal | cass-dynamo | Data Versioning, Tunable Consistency | Leída. |
+| 5 | Lectura con reparación bloqueante: lecturas de quórum monótonas. | Formal | cass-repair | Expectation of Monotonic Quorum Reads | Leída. |
+| 6 | Relojes vectoriales, quórum flojo, hinted handoff, anillo y nodos virtuales. | Formal, trivia | dynamo | §4.2, §4.4, §4.6 | PDF leído (§4.5 para R+W>N "tipo quórum"). |
+| 7 | Consistencia atómica = como un solo servidor. | Formal | gilbert-lynch | §2 | La misma fuente y sección del tema resiliencia-y-cap; no la volví a abrir. |
+| 8 | Clave creciente concentra altas. | Formal | mongo-clave | Monotonically Changing Shard Keys | Leída. |
+| 9 | 2PC y bloqueo si cae el coordinador; preparada retiene bloqueos. | Formal, práctica | cs186-2pc, pg-prepare | nota 16; Description | Leídas. |
+| 10 | Saga y compensación; sin aislamiento (inferido de que libera antes). | Formal, práctica | sagas | §1 | PDF leído (introducción). |
+| 11 | Outbox y entrega al menos una vez. | Formal, trivia | azure-outbox | Context and problem y nota de duplicados | Leída. |
+| 12 | Hipótesis de Raft, mayoría, elección, lecturas, números de serie. | Formal, práctica | raft | §2 (propiedades), §5, §8 | PDF leído. |
+| 13 | "Pasó antes" es un orden parcial. | Formal, trivia | lamport-relojes | primeras secciones | PDF leído. |
+
+Simulaciones (Python 3.12.3): quorum.py (semillas 1 a 5, unos 13 s), anillo y el ejemplo de relojes. El modelo es propio y simplificado: una sola escritura, sin fallas. No abrí el libro de Kleppmann y no lo cito. Simulador: `flujo/sincrono.ts`.
+
 ## Pedidos al director
 - apis: prerrequisito `redes-seguridad/http-y-tls` no está en esta rama (queda como dice el plan).
 - apis: 3653 (candidata) omitida: sus contenidos mínimos no nombran APIs.
