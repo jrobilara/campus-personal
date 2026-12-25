@@ -91,3 +91,21 @@ Si el revisor contesta al azar, las dos llamadas pueden diferir y no hay contrad
 - m3: "según GCHQ".
 - m4: Rejewski a la cabeza, en tarjeta y línea de tiempo (`aw-enigma` lo nombra en el quiebre de diciembre de 1932).
 - m5, m6, m7: textos aplicados.
+
+## Cierre de ronda 2 (2026-12-25, `git diff 61f319e..ff1e927`)
+
+Releí solo lo cambiado. Abrí en esta ronda la nota de la Universidad de Manchester (con `curl`, fechada en septiembre de 2009) y releí el pasaje de la condena en la biografía de la SEP. `chk.py`: 1358 palabras, sin campos YAML cortados; `practica.yaml` se lee sin error.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| G1 fecha de la Bombe | cerrado | La línea de tiempo separa marzo (Turing) y agosto (con el tablero de Welchman), como TNMOC (ronda 1). |
+| M1 cita de `termina` | cerrado | «clases 8 y 9», en las dos frases. |
+| m1 título y fuente de la condena | cerrado | La SEP dice que fue arrestado por una relación con un hombre, que aceptó el estrógeno para no ir preso y que quedó inhabilitado para el trabajo criptográfico secreto. Sostiene el detalle entero. |
+| m2 disculpa e indultos | cerrado | El texto («el primer ministro Gordon Brown pidió perdón en nombre del gobierno británico») no dice más que la nota: «on behalf of the British government (…) we're sorry». El enlace de number10 no se abrió. |
+| m3 «según GCHQ» | cerrado | Texto atribuido. |
+| m4 Rejewski | cerrado | Tarjeta y línea de tiempo. |
+| m5 determinismo y tesis | cerrado | Texto aplicado. |
+| m6 opción del juego | cerrado | «la tome por una persona». |
+| m7 `p-tu-revisor` | cerrado | Pide no ejecutar `p` y contestar siempre lo mismo. |
+
+**Estado del tema: APROBADO · 0 abiertos**
