@@ -19,7 +19,7 @@ materiales:
   - { nombre: "PC en desuso de 64 bits con 8 GB de RAM o más", nota: "Sin abrirla. Su disco se borra entero" }
   - { nombre: "Pendrive de 8 GB o más, vacío", nota: "Se borra al grabar el instalador" }
   - { nombre: "Cable de red hasta el router" }
-  - { nombre: "Disco externo o lugar en otra PC, para las copias" }
+  - { nombre: "Disco externo ya formateado, para las copias" }
   - { nombre: "Enchufe medidor comercial que marque W y kWh", opcional: true }
 prerrequisitos:
   - Instalar Linux y manejarte en la terminal
@@ -28,7 +28,7 @@ pasos:
   - id: s-instalar
     titulo: "Copiá lo que haya e instalá en el disco correcto"
     detalle: |-
-      Instalar **borra todo el disco** de la PC vieja. Antes copiá a otro equipo lo que tenga (fotos, documentos, claves del navegador, licencias) y abrí algo allá. Anotá marca, modelo y tamaño del disco, y activá la virtualización (VT-x o AMD-V) en el BIOS. No abras la fuente ni el gabinete.
+      Instalar **borra todo el disco** de la PC vieja. Antes copiá a otro equipo lo que tenga (fotos, documentos, claves del navegador, licencias) y abrí algo allá. Preguntá si alguien más la usó. Después, no guardes en el laboratorio datos que no tengas en otro lado. Anotá marca, modelo y tamaño del disco, y activá la virtualización (VT-x o AMD-V) en el BIOS. No abras la fuente ni el gabinete.
       De `releases.ubuntu.com` bajá Ubuntu Server 24.04 con `SHA256SUMS` y `SHA256SUMS.gpg`:
       ```
       gpgv --keyring /usr/share/keyrings/ubuntu-archive-keyring.gpg SHA256SUMS.gpg SHA256SUMS
@@ -217,7 +217,7 @@ pasos:
       sudo mount /dev/sdXN /mnt/copias
       findmnt /mnt/copias && sudo touch /mnt/copias/.destino-backup
       ```
-      La marca se crea solo con el disco montado. Para que monte al reiniciar: `sudo cp -n /etc/fstab /etc/fstab.antes`, sumá `UUID=EL_TUYO /mnt/copias auto nofail 0 0` y probá con `sudo findmnt --verify`. `~/lab/otro-disco.sh` compara discos físicos:
+      La marca se crea solo con el disco montado. Para que monte al reiniciar: `sudo cp -n /etc/fstab /etc/fstab.antes`, sumá `UUID=EL_TUYO /mnt/copias auto nofail 0 0` y probá con `sudo findmnt --verify` (sin renglones `[E]`) y con `sudo umount /mnt/copias && sudo mount /mnt/copias && findmnt /mnt/copias`. Si algo falla, `sudo cp /etc/fstab.antes /etc/fstab` y no reinicies hasta arreglarlo. `~/lab/otro-disco.sh` compara discos físicos:
       ```
       #!/usr/bin/env bash
       # otro-disco.sh DESTINO ARCHIVO : sale bien solo si son discos distintos
@@ -231,7 +231,7 @@ pasos:
   - id: s-backup
     titulo: "Copia de una máquina, apagada"
     detalle: |-
-      Antes, dejá en `servicios` un archivo con la fecha. Se apaga, copia y prende. Sin VM real.
+      Dejá en `servicios` un archivo con la fecha. `~/lab/respaldar-vm.sh` (sin probar con VM real):
       ```
       #!/usr/bin/env bash
       set -euo pipefail
@@ -260,7 +260,7 @@ pasos:
       Sacá una copia (`sudo bash respaldar-vm.sh servicios /mnt/copias`), apagá la original (`sudo virsh shutdown servicios`) y restaurá con:
       ```
       #!/usr/bin/env bash
-      # sudo ./probar-restauracion.sh COPIA
+      # sudo bash probar-restauracion.sh COPIA
       set -euo pipefail
       export LC_ALL=C LIBVIRT_DEFAULT_URI=${LIBVIRT_DEFAULT_URI:-qemu:///system}
       DISCOS=${DISCOS:-/var/lib/libvirt/images}

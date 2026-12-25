@@ -81,3 +81,8 @@ Nuevos:
 - **H7 (menor):** sin escritorio gráfico, `gpg -d … | tar` no llegó a pedir la frase (probado); con `loopback` la pide y restaura. En escritorio no lo probé. En `s-restaurar-2`, actual `gpg -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -` → nuevo `gpg --pinentry-mode loopback -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -`.
 
 Estado del tema: OBSERVADO · 2 abiertos (menores H6 y H7)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto del verificador (acortado donde se pasaba del tope).
+
+Estado del tema: APROBADO · 0 abiertos

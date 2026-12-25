@@ -49,3 +49,8 @@ Sobre `aa22a46` (2026-12-25). `grabar.sh` con `lsblk` y `dd` falsos: `RM=1` lleg
 - **H6 (menor):** un disco o tarjeta que se declare extraíble, de menos de 129 GB, pasa igual, y el texto no lo dice. En `s-script`, actual «No reconocen todo: leé modelo y etiquetas.» → nuevo «Un disco o una tarjeta que se declare extraíble pasa igual, aunque tenga tus fotos: antes de escribir `BORRAR`, leé modelo, tamaño y etiquetas.»
 
 Estado del tema: OBSERVADO · 1 abierto (menor H6)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto del verificador (acortado donde se pasaba del tope).
+
+Estado del tema: APROBADO · 0 abiertos

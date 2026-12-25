@@ -45,12 +45,12 @@ pasos:
       ```
       Escribí también quién puede cambiar una prioridad y con qué motivo, qué pasa si un plazo no se cumple (sin consecuencia es un objetivo, no un acuerdo) y cuándo se avisa al usuario. Decidilo **antes** de mirar datos.
   - id: s-generar-1
-    titulo: "Generá los datos, parte 1: base y equipos"
+    titulo: "Generá los datos, parte 1: la base"
     detalle: |-
       `generar.py` no pisa bases.
       ```
       # generar.py mesa.db
-      import heapq, random, sqlite3, sys
+      import heapq, random, sqlite3, sys, time
 
       if len(sys.argv) != 2:
           sys.exit("uso: python3 generar.py mesa.db")
@@ -67,18 +67,20 @@ pasos:
       CREATE TABLE tickets(id INTEGER PRIMARY KEY, llegada INT, respuesta INT, resuelto INT,
         equipo TEXT, sintoma TEXT, servicio TEXT, tipo TEXT, prioridad INT, reabierto INT);
       CREATE TABLE atencion(ticket INT PRIMARY KEY, articulo TEXT, alcanzo TEXT, nota TEXT);""")
-      for n in range(1, 41):
-          fin = f"{az.choice((2026, 2027, 2027))}-{az.randint(1, 12):02}-01"
-          sector = ("ventas", "depósito", "administración", "soporte")[n % 4]
-          db.execute("INSERT INTO equipos VALUES(?,?,?,?)",
-                     (f"EQ-{n:02}", f"persona-{n:02}", sector, fin))
       ```
     fuente: py-sqlite
   - id: s-generar-2
-    titulo: "Parte 2: llegadas al azar y una fila con prioridad"
+    titulo: "Parte 2: equipos y llegadas al azar"
     detalle: |-
-      A continuación. Las llegadas son al azar, en promedio una cada 81 minutos.
+      A continuación. Las garantías se cuentan desde el mes en que lo corrés. Las llegadas son al azar, en promedio una cada 81 minutos.
       ```
+      anio, mes = time.localtime()[:2]
+      for n in range(1, 41):
+          m = anio * 12 + mes + az.choice((0, 1, 1)) * 12 + az.randint(1, 12) - 13
+          fin = f"{m // 12}-{m % 12 + 1:02}-01"
+          sector = ("ventas", "depósito", "administración", "soporte")[n % 4]
+          db.execute("INSERT INTO equipos VALUES(?,?,?,?)",
+                     (f"EQ-{n:02}", f"persona-{n:02}", sector, fin))
       tickets, minuto = [], 0.0
       for i in range(1, 201):
           minuto += az.expovariate(1 / 81)

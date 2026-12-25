@@ -64,3 +64,8 @@ for n in range(1, 41):
 Probado aparte: con fecha de hoy da las mismas 40 fechas y no mueve el resto del azar, así que las demás cifras no cambian; con 2029 quedan relativas a ese año.
 
 Estado del tema: OBSERVADO · 1 abierto (menor H4)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto del verificador (acortado donde se pasaba del tope). Para respetar el tope del paso, los equipos pasaron a la parte 2 y la cuenta de fechas se abrevió: la base generada es idéntica a la anterior.
+
+Estado del tema: APROBADO · 0 abiertos

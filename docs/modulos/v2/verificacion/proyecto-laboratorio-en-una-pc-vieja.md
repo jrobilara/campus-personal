@@ -63,3 +63,8 @@ Nuevos:
 - **H13 (menor):** los materiales ofrecen «o lugar en otra PC» y `otro-disco.sh` rechaza un destino en red. Actual «Disco externo o lugar en otra PC, para las copias» → nuevo «Disco externo ya formateado, para las copias».
 
 Estado del tema: OBSERVADO · 5 abiertos (1 medio: H9; menores H10 a H13)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto del verificador (acortado donde se pasaba del tope).
+
+Estado del tema: APROBADO · 0 abiertos

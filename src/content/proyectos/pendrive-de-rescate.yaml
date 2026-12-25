@@ -60,7 +60,7 @@ pasos:
   - id: s-script
     titulo: "Opcional: grabar por terminal, con frenos"
     detalle: |-
-      Con frenos, en `grabar.sh`:
+      En `grabar.sh`, con frenos:
       ```
       #!/usr/bin/env bash
       # sudo bash grabar.sh IMAGEN.iso /dev/sdX    BORRA TODO el pendrive
@@ -85,7 +85,7 @@ pasos:
       [[ $resp == "BORRAR ${dev##*/}" ]] || fallar "sin confirmación; no toqué nada"
       dd if="$iso" of="$dev" bs=4M conv=fsync status=progress
       ```
-      No reconocen todo: leé modelo y etiquetas.
+      Un disco o tarjeta que se declare extraíble pasa igual, aunque tenga tus fotos: antes de confirmar, leé modelo, tamaño y etiquetas.
     fuente: ubuntu-usb
   - id: s-llave
     titulo: "Antes de tocar un arranque: la llave de cifrado"

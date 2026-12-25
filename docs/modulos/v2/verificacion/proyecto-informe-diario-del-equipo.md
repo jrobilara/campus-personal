@@ -32,3 +32,8 @@ Sobre `b8ea432` (2026-12-25). Armado de nuevo, `HOME` temporal. `instalar.sh` co
 - **H3 (menor): no se dice cómo comprobar el criterio nuevo.** Cambiar `INFORME_DIR` no sirve (busca ahí `estado.sh`). En `s-vigia`, antes de «Si lo que falla es systemd de usuario», agregar: «Para probarlo, apartá los partes un momento: `mv ~/informe/partes ~/informe/aparte; ~/informe/vigia.sh; mv ~/informe/aparte ~/informe/partes`. Tiene que decir `MAL`.»
 
 Estado del tema: OBSERVADO · 1 abierto (menor H3)
+
+## Cierre final (2026-12-25, director)
+Lo que quedaba, aplicado con el texto del verificador (acortado donde se pasaba del tope).
+
+Estado del tema: APROBADO · 0 abiertos

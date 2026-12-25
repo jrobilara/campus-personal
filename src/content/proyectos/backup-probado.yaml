@@ -145,7 +145,7 @@ pasos:
         fallar "lo restaurado NO coincide"
       echo "coincide: $(find "$nueva" -type f | wc -l) archivos en $((SECONDS - inicio)) s"
       ```
-      En el papel anotá cómo abrir sin el script: entrá a una carpeta nueva y vacía y corré `gpg -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -` (pide la frase).
+      En el papel anotá cómo abrir sin el script: entrá a una carpeta nueva y vacía y corré `gpg --pinentry-mode loopback -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -` (pide la frase).
     fuente: gpg
   - id: s-practicar
     titulo: "Practicá con datos inventados, perdelos y recuperalos"
@@ -190,7 +190,7 @@ pasos:
       PAPEL=1 bash ~/respaldo/restaurar.sh "/media/TU_USUARIO/NOMBRE/respaldos/copias/FECHA" ~/prueba-vuelta
       diff -r "$HOME/Documentos" ~/prueba-vuelta && echo IGUALES
       ```
-      Si no abre, las copias dependen solo de la notebook: corregí el papel, o elegí otra frase y hacé una copia nueva. Si no hay lugar para restaurar, probá al menos `gpg --no-symkey-cache --pinentry-mode loopback -d ".../copias/FECHA/sumas.gpg" >/dev/null && echo "EL PAPEL ABRE"`.
+      Si te equivocaste al tipear, repetí con otro nombre (`~/prueba-vuelta-2`). Si con la frase del papel no abre, las copias dependen solo de la notebook: corregí el papel, o elegí otra frase y hacé una copia nueva. Si no hay lugar para restaurar, probá al menos `gpg --no-symkey-cache --pinentry-mode loopback -d ".../copias/FECHA/sumas.gpg" >/dev/null && echo "EL PAPEL ABRE"`.
       Anotá los minutos (tu RTO, sin contar conseguir una PC). Las diferencias deben explicarse por lo que tocaste después. Los enlaces simbólicos no entran en las sumas. `~/prueba-vuelta` está sin cifrar: borrala al terminar, mirando que no sea el original.
   - id: s-diario
     titulo: "Que corra sola y que avise"
