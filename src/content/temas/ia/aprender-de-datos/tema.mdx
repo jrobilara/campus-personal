@@ -71,6 +71,12 @@ fuentes:
     url: https://scikit-learn.org/1.7/modules/clustering.html
     edicion: "1.7"
     ubicacion: "K-means"
+  - id: google-ml-intro
+    tipo: doc-oficial
+    autor: Google for Developers
+    titulo: "Introduction to Machine Learning: What is Machine Learning?"
+    url: https://developers.google.com/machine-learning/intro-to-ml/what-is-ml
+    ubicacion: "Unsupervised learning; Reinforcement learning"
   - id: google-sesgos
     tipo: doc-oficial
     autor: Google for Developers
@@ -103,9 +109,9 @@ No tiene un reglamento, pero después de ver miles de casos huele cuál cliente 
 
 Tres familias, según qué le das:
 
-- **Supervisado:** ejemplos con su respuesta. Si la respuesta es una categoría es **clasificación**; si es un número, **regresión**<Cita f="cornell-intro" loc="Label spaces" />.
-- **No supervisado:** datos sin respuesta; buscás estructura, por ejemplo grupos de clientes parecidos.
-- **Por refuerzo** (*reinforcement learning*): un agente prueba acciones y recibe premios o castigos. Este tema no entra ahí.
+- **Supervisado:** ejemplos con su respuesta. Si la respuesta es una categoría es **clasificación**; si es un número, **regresión**<Cita f="cornell-intro" loc="Examples of Label Spaces" />.
+- **No supervisado:** datos sin respuesta; buscás estructura, por ejemplo grupos de clientes parecidos<Cita f="google-ml-intro" loc="Unsupervised learning" />.
+- **Por refuerzo** (*reinforcement learning*): un agente prueba acciones y recibe premios o castigos<Cita f="google-ml-intro" loc="Reinforcement learning" />. Este tema no entra ahí.
 
 "Aprender" suele ser achicar un número que mide cuánto se equivoca el modelo: la **función de pérdida** (*loss*). Cero es acertar todo en esos datos<Cita f="cornell-intro" loc="Loss Functions" />. Acá la pérdida es el error cuadrático de una recta con un solo peso:
 
@@ -118,11 +124,11 @@ Tres familias, según qué le das:
   tasa={0.1}
 />
 
-Lo que tenés que notar: con la tasa chica, w se arrima al mínimo (cerca de 1,97). Con la tasa demasiado grande, cada paso se pasa de largo y la pérdida crece.
+Lo que tenés que notar: con la tasa chica, w se arrima al mínimo (cerca de 1,97): con 10 pasos llegás a 2,13 y sigue bajando. Con la tasa demasiado grande, cada paso se pasa de largo y la pérdida crece.
 
 <Ojo titulo="Antes de festejar, poné una línea de base">
 
-Si de 400 clientes se van 123, decir siempre "se queda" acierta el 69 %. Un modelo que no le gane a eso no aporta nada. La **línea de base** (*baseline*) es el predictor tonto que hay que superar: la categoría más común, o el promedio si predecís un número<Cita f="cornell-knn" loc="Best constant predictor" />.
+Si de 400 clientes se van 123, decir siempre "se queda" acierta el 69 %. Si tu modelo no le gana a eso en exactitud, todavía no demostraste que sirva: puede servir por otro lado (ordenar a quién llamar primero, por ejemplo), y eso se mide con otra métrica, como vas a ver en el tema siguiente. La **línea de base** (*baseline*) es el predictor tonto que hay que superar en la métrica que te importa: para la exactitud, la categoría más común; si predecís un número con error cuadrático, el promedio<Cita f="cornell-knn" loc="Best constant predictor" />.
 
 </Ojo>
 
@@ -157,7 +163,7 @@ Para decidir hace falta un **umbral** (*threshold*): "si $p \ge 0{,}5$, llamalo"
 
 Que una salida esté entre 0 y 1 no la vuelve una probabilidad confiable. Un clasificador está **calibrado** si, entre los casos a los que les puso 0,8, alrededor del 80 % termina siendo positivo. La regresión logística suele salir bastante bien calibrada cuando el modelo se ajusta a los datos; otros modelos, menos<Cita f="skl-calibracion" />.
 
-Ajusté una sobre 600 clientes **inventados** (el generador está en el código de más abajo): el peso de "reclamos" dio 0,85, o sea que cada reclamo más multiplica las chances de baja por $e^{0{,}85} \approx 2{,}33$, con lo demás fijo. Eso sirve para predecir. No prueba que evitar un reclamo evite una baja, por lo mismo que viste en [correlación y causa](/campus-personal/analisis-datos/regresion-y-causalidad/)<Cita f="skl-coeficientes" loc="causality" />.
+Ajusté una sobre 600 clientes **inventados** (el generador está en el código de más abajo; el ajuste es por máxima verosimilitud, sin penalización, con un script aparte): el peso de "reclamos" dio 0,85, o sea que cada reclamo más multiplica las chances de baja por $e^{0{,}85} \approx 2{,}33$, con lo demás fijo. Eso sirve para predecir. No prueba que evitar un reclamo evite una baja, por lo mismo que viste en [correlación y causa](/campus-personal/analisis-datos/regresion-y-causalidad/)<Cita f="skl-coeficientes" loc="causality" />.
 
 ### Vecinos más cercanos (kNN)
 
@@ -211,7 +217,7 @@ decir siempre 'se queda': 0.6925
 15 vecinos escalado:      0.765
 ```
 
-Sin escalar queda **por debajo** de la línea de base. La regresión logística, con los mismos datos, acierta 0,7775. Eso no la hace mejor en general: estos datos se generaron justamente con una fórmula logística.
+Sin escalar queda **por debajo** de la línea de base (con las semillas 1 a 30 del generador pasó en 28; escalado le ganó en las 30). La regresión logística, con los mismos datos, acierta 0,7775. Eso no la hace mejor en general: estos datos se generaron justamente con una fórmula logística.
 
 ### k-medias (*k-means*)
 
@@ -223,7 +229,7 @@ Un modelo aprende lo que le mostraste, con sus defectos<Cita f="google-sesgos" /
 
 - **Sesgo histórico:** los datos repiten desigualdades de cuando se juntaron.
 - **Sesgo de selección:** la muestra no se parece a donde vas a usar el modelo. Si solo registrás la baja de quien llamó para avisar, los que dejaron de pagar en silencio no existen.
-- **Sesgo de confirmación:** ordenás los datos para que digan lo que ya creías.
+- **Sesgo de confirmación:** sin darte cuenta, ordenás los datos para que digan lo que ya creías.
 
 </Profundizar>
 

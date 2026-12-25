@@ -94,7 +94,7 @@ ejercicios:
 
 problemas:
   - id: p-fuga-semillas
-    enunciado: Corré el código de la fuga con diez semillas distintas y con k = 5, 20 y 100 variables. Anotá la exactitud con y sin fuga y explicá la diferencia de dispersión.
+    enunciado: "Corré el código de la fuga con las semillas 1 a 10, y cada vez con k = 5, 20 y 100 variables (es el valor por defecto de k en la función elegir). Anotá el promedio de las diez, con y sin fuga. ¿Por qué con fuga sube al usar más variables y sin fuga queda cerca de 0,5? ¿Por qué, con 50 casos de prueba, una sola semilla puede dar 0,4 o 0,66?"
     fuente: skl-trampas
     ubicacion: "Data leakage during pre-processing"
     dificultad: intermedio
@@ -122,7 +122,7 @@ trivia:
       - { texto: "1" }
       - { texto: "4" }
       - { texto: "10" }
-    explicacion: Cada pliegue hace una vez de validación, y en cada vuelta se entrena con los otros 4.
+    explicacion: Cada pliegue hace una vez de validación, y en cada vuelta se entrena con los otros 4 (el entrenamiento final, con todo, es aparte).
     dificultad: basico
     fuente: skl-cv
   - id: q-prevalencia-baja
@@ -134,7 +134,8 @@ trivia:
       - { texto: "Pasa a ser igual a la exhaustividad" }
     explicacion: Las falsas alarmas salen de los legítimos, que siguen siendo casi todos, y los aciertos se reducen.
     dificultad: intermedio
-    fuente: skl-metricas
+    fuente: mit1805
+    ubicacion: "Reading 3, §7.1"
   - id: q-roc-ejes
     pregunta: ¿Qué dibuja la curva ROC?
     opciones:

@@ -54,6 +54,20 @@ fuentes:
     titulo: "User Guide: Decision Trees"
     url: https://scikit-learn.org/1.7/modules/tree.html
     edicion: "1.7"
+  - id: louppe
+    tipo: articulo
+    autor: Gilles Louppe
+    titulo: "Understanding Random Forests: From Theory to Practice"
+    edicion: "Tesis doctoral, Universidad de Lieja, 2014"
+    url: https://arxiv.org/abs/1407.7502
+    ubicacion: "§4.2, ec. 4.28"
+  - id: skl-ensambles
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Ensembles"
+    url: https://scikit-learn.org/1.7/modules/ensemble.html
+    edicion: "1.7"
+    ubicacion: "Gradient-boosted trees"
   - id: skl-permutacion
     tipo: doc-oficial
     autor: scikit-learn
@@ -79,7 +93,7 @@ Un **árbol de decisión** hace preguntas en cadena. Cada pregunta parte los dat
 
 <Analogia titulo="Adivina quién">
 
-En el juego de las caritas no preguntás "¿es Pedro?" de entrada. Preguntás algo que parta bien lo que queda, como "¿usa anteojos?". El árbol hace lo mismo, midiendo con un número cuánto ordena cada pregunta. La diferencia es que acá las respuestas traen ruido: puede haber dos personas idénticas con etiquetas distintas.
+En el juego de las caritas no preguntás "¿es Pedro?" de entrada. Preguntás algo que parta bien lo que queda, como "¿usa anteojos?". El árbol hace lo mismo, midiendo con un número cuánto ordena cada pregunta.
 
 </Analogia>
 
@@ -94,7 +108,7 @@ Lo que tenés que notar: con profundidad 0 acierta 9 de 14, con 1 acierta 10 y c
 
 <Ojo titulo="El árbol es frágil">
 
-En esos 14 días, probé cambiar la etiqueta de uno por vez: en 5 de los 14 casos la primera pregunta dejó de ser "cielo" (cuenta propia). Cambiar poco los datos puede dar un árbol completamente distinto<Cita f="skl-arbol" loc="Disadvantages" />.
+En esos 14 días, probé invertir la respuesta (sí/no) de un solo día, uno por vez, y volver a elegir la primera pregunta por entropía: en 5 de los 14 casos (días 3, 6, 7, 12 y 13 de la tabla de Quinlan) dejó de ser "cielo" (cuenta propia). Con Gini pasa en 8. Cambiar poco los datos puede dar un árbol completamente distinto<Cita f="skl-arbol" loc="Disadvantages" />.
 
 </Ojo>
 
@@ -112,7 +126,7 @@ Las dos valen 0 en un grupo puro y son máximas con mitad y mitad (0,5 y 1 bit)<
 
 </Formula>
 
-La **ganancia** de una pregunta es la impureza antes menos el promedio de las impurezas de las ramas, ponderado por cuántos casos caen en cada una<Cita f="quinlan" loc="p. 90" />.
+La **ganancia** de una pregunta es la impureza antes menos el promedio de las impurezas de las ramas, ponderado por cuántos casos caen en cada una<Cita f="quinlan" loc="p. 90" /><Cita f="cornell-arboles" loc="Impurity Functions" />.
 
 Ejemplo **inventado**: 20 solicitudes, 12 pagaron y 8 no. ¿Sirve preguntar por una deuda previa?
 
@@ -128,23 +142,23 @@ Promedio de las ramas con Gini: $\frac{8}{20}\,0{,}375 + \frac{12}{20}\,0{,}278 
 
 ID3, el algoritmo de Quinlan, elige el atributo de mayor ganancia, parte y repite en cada rama. Es **voraz** (*greedy*): no vuelve atrás y no garantiza que no exista un árbol mejor<Cita f="quinlan" loc="p. 88" />. Buscar el árbol óptimo es un problema NP-completo<Cita f="skl-arbol" loc="Disadvantages" />. El ejemplo típico es el XOR: ninguna pregunta sola mejora nada, así que el criterio voraz no sabe por dónde empezar<Cita f="cornell-arboles" loc="XOR" />.
 
-Un árbol sin límite sigue partiendo hasta memorizar el ruido. Se frena con profundidad máxima o mínimo de casos por hoja, o se **poda**: se deja crecer y después se cortan las ramas que aportan poco para lo que complican<Cita f="skl-arbol" loc="Minimal cost-complexity pruning" />. Ya en 1986 Quinlan proponía no partir por un atributo si no se puede descartar que sea irrelevante<Cita f="quinlan" loc="p. 93" />.
+Un árbol sin límite sigue partiendo hasta memorizar el ruido. Se frena con profundidad máxima o mínimo de casos por hoja, o se **poda**: se deja crecer y después se cortan las ramas que aportan poco para lo que complican<Cita f="skl-arbol" loc="Minimal cost-complexity pruning" />.
 
 ### Bagging y bosques aleatorios
 
 **Bagging:** sacás muchas muestras del entrenamiento **con reposición**, entrenás un árbol en cada una y votan (o promedian)<Cita f="cornell-bagging" loc="Bagging" />. Un **bosque aleatorio** (*random forest*) suma que en cada partición solo se miran algunas variables elegidas al azar<Cita f="breiman" loc="§3" />, para que los árboles se parezcan menos entre sí.
 
-Por qué ayuda: si $B$ predictores tienen varianza $\sigma^2$ y correlación $\rho$ entre sí, el promedio tiene varianza $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$ (cuenta propia). El segundo término se achica con más árboles; el primero solo baja si los árboles dejan de parecerse. Breiman mostró que la fuerza de cada árbol y la correlación entre ellos gobiernan el error del bosque<Cita f="breiman" loc="Teorema 2.3" />.
+Por qué ayuda: si promediás $B$ predicciones numéricas, cada una con varianza $\sigma^2$ y correlación $\rho$ con cualquiera de las otras, el promedio tiene varianza $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$<Cita f="louppe" loc="§4.2, ec. 4.28" />. Es para promedios, no para el voto, pero la idea es la misma. El segundo término se achica con más árboles; el primero no depende de $B$: para bajarlo hay que lograr que los árboles se parezcan menos (o que cada uno varíe menos). Breiman mostró que la fuerza de cada árbol y la correlación entre ellos fijan una cota para el error del bosque<Cita f="breiman" loc="Teorema 2.3" />.
 
 Agregar árboles no empeora el sobreajuste: el error converge a un límite<Cita f="breiman" loc="Teorema 1.2" />. Eso **no** dice que un bosque no pueda sobreajustar: ese límite puede ser malo, y en el experimento de abajo acierta 100 % en entrenamiento y bastante menos afuera.
 
 ### Boosting
 
-En vez de árboles independientes, una **cadena**: cada árbol chico se agrega para corregir lo que el conjunto todavía hace mal, multiplicado por un paso chico<Cita f="cornell-boosting" loc="Gradient boosted trees" />. Con error cuadrático, "lo que hace mal" es el residuo (real menos predicho). Apunta sobre todo a bajar el **sesgo**, mientras bagging apunta a la **varianza**<Cita f="cornell-boosting" />. Con demasiadas rondas puede sobreajustar, así que la cantidad se elige con validación.
+En vez de árboles independientes, una **cadena**: cada árbol chico se agrega para corregir lo que el conjunto todavía hace mal, multiplicado por un paso chico<Cita f="cornell-boosting" loc="Gradient boosted trees" />. Con error cuadrático, "lo que hace mal" es el residuo (real menos predicho). Apunta sobre todo a bajar el **sesgo**, mientras bagging apunta a la **varianza**<Cita f="cornell-boosting" /><Cita f="cornell-bagging" loc="Bagging Reduces Variance" />. El paso chico frena el sobreajuste, y la cantidad de árboles se corta mirando datos de validación (*early stopping*)<Cita f="skl-ensambles" loc="Gradient-boosted trees: shrinkage y early stopping" />.
 
 ### ¿Árbol, bosque o regresión?
 
-Depende de la forma de los datos. Dos problemas inventados con 10 % de etiquetas cambiadas al azar, 300 casos para entrenar y 2000 para probar:
+Depende de los datos y de cuánto confíes en una sola prueba. Dos problemas inventados con 10 % de etiquetas cambiadas al azar, 300 casos para entrenar y 2000 para probar. **Una** corrida (semilla de datos 5):
 
 | Acierto en prueba | Frontera recta | Frontera tipo XOR |
 |---|---|---|
@@ -153,15 +167,28 @@ Depende de la forma de los datos. Dos problemas inventados con 10 % de etiquetas
 | Árbol sin límite | 0,729 | 0,774 |
 | Bosque de 100 árboles | 0,838 | 0,822 |
 
-En la recta gana la logística. En el XOR ella no puede, y un árbol corto le gana al bosque. El bosque le gana al árbol sin límite en los dos.
+Mirando esto dirías que en el XOR un árbol corto le gana al bosque. Antes de decirlo, repetí: 20 semillas de datos y tres tamaños de entrenamiento. Quedó primero:
+
+| Frontera y casos de entrenamiento | Logística | Árbol prof. 4 | Árbol sin límite | Bosque |
+|---|---|---|---|---|
+| Recta, 100 | **19** | 0 | 0 | 1 |
+| Recta, 300 | **20** | 0 | 0 | 0 |
+| Recta, 1000 (un empate) | **15** | 0 | 0 | 4 |
+| XOR, 100 | 0 | 6 | 0 | **14** |
+| XOR, 300 | 0 | 8 | 0 | **12** |
+| XOR, 1000 | 0 | 4 | 0 | **16** |
+
+La semilla 5 era una de las favorables al árbol corto. En el XOR con 300 casos fue de 0,498 a 0,883; el bosque, de 0,822 a 0,872. El bosque superó al árbol sin límite en 119 de las 120 corridas.
+
+Una corrida dice qué pasó con esos datos, no qué modelo conviene: repetí y mirá el promedio y el peor caso. Esto sale de conjuntos de prueba y sirve para comparar acá; en un proyecto se elige con validación (la profundidad 2, que el código también imprime, no está en las tablas).
 
 ### Importancia de variables
 
-El experimento tiene una columna de puro azar con muchos valores distintos. La **importancia por impureza** (cuánta ganancia aportó cada variable en los árboles) le asignó 0,17 en el caso de la recta y 0,20 en el XOR. Ese sesgo a favor de las variables con muchos valores está documentado<Cita f="skl-permutacion" loc="impurity-based importance" />.
+El experimento tiene una columna de puro azar con muchos valores distintos. La **importancia por impureza** (cuánta ganancia aportó cada variable en los árboles) del bosque le asignó 0,17 en la recta y 0,20 en el XOR de la semilla 5; en las 120 repeticiones fue de 0,11 a 0,31. Ese sesgo a favor de las variables con muchos valores está documentado<Cita f="skl-permutacion" loc="impurity-based importance" />.
 
-La **importancia por permutación** mezcla los valores de una columna en datos que el modelo no usó y mide cuánto empeora<Cita f="skl-permutacion" loc="definición" />. A la columna de azar le dio cerca de cero. También engaña: con dos variables correlacionadas, mezclar una deja la otra y las dos parecen poco importantes. Y mide cuánto la usa **ese** modelo, no cuánto vale la variable<Cita f="skl-permutacion" />. Ninguna de las dos dice que la variable **cause** el resultado.
+La **importancia por permutación** mezcla los valores de una columna en datos que el modelo no usó y mide cuánto empeora<Cita f="skl-permutacion" loc="definición" />. A la columna de azar le dio cerca de cero (entre −0,016 y 0,016 en las 120). También engaña: con dos variables correlacionadas, mezclar una deja la otra y las dos parecen poco importantes. Y mide cuánto la usa **ese** modelo, no cuánto vale la variable<Cita f="skl-permutacion" />. Ninguna de las dos dice que la variable **cause** el resultado.
 
-Para explicar **una** decisión, en un árbol leés el camino: cada pregunta y la respuesta que dio ese caso. En un bosque son cientos de caminos, y una importancia global no explica por qué rechazaron a esa persona.
+Para explicar **una** decisión, en un árbol leés el camino que siguió ese caso. En un bosque son cientos, y una importancia global no explica un rechazo.
 
 <Profundizar titulo="El experimento completo, para correrlo">
 
@@ -268,6 +295,86 @@ xor logistica 0.5433333333333333 0.501
 ```
 
 Las columnas de cada línea son el acierto en entrenamiento y en prueba. Las variables, en orden: dos que importan, una binaria sin efecto y la de azar.
+
+Para las repeticiones, agregá esto al final del mismo archivo. Tarda varios minutos:
+
+```python
+# Repetición: 20 semillas de datos y 3 tamaños de entrenamiento
+nombres = ['logística', 'árbol 4', 'árbol sin límite', 'bosque']
+azar_impureza, azar_permutacion = [], []
+for fr in ['recta', 'xor']:
+    for n in [100, 300, 1000]:
+        gana, suma, minimo, maximo = [0]*4, [0]*4, [1]*4, [0]*4
+        empates = bosque_supera = 0
+        for semilla in range(1, 21):
+            r = random.Random(semilla)
+            X, y = datos(n, r, fr); Xp, yp = datos(2000, r, fr)
+            g = logistica(X, y)
+            t4, _ = arbol(X, y, 4); tl, _ = arbol(X, y, 99)
+            T, I = bosque(X, y)
+            f = lambda x: int(sum(pred(t, x) for t in T)*2 > len(T))
+            res = [acc(g, Xp, yp), acc(lambda x: pred(t4, x), Xp, yp),
+                   acc(lambda x: pred(tl, x), Xp, yp), acc(f, Xp, yp)]
+            mejores = [i for i in range(4) if res[i] == max(res)]
+            if len(mejores) > 1: empates += 1
+            else: gana[mejores[0]] += 1
+            bosque_supera += res[3] > res[2]
+            suma = [a+b for a, b in zip(suma, res)]
+            minimo = [min(a, b) for a, b in zip(minimo, res)]
+            maximo = [max(a, b) for a, b in zip(maximo, res)]
+            col = [x[3] for x in Xp]; random.Random(9).shuffle(col)
+            azar_impureza.append(I[3]/sum(I))
+            azar_permutacion.append(res[3] - acc(f, [x[:3]+[c] for x, c in zip(Xp, col)], yp))
+        print(fr, n, 'entrenando')
+        for i in range(4):
+            print('   %-17s gana %2d  media %.3f  de %.3f a %.3f' % (nombres[i], gana[i], suma[i]/20, minimo[i], maximo[i]))
+        print('   empates', empates, ' bosque supera al árbol sin límite en', bosque_supera)
+print('columna de azar, por impureza:   de %.2f a %.2f' % (min(azar_impureza), max(azar_impureza)))
+print('columna de azar, por permutación: de %.3f a %.3f' % (min(azar_permutacion), max(azar_permutacion)))
+```
+
+Además de lo anterior, imprime:
+
+```text
+recta 100 entrenando
+   logística         gana 19  media 0.848  de 0.787 a 0.898
+   árbol 4           gana  0  media 0.770  de 0.708 a 0.826
+   árbol sin límite  gana  0  media 0.754  de 0.676 a 0.816
+   bosque            gana  1  media 0.811  de 0.741 a 0.847
+   empates 0  bosque supera al árbol sin límite en 20
+recta 300 entrenando
+   logística         gana 20  media 0.873  de 0.850 a 0.892
+   árbol 4           gana  0  media 0.821  de 0.771 a 0.868
+   árbol sin límite  gana  0  media 0.777  de 0.729 a 0.811
+   bosque            gana  0  media 0.850  de 0.829 a 0.866
+   empates 0  bosque supera al árbol sin límite en 20
+recta 1000 entrenando
+   logística         gana 15  media 0.881  de 0.870 a 0.893
+   árbol 4           gana  0  media 0.849  de 0.828 a 0.871
+   árbol sin límite  gana  0  media 0.794  de 0.762 a 0.817
+   bosque            gana  4  media 0.871  de 0.854 a 0.884
+   empates 1  bosque supera al árbol sin límite en 20
+xor 100 entrenando
+   logística         gana  0  media 0.499  de 0.415 a 0.576
+   árbol 4           gana  6  media 0.661  de 0.488 a 0.849
+   árbol sin límite  gana  0  media 0.689  de 0.530 a 0.816
+   bosque            gana 14  media 0.764  de 0.703 a 0.839
+   empates 0  bosque supera al árbol sin límite en 19
+xor 300 entrenando
+   logística         gana  0  media 0.514  de 0.451 a 0.627
+   árbol 4           gana  8  media 0.753  de 0.498 a 0.883
+   árbol sin límite  gana  0  media 0.781  de 0.635 a 0.823
+   bosque            gana 12  media 0.855  de 0.822 a 0.872
+   empates 0  bosque supera al árbol sin límite en 20
+xor 1000 entrenando
+   logística         gana  0  media 0.501  de 0.433 a 0.567
+   árbol 4           gana  4  media 0.738  de 0.494 a 0.904
+   árbol sin límite  gana  0  media 0.802  de 0.761 a 0.831
+   bosque            gana 16  media 0.886  de 0.866 a 0.898
+   empates 0  bosque supera al árbol sin límite en 20
+columna de azar, por impureza:   de 0.11 a 0.31
+columna de azar, por permutación: de -0.016 a 0.016
+```
 
 </Profundizar>
 

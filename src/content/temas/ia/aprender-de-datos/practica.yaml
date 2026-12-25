@@ -82,7 +82,7 @@ ejercicios:
       - { izquierda: Un robot que mejora probando acciones y recibiendo premios, derecha: Aprendizaje por refuerzo }
     distractores: [Regla escrita a mano]
     explicacion: Lo que cambia es qué señal recibe el algoritmo, respuestas, nada o premios.
-    fuente: cornell-intro
+    fuente: google-ml-intro
   - id: e-exactitud-contra-base
     tipo: opcion-multiple
     enunciado: De 1000 clientes, 80 se van. Tu modelo acierta el 90 % en datos que no vio. ¿Qué podés decir?
@@ -100,12 +100,12 @@ ejercicios:
 
 problemas:
   - id: p-knn-k
-    enunciado: Corré el código de la lección y cambiá k (1, 5, 15, 51 y 600). Anotá la exactitud escalada de cada uno y explicá qué pasa en los extremos.
+    enunciado: Corré el código de la lección y cambiá k (1, 5, 15, 51 y 600). Anotá la exactitud escalada de cada uno y explicá qué pasa en los extremos. Es para ver los extremos; para elegir k se usa validación (tema siguiente).
     fuente: cornell-knn
     ubicacion: "secciones sobre k y el clasificador constante"
     dificultad: intermedio
   - id: p-baja-propia
-    enunciado: Con los datos inventados de la lección, sumá una cuarta variable que sea puro azar entre 0 y 1 000 000. Medí kNN con y sin escalar y contá qué pasa en cada caso.
+    enunciado: "En el generador de la lección, dejá la línea que sortea el gasto pero sacalo de la lista de variables (quedan antigüedad y reclamos) y anotá kNN con y sin escalar. Después agregá a la lista rng.uniform(0, 1000000), puro azar, y repetí. Hacé las dos versiones con las semillas 1 a 10. ¿Cuál se rompe y contra qué línea de base lo medís?"
     fuente: skl-escalado
     ubicacion: Standardization
     dificultad: intermedio

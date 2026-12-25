@@ -46,7 +46,7 @@ ejercicios:
         explicacion: Promediaste las dos ramas sin ponderar por la cantidad de casos.
       - valor: 0.167
         explicacion: Ese es el promedio de las ramas. Falta restarlo de la impureza inicial.
-    fuente: quinlan
+    fuente: cornell-arboles
   - id: e-boosting-paso
     tipo: numerico
     enunciado: "Boosting para regresión. Los valores reales son 2, 4 y 9 y el modelo inicial predice la media, 5, para todos. El árbol nuevo predice −2 para los dos primeros y 4 para el tercero. Con paso 0,5, ¿qué predice el modelo para el tercero?"
@@ -74,7 +74,7 @@ ejercicios:
     fuente: cornell-boosting
   - id: e-bosque-explica
     tipo: opcion-multiple
-    enunciado: Un bosque marca como riesgosa una solicitud, y la variable "ingresos" encabeza la importancia global. ¿Qué se puede afirmar?
+    enunciado: Un bosque marca como riesgosa una solicitud, y la variable "ingresos" encabeza la importancia global por permutación, medida en datos que el modelo no usó. ¿Qué se puede afirmar?
     opciones:
       - texto: El modelo depende mucho de los ingresos en general
         correcta: true
@@ -90,7 +90,7 @@ ejercicios:
     tipo: verdadero-falso
     enunciado: Como el error de un bosque converge al agregar árboles, un bosque grande no puede sobreajustar.
     respuesta: false
-    justificacion: Converge a un límite, que puede ser peor que el de otro modelo. En el experimento acierta 100 % en entrenamiento y menos de 85 % en prueba.
+    justificacion: "Lo que demostró Breiman es que sumar árboles no empeora: el error tiende a un límite. No promete que ese límite sea bueno: el bosque entero puede estar ajustando ruido, y eso lo decide cómo crece cada árbol y qué datos hay. En la corrida de la tabla acierta 100 % en entrenamiento y menos de 85 % en prueba, y la regresión logística, mucho más simple, le gana en la recta."
     fuente: breiman
 
 problemas:
@@ -100,7 +100,7 @@ problemas:
     ubicacion: "tabla 1 y pp. 90-91"
     dificultad: intermedio
   - id: p-experimento-ruido
-    enunciado: Corré el experimento con 0 % y con 30 % de etiquetas cambiadas y con 3000 casos de entrenamiento. Anotá qué modelo gana en cada caso.
+    enunciado: "Con el código completo de la lección: en la función datos cambiá rng.random()<0.1 por 0.0, 0.1 y 0.3, y en las repeticiones usá for n in [3000] y range(1, 9), dividiendo las sumas por 8. Contá cuántas veces gana cada modelo en las seis combinaciones. ¿En cuál el árbol de profundidad 4 queda por encima del bosque en promedio? Explicá por qué no alcanza con una semilla. Es lento: dejalo corriendo."
     fuente: cornell-bagging
     ubicacion: "Bagging y Random Forest"
     dificultad: avanzado
@@ -123,7 +123,7 @@ trivia:
       - { texto: "La humedad" }
       - { texto: "El viento" }
       - { texto: "La temperatura" }
-    explicacion: Tiene la mayor ganancia, unos 0,247 bits.
+    explicacion: Tiene la mayor ganancia, unos 0,247 bits (Quinlan redondea 0,246).
     dificultad: basico
     fuente: quinlan
     ubicacion: pp. 90-91

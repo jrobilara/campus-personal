@@ -58,6 +58,14 @@ fuentes:
     url: https://scikit-learn.org/1.7/modules/linear_model.html
     edicion: "1.7"
     ubicacion: "Ridge regression; Lasso"
+  - id: mit1805
+    tipo: curso-abierto
+    autor: Jeremy Orloff y Jonathan Bloom (MIT OpenCourseWare)
+    titulo: "18.05 Introduction to Probability and Statistics, Reading 3: Conditional Probability, Independence and Bayes' Theorem"
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class03-prep.pdf
+    edicion: Spring 2022
+    ubicacion: "§7.1"
+    academica: true
   - id: google-monitoreo
     tipo: doc-oficial
     autor: Google for Developers
@@ -109,11 +117,11 @@ Si un problema difícil te da casi perfecto, antes de festejar buscá la **fuga 
 
 ### Entrenamiento, validación y prueba
 
-Con **entrenamiento** ajustás el modelo, con **validación** elegís entre variantes (el grado, el k) y la **prueba** se usa al final para estimar cómo va a andar<Cita f="cornell-intro" loc="Train / Validation / Test" />. Si elegís ajustes mirando la prueba, su información se cuela al modelo y el número deja de medir generalización<Cita f="skl-cv" loc="introducción" />.
+Con **entrenamiento** ajustás el modelo, con **validación** elegís entre variantes (el grado, el k) y la **prueba** se usa al final para estimar cómo va a andar<Cita f="cornell-intro" loc="Train / Test splits" />. Si elegís ajustes mirando la prueba, su información se cuela al modelo y el número deja de medir generalización<Cita f="skl-cv" loc="introducción" />.
 
 En la **validación cruzada** (*k-fold cross-validation*) partís el entrenamiento en $k$ pliegues. Entrenás con $k-1$, medís en el que quedó afuera, rotás y promediás<Cita f="skl-cv" loc="k-fold" />. Aprovecha mejor pocos datos. Con clases raras, conviene la versión **estratificada**, que mantiene la proporción en cada pliegue<Cita f="skl-cv" loc="Stratified" />.
 
-Si los datos tienen fecha y vas a predecir el futuro, **no los mezcles**: entrená con el pasado y probá con lo que vino después<Cita f="cornell-intro" loc="temporal split" />. Mezclar puede inflar el resultado<Cita f="skl-cv" loc="Time series" />.
+Si los datos tienen fecha y vas a predecir el futuro, **no los mezcles**: entrená con el pasado y probá con lo que vino después<Cita f="cornell-intro" loc="How to Split the Data?" />. Mezclar puede inflar el resultado<Cita f="skl-cv" loc="Time series" />.
 
 ### Sesgo y varianza
 
@@ -153,7 +161,7 @@ El VPP es la precisión. Pasa de 15,3 % a 64,7 % y a 95,7 % sin tocar el detecto
 
 ### El umbral y las curvas
 
-La mayoría de los clasificadores da un puntaje, y vos ponés el corte. El 0,5 por defecto ignora cuánto cuesta cada error<Cita f="skl-umbral" />. Puntajes **simulados** para 100 000 operaciones con 200 fraudes (normales con media 0 para las legítimas y 2,5 para el fraude, desvío 1, semilla 11); supongamos que un fraude que se escapa cuesta 20 000 pesos y revisar una falsa alarma, 300:
+La mayoría de los clasificadores da un puntaje, y vos ponés el corte. El 0,5 por defecto ignora cuánto cuesta cada error<Cita f="skl-umbral" />. Puntajes **simulados** de un conjunto de validación de 100 000 operaciones con 200 fraudes (normales con media 0 para las legítimas y 2,5 para el fraude, desvío 1, semilla 11); supongamos que un fraude que se escapa cuesta 20 000 pesos y revisar una falsa alarma, 300:
 
 | Umbral | Fraudes agarrados | Falsas alarmas | Precisión | Exhaustividad | Exactitud | Costo (pesos) |
 |---|---|---|---|---|---|---|
@@ -162,7 +170,7 @@ La mayoría de los clasificadores da un puntaje, y vos ponés el corte. El 0,5 p
 | 3 | 54 | 121 | 30,9 % | 27,0 % | 99,73 % | 2 956 300 |
 | 4 | 11 | 4 | 73,3 % | 5,5 % | 99,81 % | 3 781 200 |
 
-Con estos costos gana el umbral 2, que no es el de mayor exactitud ni el de mayor precisión. El umbral se elige con datos de validación, no con los de entrenamiento ni con la prueba<Cita f="skl-umbral" loc="cross-validation" />.
+Con estos costos gana el umbral 2, que no es el de mayor exactitud ni el de mayor precisión. En exactitud queda por debajo de no marcar nunca (99,80 %), y aun así cuesta 1 673 500 pesos contra 4 000 000 (200 fraudes perdidos). Por eso la línea de base se compara en la métrica que te importa: no ganarle en exactitud no descarta un modelo, solo dice que todavía no demostraste que sirva. El umbral se elige con datos de validación, no con los de entrenamiento ni con la prueba<Cita f="skl-umbral" loc="cross-validation" />.
 
 La **curva ROC** dibuja, para todos los umbrales, la exhaustividad contra la tasa de falsas alarmas; el área debajo (AUC) la resume en un número. La curva **precisión-exhaustividad** dibuja esas dos<Cita f="skl-metricas" loc="ROC; precision-recall" />. Con clases muy desbalanceadas mirá también la segunda: en el umbral 2 las falsas alarmas son apenas el 2,25 % de las legítimas, pero son 2245 casos contra 150 fraudes.
 
