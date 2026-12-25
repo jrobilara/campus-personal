@@ -43,6 +43,13 @@ fuentes:
     ubicacion: "Reading 11 (actualización bayesiana) y Reading 17b (pruebas de significancia)"
     url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/
     academica: true
+  - id: onu-muestras
+    tipo: libro
+    autor: Naciones Unidas, División de Estadística
+    titulo: "Designing Household Survey Samples: Practical Guidelines"
+    edicion: "Studies in Methods, Series F No. 98, 2008"
+    ubicacion: "cap. 4, §4.1.1"
+    url: https://unstats.un.org/unsd/publication/seriesf/seriesf_98e.pdf
 fechaVerificacion: 2026-12-25
 ---
 
@@ -64,7 +71,7 @@ Y si la diferencia es real, ¿es de dos segundos o de veinte minutos?
 
 <Intuicion>
 
-Antes de cualquier cuenta: ¿de dónde salieron los tickets? La **población** es todo lo que querés conocer; la **muestra**, lo que miraste; el **marco muestral**, la lista de la que efectivamente sorteás. Si el marco deja gente afuera, la muestra no puede hablar por ella.
+Antes de cualquier cuenta: ¿de dónde salieron los tickets? La **población** es todo lo que querés conocer; la **muestra**, lo que miraste; el **marco muestral**, la lista de la que efectivamente sorteás<Cita f="onu-muestras" loc="§4.1.1" />. Si el marco deja gente afuera, la muestra no puede hablar por ella.
 
 Cuatro formas de sortear<Cita f="openstax-is" loc="§1.2" />:
 
@@ -73,7 +80,7 @@ Cuatro formas de sortear<Cita f="openstax-is" loc="§1.2" />:
 - **Por conglomerados:** sorteás grupos enteros (algunas sucursales) y mirás todo lo que hay adentro.
 - **Sistemático:** un arranque al azar y después uno cada tantos de la lista.
 
-Juntar solo lo que está a mano (**muestra por conveniencia**) o que responda quien quiera **sesga**<Cita f="openstax-is" loc="§1.2" />. Ejemplo inventado: el 30 % quedó disconforme, y contesta la encuesta el 30 % de los disconformes y el 10 % de los conformes. Entre las respuestas vas a ver un 56 % de disconformes. Con cien respuestas o con cien mil, alrededor de 56.
+Juntar solo lo que está a mano (**muestra por conveniencia**) o que responda quien quiera **suele sesgar**<Cita f="openstax-is" loc="§1.2" />. Ejemplo inventado: el 30 % quedó disconforme, y contesta la encuesta el 30 % de los disconformes y el 10 % de los conformes. Entre las respuestas vas a ver un 56 % de disconformes. Con cien respuestas o con cien mil, alrededor de 56.
 
 Ahora, los turnos. La idea del **análisis de varianza** (ANOVA) es comparar dos desparramos: cuánto se separan los promedios **entre** turnos contra cuánto varían los tickets **dentro** de cada turno<Cita f="openstax-is" loc="§13.2" />.
 
@@ -85,7 +92,7 @@ Que alguien hable más fuerte que otro se nota en una biblioteca y no en un bar.
 
 Mirá cuánto se corren los promedios cuando **no** hay ninguna diferencia:
 
-<SimInferencia modo="intervalos" poblacion="exponencial" n={5} confianza={0.95} consigna="Todas las muestras salen de la misma población. Sacá 20 intervalos: ¿cuánto se separan los puntos (medias) más lejanos? Subí n a 50: ¿y ahora?" />
+<SimInferencia modo="intervalos" poblacion="exponencial" n={5} confianza={0.95} consigna="Todas las muestras salen de la misma población. Sacá 20 intervalos: ¿cuánto se separan, leyendo los números del eje, las medias más lejanas? Subí n a 50: ¿y ahora?" />
 
 Con muestras de 5, promedios muy distintos aparecen solos.
 
@@ -132,7 +139,7 @@ Muestras al azar e independientes, población de cada grupo aproximadamente norm
 
 ### ¿Cuáles difieren?
 
-Rechazar no dice que **todos** difieran. Y hacer pruebas t de a pares sin corregir infla los falsos positivos<Cita f="nist-anova" loc="§7.4.7" />: en 20 simulaciones propias sin diferencias reales (normales, 5 datos por grupo, 5 000 repeticiones cada una), con 3 grupos apareció al menos una "diferencia" entre 11 % y 13 % de las veces; con 6 grupos, entre 35 % y 38 %.
+Rechazar no dice que **todos** difieran. Y hacer pruebas t de a pares sin corregir infla los falsos positivos<Cita f="nist-anova" loc="§7.4.7" />: en 20 simulaciones propias sin diferencias reales (normales, 5 datos por grupo, cada par con una t de dos muestras de dos colas y varianza combinada solo de esos dos grupos, α = 0,05, 5 000 repeticiones cada una), con 3 grupos apareció al menos una "diferencia" entre 11 % y 13 % de las veces; con 6 grupos, entre 35 % y 38 %.
 
 **Tukey** compara todos los pares controlando el error conjunto<Cita f="nist-anova" loc="§7.4.7.1" />. **Bonferroni** reparte $\alpha$ entre las comparaciones elegidas de antemano; para todos los pares, Tukey suele ser más fino<Cita f="nist-anova" loc="§7.4.7.3" />. Con 3 grupos de 5 y 12 gl, el margen de Tukey es $q\sqrt{23{,}5/5} = 8{,}18$ min ($q = 3{,}77$, calculado por integración):
 

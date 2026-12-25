@@ -2,7 +2,7 @@ tarjetas:
   - id: t-marco
     frente: ¿Qué es el marco muestral?
     dorso: La lista o mecanismo del que efectivamente se sortea, que puede no cubrir toda la población.
-    fuente: openstax-is
+    fuente: onu-muestras
   - id: t-estratificado
     frente: ¿En qué se diferencia un muestreo estratificado de uno por conglomerados?
     dorso: El estratificado sortea dentro de cada grupo; el de conglomerados sortea grupos y toma enteros los elegidos.
@@ -86,14 +86,14 @@ ejercicios:
     fuente: cdc-epi
   - id: e-orden-anova
     tipo: ordenar
-    enunciado: Ordená un ANOVA de un factor en el que se comparan los pares solo si la F resulta significativa.
+    enunciado: Ordená un ANOVA de un factor hecho con las fórmulas de la lección, en el que los pares se comparan solo si la F resulta significativa.
     pasos:
       - Calcular el promedio de cada grupo y el promedio general.
-      - Con esos promedios, obtener las sumas de cuadrados entre grupos y dentro de los grupos.
-      - Dividir cada suma por sus grados de libertad.
-      - Calcular F como el cociente entre los dos cuadrados medios.
-      - Comparar F con el valor crítico y decidir si se rechaza la igualdad de medias.
-      - Como se rechazó, comparar los pares de medias con Tukey.
+      - Obtener las sumas de cuadrados entre grupos y dentro de los grupos.
+      - Pasar a cuadrados medios usando los grados de libertad.
+      - Armar el cociente F.
+      - Contrastar F con el valor crítico.
+      - Comparar los pares de medias con Tukey.
     explicacion: Cada paso usa el resultado del anterior, y la consigna pide pasar a los pares solo después de decidir.
     fuente: openstax-is
   - id: e-parejas-muestreo
@@ -121,7 +121,7 @@ problemas:
     ubicacion: "§7.4.3, §7.4.7.1 y §1.3.6.7.3"
     dificultad: basico
   - id: p-multiples
-    enunciado: Simulá 6 grupos de 5 datos normales con la misma media, hacé las 15 pruebas t de a pares sin corregir y contá en cuántas repeticiones aparece alguna "diferencia". Repetilo con al menos 10 semillas y después aplicá Bonferroni.
+    enunciado: Simulá 6 grupos de 5 datos normales con la misma media, hacé las 15 pruebas t de a pares sin corregir, con α = 0,05, y contá en cuántas repeticiones aparece alguna "diferencia". Repetilo con al menos 10 semillas y después aplicá Bonferroni.
     fuente: nist-anova
     ubicacion: "§7.4.7.3"
     dificultad: intermedio

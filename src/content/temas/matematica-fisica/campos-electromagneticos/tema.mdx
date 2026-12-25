@@ -26,9 +26,15 @@ fuentes:
     autor: Xiao Lu, Ping Wang, Dusit Niyato, Dong In Kim y Zhu Han
     titulo: "Wireless Charging Technologies: Fundamentals, Standards, and Network Applications"
     edicion: "IEEE Communications Surveys and Tutorials (versión de autor, arXiv:1509.00940v2, 2015)"
-    ubicacion: "§II.A.1 (acople inductivo) y §IV.A.1 (Qi)"
+    ubicacion: "§III.A.1 (acople inductivo) y §IV.A.1 (Qi)"
     url: https://arxiv.org/abs/1509.00940
     academica: true
+  - id: bgs-wmm
+    tipo: doc-oficial
+    autor: British Geological Survey
+    titulo: "World Magnetic Model 2025, servicio web de cálculo"
+    ubicacion: "latitud −34,6, longitud −58,38, fecha 2026-12-25"
+    url: https://geomag.bgs.ac.uk/web_service/GMModels/wmm/2025/?latitude=-34.6&longitude=-58.38&altitude=0&date=2026-12-25&format=json
 fechaVerificacion: 2026-12-25
 ---
 
@@ -38,7 +44,7 @@ Apoyás el celular en la base, suena el aviso y la batería empieza a subir. Ent
 
 En la base hay una bobina con corriente alterna y en el teléfono hay otra<Cita f="openstax-up2" loc="introducción del cap. 14" />. En el estándar Qi, el de muchos teléfonos, la corriente de las cargas de hasta 5 W oscila entre 110 000 y 205 000 veces por segundo<Cita f="lu-carga" loc="§IV.A.1" />.
 
-¿Qué es lo que cruza el vidrio? ¿Y por qué la base no anda con una pila, que da corriente continua?
+¿Qué es lo que cruza el vidrio? ¿Y por qué no alcanza con conectarle una pila a la bobina de la base?
 
 </CasoReal>
 
@@ -65,19 +71,19 @@ Las **líneas de campo** son el dibujo de esas flechas: la flecha en un punto es
 <text x="210" y="94" text-anchor="middle" fill="#fff" font-size="14">−</text>
 </svg>
 
-Y ahora, el cargador. Un campo magnético que **cambia** produce una tensión en una bobina que lo encierra (**inducción**). Si no cambia, no hay tensión, por fuerte que sea<Cita f="openstax-up2" loc="§13.1" />. Por eso la base usa alterna: con una pila, después del instante de conectar, el campo queda fijo.
+Y ahora, el cargador. Cuando **cambia** el flujo magnético que atraviesa una bobina (cuánto campo pasa por adentro), aparece en ella una tensión (**inducción**). Si el flujo no cambia, no hay tensión, por fuerte que sea el campo<Cita f="openstax-up2" loc="§13.1" />. Con un campo constante hace falta que la bobina gire respecto del campo, se deforme, o que entre, salga o pase a una zona donde el campo vale otra cosa: trasladarla rígida dentro de un campo uniforme no induce tensión neta. Acá las bobinas están quietas, así que tiene que cambiar el campo. Por eso la base usa alterna: con una pila, después del instante de conectar, el campo queda fijo.
 
 En una bobina la corriente tampoco salta de golpe. Probalo:
 
 <SimTransitorio modo="rl" consigna="Con 5 V, 10 Ω y 100 mH anotá τ y la corriente a 1τ. Pasá a 200 mH: ¿cambia la corriente final? Probá también la descarga." tension={5} resistencia={10} inductanciaMh={100} />
 
-El teléfono sintoniza su bobina a la frecuencia de trabajo<Cita f="lu-carga" loc="§II.A.1" />. La idea de sintonizar se ve en un circuito con bobina y capacitor, a frecuencias mucho más bajas que las de la base:
+El teléfono sintoniza su bobina a la frecuencia de trabajo<Cita f="lu-carga" loc="§III.A.1" />. La idea de sintonizar se ve en un circuito con bobina y capacitor, a frecuencias mucho más bajas que las de la base:
 
 <SimAlterna modo="rlc" consigna="A 50 Hz anotá la corriente. Apretá 'Ir a resonancia': ¿cuánto sube? Después llevá la frecuencia a 500 Hz: ¿vuelve a bajar?" tensionEficaz={10} resistencia={100} inductanciaMh={100} capacidadUf={10} frecuencia={50} />
 
-<Ojo titulo="Una línea de campo no es una trayectoria">
+<Ojo titulo="Una línea de campo eléctrico no es una trayectoria">
 
-La línea dice para dónde apunta la **fuerza** (sobre una carga positiva), o sea la aceleración. La velocidad puede ir para otro lado, como en un tiro oblicuo, donde el peso apunta abajo y la piedra va en parábola.
+La línea de campo **eléctrico** dice para dónde apunta la **fuerza** (sobre una carga positiva), o sea la aceleración. La velocidad puede ir para otro lado, como en un tiro oblicuo, donde el peso apunta abajo y la piedra va en parábola. En las líneas de campo magnético ni siquiera eso: la fuerza es perpendicular a ellas.
 
 </Ojo>
 
@@ -122,9 +128,9 @@ El campo de una corriente se calcula sumando tramitos (**Biot-Savart**)<Cita f="
 | Caso | Hipótesis | Campo |
 |---|---|---|
 | Cable recto | muy largo frente a la distancia $r$ | $\mu_0 I/(2\pi r)$ |
-| Solenoide | largo frente al radio; punto interior | $\mu_0 n I$, con $n$ vueltas por metro |
+| Solenoide | largo frente al radio; punto interior, lejos de las puntas | $\mu_0 n I$, con $n$ vueltas por metro |
 
-Con el pulgar en la corriente, los dedos dan el giro del campo alrededor del cable<Cita f="openstax-up2" loc="§12.2" />; en el solenoide, dedos con la corriente y pulgar según el campo interior<Cita f="openstax-up2" loc="§12.6" />. Ejemplos: 2 A a 5 cm de un cable dan 8 µT (la Tierra, unos 50 µT<Cita f="openstax-up2" loc="§11.2" />); 2 500 vueltas por metro con 0,5 A dan 1,57 mT. Dos cables paralelos con corrientes del mismo sentido se **atraen**<Cita f="openstax-up2" loc="§12.3" />.
+Con el pulgar en la corriente, los dedos dan el giro del campo alrededor del cable<Cita f="openstax-up2" loc="§12.2" />; en el solenoide, dedos con la corriente y pulgar según el campo interior<Cita f="openstax-up2" loc="§12.6" />. Ejemplos: 2 A a 5 cm de un cable dan 8 µT (la Tierra, del orden de 50 µT<Cita f="openstax-up2" loc="§11.2" />; en Buenos Aires el total es de unos 23 µT, y a una brújula la orientan los 17 µT horizontales<Cita f="bgs-wmm" />); 2 500 vueltas por metro con 0,5 A dan 1,57 mT. Dos cables paralelos con corrientes del mismo sentido se **atraen**<Cita f="openstax-up2" loc="§12.3" />.
 
 ### Faraday, Lenz e inductancia
 
@@ -148,7 +154,7 @@ Las cuatro ecuaciones de **Maxwell** juntan Gauss, "no hay polos magnéticos sue
 
 <Profundizar titulo="Meterse en una caja de metal">
 
-En un conductor en equilibrio electrostático las cargas se acomodan hasta que el campo adentro es cero, y la carga sobrante queda en la superficie<Cita f="openstax-up2" loc="§6.4" />. Con una cavidad sin cargas, las de afuera no le hacen campo adentro<Cita f="openstax-up2" loc="§6.4" />: es la idea de la **jaula de Faraday**. Este resultado es para campos eléctricos quietos. No dice nada sobre un imán: el de un parlante atraviesa una caja de aluminio, y para ondas hace falta otro análisis.
+En un conductor en equilibrio electrostático las cargas se acomodan hasta que el campo adentro es cero, y la carga sobrante queda en la superficie<Cita f="openstax-up2" loc="§6.4" />. Si el conductor tiene una cavidad sin cargas y acercás cargas por afuera, en las paredes de la cavidad no aparece carga<Cita f="openstax-up2" loc="§6.4" />. Es la idea de la **jaula de Faraday** para apantallar. Este resultado es para campos eléctricos quietos. No dice nada sobre un imán: el de un parlante atraviesa una caja de aluminio, y para ondas hace falta otro análisis.
 
 </Profundizar>
 

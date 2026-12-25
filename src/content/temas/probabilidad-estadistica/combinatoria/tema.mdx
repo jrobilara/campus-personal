@@ -55,7 +55,7 @@ A primera vista parece regalarle la plata: 23 personas y 365 días. Sin embargo,
 - **Suma:** si algo se hace de una forma **o** de otra, y no se pueden las dos a la vez, sumás.
 - **Producto:** si se hace una cosa **y después** otra, multiplicás<Cita f="mcs" loc="§14.2" />.
 
-Con 3 remeras y 4 pantalones hay $3 \cdot 4 = 12$ conjuntos<Cita f="mit1805" loc="§2.3.2" />. El producto sigue valiendo si lo que queda para elegir depende de lo anterior, mientras la **cantidad** de opciones no cambie<Cita f="mit1805" loc="§2.3.2" />: en un podio de 8 corredores hay $8 \cdot 7 \cdot 6$.
+Con 3 remeras y 4 pantalones hay $3 \cdot 4 = 12$ conjuntos<Cita f="mit1805" loc="§2.3.2" />. El producto sigue valiendo aunque **cuáles** opciones quedan dependa de lo que elegiste antes, siempre que **cuántas** quedan no dependa de eso<Cita f="mit1805" loc="§2.3.2" />: en un podio de 8 corredores hay $8 \cdot 7 \cdot 6$, porque sea quien sea el oro quedan 7 para la plata.
 
 <Analogia titulo="Fila o bolsa">
 
@@ -71,7 +71,7 @@ Sale 0,3125, que por las $2^5 = 32$ secuencias da $10 = \binom{5}{2}$.
 
 Contar también avisa cuándo algo explota. Elegir pares crece como $n^2$; elegir subconjuntos cualesquiera, como $2^n$.
 
-<SimAlgoritmo modo="crecimiento" n={20} funciones={["n²", "2ⁿ"]} consigna="Anotá las operaciones de n² y de 2ⁿ con n = 20 y con n = 40. ¿Cuál se multiplicó por cuatro y cuál por un millón?" />
+<SimAlgoritmo modo="crecimiento" n={20} funciones={["n²", "2ⁿ"]} consigna="Anotá las operaciones de n² y de 2ⁿ con n = 20 y con n = 40. ¿Por cuánto se multiplicó cada una?" />
 
 <Ojo titulo="Primero la pregunta, después la fórmula">
 
@@ -104,7 +104,7 @@ $n$ elementos distintos, se eligen $k$, con $0 \le k \le n$ y $0! = 1$<Cita f="m
 
 Con $n = 4$ (A, B, C, D) y $k = 2$, las cajas dan 16, 12, 10 y 6. Listalas una vez y no te las olvidás.
 
-La caja de abajo a la izquierda es la de las donas: $k$ donas de $n$ sabores. Cada elección se escribe como una tira de ceros (donas) y unos (cambios de sabor), y por eso es un binomial<Cita f="mcs" loc="§14.5.3" />. 5 helados de 3 gustos: $\binom{7}{5} = 21$.
+La caja de abajo a la izquierda es la de las donas: $k$ donas de $n$ sabores. Cada elección se escribe como una tira de ceros (donas) y unos (cambios de sabor), y por eso es un binomial<Cita f="mcs" loc="§14.5.2, corolario 14.5.3" />. 5 helados de 3 gustos: $\binom{7}{5} = 21$.
 
 Si hay **letras repetidas**, también se divide: CASAS tiene $5!/(2!\,2!) = 30$ anagramas<Cita f="mcs" loc="§14.6.2" />.
 

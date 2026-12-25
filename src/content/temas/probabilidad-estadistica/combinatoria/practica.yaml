@@ -88,11 +88,10 @@ ejercicios:
     tipo: ordenar
     enunciado: Ordená el cálculo de la probabilidad de que, en un grupo de 23, al menos dos cumplan el mismo día (365 días parejos).
     pasos:
-      - Dar vuelta la pregunta, porque el contrario de "al menos dos coinciden" es "todos cumplen en días distintos".
-      - Calcular la probabilidad de ese contrario, que es (365·364·…·343) / 365^23.
-      - Restar de 1 la probabilidad del contrario.
-      - Comparar el resultado con 0,5 para saber si la apuesta conviene.
-    explicacion: El cociente de todos distintos da 0,493, así que la coincidencia tiene 0,507, apenas más que la mitad.
+      - Plantear el suceso contrario, que es que nadie comparta cumpleaños.
+      - Contar las listas de 23 días sin repetidos y dividir por 365^23.
+      - Restar de 1 para volver a la pregunta original.
+    explicacion: El cociente de todos distintos da 0,493, así que la coincidencia tiene 0,507, apenas más que la mitad: la apuesta conviene.
     fuente: mcs
   - id: e-parejas-cajas
     tipo: emparejar
@@ -123,7 +122,7 @@ problemas:
     fuente: mcs
     ubicacion: "§14.7"
     dificultad: intermedio
-  - id: p-hash-32
+  - id: p-hash-16
     enunciado: Calculá con un programa la menor cantidad de claves para la que la probabilidad de alguna colisión supera el 50 % con hashes de 16 bits, y comparalo con la raíz cuadrada de la cantidad de valores posibles.
     fuente: mcs
     ubicacion: "§16.4"
@@ -162,7 +161,7 @@ trivia:
     explicacion: Elegir los 18 que entran es lo mismo que elegir los 2 que quedan afuera.
     dificultad: intermedio
     fuente: mcs
-    ubicacion: §14.5
+    ubicacion: §14.10
   - id: q-medias
     pregunta: Hay medias sueltas de 3 colores. ¿Cuántas tenés que sacar a ciegas para asegurar un par del mismo color?
     opciones:
