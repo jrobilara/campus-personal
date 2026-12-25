@@ -563,3 +563,6 @@ En `lazo` la perturbación por defecto es −10. Los textos llaman a las dos cos
 <SimControl modo="lazo" consigna="Con el lazo cerrado, subí la ganancia. ¿El error llega a cero alguna vez?" lazo="cerrado" kp={4} perturbacion={-10} />
 <SimControl modo="pid" consigna="Poné ki en cero y mirá dónde se queda. Después subí kp de a poco hasta que empiece a oscilar." kp={3} ki={0.3} kd={0} />
 ```
+
+## Desvíos al construir (2026-12-25)
+- `SimControl` con retardo 0 integra con Euler implícito, no explícito: el explícito dejaba el lazo oscilando y decía «no se asienta».
