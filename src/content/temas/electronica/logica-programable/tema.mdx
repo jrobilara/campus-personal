@@ -40,7 +40,7 @@ fuentes:
     titulo: "6.884 Complex Digital Systems, clase 2, Verilog"
     url: https://ocw.mit.edu/courses/6-884-complex-digital-systems-spring-2005/resources/l02_verilog/
     edicion: Spring 2005
-    ubicacion: "banco de pruebas (test harness), diapositiva 49"
+    ubicacion: "banco de pruebas (test harness), diapositiva 50"
     academica: true
   - id: mit6004-pipe
     tipo: curso-abierto
@@ -101,7 +101,7 @@ fechaVerificacion: 2026-12-25
 
 Escribís un archivo de treinta líneas, lo pasás por unas herramientas y lo cargás en una placa. A partir de ahí no hay ningún procesador leyendo esas líneas: se **convirtieron en circuitos**.
 
-Si el archivo describe ocho contadores, hay ocho contadores funcionando a la vez, sin turnarse, porque son ocho. Y si te olvidás un caso, no salta ningún error en tiempo de ejecución: aparece una memoria que no pediste.
+Si el archivo describe ocho contadores, hay ocho contadores funcionando a la vez, sin turnarse, porque son ocho. Y si en la lógica combinacional te olvidás un caso, el programa no falla: aparece una memoria que no pediste.
 
 ¿Qué es lo que estás escribiendo, si no es un programa?
 
@@ -163,6 +163,7 @@ always @(posedge clk) begin
   q2 <= q1;
 end
 
+// Alternativa (reemplaza al bloque de arriba, no se suman)
 // Con "=", q2 recibe el valor nuevo de q1: en el mismo flanco quedan los dos con d
 always @(posedge clk) begin
   q1 = d;
@@ -178,6 +179,7 @@ always @(*) begin
   if (habilitar) salida = dato;
 end
 
+// Alternativa (reemplaza al bloque de arriba, no se suman)
 // Con un valor por defecto, es combinacional
 always @(*) begin
   salida = 1'b0;
@@ -255,7 +257,7 @@ always @(posedge clk)
     endcase
 ```
 
-El `default` cubre el valor que no usás (`2'd3`)<Cita f="mit6111-verilog" loc="L6, máquinas de estados" />.
+El `default` cubre el valor que no usás (`2'd3`)<Cita f="mit6111-verilog" loc="L6, ejemplo de la máquina expendedora" />.
 
 ### De la descripción a la placa
 
@@ -279,18 +281,22 @@ En un sumador simple el acarreo se propaga bit a bit y el retardo crece en forma
 
 ### FPGA, micro, GPU o ASIC
 
+La tabla es **criterio de oficio**, una orientación general: no sale de una fuente.
+
 | Opción | Cuándo conviene |
 |---|---|
 | Microcontrolador | Tareas en secuencia, poco costo y cambios fáciles |
 | FPGA | Muchas cosas a la vez, tiempos exactos o interfaces a medida |
 | GPU | La misma operación sobre montañas de datos, con mucha memoria rápida |
-| ASIC | Volúmenes grandes: caro de diseñar y después no se cambia<Cita f="mit6111-fpga" /> |
+| ASIC | Volúmenes grandes; caro de diseñar y después no se cambia |
 
-**Una FPGA no es "siempre más rápida".** En una comparación con 15 núcleos de cálculo pensados para GPU, la FPGA igualó o superó a la GPU en 6, consumiendo en promedio un 28 % de su potencia; en el resto pesaron el reloj más lento y, sobre todo, mucho menos ancho de banda de memoria<Cita f="cong-gpu" />. Como ejemplo real, Microsoft puso FPGA en 1.632 servidores de su buscador Bing y el caudal de ordenamiento de resultados subió un 95 % a igual latencia<Cita f="catapult" />.
+De esa última fila, lo que sí está en la clase 12 es que el ASIC rinde en costo con volúmenes grandes y se arma con celdas estándar<Cita f="mit6111-fpga" />.
+
+**Una FPGA no es "siempre más rápida".** En una comparación con 15 núcleos de cálculo pensados para GPU, la FPGA quedó a la par de la GPU o la superó en 6, consumiendo en promedio un 28 % de su potencia; en el resto pesaron el reloj más lento y, sobre todo, mucho menos ancho de banda de memoria<Cita f="cong-gpu" />. Como ejemplo real, Microsoft probó FPGA en un banco de 1.632 servidores con el ordenamiento de resultados de su buscador Bing, y el caudal subió un 95 % a igual latencia<Cita f="catapult" />.
 
 <Profundizar titulo="Cruzar dos relojes">
 
-Si una señal nace con un reloj y la lee otro, es asíncrona para el segundo, igual que un botón. Para **un solo bit** que se mantiene el tiempo suficiente, dos flip-flops en serie suelen alcanzar. Para varios bits juntos no: cada uno puede resolverse en un ciclo distinto y leerías una combinación que nunca existió<Cita f="uw-cdc" loc="incoherencia de datos" />. Se usa código Gray (cambia un bit por vez), un protocolo de aviso y respuesta o una memoria FIFO<Cita f="uw-cdc" loc="sincronización de buses" />.
+Si una señal nace con un reloj y la lee otro, es asíncrona para el segundo, igual que un botón. Para **un solo bit** que se mantiene el tiempo suficiente, dos flip-flops en serie suelen alcanzar. Para varios bits juntos no: cada uno puede resolverse en un ciclo distinto y leerías una combinación que nunca existió<Cita f="uw-cdc" loc="incoherencia de datos" />. Para un contador que avanza de a uno sirve codificarlo en Gray (cambia un bit por vez). Para datos cualquiera no alcanza: se usa un protocolo de aviso y respuesta (*handshake*) o una memoria FIFO asíncrona<Cita f="uw-cdc" loc="sincronización de buses" />.
 
 </Profundizar>
 

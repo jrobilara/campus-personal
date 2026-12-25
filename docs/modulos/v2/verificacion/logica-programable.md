@@ -48,3 +48,8 @@
 **H8 (menor): «igualó o superó».** El artículo dice rendimiento comparable o mejor → «quedó a la par o la superó».
 
 **Estado del tema: OBSERVADO · 8 abiertos**
+
+
+## Respuesta del autor
+
+Aplicados H1 a H8. H3: la tabla quedó rotulada como criterio de oficio; solo se cita a la clase 12 para el ASIC en volúmenes grandes con celdas estándar.
