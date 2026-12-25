@@ -1,0 +1,466 @@
+titulo: El juego de la vida, en paralelo
+resumen: Programar un autómata hipnótico y repartirlo entre los núcleos de tu PC sin que los hilos se pisen, viendo una condición de carrera y midiendo cuánto acelera. Las horas suponen que intentás cada paso antes de mirar el código.
+area: informatica
+temas:
+  - informatica/planificacion-y-concurrencia
+  - informatica/memoria-y-cache
+  - informatica/automatas-y-gramaticas
+  - informatica/paradigmas-de-programacion
+tipo: simulacion
+magnitud: mediano
+horas: { min: 10, max: 14 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "OpenJDK es libre; se supone que ya tenés PC e internet" }
+dificultad: avanzado
+materiales:
+  - { nombre: PC con Linux o Windows y al menos 2 núcleos }
+  - { nombre: JDK 17 o posterior }
+  - { nombre: Editor de texto y una terminal }
+prerrequisitos:
+  - Programar clases, arreglos y bucles en Java o un lenguaje parecido
+  - Usar la terminal
+pasos:
+  - id: s-java
+    titulo: "Instalá Java y armá la carpeta"
+    detalle: |-
+      Necesitás un JDK (el kit para compilar, no solo para ejecutar). Comprobá con `javac -version`; se probó con 17.0.21. Si no lo tenés, en Ubuntu es `sudo apt install openjdk-17-jdk` y en Windows el instalador de cualquier distribución de OpenJDK, por ejemplo Adoptium (Windows no se probó). Vas a escribir un archivo `.java` por clase, todos en la misma carpeta, y a compilar con:
+
+      ```
+      javac -encoding UTF-8 *.java
+      ```
+
+      ¿Por qué Java? Sus hilos corren de verdad en paralelo en varios núcleos, la barrera viene en la biblioteca y el mismo código sirve en Linux y Windows. Podés hacerlo en C, Go o Rust; en Python leé el último paso antes.
+  - id: s-grilla
+    titulo: "Armá la grilla"
+    detalle: |-
+      La grilla va en un solo arreglo, fila tras fila, con un marco de celdas siempre muertas: así no hay que preguntar en cada vecino si te saliste. Empezá `Vida.java`:
+
+      ```java
+      import java.util.Arrays;
+      import java.util.Random;
+
+      public class Vida {
+          final int filas, cols, ancho;   // ancho = cols + 2: hay un borde de celdas siempre muertas
+          byte[] actual, nueva;
+
+          public Vida(int filas, int cols) {
+              this.filas = filas;
+              this.cols = cols;
+              ancho = cols + 2;
+              actual = new byte[(filas + 2) * ancho];
+              nueva = new byte[(filas + 2) * ancho];
+          }
+
+          void poner(int f, int c) { actual[(f + 1) * ancho + c + 1] = 1; }
+
+          void sembrar(long semilla) {
+              Random azar = new Random(semilla);
+              for (int f = 0; f < filas; f++)
+                  for (int c = 0; c < cols; c++)
+                      if (azar.nextInt(100) < 30) poner(f, c);
+          }
+      ```
+
+    fuente: sep
+  - id: s-reglas
+    titulo: "Aplicá las reglas"
+    detalle: |-
+      Una celda muerta nace con exactamente 3 vecinas vivas; una viva sigue con 2 o 3; en cualquier otro caso queda muerta. Todas cambian a la vez, por eso se lee de una grilla y se escribe en otra. Sigue `Vida.java`:
+
+      ```java
+          /* Calcula en destino las filas [desde, hasta) a partir de origen */
+          void paso(byte[] origen, byte[] destino, int desde, int hasta) {
+              for (int f = desde + 1; f <= hasta; f++) fila(origen, destino, f);
+          }
+
+          // Un método chico que se llama miles de veces: Java lo compila enseguida
+          private void fila(byte[] origen, byte[] destino, int f) {
+              for (int i = f * ancho + 1; i <= f * ancho + cols; i++) {
+                  int v = origen[i - ancho - 1] + origen[i - ancho] + origen[i - ancho + 1]
+                        + origen[i - 1]                             + origen[i + 1]
+                        + origen[i + ancho - 1] + origen[i + ancho] + origen[i + ancho + 1];
+                  destino[i] = (byte) (v == 3 || (v == 2 && origen[i] == 1) ? 1 : 0);
+              }
+          }
+      ```
+
+    fuente: sep
+  - id: s-resto
+    titulo: "Completá la versión de un hilo"
+    detalle: |-
+      Cerrá `Vida.java` con el intercambio de grillas, la versión de referencia y dos ayudas:
+
+      ```java
+          void intercambiar() {
+              byte[] t = actual;
+              actual = nueva;
+              nueva = t;
+          }
+
+          void avanzar(int generaciones) {       // la versión de un solo hilo
+              for (int g = 0; g < generaciones; g++) {
+                  paso(actual, nueva, 0, filas);
+                  intercambiar();
+              }
+          }
+
+          boolean igualA(Vida otra) { return Arrays.equals(actual, otra.actual); }
+
+          @Override public String toString() {
+              StringBuilder s = new StringBuilder();
+              for (int f = 1; f <= filas; f++) {
+                  for (int c = 1; c <= cols; c++) s.append(actual[f * ancho + c] == 1 ? '#' : '.');
+                  s.append('\n');
+              }
+              return s.toString();
+          }
+      }
+      ```
+
+  - id: s-pruebas
+    titulo: "Probá con figuras conocidas"
+    detalle: |-
+      El parpadeador se repite cada 2 pasos; el planeador se corre en diagonal cada 4. `Pruebas.java`:
+
+      ```java
+      public class Pruebas {
+          static void comprobar(boolean ok, String que) {
+              System.out.println((ok ? "bien  " : "MAL   ") + que);
+              if (!ok) System.exit(1);
+          }
+
+          static Vida con(int filas, int cols, int[][] celdas) {
+              Vida v = new Vida(filas, cols);
+              for (int[] c : celdas) v.poner(c[0], c[1]);
+              return v;
+          }
+
+          public static void main(String[] args) throws InterruptedException {
+              Vida parpadeo = con(5, 5, new int[][] {{2, 1}, {2, 2}, {2, 3}});
+              parpadeo.avanzar(1);
+              comprobar(parpadeo.igualA(con(5, 5, new int[][] {{1, 2}, {2, 2}, {3, 2}})), "el parpadeador gira");
+              parpadeo.avanzar(1);
+              comprobar(parpadeo.igualA(con(5, 5, new int[][] {{2, 1}, {2, 2}, {2, 3}})), "y vuelve a los 2 pasos");
+
+              Vida planeador = con(8, 8, new int[][] {{0, 1}, {1, 2}, {2, 0}, {2, 1}, {2, 2}});
+              planeador.avanzar(4);
+              comprobar(planeador.igualA(con(8, 8, new int[][] {{1, 2}, {2, 3}, {3, 1}, {3, 2}, {3, 3}})),
+                        "el planeador avanza en diagonal");
+          }
+      }
+      ```
+
+      Da tres `bien`.
+    fuente: sep
+  - id: s-ver
+    titulo: "Miralo moverse"
+    detalle: |-
+      `Ver.java` lo anima en la terminal:
+
+      ```java
+      public class Ver {
+          public static void main(String[] args) throws InterruptedException {
+              Vida v = new Vida(20, 60);
+              v.sembrar(args.length > 0 ? Long.parseLong(args[0]) : 1);
+              System.out.print("\033[2J");                      // borra la pantalla
+              for (int g = 0; g <= 200; g++) {
+                  System.out.print("\033[H" + v + "generación " + g + "\n");   // vuelve arriba y redibuja
+                  v.avanzar(1);
+                  Thread.sleep(80);
+              }
+          }
+      }
+      ```
+
+      Corré `java Ver` (o `java Ver 5` para otra semilla). Si ves símbolos raros como `[H`, tu terminal no entiende los códigos ANSI: probá con Windows Terminal. Se corta con Ctrl+C.
+  - id: s-franjas
+    titulo: "Partí en franjas y poné una barrera"
+    detalle: |-
+      Cada hilo calcula sus filas y espera; el último intercambia las grillas. `Paralelo.java`:
+
+      ```java
+      import java.util.concurrent.BrokenBarrierException;
+      import java.util.concurrent.CyclicBarrier;
+
+      public class Paralelo {
+          static void avanzar(Vida v, int generaciones, int hilos) throws InterruptedException {
+              // La barrera espera a todos; el último en llegar intercambia las grillas
+              CyclicBarrier barrera = new CyclicBarrier(hilos, v::intercambiar);
+              Thread[] equipo = new Thread[hilos];
+              for (int h = 0; h < hilos; h++) {
+                  int desde = v.filas * h / hilos, hasta = v.filas * (h + 1) / hilos;   // su franja
+                  equipo[h] = new Thread(() -> {
+                      try {
+                          for (int g = 0; g < generaciones; g++) {
+                              v.paso(v.actual, v.nueva, desde, hasta);
+                              barrera.await();
+                          }
+                      } catch (InterruptedException | BrokenBarrierException e) {
+                          throw new IllegalStateException(e);
+                      }
+                  });
+                  equipo[h].start();
+              }
+              for (Thread t : equipo) t.join();
+          }
+      }
+      ```
+
+
+    fuente: barrera
+  - id: s-igual
+    titulo: "Comprobá que da lo mismo"
+    detalle: |-
+      En `Pruebas.java`, agregá esto al final de `main`:
+
+      ```java
+              Vida referencia = new Vida(97, 131);       // medidas primas: franjas desparejas
+              referencia.sembrar(7);
+              referencia.avanzar(1000);
+              for (int hilos : new int[] {1, 2, 3, 4, 8}) {
+                  Vida v = new Vida(97, 131);
+                  v.sembrar(7);
+                  Paralelo.avanzar(v, 1000, hilos);
+                  comprobar(v.igualA(referencia), hilos + " hilos = un hilo, tras 1000 generaciones");
+              }
+      ```
+
+      Las medidas primas dejan franjas desparejas a propósito. `java Pruebas` tiene que dar ocho líneas con `bien`. Si falla solo con varios hilos, revisá los límites `desde` y `hasta`. Si muestra un error y no termina, un hilo se cayó y los demás lo esperan en la barrera para siempre: cortalo con Ctrl+C. Que pase no demuestra que no haya carreras, pero una diferencia sí demuestra que hay un error.
+  - id: s-carrera
+    titulo: "Provocá una condición de carrera"
+    detalle: |-
+      `total++` parece una sola operación y son tres: leer, sumar, guardar. Dos hilos pueden leer el mismo valor y uno pisa al otro. Primera parte de `Carrera.java`:
+
+      ```java
+      public class Carrera {
+          static long total;                  // compartida y sin protección, a propósito
+
+          public static void main(String[] args) throws InterruptedException {
+              Thread[] equipo = new Thread[4];
+              for (int h = 0; h < 4; h++) {
+                  equipo[h] = new Thread(() -> {
+                      for (int i = 0; i < 1_000_000; i++) total++;   // leer, sumar, escribir
+                  });
+                  equipo[h].start();
+              }
+              for (Thread t : equipo) t.join();
+              System.out.println("contador: " + total + " (debería ser 4000000)");
+
+              Vida bien = new Vida(512, 512), mal = new Vida(512, 512);
+              bien.sembrar(7);
+              mal.sembrar(7);
+              bien.avanzar(200);
+              sinBarrera(mal, 200, 4);
+              int distintas = 0;
+              for (int i = 0; i < bien.actual.length; i++)
+                  if (bien.actual[i] != mal.actual[i]) distintas++;
+              System.out.println("vida sin barrera: " + distintas + " celdas distintas");
+          }
+      ```
+
+    fuente: ostep-hilos
+  - id: s-sin-barrera
+    titulo: "Sacá la barrera y mirá el desastre"
+    detalle: |-
+      Terminá `Carrera.java`: cada hilo sigue de largo sin esperar a sus vecinos.
+
+      ```java
+          static void sinBarrera(Vida v, int generaciones, int hilos) throws InterruptedException {
+              Thread[] equipo = new Thread[hilos];
+              for (int h = 0; h < hilos; h++) {
+                  int desde = v.filas * h / hilos, hasta = v.filas * (h + 1) / hilos;
+                  equipo[h] = new Thread(() -> {
+                      byte[] origen = v.actual, destino = v.nueva;
+                      for (int g = 0; g < generaciones; g++) {       // nadie espera a nadie
+                          v.paso(origen, destino, desde, hasta);
+                          byte[] t = origen; origen = destino; destino = t;
+                      }
+                  });
+                  equipo[h].start();
+              }
+              for (Thread t : equipo) t.join();
+          }
+      }
+      ```
+
+      Corré `java Carrera` varias veces. En dos corridas de la prueba:
+
+      ```
+      contador: 2578419 (debería ser 4000000)
+      vida sin barrera: 27155 celdas distintas
+      ```
+
+      y después `vida sin barrera: 28400 celdas distintas`. Tus números van a cambiar en cada corrida, y alguna vez el contador podría salir bien: una carrera no falla siempre, y por eso es difícil de cazar.
+    fuente: ostep-hilos
+  - id: s-medir
+    titulo: "Prepará la medición"
+    detalle: |-
+      Java compila a código de máquina mientras corre, así que las primeras vueltas son lentas: hay que calentar antes. Además se toma la mediana de 3. Primera parte de `Medir.java`:
+
+      ```java
+      import java.util.Arrays;
+
+      public class Medir {
+          static double segundos(int lado, int generaciones, int hilos) throws InterruptedException {
+              double[] t = new double[3];
+              for (int r = 0; r < 3; r++) {
+                  Vida v = new Vida(lado, lado);
+                  v.sembrar(7);
+                  long t0 = System.nanoTime();
+                  if (hilos == 0) v.avanzar(generaciones);        // 0 = sin hilos
+                  else Paralelo.avanzar(v, generaciones, hilos);
+                  t[r] = (System.nanoTime() - t0) / 1e9;
+              }
+              Arrays.sort(t);
+              return t[1];                                        // la mediana de 3
+          }
+      ```
+
+    fuente: dive
+  - id: s-medir-2
+    titulo: "Medí con 1, 2, 4 y 8 hilos"
+    detalle: |-
+      Terminá `Medir.java`, con una grilla grande y una chica:
+
+      ```java
+          public static void main(String[] args) throws InterruptedException {
+              System.out.println("núcleos lógicos: " + Runtime.getRuntime().availableProcessors());
+              int[][] casos = {{2048, 30}, {64, 5000}};
+              for (int[] c : casos) {
+                  segundos(c[0], c[1] / 2, 0);                    // calentar la máquina virtual
+                  segundos(c[0], c[1] / 2, 2);
+                  double base = segundos(c[0], c[1], 0);
+                  System.out.printf("%ngrilla %d x %d, %d generaciones%n", c[0], c[0], c[1]);
+                  System.out.printf("sin hilos  %.3f s%n", base);
+                  for (int h : new int[] {1, 2, 4, 8}) {
+                      double t = segundos(c[0], c[1], h);
+                      System.out.printf("%d hilos    %.3f s   aceleración %.2f%n", h, t, base / t);
+                  }
+              }
+          }
+      }
+      ```
+
+      La aceleración es el tiempo sin hilos dividido el tiempo con hilos. Enchufá la notebook, cerrá lo que puedas y corré `java Medir`.
+    fuente: dive
+  - id: s-amdahl
+    titulo: "Comparalo con la ley de Amdahl"
+    detalle: |-
+      La salida de la prueba, en una PC de 4 núcleos y 8 hilos que además corría otras cosas:
+
+      ```
+      grilla 2048 x 2048, 30 generaciones
+      sin hilos  1,275 s
+      1 hilos    1,282 s   aceleración 0,99
+      2 hilos    0,772 s   aceleración 1,65
+      4 hilos    0,514 s   aceleración 2,48
+      8 hilos    0,504 s   aceleración 2,53
+      ```
+
+      Amdahl dice que si una fracción s no se puede repartir, con p hilos la aceleración máxima es 1 / (s + (1 − s) / p). Despejando con lo medido para 4 hilos, s = (4 / 2,48 − 1) / 3 = 0,20. Con ese s, la fórmula predice 1,66 para 2 hilos (dio 1,65) y 3,29 para 8 (dio 2,53). Esa s es una fracción «efectiva»: junta todo lo que no escaló, no solo el código en serie. Hacé la cuenta con tus números. Los tuyos van a ser otros y cambian entre corridas: en otras tres, en la misma PC, 2 hilos dieron entre 1,2 y 1,6 y 1 hilo entre 0,8 y 1. No hay un número que aprobar: hacé tu tabla y explicá lo que ves; si 2 hilos no tardan menos que 1, repetí con la PC más tranquila.
+    fuente: dive
+  - id: s-limite
+    titulo: "Explicá por qué dejó de mejorar"
+    detalle: |-
+      De 4 a 8 hilos casi no mejoró. En esa PC los 8 «núcleos lógicos» son 4 núcleos físicos con 2 hilos cada uno (miralo con `lscpu`): cada par comparte buena parte del núcleo. Además todos comparten la memoria, y una grilla de 2048 no entra en las cachés más chicas. La grilla de 64 muestra lo otro:
+
+      ```
+      sin hilos  0,132 s
+      1 hilos    0,137 s   aceleración 0,97
+      2 hilos    0,132 s   aceleración 1,00
+      4 hilos    0,218 s   aceleración 0,61
+      8 hilos    0,516 s   aceleración 0,26
+      ```
+
+      Cada generación es tan corta que los hilos pasan el tiempo esperándose: más hilos, más lento. Probá lados de 128, 256 y 512 y encontrá desde dónde conviene repartir. Anotá una explicación para cada caída y separá lo que mediste de lo que suponés: la culpa de la memoria, por ejemplo, acá es una hipótesis que todavía no probaste.
+    fuente: dive
+  - id: s-python
+    titulo: "¿Y en Python?"
+    detalle: |-
+      Depende de la versión. El CPython habitual tiene un candado global (GIL): un solo hilo ejecuta Python a la vez, así que el cálculo puro no acelera; se usa `multiprocessing`. Para verlo, guardá esto como `hilos.py` y corré `python3 hilos.py` (en Windows, `py`):
+
+      ```python
+      import threading
+      import time
+
+      def sumar(desde, hasta, res, k):
+          s = 0
+          for i in range(desde, hasta):
+              s += i % 7
+          res[k] = s
+
+      n = 8_000_000
+      for h in (1, 4):
+          res = [0] * h
+          t0 = time.time()
+          equipo = [threading.Thread(target=sumar, args=(n * k // h, n * (k + 1) // h, res, k))
+                    for k in range(h)]
+          for t in equipo:
+              t.start()
+          for t in equipo:
+              t.join()
+          print(h, "hilos", round(time.time() - t0, 2), "s")
+      ```
+
+      Con 3.12.3 dio 0,93 s con 1 hilo y 1,20 s con 4. Desde 3.13 hay una compilación aparte sin GIL, soportada desde 3.14 pero no la de siempre. `python3 -c "import sysconfig; print(sysconfig.get_config_var('Py_GIL_DISABLED'))"` da `1` en esa; `0` o `None` en la habitual. En la sin GIL, `sys._is_gil_enabled()` dice si el candado está puesto ahora: una extensión no preparada lo reactiva. Sin GIL no se probó.
+    fuente: freethreading
+listoCuando:
+  - java Pruebas muestra ocho líneas con "bien", incluidas las de varios hilos tras 1000 generaciones
+  - java Carrera muestra celdas distintas cuando se saca la barrera
+  - Tenés hecha la tabla de tiempos sin hilos y con 1, 2, 4 y 8, y una explicación escrita de su forma
+seguridad:
+  - "La medición usa todos los núcleos un rato: en una notebook, apoyala donde ventile"
+seguir:
+  - Hacer que el mundo se envuelva (lo que sale por un lado entra por el otro) sin romper las pruebas
+  - Dibujar la aceleración en un gráfico y sumar la curva de Amdahl
+  - Probar hilos que no esperan a todos sino solo a sus dos vecinos
+  - "Versión en GPU, donde cada celda es una tarea"
+fuentes:
+  - id: sep
+    tipo: doc-oficial
+    autor: Stanford Encyclopedia of Philosophy
+    titulo: Cellular Automata
+    url: https://plato.stanford.edu/entries/cellular-automata/
+    ubicacion: "§2.5, Conway's Game of Life"
+  - id: barrera
+    tipo: doc-oficial
+    autor: Oracle
+    titulo: "Java SE 17 API: CyclicBarrier"
+    url: https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CyclicBarrier.html
+    edicion: "Java SE 17"
+  - id: ostep-hilos
+    tipo: libro
+    autor: Remzi H. Arpaci-Dusseau y Andrea C. Arpaci-Dusseau
+    titulo: "Operating Systems: Three Easy Pieces, cap. 26: Concurrency: An Introduction"
+    edicion: "versión 1.10"
+    ubicacion: "cap. 26"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf
+  - id: dive
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §14.4: Measuring the Performance of Parallel Programs"
+    edicion: "versión web 1.2"
+    ubicacion: "Speedup, efficiency y Amdahl's Law"
+    url: https://diveintosystems.org/book/C14-SharedMemory/performance_basics.html
+  - id: freethreading
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: Python support for free threading
+    url: https://docs.python.org/3/howto/free-threading-python.html
+  - id: threading
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "threading: Thread-based parallelism"
+    url: https://docs.python.org/3/library/threading.html
+    ubicacion: "GIL and CPU-bound work"
+  - id: pep779
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "PEP 779: Criteria for supported status for free-threaded Python"
+    url: https://peps.python.org/pep-0779/
+  - id: py314
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "What's New in Python 3.14"
+    url: https://docs.python.org/3/whatsnew/3.14.html
+    ubicacion: "PEP 779"
+fechaVerificacion: 2026-12-25

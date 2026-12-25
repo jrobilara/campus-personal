@@ -1,0 +1,253 @@
+tarjetas:
+  - id: t-kerckhoffs
+    frente: ¿Qué dice el principio de Kerckhoffs?
+    dorso: Que el sistema tiene que ser seguro aunque se conozca cómo funciona; lo secreto es la clave.
+    fuente: kerckhoffs
+  - id: t-base64
+    frente: ¿Base64 protege un dato?
+    dorso: No. Es una codificación sin clave; cualquiera la deshace.
+    fuente: rfc4648
+  - id: t-aead
+    frente: ¿Qué agrega el cifrado autenticado (AES-GCM) sobre cifrar solamente?
+    dorso: Integridad; si alguien altera el cifrado, el descifrado lo rechaza.
+    fuente: boneh-shoup
+  - id: t-nonce
+    frente: ¿Qué no se puede repetir nunca con la misma clave en AES-GCM?
+    dorso: El nonce (IV). Repetirlo una vez filtra información de los mensajes y permite falsificar.
+    fuente: sp38d
+  - id: t-colision-preimagen
+    frente: ¿Diferencia entre resistencia a preimagen y a colisiones?
+    dorso: Preimagen, dado un resumen no hallar una entrada que lo dé. Colisiones, no hallar dos entradas cualesquiera con el mismo resumen.
+    fuente: boneh-shoup
+  - id: t-sal
+    frente: ¿Para qué sirve la sal al guardar contraseñas?
+    dorso: Hace distintos los registros de contraseñas iguales y obliga a atacar cuenta por cuenta, sin tablas precalculadas.
+    fuente: boneh-shoup
+  - id: t-argon2
+    frente: ¿Cuál es el mínimo de Argon2id que da OWASP (consultado en diciembre de 2026)?
+    dorso: 19 MiB de memoria, 2 pasadas y paralelismo 1.
+    fuente: owasp-claves
+  - id: t-dh-mitm
+    frente: ¿Qué le falta a Diffie-Hellman solo?
+    dorso: Autenticación. Un atacante activo puede meterse en el medio.
+    fuente: boneh-shoup
+  - id: t-pqc
+    frente: ¿Qué rompería una computadora cuántica grande y qué no de la misma manera?
+    dorso: Rompería RSA, DH y curvas elípticas. A AES y los hash los afecta mucho menos.
+    fuente: ir8547
+
+ejercicios:
+  - id: e-dh
+    tipo: numerico
+    enunciado: >-
+      Diffie-Hellman de juguete (no protege nada): $p = 23$, $g = 5$, Ana elige $a = 4$ y Beto $b = 3$. ¿Qué clave comparten?
+    respuesta: 18
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      $B = 5^3 \bmod 23 = 10$. Ana calcula $10^4 \bmod 23 = 18$. Beto llega a lo mismo con $A = 4$: $4^3 \bmod 23 = 18$.
+    erroresComunes:
+      - valor: 4
+        explicacion: Ese es A, el número público de Ana.
+      - valor: 10
+        explicacion: Ese es B, el número público de Beto.
+    fuente: dh76
+  - id: e-rsa-d
+    tipo: numerico
+    enunciado: >-
+      RSA de juguete (no protege nada): $p = 5$, $q = 11$ y $e = 3$. ¿Cuál es el exponente privado $d$, el menor positivo con
+      $e \cdot d \equiv 1 \pmod{\varphi}$, siendo $\varphi = (p-1)(q-1)$?
+    respuesta: 27
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      $\varphi = 4 \cdot 10 = 40$. $3 \cdot 27 = 81 = 2 \cdot 40 + 1$, así que $d = 27$.
+    erroresComunes:
+      - valor: 37
+        explicacion: 3 × 37 = 111, que deja resto 1 módulo 55. Usaste n en lugar de φ.
+      - valor: 40
+        explicacion: Ese es φ, no d.
+    fuente: rsa78
+  - id: e-orden-firma
+    tipo: ordenar
+    enunciado: >-
+      Ana le manda a Beto un documento firmado con un esquema de resumir y firmar (como RSA-PSS o ECDSA). Beto ya tiene la
+      clave pública auténtica de Ana. Ordená los pasos.
+    pasos:
+      - Ana calcula el resumen del documento
+      - Ana genera la firma con ese resumen y su clave privada
+      - Ana envía el documento junto con la firma
+      - Beto calcula el resumen del documento que recibió
+      - Beto comprueba la firma contra ese resumen con la clave pública de Ana
+    explicacion: La firma se calcula sobre el resumen, así que primero va el resumen. Beto no puede comprobar nada antes de recibir y resumir.
+    fuente: boneh-shoup
+  - id: e-parejas-herramienta
+    tipo: emparejar
+    enunciado: Uní cada necesidad con la herramienta que corresponde.
+    pares:
+      - { izquierda: Cifrar un respaldo y detectar si lo alteraron, derecha: AES-256-GCM }
+      - { izquierda: "Comparar una descarga con la huella publicada por un canal confiable", derecha: SHA-256 }
+      - { izquierda: Dos servidores con un secreto compartido validan avisos entre sí, derecha: HMAC-SHA-256 }
+      - { izquierda: Cualquiera debe comprobar que una actualización la publicaste vos, derecha: Firma Ed25519 }
+      - { izquierda: Guardar las contraseñas de los usuarios, derecha: Argon2id }
+    distractores: [Base64]
+    explicacion: Base64 no protege nada. Un hash solo no dice quién lo mandó, y un MAC exige compartir el secreto con quien verifica.
+    fuente: boneh-shoup
+  - id: e-diccionario
+    tipo: numerico
+    enunciado: >-
+      Te roban una base con 500 cuentas, cada una con su sal distinta. El atacante prueba un diccionario de 2000 contraseñas
+      contra todas, sin parar antes. ¿Cuántas derivaciones calcula como máximo, en millones?
+    respuesta: 1
+    tolerancia: { absoluta: 0.001 }
+    unidad: millones
+    explicacion: |
+      Con sal distinta, cada intento sirve para una sola cuenta: $500 \cdot 2000 = 1\,000\,000$. Sin sal le bastarían 2000 para las 500.
+    erroresComunes:
+      - valor: 0.002
+        explicacion: Eso vale sin sal, donde un resumen se compara contra todas las cuentas a la vez.
+    fuente: boneh-shoup
+  - id: e-vf-grover
+    tipo: verdadero-falso
+    enunciado: Una computadora cuántica grande rompería AES de la misma forma que rompería RSA.
+    respuesta: false
+    justificacion: Contra RSA hay un ataque que lo anula. Contra AES, Grover solo acelera la búsqueda en raíz cuadrada.
+    fuente: ir8547
+
+casos:
+  - id: c-claves-viejas
+    titulo: El sistema viejo y sus contraseñas
+    rol: Administrás los servidores y heredaste una aplicación interna.
+    contexto: >-
+      Revisando la base ves una columna `password` con 64 caracteres hexadecimales: SHA-256 sin sal. Quien la programó dice que
+      "están encriptadas". El lunes apareció una copia de la base en una carpeta compartida sin permisos.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: ¿Por dónde empezás?
+        opciones:
+          - texto: Retirar la copia expuesta, registrar el hecho y forzar el cambio de contraseñas
+            va: migrar
+            consecuencia: Tratás las claves como comprometidas, que es lo prudente con un hash rápido y sin sal. Guardás evidencia de quién pudo leer.
+          - texto: No hacer nada, porque están "encriptadas" y no se pueden revertir
+            va: nada
+            consecuencia: No hace falta revertir. Se prueban candidatas a gran velocidad y las iguales se ven a simple vista.
+          - texto: Borrar la copia y no avisar a nadie
+            va: silencio
+            consecuencia: Se pierde el rastro y la gente sigue usando claves que quizá ya conocen.
+      - id: nada
+        tipo: desenlace
+        resultado: mal
+        texto: Semanas después alguien entra con la cuenta de una compañera que usaba una clave común.
+      - id: silencio
+        tipo: desenlace
+        resultado: mal
+        texto: No podés saber quién la copió, y el responsable de los datos se entera por terceros.
+      - id: migrar
+        tipo: decision
+        texto: Hay que cambiar el almacenamiento. ¿Qué proponés?
+        opciones:
+          - texto: Argon2id de una biblioteca conocida, con sal por usuario y parámetros guardados
+            va: bien
+            consecuencia: Cada intento pasa a costar memoria y tiempo, y podés subir los parámetros más adelante.
+          - texto: SHA-256 aplicado dos veces, con la misma sal para todos
+            va: casero
+            consecuencia: Sigue siendo rápido, y la sal común permite atacar todas las cuentas a la vez.
+          - texto: Cifrar las contraseñas con AES y dejar la clave en la configuración
+            va: cifrado
+            consecuencia: Quien se lleve la base y la configuración las recupera todas, tal cual.
+      - id: casero
+        tipo: desenlace
+        resultado: mal
+        texto: La auditoría rechaza el cambio. Es un esquema propio y no frena un ataque de diccionario.
+      - id: cifrado
+        tipo: desenlace
+        resultado: regular
+        texto: Es mejor que dejarlas expuestas, pero la aplicación puede leer las contraseñas de todos, y no hacía falta.
+      - id: bien
+        tipo: desenlace
+        resultado: bien
+        texto: Los usuarios eligen claves nuevas, se guardan con Argon2id, se revisan los accesos y queda escrito qué pasó.
+    leccion: >-
+      Una contraseña no se cifra ni se resume con un hash rápido: se deriva con una función lenta y con sal, usando una
+      biblioteca. Y una copia expuesta se trata como comprometida.
+    fuente: owasp-claves
+
+problemas:
+  - id: p-anonimo
+    enunciado: >-
+      Leé el juego de ataque del intercambio de claves anónimo y el ataque del intermediario contra Diffie-Hellman.
+      Dibujá los cuatro mensajes con un atacante activo y marcá qué clave queda en cada extremo.
+    fuente: boneh-shoup
+    ubicacion: §10.1 y §10.7
+    dificultad: intermedio
+  - id: p-ecb
+    enunciado: >-
+      Ejercicio propio a partir de la sección de ECB: cifrá con ECB y con GCM un archivo de prueba con bloques de 16 bytes
+      repetidos, con una clave generada para la ocasión, y compará los cifrados bloque por bloque. Partí del código de Profundizar (para ECB, createCipheriv con aes-256-ecb y null en lugar del nonce), porque la orden openssl enc hace ECB pero no GCM.
+    fuente: boneh-shoup
+    ubicacion: §4.1.4
+    dificultad: avanzado
+
+trivia:
+  - id: q-b64
+    pregunta: Un token aparece en Base64. ¿Qué tan protegido está su contenido?
+    opciones:
+      - { texto: "Nada: se decodifica sin ninguna clave", correcta: true }
+      - { texto: "Se lee solo con la clave del servidor" }
+      - { texto: "No se puede volver atrás, como un hash" }
+      - { texto: "Queda cifrado con una clave pública" }
+    explicacion: Codificar cambia la representación, no oculta.
+    dificultad: basico
+    fuente: rfc4648
+  - id: q-hmac
+    pregunta: ¿Qué te da HMAC que un hash sin clave no te da?
+    opciones:
+      - { texto: "Saber que lo generó alguien con la clave", correcta: true }
+      - { texto: "Que nadie pueda leer el mensaje" }
+      - { texto: "Que un tercero sin clave pueda verificarlo" }
+      - { texto: "Recuperar el mensaje desde el resumen" }
+    explicacion: Es un MAC, da integridad y autenticidad entre quienes comparten la clave. No cifra.
+    dificultad: intermedio
+    fuente: rfc2104
+  - id: q-guardar
+    pregunta: ¿Cuál de estas opciones sirve para guardar contraseñas?
+    opciones:
+      - { texto: "Argon2id con sal por usuario", correcta: true }
+      - { texto: "SHA-256 con sal por usuario" }
+      - { texto: "AES-256 con la clave en el servidor" }
+      - { texto: "Base64 dentro de una columna privada" }
+    explicacion: Hace falta una función lenta a propósito. SHA-256 con sal sigue siendo demasiado rápido.
+    dificultad: basico
+    fuente: owasp-claves
+  - id: q-firma
+    pregunta: En una firma digital, ¿con qué se verifica?
+    opciones:
+      - { texto: "Con la clave pública de quien firmó", correcta: true }
+      - { texto: "Con la clave privada de quien firmó" }
+      - { texto: "Con la clave privada de quien recibe" }
+      - { texto: "Con un secreto compartido entre los dos" }
+    explicacion: Firma la privada y verifica la pública. Un secreto compartido sería un MAC.
+    dificultad: basico
+    fuente: boneh-shoup
+  - id: q-mlkem
+    pregunta: ¿Para qué es ML-KEM (FIPS 203)?
+    opciones:
+      - { texto: "Para establecer una clave compartida", correcta: true }
+      - { texto: "Para firmar documentos" }
+      - { texto: "Para guardar contraseñas" }
+      - { texto: "Para cifrar discos en bloques" }
+    explicacion: Es un mecanismo de encapsulado de clave. Las firmas poscuánticas son ML-DSA y SLH-DSA.
+    dificultad: intermedio
+    fuente: fips203
+  - id: q-cumple
+    pregunta: Para un hash de 256 bits, ¿del orden de cuántos intentos cuesta hallar una colisión genérica?
+    opciones:
+      - { texto: "2 elevado a 128", correcta: true }
+      - { texto: "2 elevado a 256" }
+      - { texto: "2 elevado a 64" }
+      - { texto: "2 elevado a 255" }
+    explicacion: Por la paradoja del cumpleaños, el trabajo es del orden de la raíz cuadrada de la cantidad de salidas.
+    dificultad: avanzado
+    fuente: boneh-shoup

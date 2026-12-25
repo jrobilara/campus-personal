@@ -1,0 +1,241 @@
+---
+titulo: "Autómatas, expresiones regulares y gramáticas"
+area: informatica
+orden: 8
+resumen: Qué puede y qué no puede reconocer una expresión regular, cómo escribir una que no falle y cuándo necesitás una gramática y un parser de verdad.
+materias:
+  - carrera: ing-informatica
+    codigo: "3621"
+    nombre: Matemática Discreta
+  - carrera: ing-informatica
+    codigo: "3657"
+    nombre: Autómatas y Gramática
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-toc
+    tipo: curso-abierto
+    autor: Michael Sipser (MIT OpenCourseWare)
+    titulo: "18.404J Theory of Computation, diapositivas de las clases 1 a 5"
+    url: https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/pages/lecture-notes/
+    edicion: Fall 2020
+    ubicacion: "clases 1 a 5"
+    academica: true
+  - id: uiuc-chomsky
+    tipo: curso-abierto
+    autor: Gul Agha y Mahesh Viswanathan (University of Illinois)
+    titulo: "CS 373, lecture 19: Grammars and the Chomsky hierarchy"
+    url: https://courses.grainger.illinois.edu/cs373/fa2010/lectures/notes19.pdf
+    edicion: Fall 2010
+    academica: true
+  - id: mit-regex
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 17: Regular Expressions and Grammars"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/17-regex-grammars/
+    edicion: Spring 2016
+    academica: true
+  - id: python-re
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "re: Regular expression operations"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/re.html
+  - id: mdn-test
+    tipo: doc-oficial
+    autor: MDN Web Docs
+    titulo: "RegExp.prototype.test()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
+  - id: perlre
+    tipo: doc-oficial
+    autor: Perl 5 Porters
+    titulo: "perlre: Perl regular expressions"
+    ubicacion: "patrones recursivos, (?PARNO)"
+    url: https://perldoc.perl.org/perlre
+  - id: owasp-redos
+    tipo: doc-oficial
+    autor: OWASP Foundation
+    titulo: "Regular expression Denial of Service - ReDoS"
+    url: https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS
+  - id: sep-turing
+    tipo: articulo
+    autor: Stanford Encyclopedia of Philosophy
+    titulo: "Turing Machines"
+    edicion: "versión web"
+    url: https://plato.stanford.edu/entries/turing-machine/
+  - id: python-htmlparser
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "html.parser: Simple HTML and XHTML parser"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/html.parser.html
+  - id: vnu
+    tipo: doc-oficial
+    autor: Proyecto validator
+    titulo: "The Nu Html Checker (vnu)"
+    url: https://validator.github.io/validator/
+  - id: owasp-xss
+    tipo: doc-oficial
+    autor: OWASP Foundation
+    titulo: "Cross Site Scripting Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Tres días validando HTML con una regex">
+
+Hay que controlar que el HTML que cargan los usuarios tenga las etiquetas bien cerradas. Alguien escribe `<b>.*?</b>`. Anda, hasta que llega `<b>uno <b>dos</b> tres</b>`: en Python 3.12.3 la coincidencia es `<b>uno <b>dos</b>`, que corta en el primer cierre.
+
+Le agrega una excepción para un nivel de anidado. Llegan tres niveles. Otra excepción. A los tres días el patrón ocupa media pantalla y sigue fallando. ¿Le falta ingenio o le falta otra herramienta?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **alfabeto** es un conjunto finito de símbolos, una **palabra** es una secuencia finita de ellos (incluida la vacía, ε) y un **lenguaje** es un conjunto de palabras<Cita f="mit-toc" loc="clase 1" />. "Las fechas bien escritas" o "los paréntesis balanceados" son lenguajes. La pregunta es qué máquina hace falta para decidir si una palabra pertenece.
+
+La más simple es el **autómata finito** (*finite automaton*): unos pocos estados, lee de a un símbolo, sigue una flecha y al final mira si quedó en un estado de aceptación<Cita f="mit-toc" loc="clase 1" />. No tiene dónde anotar nada: toda su memoria es **en qué estado está**.
+
+<Analogia titulo="El molinete y el contador de gente">
+
+Un molinete recuerda una sola cosa: trabado o destrabado. Con eso alcanza para "pagá y pasá". Para saber si salieron tantas personas como entraron necesitás un número que puede crecer sin techo, y el molinete no tiene dónde guardarlo. Contar sin límite es justo lo que un autómata finito no hace.
+
+</Analogia>
+
+<SimMaquinaEstados
+  consigna="Subí la tasa de falla a 80 % y seguí el diagrama: estando abierto, ¿por qué estado tiene que pasar para volver a cerrado?"
+  titulo="Estados y transiciones en un circuit breaker"
+  preset="circuit-breaker"
+/>
+
+Este interruptor de llamadas a un servicio es una máquina de estados: lo que hace con el próximo pedido depende de dónde está.
+
+<SimLogica
+  modo="contador"
+  consigna="Con 3 bits y módulo 6, dale flancos hasta que repita. ¿Cuántos estados recorre y cuántos de los 8 no usa?"
+  titulo="Un autómata en hardware"
+  bits={3}
+  modulo={6}
+/>
+
+Lo que tenés que notar: con $k$ bits hay como mucho $2^k$ estados. Puede contar **módulo** algo, no contar sin límite.
+
+</Intuicion>
+
+<Formal>
+
+### Determinista y no determinista
+
+En el **determinista** (AFD, *DFA*) cada estado y símbolo tienen un solo siguiente. Este reconoce un número con decimales opcionales:
+
+```python
+TABLA = {("inicio", "d"): "entero", ("entero", "d"): "entero",
+         ("entero", "."): "punto", ("punto", "d"): "decimal",
+         ("decimal", "d"): "decimal"}
+ACEPTAN = {"entero", "decimal"}
+
+def acepta(texto):
+    estado = "inicio"
+    for c in texto:
+        clase = "d" if c in "0123456789" else c if c == "." else None
+        estado = TABLA.get((estado, clase))
+        if estado is None:
+            return False
+    return estado in ACEPTAN
+```
+
+Comparado con `re.fullmatch(r"[0-9]+(\.[0-9]+)?", t)` sobre todas las palabras de hasta 6 símbolos de `0`, `7`, `.`, `x`, `d` y `a`, dio 0 diferencias. En la tabla, `d` es el nombre de la clase "dígito", no la letra.
+
+El **no determinista** (AFN, *NFA*) puede tener varias flechas para un mismo símbolo, o moverse sin leer; acepta si **algún** camino termina en aceptación<Cita f="mit-toc" loc="clase 2" />. No reconoce más lenguajes que el determinista: siempre se puede construir un AFD cuyos estados son **conjuntos** de estados del AFN<Cita f="mit-toc" loc="clase 2" />. Puede salir caro. Para "el tercer símbolo desde el final es un 1", el AFN tiene 4 estados y el AFD mínimo 8; para el sexto, 7 contra 64 (construidos y minimizados con un script).
+
+### Expresiones regulares
+
+La expresión regular **teórica** se arma con símbolos, unión, concatenación y repetición (`*`). Describe exactamente los mismos lenguajes que los autómatas finitos, los **lenguajes regulares**<Cita f="mit-toc" loc="clases 2 y 3" />.
+
+### El lema de bombeo, como argumento
+
+Si $L$ es regular, hay un largo $p$ tal que toda palabra de $L$ de al menos $p$ símbolos se parte en $xyz$, con $y$ no vacía y $xy$ de largo como mucho $p$, y $xy^iz$ sigue en $L$ para todo $i \ge 0$<Cita f="mit-toc" loc="clase 3" />. La razón: si la palabra es larga, el autómata repite un estado, y ese tramo se puede dar las veces que quieras.
+
+Tomá $0^n1^n$. La palabra $0^p1^p$ obliga a que $y$ tenga solo ceros; repetirla deja más ceros que unos. Entonces no es regular<Cita f="mit-toc" loc="clase 3" />. El lema sirve para demostrar que algo **no** es regular, no que lo es.
+
+Las etiquetas anidadas tienen la misma forma, por eso el HTML con anidado arbitrario no entra en una expresión regular<Cita f="mit-regex" />.
+
+### La regex de tu lenguaje no es la de la teoría
+
+Los motores agregan cosas. Una **referencia hacia atrás** (*backreference*) exige repetir lo que capturó un grupo<Cita f="python-re" />. `([01]*)\1` con `fullmatch` acepta exactamente las palabras que son otra escrita dos veces (probado hasta largo 12), un lenguaje que ni siquiera es libre de contexto<Cita f="mit-toc" loc="clase 5" />. Perl permite además patrones recursivos<Cita f="perlre" />: con Perl 5.38.2, `\A(\((?:[^()]++|(?1))*\))\z` aceptó `(()(()))` y rechazó `(()`. Así que "las regex no pueden contar" vale para las regulares, no para todo motor.
+
+### Para que no falle
+
+Probá siempre con casos que entran **y** casos que no. Resultados en Python 3.12.3:
+
+| Trampa | Qué pasó | Arreglo |
+|---|---|---|
+| `search` sin anclas acepta texto de más | `\d{4}-\d{2}-\d{2}` entra en `"vence 2026-12-24 o nunca"` | `fullmatch` |
+| `$` admite un salto de línea final<Cita f="python-re" /> | `^\d{8}$` acepta `"30111222\n"` | `fullmatch` |
+| `\d` incluye dígitos de otros alfabetos<Cita f="python-re" /> | `\d{2}` acepta `"٣٧"` | `[0-9]` |
+| Los cuantificadores son codiciosos<Cita f="python-re" /> | `"(.*)"` sobre `a="1" b="2"` captura `1" b="2` | `"([^"]*)"` |
+
+Para una fecha, `[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])` rechaza el mes 13 y `2026-1-5`, pero **acepta** `2026-02-31`. La regex controla el formato; que el día exista, controlalo con la biblioteca de fechas.
+
+En JavaScript (Node 24.22.3) `$` sin la bandera `m` no aceptó el salto final. Pero una regex con `g` guarda `lastIndex` entre llamadas a `test`<Cita f="mdn-test" />:
+
+```js
+const g = /a/g;
+console.log(g.test("a"), g.test("a"), g.test("a")); // true false true
+```
+
+Para validar, sacale la `g`.
+
+<Ojo titulo="Una regex puede colgar tu servidor">
+
+Los motores con vuelta atrás (*backtracking*) prueban caminos uno por uno. Con repeticiones anidadas como `(a+)+`, una entrada que casi coincide dispara una cantidad exponencial de intentos (**ReDoS**)<Cita f="owasp-redos" />. En Python 3.12.3, `re.fullmatch(r"(a+)+", "a" * 24 + "!")` tardó entre 1 y 3 s (depende de la máquina y de la carga); con `a+`, que describe las mismas palabras, menos de 1 ms. Cada 2 `a` más, el tiempo se multiplica por unas 4. Pasa al exigir llegar al final (`fullmatch` o `$`): `re.match` sin ancla encuentra las `a` y responde al instante. Desde Python 3.11 también sirven los cuantificadores posesivos (`(a++)+`), que no vuelven atrás<Cita f="python-re" />.
+
+</Ojo>
+
+### Gramáticas y autómata de pila
+
+Una **gramática libre de contexto** tiene reglas que reemplazan una variable por una secuencia de variables y símbolos; aplicarlas desde la inicial es una **derivación**<Cita f="mit-toc" loc="clases 3 y 4" />. Con $S \to 0S1 \mid \varepsilon$:
+
+$$S \Rightarrow 0S1 \Rightarrow 00S11 \Rightarrow 000S111 \Rightarrow 000111$$
+
+Lo que la reconoce es un **autómata de pila** (*pushdown automaton*): un autómata no determinista más una pila sin límite<Cita f="mit-toc" loc="clase 4" />. Para los paréntesis alcanza con apilar al abrir y desapilar al cerrar:
+
+```python
+def balanceado(texto):
+    pila, pares = [], {")": "(", "]": "["}
+    for c in texto:
+        if c in "([":
+            pila.append(c)
+        elif c in pares:
+            if not pila or pila.pop() != pares[c]:
+                return False
+    return not pila
+```
+
+`(a[b]c)` y `((()))` dan `True`; `([)]`, `(()` y `)(` dan `False`.
+
+Una gramática es **ambigua** si alguna palabra tiene dos árboles de derivación distintos<Cita f="mit-toc" loc="clase 4" />:
+
+- Ambigua: `E → E+E | E*E | (E) | n`
+- Por capas: `E → E+T | T`, `T → T*F | F`, `F → (E) | n`
+
+Las dos generan el mismo lenguaje, pero solo la segunda obliga a que `*` agrupe antes que `+`<Cita f="mit-toc" loc="clase 4" />. Contando árboles con un script para todas las cadenas de hasta 9 símbolos: con capas nunca hubo más de uno; con la primera, `n+n*n` tiene 2. La ambigüedad es de la **gramática**: el lenguaje es el mismo.
+
+### La jerarquía de Chomsky
+
+| Tipo | Lenguajes | Máquina | Ejemplo |
+|---|---|---|---|
+| 3 | regulares | autómata finito | identificadores |
+| 2 | libres de contexto | autómata de pila | $0^n1^n$ |
+| 1 | sensibles al contexto | autómata linealmente acotado | $a^nb^nc^n$ |
+| 0 | recursivamente enumerables | máquina de Turing | todo lo que una máquina de Turing puede reconocer |
+
+Cada nivel contiene al anterior y es más amplio<Cita f="uiuc-chomsky" />. La **máquina de Turing** tiene una cinta infinita que puede leer, escribir y recorrer en los dos sentidos<Cita f="mit-toc" loc="clase 5" />. Ni ella puede todo: no existe una que decida, para cualquier máquina, si va a terminar (**problema de la detención**)<Cita f="sep-turing" />.
+
+<Profundizar titulo="Entonces, ¿qué uso para el HTML?">
+
+Un parser de HTML, no una regex. El patrón del caso no está mal escrito: está pidiendo que una herramienta sin memoria sin límite lleve la cuenta de cuántas etiquetas quedaron abiertas. Una pila hace ese trabajo. Ojo: un parser de HTML puede seguir de largo ante lo mal cerrado; `html.parser` de Python no comprueba que las etiquetas de cierre coincidan con las de apertura<Cita f="python-htmlparser" />. Para rechazarlo corré en tu máquina un validador, como el Nu Html Checker<Cita f="vnu" />, o llevá tu propia pila sobre las etiquetas que el parser va leyendo, salteando las que no llevan cierre, como `<br>` e `<img>`. Y que estén bien cerradas no lo vuelve seguro: el HTML de usuarios además se sanitiza<Cita f="owasp-xss" loc="HTML Sanitization" />.
+
+</Profundizar>
+
+</Formal>

@@ -35,7 +35,8 @@ export interface NodoDef {
   /** nodo punteado (estado terminal que no es un estado "real") */
   fantasma?: boolean;
 }
-export interface FlechaDef { de: string; a: string; etiqueta?: string; curva?: number }
+/** `corridaAngosta`: cuánto se corre el rótulo en pantallas angostas, donde entre dos cajas no entra el texto. */
+export interface FlechaDef { de: string; a: string; etiqueta?: string; curva?: number; corridaAngosta?: [number, number] }
 export interface DiagramaDef {
   nodos: NodoDef[];
   flechas: FlechaDef[];

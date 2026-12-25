@@ -122,7 +122,7 @@ function Paginas(p: De<'paginas'>) {
           </tbody>
         </table>
       </div>
-      <p className="sim-nota">F marca un fallo de página: hubo que ir a buscarla al disco. La tabla se desliza si no entra.</p>
+      <p className="sim-nota">F marca un fallo de página. En este modelo siempre va a buscarla al disco; en un sistema real, el fallo menor no. La tabla se desliza si no entra.</p>
       <Lecturas items={[
         { clave: 'fallos', etiqueta: 'Fallos de página', valor: r.fallos },
         { clave: 'aciertos', etiqueta: 'Aciertos', valor: r.aciertos },

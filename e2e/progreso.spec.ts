@@ -18,6 +18,7 @@ async function conProgreso(page: Page) {
 }
 
 test('exportar → importar en un contexto limpio da los mismos números del panel', async ({ page, browser }, info) => {
+  test.slow(); // recorrido largo: con la PC cargada roza los 45 s
   await conProgreso(page);
   const antes = await numerosDelPanel(page);
   expect(Number(antes.dominios['analisis-datos']!.replace(/\D/g, ''))).toBeGreaterThan(0);

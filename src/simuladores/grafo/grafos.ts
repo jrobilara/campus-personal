@@ -62,7 +62,7 @@ export const RED_CIUDAD: GrafoDef = {
 
 // DAG de 8 paquetes. La arista va de la dependencia al paquete que la necesita (libc → zlib: libc va primero).
 export const DEPENDENCIAS_PAQUETES: GrafoDef = {
-  id: 'dependencias-paquetes', ancho: 360, alto: 400, dirigido: true, forma: 'rect',
+  id: 'dependencias-paquetes', ancho: 360, alto: 412, dirigido: true, forma: 'rect',
   nodos: [
     { id: 'libc', etiqueta: 'libc', x: 180, y: 38, w: 64 },
     { id: 'zlib', etiqueta: 'zlib', x: 100, y: 125, w: 64 },

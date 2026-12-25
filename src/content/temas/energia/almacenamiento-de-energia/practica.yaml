@@ -1,0 +1,172 @@
+tarjetas:
+  - id: t-wh-w
+    frente: ¿Qué diferencia hay entre Wh y W en una batería?
+    dorso: Los Wh son la energía que guarda (el balde) y los W la potencia a la que entra o sale (la canilla).
+    fuente: mit-evt
+  - id: t-mah-a-wh
+    frente: ¿Qué necesitás además de los mAh para saber cuánta energía guarda una batería?
+    dorso: Su tensión nominal. Wh = V × Ah.
+    fuente: mit-evt
+  - id: t-tasa-c
+    frente: ¿Qué significa descargar una batería de 100 Ah a 0,5C?
+    dorso: Sacarle 50 A, o sea a un ritmo que la vaciaría en unas 2 horas.
+    fuente: mit-evt
+  - id: t-dod
+    frente: ¿Qué le pasa a la cantidad de ciclos si descargás más profundo cada vez?
+    dorso: Baja. A mayor profundidad de descarga, menos ciclos de vida.
+    fuente: mit-evt
+  - id: t-calendario
+    frente: ¿Qué es el envejecimiento de calendario de una batería de litio?
+    dorso: La pérdida que ocurre aunque no la uses, más rápida con calor y según el nivel de carga guardado.
+    fuente: sandia-litio
+  - id: t-bms
+    frente: ¿Para qué lleva un BMS un paquete de litio?
+    dorso: Para medir y equilibrar las celdas, vigilar la temperatura y desconectar fuera de los límites seguros.
+    fuente: sandia-litio
+  - id: t-rte
+    frente: ¿Qué es la eficiencia de ida y vuelta?
+    dorso: La energía que un almacenamiento devuelve dividida por la que se le entregó.
+    fuente: pnnl-2022
+  - id: t-lfp-nmc
+    frente: En general, ¿qué gana LFP y qué gana NMC?
+    dorso: LFP es térmicamente más estable y NMC guarda más energía por kilo.
+    fuente: sandia-litio
+
+ejercicios:
+  - id: e-power-bank
+    tipo: numerico
+    enunciado: |
+      Un banco de energía dice 20 000 mAh a 3,7 V. El conversor a 5 V rinde 85 % (supuesto). ¿Cuántos Wh podés sacar por USB? Respondé con un decimal.
+    respuesta: 62.9
+    tolerancia:
+      absoluta: 0.4
+    unidad: Wh
+    explicacion: |
+      $20\ \text{Ah} \cdot 3{,}7\ \text{V} = 74$ Wh guardados y $74 \cdot 0{,}85 = 62{,}9$ Wh salen.
+    erroresComunes:
+      - valor: 74
+        explicacion: Te olvidaste de las pérdidas del conversor.
+      - valor: 85
+        explicacion: Multiplicaste los 20 Ah por 5 V. Los mAh están medidos a 3,7 V, la tensión de la celda.
+    fuente: mit-evt
+  - id: e-arbitraje
+    tipo: numerico
+    enunciado: |
+      Comprás energía a 100 pesos el kWh (ilustrativo), la guardás en una batería con 86 % de ida y vuelta y la usás después. ¿Cuánto vale como mínimo el kWh caro para que no pierdas plata, sin contar el desgaste? Respondé en pesos con un decimal.
+    respuesta: 116.3
+    tolerancia:
+      absoluta: 0.5
+    unidad: pesos
+    explicacion: |
+      De cada kWh comprado vuelven 0,86. Entonces $100 / 0{,}86 = 116{,}3$ pesos.
+    erroresComunes:
+      - valor: 114
+        explicacion: Sumaste el 14 % perdido. Lo que hay que hacer es dividir por 0,86.
+      - valor: 86
+        explicacion: Multiplicaste. El kWh que sacás cuesta más que el que metiste.
+    fuente: pnnl-2022
+  - id: e-comparar-banco
+    tipo: opcion-multiple
+    enunciado: Banco A, 10 000 mAh a 3,7 V. Banco B, 8 000 mAh a 7,4 V. ¿Cuál guarda más energía?
+    opciones:
+      - texto: El B, porque guarda 59,2 Wh contra 37 Wh
+        correcta: true
+        explicacion: La energía es tensión por carga, y B duplica la tensión.
+      - texto: El A, porque tiene más mAh
+        explicacion: Los mAh sin la tensión no dicen cuánta energía hay.
+      - texto: Guardan casi lo mismo, porque las capacidades son parecidas
+        explicacion: A igual Ah, el de doble tensión guarda el doble de energía.
+    fuente: mit-evt
+  - id: e-parejas-almacenar
+    tipo: emparejar
+    enunciado: Uní cada concepto con lo que describe.
+    pares:
+      - { izquierda: "Profundidad de descarga", derecha: "Qué parte de la capacidad sacaste" }
+      - { izquierda: "Tasa C", derecha: "Velocidad de descarga relativa a la capacidad" }
+      - { izquierda: "Eficiencia de ida y vuelta", derecha: "Cuánto de lo que tomó devuelve" }
+      - { izquierda: "Fuga térmica", derecha: "Calentamiento que se acelera solo" }
+    distractores: ["Energía que genera la batería"]
+    explicacion: Una batería no genera energía, solo la guarda y la devuelve con pérdidas.
+    fuente: sandia-litio
+  - id: e-vf-bateria-genera
+    tipo: verdadero-falso
+    enunciado: Con 2 kWp de paneles y mucho sol, duplicar la batería de 10 a 20 kWh siempre aumenta lo que la casa se autoabastece.
+    respuesta: false
+    justificacion: La batería solo guarda sobrante. Si con 10 kWh ya se guarda todo lo que sobra, el resto de la capacidad queda vacío. (Resultado del simulador del tema, no de una fuente.)
+
+trivia:
+  - id: q-balde
+    pregunta: Una batería de "10 kWh" te dice
+    opciones:
+      - { texto: "Cuánta energía guarda", correcta: true }
+      - { texto: "Cuánta potencia máxima entrega" }
+      - { texto: "Cuántos ciclos aguanta" }
+      - { texto: "A qué tensión trabaja" }
+    explicacion: kWh es energía. La potencia se mide en kW y es otra especificación.
+    dificultad: basico
+    fuente: mit-evt
+  - id: q-wh-power-bank
+    pregunta: ¿Cuántos Wh guarda un banco de 10 000 mAh a 3,7 V?
+    opciones:
+      - { texto: "37 Wh", correcta: true }
+      - { texto: "10 Wh" }
+      - { texto: "370 Wh" }
+      - { texto: "3,7 Wh" }
+    explicacion: 10 Ah por 3,7 V son 37 Wh.
+    dificultad: basico
+    fuente: mit-evt
+  - id: q-porcentaje-cien
+    pregunta: Tu batería envejeció y marca 100 %. ¿Qué significa?
+    opciones:
+      - { texto: "Está llena respecto de lo que hoy puede guardar", correcta: true }
+      - { texto: "Guarda lo mismo que cuando era nueva" }
+      - { texto: "El medidor está roto seguro" }
+      - { texto: "Puede entregar más potencia que antes" }
+    explicacion: El porcentaje es relativo a la capacidad actual, que bajó con los años.
+    dificultad: basico
+    fuente: sandia-litio
+  - id: q-hidrogeno
+    pregunta: ¿Cuál de estas guarda y devuelve con menos eficiencia según las referencias de laboratorio del tema?
+    opciones:
+      - { texto: "Hidrógeno", correcta: true }
+      - { texto: "Ion-litio" }
+      - { texto: "Bombeo hidráulico" }
+      - { texto: "Plomo-ácido" }
+    explicacion: La cadena electrólisis, almacenamiento y celda de combustible devuelve alrededor de un tercio.
+    dificultad: intermedio
+    fuente: pnnl-2022
+    ubicacion: Tabla 4.53
+  - id: q-pack-vs-instalado
+    pregunta: ¿Por qué no se compara el precio del kWh de las celdas y paquetes con el de un sistema instalado?
+    opciones:
+      - { texto: "El instalado suma inversor, obra y conexión", correcta: true }
+      - { texto: "El instalado se mide en kW y no en kWh" }
+      - { texto: "El paquete genera energía y el instalado no" }
+      - { texto: "El instalado no usa baterías" }
+    explicacion: Son alcances distintos, y además cambian de año a año.
+    dificultad: intermedio
+    fuente: pnnl-2022
+  - id: q-profundidad
+    pregunta: A igual batería y temperatura, ¿qué alarga más su vida en ciclos?
+    opciones:
+      - { texto: "Descargar menos profundo cada vez", correcta: true }
+      - { texto: "Descargar más profundo cada vez" }
+      - { texto: "Dejarla en un lugar más caliente" }
+      - { texto: "Descargarla más rápido" }
+    explicacion: Menos profundidad significa menos estrés en los electrodos y más ciclos.
+    dificultad: intermedio
+    fuente: mit-evt
+
+problemas:
+  - id: p-salud-notebook
+    enunciado: En tu notebook, leé la carga plena actual y la de diseño (en Linux, en /sys/class/power_supply; en Windows, con powercfg /batteryreport). Calculá la salud en % y estimá cuántos minutos perdiste respecto de nueva con tu consumo habitual.
+    fuente: kernel-bateria
+    ubicacion: ENERGY_FULL y ENERGY_FULL_DESIGN
+    url: https://docs.kernel.org/power/power_supply_class.html
+    dificultad: basico
+  - id: p-dimensionar-respaldo
+    enunciado: Querés que un router y un módem (suponé 20 W en total) sigan andando 4 horas. Calculá los Wh que necesitás del lado de la batería suponiendo 85 % de conversión y 80 % de profundidad máxima, y compará con lo que dice un equipo de respaldo comercial.
+    fuente: mit-evt
+    ubicacion: Energy y Depth of Discharge
+    url: https://web.mit.edu/evt/summary_battery_specifications.pdf
+    dificultad: intermedio

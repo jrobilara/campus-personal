@@ -1,0 +1,215 @@
+tarjetas:
+  - id: t-orden-volatilidad
+    frente: ¿Qué juntás antes, lo que está en memoria o lo que está en el disco?
+    dorso: Lo de memoria, porque es más volátil.
+    fuente: rfc3227
+  - id: t-hash-limite
+    frente: El hash de tu imagen coincide con el que anotaste. ¿Qué quedó demostrado?
+    dorso: Que la imagen no cambió desde que se calculó ese hash, no que su contenido sea auténtico.
+    fuente: nist-800-86
+  - id: t-custodia
+    frente: ¿Para qué sirve la cadena de custodia?
+    dorso: Para poder mostrar sin huecos quién tuvo la evidencia, cuándo, cómo la guardó y qué le hizo.
+    fuente: rfc3227
+  - id: t-imagen-vs-logica
+    frente: ¿Qué se lleva una imagen bit a bit que una copia de archivos no?
+    dorso: El espacio libre y los restos, donde puede haber contenido borrado.
+    fuente: nist-800-86
+  - id: t-bloqueador
+    frente: ¿Qué hace un bloqueador de escritura?
+    dorso: Impide que el equipo que copia escriba en el medio original.
+    fuente: swgde-adq
+  - id: t-ctime
+    frente: En Linux, ¿qué registra ctime?
+    dorso: El último cambio de estado del archivo (contenido o datos del inodo), no su creación.
+    fuente: man-inode
+  - id: t-trim
+    frente: ¿Qué le informa TRIM a un SSD?
+    dorso: Qué bloques el sistema de archivos ya no usa.
+    fuente: man-fstrim
+
+ejercicios:
+  - id: e-orden-volatilidad
+    tipo: ordenar
+    enunciado: Siguiendo el ejemplo de la RFC 3227, ordená qué juntar primero.
+    pasos:
+      - Registros y caché del procesador.
+      - Tabla de procesos y memoria.
+      - Sistemas de archivos temporales.
+      - Disco.
+      - Medios de archivo, como copias guardadas en un estante.
+    explicacion: Se va de lo que desaparece más rápido a lo que más dura.
+    fuente: rfc3227
+  - id: e-orden-imagen
+    tipo: ordenar
+    enunciado: Te dan un disco ya retirado del equipo. Ordená el procedimiento de copia y verificación según NIST SP 800-86.
+    pasos:
+      - Conectar el disco de origen a través del bloqueador de escritura.
+      - Calcular y anotar el hash del original antes de copiar.
+      - Hacer la imagen bit a bit.
+      - Calcular el hash de la imagen y el del original, y comparar con el anotado.
+      - Sacar de la imagen verificada una copia de trabajo y examinar esa.
+    explicacion: Nada se conecta sin protección, el primer hash es la referencia previa y solo se analiza cuando la copia quedó comprobada.
+    fuente: nist-800-86
+  - id: e-reloj-adelantado
+    tipo: numerico
+    enunciado: El registro de un servidor (en UTC, con el reloj bien) marca una conexión a las 17 h 03 min 00 s. El de una notebook (en hora argentina, UTC−3) marca la copia de un archivo a las 14 h 06 min 10 s, y su reloj adelanta 130 segundos. ¿Cuántos segundos después de la conexión fue la copia?
+    respuesta: 60
+    tolerancia: { absoluta: 0.5 }
+    unidad: s
+    explicacion: |
+      Hora real local: 14:06:10 menos 130 s = 14:04:00. En UTC: 17:04:00. Diferencia con 17:03:00: 60 s.
+    erroresComunes:
+      - valor: 190
+        explicacion: Convertiste a UTC pero no corregiste el reloj de la notebook.
+      - valor: 320
+        explicacion: Sumaste el adelanto. Si el reloj adelanta, a su hora hay que restarle la diferencia.
+    fuente: rfc3227
+  - id: e-fecha-sola
+    tipo: verdadero-falso
+    enunciado: Si un archivo tiene fecha de modificación de 2020, eso alcanza para afirmar que no se tocó desde 2020.
+    respuesta: false
+    justificacion: La fecha de modificación se puede cambiar con una orden común y depende del reloj del equipo. Hay que cruzarla con otras fuentes.
+    fuente: nist-800-86
+  - id: e-ransomware-red
+    tipo: opcion-multiple
+    enunciado: Un servidor está cifrando archivos compartidos. Podés desconectarlo de la red en el acto y el procedimiento de tu empresa pide conservar la memoria. ¿Qué hacés?
+    opciones:
+      - { texto: Desconectarlo de la red y dejarlo encendido, correcta: true, explicacion: "Frena la propagación a otros equipos y conserva la memoria. Ojo: lo que está en sus propios discos se puede seguir cifrando, y la desconexión puede disparar un borrado; vigilalo." }
+      - { texto: Apagarlo de inmediato, explicacion: "Frena también el cifrado local, pero se pierde la memoria. La guía de CISA lo deja para cuando no se puede desconectar." }
+      - { texto: Dejarlo conectado hasta terminar de copiar todo, explicacion: Mientras copiás sigue cifrando lo de los demás. }
+    fuente: cisa-ransomware
+
+casos:
+  - id: c-notebook-encendida
+    titulo: La notebook quedó abierta
+    rol: Sos quien administra los equipos de una oficina.
+    contexto: |
+      Martes, 18:40. Un responsable te avisa que hay indicios de que desde una notebook de la empresa se subieron archivos de clientes a un sitio externo. La tenés delante: encendida, con la sesión abierta y con disco cifrado.
+    inicio: primero
+    nodos:
+      - id: primero
+        tipo: decision
+        texto: ¿Qué hacés antes que nada?
+        opciones:
+          - texto: Anoto la hora, fotografío la pantalla y pido autorización escrita indicando qué puedo revisar.
+            va: decidir
+            consecuencia: Queda registrado el estado en que la encontraste y quién decidió que se investigue.
+          - texto: Abro el historial y las carpetas para confirmar la sospecha.
+            va: final-mirar
+            consecuencia: Cambiás fechas y registros, y mirás cosas que nadie te autorizó a mirar.
+          - texto: La apago para que no se pierda nada.
+            va: final-apagar
+            consecuencia: Se pierde la memoria y el disco cifrado queda cerrado.
+      - id: decidir
+        tipo: decision
+        texto: Te autorizan y avisan que puede terminar en una denuncia. ¿Cómo seguís?
+        opciones:
+          - texto: La aíslo de la red sin apagarla, documento cada paso y llamo a un perito.
+            va: entregar
+            consecuencia: Se corta la posible subida de datos y la memoria sigue ahí para quien sabe capturarla.
+          - texto: Copio los archivos sospechosos a mi pendrive para analizarlos en casa.
+            va: final-pendrive
+            consecuencia: Sacás datos de clientes de la empresa, alterás el equipo y la copia no tiene custodia.
+      - id: entregar
+        tipo: decision
+        texto: El perito llega mañana. ¿Qué hacés con la notebook esta noche?
+        opciones:
+          - texto: La dejo alimentada, bajo llave, y firmo un registro de quién tiene acceso.
+            va: final-bien
+            consecuencia: Se mantiene encendida y la custodia no tiene huecos. No le bajás la tapa, porque puede suspenderse, y le preguntás al perito por teléfono qué hacer si se bloquea sola.
+          - texto: La dejo en el escritorio con un cartel que dice "no tocar".
+            va: final-sin-custodia
+            consecuencia: No vas a poder asegurar que nadie la tocó.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: El perito recibe un equipo aislado, con notas, fotos y un registro continuo de quién lo tuvo.
+      - id: final-mirar
+        tipo: desenlace
+        resultado: mal
+        texto: Lo que encuentres ahora se puede discutir, porque el equipo cambió en tus manos.
+      - id: final-apagar
+        tipo: desenlace
+        resultado: regular
+        texto: No alteraste archivos a mano, pero perdiste la memoria y quizá el acceso al disco.
+      - id: final-pendrive
+        tipo: desenlace
+        resultado: mal
+        texto: Creaste un segundo problema de datos personales y arruinaste el valor de la copia.
+      - id: final-sin-custodia
+        tipo: desenlace
+        resultado: regular
+        texto: La recolección empezó bien, pero queda una noche entera sin nadie responsable.
+    leccion: |
+      Antes de mirar, documentá, conseguí autorización y decidí con un procedimiento qué se conserva. Si puede llegar a la Justicia, tu trabajo es preservar y entregar, no investigar solo.
+    fuente: rfc3227
+
+problemas:
+  - id: p-custodia-propia
+    enunciado: Armá una planilla de cadena de custodia y usala con un pendrive tuyo que tenga solo archivos de prueba. Calculá el SHA-256 de cada archivo, pasale el pendrive a otra persona con fecha y firma, y verificá los hashes a la vuelta. Escribí el alcance del ejercicio.
+    fuente: rfc3227
+    ubicacion: §4.1, Chain of Custody
+    dificultad: basico
+  - id: p-linea-tiempo
+    enunciado: En una máquina virtual tuya, creá, modificá, copiá y borrá un archivo de prueba anotando la hora de cada acción. Corré stat sobre el archivo y la copia después de cada paso, porque una vez borrado ya no hay qué mirar. Compará tus notas con esas fechas y explicá cada diferencia. Después buscá el nombre del archivo con journalctl. Lo normal es que no aparezca, porque el registro del sistema no anota por defecto lo que hacés con tus archivos. Decí qué otra fuente te habría servido.
+    fuente: nist-800-86
+    ubicacion: §4.2.3, tiempos de archivo
+    dificultad: intermedio
+  - id: p-imagen-juguete
+    enunciado: Repetí el ejercicio del disco de juguete, agregando el hash de la imagen antes y después de borrar. Explicá por qué el hash cambia aunque el texto borrado siga adentro.
+    fuente: nist-800-86
+    ubicacion: §4.1.3 y §4.2.2
+    dificultad: intermedio
+
+trivia:
+  - id: q-mas-volatil
+    pregunta: De estas cuatro fuentes, ¿cuál desaparece al apagar el equipo?
+    opciones:
+      - { texto: "La tabla de procesos en memoria", correcta: true }
+      - { texto: "Los archivos del disco rígido" }
+      - { texto: "Los registros ya enviados a otro servidor" }
+      - { texto: "Una copia en cinta guardada" }
+    explicacion: La memoria necesita energía. Las otras tres siguen ahí sin el equipo encendido.
+    dificultad: basico
+    fuente: rfc3227
+  - id: q-hash-distinto
+    pregunta: El hash de una imagen ya no coincide con el anotado. ¿Qué podés afirmar?
+    opciones:
+      - { texto: "Que el contenido comparado no es el mismo", correcta: true }
+      - { texto: "Que alguien la alteró a propósito" }
+      - { texto: "Que cambió un solo byte" }
+      - { texto: "Que el original era falso" }
+    explicacion: El hash detecta la diferencia, pero no dice la causa ni el tamaño. Puede ser un error de copia.
+    dificultad: intermedio
+    fuente: nist-800-86
+  - id: q-que-copia
+    pregunta: ¿Sobre qué se hace el análisis?
+    opciones:
+      - { texto: "Sobre una copia de la copia de evidencia", correcta: true }
+      - { texto: "Sobre el disco original" }
+      - { texto: "Sobre la única imagen que se guarda" }
+      - { texto: "Sobre el equipo del sospechoso encendido" }
+    explicacion: La RFC 3227 pide reservar la copia de evidencia y sacar otra para analizar.
+    dificultad: basico
+    fuente: rfc3227
+  - id: q-ssd-borrado
+    pregunta: ¿Qué es lo correcto sobre un archivo borrado en un SSD con TRIM?
+    opciones:
+      - { texto: "Puede no ser recuperable, y tampoco está garantizada su destrucción", correcta: true }
+      - { texto: "Siempre se recupera con una imagen bit a bit" }
+      - { texto: "Queda destruido en todos sus chips al instante" }
+      - { texto: "Se recupera igual que en un disco magnético" }
+    explicacion: La limpieza interna puede borrarlo, y a la vez el disco puede conservar copias que no se ven por la interfaz normal.
+    dificultad: intermedio
+    fuente: wei
+  - id: q-acceso-argentina
+    pregunta: Según el artículo 153 bis del Código Penal argentino, ¿qué se castiga?
+    opciones:
+      - { texto: "Acceder a sabiendas sin autorización a un sistema o dato restringido", correcta: true }
+      - { texto: "Calcular el hash de un archivo propio" }
+      - { texto: "Guardar registros de los servidores que administrás" }
+      - { texto: "Cifrar el disco de tu notebook" }
+    explicacion: También alcanza a quien se excede de la autorización que tiene. No es asesoramiento legal.
+    dificultad: basico
+    fuente: ley-26388

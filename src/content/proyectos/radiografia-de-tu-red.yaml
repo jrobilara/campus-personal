@@ -1,0 +1,198 @@
+titulo: Radiografía de tu propia conexión
+resumen: Ver qué pasa entre que apretás Enter y llega la página, cuánto tarda cada tramo y quién más se entera, con una captura de tu propio tráfico.
+area: redes-seguridad
+temas:
+  - redes-seguridad/tcp-ip
+  - redes-seguridad/dns-y-dhcp
+  - redes-seguridad/http-y-tls
+tipo: datos
+magnitud: chico
+horas: { min: 3, max: 4 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Software libre; suponemos PC con Linux e internet" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Ubuntu 24.04 o Debian, conectada a tu red", nota: "Los comandos son de Linux y necesitan sudo para capturar" }
+  - { nombre: "Wireshark, tcpdump, curl y Python 3" }
+prerrequisitos:
+  - Usar la terminal y sudo en tu propia PC
+pasos:
+  - id: s-preparar
+    titulo: Instalá las herramientas y anotá qué no vas a mostrar
+    detalle: |-
+      Probado con curl 8.5.0 y tcpdump 4.99.4 en un laboratorio de red aislado; Wireshark y la captura contra un sitio real no los probamos.
+      ```
+      sudo apt install wireshark tcpdump curl
+      ```
+      Si el instalador pregunta si usuarios sin privilegios pueden capturar, contestá que No: acá captura tcpdump con sudo y Wireshark solo abre el archivo. Antes de empezar, anotá lo que no se publica: tu IP pública, tus direcciones IPv6 (suelen ser públicas), la MAC, el nombre de tu equipo y de tu wifi, y la lista de sitios que visitás. Capturá solo en tu casa o en una red donde tengas permiso, y solo tu tráfico. Cerrá correo, chat y sincronización de archivos mientras medís.
+  - id: s-capturar
+    titulo: Capturá solo el tráfico de tu placa
+    detalle: |-
+      En una terminal (todo junto, para que las variables no se pierdan):
+      ```
+      mkdir -p ~/radiografia && cd ~/radiografia
+      IF=$(ip route show default | awk 'NR==1{print $5}')
+      MAC=$(cat /sys/class/net/$IF/address)
+      echo "placa: $IF"
+      sudo tcpdump -i "$IF" -p -U -w captura.pcap -Z "$USER" \
+        "ether host $MAC and (port 53 or port 853 or port 443)"
+      ```
+      `ether host` deja solo las tramas que salen de tu placa o van a ella; `-p` no la pone en modo promiscuo; `-Z` deja el archivo a tu nombre. Tiene que decir "listening on" y quedarse esperando: no la cortes todavía. Si `IF` sale vacía o es de una VPN, desconectá la VPN y repetí.
+    fuente: pcap-filter
+  - id: s-abrir
+    titulo: Vaciá la caché de DNS y pedí una página tres veces
+    detalle: |-
+      En otra terminal:
+      ```
+      cd ~/radiografia
+      F='dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} primer_byte=%{time_starttransfer} total=%{time_total} ip=%{remote_ip}\n'
+      sudo resolvectl flush-caches
+      curl -4 -sS -o /dev/null -w "$F" https://example.com/ | tee vez1.txt
+      curl -4 -sS -o /dev/null -w "$F" https://example.com/ | tee vez2.txt
+      curl -4 -v -o /dev/null https://example.com/ -o /dev/null https://example.com/ 2>&1 | grep -i re-us
+      ```
+      Los tiempos son segundos acumulados desde el inicio. El último comando pide dos veces en una sola corrida. Volvé a la primera terminal y cortá con Ctrl+C: debe informar más de 0 paquetes. `-4` fuerza IPv4 para que haya un solo camino que mirar. Sin `resolvectl`, anotalo y seguí.
+      Qué tiene que salir (en nuestro laboratorio, con un servidor propio y 20 ms agregados; tus números serán otros):
+      ```
+      dns=0.041466 tcp=0.061752 tls=0.090909 primer_byte=0.171645 total=0.171742 ip=192.0.2.1
+      * Re-using existing connection with host example.com
+      ```
+      La primera línea es `vez1.txt`; la segunda, lo que imprime el último comando.
+    fuente: curl
+  - id: s-dns
+    titulo: Encontrá la consulta DNS
+    detalle: |-
+      `wireshark ~/radiografia/captura.pcap` (sin sudo). En la barra de filtros: `dns.qry.name == "example.com"`. Vas a ver la pregunta (A) y la respuesta; anotá a quién se le preguntó y cuánto tardó (Vista → Time Display Format → Seconds Since Previous Displayed Packet). Fijate si la segunda vez hubo consulta: si el TTL no venció, la respuesta sale de la caché y no viaja nada. Si no aparece ninguna, tu resolutor va cifrado (probá `tcp.port == 853`) o no se vació la caché: anotalo, es un resultado válido, y significa que en ese tramo el nombre no viaja a la vista.
+    fuente: resolvectl
+  - id: s-tcp
+    titulo: Medí el saludo TCP
+    detalle: |-
+      Mirá la IP que curl dejó en `vez1.txt` y filtrá `ip.addr == ESA_IP && tcp.port == 443`. Los tres primeros paquetes de una conexión son SYN, SYN-ACK y ACK. Con el tiempo "desde el anterior mostrado", el número del SYN-ACK es un ida y vuelta (RTT) hasta el servidor. Comparalo con `tcp − dns` de `vez1.txt`, pasado a milisegundos. En el laboratorio donde probamos esto (red simulada, 20 ms agregados; es salida de tcpdump, en Wireshark se ve distinto) dio:
+      ```
+      00:00:00.000000 ... Flags [S]
+      00:00:00.020051 ... Flags [S.]
+      curl: dns=0.041089 tcp=0.061363  ->  20,3 ms
+      ```
+      El `dns` de curl es todo lo que tardó en tener la dirección, no solo el viaje del paquete. Si el saludo y `tcp − dns` difieren en más de unos 5 ms, revisá que sea la misma conexión (mismo puerto de origen).
+    fuente: rfc9293
+  - id: s-tls
+    titulo: Mirá qué se lee del saludo TLS
+    detalle: |-
+      Filtrá `tls.handshake.type == 1`: es el ClientHello. Abrilo y buscá el campo Server Name (`tls.handshake.extensions_server_name`): el nombre del sitio viaja en claro, salvo que el navegador o el sitio usen ECH. Ahora filtrá `tls.handshake.type == 11` (certificado): en TLS 1.3 no vas a ver ninguno, porque lo que sigue al ServerHello va cifrado. Anotá tres columnas: qué ve tu proveedor (IP de destino, puerto, horarios, cuánto pesa y, casi siempre, el nombre), qué no ve (la ruta, las cookies, el contenido) y quién sí lo ve (el sitio y lo que ese sitio cargue de terceros). Si el filtro 1 no da nada, la conexión usó otro puerto o no capturaste desde antes del primer pedido.
+    fuente: rfc9849
+  - id: s-wifi
+    titulo: "Si vas por wifi, sumá quién escucha en el aire"
+    detalle: |-
+      Tu captura no lo muestra: con tu filtro ves solo lo tuyo, ya sin el cifrado del wifi. Pero en el aire depende de la red:
+      En una **red abierta**, cualquiera cerca con un capturador ve tus tramas: IP de destino, puertos, horarios, tamaños, el DNS sin cifrar y el SNI. Lo que va por TLS sigue cifrado. Hay redes sin contraseña que igual cifran (OWE, o "Enhanced Open").
+      Con **WPA2 y una contraseña que comparten muchos** (un bar, una oficina), quien la sabe y captura el saludo de 4 mensajes de tu equipo puede descifrar tu tráfico wifi y ver lo mismo que en la red abierta.
+      Con **WPA3**, saber la contraseña y capturar ese saludo no alcanza.
+      En los tres casos, quien administra el punto de acceso ve lo mismo que tu proveedor. Agregá a tu tabla la columna "alguien cerca" para tu red, y no pruebes capturar equipos ajenos.
+    fuente: rfc8110
+  - id: s-comparar
+    titulo: Compará la primera vez con las siguientes
+    detalle: |-
+      Poné lado a lado `vez1.txt` y `vez2.txt`, y en Wireshark contá con `tcp.flags.syn == 1 && tcp.flags.ack == 0` cuántas conexiones se abrieron. Lo esperable: la segunda vez el DNS sale más rápido por la caché, pero curl abre otra conexión y repite TCP y TLS; en el pedido doble de una sola corrida hay un solo saludo para dos páginas. Deberías contar 3 conexiones para 4 pedidos, como dio el laboratorio (si otro programa usó el 443 puede haber más; no filtres por una IP, porque el sitio tiene varias y pueden cambiar entre pedidos: contá los ClientHello con `tls.handshake.extensions_server_name == "example.com"`). Anotá lo que viste, aunque no coincida, y buscá por qué.
+  - id: s-dibujar
+    titulo: Dibujá la línea de tiempo
+    detalle: |-
+      Guardá como `linea.py` y corré `python3 linea.py` seguido de los cinco tiempos de `vez1.txt` (solo los números):
+      ```
+      import sys
+      nombres = ["DNS", "saludo TCP", "saludo TLS", "primer byte", "resto"]
+      fin = [float(x) * 1000 for x in sys.argv[1:6]]
+      ini = 0.0
+      for nombre, f in zip(nombres, fin):
+          barra = " " * round(ini / fin[-1] * 50) + "#" * max(1, round((f - ini) / fin[-1] * 50))
+          print(f"{nombre:<12}{ini:7.1f} -> {f:7.1f} ms {f - ini:7.1f}  |{barra}")
+          ini = f
+      ```
+      Salida del laboratorio (`python3 linea.py 0.041089 0.061363 0.089326 0.169826 0.169903`):
+      ```
+      DNS             0.0 ->    41.1 ms    41.1  |############
+      saludo TCP     41.1 ->    61.4 ms    20.3  |            ######
+      saludo TLS     61.4 ->    89.3 ms    28.0  |                  ########
+      primer byte    89.3 ->   169.8 ms    80.5  |                          ########################
+      resto         169.8 ->   169.9 ms     0.1  |                                                  #
+      ```
+      Pasalo a un dibujo tuyo y marcá en cada tramo quién participa.
+  - id: s-limpiar
+    titulo: Compartí el dibujo, no la captura
+    detalle: |-
+      `captura.pcap` tiene tu MAC, tus direcciones y los sitios que tocó tu PC en ese rato. No la subas a ningún lado. Para mostrar el trabajo usá el dibujo y la tabla. Si sacás pantallazos, tapá con un rectángulo opaco (no con desenfoque) las columnas Source y Destination, las líneas "Ethernet" e "Internet Protocol" del detalle, el panel de bytes, la columna Info (nombres consultados y SNI), tu usuario y equipo (terminal, rutas y título) y el nombre de la placa si empieza con `wlx` o `enx`: lleva la MAC. Al terminar: `rm ~/radiografia/captura.pcap`.
+listoCuando:
+  - Tu dibujo explica una carga completa con tus milisegundos, y otra persona puede decir cuál fue el tramo más lento
+  - El ida y vuelta del saludo TCP medido en Wireshark y el `tcp − dns` de curl difieren en menos de 5 ms
+  - Podés señalar en la captura dónde se lee el nombre del sitio, o explicar por qué en la tuya no se lee
+seguridad:
+  - Capturá solo tu equipo y en una red tuya o con permiso; el filtro por tu MAC es parte del proyecto, no lo saques
+  - La captura y los pantallazos pueden tener MAC, direcciones, nombres de equipos y sitios visitados; no los compartas sin tapar
+  - No abras puertos en el router ni cambies su configuración; acá no hace falta
+seguir:
+  - Repetilo con el navegador y compará HTTP/2 con HTTP/3, que viaja por UDP (filtro `quic`)
+  - Medí con y sin DNS cifrado activado en tu navegador y anotá qué deja de verse
+fuentes:
+  - id: pcap-filter
+    tipo: doc-oficial
+    autor: The Tcpdump Group
+    titulo: pcap-filter(7), sintaxis de filtros de captura
+    url: https://www.tcpdump.org/manpages/pcap-filter.7.html
+    ubicacion: ether host y port
+  - id: tcpdump
+    tipo: doc-oficial
+    autor: The Tcpdump Group
+    titulo: tcpdump(1), página de manual
+    url: https://www.tcpdump.org/manpages/tcpdump.1.html
+    ubicacion: "opciones -i, -p, -w y -Z"
+  - id: curl
+    tipo: doc-oficial
+    autor: Proyecto curl
+    titulo: curl, página de manual
+    url: https://curl.se/docs/manpage.html
+    ubicacion: "-w / --write-out: variables time_* y remote_ip"
+  - id: resolvectl
+    tipo: doc-oficial
+    autor: Proyecto systemd
+    titulo: resolvectl(1), página de manual
+    url: https://man7.org/linux/man-pages/man1/resolvectl.1.html
+    ubicacion: query, flush-caches y statistics
+  - id: wsug
+    tipo: doc-oficial
+    autor: Wireshark Foundation
+    titulo: "Wireshark User's Guide, Time Display Formats And Time References"
+    url: https://www.wireshark.org/docs/wsug_html_chunked/ChWorkTimeFormatsSection.html
+  - id: dfref-tls
+    tipo: doc-oficial
+    autor: Wireshark Foundation
+    titulo: "Display Filter Reference: Transport Layer Security"
+    url: https://www.wireshark.org/docs/dfref/t/tls.html
+  - id: rfc9293
+    tipo: doc-oficial
+    autor: IETF (W. Eddy, ed.)
+    titulo: "RFC 9293, Transmission Control Protocol (TCP)"
+    url: https://www.rfc-editor.org/rfc/rfc9293.html
+    ubicacion: "§3.5"
+  - id: rfc9846
+    tipo: doc-oficial
+    autor: IETF (E. Rescorla)
+    titulo: "RFC 9846, The Transport Layer Security (TLS) Protocol Version 1.3"
+    url: https://www.rfc-editor.org/rfc/rfc9846.html
+    ubicacion: "§1.3 y §2"
+  - id: rfc9849
+    tipo: doc-oficial
+    autor: IETF
+    titulo: "RFC 9849, TLS Encrypted Client Hello"
+    url: https://www.rfc-editor.org/rfc/rfc9849.html
+    ubicacion: "§1"
+  - id: rfc8110
+    tipo: doc-oficial
+    autor: IETF (D. Harkins y W. Kumari, eds.)
+    titulo: "RFC 8110, Opportunistic Wireless Encryption"
+    url: https://www.rfc-editor.org/rfc/rfc8110.txt
+    ubicacion: "§2 (redes abiertas y contraseña compartida)"
+  - id: wifi-wireshark
+    tipo: doc-oficial
+    autor: Wireshark Foundation
+    titulo: "Wireshark Wiki, How to Decrypt 802.11"
+    url: https://wiki.wireshark.org/HowToDecrypt802.11
+    ubicacion: "claves por equipo, saludo EAPOL y límite con WPA3"
+fechaVerificacion: 2026-12-24

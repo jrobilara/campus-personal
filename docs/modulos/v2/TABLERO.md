@@ -14,12 +14,21 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 23:15; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Energía: todo APROBADO; chequeo completo corriendo | contenido/energia | director | publicar |
-| Informática: 9 temas APROBADOS y validados | contenido/informatica | proyectos: a8869532b1df7d7c4 (Sonnet) | verificar proyectos, seguridad, publicar |
-| Redes 1-3, 6-7 APROBADOS; 4-5 en ronda 2 | contenido/redes | verif. ae30936bfce9d1497 · autor aa16104b0575ce394 | validación Opus del área y proyectos |
-| IA 1-3, escribiendo | contenido/ia (worktree contenido-ia, node_modules es enlace) | a97c39030f8bcbc3d | verificar |
-| IA 4-6, escribiendo | contenido/ia | ac4a2cf8e1a9c44a2 | verificar |
+| Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
+| Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
+| Redes: 7 temas y 4 proyectos, SUBIDO a main (d557892); prueba en vivo corriendo | main | director | mirar resultado |
+| IA: 6 temas validados por Opus; 4 proyectos escribiéndose | contenido/ia (ya tiene main con informática) | a46516bccb9e770dc | verificar, Opus, cobertura, publicar |
+| Ampliación: APROBADOS mate-física (7), datos (3), combinatoria, ANOVA, software (6) | contenido/ampliacion | — | validación Opus |
+| Ampliación: APIs, datos distribuidos, scripting, virtualización, en ronda 2 | contenido/ampliacion | verif. a73d6030e958652ab · autor a3192b4d2b2796085 | cerrar |
+| Ampliación: Monte Carlo, soporte remoto, activos, en ronda 2 | contenido/ampliacion | verif. a1f719f2994f135b7 · autor a74720cf343ffe70b | cerrar; después traer main a la rama |
+| Cultura general 1, 2, 3 y 8, escribiéndose | contenido/cultura | a50190af44f9794d9 | verificar |
+| Cultura general 4 a 7, escribiéndose | contenido/cultura | a988fad823064fad5 | verificar |
 
+EN COLA: validación Opus de la ampliación (partir en 2) · proyectos de las áreas de v1 y software · cultura general 9 y 10 (piden campos-electromagneticos) · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
+Antes de publicar: `scratchpad/enlaces.py dist` (enlaces rotos). Arreglo chico de app pendiente: `sinFormato` (src/lib/texto-corto.ts) borra los $ de código en los nombres accesibles.
+
+Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).
+Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).
 `energia-centro-de-datos` no tiene proyecto propio: lo cubre `laboratorio-en-una-pc-vieja` (servidores). Hasta que exista, energia no entra en la lista `proyectos` de cobertura.
 Energía e informática ya tienen main mergeado y compilan en estricto (24/12, 21:55).
 
