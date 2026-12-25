@@ -18,7 +18,6 @@ tarjetas:
   - id: t-tdr
     frente: ¿Cómo dice un reflectómetro dónde está la falla?
     dorso: Con el tiempo de ida y vuelta del eco, distancia igual a velocidad por tiempo sobre dos.
-    fuente: tek-tdr
   - id: t-cuarto
     frente: ¿Qué impedancia debe tener un tramo de cuarto de onda para adaptar una carga resistiva?
     dorso: La media geométrica de la impedancia de la línea y la de la carga. Sirve en una frecuencia y cerca de ella.
@@ -80,7 +79,7 @@ ejercicios:
     tipo: ordenar
     enunciado: Buscás dónde está cortado un cable enterrado usando un reflectómetro. Ordená lo que hacés.
     pasos:
-      - Desconectás los equipos de las dos puntas del cable.
+      - "Desconectás los equipos de las dos puntas y comprobás que el cable de datos no tenga tensión."
       - Conectás el reflectómetro en una punta y enviás el flanco.
       - Medís el tiempo entre el flanco enviado y su eco.
       - Calculás la distancia con la velocidad en ese cable, dividiendo el recorrido por dos.
@@ -94,8 +93,8 @@ ejercicios:
       - { izquierda: Cable coaxil, derecha: Conductor central rodeado por una malla }
       - { izquierda: Fibra óptica, derecha: La luz queda atrapada por reflexión total }
     distractores: [Necesita una antena en cada extremo]
-    explicacion: Cada uno guía la señal de una forma distinta.
-    fuente: ellingson1
+    explicacion: "Cada uno guía la señal de una forma distinta. El par trenzado está en la guía de RS-485 de TI, el coaxil en Ellingson y la fibra en OpenStax, volumen 3."
+    fuente: ti-rs485
   - id: e-antena-ganancia
     tipo: opcion-multiple
     enunciado: Cambiás un dipolo por una antena de 9 dBi, sin amplificadores. ¿Qué pasa?
@@ -116,14 +115,14 @@ problemas:
     ubicacion: "§3.12 y §3.14"
     dificultad: basico
   - id: p-dipolo-fm
-    enunciado: "Calculá y armá, solo para recibir, un dipolo de media onda para 98 MHz con dos varillas o alambre rígido y cable coaxil. Probá la recepción de FM girándolo de vertical a horizontal y anotá qué posición anda mejor en tu casa. No conectes nada que transmita."
+    enunciado: "Calculá y armá, solo para recibir, un dipolo de media onda para 98 MHz (cortalo cerca del 95 % de la media onda) con dos varillas o alambre rígido y cable coaxil, adentro de tu casa y lejos de cables eléctricos. Probá la recepción de FM girándolo de vertical a horizontal y anotá qué posición anda mejor en tu casa. No conectes nada que transmita, y no la armes ni la toques con tormenta."
     fuente: ellingson2
     ubicacion: "§10.13 y §10.14"
     dificultad: intermedio
   - id: p-presupuesto
     enunciado: "Un enlace de 2,4 GHz a 3 km: antenas de 14 dBi en cada punta, 17 dBm de salida y un receptor que necesita -85 dBm. Calculá el margen en dB y el radio de la primera zona de Fresnel en el punto medio. Decí cuántos metros alrededor de la línea recta tienen que quedar libres en el punto medio para cumplir el 60 %."
     fuente: itu-526
-    ubicacion: "§2.1, ec. (3)"
+    ubicacion: "§2.1, ec. (3), y §2.5"
     dificultad: avanzado
 
 trivia:
@@ -169,7 +168,7 @@ trivia:
     dificultad: intermedio
     fuente: itu-525
   - id: q-dbm
-    pregunta: Dos señales independientes de 10 dBm cada una se combinan sin pérdidas. ¿Qué potencia total dan?
+    pregunta: "Dos señales independientes llegan a la vez, cada una con 10 dBm. ¿Qué potencia suman entre las dos?"
     opciones:
       - { texto: "13 dBm", correcta: true }
       - { texto: "20 dBm" }

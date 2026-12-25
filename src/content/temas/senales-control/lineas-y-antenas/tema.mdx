@@ -57,7 +57,7 @@ fuentes:
     autor: "UIT-R"
     titulo: "Recomendación P.526-14, Propagación por difracción"
     edicion: "enero de 2018"
-    ubicacion: "§2.1, ecuación (3)"
+    ubicacion: "§2.1 (ecuación 3), §2.3 y §2.5"
     url: https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.526-14-201801-I!!PDF-E.pdf
   - id: openstax-up3
     tipo: libro
@@ -71,8 +71,31 @@ fuentes:
     tipo: doc-oficial
     autor: "República Argentina"
     titulo: "Ley 27.078, Argentina Digital (texto actualizado)"
-    ubicacion: "art. 12 y art. 28"
+    ubicacion: "art. 12, art. 16 y art. 28"
     url: https://www.argentina.gob.ar/normativa/nacional/ley-27078-239771/actualizacion
+  - id: ley-19798
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 19.798, Nacional de Telecomunicaciones (texto actualizado)"
+    ubicacion: "art. 6"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-19798-31922/actualizacion
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: "Atmel (hoy Microchip)"
+    titulo: "ATmega328P, hoja de datos"
+    edicion: "7810D, 01/2015"
+    ubicacion: "Absolute Maximum Ratings, DC current per I/O pin"
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+  - id: nws-rayos
+    tipo: doc-oficial
+    autor: "National Weather Service (Estados Unidos)"
+    titulo: "Lightning Safety Tips and Resources, Indoor Safety"
+    url: https://www.weather.gov/safety/lightning-indoors
+  - id: universal-antenas
+    tipo: doc-oficial
+    autor: "Universal Radio"
+    titulo: "Antenna Safety Tips"
+    url: https://www.universal-radio.com/catalog/hamants/safeham.html
 fechaVerificacion: 2026-12-25
 ---
 
@@ -111,7 +134,7 @@ Empujás agua y una ola avanza hasta la pared, rebota y se cruza con las que vie
 
 </Analogia>
 
-<SimSenal modo="linea" consigna="Cambiá la carga hasta que toda la potencia llegue. ¿Cuánto vale? Después probá la punta abierta y el largo de 0,49 m con 100 Ω: ¿qué impedancia ve el generador?" z0={50} cargaOhm={100} />
+<SimSenal modo="linea" consigna="Cambiá la carga hasta que toda la potencia llegue. ¿Cuánto vale? Probá la punta abierta. Con 100 Ω, apretá «Poner el largo en λ/4»: ¿qué impedancia ve el generador?" z0={50} cargaOhm={100} />
 
 </Intuicion>
 
@@ -134,7 +157,7 @@ $\Gamma$ es el cociente entre la tensión reflejada y la incidente<Cita f="ellin
 | Abierta | +1<Cita f="tek-tdr" /> | ∞ | 0 % |
 | En corto | −1<Cita f="tek-tdr" /> | ∞ | 0 % |
 
-La potencia que llega es $1 - |\Gamma|^2$. Con ROE 2 es medio decibel menos (0,51 dB) que con la línea adaptada. En recepción no se quema nada; en transmisión, qué hace el equipo con la onda que vuelve depende de su diseño.
+La potencia que llega es $1 - |\Gamma|^2$. Con ROE 2 es medio decibel menos (0,51 dB) que con la línea adaptada (con un generador de 50 Ω, que absorbe lo que vuelve). Si la antena es solo para recibir, lo que rebota es una señal diminuta y no daña nada (criterio de oficio); en transmisión, qué hace el equipo con la onda que vuelve depende de su diseño, y algunos se protegen bajando la potencia (criterio de oficio).
 
 Las ondas que van y vienen se suman y forman una **onda estacionaria**: máximos y mínimos de tensión en lugares fijos<Cita f="ellingson1" loc="§3.13" />. Y lo que "ve" el generador en la entrada ($Z_{in}$) depende del largo<Cita f="ellingson1" loc="§3.15" />:
 
@@ -166,7 +189,12 @@ Misma carga, mismo cable, distinto largo: 99,8 Ω contra 25 Ω.
 
 ### Adaptar
 
-Lo más simple es poner en la punta una resistencia igual a $Z_0$. En RS-485 se termina **en los dos extremos** del bus, con 120 Ω sobre un par de 120 Ω<Cita f="ti-rs485" loc="§6" />. Las derivaciones que cuelgan del bus tienen que ser cortas: menos de un décimo del tiempo de subida, $L \le \frac{t_r}{10}\,v_f\,c$<Cita f="ti-rs485" loc="§6" />. Con $t_r = 5$ ns y $v_f = 0{,}78$ son unos 12 cm: 10 cm entran, 3 m (casi 13 ns de viaje) no. Un driver más lento, de 100 ns, aguanta derivaciones de unos 2,3 m.
+Lo más simple es poner en la punta una resistencia igual a $Z_0$. Eso vale si quien maneja la línea está hecho para esa carga. **No cuelgues 50 ni 120 Ω a masa de un pin de microcontrolador.** La cuenta a 5 V: $5/50 = 100$ mA y $5/120 \approx 42$ mA, de forma sostenida, cuando el máximo absoluto de un pin del ATmega328P es 40 mA<Cita f="atmega328p" loc="Absolute Maximum Ratings" />. Hay dos salidas:
+
+- **Un driver o transceptor de línea** (RS-485, por ejemplo) entre el pin y el cable. Para dos placas separadas 3 m, es lo que corresponde.
+- **Una resistencia en serie** junto a la salida, que sumada a la resistencia interna del pin dé cerca de $Z_0$ (criterio de oficio). Con la punta libre o en una entrada no consume en reposo, pero mientras el flanco va y vuelve la salida entrega $5/(2 Z_0)$: 21 mA en una línea de 120 Ω y 50 mA en una de 50 Ω. Para 50 Ω un pin tampoco alcanza: va un driver. La hoja de datos manda.
+
+En RS-485 se termina **en los dos extremos** del bus, con 120 Ω sobre un par de 120 Ω<Cita f="ti-rs485" loc="§6" />. El cable de 3 m del caso es la línea principal: puede ser largo, siempre que esté terminado. Lo que sí tiene que ser corto son las **derivaciones** que cuelgan de esa línea hasta cada chip: menos de un décimo del tiempo de subida, $L \le \frac{t_r}{10}\,v_f\,c$<Cita f="ti-rs485" loc="§6" />. Con $t_r = 5$ ns y $v_f = 0{,}78$ son unos 12 cm. Un driver más lento, de 100 ns, aguanta derivaciones de unos 2,3 m.
 
 Para adaptar una carga resistiva a una sola frecuencia sirve un tramo de un **cuarto de onda**, con $Z_1 = \sqrt{Z_0 Z_L}$: transforma $Z_L$ en $Z_1^2/Z_L$<Cita f="ellingson1" loc="§3.19" />. Entre 50 Ω y 200 Ω hace falta un tramo de 100 Ω; a 100 MHz y $v_f = 0{,}66$, de 0,49 m. Fuera de esa frecuencia la adaptación empeora.
 
@@ -178,7 +206,7 @@ El cable se modela como muchos tramitos con inductancia $L'$ y capacidad $C'$ po
 
 ### Encontrar la falla: reflectometría
 
-Un **reflectómetro** (*TDR*) manda un flanco y mira qué vuelve. El tiempo del eco dice **dónde** está el problema, $d = v\,t/2$, y el signo y tamaño, **qué** es: hacia arriba si la impedancia sube (abierto), hacia abajo si baja (corto)<Cita f="tek-tdr" />. Un eco a los 40 ns en un cable con $v_f = 0{,}66$ está a unos 3,96 m.
+Un **reflectómetro** (*TDR*) manda un flanco y mira qué vuelve. El tiempo del eco dice **dónde** está el problema: la señal fue y volvió, así que $d = v\,t/2$ (cinemática), y el signo y tamaño, **qué** es: hacia arriba si la impedancia sube (abierto), hacia abajo si baja (corto)<Cita f="tek-tdr" />. Un eco a los 40 ns en un cable con $v_f = 0{,}66$ está a unos 3,96 m.
 
 ### Qué cable usar
 
@@ -190,7 +218,7 @@ Un **reflectómetro** (*TDR*) manda un flanco y mira qué vuelve. El tiempo del 
 
 ### Antenas: del cable al aire
 
-Ya viste que un campo que cambia puede viajar como onda en [campos electromagnéticos](/campus-personal/matematica-fisica/campos-electromagneticos/). Una **antena** es el adaptador entre la línea y esa onda. La clásica es el **dipolo de media onda**: dos brazos que suman cerca de $\lambda/2$. Para 98 MHz son $\lambda/2 \approx 1{,}53$ m. Visto desde el cable, presenta una resistencia de radiación de unos 73 Ω<Cita f="ellingson2" loc="§10.13" />.
+Ya viste que un campo que cambia puede viajar como onda en [campos electromagnéticos](/campus-personal/matematica-fisica/campos-electromagneticos/). Una **antena** es el adaptador entre la línea y esa onda. La clásica es el **dipolo de media onda**: dos brazos que suman cerca de $\lambda/2$. Para 98 MHz son $\lambda/2 \approx 1{,}53$ m. En la práctica se corta un poco más corto, cerca del 95 % (unos 1,45 m en total, 73 cm por brazo), porque el extremo del alambre agrega capacidad y la resonancia cae antes (criterio de oficio). Para recibir FM, unos centímetros no se notan. Visto desde el cable, presenta una resistencia de radiación de unos 73 Ω<Cita f="ellingson2" loc="§10.13" />.
 
 Ninguna antena crea potencia: la **ganancia** dice cuánto más densidad de potencia manda en su mejor dirección que repartiendo todo parejo (una antena ideal, **isótropa**), descontadas sus pérdidas. Se mide en **dBi**<Cita f="ellingson2" loc="§10.7" />. Más ganancia es más concentrado para un lado, y menos para otros. El dipolo de media onda tiene unos 2,16 dBi (sale de su área efectiva, $A_e \approx 0{,}131\,\lambda^2$)<Cita f="ellingson2" loc="§10.13" />.
 
@@ -218,11 +246,15 @@ $d_1$ y $d_2$ en km desde cada antena hasta el punto, $f$ en MHz<Cita f="itu-526
 
 </Formula>
 
-En el medio de un enlace de 1 km en 2,4 GHz, $R_1 \approx 5{,}6$ m. Como criterio de diseño, se despeja al menos el 60 % (3,4 m)<Cita f="itu-526" loc="§2.1" />.
+En el medio de un enlace de 1 km en 2,4 GHz, $R_1 \approx 5{,}6$ m. Como criterio de diseño, se despeja al menos el 60 % (3,4 m)<Cita f="itu-526" loc="§2.3 y §2.5" />.
 
 <Ojo titulo="Antenas: recibir para aprender, transmitir solo con permiso">
 
-Armar un dipolo para **recibir** es un buen ejercicio. **Transmitir** pide autorización o permiso de uso de frecuencias<Cita f="ley-27078" loc="art. 12 y 28" />, o usar un equipo homologado en su banda y potencia. Este tema no propone conectar nada que emita. Las antenas, adentro o en un balcón seguro, lejos de cables eléctricos y desconectadas si hay tormenta.
+Armar un dipolo para **recibir** es un buen ejercicio. **Transmitir** pide autorización previa<Cita f="ley-19798" loc="art. 6" /> y, para usar frecuencias, autorización o permiso<Cita f="ley-27078" loc="arts. 12 y 28" />; los equipos que se venden además tienen que estar homologados<Cita f="ley-27078" loc="art. 16" />. Este tema no propone conectar nada que emita.
+
+**Cables eléctricos:** poné la antena adentro o en un balcón seguro. Lejos de los tendidos quiere decir, como mínimo, el doble de la suma del largo de la antena y el del mástil, y nunca donde pueda caer sobre un cable<Cita f="universal-antenas" />.
+
+**Tormenta:** si se anuncia una, desconectá la antena **antes** de que llegue. Con la tormenta encima no la toques, no toques sus cables ni desenchufes nada<Cita f="nws-rayos" />. Una antena exterior fija lleva además puesta a tierra y descargador<Cita f="universal-antenas" />: que la instale alguien que sepa.
 
 </Ojo>
 

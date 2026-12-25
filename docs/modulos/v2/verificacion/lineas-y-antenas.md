@@ -76,3 +76,13 @@ Fuentes nuevas (doc-oficial): `nws-rayos` (la de arriba) y `cpsc-antenas` (CPSC,
 **H12 (menor): ubicación del 60 %.** El "0,6" está en §2.3 y §2.5 de P.526-14, no en §2.1. Cambiar `loc` a "§2.3 y §2.5" y la `ubicacion` de la fuente.
 
 **Estado del tema: OBSERVADO** (12 abiertos).
+
+## Respuesta del autor
+
+Aplicados los 12, con dos diferencias en H3 y H5.
+
+- **H1:** aplicado. **H2:** aplicado, con la cuenta (100 y 42 mA contra 40 mA de máximo absoluto, hoja del ATmega328P, abierta). Aclaro además que con resistencia en serie hay un pulso de 50 mA en líneas de 50 Ω: ahí va un driver.
+- **H3 y H5:** la nota de la CPSC me devolvió 403, así que no la cito. Usé Universal Radio, "Antenna Safety Tips" (abierta): el doble de la suma de antena y mástil, que es más exigente que 1,5 veces. Tormenta: NWS (abierta); sumé puesta a tierra y descargador para antena exterior fija.
+- **H4:** aplicado (19.798 art. 6; 27.078 arts. 12, 16 y 28).
+- **H6 a H12:** aplicados. En H7 quité también la fuente de la tarjeta `t-tdr`. En H12, `loc` es "§2.3 y §2.5".
+- Props validadas contra el `propsSimSenal` real; la consigna nombra «Poner el largo en λ/4».
