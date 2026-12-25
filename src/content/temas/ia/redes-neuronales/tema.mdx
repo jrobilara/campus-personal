@@ -45,6 +45,14 @@ fuentes:
     url: https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf
     ubicacion: "pp. 533-536"
     academica: true
+  - id: glorot-2010
+    tipo: articulo
+    autor: "Xavier Glorot y Yoshua Bengio"
+    titulo: "Understanding the difficulty of training deep feedforward neural networks"
+    edicion: "AISTATS 2010, PMLR 9"
+    url: https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf
+    ubicacion: "§3.1 y §4"
+    academica: true
 fechaVerificacion: 2026-12-24
 ---
 
@@ -105,7 +113,7 @@ El nombre viene de una inspiración en la neurociencia, y hasta ahí llega: el o
 
 <Formula nombre="Neurona" tex="a = f(w_1 x_1 + w_2 x_2 + \dots + b)">
 
-donde $x_i$ son las entradas, $w_i$ los pesos, $b$ el sesgo y $f$ la activación. Las usuales son la sigmoide $\sigma(z) = 1/(1+e^{-z})$ y la ReLU, $\max(0, z)$<Cita f="gf-mlp" loc="§6.3" />.
+donde $x_i$ son las entradas, $w_i$ los pesos, $b$ el sesgo y $f$ la activación. Dos conocidas son la sigmoide $\sigma(z) = 1/(1+e^{-z})$, hoy sobre todo en la salida, y la ReLU, $\max(0, z)$, la habitual en las capas ocultas<Cita f="gf-mlp" loc="§6.3" />.
 
 </Formula>
 
@@ -115,7 +123,7 @@ Los pesos para XOR del simulador, a mano: h1 con $(20, 20, -10)$, h2 con $(-20, 
 
 ### Pérdida, gradiente y retropropagación
 
-Entrenar es bajar la **pérdida** (*loss*), como en [descenso por gradiente](/campus-personal/matematica-fisica/derivadas-y-gradiente/). El **gradiente** dice cuánto cambia la pérdida al mover cada peso. **Retropropagación** (*backpropagation*) es la forma barata de calcularlo: la regla de la cadena aplicada desde la salida hacia atrás, reusando resultados<Cita f="rumelhart-1986" loc="ecs. 4 a 6" />. El **descenso** es otra cosa: el algoritmo que usa ese gradiente para mover los pesos<Cita f="gf-mlp" loc="§6.5" />.
+Entrenar es bajar la **pérdida** (*loss*), como en [descenso por gradiente](/campus-personal/matematica-fisica/derivadas-y-gradiente/). El **gradiente** dice cuánto cambia la pérdida al mover cada peso. **Retropropagación** (*backpropagation*) es la forma barata de calcularlo: la regla de la cadena aplicada desde la salida hacia atrás, reusando resultados<Cita f="rumelhart-1986" loc="ecs. 4 a 7" />. El **descenso** es otra cosa: el algoritmo que usa ese gradiente para mover los pesos<Cita f="gf-mlp" loc="§6.5" />.
 
 Con dos pesos se ve entero. Entrada $x = 1$, etiqueta $t = 1$, $w_1 = 0$, $w_2 = 3$:
 
@@ -143,8 +151,9 @@ print(round((L(0, 3 + e) - L(0, 3 - e)) / (2 * e), 4))  # 0.5
 ### Lo que complica el entrenamiento
 
 - **Minilotes** (*minibatches*): en vez de calcular el gradiente con todos los datos, se usa una muestra chica por paso. Es más ruidoso y mucho más barato<Cita f="gf-opt" loc="§8.1.3" />.
-- **Inicialización:** dos neuronas de la misma capa con los mismos pesos reciben las mismas correcciones y siguen siendo gemelas. Por eso se arranca al azar<Cita f="gf-opt" loc="§8.4" />.
-- **Saturación:** la sigmoide es casi plana en las puntas, así que ahí el gradiente es casi nulo<Cita f="gf-mlp" loc="§6.3.2" />. Su derivada vale como mucho 0,25: diez sigmoides encadenadas aportan un factor de a lo sumo $0{,}25^{10} \approx 0{,}00000095$ (sin contar los pesos). Es una de las causas de los **gradientes que se apagan** (*vanishing gradients*)<Cita f="gf-opt" loc="§8.2.5" />. Las ReLU ayudan.
+- **Inicialización:** dos neuronas de la misma capa con los mismos pesos, de entrada y de salida, reciben las mismas correcciones y siguen siendo gemelas. Por eso se arranca al azar<Cita f="gf-opt" loc="§8.4" />.
+- **Saturación:** la sigmoide es casi plana en las puntas, así que ahí el gradiente es casi nulo<Cita f="gf-mlp" loc="§6.3.2" />. Su derivada vale como mucho 0,25: diez sigmoides encadenadas aportan un factor de a lo sumo $0{,}25^{10} \approx 0{,}00000095$ (sin contar los pesos).
+- **Gradientes que se apagan** (*vanishing gradients*): en redes profundas recién inicializadas de la forma habitual en ese momento, Glorot y Bengio midieron que el gradiente llegaba más chico cuanto más cerca de la entrada, una tendencia que se revertía rápido al entrenar<Cita f="glorot-2010" loc="§4.3" />. Con sigmoides vieron además que la última capa oculta se saturaba y frenaba el aprendizaje de las de abajo<Cita f="glorot-2010" loc="§3.1" />. La ReLU, que no se satura del lado positivo, suele ser más fácil de optimizar<Cita f="gf-mlp" loc="§6.3.1" />.
 
 ### Sobreajuste
 

@@ -14,7 +14,6 @@
 | 8 | Cruza, mutación necesaria, elitismo, convergencia prematura | Formal; t-mutacion, t-elitismo | luke | §3.2, §3.3.1 | Leí el PDF. |
 | 9 | Metaheurísticas: sirven cuando sabés calificar pero no construir | Formal | luke | §0.1 | Leí el PDF. |
 | 10 | Hechos, reglas, encadenamiento adelante y atrás, explicación | Formal; t-encadenamiento | mit-reglas | transcripción clase 3 | Leí la transcripción en PDF. |
-| 11 | Heurística por relajación | Profundizar | cs188-informada | §1.4.1 | Resumen y texto de la página. |
 
 ### Números (scripts en Python 3.12 y el propio código del simulador con Node 24.22)
 - 4^360: 217 cifras; a 1e9/s, ~10^200 años. 12 personas, 30 días, 4 estados: ilustrativo.
@@ -22,6 +21,7 @@
 - A* con la h inventada (línea recta del dibujo × factor, redondeada abajo; admisible y consistente): 4 cerrados.
 - Genético por defecto (semilla 42): generación 0 mejor 14; 20 unos en la generación 16; mutación 0: 16; mutación 0,5: promedio ~10-11.
 - Recocido Δ=−2: t=10 → 0,819; t=1 → 0,135; t=0,5 → 0,018. 0,98^20 = 0,668.
+- Problema p-genetico-turnos programado con sus tres reglas (Python 3.12, 30 semillas): a 5000 evaluaciones el genético rompe 0,6 reglas en promedio (14 de 30 en cero) y el azar 4,8 (0 en cero); a 500, gana el genético en 24 y empata en 5.
 - "Probar un solver antes que un genético" está marcado en el texto como criterio propio, sin fuente.
 - No abrí Russell y Norvig ni Mitchell: no se citan.
 
@@ -33,7 +33,7 @@
 | 3 | Neurona, activaciones; sin no linealidad queda lineal | Formal; t-neurona, t-sin-activacion | gf-mlp | §6.1, §6.3 | Leído. |
 | 4 | Retropropagación calcula el gradiente; no es el descenso | Formal; t-backprop-vs-descenso, q-backprop | gf-mlp §6.5; rumelhart-1986 ecs. 4-6 | | Leí ambos (PDF pp. 533-534). |
 | 5 | Minilotes; romper simetría | Formal; t-pesos-iguales | gf-opt | §8.1.3, §8.4 | Leído. |
-| 6 | Saturación y gradientes que se apagan | Formal; t-saturacion | gf-mlp §6.3.2; gf-opt §8.2.5 | | Leído. §8.2.5 habla sobre todo de redes recurrentes; por eso "una de las causas". |
+| 6 | Saturación y gradientes que se apagan | Formal; t-saturacion | gf-mlp §6.3.2 y §6.3.1; glorot-2010 §3.1 y §4.3 | | Leí el PDF de PMLR. La medición del gradiente más chico al inicio es de §4.3 (con nota: se revierte al entrenar). |
 | 7 | Parada temprana, dropout | Formal; t-parada-temprana | gf-reg | §7.8, §7.12 | Leído. |
 | 8 | Filtro compartido | Formal; q-filtro | gf-conv | §9.2 | Leído. |
 | 9 | Aproximación universal y lo que no promete | Formal; t-universal, q-universal | gf-mlp | §6.4.1 | Leído literal. |

@@ -111,7 +111,7 @@ Que la evolución biológica haya producido cosas asombrosas no dice que tu algo
 
 ### A* y la heurística
 
-**A\*** ordena los estados abiertos por<Cita f="hart-1968" loc="§II, ec. 2" />:
+**A\*** saca siempre el estado abierto de menor $f$ y termina recién cuando **saca** el objetivo, no cuando lo descubre<Cita f="hart-1968" loc="§II, pasos 2 y 3" />. Los ordena por<Cita f="hart-1968" loc="§II, ec. 2" />:
 
 <Formula nombre="Función de evaluación de A*" tex="f(n) = g(n) + h(n)">
 
@@ -119,7 +119,7 @@ donde $g(n)$ es el costo del mejor camino conocido desde el origen hasta $n$ y $
 
 </Formula>
 
-En el mapa de arriba, supongamos estas estimaciones de minutos hasta Colinas (las armé desde la distancia en el dibujo, para que nunca se pasen): Oeste 10, Puerto 11, Norte 7, Centro 6, Sur 6, Parque 3, Mercado 2, Colinas 0. Partiendo de Oeste, Centro tiene $f = 9 + 6 = 15$, contra 18 de Puerto y de Sur. Después Mercado, $13 + 2 = 15$. Después Colinas, $18 + 0 = 18$, que empata con Puerto y Sur; el artículo original desempata a favor del objetivo<Cita f="hart-1968" loc="§II, paso 2" />. A* cierra 4 barrios donde Dijkstra cerraba 7, y da el mismo camino.
+En el mapa de arriba, supongamos estas estimaciones de minutos hasta Colinas (las armé desde la distancia en el dibujo, para que nunca se pasen): Oeste 10, Puerto 11, Norte 7, Centro 6, Sur 6, Parque 3, Mercado 2, Colinas 0. Partiendo de Oeste, Centro tiene $f = 9 + 6 = 15$, contra 18 de Puerto y de Sur. Después Mercado, $13 + 2 = 15$: desde ahí se descubre Colinas, con $f = 18 + 0 = 18$, pero A* todavía no termina. En 18 empata con Puerto y Sur; usamos el desempate del artículo original, a favor del objetivo<Cita f="hart-1968" loc="§II, paso 2" />, así que elige Colinas y ahí sí termina. Cierra 4 barrios donde Dijkstra cerraba 7 (con otro desempate podrían ser 5 o 6), y da el mismo camino.
 
 **Cuándo el camino es óptimo.** Acá está la letra chica<Cita f="hart-1968" loc="teorema 1 y lema 2" />, con costos positivos:
 
@@ -134,7 +134,7 @@ La versión que guarda los estados visitados y no los vuelve a mirar (búsqueda 
 |---|---|---|---|---|---|
 | Costo | 1 | 1 | 1 | 2 | 3 |
 
-Con $h(S)=2$, $h(A)=4$, $h(B)=1$, $h(C)=1$, $h(G)=0$, ninguna estimación se pasa. Pero B parece mucho mejor que A, así que C se cierra llegando por B, con costo 3. Si después no se reabre, el resultado es 6. El óptimo es 5, por A. Reabriendo C, A* lo encuentra.
+Con $h(S)=2$, $h(A)=4$, $h(B)=1$, $h(C)=1$, $h(G)=0$, ninguna estimación se pasa. Pero B parece mucho mejor que A, así que C se cierra llegando por B, con costo 3, y desde ahí se descubre G con costo 6. A* no corta: A tiene $f = 5$, menor que 6. Al sacar A aparece un camino a C de costo 2. Sin reabrir C, el resultado queda en 6. Reabriéndolo, G baja a 5, que es el óptimo.
 
 Si la heurística **sobreestima**, no hay garantía ni reabriendo. Con S→A (1), A→G (3) y S→G (5), y $h(A) = 6$, A tiene $f = 7$: se entrega el camino directo de 5 y el de 4 nunca se prueba.
 
@@ -155,23 +155,19 @@ El **recocido simulado** (*simulated annealing*) acepta a veces un cambio que em
 5. **Mutación:** cada gen cambia con una probabilidad baja.
 6. **Elitismo:** la mejor pasa sin tocar, para no perderla<Cita f="luke" loc="§3.3.1" />.
 
-Un cruce a mano, con aptitud igual a la cantidad de unos: los padres `110100` (3) y `001111` (4), cortados al medio, dan `110111` (5) y `001100` (2). Uno mejoró y el otro empeoró: la cruza combina, la selección filtra.
-
 La mutación trae material que la cruza sola no puede crear<Cita f="luke" loc="§3.2" />. Con tiras de 20 bits y 2 % por bit, un hijo cambia en promedio 0,4 bits y el 67 % de las veces sale igual a como lo dejó la cruza. Demasiado elitismo o selección muy dura empuja a la **convergencia prematura**: todos copias de lo mismo<Cita f="luke" loc="§3.3.1" />. Es la tensión entre **explorar** lo desconocido y **explotar** lo que ya anda<Cita f="luke" loc="§2.2" />.
 
 **No garantiza el óptimo.** Devuelve lo mejor que vio en el tiempo que le diste. En el juguete sabés que el máximo es 20; en los turnos no lo sabés.
 
 ### Cuándo gana un método exacto, y las reglas
 
-Las metaheurísticas son para cuando sabés calificar una solución pero no cómo construir la buena, y la fuerza bruta no entra<Cita f="luke" loc="§0.1" />. Si el problema tiene estructura, aprovechala: para un camino mínimo, Dijkstra o A* dan el óptimo y el genético no pinta nada. Para los turnos, antes de programar un genético conviene probar un solucionador de restricciones o de programación entera: es una recomendación de criterio, y vale la pena comparar los dos.
+Las metaheurísticas son para cuando sabés calificar una solución pero no cómo construir la buena, y la fuerza bruta no entra<Cita f="luke" loc="§0.1" />. Si el problema tiene estructura, aprovechala: para un camino mínimo con costos positivos, Dijkstra (o A* con una heurística como las de la tabla) da el óptimo y el genético no pinta nada. Para los turnos, antes de programar un genético conviene probar un solucionador de restricciones o de programación entera: es una recomendación de criterio, y vale la pena comparar los dos.
 
 La otra escuela es escribir el conocimiento. Un **sistema experto** tiene **hechos** y **reglas** del tipo "si pasa esto, entonces aquello". Puede encadenar **hacia adelante** (de los hechos a las conclusiones) o **hacia atrás** (de una hipótesis a los hechos que la probarían), y puede explicar qué reglas usó. Sabe solo lo que alguien escribió<Cita f="mit-reglas" />. Las reglas "después de una noche, franco" y "Lucía no puede los jueves" son de este tipo.
 
 <Profundizar titulo="Por qué una heurística admisible alcanza (si se puede reabrir)">
 
 Mientras A* no terminó, sobre cualquier camino óptimo hay un nodo abierto $n$ cuyo $g$ ya es el correcto. Como $h(n)$ no se pasa, $f(n) = g(n) + h(n)$ es a lo sumo el costo óptimo. Un objetivo al que se llegó por un camino peor tiene $f$ igual a ese costo peor, que es mayor. Entonces $n$ sale antes, y A* no puede terminar con la solución mala<Cita f="hart-1968" loc="lema 1 y teorema 1" />.
-
-Una forma usual de inventar heurísticas admisibles es **relajar** el problema: sacarle restricciones y resolver esa versión fácil (en un mapa, ignorar las calles y medir en línea recta)<Cita f="cs188-informada" loc="§1.4.1" />.
 
 </Profundizar>
 

@@ -89,7 +89,7 @@ fechaVerificacion: 2026-12-24
 
 Le pedís a un asistente un antecedente judicial para un escrito. Te contesta al toque: carátula, número, año, tribunal y una frase textual. Suena perfecto. Lo buscás en la base oficial y no está.
 
-No es una rareza. Un estudio de 2024 hizo preguntas verificables sobre casos federales de Estados Unidos a los modelos de ese momento y encontró respuestas inventadas entre el 58 % y el 88 % de las veces, según el modelo<Cita f="dahl-2024" />. Los modelos cambian y esos porcentajes no valen para el de hoy. El mecanismo que lo permite sigue ahí.
+No es una rareza. Un estudio publicado en 2024 hizo preguntas verificables sobre casos federales de Estados Unidos, tomados al azar, a cuatro modelos de 2023 (GPT-4, GPT-3.5, PaLM 2 y Llama 2), sin buscador: las respuestas no coincidían con los hechos entre el 58 % y el 88 % de las veces, según el modelo<Cita f="dahl-2024" />. Los modelos cambian y esos porcentajes no valen para el de hoy. El mecanismo que lo permite sigue ahí.
 
 ¿Cómo puede un programa escribir algo tan bien formado y tan falso? ¿Y qué podés hacer antes de confiar en lo que te devuelve?
 
@@ -189,8 +189,8 @@ Cuando genera algo que no es fiel a los hechos se habla de **alucinación** (*ha
 
 ### Antes de usarlo en serio
 
-- **Evaluá con casos tuyos.** Un puntaje público puede estar inflado si las preguntas entraron en el entrenamiento<Cita f="jm-intro" loc="§1.9" />. Juntá preguntas reales con respuesta conocida. Y cuidado con las muestras chicas: con 18 aciertos de 20, el intervalo del 95 % va de 70 % a 97 %.
-- **Inyección de instrucciones** (*prompt injection*): un texto escondido en un correo, una web o un documento puede traer órdenes que el modelo siga. Si además puede ejecutar acciones, el daño es mayor<Cita f="jm-intro" loc="§1.10" />. Dale solo los permisos que hagan falta y que lo irreversible lo confirme una persona.
+- **Evaluá con casos tuyos.** Un puntaje público puede estar inflado si las preguntas entraron en el entrenamiento<Cita f="jm-intro" loc="§1.9" />. Juntá preguntas reales con respuesta conocida. Y cuidado con las muestras chicas: con 18 aciertos de 20, el intervalo del 95 % (método de Wilson) va de 70 % a 97 %.
+- **Inyección de instrucciones** (*prompt injection*): un texto escondido en un correo, una web o un documento puede traer órdenes que el modelo siga. Si además puede ejecutar acciones, el daño es mayor<Cita f="jm-intro" loc="§1.10" />. Como criterio de trabajo: dale solo los permisos que hagan falta y que lo irreversible lo confirme una persona.
 - **Privacidad:** antes de pegar datos de clientes, mirá en las condiciones qué se guarda y para qué se usa. Es criterio de trabajo: cambia según el servicio y el contrato.
 
 <Profundizar titulo="¿Por qué se divide por la raíz de d_k?">

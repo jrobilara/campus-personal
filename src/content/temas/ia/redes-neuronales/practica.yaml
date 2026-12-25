@@ -16,7 +16,7 @@ tarjetas:
     dorso: El gradiente de la pérdida respecto de cada peso; moverlos es tarea del descenso por gradiente.
     fuente: gf-mlp
   - id: t-pesos-iguales
-    frente: ¿Qué pasa si dos neuronas de la misma capa arrancan con pesos idénticos?
+    frente: ¿Qué pasa si dos neuronas de la misma capa arrancan con los mismos pesos de entrada y de salida?
     dorso: Con un entrenamiento determinista reciben las mismas correcciones y siguen iguales.
     fuente: gf-opt
   - id: t-saturacion
@@ -89,12 +89,12 @@ ejercicios:
 
 problemas:
   - id: p-red-a-mano
-    enunciado: Programá la red 2-2-1 de XOR en tu lenguaje sin bibliotecas. Comparálo contra diferencias finitas peso por peso y recién después entrená. Probá cinco semillas y anotá en cuántas aprende.
+    enunciado: Programá la red 2-2-1 de XOR en tu lenguaje sin bibliotecas. Comparalo contra diferencias finitas peso por peso y recién después entrená. Probá cinco semillas y anotá en cuántas aprende.
     fuente: gf-mlp
     ubicacion: "§6.1 y §6.5"
     dificultad: avanzado
   - id: p-simetria
-    enunciado: En tu red, inicializá todos los pesos en el mismo valor y entrená. Imprimí las dos neuronas ocultas cada 100 épocas y explicá lo que ves.
+    enunciado: En tu red, inicializá todos los pesos y sesgos en un mismo valor distinto de cero (por ejemplo, 0,5) y entrená. Imprimí las dos neuronas ocultas cada 100 épocas y explicá lo que ves.
     fuente: gf-opt
     ubicacion: "§8.4"
     dificultad: intermedio
