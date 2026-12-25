@@ -8,14 +8,14 @@ materias:
   - { carrera: ing-informatica, codigo: "3650", nombre: "Seguridad de la Información" }
 prerrequisitos: [redes-seguridad/tcp-ip]
 nivel: avanzado
-minutos: 30
+minutos: 20
 fuentes:
   - id: boneh-shoup
     tipo: libro
     autor: Dan Boneh y Victor Shoup
     titulo: "A Graduate Course in Applied Cryptography"
     edicion: "versión 0.6, enero de 2023 (libre en la web)"
-    ubicacion: "cap. 4, 8 y 9, §10.1 a §10.7, cap. 13 y 15, y §18.4"
+    ubicacion: "§4.1.4, §4.2.2, §4.3.4, §8.3, §8.11.1, §9.1, §9.5, §10.1 a §10.7, §13.1, cap. 15 (introducción) y §18.4"
     url: https://toc.cryptobook.us/book.pdf
   - id: kerckhoffs
     tipo: articulo
@@ -54,7 +54,7 @@ fuentes:
     autor: NIST (M. Dworkin)
     titulo: "SP 800-38D: Galois/Counter Mode (GCM) and GMAC (revisión anunciada)"
     edicion: noviembre de 2007
-    ubicacion: "§8"
+    ubicacion: "§8 y apéndice A"
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
   - id: rfc2104
     tipo: doc-oficial
@@ -133,6 +133,7 @@ fuentes:
     autor: NIST (D. Moody y otros)
     titulo: "IR 8547: Transition to Post-Quantum Cryptography Standards"
     edicion: "versión final, octubre de 2026"
+    ubicacion: "§4.1"
     url: https://csrc.nist.gov/pubs/ir/8547/final
 fechaVerificacion: 2026-12-24
 ---
@@ -181,20 +182,20 @@ El hash es la huella digital de un documento: lo identifica y no permite reconst
 
 ### Cifrado simétrico: de DES a AES
 
-En el cifrado **simétrico** la misma clave cifra y descifra. **DES**, con clave de 56 bits, quedó corto: se la puede recorrer entera<Cita f="boneh-shoup" loc="cap. 4" />, y NIST retiró su norma en 2005<Cita f="fips46" />. Su reemplazo, **AES**, cifra bloques de 128 bits con claves de 128, 192 o 256<Cita f="fips197" />.
+En el cifrado **simétrico** la misma clave cifra y descifra. **DES**, con clave de 56 bits, quedó corto: se la puede recorrer entera<Cita f="boneh-shoup" loc="§4.2.2" />, y NIST retiró su norma en 2005<Cita f="fips46" />. Su reemplazo, **AES**, cifra bloques de 128 bits con claves de 128, 192 o 256<Cita f="fips197" />.
 
 Un cifrador de bloque solo sirve para un bloque. Para mensajes largos hace falta un **modo de operación**. El más ingenuo, **ECB**, cifra cada bloque por separado: bloques iguales dan cifrados iguales y los patrones se ven<Cita f="boneh-shoup" loc="§4.1.4" />.
 
-Además, cifrar no alcanza: alguien puede alterar lo cifrado. El **cifrado autenticado** (*AEAD*) junta confidencialidad e integridad<Cita f="boneh-shoup" loc="cap. 9" />. **AES-GCM** es el habitual, con una condición crítica: **nunca repetir el par clave y nonce** (*IV*). Si se repite una sola vez, se pueden falsificar mensajes<Cita f="sp38d" loc="§8" />.
+Además, cifrar no alcanza: alguien puede alterar lo cifrado. El **cifrado autenticado** (*AEAD*) junta confidencialidad e integridad<Cita f="boneh-shoup" loc="§9.1 y §9.5" />. **AES-GCM** es el habitual, con una condición crítica: **nunca repetir el par clave y nonce** (*IV*). Si se repite una sola vez, quien mira los cifrados puede sacar información de los mensajes que lo comparten y además fabricar otros que el receptor acepte como auténticos<Cita f="sp38d" loc="§8 y apéndice A" />. Si pasó, cambiá la clave y tratá esos mensajes como expuestos y no confiables.
 
 ### Hash, MAC y HMAC
 
-Una función de **hash** criptográfica convierte cualquier entrada en un resumen de largo fijo. Se le pide<Cita f="boneh-shoup" loc="cap. 8" />:
+Una función de **hash** criptográfica convierte cualquier entrada en un resumen de largo fijo. Se le pide<Cita f="boneh-shoup" loc="§8.11.1" />:
 
 - **Resistencia a la preimagen:** dado el resumen, no poder encontrar una entrada que lo dé.
 - **Resistencia a colisiones:** no poder encontrar **dos** entradas distintas con el mismo resumen.
 
-Las colisiones existen (hay más entradas que salidas); lo que se pide es no poder encontrarlas. Y por la **paradoja del cumpleaños**, buscar una cuesta mucho menos que buscar una preimagen: con 256 bits, del orden de $2^{128}$ intentos<Cita f="boneh-shoup" loc="cap. 8" />.
+Las colisiones existen (hay más entradas que salidas); lo que se pide es no poder encontrarlas. Y por la **paradoja del cumpleaños**, buscar una cuesta mucho menos que buscar una preimagen: con 256 bits, del orden de $2^{128}$ intentos<Cita f="boneh-shoup" loc="§8.3" />.
 
 Un hash solo no dice **quién** mandó algo: quien cambia el mensaje recalcula el resumen. Para eso está el **MAC**, y la forma estándar de armarlo con un hash es **HMAC**<Cita f="rfc2104" />. No lo reemplaces por `hash(clave + mensaje)`.
 
@@ -240,7 +241,7 @@ Se eligen dos primos $p$ y $q$, $n = pq$, $\varphi = (p-1)(q-1)$, un exponente p
 
 <SimCripto
   modo="rsa"
-  consigna="Con 61 × 53, anotá e, d y el cifrado de 65. Pasá a 11 × 13: ¿qué cambia y qué vuelve a salir al descifrar? Juguete: no protege nada."
+  consigna="Con 61 × 53, anotá e, d y el cifrado de 65. Pasá a 17 × 11: ¿qué cambia y qué vuelve a salir al descifrar? Juguete: no protege nada."
   titulo="RSA con primos de juguete"
 />
 
@@ -248,9 +249,9 @@ Esa cuenta sola, «RSA de libro», no es segura: en la práctica se usa con un r
 
 ### Curvas elípticas y firma
 
-La misma idea de «fácil de ida, difícil de vuelta» se arma sobre los puntos de una **curva elíptica**, con claves mucho más cortas para una seguridad comparable<Cita f="boneh-shoup" loc="cap. 15" />. **ECDSA** y **EdDSA** son firmas sobre curvas; junto con RSA son las firmas que especifica FIPS 186-5, que ya no permite generar firmas DSA<Cita f="fips186" />.
+La misma idea de «fácil de ida, difícil de vuelta» se arma sobre los puntos de una **curva elíptica**, con claves mucho más cortas para una seguridad comparable<Cita f="boneh-shoup" loc="cap. 15, introducción" />. **ECDSA** y **EdDSA** son firmas sobre curvas; junto con RSA son las firmas que especifica FIPS 186-5, que ya no permite generar firmas DSA<Cita f="fips186" />.
 
-**Firmar** usa la clave privada para producir una prueba; **verificar** usa la pública para aceptarla o rechazarla<Cita f="boneh-shoup" loc="cap. 13" />. Se dice mucho que «firmar es cifrar con la privada»: eso solo describe la cuenta de RSA de libro<Cita f="rsa78" />. ECDSA y Ed25519 no cifran nada. Y una firma prueba quién tiene la clave privada, no que la clave pública sea de quien creés: eso lo resuelve un certificado.
+**Firmar** usa la clave privada para producir una prueba; **verificar** usa la pública para aceptarla o rechazarla<Cita f="boneh-shoup" loc="§13.1" />. Se dice mucho que «firmar es cifrar con la privada»: eso solo describe la cuenta de RSA de libro<Cita f="rsa78" />. ECDSA y Ed25519 no cifran nada. Y una firma prueba quién tiene la clave privada, no que la clave pública sea de quien creés: eso lo resuelve un certificado.
 
 ### Poscuántico (estado a fines de 2026)
 
@@ -262,11 +263,13 @@ Una computadora cuántica suficientemente grande rompería RSA, Diffie-Hellman y
 | FIPS 204, **ML-DSA**<Cita f="fips204" /> | Firma sobre retículos | Firmar |
 | FIPS 205, **SLH-DSA**<Cita f="fips205" /> | Firma basada en hash | Firmar, como respaldo con otra matemática |
 
-La guía de transición de NIST marca RSA, DH y curvas como **desaconsejados después de 2030 y prohibidos después de 2035** dentro de sus normas<Cita f="ir8547" />.
+La guía de transición de NIST (IR 8547, versión final de octubre de 2026) marca RSA, DH y curvas como **desaconsejados después de 2030 y prohibidos después de 2035** dentro de sus normas<Cita f="ir8547" loc="§4.1" />.
 
-A AES y a los hash no les pasa lo mismo. El algoritmo cuántico de **Grover** acelera la búsqueda de claves solo en raíz cuadrada<Cita f="boneh-shoup" loc="§4.3.4" />, y NIST considera que los simétricos de 128 bits o más cumplen al menos su categoría mínima poscuántica<Cita f="ir8547" />.
+A AES y a los hash no les pasa lo mismo. El algoritmo cuántico de **Grover** acelera la búsqueda de claves solo en raíz cuadrada<Cita f="boneh-shoup" loc="§4.3.4" />, y NIST considera que los simétricos de 128 bits o más cumplen al menos su categoría mínima poscuántica<Cita f="ir8547" loc="§4.1.3" />.
 
-<Profundizar titulo="Las herramientas en código (Node 24)">
+No todos lo ven igual de tranquilo: Boneh y Shoup advierten que, si existe una máquina capaz de ese cómputo, AES-128 deja de ser seguro, y que para resistir la búsqueda cuántica hacen falta claves de 256 bits<Cita f="boneh-shoup" loc="§4.3.4" />. Para datos que tienen que seguir secretos muchos años, usá AES-256.
+
+<Profundizar titulo="Las herramientas en código (Node 24.7 o posterior)">
 
 Todo con `node:crypto`, sin instalar nada. Las claves se generan al correr. Es para ver cada pieza: en un sistema real las claves se guardan en un gestor de secretos.
 
