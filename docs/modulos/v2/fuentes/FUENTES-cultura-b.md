@@ -23,3 +23,18 @@
 - Cifras propias: el programa de diez estados, los "revisores" y 27 → 111 pasos con máximo 9232, corridos en Python 3.12.3.
 - No se mencionan la manzana ni el logo de Apple: no abrí una fuente que desarme ese mito.
 - NSA ("Solving Enigma") rechazó el acceso (403); no se usó.
+
+## shannon
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Significado fuera; mensaje elegido entre posibles; "bit" sugerida por Tukey | Intuición, Formal, t-significado, q-tukey | shannon48 | introducción | PDF leído |
+| 2 | Entropía; redundancia ~50 % (hasta 8 letras, inglés) | Formal, t-supuestos | shannon48 | §6 teorema 2, §7 | Leída |
+| 3 | ~1 bit por letra y 75 % con contextos de hasta 100 | Formal | shannon51 | introducción | PDF leído (copia de Princeton) |
+| 4 | Teorema sin ruido; teorema del canal; sin receta y con demora | Formal, t-capacidad, e-vf-teorema, q-sobre-capacidad | shannon48 | §9, §13, §14 | Leída |
+| 5 | Sorpresa, repetición, Hamming(7,4), Huffman en [H, H+1), sin pérdida agranda algunos, C = 1 − H2(f) | todo el tema | mackay | cap. 1, 4 (§4.2), 5 y 9 | PDF del libro leído en esas partes |
+| 6 | Paridad detecta un error; códigos correctores | t-paridad, q-dos-paridad, Formal | hamming | §1 a §3 | PDF leído (copia de un curso de Yale; se cita el DOI) |
+| 7 | Tesis de 1937: relés y cálculo de proposiciones | Profundizar | tesis | portada e índice, introducción | PDF leído (OCR flojo). dspace.mit.edu respondió 429 |
+| 8 | DEFLATE = LZ77 + Huffman | Formal | rfc1951 | abstract | Leída |
+
+- Números propios (Python 3.12.3): entropías, tabla de Huffman por bloques, 0,028 y 0,0086, simulación con semillas 1 a 5, prueba de Hamming con las 16 palabras, zlib con semilla 7.
+- «Mañana sale el sol» y las probabilidades 1 en 1000 son ilustrativas.
