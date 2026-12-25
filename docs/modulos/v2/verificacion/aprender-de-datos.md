@@ -4,6 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** ia-a (agente distinto del autor)
 - **Veredicto:** OBSERVADO (ronda 1: 1 grave, 2 medios, 5 menores)
+- **Ronda 2 (2026-12-25):** APROBADO
 
 **Método.** Páginas originales bajadas con `curl` y pasadas a texto (sin resumen). Código del tema extraído del `.mdx` y corrido con Python 3.12.3: la salida coincide carácter por carácter con la publicada. Ejercicios, trivia y `ordenar` recalculados o probados a mano y con script. `SimFuncion` contrastado leyendo el componente (no se abrió en el navegador). Sin build.
 
@@ -53,4 +54,17 @@ Con la semilla 7, agregando la variable al azar dentro del generador: sin escala
 ## No comprobado
 El simulador en pantalla y el build. La materia 3664 queda respaldada solo por nombre: `unlam-planes.md` dice que sus contenidos mínimos no se extrajeron.
 
-**Estado del tema: OBSERVADO** (8 abiertos).
+**Estado al cerrar la ronda 1: OBSERVADO** (8 abiertos).
+
+## Cierre de ronda 2
+Revisado el diff `753bd2c..7859b52`. Código corrido de nuevo: salida idéntica.
+
+| Hallazgo | Resultado | Cómo |
+|---|---|---|
+| H1 línea de base | ✅ | El tema 1 y el 2 dicen lo mismo: la base se compara en la métrica que importa; 1 673 500 contra 4 000 000 y 99,80 % rehechos |
+| H2 fuente de no supervisado y refuerzo | ✅ | La página de Google (leída en la ronda 1) lo dice en las secciones citadas |
+| H3 `p-baja-propia` | ✅ | Seguida al pie con semillas 1 a 10 y 101 a 110: con la variable de azar, sin escalar queda bajo la línea de base en 10 de 10; con dos variables la supera en 10 de 10; escalado la supera siempre |
+| M1 a M5 | ✅ | diff leído |
+| Nuevo: "semillas 1 a 30: en 28; escalado le ganó en las 30" | ✅ | reproducido |
+
+**Estado del tema: APROBADO · 0 abiertos**

@@ -4,6 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** ia-a (agente distinto del autor)
 - **Veredicto:** OBSERVADO (ronda 1: 0 graves, 2 medios, 3 menores)
+- **Ronda 2 (2026-12-25):** APROBADO
 
 **Método.** Páginas originales bajadas con `curl` y pasadas a texto. Código de la fuga corrido (salida idéntica) y repetido con las semillas 1 a 10 y k = 5, 20 y 100. Matriz, métricas y tabla de umbrales rehechas (la tabla se reproduce con `random.Random(11)`, legítimas primero). `ordenar`: probé cada intercambio de pasos vecinos. Sobreajuste recalculado con una copia de `aprendizaje/calculo.ts`; `SimBayes` leído. Sin build ni navegador.
 
@@ -42,4 +43,17 @@ Justo debajo se exige elegir con validación, y "Con estos costos gana el umbral
 ## No comprobado
 Los simuladores en pantalla y el build.
 
-**Estado del tema: OBSERVADO** (5 abiertos).
+**Estado al cerrar la ronda 1: OBSERVADO** (5 abiertos).
+
+## Cierre de ronda 2
+Revisado el diff `753bd2c..7859b52`. Código corrido de nuevo: salida idéntica.
+
+| Hallazgo | Resultado | Cómo |
+|---|---|---|
+| H1 `p-fuga-semillas` | ✅ | Seguida con semillas 1 a 10, 101 a 110 y 201 a 210. Con fuga, k = 5/20/100: 0,684/0,828/0,928; 0,686/0,768/0,890; 0,708/0,788/0,908. Sin fuga: entre 0,47 y 0,54. Las semillas sueltas van de 0,34 a 0,66 sin fuga |
+| H2 conjunto de la tabla | ✅ | dice validación |
+| M1 `mit1805` §7.1 | ✅ | PDF leído: con tasas de error fijas y tasa base baja, la mayoría de los positivos son falsos. La monotonía sale de la fórmula que muestra |
+| M2, M3 | ✅ | diff leído |
+| Coherencia de la línea de base con el tema 1 | ✅ | mismo criterio |
+
+**Estado del tema: APROBADO · 0 abiertos**

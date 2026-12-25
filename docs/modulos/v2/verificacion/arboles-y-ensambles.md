@@ -4,6 +4,7 @@
 - **Fecha:** 2026-12-24
 - **Verificador:** ia-a (agente distinto del autor)
 - **Veredicto:** OBSERVADO (ronda 1: 1 grave, 6 medios, 4 menores)
+- **Ronda 2 (2026-12-25):** OBSERVADO (1 menor)
 
 **Método.** Páginas originales bajadas con `curl` y pasadas a texto; Quinlan y Breiman, con `pdftotext` sobre los PDF que dejó WebFetch. Experimento corrido tal cual (salida idéntica), con las semillas de datos 1 a 8, con 0 % y 30 % de ruido y con 3000 casos. "5 de 14" reproducido con una copia de `aprendizaje/calculo.ts`. `ordenar`: probé cada intercambio vecino. Sin build ni navegador.
 
@@ -77,4 +78,24 @@ Breiman habla de agregar árboles. Que el entrenamiento dé 100 % y la prueba 84
 ## No comprobado
 El simulador en pantalla y el build. No pude comparar la fórmula con ESL (el escritor tampoco lo abrió).
 
-**Estado del tema: OBSERVADO** (11 abiertos).
+**Estado al cerrar la ronda 1: OBSERVADO** (11 abiertos).
+
+## Cierre de ronda 2
+Revisado el diff `753bd2c..7859b52`.
+
+| Hallazgo | Resultado | Cómo |
+|---|---|---|
+| H1 XOR | ✅ | Código publicado corrido entero: las dos salidas, idénticas. Recta: logística 19/19/18; XOR: bosque 14/14/16, árbol 4 6/6/4; bosque sobre árbol sin límite 118 de 120. La conclusión no dice más que las tablas |
+| Búsqueda del corte en una pasada | ✅ | Contra probar todos los cortes en fracciones exactas: 336 árboles, 7805 nodos; un solo nodo distinto, y es un empate exacto (Gini 1/3 en los dos cortes, lo define el redondeo) |
+| `p-experimento-ruido` | ✅ | Seguida con `range(1, 9)` y con `range(101, 109)`, ruido 0, 0,1 y 0,3. Con las dos, el árbol 4 supera en promedio al bosque solo en la recta con 0,3 (0,653 contra 0,630; 0,646 contra 0,636). Cada corrida tardó de 26 a 79 s |
+| H2 "5 de 14" | ✅ | dice criterio y días |
+| H3 Louppe ec. 4.28 | ✅ | §4.2.3.1 leída: regresión, modelos con semillas independientes e idénticamente distribuidas, ρ entre dos modelos del mismo conjunto. El tema respeta los supuestos |
+| H4 a H7, M1 a M4 | ✅ | diff leído; `skl-ensambles` leída en la ronda 1 |
+| Recortes (analogía, "ingresos altos", Quinlan p. 93) | ✅ | nada de la práctica depende de ellos |
+
+### R1 (menor) · El tiempo de corrida depende de nombrar un procesador
+Lo medí con la máquina muy cargada (carga de 23 a 29): 4 min 44 s de reloj, 3 min 33 s de CPU. No pude medirlo en reposo.
+- **Actual:** "Con Python 3.12.3. El archivo completo, con las repeticiones de más abajo, tardó cerca de un minuto y medio en una PC con un Ryzen 5 3450U:"
+- **Nuevo:** "Con Python 3.12.3. El archivo completo, con las repeticiones de más abajo, tarda uno o dos minutos en una PC común; si la máquina está ocupada, bastante más:"
+
+**Estado del tema: OBSERVADO · 1 abierto**
