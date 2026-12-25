@@ -1,0 +1,261 @@
+---
+titulo: "Git e integración continua"
+area: software-gestion
+orden: 4
+resumen: "Qué guarda Git de verdad, cómo unir y rebasar, resolver un conflicto, deshacer sin perder trabajo, qué hacer si subiste una clave y cómo probar cada cambio solo."
+materias:
+  - carrera: ing-informatica
+    codigo: "3665"
+    nombre: Gestión Aplicada al Desarrollo de Software II
+prerrequisitos: [software-gestion/pruebas-y-calidad]
+nivel: basico
+minutos: 20
+fuentes:
+  - id: progit-objetos
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (versión libre en línea)"
+    ubicacion: "§10.2, Git Objects"
+    url: https://git-scm.com/book/en/v2/Git-Internals-Git-Objects
+  - id: progit-ramas
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (versión libre en línea)"
+    ubicacion: "§3.1, §3.2 y §3.6"
+    url: https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell
+  - id: progit-deshacer
+    tipo: libro
+    autor: Scott Chacon y Ben Straub
+    titulo: Pro Git
+    edicion: "2.ª ed. (versión libre en línea)"
+    ubicacion: "§2.4, §7.7 y §10.7"
+    url: https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things
+  - id: git-rebase
+    tipo: doc-oficial
+    autor: Git
+    titulo: git-rebase
+    edicion: "Git 2.43.0"
+    url: https://git-scm.com/docs/git-rebase/2.43.0
+  - id: git-merge
+    tipo: doc-oficial
+    autor: Git
+    titulo: git-merge
+    edicion: "Git 2.43.0"
+    url: https://git-scm.com/docs/git-merge/2.43.0
+  - id: git-revert
+    tipo: doc-oficial
+    autor: Git
+    titulo: git-revert
+    edicion: "Git 2.43.0"
+    url: https://git-scm.com/docs/git-revert/2.43.0
+  - id: git-push
+    tipo: doc-oficial
+    autor: Git
+    titulo: git-push
+    edicion: "Git 2.43.0"
+    url: https://git-scm.com/docs/git-push/2.43.0
+  - id: git-gc
+    tipo: doc-oficial
+    autor: Git
+    titulo: git-gc
+    edicion: "Git 2.43.0"
+    url: https://git-scm.com/docs/git-gc/2.43.0
+  - id: github-secretos
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: "Removing sensitive data from a repository"
+    url: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+  - id: github-python
+    tipo: doc-oficial
+    autor: GitHub
+    titulo: "Building and testing Python"
+    url: https://docs.github.com/en/actions/how-tos/writing-workflows/building-and-testing/building-and-testing-python
+  - id: fowler-ci
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: "Continuous Integration"
+    edicion: "martinfowler.com, revisión del 18 de enero de 2024"
+    url: https://martinfowler.com/articles/continuousIntegration.html
+  - id: fowler-cd
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: "Continuous Delivery"
+    edicion: "martinfowler.com"
+    url: https://martinfowler.com/bliki/ContinuousDelivery.html
+  - id: swe-revision
+    tipo: libro
+    autor: Titus Winters, Tom Manshreck y Hyrum Wright (eds.)
+    titulo: Software Engineering at Google
+    edicion: "1.ª ed., 2020 (versión libre en línea)"
+    ubicacion: "cap. 9, Code Review"
+    url: https://abseil.io/resources/swe-book/html/ch09.html
+  - id: dora
+    tipo: doc-oficial
+    autor: DORA
+    titulo: "DORA's software delivery performance metrics"
+    edicion: "página actualizada el 5 de enero de 2026"
+    url: https://dora.dev/guides/dora-metrics-four-keys/
+  - id: semver
+    tipo: doc-oficial
+    autor: Tom Preston-Werner
+    titulo: "Semantic Versioning"
+    edicion: "2.0.0"
+    url: https://semver.org/spec/v2.0.0.html
+  - id: toronto
+    tipo: curso-abierto
+    autor: Steve Easterbrook (University of Toronto)
+    titulo: "CSC444, Lecture 20: Software Maintenance"
+    edicion: "2001"
+    ubicacion: "Types of Maintenance"
+    url: https://www.cs.toronto.edu/~sme/CSC444F/slides/L20-SoftwareMaintenance.pdf
+    academica: true
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="En mi máquina anda">
+
+Viernes, 18:10. El arreglo está en una carpeta que se llama `final_v3_ahora_si`, en la máquina de una sola persona. En el servidor hay otra cosa y nadie sabe cuál es la buena. Además, alguien subió un archivo con una clave hace dos semanas y «ya la borró».
+
+¿Qué versión corre? ¿Cómo se juntan dos arreglos sobre la misma línea? ¿La clave está borrada?
+
+</CasoReal>
+
+<Intuicion>
+
+Git es la herramienta que lleva el historial en tu máquina; GitHub es un servicio donde publicarlo. Cada **commit** guarda una foto del proyecto (un árbol de archivos), no solo las diferencias, más autor, mensaje y el commit anterior<Cita f="progit-objetos" />. Una **rama** (*branch*) es un puntero movible a un commit: crearla es escribir un nombre<Cita f="progit-ramas" loc="§3.1" />.
+
+<Analogia titulo="Un señalador en un álbum">
+
+El álbum tiene las fotos pegadas en orden. La rama es el señalador: lo movés sin tocar las fotos. Hacer un commit es pegar una foto nueva y correr el señalador hasta ahí.
+
+</Analogia>
+
+Probalo en una carpeta descartable (los comandos de este tema son de Git 2.43.0):
+
+```bash
+d=$(mktemp -d) && cd "$d"
+git init -q -b main
+git config user.name "Ana Prueba"
+git config user.email "ana@example.com"
+printf 'precio = 100\niva = 21\n' > precios.py
+git add precios.py
+git commit -qm "Precios iniciales"
+git cat-file -p HEAD
+```
+
+La última orden muestra `tree …` (la foto), `author`, `committer` y el mensaje.
+
+</Intuicion>
+
+<Formal>
+
+### Unir, rebasar y un conflicto a propósito
+
+```bash
+git switch -qc oferta
+sed -i 's/precio = 100/precio = 90/' precios.py
+git commit -qam "Oferta: precio 90"
+git switch -q main
+sed -i 's/precio = 100/precio = 120/' precios.py
+git commit -qam "Sube el precio a 120"
+git merge oferta
+```
+
+El `sed -i` es el de GNU (Linux). Las dos ramas cambiaron la misma línea, así que Git se detiene y marca el archivo<Cita f="progit-ramas" loc="§3.2" />:
+
+```text
+<<<<<<< HEAD
+precio = 120
+=======
+precio = 90
+>>>>>>> oferta
+iva = 21
+```
+
+Arriba está tu rama; abajo, la que traés. Vos decidís: acá, 10 % sobre 120.
+
+```bash
+printf 'precio = 108\niva = 21\n' > precios.py
+git add precios.py
+git commit -qm "Une la oferta: 10 % sobre 120"
+git log --oneline --graph
+```
+
+Si querés abandonar en medio del conflicto, `git merge --abort`; con cambios sin commitear antes de unir, puede no poder reconstruirlos<Cita f="git-merge" />.
+
+**Unir** (*merge*) crea un commit con dos padres, o solo adelanta el puntero si no hubo divergencia<Cita f="progit-ramas" loc="§3.2" />. **Rebasar** (*rebase*) reaplica tus commits de a uno sobre otra base: quedan commits nuevos, con otro identificador<Cita f="git-rebase" />. En un conflicto durante un rebase los lados se invierten: lo de arriba (`HEAD`) es la base<Cita f="git-rebase" />. No rebases commits que otros ya pueden tener<Cita f="progit-ramas" loc="§3.6, Perils of Rebasing" />.
+
+```bash
+git switch -qc nota
+echo "# precios en pesos" > LEEME.md && git add LEEME.md && git commit -qm "Agrega nota"
+git switch -q main
+sed -i 's/iva = 21/iva = 10/' precios.py && git commit -qam "IVA reducido"
+git switch -q nota && git rebase main
+git log --oneline --graph
+```
+
+<SimGrafo
+  consigna="Antes de tocar «Paso», intentá instalar app: ¿qué te pide? Después fijate si openssl se puede instalar antes que zlib."
+  titulo="Qué tiene que terminar antes de qué"
+  grafo="dependencias-paquetes"
+  modo="orden-topologico"
+/>
+
+Un *pipeline* es igual: un grafo de etapas donde cada una espera a las anteriores, y las que no dependen entre sí pueden correr a la vez. Acá son paquetes, no etapas.
+
+### Deshacer: primero preguntá si ya lo compartiste
+
+| Querés | Sin compartir | Ya compartido | Qué podés perder |
+|---|---|---|---|
+| Tirar cambios sin preparar | `git restore archivo` | igual, es local | **Esos cambios, para siempre**<Cita f="progit-deshacer" loc="§2.4" /> |
+| Sacar del área de preparación (*staging*) | `git restore --staged archivo` | igual | Nada; el archivo queda editado |
+| Rehacer el último commit | `git commit --amend` | no: commit nuevo | El commit viejo queda suelto<Cita f="progit-deshacer" loc="§2.4" /> |
+| Deshacer el commit, conservando cambios | `git reset --soft HEAD~1` | no | Nada de los archivos<Cita f="progit-deshacer" loc="§7.7" /> |
+| Anular un commit publicado | | `git revert <commit>` | Nada: suma un commit inverso<Cita f="git-revert" /> |
+
+Ojo con `git reset --hard`: también pisa tus archivos, y lo no commiteado no vuelve<Cita f="progit-deshacer" loc="§7.7" />. Lo commiteado y «perdido» suele estar en `git reflog`, el registro **local** de dónde estuvo `HEAD`: rescatalo con `git branch rescate 'HEAD@{1}'` (el número, según lo que muestre)<Cita f="progit-deshacer" loc="§10.7" />. No es eterno: por defecto lo inalcanzable vence a los 30 días<Cita f="git-gc" />.
+
+Si el envío se rechaza porque otro subió antes, traé lo suyo con `git pull --rebase` y volvé a enviar. Forzar un envío puede borrar commits ajenos. Para una rama tuya que rebasaste existe `--force-with-lease`, que se niega si el remoto no está como lo viste; un `fetch` automático de fondo debilita esa protección<Cita f="git-push" />.
+
+### La clave que «ya borraste»
+
+```bash
+echo "CLAVE=no-es-una-clave-de-verdad" > clave.txt
+git add clave.txt && git commit -qm "Config"
+git rm -q --cached clave.txt && git commit -qm "Saca la clave"
+git show HEAD~1:clave.txt
+```
+
+La última línea la imprime entera. Qué hacer, en orden: **revocar o cambiar la clave**; recién después, evaluar reescribir el historial. Y aun así puede seguir en clones, *forks* y vistas en caché<Cita f="github-secretos" />. `.gitignore` evita agregar archivos nuevos; no saca los que ya seguís.
+
+### Integración continua
+
+**Integrar continuamente** es unir el trabajo de cada uno a la rama común al menos una vez por día, con un armado y pruebas automáticas en cada unión; si se rompe, arreglarlo va primero, y conviene que tarde pocos minutos<Cita f="fowler-ci" />. Tener un *pipeline* sin integrar seguido no es eso. Ayudan los cambios chicos, que se revisan mejor<Cita f="swe-revision" />.
+
+Un ejemplo para GitHub Actions, en `.github/workflows/pruebas.yml`<Cita f="github-python" />:
+
+```yaml
+name: pruebas
+on: [push, pull_request]
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v
+```
+
+No lo ejecuté en GitHub; la orden de la última línea sí, en local. Con **entrega continua** (*continuous delivery*) siempre se puede publicar y alguien decide cuándo; con **despliegue continuo** (*deployment*) cada cambio que pasa sale solo<Cita f="fowler-cd" />.
+
+### Versiones, mantenimiento y métricas
+
+Una etiqueta marca qué se publicó: `git tag -a v1.0.0 -m "Primera versión"`. En versionado semántico, `MAYOR.MENOR.PARCHE`: rompe compatibilidad, agrega sin romper, o corrige<Cita f="semver" />. El mantenimiento puede ser **correctivo** (fallas), **adaptativo** (cambió el entorno) o **perfectivo** (mejoras)<Cita f="toronto" />.
+
+Las cuatro métricas clásicas de **DORA**: tiempo desde el commit hasta producción, frecuencia de despliegue, porcentaje de despliegues que fallan y tiempo de recuperación. La guía actual suma una quinta, los despliegues de retrabajo, y advierte contra convertirlas en objetivo<Cita f="dora" />.
+
+</Formal>

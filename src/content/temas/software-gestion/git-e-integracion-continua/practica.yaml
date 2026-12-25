@@ -1,0 +1,153 @@
+tarjetas:
+  - id: t-commit-foto
+    frente: ¿Qué guarda un commit, además de autor y mensaje?
+    dorso: Una foto del proyecto (su árbol de archivos) y la referencia al commit anterior.
+    fuente: progit-objetos
+  - id: t-rama-puntero
+    frente: ¿Qué es una rama?
+    dorso: Un puntero movible a un commit.
+    fuente: progit-ramas
+  - id: t-rebase-nuevos
+    frente: Rebasás tres commits. ¿Son los mismos después?
+    dorso: No; se reaplican como commits nuevos con otro identificador.
+    fuente: git-rebase
+  - id: t-revert
+    frente: Un commit que ya compartiste rompe algo. ¿Qué orden usás para anularlo?
+    dorso: git revert, que agrega un commit inverso sin reescribir la historia.
+    fuente: git-revert
+  - id: t-reflog
+    frente: ¿Qué es el reflog?
+    dorso: El registro local de dónde estuvo HEAD, útil para recuperar commits que quedaron sueltos.
+    fuente: progit-deshacer
+  - id: t-clave
+    frente: Subiste una clave y la borraste en otro commit. ¿Qué hacés primero?
+    dorso: Revocarla o cambiarla, porque sigue en el historial.
+    fuente: github-secretos
+  - id: t-ci
+    frente: ¿Cada cuánto conviene unir tu trabajo a la rama común en integración continua?
+    dorso: Al menos una vez por día, con armado y pruebas automáticas.
+    fuente: fowler-ci
+  - id: t-cd
+    frente: ¿Qué diferencia a la entrega continua del despliegue continuo?
+    dorso: En la entrega alguien decide cuándo publicar; en el despliegue cada cambio que pasa sale solo.
+    fuente: fowler-cd
+
+ejercicios:
+  - id: e-orden-conflicto
+    tipo: ordenar
+    enunciado: Tenés todo commiteado y querés unir la rama oferta. No marcás nada como resuelto sin haberlo probado. Ordená los pasos.
+    pasos:
+      - Correr git merge oferta y leer que quedó un conflicto.
+      - Editar el archivo marcado, dejando el contenido correcto y sin las marcas.
+      - Correr las pruebas sobre ese contenido.
+      - Marcar el archivo como resuelto con git add.
+      - Cerrar la unión con git commit.
+    explicacion: Primero hay que tener el conflicto, después decidir el contenido y probarlo. Git no sabe si tu elección funciona.
+    fuente: progit-ramas
+  - id: e-parejas-deshacer
+    tipo: emparejar
+    enunciado: Uní cada situación con su orden.
+    pares:
+      - { izquierda: Editaste un archivo y querés tirar los cambios sin preparar, derecha: git restore archivo }
+      - { izquierda: Preparaste un archivo de más para el commit, derecha: git restore --staged archivo }
+      - { izquierda: Un commit publicado introdujo una falla, derecha: git revert }
+      - { izquierda: Deshacer el último commit local conservando los cambios, derecha: git reset --soft HEAD~1 }
+      - { izquierda: Reemplazaste un commit y querés encontrar el anterior, derecha: git reflog }
+    distractores: [git push --force]
+    explicacion: Forzar un envío reescribe la rama remota y no resuelve ninguna de estas situaciones.
+    fuente: progit-deshacer
+  - id: e-tasa-fallos
+    tipo: numerico
+    enunciado: En un mes hubo 40 despliegues y 6 necesitaron intervención inmediata. ¿Cuál es la tasa de cambios fallidos, en porcentaje?
+    respuesta: 15
+    tolerancia: { absoluta: 0.1 }
+    unidad: "%"
+    explicacion: |
+      6 / 40 = 0,15, o sea 15 %.
+    erroresComunes:
+      - valor: 6
+        explicacion: Ese es el número de despliegues fallidos, no la proporción.
+      - valor: 85
+        explicacion: Calculaste los que salieron bien.
+    fuente: dora
+  - id: e-borrar-clave
+    tipo: verdadero-falso
+    enunciado: Si borrás un archivo con una clave en un commit nuevo, la clave deja de estar en el repositorio.
+    respuesta: false
+    justificacion: Los commits anteriores la conservan y se puede leer con git show. Hay que revocarla.
+    fuente: github-secretos
+
+problemas:
+  - id: p-conflicto-rebase
+    enunciado: "En una carpeta temporal nueva (creala con mktemp -d y entrá en ella), creá un repositorio con nombre y correo inventados y commiteá color.txt con azul. En una rama verde cambialo a verde; volvé a main y cambialo a rojo. Parado en verde, hacé git rebase main y mirá color.txt: ¿qué color quedó bajo HEAD? Abortá con git rebase --abort y comprobá que verde sigue como antes."
+    fuente: git-rebase
+    ubicacion: ours y theirs durante un rebase
+    dificultad: intermedio
+  - id: p-ci-propio
+    enunciado: "En un repositorio de práctica nuevo y privado, sin datos reales, subí las pruebas del tema anterior y el archivo pruebas.yml. Hacé fallar una prueba a propósito, mirá el resultado en la pestaña de acciones, arreglala y compará."
+    fuente: github-python
+    ubicacion: ejemplo de flujo de trabajo
+    dificultad: intermedio
+
+trivia:
+  - id: q-rama
+    pregunta: ¿Qué es una rama en Git?
+    opciones:
+      - { texto: "Un puntero movible a un commit", correcta: true }
+      - { texto: "Una copia completa de la carpeta" }
+      - { texto: "Un archivo con las diferencias" }
+      - { texto: "Un servidor remoto" }
+    explicacion: Crear una rama no copia archivos; solo agrega un nombre que apunta a un commit.
+    dificultad: basico
+    fuente: progit-ramas
+  - id: q-rebase-compartido
+    pregunta: ¿Sobre qué commits no conviene hacer rebase?
+    opciones:
+      - { texto: "Los que otros ya pueden tener", correcta: true }
+      - { texto: "Los que solo están en tu máquina" }
+      - { texto: "Los que tienen mensaje corto" }
+      - { texto: "Los de una rama recién creada" }
+    explicacion: Rebasar crea commits nuevos y deja a los demás basados en los viejos.
+    dificultad: intermedio
+    fuente: progit-ramas
+    ubicacion: §3.6
+  - id: q-restore
+    pregunta: ¿Qué pasa con tus cambios sin preparar al hacer git restore archivo?
+    opciones:
+      - { texto: "Se pierden sin recuperación por Git", correcta: true }
+      - { texto: "Van al área de preparación" }
+      - { texto: "Quedan en el reflog" }
+      - { texto: "Se guardan en un commit nuevo" }
+    explicacion: Git reemplaza el archivo por la versión guardada. Lo no guardado en Git no queda en ningún lado.
+    dificultad: intermedio
+    fuente: progit-deshacer
+  - id: q-revert
+    pregunta: ¿Qué hace git revert?
+    opciones:
+      - { texto: "Agrega un commit que deshace los cambios de otro", correcta: true }
+      - { texto: "Borra el commit del historial" }
+      - { texto: "Mueve la rama hacia atrás" }
+      - { texto: "Descarta los cambios sin commitear" }
+    explicacion: La historia queda, con un commit nuevo que invierte los cambios.
+    dificultad: basico
+    fuente: git-revert
+  - id: q-semver
+    pregunta: Corregiste una falla sin romper compatibilidad. De la versión 2.4.1, ¿a cuál pasás?
+    opciones:
+      - { texto: "2.4.2", correcta: true }
+      - { texto: "2.5.0" }
+      - { texto: "3.0.0" }
+      - { texto: "2.4.1" }
+    explicacion: Una corrección compatible sube el número de parche.
+    dificultad: basico
+    fuente: semver
+  - id: q-adaptativo
+    pregunta: Actualizás el programa porque el sistema operativo cambió. ¿Qué mantenimiento es?
+    opciones:
+      - { texto: "Adaptativo", correcta: true }
+      - { texto: "Correctivo" }
+      - { texto: "Perfectivo" }
+      - { texto: "Ninguno, es desarrollo nuevo" }
+    explicacion: Responde a un cambio del entorno, no a una falla propia ni a una mejora pedida.
+    dificultad: basico
+    fuente: toronto

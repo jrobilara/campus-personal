@@ -50,6 +50,34 @@
 ### No usadas
 - iso.org y asq.org respondieron 403, lean.org 401: se dejaron. PDCA e ISO 9001 salen de la guía de NQA. Sommerville no se abrió. Las diapositivas de Gust traen costos por defecto en dólares y una lista de ISO 9001 que parece de una edición vieja: no se usan.
 
+## git-e-integracion-continua
+
+| # | Afirmación clave (paráfrasis) | Dónde está | Fuente (id) | Ubicación | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Commit como foto con árbol, autor, padre y mensaje | Intuicion, t-commit-foto | progit-objetos | §10.2 | WebFetch y corrida |
+| 2 | Rama como puntero; merge, fast-forward, marcas de conflicto; no rebasar lo compartido | Intuicion, Formal, q-rama, q-rebase-compartido | progit-ramas | §3.1, §3.2, §3.6 | WebFetch y corrida |
+| 3 | Rebase crea commits nuevos; en conflicto los lados se invierten | Formal, t-rebase-nuevos, p-conflicto-rebase | git-rebase | How rebase works; nota ours/theirs | WebFetch y corrida |
+| 4 | `merge --abort` puede no reconstruir cambios sin commitear | Formal | git-merge | --abort | WebFetch |
+| 5 | restore pierde cambios; amend solo sin compartir; reset; reflog | tabla y párrafo | progit-deshacer | §2.4, §7.7, §10.7 | WebFetch |
+| 6 | revert agrega un commit inverso | tabla, t-revert, q-revert | git-revert | Description | WebFetch |
+| 7 | Entradas inalcanzables del reflog vencen a 30 días | párrafo | git-gc | gc.reflogExpireUnreachable | WebFetch |
+| 8 | Forzar puede perder commits; lease y fetch de fondo | párrafo | git-push | --force, --force-with-lease | WebFetch |
+| 9 | Primero revocar; copias persisten | La clave, e-borrar-clave, t-clave | github-secretos | página | WebFetch |
+| 10 | Integrar a diario, build automático, arreglar primero, rápido | IC, t-ci | fowler-ci | artículo | WebFetch |
+| 11 | Entrega contra despliegue continuo | IC, t-cd | fowler-cd | artículo | WebFetch |
+| 12 | Flujo de GitHub Actions con checkout@v6 y setup-python@v5 | IC | github-python | ejemplo | WebFetch; YAML parseado |
+| 13 | Cambios chicos se revisan mejor | IC | swe-revision | cap. 9 | WebFetch |
+| 14 | Cinco métricas, no usarlas de objetivo | Versiones, e-tasa-fallos | dora | página | WebFetch |
+| 15 | MAYOR.MENOR.PARCHE | Versiones, q-semver | semver | resumen | WebFetch |
+| 16 | Mantenimiento correctivo, adaptativo, perfectivo | Versiones, q-adaptativo | toronto | Types of Maintenance | pdftotext |
+
+### Corridas propias
+- Git 2.43.0, repositorios descartables en el scratchpad con identidad inventada: los bloques `bash` del tema en orden; restore, restore --staged, reset --soft, amend y rescate por reflog, revert, tag, envío rechazado y `pull --rebase` contra un remoto local; p-conflicto-rebase.
+- **No corridos:** `git reset --hard` y `git push --force-with-lease` (los frena el hook git-seguro del proyecto; se cuentan en prosa, con cita). El flujo de GitHub Actions no se corrió en GitHub (p-ci-propio tampoco); sí `python3 -m unittest -v` en local.
+
+### No usadas
+- Humble y Farley, *Continuous Delivery*, y MIT *Missing Semester*: no los abrí.
+
 ## Pedidos al director
 - El prerrequisito `informatica/paradigmas-de-programacion` está en la rama `contenido/informatica`: el build de esta rama no lo va a encontrar hasta unirlas.
 - La regla de SOLID como guía y «esperá el segundo caso» son criterio mío, y el texto lo dice.
