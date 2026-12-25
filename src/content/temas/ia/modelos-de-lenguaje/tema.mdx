@@ -82,6 +82,12 @@ fuentes:
     titulo: "Claude Platform Docs, Glossary (consultado en diciembre de 2026)"
     url: https://platform.claude.com/docs/en/about-claude/glossary
     ubicacion: "Temperature, Context window, Tokens"
+  - id: anthropic-bajas
+    tipo: doc-oficial
+    autor: Anthropic
+    titulo: "Claude Platform Docs, Model deprecations (consultado en diciembre de 2026)"
+    url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+    ubicacion: "tabla de parámetros de la API"
 fechaVerificacion: 2026-12-24
 ---
 
@@ -136,7 +142,7 @@ Contar secuencias largas no escala: casi todas las frases nunca aparecieron ante
 
 ### Atención: un promedio ponderado
 
-El significado de un token depende de otros que pueden estar lejos. La **atención** (*attention*) arma una representación nueva de cada uno mezclando las anteriores, con distintos pesos<Cita f="jm-transformers" loc="§7.1" />. De cada token salen tres vectores: una **consulta** $q$ (lo que busca), una **clave** $k$ (con qué se lo encuentra) y un **valor** $v$ (lo que aporta).
+El significado de un token depende de otros que pueden estar lejos. La **atención** (*attention*) arma una representación nueva de cada uno mezclando la suya con las de los tokens anteriores, con distintos pesos<Cita f="jm-transformers" loc="§7.1" />. De cada token salen tres vectores: una **consulta** $q$ (lo que busca), una **clave** $k$ (con qué se lo encuentra) y un **valor** $v$ (lo que aporta).
 
 <Formula nombre="Atención por producto escalado" tex="\text{salida} = \sum_i a_i v_i, \qquad a = \text{softmax}\left(\frac{q \cdot k_i}{\sqrt{d_k}}\right)">
 
@@ -164,7 +170,7 @@ El **preentrenamiento** enseña a predecir el token siguiente sobre muchísimo t
 
 Con puntajes $z_i$ (*logits*) y temperatura $T$, $p_i = e^{z_i/T} / \sum_j e^{z_j/T}$. Con $T$ menor que 1 se acentúa la ventaja; con $T$ mayor, se aplana<Cita f="jm-transformers" loc="§7.6.3" />. **Top-p** (*nucleus sampling*) se queda con el grupo más chico de opciones más probables que suma al menos $p$, y sortea entre ellas<Cita f="holtzman-2020" loc="§3.1" />.
 
-Elegir siempre la más probable (**greedy**) da lo mismo si el contexto y el modelo son idénticos<Cita f="jm-transformers" loc="§7.6.1" />. En un servicio por internet no lo des por hecho: la documentación de Anthropic avisa que, aun con temperatura 0, la salida puede cambiar entre llamadas<Cita f="anthropic-glosario" loc="Temperature" />. Y repetir la misma respuesta no la hace correcta.
+Elegir siempre la más probable (**greedy**) da lo mismo si el contexto y el modelo son idénticos<Cita f="jm-transformers" loc="§7.6.1" />. En un servicio por internet no lo des por hecho: la documentación de Anthropic avisa que, aun con temperatura 0, la salida puede cambiar entre llamadas<Cita f="anthropic-glosario" loc="Temperature" />. Además, no todos los servicios te dejan tocar estas perillas: la API de Anthropic, por ejemplo, quitó temperatura y top-p en su versión del 21 de octubre de 2026<Cita f="anthropic-bajas" loc="tabla de parámetros" />. Y repetir la misma respuesta no la hace correcta.
 
 ```python
 import math

@@ -112,3 +112,9 @@ El contraste fue bueno: ninguna cita de la muestra se cayó. En `p-red-a-mano` e
 **Cierre:** aplicados A1 a A5 con esta redacción, el área queda aprobada sin otra vuelta. Si se cambia el texto de A1 o A2, que lo mire otro agente.
 
 Estado del área: APROBADA CON ARREGLOS · 5 abiertos (0 graves, 2 medios, 3 menores)
+
+## Cierre (2026-12-24, director)
+
+Los 5 arreglos (7 reemplazos): aplicados con el texto exacto. La baja de la temperatura en la API, comprobada aparte por el director en la página citada.
+
+Estado: APROBADA · 0 abiertos

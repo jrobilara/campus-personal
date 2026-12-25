@@ -163,7 +163,7 @@ Para decidir hace falta un **umbral** (*threshold*): "si $p \ge 0{,}5$, llamalo"
 
 Que una salida esté entre 0 y 1 no la vuelve una probabilidad confiable. Un clasificador está **calibrado** si, entre los casos a los que les puso 0,8, alrededor del 80 % termina siendo positivo. La regresión logística suele salir bastante bien calibrada cuando el modelo se ajusta a los datos; otros modelos, menos<Cita f="skl-calibracion" />.
 
-Ajusté una sobre 600 clientes **inventados** (el generador está en el código de más abajo; el ajuste es por máxima verosimilitud, sin penalización, con un script aparte): el peso de "reclamos" dio 0,85, o sea que cada reclamo más multiplica las chances de baja por $e^{0{,}85} \approx 2{,}33$, con lo demás fijo. Eso sirve para predecir. No prueba que evitar un reclamo evite una baja, por lo mismo que viste en [correlación y causa](/campus-personal/analisis-datos/regresion-y-causalidad/)<Cita f="skl-coeficientes" loc="causality" />.
+Ajusté una sobre 600 clientes **inventados** (el generador está en el código de más abajo; el ajuste es por máxima verosimilitud, sin penalización, con un script aparte): el peso de "reclamos" dio 0,847, o sea que cada reclamo más multiplica las chances de baja por $e^{0{,}847} \approx 2{,}33$, con lo demás fijo. Eso sirve para predecir. No prueba que evitar un reclamo evite una baja, por lo mismo que viste en [correlación y causa](/campus-personal/analisis-datos/regresion-y-causalidad/)<Cita f="skl-coeficientes" loc="causality" />.
 
 ### Vecinos más cercanos (kNN)
 
