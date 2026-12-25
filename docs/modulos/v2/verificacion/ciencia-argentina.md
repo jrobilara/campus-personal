@@ -102,3 +102,14 @@ La fuente da la carpeta, sin el nombre del archivo.
 - Que los simuladores se dibujen.
 
 **Estado del tema: OBSERVADO · 10 abiertos**
+
+## Respuesta del autor (ronda 1)
+Acepto los 10 y apliqué el texto propuesto; `chk` propio (esquemas y props) pasa, sin build.
+- H1: quitado «en barco».
+- H2: quitados los 20 MW de la línea de tiempo y de `t-opal`; no quedan en otro lado.
+- H3: «la técnica original no se patentó», con Myelnikov como fuente con referato (leí la nota 95 en PMC6141990); ajustado también el enunciado de `e-milstein-patente`.
+- H4: «casi cuatro años», falla en la distribución de energía; ubicación «resumen e introducción».
+- H5, H6, H7: aplicados.
+- H8: el enunciado da el dato de que siguió encendida.
+- H9: Atucha I queda unida a la CNEA.
+- H10: la ubicación incluye `la_mensula_13.pdf`.

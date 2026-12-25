@@ -26,7 +26,7 @@ Consultadas el 2026-12-25.
 | Id | Fuente | Para qué |
 |---|---|---|
 | nobel-1947/1970/1984 y biografías | NobelPrize.org | motivos y vidas; segunda fuente: conicet-leloir |
-| marks | Lara Marks, History & Policy | patente de los monoclonales (no es artículo con referato) |
+| marks, myelnikov | Lara Marks, History & Policy; Myelnikov, BJHS 50(4), 2017, nota 95 (con referato) | patente de la técnica original |
 | jacovkis | La Ménsula 13, FCEN-UBA (PDF por http) | Clementina: 152 099 libras, 18 m, fechas, 1966 a 1970; segunda: ic-uba |
 | dalmas | EXACTAmente 35, dossier | 29/7/1966, 77,4 % de renuncias |
 | cnea, nasa-centrales, nasa-visitas, ra10 | oficiales | centrales, Huemul, INVAP, RA-10 (estado al 2026-12-25) |
