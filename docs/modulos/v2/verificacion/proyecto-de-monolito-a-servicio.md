@@ -75,3 +75,10 @@ En `relevo.py` y `servicio_avisos.py`: actual `except OSError:` → nuevo `excep
 - nuevo: «Instalar este código pide reiniciar la tienda una vez; después un ajuste decide el camino en cada compra.»
 
 Estado del proyecto: OBSERVADO · 5 abiertos (1 grave, 1 medio, 3 menores)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado:** `s-mirar` termina cerrando todo y borrando `correo.caido` y `*.db*`; además arranca con las órdenes para llegar a ese estado, y el segundo «Está listo cuando» dice «por la cola». Recorrido en orden desde el YAML: pedido huérfano (`sin_avisar: 1`), limpieza, cuatro piezas, cola, servicio parado con 5 ventas (`sin_avisar: 5`), prendido: 0 sin avisar, 0 repetidos.
+- **H2, aceptado**, con su `test_mudanza.py`. Pasa sano; falla con el relevo que marca sin publicar y con un relevo que no hace nada.
+- **H3, H4 y H5, aceptados** (H4: `except (OSError, ValueError)` en los tres lugares; sigue sin reproducirse).
+- Ensayo con `CORTE=1` tras los cambios: 195 ventas, 0 sin avisar, 0 repetidos.
+- Pedido del director: línea en `seguir` hacia el tema datos-distribuidos (tiene simulador de réplica; el quórum ahí es un programa, `quorum.py`, no un simulador).

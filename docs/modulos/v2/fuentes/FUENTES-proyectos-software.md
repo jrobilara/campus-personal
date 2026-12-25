@@ -48,6 +48,7 @@
 - Números de s-conclusion: corridas de `ensayo.py` (CORTE 5 y 1 s, LENTO 0 y 0.3). El gancho se probó en un repositorio descartable: el commit roto se rechaza.
 - No probado: caídas de una hora, RabbitMQ, Docker, Windows. Newman, *Monolith to Microservices* y Richardson cap. 3 (candidatos, libros pagos) no se abrieron.
 - El plan pedía RabbitMQ/Kafka y PostgreSQL: se hizo una cola propia sobre SQLite.
+- Ronda de verificación: `test_mudanza` pasa a vender por la cola; el experimento del monolito termina borrando los datos de prueba. Réplicas y quórum se mandan al tema datos-distribuidos (simulador de réplica y `quorum.py`).
 
 ## la-vaquita
 

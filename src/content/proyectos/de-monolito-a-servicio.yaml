@@ -233,7 +233,7 @@ pasos:
   - id: s-outbox
     titulo: "Anotá el aviso junto con el pedido (outbox)"
     detalle: |-
-      Reemplazá todo `frontera.py` por esto. Pedido y aviso pendiente entran en la misma transacción. Un ajuste decide el camino en cada compra: sin reiniciar.
+      Reemplazá todo `frontera.py`: pedido y aviso entran en la misma transacción. Instalarlo pide reiniciar la tienda una vez; después un ajuste decide cada compra.
 
       ```python
       import json, sys
@@ -325,7 +325,7 @@ pasos:
           while True:
               try:
                   una_vuelta()
-              except OSError:
+              except (OSError, ValueError):
                   pass           # la cola está caída: lo anotado espera en 'salida'
               except KeyboardInterrupt:
                   break
@@ -356,7 +356,7 @@ pasos:
               try:
                   if not una_vuelta():
                       time.sleep(0.1)
-              except OSError:
+              except (OSError, ValueError):
                   time.sleep(0.5)    # cola o correo caídos: el mensaje vuelve a los 2 s
               except KeyboardInterrupt:
                   break
@@ -367,7 +367,7 @@ pasos:
   - id: s-mirar
     titulo: "Mirá lo que pasó, y el problema del monolito"
     detalle: |-
-      Guardalo como `mirar.py`.
+      Guardalo como `mirar.py`:
 
       ```python
       import os, sqlite3
@@ -377,7 +377,7 @@ pasos:
           con = sqlite3.connect(ruta, timeout=10)
           try:
               return con.execute(consulta).fetchall()
-          except sqlite3.OperationalError:      # la tabla todavía no existe
+          except sqlite3.OperationalError:
               return []
           finally:
               con.close()
@@ -396,45 +396,47 @@ pasos:
           print(resumen())
       ```
 
-      El problema del monolito: con avisos adentro y un archivo vacío `correo.caido`, comprá:
+      Con `tienda.py` andando y `python3 frontera.py adentro`, creá `correo.caido` y:
 
       ```
-      python3 -c "import comun; print(comun.pedir('http://127.0.0.1:8811/comprar', {'cliente':'Ana','producto':'yerba'}))"
+      python3 -c "import comun; print(comun.pedir('http://127.0.0.1:8811/comprar', {'cliente':'A','producto':'yerba'}))"
       ```
 
-      500, pero guardado. Borralo.
+      500, y queda sin aviso. Cerrá todo y borrá `correo.caido` y `*.db*`.
   - id: s-prueba-mudanza
-    titulo: "Mandá el mismo mensaje tres veces"
+    titulo: "Vendé por la cola y repetí el mensaje"
     detalle: |-
-      Guardalo como `test_mudanza.py` y corrélo con las piezas cerradas.
+      Guardalo como `test_mudanza.py`. Piezas cerradas: `python3 -m unittest test_mudanza`.
 
       ```python
       import os, tempfile, time, unittest
-      import comun, mirar
+      import comun, frontera, mirar
       from equipo import Equipo
+      AVISOS = ("avisos.db", "SELECT pedido FROM enviados")
 
       class Mudanza(unittest.TestCase):
           def setUp(self):
-              self.carpeta = tempfile.TemporaryDirectory()
-              os.environ["DATOS"] = self.carpeta.name
-              self.equipo = Equipo(self.carpeta.name)
-              self.equipo.arrancar("cola", "servicio_avisos")
+              c = tempfile.TemporaryDirectory()
+              self.addCleanup(c.cleanup)
+              os.environ["DATOS"] = c.name
+              frontera.cambiar("cola")
+              equipo = Equipo(c.name)
+              self.addCleanup(equipo.parar)
+              equipo.arrancar("tienda", "cola", "relevo", "servicio_avisos")
 
-          def tearDown(self):
-              self.equipo.parar()
-              self.carpeta.cleanup()
-
-          def test_mensaje_repetido_avisa_una_vez(self):
-              for _ in range(3):
-                  comun.pedir("http://127.0.0.1:8812/publicar", {"pedido": 7, "cliente": "c"})
+          def esperar(self, hecho):
               fin = time.time() + 15
-              while mirar.leer("cola.db", "SELECT 1 FROM mensajes"):
-                  self.assertLess(time.time(), fin, "la cola no se vacía")
+              while not hecho():
+                  self.assertLess(time.time(), fin)
                   time.sleep(0.1)
-              self.assertEqual(mirar.leer("avisos.db", "SELECT pedido FROM enviados"), [(7,)])
 
-      if __name__ == "__main__":
-          unittest.main()
+          def test_avisa_una_vez(self):
+              comun.pedir("http://127.0.0.1:8811/comprar", {"cliente": "c", "producto": "yerba"})
+              self.esperar(lambda: mirar.leer(*AVISOS))
+              for _ in range(2):
+                  comun.pedir("http://127.0.0.1:8812/publicar", {"pedido": 1, "cliente": "c"})
+              self.esperar(lambda: not mirar.leer("cola.db", "SELECT 1 FROM mensajes"))
+              self.assertEqual(mirar.leer(*AVISOS), [(1,)])
       ```
   - id: s-ensayo
     titulo: "El ensayo: vender mientras se cae todo, parte 1"
@@ -455,7 +457,7 @@ pasos:
               antes = time.perf_counter()
               try:
                   estado, _ = comun.pedir(URL, {"cliente": "c", "producto": "yerba"})
-              except OSError:
+              except (OSError, ValueError):
                   estado = 0
               if estado == 201:
                   esperas.append((time.perf_counter() - antes) * 1000)
@@ -473,7 +475,7 @@ pasos:
   - id: s-ensayo-2
     titulo: "Parte 2: mudar, tirar cada pieza y revisar"
     detalle: |-
-      A continuación. Con `CORTE=3600` cada caída dura una hora (usé 1 y 5 s).
+      `CORTE=3600` da cuatro caídas de una hora; la yerba puede agotarse (usé 1 y 5 s).
 
       ```python
       with tempfile.TemporaryDirectory() as carpeta:
@@ -517,13 +519,14 @@ pasos:
       No conviene partir si sos una persona o un equipo chico, si los límites del módulo todavía cambian, o si alcanza con un monolito modular con outbox y un hilo que mande los avisos. Escribí una página: qué dolor tenías, qué medís ahora y qué harías.
     fuente: fowler-first
 listoCuando:
-  - "La prueba de punta a punta pasa antes y después de la mudanza, y la del mensaje repetido deja un solo aviso"
-  - "Parás el servicio de avisos una hora, seguís vendiendo, lo prendés y `mirar.py` da 0 sin avisar y 0 repetidos"
+  - "La prueba de punta a punta pasa antes y después de la mudanza, y `test_mudanza` vende por la cola y deja un solo aviso"
+  - "Con los avisos por la cola, parás su servicio una hora, seguís vendiendo, lo prendés y `mirar.py` da 0 sin avisar y 0 repetidos"
   - "Tu página dice qué mejoró, qué empeoró, con números tuyos, y en qué caso no habrías partido el sistema"
 seguridad:
   - "Solo datos de clientes inventados: no uses nombres, correos ni ventas de personas reales"
   - "Las piezas no piden ficha: escuchan solo en 127.0.0.1 y no van así a ninguna red"
 seguir:
+  - "Réplicas y quórum no entran acá: practicalos con el simulador de réplica y el programa quorum.py del tema de datos distribuidos"
   - "Cambiar `cola.py` por RabbitMQ con confirmaciones y una cola para los mensajes que fallan siempre"
   - "Repetir con pagos simulados y una saga: qué deshacés si el cobro falla"
   - "Borrar la tabla vieja de avisos cuando lleves un tiempo sin volver atrás, después de guardar una copia"
