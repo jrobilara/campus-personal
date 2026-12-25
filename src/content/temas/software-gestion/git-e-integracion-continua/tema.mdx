@@ -173,6 +173,15 @@ git cat-file -p HEAD
 
 La última orden muestra `tree …` (la foto), `author`, `committer` y el mensaje.
 
+La otra mitad del tema es qué pasa cuando subís un commit: un servidor construye el proyecto y corre las pruebas solo, en etapas. Esa cadena se llama *pipeline*, y es un grafo: cada etapa espera a las anteriores, y las que no dependen entre sí pueden correr a la vez. El simulador muestra la misma idea con paquetes en lugar de etapas.
+
+<SimGrafo
+  consigna="Antes de tocar «Paso», intentá instalar app: ¿qué te pide? Después fijate si openssl se puede instalar antes que zlib."
+  titulo="Qué tiene que terminar antes de qué"
+  grafo="dependencias-paquetes"
+  modo="orden-topologico"
+/>
+
 </Intuicion>
 
 <Formal>
@@ -221,15 +230,6 @@ sed -i 's/iva = 21/iva = 10/' precios.py && git commit -qam "IVA reducido"
 git switch -q nota && git rebase main
 git log --oneline --graph
 ```
-
-<SimGrafo
-  consigna="Antes de tocar «Paso», intentá instalar app: ¿qué te pide? Después fijate si openssl se puede instalar antes que zlib."
-  titulo="Qué tiene que terminar antes de qué"
-  grafo="dependencias-paquetes"
-  modo="orden-topologico"
-/>
-
-Un *pipeline* es igual: un grafo de etapas donde cada una espera a las anteriores, y las que no dependen entre sí pueden correr a la vez. Acá son paquetes, no etapas.
 
 ### Deshacer: primero preguntá si ya lo compartiste
 
