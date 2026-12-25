@@ -1,0 +1,159 @@
+tarjetas:
+  - id: t-cohesion
+    frente: Una clase calcula impuestos, manda mails y escribe archivos. ¿Qué propiedad de diseño le falta?
+    dorso: Cohesión; lo que hace adentro no está estrechamente relacionado.
+    fuente: ncsu
+  - id: t-acoplamiento
+    frente: ¿Qué mide el acoplamiento?
+    dorso: Cuánto depende un módulo de otro y, por eso, cuánto se puede romper al cambiar el otro.
+    fuente: ncsu
+  - id: t-ocultamiento
+    frente: Según Parnas, ¿qué debería esconder cada módulo?
+    dorso: Una decisión de diseño difícil o que probablemente cambie.
+    fuente: parnas
+  - id: t-interfaz
+    frente: Usás factura.total sin saber si se guarda o se calcula. ¿Qué ganás?
+    dorso: Que se puede cambiar cómo se obtiene sin tocar el código que la usa, mientras la interfaz cumpla lo mismo.
+    fuente: mit-adt
+  - id: t-inversion
+    frente: Tu función de cobro importa directo el cliente de correo. ¿Cómo invertís esa dependencia?
+    dorso: La función recibe desde afuera algo que sabe enviar y no conoce el servidor concreto.
+    fuente: neu
+  - id: t-observer
+    frente: ¿Qué problema resuelve Observer?
+    dorso: Avisar a varios interesados de un hecho sin que el que avisa dependa de quiénes son.
+    fuente: cornell
+  - id: t-state-strategy
+    frente: State y Strategy se dibujan casi igual. ¿En qué difiere la intención?
+    dorso: En State el comportamiento cambia con el estado interno; en Strategy elegís una forma de hacer una misma tarea.
+    fuente: cambridge
+  - id: t-deuda
+    frente: En la deuda técnica, ¿qué es el interés?
+    dorso: El esfuerzo extra que te cuesta cada mejora por el desorden acumulado.
+    fuente: deuda
+
+ejercicios:
+  - id: e-refactor-seguro
+    tipo: ordenar
+    enunciado: Tenés que ordenar un código sin pruebas y después sumarle una regla. Cada cambio se verifica antes de empezar el siguiente. Ordená los pasos.
+    pasos:
+      - Escribir una prueba que fije lo que el programa hace hoy.
+      - Correr esa prueba contra el código sin tocar y ver que da bien.
+      - Mover una responsabilidad a su propia función, sin cambiar el comportamiento.
+      - Correr la prueba otra vez y confirmar que el resultado no se movió.
+      - Agregar la regla nueva, con su propia prueba.
+    explicacion: Sin la primera corrida no sabés si la prueba describe el programa real. Si mezclás el movimiento con la regla nueva y algo falla, no sabés cuál de los dos fue.
+    fuente: refactoring
+  - id: e-estados-error
+    tipo: numerico
+    enunciado: Un pedido tiene 4 estados (nuevo, pagado, enviado, cancelado) y 3 acciones. Solo valen pagar uno nuevo, enviar uno pagado y cancelar uno nuevo o pagado. ¿Cuántas combinaciones de estado y acción tienen que terminar en error?
+    respuesta: 8
+    tolerancia: { absoluta: 0 }
+    unidad: combinaciones
+    explicacion: |
+      Hay 4 × 3 = 12 combinaciones y 4 son válidas. Quedan 12 − 4 = 8.
+    erroresComunes:
+      - valor: 4
+        explicacion: Esas son las válidas. Te piden las que fallan.
+      - valor: 12
+        explicacion: Ese es el total de combinaciones, incluidas las válidas.
+    fuente: cambridge
+  - id: e-parejas-patrones
+    tipo: emparejar
+    enunciado: Uní cada situación con lo que la resuelve.
+    pares:
+      - { izquierda: El envío se calcula distinto según el transportista elegido, derecha: Strategy }
+      - { izquierda: Al publicar una nota se enteran el buscador y el boletín, derecha: Observer }
+      - { izquierda: Una conexión responde distinto si está abierta o cerrada, derecha: State }
+      - { izquierda: El cálculo crea por su cuenta la conexión a la base real, derecha: Inversión de dependencias }
+    distractores: [Objeto dios]
+    explicacion: Objeto dios no resuelve nada; es un antipatrón. La conexión se recibe desde afuera para que el cálculo no dependa de una base concreta.
+    fuente: cambridge
+  - id: e-acople-texto
+    tipo: opcion-multiple
+    enunciado: Un reporte obtiene el total cortando el texto de la factura impresa. Alguien agrega una línea al final y el reporte falla. ¿Cuál es el arreglo de fondo?
+    opciones:
+      - texto: Que el reporte reciba el total como dato, no como parte de un texto.
+        correcta: true
+        explicacion: Deja de depender del formato, que es una decisión que cambia.
+      - texto: Que el reporte busque la anteúltima línea en vez de la última.
+        explicacion: Sigue atado al formato. La próxima línea nueva lo vuelve a romper.
+      - texto: Prohibir que se agreguen líneas a la factura.
+        explicacion: Congela el texto para esconder un acoplamiento.
+      - texto: Convertir el reporte y la factura en una sola clase.
+        explicacion: Junta dos responsabilidades y empeora la cohesión.
+    fuente: parnas
+
+problemas:
+  - id: p-rubro-exento
+    enunciado: Copiá el bloque de Factura y sus funciones a una carpeta nueva. Agregá una regla de IVA donde el rubro exento no paga y el resto paga 21 %, con una prueba de un pedido de 1000 exento y 2000 general (total 3420). No toques facturar ni redactar.
+    fuente: cambridge
+    ubicacion: cap. 4, §4.6
+    dificultad: intermedio
+  - id: p-devolver
+    enunciado: En otra carpeta de prueba, copiá las dos versiones de estados. Sumá el estado devuelto, al que se llega con la acción devolver solo desde enviado, en las dos. Probá las 20 combinaciones y anotá cuántas líneas tocaste en cada versión.
+    fuente: cambridge
+    ubicacion: cap. 4, §4.5
+    dificultad: intermedio
+
+trivia:
+  - id: q-cohesion-alta
+    pregunta: ¿Qué módulo tiene alta cohesión?
+    opciones:
+      - { texto: "Uno que solo calcula impuestos", correcta: true }
+      - { texto: "Uno que junta funciones sueltas llamadas utilidades" }
+      - { texto: "Uno que hace todo y evita llamar a otros" }
+      - { texto: "Uno que usa variables globales de varios módulos" }
+    explicacion: Cohesión es que lo de adentro esté relacionado. No llamar a nadie no la garantiza.
+    dificultad: basico
+    fuente: ncsu
+  - id: q-parnas
+    pregunta: Según Parnas, ¿de qué conviene partir para dividir en módulos?
+    opciones:
+      - { texto: "De las decisiones difíciles o que pueden cambiar", correcta: true }
+      - { texto: "De los pasos del diagrama de flujo" }
+      - { texto: "De la cantidad de líneas por archivo" }
+      - { texto: "De cuántas personas hay en el equipo" }
+    explicacion: Cada módulo esconde una decisión. Cortar por pasos deja el formato de datos repartido entre varios.
+    dificultad: intermedio
+    fuente: parnas
+  - id: q-strategy-sobra
+    pregunta: Hay una sola forma de calcular el envío y no se espera otra. ¿Qué escribís?
+    opciones:
+      - { texto: "Una función común, sin patrón", correcta: true }
+      - { texto: "Strategy con una interfaz y una clase" }
+      - { texto: "Observer que avise al cálculo" }
+      - { texto: "Un estado por cada tipo de envío" }
+    explicacion: El patrón paga cuando hay variantes. Con un solo caso agrega piezas sin beneficio.
+    dificultad: basico
+    fuente: yagni
+  - id: q-observer-error
+    pregunta: En la clase Pedidos del tema, el primer suscriptor lanza una excepción. ¿Qué pasa con el segundo?
+    opciones:
+      - { texto: "No se ejecuta en esa confirmación", correcta: true }
+      - { texto: "Se ejecuta igual, antes de propagar el error" }
+      - { texto: "Se ejecuta en la próxima vuelta del bucle" }
+      - { texto: "Se ejecuta dos veces para compensar" }
+    explicacion: La excepción corta el bucle. Si hace falta aislarlos, hay que capturar el error de cada uno.
+    dificultad: avanzado
+    fuente: cornell
+  - id: q-refactor
+    pregunta: ¿Cuál de estos cambios es refactorizar?
+    opciones:
+      - { texto: "Separar una función en dos sin cambiar el resultado", correcta: true }
+      - { texto: "Agregar un descuento nuevo" }
+      - { texto: "Corregir un total mal calculado" }
+      - { texto: "Cambiar el asunto del mail" }
+    explicacion: Refactorizar cambia la estructura y deja igual el comportamiento visible.
+    dificultad: basico
+    fuente: refactoring
+  - id: q-ux
+    pregunta: ¿Qué abarca la experiencia de usuario, además de las pantallas?
+    opciones:
+      - { texto: "Toda la relación con el producto y la empresa", correcta: true }
+      - { texto: "Solo los colores y la tipografía" }
+      - { texto: "Solo la velocidad del servidor" }
+      - { texto: "Solo lo fácil que es aprender los menús" }
+    explicacion: La interfaz es una parte, y la facilidad de uso es una cualidad de la interfaz.
+    dificultad: basico
+    fuente: ux

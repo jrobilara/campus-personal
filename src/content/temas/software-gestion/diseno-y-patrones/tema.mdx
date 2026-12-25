@@ -1,0 +1,303 @@
+---
+titulo: "Diseño de software: cohesión, acoplamiento y patrones"
+area: software-gestion
+orden: 2
+resumen: "Un mismo código de pedidos que se va ordenando: separar responsabilidades, cortar dependencias y sumar Strategy, Observer y State solo cuando hacen falta."
+materias:
+  - carrera: ing-informatica
+    codigo: "3648"
+    nombre: Diseño de Software
+  - carrera: ing-informatica
+    codigo: "3642"
+    nombre: Principios de Diseño de Sistemas
+prerrequisitos: [informatica/paradigmas-de-programacion]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: parnas
+    tipo: articulo
+    autor: David L. Parnas
+    titulo: "On the Criteria To Be Used in Decomposing Systems into Modules"
+    edicion: "Communications of the ACM 15(12), 1972"
+    ubicacion: "Changeability y Conclusion"
+    url: https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf
+    academica: true
+  - id: mit-adt
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 12: Abstract Data Types"
+    edicion: Spring 2016
+    ubicacion: "Representation independence"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/12-abstract-data-types/
+    academica: true
+  - id: ncsu
+    tipo: curso-abierto
+    autor: Edward F. Gehringer (North Carolina State University)
+    titulo: "CSC/ECE 517, Object-Oriented Design and Development, semana 11"
+    edicion: "2025"
+    ubicacion: "Cohesion and Coupling, pp. 1-6"
+    url: https://www.csc2.ncsu.edu/faculty/efg/courses/517/s25/www/lectures/notes/wk11.pdf
+    academica: true
+  - id: neu
+    tipo: curso-abierto
+    autor: Northeastern University, curso CS 3500 Object-Oriented Design
+    titulo: "Lecture 1: Why object-oriented design?"
+    edicion: Fall 2018
+    ubicacion: "§2, Object-oriented design"
+    url: https://course.ccs.neu.edu/cs3500f18/lec_01_notes.html
+    academica: true
+  - id: cambridge
+    tipo: curso-abierto
+    autor: Robert Harle (University of Cambridge)
+    titulo: "Object Oriented Programming, cap. 4: Design Patterns"
+    edicion: "2011-12"
+    ubicacion: "§4.1, §4.5 y §4.6"
+    url: https://www.cl.cam.ac.uk/teaching/1112/OOProg/Files/OOPLecture9A.pdf
+    academica: true
+  - id: cornell
+    tipo: curso-abierto
+    autor: Cornell University, curso CS 2112
+    titulo: "Design patterns"
+    edicion: Fall 2021
+    ubicacion: "introducción y Observer pattern"
+    url: https://www.cs.cornell.edu/courses/cs2112/2021fa/lectures/patterns
+    academica: true
+  - id: refactoring
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: refactoring.com
+    edicion: "sitio del autor"
+    url: https://refactoring.com/
+  - id: deuda
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: "Technical Debt"
+    edicion: "martinfowler.com, 21 de mayo de 2019"
+    url: https://martinfowler.com/bliki/TechnicalDebt.html
+  - id: yagni
+    tipo: articulo
+    autor: Martin Fowler
+    titulo: "Yagni"
+    edicion: "martinfowler.com"
+    url: https://martinfowler.com/bliki/Yagni.html
+  - id: ux
+    tipo: articulo
+    autor: Don Norman y Jakob Nielsen (Nielsen Norman Group)
+    titulo: "The Definition of User Experience (UX)"
+    edicion: "nngroup.com, 8 de agosto de 1998"
+    url: https://www.nngroup.com/articles/definition-user-experience/
+  - id: unittest
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "unittest: Unit testing framework"
+    edicion: "Python 3.12"
+    url: https://docs.python.org/3.12/library/unittest.html
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Tocaste el IVA y dejaron de salir los mails">
+
+Lunes. Te piden agregar al final del detalle del pedido la frase «Gracias por comprar». Cambiás una línea en la función que calcula el IVA, probás el total, da bien y subís.
+
+Al rato nadie recibe la confirmación. La función que calcula también arma el texto, y el asunto del mail sale de **la última línea** de ese texto:
+
+```python
+def procesar(pedido, enviados):
+    neto = 0
+    for rubro, cantidad, precio in pedido["items"]:
+        neto += cantidad * precio
+    iva = neto * 21 // 100
+    lineas = [f"Neto: {neto}", f"IVA: {iva}", f"Total: {neto + iva}"]
+    asunto = "Tu pedido: $" + lineas[-1].split(": ")[1]
+    enviados.append((pedido["email"], asunto, "\n".join(lineas)))
+    return neto + iva
+```
+
+Con un `lineas.append("Gracias por comprar")` antes del asunto, Python 3.12.3 corta con `IndexError: list index out of range` y el mail no sale. ¿Cómo lo ordenás sin cambiar lo que hace?
+
+</CasoReal>
+
+<Intuicion>
+
+Dos palabras explican casi todo. **Cohesión** (*cohesion*) es cuánto tienen que ver entre sí las cosas de un mismo módulo. **Acoplamiento** (*coupling*) es cuánto depende un módulo de otro<Cita f="ncsu" loc="pp. 1 y 5" />. Querés mucha de la primera y poco del segundo.
+
+<Analogia titulo="La cocina de un bar">
+
+Si el que cocina también cobra y además reparte, cualquier cambio en la caja le frena la sartén. Separados, se pasan un ticket. Mientras el ticket no cambie, cada uno trabaja como quiera.
+
+</Analogia>
+
+El criterio para cortar es viejo y sigue sirviendo: en vez de repartir el programa según los pasos que ejecuta, listá las **decisiones que probablemente cambien** y que cada módulo esconda una<Cita f="parnas" loc="Conclusion" />. Eso es **ocultamiento de información** (*information hiding*). Acá hay tres: cómo se calcula el IVA, qué dice el mensaje y por dónde se envía.
+
+<SimGrafo
+  consigna="Con la protección apagada, tirá antifraude y mirá cuántos quedan caídos. Levantá todo y tirá usuarios. ¿Por qué el gateway cae en los dos casos?"
+  titulo="Quién arrastra a quién"
+  grafo="microservicios-tienda"
+  modo="propagar-falla"
+/>
+
+Lo que tenés que notar: la falla viaja por las flechas de dependencia. En el código pasa algo parecido con los **cambios**: el que depende de tus detalles se entera cuando los tocás. La analogía termina ahí, porque acá cae un servicio y en el código se rompe un supuesto.
+
+</Intuicion>
+
+<Formal>
+
+### Primero la red, después mover
+
+**Refactorizar** es reordenar código sin cambiar su comportamiento visible<Cita f="refactoring" />. Para saber que no cambió, escribís una prueba que compare la versión vieja con la nueva. Antes de eso, separamos:
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Factura:
+    neto: int
+    iva: int
+
+    @property
+    def total(self):
+        return self.neto + self.iva
+
+def iva_general(items):
+    return sum(c * p for _, c, p in items) * 21 // 100
+
+def facturar(items, regla_iva=iva_general):
+    neto = sum(c * p for _, c, p in items)
+    return Factura(neto, regla_iva(items))
+
+def redactar(factura):
+    cuerpo = f"Neto: {factura.neto}\nIVA: {factura.iva}\nTotal: {factura.total}"
+    return f"Tu pedido: ${factura.total}", cuerpo
+
+def confirmar(pedido, enviar, regla_iva=iva_general):
+    factura = facturar(pedido["items"], regla_iva)
+    enviar(pedido["email"], *redactar(factura))
+    return factura.total
+```
+
+- `facturar` calcula y no sabe de textos. `redactar` escribe y no calcula. El asunto usa `factura.total`, no la posición de una línea: ahora podés sumar el «Gracias» al cuerpo sin romper nada.
+- El que usa `Factura` pide `total` sin saber cómo se obtiene. Eso es depender de la **interfaz** y no de la implementación<Cita f="mit-adt" />.
+- `confirmar` recibe `enviar` desde afuera. No importa ningún servidor de correo: el detalle se adapta a lo que el cálculo pide, y no al revés. Es **inversión de dependencias** (*dependency inversion*)<Cita f="neu" loc="§2" />.
+
+La prueba, con `unittest`<Cita f="unittest" />:
+
+```python
+import unittest
+
+class MismoResultado(unittest.TestCase):
+    CASOS = [[("general", 2, 1500)], [("general", 1, 999), ("reducido", 3, 101)], []]
+
+    def test_confirmar_igual_que_procesar(self):
+        for items in self.CASOS:
+            with self.subTest(items=items):
+                pedido = {"email": "ana@example.com", "items": items}
+                antes, despues = [], []
+                total_antes = procesar(pedido, antes)
+                total_despues = confirmar(pedido, lambda *m: despues.append(m))
+                self.assertEqual((total_antes, antes), (total_despues, despues))
+```
+
+Compara el total y el mail entero: destinatario, asunto y cuerpo. En Python 3.12.3 pasa.
+
+### Tres patrones, cada uno con su problema
+
+Un **patrón** es una solución general a un problema que se repite, no una receta para copiar<Cita f="cambridge" loc="§4.1" />.
+
+**Strategy: el mismo trabajo, con distintas formas de hacerlo**<Cita f="cambridge" loc="§4.6" />. Aparece un rubro con alícuota reducida:
+
+```python
+def iva_por_rubro(items):
+    por_mil = {"reducido": 105}
+    return sum(c * p * por_mil.get(r, 210) // 1000 for r, c, p in items)
+```
+
+Se pasa como `regla_iva=iva_por_rubro` y `confirmar` no se toca. En Python una función alcanza: no hace falta una clase por regla. **Sobra** si hay una sola regla y ninguna segunda a la vista.
+
+**Observer: varios quieren enterarse de algo** y el que avisa no tiene por qué conocerlos<Cita f="cornell" loc="Observer pattern" />. Además del mail, hay que descontar stock:
+
+```python
+class Pedidos:
+    def __init__(self):
+        self._interesados = []
+
+    def suscribir(self, funcion):
+        self._interesados.append(funcion)
+
+    def confirmar(self, pedido, regla_iva=iva_general):
+        factura = facturar(pedido["items"], regla_iva)
+        for avisar in self._interesados:
+            avisar(pedido, factura)
+        return factura.total
+
+def avisar_por_mail(enviar):
+    def avisar(pedido, factura):
+        enviar(pedido["email"], *redactar(factura))
+    return avisar
+```
+
+El precio: leyendo `confirmar` ya no ves qué pasa, y en esta versión, si un interesado lanza una excepción, los que siguen no se enteran. **Sobra** si el único interesado es uno y fijo.
+
+**State: lo que se puede hacer depende del estado**<Cita f="cambridge" loc="§4.5" />. Un pedido se paga, se envía o se cancela. Con `if`:
+
+```python
+def avanzar_con_ifs(estado, accion):
+    if accion == "pagar":
+        if estado == "nuevo":
+            return "pagado"
+    elif accion == "enviar":
+        if estado == "pagado":
+            return "enviado"
+    elif accion == "cancelar":
+        if estado in ("nuevo", "pagado"):
+            return "cancelado"
+    raise ValueError(f"no se puede {accion} un pedido {estado}")
+```
+
+Con un objeto por estado, cada clase dice solo lo que permite:
+
+```python
+class Estado:
+    def pagar(self): self._no("pagar")
+    def enviar(self): self._no("enviar")
+    def cancelar(self): self._no("cancelar")
+    def _no(self, accion):
+        raise ValueError(f"no se puede {accion} un pedido {self.nombre}")
+
+class Cancelado(Estado):
+    nombre = "cancelado"
+
+class Enviado(Estado):
+    nombre = "enviado"
+
+class Pagado(Estado):
+    nombre = "pagado"
+    def enviar(self): return Enviado()
+    def cancelar(self): return Cancelado()
+
+class Nuevo(Estado):
+    nombre = "nuevo"
+    def pagar(self): return Pagado()
+    def cancelar(self): return Cancelado()
+```
+
+Recorriendo los 4 estados por las 3 acciones, las dos versiones dan lo mismo en las 12 combinaciones, incluido el mensaje de error. **Sobra** acá si cambiar de estado es lo único que pasa: una tabla `(estado, acción) → estado` es más corta. Las clases se pagan solas cuando cada estado **hace** cosas distintas.
+
+<SimMaquinaEstados
+  consigna="Subí la tasa de falla a 100 % y esperá que se abra. ¿Qué número crece: las llamadas al servicio o los rechazados? Bajala a 0 % y mirá cuánto tarda en cerrarse."
+  titulo="Un mismo pedido, tres comportamientos"
+  preset="circuit-breaker"
+/>
+
+Ese *circuit breaker* responde distinto al mismo pedido según su estado. El simulador muestra la máquina de estados, no cómo está programada: se puede escribir con clases, con una tabla o con `if`. El porqué está en [resiliencia](/campus-personal/arquitecturas/resiliencia-y-cap/).
+
+### Antipatrones y deuda
+
+- **Objeto dios** (*god object*): una clase que controla todo y deja a las demás como bolsas de datos<Cita f="ncsu" loc="p. 1" />.
+- **Copiar y pegar**: cada regla debería estar implementada en un solo lugar<Cita f="ncsu" loc="p. 5" />.
+- **Abstraer antes de tiempo**: una abstracción que complica lo que necesitás hoy, por un futuro supuesto, arranca bajo sospecha<Cita f="yagni" />. Mi regla práctica, que no es ley: esperá el segundo caso real. Lo mismo con SOLID: son guías, y más clases no es mejor diseño.
+
+La **deuda técnica** (*technical debt*) es el desorden interno que hace cara cada mejora: el esfuerzo extra es el interés. Conviene pagarla donde el código cambia seguido; una zona fea pero quieta puede esperar<Cita f="deuda" />.
+
+Y no confundas la **interfaz de usuario** (UI, pantallas y botones) con la **experiencia de usuario** (UX), que abarca toda la relación de la persona con el producto y la empresa. Una pantalla impecable sobre un catálogo incompleto da una mala experiencia<Cita f="ux" />.
+
+</Formal>
