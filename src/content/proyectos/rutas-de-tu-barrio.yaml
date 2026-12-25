@@ -88,7 +88,7 @@ pasos:
       def se_camina(t):
           if t.get("highway") not in CAMINABLE or t.get("foot") == "no":
               return False
-          return t.get("access") not in ("no", "private") or t.get("foot") in ("yes", "designated")
+          return t.get("access") not in ("no", "private") or t.get("foot") in ("yes", "designated", "permissive")
       ```
     fuente: osm-xml
   - id: s-grafo
@@ -272,14 +272,14 @@ pasos:
   - id: s-exacta
     titulo: "Ordená las paradas probando todo"
     detalle: |-
-      Ocho paradas, saliendo y volviendo a la primera, son 7! = 5040 órdenes. Que la primera sea un lugar público, no tu casa. `ruta.py`:
+      Ocho paradas con vuelta son 7! = 5040 órdenes. Salí de un lugar público. `ruta.py`:
 
       ```python
       from itertools import permutations
       from pathlib import Path
 
       from camino import dijkstra
-      from grafo import mas_cercano
+      from grafo import mas_cercano, metros
 
 
       def leer_paradas(archivo, pos, ady):
@@ -288,8 +288,11 @@ pasos:
               if not linea.strip() or linea.startswith("nombre"):
                   continue
               nombre, lat, lon = linea.split(",")
+              punto = (float(lat), float(lon))
+              nodos.append(mas_cercano(pos, ady, punto))
+              if metros(pos[nodos[-1]], punto) > 150:
+                  raise SystemExit(f"{nombre}: no hay calle a menos de 150 m; revisá lat y lon")
               nombres.append(nombre)
-              nodos.append(mas_cercano(pos, ady, (float(lat), float(lon))))
           if not 3 <= len(nodos) <= 10:
               raise SystemExit("entre 3 y 10 paradas")
           return nombres, nodos
@@ -301,7 +304,6 @@ pasos:
 
 
       def largo(D, orden):
-          """Vuelta completa: termina donde empezó."""
           return sum(D[a][b] for a, b in zip(orden, orden[1:] + orden[:1]))
 
 
@@ -442,13 +444,13 @@ pasos:
   - id: s-central
     titulo: "Buscá la esquina más importante"
     detalle: |-
-      Centralidad de intermediación: qué fracción de los viajes más cortos entre pares de nodos pasa por cada uno (si hay empate, cuento un camino). `central.py`:
+      Intermediación: qué fracción de los viajes más cortos pasa por cada nodo (con empates, cuento uno). Una sola por cruce. `central.py`:
 
       ```python
       import sys
 
       from camino import dijkstra
-      from grafo import leer
+      from grafo import leer, metros
 
       pos, ady, nombres, _ = leer(sys.argv[1])
       c = dict.fromkeys(ady, 0)
@@ -462,23 +464,27 @@ pasos:
 
       pares = (len(ady) - 1) * (len(ady) - 2)
       esquinas = [n for n in ady if len(ady[n]) >= 3]
-      for n in sorted(esquinas, key=c.get, reverse=True)[:5]:
+      elegidas = []
+      for n in sorted(esquinas, key=c.get, reverse=True):
+          if all(metros(pos[n], pos[m]) > 50 for m in elegidas):
+              elegidas.append(n)                           # una sola por cruce
+      for n in elegidas[:5]:
           calles = " y ".join(sorted(nombres.get(n, ["(sin nombre)"])))
           print(f"{c[n] / pares:.1%}  {calles}  {pos[n][0]:.5f}, {pos[n][1]:.5f}")
       ```
 
-      En el inventado gana Calle 2, Diagonal y Pasaje 2: 31,1 %. Un recorte favorece a su centro.
+      En el inventado gana Calle 2, Diagonal y Pasaje 2: 31,1 %.
     fuente: networkx
   - id: s-caminar
     titulo: "Caminá la ruta y medila"
     detalle: |-
       Corré `comprobar.py`, `mandados.py` y `dibujar.py` con `barrio.osm` y tus paradas (renombrá antes el `rutas.svg` de la prueba). Anotá el largo calculado. Después caminá la exacta y medí por tu cuenta: recorrido por GPS, o pasos calibrados caminando 20 m medidos con cinta.
 
-      Calculá la diferencia en porcentaje. Si pasa del 10 %, encontrá la causa mirando el dibujo y la calle: un pasaje que no existe o está cerrado, una plaza que se cruza y el mapa no lo sabe, el GPS saltando entre edificios, una parada pegada a un nodo lejano. Si el error es del mapa, podés corregirlo en OpenStreetMap, con lo que viste vos.
+      Calculá la diferencia en porcentaje. Si pasa del 10 %, encontrá la causa mirando el dibujo y la calle: un pasaje que no existe o está cerrado, una plaza que se cruza y el mapa no lo sabe, el GPS saltando entre edificios, una parada pegada a un nodo lejano. Si el error es del mapa, podés corregirlo en OpenStreetMap, con lo que viste vos. Las ediciones son públicas y llevan tu usuario: pensalo si es al lado de tu casa.
 
       De paso, mirá la esquina que salió primera en `central.py`: en un recorte puede ganar solo por estar en el medio, porque faltan los viajes de afuera.
 listoCuando:
-  - "Con barrio.osm, comprobar.py da diferencia menor que 0,01 m entre Dijkstra y Bellman-Ford"
+  - "Con barrio.osm, comprobar.py informa más de 50 nodos y una diferencia menor que 0,01 m entre Dijkstra y Bellman-Ford"
   - "Tenés el largo de la ruta exacta y el de la heurística con tus paradas, y rutas.svg muestra las dos y el crédito a OpenStreetMap"
   - "La caminaste y anotaste largo calculado, largo medido, método y diferencia; si pasa del 10 %, la causa que comprobaste"
   - "Fuiste (o miraste en el mapa) la esquina que salió primera y anotaste por qué pasan por ahí, o por qué es un efecto del borde"

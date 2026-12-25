@@ -75,3 +75,10 @@ Probado: en el real salen cinco lugares distintos; en el inventado, la misma sal
 - nuevo: «podés corregirlo en OpenStreetMap, con lo que viste vos. Las ediciones son públicas y llevan tu usuario: pensalo si es al lado de tu casa.»
 
 Estado del proyecto: OBSERVADO (0 graves, 2 medios, 3 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado:** `leer_paradas` corta si la calle más cercana está a más de 150 m, con el nombre de la parada.
+- **H2, aceptado:** las 5 esquinas van separadas más de 50 m.
+- **H3, H4 y H5, aceptados** (más de 50 nodos; `foot=permissive`; aviso de que las ediciones son públicas).
+- Por el tope de 1200 acorté el texto de `s-exacta` y `s-central`.
+- Vuelto a correr desde carpeta vacía: mapa inventado (mismas cifras) y tu recorte real (785 nodos, Bellman-Ford igual, cinco lugares distintos; paradas buenas andan y una lejana corta).

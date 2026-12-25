@@ -33,7 +33,7 @@
 
 - La consistencia de la recta (desigualdad del triángulo) es argumento propio; la fuente 6 no la define.
 - Brandes (2001) no se usó: el repositorio de la universidad respondió 403.
-- Probado solo con el mapa inventado, grafos al azar (contra Floyd-Warshall y fuerza bruta) y una grilla de 2025 nodos. No se probó con una exportación real de OpenStreetMap, ni con osmnx o networkx.
+- Probado con el mapa inventado, grafos al azar (contra Floyd-Warshall y fuerza bruta), una grilla de 2025 nodos y, tras la verificación, el recorte real de La Plata que bajó el verificador. No se probó con osmnx ni networkx.
 
 ## motor-de-fisica
 
