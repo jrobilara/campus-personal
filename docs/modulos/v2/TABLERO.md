@@ -18,13 +18,14 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 | Informática PUBLICADA (3d5a45a) y probada en vivo | main | — | — |
 | Redes: PUBLICADA y probada en vivo (d557892) | main | — | — |
 | Ampliación: PUBLICADA y probada en vivo (f0d801f); sin conexión pesa 16,8 MB / 380 archivos | main | — | traer main a contenido/ia y contenido/ampliacion cuando no haya nadie escribiendo ahí |
-| Proyectos de datos y probabilidad (6), en contraste | contenido/ampliacion | verif. a010e0f588f3a963d · autor ad9c1fa4a9dc62a31 | corregir |
-| Proyectos de servidores y soporte (6), ESCRITOS, sin contraste | contenido/ampliacion | autor a31bf6d740006b267 | lanzar verificador (mirar: laboratorio sin máquina real, frase del backup, `grabar.sh`) |
+| Proyectos de datos y probabilidad (6), corregidos, en ronda 2 | contenido/ampliacion | verif. a010e0f588f3a963d · autor ad9c1fa4a9dc62a31 | cerrar, Opus de proyectos |
+| Proyectos de servidores y soporte (6), en contraste | contenido/ampliacion | verificador nuevo (04:12) · autor a31bf6d740006b267 | corregir |
+| Proyectos de arquitecturas y software (6), escribiéndose | contenido/ia | escritor nuevo (04:12) | verificar |
 | IA: SUBIDA (7803c7d), 360/360 e2e; prueba en vivo corriendo | main | director | mirar resultado |
-| Cultura general 1 a 8: APROBADOS, área armada en borrador, main con IA ya traído; ahí va también el CI partido en 4 (30a5ac3) | contenido/cultura | — | validación Opus; escribir 9 y 10 |
+| Cultura general 1 a 8: APROBADOS, en validación Opus; 9 y 10 escribiéndose; ahí va también el CI partido en 4 (30a5ac3) | contenido/cultura | Opus y escritor nuevos (04:12) | aplicar arreglos, verificar 9 y 10, publicar |
 
-EL DUEÑO AUTORIZÓ (25/12, ~03:06) SEGUIR DE A UN SUBAGENTE POR VEZ aunque el cupo pase el 80 %; los frenos de 88 y 92 % siguen. A las 4:10 se renueva y vuelve el tope de 5. En este orden (1 TERMINADO, 2 corriendo; faltan 3, 4 y 5): 1) reactivar al autor de los proyectos de IA; 2) verificador de proyectos de datos; 3) verificador de proyectos de servidores; 4) validación Opus de cultura general (8 temas); 5) escritor de cultura general 9 y 10.
-DESPUÉS: proyectos de arquitecturas, matemática y software (9) · proyectos de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
+Cupo renovado 04:10 (próxima renovación 09:10): tope de 5, los 5 lanzados.
+DESPUÉS: proyectos de matemática (3) y de cultura · materias y cierre del tramo 4 · tramo 5 (SPEC-2).
 En contenido/ia hay arreglos chicos de la app (flechas en lugar de emoji) que salen con el área.
 Antes de publicar: build con CAMPUS_ESTRICTO=1 y `scratchpad/enlaces.py dist`; e2e con `scratchpad/e2e.sh <salida>` (dos mitades de 2; más satura la PC); capturas `t2/caps.mjs`; arreglos de validación de proyectos con `aplicarp.py <informe> <nota>` y de temas con `aplicar2.py`. Después del push: `publicado.sh <sha> <páginas> <palabra> <sin conexión>`.
 
