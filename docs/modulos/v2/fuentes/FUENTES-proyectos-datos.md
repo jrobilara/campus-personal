@@ -20,3 +20,14 @@ Consultadas el 2026-12-25.
 | Correlación no es causa; confusores | FPP3 §7.8 |
 
 Datos: columnas de «Datos Región»: AÑO, MES, Fecha, Tipo día, nueve regiones, DEMANDA TOTAL, TEMPERATURA REFERENCIA MEDIA GBA °C. El sitio no declara licencia (se dice en el proyecto; no se redistribuye). Noviembre 2026 viene sin temperatura y en otra unidad. La versión CC BY de datos.energia.gob.ar es mensual y no sirve para esto.
+
+## mini-warehouse-abierto
+| Afirmación | Fuente y sección |
+|---|---|
+| Conjunto de solicitudes ciudadanas, recursos anuales, licencia CC-BY-2.5-AR | BA Data, «Sistema Único de Atención Ciudadana / BA Colaborativa» |
+| Cuatro pasos del diseño dimensional (grano antes que dimensiones) | Kimball Group, Four-Step Dimensional Design Process |
+| `WHERE true` en `INSERT ... SELECT ... ON CONFLICT` | SQLite, UPSERT §2.2 |
+| Funciones de ventana, partición y marco | SQLite, Window Functions §2.1 y §2.2 |
+| `SCAN` contra `SEARCH` | SQLite, EXPLAIN QUERY PLAN §1.1 |
+
+Columnas: nro_solicitud, periodo, categoria, prestacion, tipo, fecha_ingreso, hora_ingreso, comuna, barrio, calle, altura, esquina_proxima, canal, long, lat, genero, estado_general (2024 suma lat_wgs84 y long_wgs84). 2024 usa `;` y d/m/aaaa; 2025, `,` y aaaa-mm-dd. datos.transporte.gob.ar (SUBE) se descartó: certificado vencido.
