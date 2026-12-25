@@ -56,3 +56,15 @@ Estado del proyecto: OBSERVADO (0 graves, 2 medios, 2 menores abiertos)
 - H2: `spam.py` avisa los casi calcos (80 % o más de las palabras del mensaje de prueba en uno de entrenamiento) y rehace la cuenta sin ellos. Mi medida da más que la tuya: semilla 1, 31 de 106 spam (62 de 75 sin ellos).
 - H3 y H4: texto agregado.
 - Para hacer lugar (tope de 15 pasos) se unieron `s-datos` y `s-inventado`, y `muestrear.py` quedó en `s-textos` y `s-muestrear`. Rearmado desde carpeta vacía.
+
+## Cierre de ronda 2
+Sobre `17fc1b0` (2026-12-25). Rearmado desde carpeta vacía siguiendo los pasos unidos y partidos.
+- Cifras: semilla 1, 31 spam casi calcos y 62 de 75 (82,7 %) sin ellos; semillas 2 y 3, 84,9 % y 90,1 %. Las publica el `informe.txt` del lector. `propios.py`: 0 de 133 y 125.
+- Los dos criterios: el del autor mide cuántas palabras del mensaje de prueba están en uno de entrenamiento (contención); el mío, parecido entre los dos conjuntos (Jaccard), más estricto: de ahí 31 contra 20. El texto describe el suyo correctamente. La contención marca además legítimos cortos (56 contra 12) que no son campañas repetidas; no cambia la conclusión.
+- `.mbox` de ensayo con asuntos en B y Q, latin-1, adjunto, solo HTML, quoted-printable, charset desconocido, sin asunto y con CRLF, y `.txt` en ANSI: legibles. Un byte latin-1 crudo en un encabezado sale «�», como dice el autor.
+- H1 a H4: **cerrados**.
+
+**H5 (menor): el segundo bloque de `muestrear.py` no dice que va pegado al anterior.** Solo da `NameError`. En `s-muestrear`, antes del bloque de código:
+- agregar: «Lo que sigue va en `muestrear.py`, debajo de lo del paso anterior.»
+
+Estado del tema: OBSERVADO · 1 abierto (H5, menor)
