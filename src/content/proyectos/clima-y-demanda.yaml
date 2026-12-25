@@ -1,0 +1,335 @@
+titulo: "¿Cuánto pide la red cuando aprieta el calor?"
+resumen: "Predecir la demanda eléctrica del país a partir de la temperatura y medir, en un año que el modelo no vio, si sirve de algo. Las horas suponen que intentás cada paso antes de mirar el código."
+area: analisis-datos
+temas:
+  - analisis-datos/regresion-y-causalidad
+  - analisis-datos/series-de-tiempo
+  - energia/red-electrica-argentina
+tipo: datos
+magnitud: mediano
+horas: { min: 10, max: 14 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Datos públicos de CAMMESA y Python sin bibliotecas; se supone que ya tenés PC e internet" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Python 3 (no hace falta instalar ninguna biblioteca)" }
+  - { nombre: "LibreOffice Calc o Excel, para pasar la planilla a CSV" }
+  - { nombre: "Planilla «Base Demanda Diaria» de CAMMESA", nota: "Se baja gratis, unos 2 MB" }
+prerrequisitos:
+  - Escribir funciones y leer archivos en Python
+  - Saber qué es una recta de regresión
+pasos:
+  - id: s-bajar
+    titulo: "Bajá los datos y anotá de dónde salen"
+    detalle: |-
+      CAMMESA, que administra el mercado eléctrico mayorista, publica la planilla «Base Demanda Diaria 2017 2026» en https://cammesaweb.cammesa.com/download/base-demanda-diaria-2017-2021/ (botón Descargar; es un ZIP con un XLSX). La hoja **Datos Región** trae, por día: fecha, tipo de día, demanda media en MW por región, la total y la temperatura media de referencia del Gran Buenos Aires. No tenés que cruzar dos fuentes.
+
+      Consultada el 2026-12-25. La página no declara una licencia: usala para estudiar, citá a CAMMESA y no la subas a tu repositorio. Anotá dirección, fecha y nombre del archivo en `FUENTE.txt`, y guardá el original sin tocar. Si cambia de lugar, buscá ese nombre en el sitio.
+    fuente: cammesa-diaria
+  - id: s-exportar
+    titulo: Pasá la hoja a CSV
+    detalle: |-
+      En una carpeta nueva, abrí el XLSX, elegí la hoja «Datos Región» y guardala como `region.csv`, texto CSV en **UTF-8** (en Excel, «CSV UTF-8»). La fecha tiene que quedar día/mes/año. Sirve con separador `;` o `,` y con decimales con coma o punto, sin separador de miles en inglés.
+
+      Antes de programar, mirá el final del archivo. En la copia de diciembre de 2026, las filas de noviembre venían sin temperatura y con números unas 24 veces más grandes (energía del día, no potencia media). Una planilla oficial también se revisa.
+  - id: s-inventado
+    titulo: "Fabricá un juego inventado para probar"
+    detalle: |-
+      Guardá como `inventar.py`. Genera cuatro años **inventados**, donde la verdad es conocida: la demanda sube 500 MW por grado sobre 18 °C y 400 por grado debajo. Si tu programa no recupera esos números, el error es del programa.
+      ```
+      import math, random, sys
+      from datetime import date, timedelta
+
+      azar = random.Random(int(sys.argv[2]))
+      resto, d = 0.0, date(2022, 1, 1)
+      with open(sys.argv[1], "x", encoding="utf-8") as f:  # "x": no pisa
+          print("AÑO;Fecha;Tipo día;DEMANDA TOTAL;"
+                "TEMPERATURA REFERENCIA MEDIA GBA °C", file=f)
+          while d < date(2026, 1, 1):
+              anual = math.cos(2 * math.pi * (d.timetuple().tm_yday - 15) / 365)
+              resto = 0.6 * resto + azar.gauss(0, 2.5)
+              t = 18 + 7 * anual + resto
+              tipo = {5: "Sabado", 6: "Domingo"}.get(d.weekday(), "Habil")
+              y = (14000 + 500 * max(0, t - 18) + 400 * max(0, 18 - t)
+                   - {"Sabado": 1200, "Domingo": 2000}.get(tipo, 0)
+                   + azar.gauss(0, 600))
+              print(f"{d.year};{d:%d/%m/%Y};{tipo};{y:.0f};{t:.1f}", file=f)
+              d += timedelta(1)
+      ```
+  - id: s-leer
+    titulo: "Leer: el encabezado y las columnas"
+    detalle: |-
+      Todo lo que sigue va en `clima.py`, en orden.
+      ```
+      import csv, sys
+      from datetime import date, timedelta
+      from pathlib import Path
+
+      def numero(s):
+          s = s.strip().replace(" ", "")
+          if "," in s:  # 15.693,69 o 15693,69
+              s = s.replace(".", "").replace(",", ".")
+          return float(s) if s else None
+      def leer(ruta):
+          texto = Path(ruta).read_text(encoding="utf-8-sig").splitlines()
+          i = next((i for i, l in enumerate(texto) if l.startswith("AÑO")), None)
+          if i is None:
+              sys.exit("No encuentro el encabezado que empieza con AÑO")
+          sep = ";" if ";" in texto[i] else ","
+          cols = next(csv.reader([texto[i]], delimiter=sep))
+          for c in ("Fecha", "Tipo día", "DEMANDA TOTAL",
+                    "TEMPERATURA REFERENCIA MEDIA GBA °C"):
+              if c not in cols:
+                  sys.exit(f"Falta la columna {c}: ¿cambió la planilla?")
+      ```
+  - id: s-limpiar
+    titulo: "Leer: cada día, una fila controlada"
+    detalle: |-
+      El programa cuenta lo que descarta. Los límites de 5.000 y 50.000 MW son amplios: atrapan cambios de unidad, no errores finos.
+      ```
+          dias, fuera = {}, {"sin temperatura": 0, "demanda imposible": 0}
+          for f in csv.DictReader(texto[i:], delimiter=sep):
+              if not (f.get("Fecha") or "").strip():
+                  continue
+              d, m, a = map(int, f["Fecha"].split("/"))
+              y = numero(f["DEMANDA TOTAL"])
+              t = numero(f["TEMPERATURA REFERENCIA MEDIA GBA °C"])
+              if t is None:
+                  fuera["sin temperatura"] += 1
+              elif y is None or not 5000 < y < 50000:
+                  fuera["demanda imposible"] += 1
+              else:
+                  dias[date(a, m, d)] = (y, t, f["Tipo día"].strip().lower())
+          return dias, fuera
+      ```
+  - id: s-solver
+    titulo: "Mínimos cuadrados sin bibliotecas"
+    detalle: |-
+      La regresión múltiple se reduce a resolver un sistema lineal (ecuaciones normales).
+      ```
+
+      def resolver(A, b):  # eliminación de Gauss con pivoteo
+          n = len(b)
+          M = [fila + [v] for fila, v in zip(A, b)]
+          for i in range(n):
+              p = max(range(i, n), key=lambda k: abs(M[k][i]))
+              M[i], M[p] = M[p], M[i]
+              if abs(M[i][i]) < 1e-9:
+                  sys.exit("No se puede ajustar: faltan casos de algún tipo de día")
+              for k in range(i + 1, n):
+                  f = M[k][i] / M[i][i]
+                  M[k] = [a - f * c for a, c in zip(M[k], M[i])]
+          x = [0.0] * n
+          for i in range(n - 1, -1, -1):
+              s = sum(M[i][j] * x[j] for j in range(i + 1, n))
+              x[i] = (M[i][n] - s) / M[i][i]
+          return x
+      ```
+    fuente: fpp-predictores
+  - id: s-modelo
+    titulo: "El modelo: calor, frío y tipo de día"
+    detalle: |-
+      Antes de mirar el código, graficá demanda contra temperatura en una planilla: tiene forma de V. Una sola recta no la sigue, así que hay dos pendientes, quebradas en un umbral. Sábado y domingo o feriado entran como variables 0/1.
+      ```
+      def variables(dato, umbral):
+          _, t, tipo = dato
+          return [1.0, max(0.0, t - umbral), max(0.0, umbral - t),
+                  float(tipo.startswith("sab")), float(tipo.startswith("dom"))]
+
+      def ajustar(dias, fechas, umbral):  # mínimos cuadrados
+          X = [variables(dias[d], umbral) for d in fechas]
+          y = [dias[d][0] for d in fechas]
+          n = len(X[0])
+          A = [[sum(f[i] * f[j] for f in X) for j in range(n)] for i in range(n)]
+          b = [sum(f[i] * v for f, v in zip(X, y)) for i in range(n)]
+          return resolver(A, b)
+
+      def predecir(w, dato, umbral):
+          return sum(a * b for a, b in zip(w, variables(dato, umbral)))
+
+      def error_medio(reales, estimados):
+          return sum(abs(r - e) for r, e in zip(reales, estimados)) / len(reales)
+      ```
+    fuente: fpp-quiebre
+  - id: s-validar
+    titulo: "Partí por fecha y elegí el umbral sin mirar la prueba"
+    detalle: |-
+      Dos años para ajustar, el siguiente para **validar** (elegir el umbral) y el último para **probar**, una sola vez. Nunca al azar: con series de tiempo, mezclar deja que el modelo espíe el futuro.
+      ```
+
+      def partir(dias):
+          fin = max(dias)
+          ini_prueba = fin - timedelta(days=364)
+          ini_val = ini_prueba - timedelta(days=365)
+          ini_ent = ini_val - timedelta(days=730)
+          tramo = lambda a, b: sorted(d for d in dias if a <= d < b)
+          return (tramo(ini_ent, ini_val), tramo(ini_val, ini_prueba),
+                  tramo(ini_prueba, fin + timedelta(1)))
+
+      def elegir_umbral(dias, entrena, valida):
+          reales = [dias[d][0] for d in valida]
+          probados = []
+          for u in range(14, 25):
+              w = ajustar(dias, entrena, u)
+              e = [predecir(w, dias[d], u) for d in valida]
+              probados.append((error_medio(reales, e), u))
+          return min(probados)[1]
+
+      def correlacion(x, y):
+          mx, my = sum(x) / len(x), sum(y) / len(y)
+          sxy = sum((a - mx) * (b - my) for a, b in zip(x, y))
+          sx = sum((a - mx) ** 2 for a in x)
+          sy = sum((b - my) ** 2 for b in y)
+          return sxy / (sx * sy) ** 0.5
+      ```
+    fuente: fpp-precision
+  - id: s-comparar
+    titulo: "Compará contra «igual que hace una semana»"
+    detalle: |-
+      La línea de base es el **ingenuo estacional**: repetir el valor de hace 7 días. Un modelo que no le gana no sirve, por linda que sea su fórmula. Se compara sobre los mismos días.
+      ```
+
+      def main():
+          if len(sys.argv) != 3:
+              sys.exit("uso: python3 clima.py datos.csv carpeta_de_salida")
+          salida = Path(sys.argv[2])
+          if salida.exists():
+              sys.exit(f"Ya existe {salida}: elegí otro nombre")
+          dias, fuera = leer(sys.argv[1])
+          entrena, valida, prueba = partir(dias)
+          if min(len(entrena), len(valida), len(prueba)) < 300:
+              sys.exit("Hacen falta cerca de cuatro años de datos")
+          u = elegir_umbral(dias, entrena, valida)
+          ajuste = entrena + valida
+          w = ajustar(dias, ajuste, u)
+          reales = [dias[d][0] for d in prueba]
+          modelo = [predecir(w, dias[d], u) for d in prueba]
+          base_f = [d for d in prueba if d - timedelta(7) in dias]
+          base = [dias[d - timedelta(7)][0] for d in base_f]
+          real_b = [dias[d][0] for d in base_f]
+          mod_b = [predecir(w, dias[d], u) for d in base_f]
+          r = correlacion([dias[d][1] for d in ajuste], [dias[d][0] for d in ajuste])
+      ```
+    fuente: fpp-ingenuo
+  - id: s-informe
+    titulo: "El informe: mejora y error por mes"
+    detalle: |-
+      Sigue dentro de `main`, con la misma sangría.
+      ```
+          eb, em = error_medio(real_b, base), error_medio(real_b, mod_b)
+          L = [f"Días usados: {len(dias)}, del {min(dias)} al {max(dias)}",
+               f"Descartados: {fuera}",
+               f"Entrena {len(entrena)}, valida {len(valida)}, prueba {len(prueba)}",
+               f"Umbral elegido en validación: {u} °C",
+               f"Correlación lineal temperatura-demanda: {r:+.2f}",
+               f"MW: base {w[0]:.0f}; por grado arriba {w[1]:.0f}; "
+               f"por grado abajo {w[2]:.0f}; sábado {w[3]:.0f}; "
+               f"domingo o feriado {w[4]:.0f}",
+               f"Error medio en prueba, igual que hace 7 días: {eb:.0f} MW",
+               f"Error medio en prueba, modelo: {em:.0f} MW ({(1 - em / eb) * 100:+.0f} % de mejora)",
+               "Error medio y sesgo (real menos modelo) por mes:"]
+      ```
+      El **sesgo** (promedio de real menos modelo) dice si en un mes el modelo se queda corto o se pasa siempre para el mismo lado.
+    fuente: fpp-precision
+  - id: s-salidas
+    titulo: "Peores días y archivos de salida"
+    detalle: |-
+      También dentro de `main`, salvo la llamada final. Si la carpeta de salida existe, el programa ya cortó antes.
+      ```
+          for mes in sorted({(d.year, d.month) for d in prueba}):
+              par = [(a, b) for d, a, b in zip(prueba, reales, modelo)
+                     if (d.year, d.month) == mes]
+              sesgo = sum(a - b for a, b in par) / len(par)
+              L.append(f"  {mes[0]}-{mes[1]:02}: {error_medio(*zip(*par)):.0f}  {sesgo:+.0f}")
+          peores = sorted(zip(prueba, reales, modelo), key=lambda x: -abs(x[1] - x[2]))
+          L.append("Peores cinco días (fecha, temperatura, tipo, real menos modelo):")
+          L += [f"  {d} {dias[d][1]:.1f} °C {dias[d][2]}: {a - b:+.0f}"
+                for d, a, b in peores[:5]]
+          salida.mkdir()
+          (salida / "resumen.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+          tabla = ["fecha;temperatura;tipo;real;modelo"]
+          for d in sorted(dias):
+              y, t, tipo = dias[d]
+              fase = "prueba" if d in prueba else "antes"
+              tabla.append(f"{d};{t:.1f};{tipo};{y:.0f};{predecir(w, dias[d], u):.0f};{fase}")
+          tabla[0] += ";tramo"
+          (salida / "predicciones.csv").write_text("\n".join(tabla) + "\n", encoding="utf-8")
+          print("\n".join(L))
+
+      main()
+      ```
+  - id: s-correr
+    titulo: "Corré: primero lo inventado, después lo real"
+    detalle: |-
+      ```
+      python3 inventar.py inventado.csv 1
+      python3 clima.py inventado.csv salida-inventada
+      python3 clima.py region.csv salida
+      ```
+      En Windows, `python`. Con las semillas 1, 2 y 3 el umbral dio 18, las pendientes entre 500 y 506 y entre 401 y 406, y el error cerca de 480 MW contra más de 1.500 de la base.
+
+      Con la planilla consultada (prueba: noviembre 2025 a octubre 2026): umbral 20 °C, error medio 815 MW contra 1.342 de la base, un 39 % mejor. La correlación lineal dio apenas +0,24 aunque la V salta a la vista: con una curva, ese número engaña. Tus cifras cambian si la planilla se actualizó.
+  - id: s-graficar
+    titulo: "Graficá en la planilla"
+    detalle: |-
+      Abrí `predicciones.csv` (separador `;`, decimales con punto: elegí «inglés» como idioma del campo al importar). Hacé dos gráficos: una **dispersión** de real contra temperatura, con los sábados y domingos de otro color, y una **línea** de real y modelo por fecha, solo con las filas `prueba`. En la dispersión el eje no hace falta que arranque en cero: importa la posición de cada punto.
+  - id: s-fallas
+    titulo: "Escribí cuándo falla y qué no prueba"
+    detalle: |-
+      Abrí `resumen.txt`. En la prueba, de enero a marzo de 2026 el modelo quedó unos 900 a 1.100 MW por debajo, en promedio; el modelo no dice por qué. Buscá tus peores días en un calendario: feriados sueltos, fiestas, apagones.
+
+      Escribí tres límites: usaste la temperatura **medida** (en la vida real sería la pronosticada, con su error); es una media diaria, no la máxima; y fuera del rango visto está extrapolando. Y uno de causalidad: es razonable que el calor haga prender aires, pero este ajuste no lo demuestra; con la estación cambian también las vacaciones y las horas de luz (confusores).
+    fuente: fpp-causa
+listoCuando:
+  - "Con los datos inventados, el programa recupera un umbral cercano a 18 °C y pendientes cercanas a 500 y 400 MW por grado"
+  - "Sabés cuántos MW de error tienen tu modelo y la línea de base en un año que no se usó para ajustar ni elegir"
+  - "Si no le gana a la base, escribiste por qué; y en los dos casos, tres cosas que el modelo no permite afirmar"
+seguridad:
+  - "Bajá la planilla una vez y trabajá con tu copia local; respetá las condiciones del sitio y no la redistribuyas."
+  - "Es un ejercicio: no sirve para decidir nada sobre la operación de la red."
+seguir:
+  - "Probá sumar el día anterior, una tendencia o una parábola, eligiendo siempre en validación y sin volver a tocar la prueba"
+  - "Repetí con la demanda de tu región, sabiendo que la temperatura de referencia es la del Gran Buenos Aires"
+  - "Agregá los errores de un pronóstico: sumale ruido de 2 °C a la temperatura y mirá cuánto empeora"
+fuentes:
+  - id: cammesa-diaria
+    tipo: doc-oficial
+    autor: CAMMESA
+    titulo: "Base Demanda Diaria 2017 2026 (descarga)"
+    edicion: "actualizada el 18/12/2026"
+    url: https://cammesaweb.cammesa.com/download/base-demanda-diaria-2017-2021/
+  - id: fpp-ingenuo
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§5.2, Some simple forecasting methods"
+    url: https://otexts.com/fpp3/simple-methods.html
+  - id: fpp-precision
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§5.8, Evaluating point forecast accuracy"
+    url: https://otexts.com/fpp3/accuracy.html
+  - id: fpp-predictores
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§7.4, Some useful predictors"
+    url: https://otexts.com/fpp3/useful-predictors.html
+  - id: fpp-quiebre
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§7.7, Nonlinear regression"
+    url: https://otexts.com/fpp3/nonlinear-regression.html
+  - id: fpp-causa
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§7.8, Correlation, causation and forecasting"
+    url: https://otexts.com/fpp3/causality.html
+fechaVerificacion: 2026-12-25
