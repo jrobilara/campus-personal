@@ -1,0 +1,182 @@
+tarjetas:
+  - id: t-implicacion-falsa
+    frente: ¿En qué único caso es falsa la implicación $A \to B$?
+    dorso: Cuando $A$ es verdadera y $B$ es falsa.
+    fuente: openstax-cm
+  - id: t-contrarreciproca
+    frente: ¿Cuál es la contrarrecíproca de "si A, entonces B"?
+    dorso: '"Si no B, entonces no A", que dice exactamente lo mismo que la original.'
+    fuente: mcs
+  - id: t-negar-para-todo
+    frente: ¿Cómo se niega "para todo $x$ vale $P(x)$"?
+    dorso: '"Existe al menos un $x$ que no cumple $P$".'
+    fuente: mcs
+  - id: t-negar-implicacion
+    frente: ¿A qué equivale $\lnot(A \to B)$?
+    dorso: A $A \land \lnot B$, o sea que pasó $A$ y no pasó $B$.
+  - id: t-o-inclusivo
+    frente: En matemática, ¿es verdadero "A o B" cuando valen las dos?
+    dorso: Sí, el "o" es inclusivo; el que excluye ese caso es el XOR.
+    fuente: mcs
+  - id: t-equivalencia-relacion
+    frente: ¿Qué tres propiedades tiene una relación de equivalencia?
+    dorso: Es reflexiva, simétrica y transitiva.
+    fuente: mcs
+  - id: t-orden-parcial-antisimetria
+    frente: ¿Qué propiedad distingue a un orden parcial de una relación de equivalencia?
+    dorso: La antisimetría, en el lugar donde la equivalencia tiene simetría.
+    fuente: mcs
+  - id: t-base-y-paso
+    frente: ¿Qué dos cosas hay que probar en una inducción?
+    dorso: El caso base y el paso inductivo (de $P(k)$ se sigue $P(k+1)$).
+    fuente: mcs
+  - id: t-invariante
+    frente: ¿Qué es un invariante de un bucle?
+    dorso: Una propiedad que vale antes de empezar y que cada vuelta conserva.
+    fuente: mcs
+  - id: t-euclides
+    frente: ¿En qué igualdad se apoya cada paso del algoritmo de Euclides?
+    dorso: El mcd de $a$ y $b$ es el mcd de $b$ y el resto de dividir $a$ por $b$.
+    fuente: mcs
+
+ejercicios:
+  - id: e-negar-backups
+    tipo: opcion-multiple
+    enunciado: El informe dice "todos los servidores tienen al menos un backup verificado" y es **falso**. ¿Qué es seguro que pasa?
+    opciones:
+      - texto: Hay al menos un servidor sin ningún backup verificado.
+        correcta: true
+        explicacion: Se da vuelta el "todos" por "existe" y se niega lo de adentro, "tiene al menos uno".
+      - texto: Ningún servidor tiene un backup verificado.
+        explicacion: Negar "todos" no da "ninguno". Alcanza con un servidor que falle.
+      - texto: Hay un servidor con algún backup sin verificar.
+        explicacion: Ese servidor puede tener además otro verificado, y entonces no contradice la frase original.
+      - texto: Todos los servidores tienen algún backup sin verificar.
+        explicacion: La negación habla de que existe uno, no de todos.
+    fuente: mcs
+  - id: e-parejas-implicacion
+    tipo: emparejar
+    enunciado: 'La regla es "si el pedido es de un administrador, queda registrado". Uní cada nombre con su frase.'
+    pares:
+      - { izquierda: Contrarrecíproca, derecha: Si no queda registrado, no era de un administrador }
+      - { izquierda: Recíproca, derecha: 'Si queda registrado, era de un administrador' }
+      - { izquierda: Inversa, derecha: 'Si no es de un administrador, no queda registrado' }
+      - { izquierda: Negación, derecha: Es de un administrador y no queda registrado }
+    explicacion: Solo la contrarrecíproca equivale a la regla. La negación no es un "si… entonces", es el caso concreto que la rompe.
+    fuente: openstax-cm
+  - id: e-mcd-euclides
+    tipo: numerico
+    enunciado: Calculá el máximo común divisor de 2310 y 1078 con el algoritmo de Euclides.
+    respuesta: 154
+    tolerancia:
+      absoluta: 0
+    unidad: ""
+    explicacion: |
+      $2310 = 2 \cdot 1078 + 154$ y $1078 = 7 \cdot 154 + 0$. El último resto distinto de cero es 154.
+    erroresComunes:
+      - valor: 2
+        explicacion: Ese es el primer cociente. Lo que pasa a la vuelta siguiente es el resto.
+      - valor: 77
+        explicacion: 77 divide a los dos, pero no es el mayor, porque 154 también los divide.
+    fuente: mcs
+  - id: e-orden-paso-inductivo
+    tipo: ordenar
+    enunciado: 'Querés probar $1 + 2 + \dots + 2^{n-1} = 2^n - 1$ y el caso base ya está hecho. Ordená el paso inductivo y el cierre.'
+    pasos:
+      - 'Suponer que para un $k \ge 1$ vale $1 + 2 + \dots + 2^{k-1} = 2^k - 1$.'
+      - 'Sumar $2^k$ a los dos lados de esa igualdad supuesta.'
+      - 'Juntar en el lado derecho los dos $2^k$: queda $2 \cdot 2^k - 1$.'
+      - 'Reescribir $2 \cdot 2^k$ como $2^{k+1}$, con lo que se obtiene $P(k+1)$.'
+      - 'Concluir, con el caso base y este paso, que vale para todo $n \ge 1$.'
+    explicacion: Primero se supone la hipótesis, recién entonces se la puede usar, y la conclusión general va al final porque necesita el paso completo.
+    fuente: mcs
+  - id: e-vf-base-sin-paso
+    tipo: verdadero-falso
+    enunciado: Si en una demostración por inducción el paso inductivo es correcto, la propiedad queda probada aunque no se revise el caso base.
+    respuesta: false
+    justificacion: 'La fórmula falsa $1 + 3 + \dots + (2n-1) = n^2 + 1$ tiene un paso inductivo impecable y falla en $n = 1$.'
+
+problemas:
+  - id: p-regla-de-tu-codigo
+    enunciado: Buscá en un código tuyo una condición con dos negaciones o más. Armá su tabla de verdad, simplificala con De Morgan y escribí un test por cada fila.
+    fuente: mcs
+    ubicacion: "§1.2, lógica proposicional en programas"
+    dificultad: basico
+  - id: p-caballos
+    enunciado: 'Leé la demostración falsa de que todos los caballos son del mismo color y escribí, en dos renglones, qué implicación concreta no quedó probada.'
+    fuente: mcs
+    ubicacion: "§3.2.6"
+    dificultad: intermedio
+  - id: p-robot-invariante
+    enunciado: Resolvé el ejemplo del robot que se mueve en diagonal. Antes de leer la solución, proponé vos el invariante y demostralo por inducción sobre la cantidad de pasos.
+    fuente: mcs
+    ubicacion: "§3.3.1"
+    dificultad: intermedio
+
+trivia:
+  - id: q-implicacion-antecedente-falso
+    pregunta: A es falsa y B es falsa. ¿Cuánto vale A → B?
+    opciones:
+      - { texto: Verdadera, correcta: true }
+      - { texto: Falsa }
+      - { texto: No es una proposición }
+      - { texto: Depende de lo que digan A y B }
+    explicacion: La implicación solo es falsa con A verdadera y B falsa.
+    dificultad: basico
+    fuente: openstax-cm
+    ubicacion: §2.4
+  - id: q-equivalente-a-implicacion
+    pregunta: ¿Qué frase es equivalente a "si llueve, se suspende"?
+    opciones:
+      - { texto: "Si no se suspende, no llueve", correcta: true }
+      - { texto: "Si se suspende, llueve" }
+      - { texto: "Si no llueve, no se suspende" }
+      - { texto: "Llueve y no se suspende" }
+    explicacion: Es la contrarrecíproca. Las otras son la recíproca, la inversa y la negación.
+    dificultad: basico
+    fuente: mcs
+    ubicacion: §1.1.5
+  - id: q-negacion-existe
+    pregunta: ¿Cuál es la negación de "existe un puerto abierto"?
+    opciones:
+      - { texto: Todos los puertos están cerrados, correcta: true }
+      - { texto: Ningún puerto está cerrado }
+      - { texto: Algún puerto no está abierto }
+      - { texto: No todos los puertos están abiertos }
+    explicacion: Al negar, "existe" pasa a "para todo" y la propiedad se niega. Que haya un puerto cerrado no impide que otro siga abierto.
+    dificultad: intermedio
+    fuente: mcs
+    ubicacion: §1.3.8
+  - id: q-divide-orden
+    pregunta: En los enteros positivos, ¿qué tipo de relación es "divide a"?
+    opciones:
+      - { texto: Orden parcial, correcta: true }
+      - { texto: Orden total }
+      - { texto: Equivalencia }
+      - { texto: Solo simétrica }
+    explicacion: Es reflexiva, antisimétrica y transitiva, y hay pares como 3 y 5 que no se comparan.
+    dificultad: intermedio
+    fuente: mcs
+    ubicacion: §7.5
+  - id: q-congruencia
+    pregunta: ¿Cuál de estos números es congruente con 17 módulo 5?
+    opciones:
+      - { texto: "2", correcta: true }
+      - { texto: "3" }
+      - { texto: "8" }
+      - { texto: "15" }
+    explicacion: 17 menos 2 es 15, que es múltiplo de 5.
+    dificultad: basico
+    fuente: mcs
+    ubicacion: §4.5
+  - id: q-caballos-eslabon
+    pregunta: En la falsa prueba de que todos los caballos son del mismo color, ¿qué paso no vale?
+    opciones:
+      - { texto: "De 1 a 2 caballos", correcta: true }
+      - { texto: "El caso base, 1 caballo" }
+      - { texto: "De 2 a 3 caballos" }
+      - { texto: "De 10 a 11 caballos" }
+    explicacion: Con 1 a 2, los dos grupos no comparten ningún caballo y no hay cómo igualar colores.
+    dificultad: avanzado
+    fuente: mcs
+    ubicacion: §3.2.6
