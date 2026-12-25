@@ -208,3 +208,9 @@ juntalos y reemplazá cada `?` por `ham` o `spam`, leyéndolos: en la carpeta de
 - La carga completa de los dos años (2.242.679) y los tiempos publicados: los corrió el verificador.
 - Pruebas con personas, una fila real, un correo real, Excel, Windows y los gráficos en la planilla.
 - Las horas: son criterio, no medición.
+
+## Cierre (2026-12-25, director)
+
+Los 10 cambios, aplicados con el texto exacto.
+
+Estado: APROBADA · 0 abiertos

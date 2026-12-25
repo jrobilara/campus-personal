@@ -178,6 +178,7 @@ pasos:
               w = ajustar(dias, entrena, u)
               e = [predecir(w, dias[d], u) for d in valida]
               probados.append((error_medio(reales, e), u))
+          print(f"Validación: {min(probados)[0]:.0f} MW de error")
           return min(probados)[1]
 
       def correlacion(x, y):
@@ -293,7 +294,7 @@ seguridad:
   - "Bajá la planilla una vez y trabajá con tu copia local; el sitio reserva todos los derechos: no la redistribuyas, entera ni en partes."
   - "Es un ejercicio: no sirve para decidir nada sobre la operación de la red."
 seguir:
-  - "Probá sumar el día anterior, una tendencia o una parábola, eligiendo siempre en validación y sin volver a tocar la prueba"
+  - "Probá sumar el día anterior, una tendencia o una parábola, y elegí solo por la línea «Validación». El programa imprime siempre el error en prueba: no lo uses para elegir, y para una cifra final esperá datos nuevos"
   - "Repetí con la demanda de tu región, sabiendo que la temperatura de referencia es la del Gran Buenos Aires"
   - "Agregá los errores de un pronóstico: sumale ruido de 2 °C a la temperatura y mirá cuánto empeora"
 fuentes:

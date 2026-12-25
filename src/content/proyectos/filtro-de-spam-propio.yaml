@@ -309,7 +309,7 @@ pasos:
   - id: s-muestrear
     titulo: "Etiquetá 300 mensajes tuyos, sorteados"
     detalle: |-
-      `python3 muestrear.py correo.mbox mios.tsv 300`, o un `.txt` de un mensaje por línea. Para que haya spam, sorteá aparte 250 de la entrada y 50 de la carpeta de spam, juntalos y reemplazá cada `?` por `ham` o `spam`.
+      `python3 muestrear.py correo.mbox mios.tsv 300`, o un `.txt` de un mensaje por línea. Para que haya spam, sorteá aparte 250 de la entrada y 50 de la carpeta de spam, juntalos y reemplazá cada `?` por `ham` o `spam`, leyéndolos: en la carpeta de spam puede haber buenos. Ojo: esos 50 son los que tu correo ya reconoce, así que lo atrapado no dice cuánto le sumaría tu filtro.
       Lo que sigue va en `muestrear.py`, debajo de lo del paso anterior.
       ```
       origen, destino, cuantos = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -352,7 +352,20 @@ pasos:
   - id: s-concluir
     titulo: Escribí cuántos buenos pierde y decidí
     detalle: |-
-      De la línea que te sirva, copiá legítimos perdidos **con su intervalo**. Cero de 250 no es cero: el intervalo llega a 1,5 %, unos 15 buenos de cada 1.000. Si eso es demasiado, subí el costo (fijalo y repetí, sin elegir mirando la prueba), juntá más mensajes o usá el filtro solo para **marcar**, nunca para borrar.
+      Al final de `propios.py` sumá esto y correlo de nuevo: repite la cuenta sin los casi calcos. Si atrapa mucho menos, o casi no queda spam, reconoce campañas repetidas, no spam nuevo.
+      ```
+      from spam import palabras
+      nuevos = []
+      for i in range(5):
+          ent = [d for j, d in enumerate(mios) if j % 5 != i]
+          m, juegos = entrenar(ent), [set(palabras(d[1])) for d in ent]
+          for y, t, _ in mios[i::5]:
+              s = set(palabras(t))
+              if not any(len(s & j) >= 0.8 * len(s) for j in juegos):
+                  nuevos.append((y, puntaje(m, t)))
+      informar("Con los tuyos, sin casi calcos", nuevos)
+      ```
+      Decidí antes de mirar qué modelo vas a usar (en castellano, el entrenado con los tuyos) y de esa línea copiá los legítimos perdidos **con su intervalo**. Cero de 250 no es cero: el intervalo llega a 1,5 %, unos 15 buenos de cada 1.000. Si eso es demasiado, subí el costo (fijalo y repetí, sin elegir mirando la prueba), juntá más mensajes o usá el filtro solo para **marcar**, nunca para borrar.
 
       Cerrá con media página: costo elegido, umbral, qué pierde, qué deja pasar y en qué mensajes no lo probaste.
 
