@@ -1,0 +1,151 @@
+tarjetas:
+  - id: t-cero-posicion
+    frente: ¿Para qué hace falta un cero en una notación posicional?
+    dorso: Para marcar la posición vacía y no confundir, por ejemplo, 2106 con 216.
+    fuente: mt-cero
+  - id: t-logaritmo
+    frente: ¿Qué operación difícil cambia un logaritmo por una fácil?
+    dorso: Multiplicar pasa a ser sumar.
+    fuente: mt-napier
+  - id: t-newton-leibniz
+    frente: ¿Se copiaron Newton y Leibniz para llegar al cálculo?
+    dorso: No; llegaron cada uno por su lado.
+    fuente: mt-newton
+  - id: t-fourier
+    frente: ¿Qué problema físico estudiaba Fourier cuando propuso sus series?
+    dorso: La propagación del calor.
+    fuente: mt-fourier
+  - id: t-fft
+    frente: ¿Qué gana la FFT frente a calcular la transformada discreta directamente?
+    dorso: Pasa de un costo del orden de N al cuadrado a uno de N por logaritmo de N.
+    fuente: heideman
+  - id: t-rsa-publico
+    frente: En RSA, ¿qué números se publican y cuál se guarda?
+    dorso: Se publican n y e; se guarda d.
+    fuente: rsa78
+  - id: t-rsa-dificil
+    frente: ¿Qué tendría que poder hacer un atacante para sacar d a partir de la clave pública, por el camino obvio?
+    dorso: Factorizar n en sus dos primos.
+    fuente: rsa78
+  - id: t-noether
+    frente: ¿Qué se conserva cuando las leyes de un sistema no cambian al correrlo de lugar?
+    dorso: La cantidad de movimiento.
+    fuente: mit-mecanica
+
+ejercicios:
+  - id: e-rsa-cifrar
+    tipo: numerico
+    enunciado: "RSA de juguete con n = 33 y e = 3. ¿Cómo se cifra el mensaje 5? Es el resto de 5 al cubo dividido 33."
+    respuesta: 26
+    tolerancia: { absoluta: 0 }
+    unidad: resto
+    explicacion: "5³ = 125 y 125 = 3·33 + 26."
+    erroresComunes:
+      - valor: 125
+        explicacion: Falta tomar el resto al dividir por 33.
+      - valor: 15
+        explicacion: Elevar al cubo no es multiplicar por 3.
+    fuente: rsa78
+  - id: e-fft-ahorro
+    tipo: numerico
+    enunciado: "Con 1024 muestras, compará 1024 al cuadrado con 1024 por log₂ 1024. ¿Cuántas veces más grande es el primero? Con un decimal."
+    respuesta: 102.4
+    tolerancia: { absoluta: 0.1 }
+    unidad: veces
+    explicacion: "log₂ 1024 = 10. 1024² / (1024·10) = 102,4. Es una comparación de órdenes, no de tiempos exactos."
+    erroresComunes:
+      - valor: 10
+        explicacion: Ese es el logaritmo, no el cociente.
+    fuente: heideman
+  - id: e-orden-claves
+    tipo: ordenar
+    enunciado: Ordená los pasos para armar un par de claves RSA.
+    pasos:
+      - Elegir dos primos distintos, p y q.
+      - A partir de ellos, calcular n y el número φ.
+      - Elegir un exponente e sin factores comunes con φ.
+      - Calcular el d que, multiplicado por ese e, deja resto 1 al dividir por φ.
+    explicacion: Cada paso usa lo que salió del anterior.
+    fuente: rsa78
+  - id: e-parejas-ideas
+    tipo: emparejar
+    enunciado: Uní cada idea con lo que hace.
+    pares:
+      - { izquierda: Notación posicional, derecha: El valor de una cifra depende del lugar }
+      - { izquierda: Logaritmo, derecha: Convierte productos en sumas }
+      - { izquierda: Derivada, derecha: Ritmo de cambio en un instante }
+      - { izquierda: Serie de Fourier, derecha: Descompone una función en senos y cosenos }
+      - { izquierda: Teorema de Noether, derecha: Une simetrías con conservaciones }
+    distractores: [Factoriza números enormes rápido]
+    explicacion: Si alguien factorizara rápido números enormes, RSA se caería.
+    fuente: mt-noether
+  - id: e-vf-fft
+    tipo: verdadero-falso
+    enunciado: Un método del tipo de la transformada rápida de Fourier recién apareció en 1965.
+    respuesta: false
+    justificacion: Gauss ya había usado uno, probablemente en 1805, aunque se publicó después de su muerte.
+    fuente: heideman
+
+problemas:
+  - id: p-rsa-a-mano
+    enunciado: "Armá un par de claves con p = 5 y q = 11 y e = 3. Calculá n, φ y el d que cumple 3·d con resto 1 al dividir por φ (probá valores). Cifrá el 2 y descifralo con calculadora, tomando el resto después de cada multiplicación. Tiene que volver el 2."
+    fuente: rsa78
+    ubicacion: secciones VI y VII
+    dificultad: intermedio
+  - id: p-pared
+    enunciado: "Copiá la simulación del resorte. Cambiá la rigidez (4.0) por otro valor y corré sin pared: la suma de velocidades tiene que seguir en 0.2. Después agregá un rozamiento que frene cada masa contra el piso (sumá a cada fuerza -0.5 por su velocidad) y explicá por qué ya no se conserva."
+    fuente: mit-mecanica
+    ubicacion: §1.3, Symmetry and Conservation Laws
+    dificultad: intermedio
+
+trivia:
+  - id: q-india
+    pregunta: ¿Dónde aparecen reglas escritas para operar con el cero como número en el siglo VII?
+    opciones:
+      - { texto: "En la India", correcta: true }
+      - { texto: "En la Grecia clásica" }
+      - { texto: "En el Imperio romano" }
+      - { texto: "En Babilonia" }
+    explicacion: Las escribió Brahmagupta. Los babilonios habían usado una marca para el lugar vacío, no el cero como número.
+    dificultad: basico
+    fuente: mt-cero
+  - id: q-log
+    pregunta: "Si log₁₀ a = 2 y log₁₀ b = 3, ¿cuánto vale log₁₀ (a·b)?"
+    opciones:
+      - { texto: "5", correcta: true }
+      - { texto: "6" }
+      - { texto: "1" }
+      - { texto: "8" }
+    explicacion: El logaritmo de un producto es la suma de los logaritmos. Multiplicarlos es el error típico.
+    dificultad: basico
+    fuente: mt-napier
+  - id: q-gauss
+    pregunta: ¿Para qué había usado Gauss su método rápido para las series trigonométricas?
+    opciones:
+      - { texto: "Para calcular órbitas de asteroides", correcta: true }
+      - { texto: "Para comprimir imágenes" }
+      - { texto: "Para estudiar la propagación del calor" }
+      - { texto: "Para detectar pruebas nucleares" }
+    explicacion: Interpolaba posiciones periódicas. El calor era el problema de Fourier.
+    dificultad: intermedio
+    fuente: heideman
+  - id: q-rsa-seguridad
+    pregunta: ¿En qué problema se apoya la seguridad de RSA?
+    opciones:
+      - { texto: "Factorizar un número enorme", correcta: true }
+      - { texto: "Multiplicar dos primos grandes" }
+      - { texto: "Calcular potencias con resto" }
+      - { texto: "Encontrar el siguiente número primo" }
+    explicacion: Multiplicar y elevar con resto son rápidos; por eso se puede cifrar. Lo difícil es volver de n a p y q.
+    dificultad: intermedio
+    fuente: rsa78
+  - id: q-noether
+    pregunta: Según el teorema de Noether, ¿de qué sale una ley de conservación?
+    opciones:
+      - { texto: "De una simetría continua", correcta: true }
+      - { texto: "De una medición muy repetida" }
+      - { texto: "De que el sistema esté quieto" }
+      - { texto: "De que haya rozamiento" }
+    explicacion: Si correr o girar el sistema no cambia sus leyes, algo se conserva.
+    dificultad: avanzado
+    fuente: mt-noether

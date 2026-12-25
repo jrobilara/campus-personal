@@ -38,3 +38,21 @@
 
 - Números propios (Python 3.12.3): entropías, tabla de Huffman por bloques, 0,028 y 0,0086, simulación con semillas 1 a 5, prueba de Hamming con las 16 palabras, zlib con semilla 7.
 - «Mañana sale el sol» y las probabilidades 1 en 1000 son ilustrativas.
+
+## matematica-que-cambio-el-mundo
+| # | Afirmación clave | Dónde está | Fuente (id) | Ubicación exacta | Cómo se verificó |
+|---|---|---|---|---|---|
+| 1 | Posición sin cero >1000 años, marca hacia 400 a. C. solo entre cifras, Brahmagupta, mayas | Formal, t-cero, q-india | mt-cero | artículo | Leída |
+| 2 | Napier 1614 y su motivo; Briggs base 10; Kepler | Formal, t-logaritmo, q-log | mt-napier, mt-briggs | artículos | Leídas |
+| 3 | Wright tradujo a Napier (1616) y enseñaba navegación | Formal | dnb-wright | entrada | Leída |
+| 4 | Newton 1665-66, Leibniz 1675 y 1684, disputa y comisión, independencia | Formal, t-newton-leibniz | mt-calculo, mt-leibniz, mt-newton | artículos | Leídas |
+| 5 | Fourier 1807 y 1822, objeciones | Formal, t-fourier | mt-fourier | artículo | Leída |
+| 6 | Gauss ~1805, publicado 1866; Cooley y Tukey 1965; N² y N log N | Formal, e-fft, e-vf, q-gauss | heideman | introducción y §Gauss | PDF leído (copia en la Univ. de Washington) |
+| 7 | RSA: pasos, teorema de Euler y Fermat, seguridad | Caso, Formal, ejercicios | rsa78 | §I, II, V a IX | PDF leído (MIT) |
+| 8 | Ellis y Cocks, 1973, clasificado | Formal | gchq-ellis | ficha | Leída. La ficha habla de Ellis con Cocks; otras fuentes reparten distinto el crédito |
+| 9 | Relleno en la práctica | Ojo | rfc8017 | §7 y §8 | Resumen e índice |
+| 10 | Noether: simetría y conservación; traslación y cantidad de movimiento | Formal, t-noether, q-noether, p-pared | mt-noether, mit-mecanica | artículo; §1.3 | Leídas |
+
+- Cuentas propias (Python 3.12.3): logaritmos, derivada, rectángulos, DFT de 8 muestras, RSA con 33 y 55, resorte.
+- No abiertas: el artículo de Cooley y Tukey en la AMS (403; se cuenta vía Heideman), Feynman Lectures (403) y las notas de Cambridge (certificado).
+- El plan daba a elegir entre Noether y Bayes: fue Noether (Bayes ya tiene tema en Probabilidad). No se repiten los mitos de Hardy ni de la proporción áurea.
