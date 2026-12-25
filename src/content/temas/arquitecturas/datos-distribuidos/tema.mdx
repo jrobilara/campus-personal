@@ -162,7 +162,7 @@ Con más de un nodo que acepta escrituras, dos pueden cambiar lo mismo a la vez.
   t=12.0s 'foto B' con marca 12.0: queda 'foto A'     <- se escribió después y se perdió
 ```
 
-Lamport mostró que entre máquinas solo hay un orden parcial de "pasó antes", dado por la causalidad (los mensajes); los relojes lógicos lo respetan sin mirar la hora<Cita f="lamport-relojes" />. La inversa no vale: que un suceso tenga un número de Lamport menor no dice que haya causado al otro, ni permite saber si son concurrentes. Para eso hacen falta relojes vectoriales<Cita f="dynamo" loc="§4.4" />.
+Lamport mostró que entre máquinas solo hay un orden parcial de "pasó antes", dado por la causalidad (los mensajes); los relojes lógicos lo respetan sin mirar la hora<Cita f="lamport-relojes" />. La inversa no vale: que un suceso tenga un número de Lamport menor no dice que haya pasado antes en el orden causal; pueden ser concurrentes. Los relojes vectoriales sí distinguen las dos cosas: si uno pudo influir en el otro o si son concurrentes<Cita f="dynamo" loc="§4.4" />.
 
 ### Quórum
 

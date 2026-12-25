@@ -62,3 +62,8 @@ Revisado `8779472`. H1 a H5 cerrados. El párrafo de "reparar" separa bien lo qu
 - Nuevo: `La inversa no vale: que un suceso tenga un número de Lamport menor no dice que haya pasado antes en el orden causal; pueden ser concurrentes. Los relojes vectoriales sí distinguen las dos cosas: si uno pudo influir en el otro o si son concurrentes<Cita f="dynamo" loc="§4.4" />.`
 
 Estado del tema: OBSERVADO · 1 abiertos
+
+## Cierre final (2026-12-25, director)
+H6: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
