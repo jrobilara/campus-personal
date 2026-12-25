@@ -175,3 +175,8 @@ Nuevo (la línea `fuente: cornell` queda igual):
 ````
 
 **Estado del tema: OBSERVADO** (1 abierto).
+
+## Cierre final (2026-12-25, director)
+El menor de la ronda 2: aplicado con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
