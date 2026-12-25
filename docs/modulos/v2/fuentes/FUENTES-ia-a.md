@@ -63,8 +63,9 @@
 - Simulador (copia del código): entropía 0,940; ganancias 0,247 / 0,029 / 0,152 / 0,048; aciertos 9, 10, 14, 14.
 - "5 de 14": invertí la etiqueta de cada día por vez y recalculé la primera pregunta por entropía (cambia en los días 3, 6, 7, 12 y 13; con Gini cambia en 8).
 - Solicitudes de crédito y experimento de fronteras: inventados.
-- El experimento está entero en el tema, con sus dos salidas: la corrida única (semilla 5) y las 120 repeticiones (semillas 1 a 20, 100/300/1000 casos).
-- `p-experimento-ruido` (3000 casos, semillas 1 a 8, ruido 0/0,1/0,3): la logística gana en la recta 7, 8 y 8; XOR: bosque 5 (3 empates), 6 y 4; árbol 4: 0, 2 y 4. El árbol 4 supera en promedio al bosque solo en la recta con ruido 0,3 (0,671 contra 0,649).
+- El experimento está entero en el tema, con sus dos salidas: la corrida única (semilla 5) y las 120 repeticiones (semillas 1 a 20, 100/300/1000 casos; 118 veces el bosque supera al árbol sin límite).
+- `p-experimento-ruido` (1000 casos, semillas 1 a 8, ruido 0/0,1/0,3): la logística gana en la recta 8, 6 y 7; XOR: bosque 5 (3 empates), 7 y 5; árbol 4: 0, 1 y 3. El árbol 4 supera en promedio al bosque solo en la recta con ruido 0,3 (0,653 contra 0,630).
+- Para que corra en 1 o 2 minutos: bosque de 50 árboles, logística de 500 pasos (contra 2000, el acierto cambia como mucho 0,011) y la búsqueda del corte en una pasada sobre los datos ordenados. Medido en un Ryzen 5 3450U con la máquina ocupada: 1 min 32 s el archivo completo; 26 a 52 s cada corrida de la práctica.
 
 ## Pedidos al director
 - No pude abrir ISLR ni ESL: los PDF de `hastie.su.domains` dan 404 con las direcciones que probé y el de ISLR en `statlearning.com` supera el tope de la herramienta (10 MB). No bajé archivos por fuera. La fuente académica es el curso CS4780 de Cornell y los artículos de Quinlan y Breiman.
