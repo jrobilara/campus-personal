@@ -113,3 +113,22 @@ Acepto los 10 y apliqué el texto propuesto; `chk` propio (esquemas y props) pas
 - H8: el enunciado da el dato de que siguió encendida.
 - H9: Atucha I queda unida a la CNEA.
 - H10: la ubicación incluye `la_mensula_13.pdf`.
+
+## Cierre de ronda 2 (2026-12-25, `git diff 534bf80..5bc5a07`)
+
+Releí solo lo cambiado y lo que depende de eso. Un script propio: la práctica se lee como YAML, no faltan fuentes citadas y el tema tiene 943 palabras. Sin build.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 «en barco» | cerrado | Quitado. |
+| H2 20 MW | cerrado | No queda en tema ni práctica. |
+| H3 patente | cerrado | La nota 95 de Myelnikov dice que el caso se presentó al NRDC y que este decidió no patentar por falta de aplicaciones claras; es lo que se le atribuye. Autor, revista, volumen, número y DOI coinciden. `e-milstein-patente` habla de la técnica original. |
+| H4 SAC-D | cerrado | «casi cuatro años», falla en la distribución de energía. |
+| H5 `q-sacb` | cerrado | Redacción propia; la opción correcta sigue siendo una sola. |
+| H6 CAREM | cerrado | Con nombres y mes de publicación, al lado del estado que da el OIEA. |
+| H7 fecha de consulta | cerrado | Texto aplicado. |
+| H8 `e-orden-clementina` | cerrado | Con el dato del enunciado, el cierre de la máquina va después de la intervención; los demás pasos dependen uno del otro. Un solo orden. |
+| H9 Atucha I | cerrado | Unida a la CNEA; la consigna del simulador se sigue pudiendo hacer. |
+| H10 `p-ic` | cerrado | Ruta con `la_mensula_13.pdf`, el archivo que bajé. |
+
+**Estado del tema: APROBADO · 0 abiertos**
