@@ -40,11 +40,11 @@
 | 12 | Problema de la detención | Formal, q-detencion | sep-turing | Halting problem | Leída |
 
 ### Comprobado con script
-- AFD de decimales contra la regex: todas las palabras de hasta 8 símbolos de {7, ., x}.
+- AFD de decimales contra la regex: las 55.987 palabras de hasta 6 símbolos de {0, 7, ., x, d, a}.
 - "k-ésimo desde el final" (k = 1..6): construcción por conjuntos, minimización y comparación hasta largo 10.
 - `([01]*)\1` = ww hasta largo 12.
 - Gramáticas: las 2.441.405 cadenas de hasta 9 símbolos; mismo lenguaje (257 cadenas), máximo 1 árbol con capas, 14 con la ambigua. Es una comprobación acotada, no una demostración.
-- Tiempo del ReDoS: una corrida, (a+)+ con 24 a: 4,6 s.
+- Tiempo del ReDoS con fullmatch, 5 corridas: ~0,2 s con 22 a, ~1 s con 24, ~4,3 s con 26 (antes, con la máquina cargada, 4,6 s con 24).
 - Las diapositivas de MIT se bajaron con curl a una carpeta temporal del scratchpad.
 
 ## compiladores
@@ -53,7 +53,7 @@
 | 1 | Compilador e intérprete; CPython compila a bytecode | Intuición, e-python-compila | ci | A Map of the Territory | Leída |
 | 2 | Fases; pasada única; optimización; JIT | Intuición, Formal, t-jit, q-jit, e-orden-fases | ci | ídem | Leída |
 | 3 | Lexema, token, Lex/Flex | Formal, t-token-lexema, q-lexema | ci | Scanning | Leída |
-| 4 | Precedencia por capas, descenso recursivo, recursión a izquierda, modo pánico | Formal, t-recursion-izquierda, e-asociatividad, p-potencia | ci | Parsing Expressions | Leída y ejecutada |
+| 4 | Precedencia por capas, descenso recursivo, recursión a izquierda, modo pánico (§6.3) | Formal, t-recursion-izquierda, e-asociatividad, p-potencia | ci | Parsing Expressions | Leída y ejecutada |
 | 5 | Shift, reduce, conflictos, precedencia, LALR | Formal, t-shift-reduce, q-lr | cornell-lr | página | Leída; la traza se comprobó con script |
 | 6 | Semántico, tabla de símbolos, tipos | Formal, t-semantico, q-tipos | cornell-ir | Summary: Semantic Analysis | PDF (pdftotext) |
 | 7 | Código de tres direcciones | Formal, t-tres-direcciones, e-temporales | cornell-ir | Low-Level IR | PDF |
@@ -62,7 +62,7 @@
 
 ### Comprobado y propio
 - Mensajes de gcc 13.3.0 con LC_ALL=C y de Python 3.12.3: copiados de la corrida.
-- La calculadora (léxico, parser, tres direcciones) es código propio y se ejecutó; el tema muestra una parte.
+- La calculadora es código propio; el léxico y el parser publicados se ejecutaron extrayéndolos del MDX. La función de tres direcciones no se publica.
 - El caso del plan se confirmó con gcc 13.3.0, pero depende del código: el tema muestra también un caso donde marca la misma línea.
 - Manual de Bison: gnu.org no respondió (timeout); no se cita.
 

@@ -87,7 +87,7 @@ Un molinete recuerda una sola cosa: trabado o destrabado. Con eso alcanza para "
 </Analogia>
 
 <SimMaquinaEstados
-  consigna="Subí la tasa de falla a 80 % y seguí el diagrama: ¿desde qué estado no hay flecha directa a cerrado?"
+  consigna="Subí la tasa de falla a 80 % y seguí el diagrama: estando abierto, ¿por qué estado tiene que pasar para volver a cerrado?"
   titulo="Estados y transiciones en un circuit breaker"
   preset="circuit-breaker"
 />
@@ -121,14 +121,14 @@ ACEPTAN = {"entero", "decimal"}
 def acepta(texto):
     estado = "inicio"
     for c in texto:
-        clase = "d" if c in "0123456789" else c
+        clase = "d" if c in "0123456789" else c if c == "." else None
         estado = TABLA.get((estado, clase))
         if estado is None:
             return False
     return estado in ACEPTAN
 ```
 
-Comparado con `re.fullmatch(r"[0-9]+(\.[0-9]+)?", t)` sobre todas las palabras de hasta 8 símbolos de `7`, `.` y `x`, dio 0 diferencias.
+Comparado con `re.fullmatch(r"[0-9]+(\.[0-9]+)?", t)` sobre todas las palabras de hasta 6 símbolos de `0`, `7`, `.`, `x`, `d` y `a`, dio 0 diferencias. En la tabla, `d` es el nombre de la clase "dígito", no la letra.
 
 El **no determinista** (AFN, *NFA*) puede tener varias flechas para un mismo símbolo, o moverse sin leer; acepta si **algún** camino termina en aceptación<Cita f="mit-toc" loc="clase 2" />. No reconoce más lenguajes que el determinista: siempre se puede construir un AFD cuyos estados son **conjuntos** de estados del AFN<Cita f="mit-toc" loc="clase 2" />. Puede salir caro. Para "el tercer símbolo desde el final es un 1", el AFN tiene 4 estados y el AFD mínimo 8; para el sexto, 7 contra 64 (construidos y minimizados con un script).
 
@@ -172,7 +172,7 @@ Para validar, sacale la `g`.
 
 <Ojo titulo="Una regex puede colgar tu servidor">
 
-Los motores con vuelta atrás (*backtracking*) prueban caminos uno por uno. Con repeticiones anidadas como `(a+)+`, una entrada que casi coincide dispara una cantidad exponencial de intentos (**ReDoS**)<Cita f="owasp-redos" />. En mi máquina, `(a+)+` contra 24 letras `a` y un `!` tardó 4,6 s; `a+`, que describe las mismas palabras, menos de 1 ms. Desde Python 3.11 también sirven los cuantificadores posesivos (`(a++)+`), que no vuelven atrás<Cita f="python-re" />.
+Los motores con vuelta atrás (*backtracking*) prueban caminos uno por uno. Con repeticiones anidadas como `(a+)+`, una entrada que casi coincide dispara una cantidad exponencial de intentos (**ReDoS**)<Cita f="owasp-redos" />. En Python 3.12.3, `re.fullmatch(r"(a+)+", "a" * 24 + "!")` tardó entre 1 y 3 s (depende de la máquina y de la carga); con `a+`, que describe las mismas palabras, menos de 1 ms. Cada 2 `a` más, el tiempo se multiplica por unas 4. Pasa al exigir llegar al final (`fullmatch` o `$`): `re.match` sin ancla encuentra las `a` y responde al instante. Desde Python 3.11 también sirven los cuantificadores posesivos (`(a++)+`), que no vuelven atrás<Cita f="python-re" />.
 
 </Ojo>
 
@@ -218,7 +218,7 @@ Cada nivel contiene al anterior y es más amplio<Cita f="uiuc-chomsky" />. La **
 
 <Profundizar titulo="Entonces, ¿qué uso para el HTML?">
 
-Un parser de HTML, no una regex. El patrón del caso no está mal escrito: está pidiendo que una herramienta sin memoria sin límite lleve la cuenta de cuántas etiquetas quedaron abiertas. Una pila hace ese trabajo, y un parser real además sabe las excepciones del formato (etiquetas que no se cierran, comentarios, atributos con `>` adentro).
+Un parser de HTML, no una regex. El patrón del caso no está mal escrito: está pidiendo que una herramienta sin memoria sin límite lleve la cuenta de cuántas etiquetas quedaron abiertas. Una pila hace ese trabajo. Ojo: un parser de HTML suele seguir de largo ante lo mal cerrado (`html.parser` de Python 3.12.3 procesó `<b>uno <b>dos</b> <i></b>` sin quejarse). Para rechazarlo usá un validador, como el Nu Html Checker, o llevá tu propia pila sobre las etiquetas que el parser va leyendo. Y que estén bien cerradas no lo vuelve seguro: el HTML de usuarios además se sanitiza.
 
 </Profundizar>
 

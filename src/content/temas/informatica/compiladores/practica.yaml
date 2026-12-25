@@ -71,7 +71,7 @@ ejercicios:
     fuente: cornell-ir
   - id: e-asociatividad
     tipo: opcion-multiple
-    enunciado: "Un parser implementa expr -> NUM '-' expr con recursión. ¿Cuánto da 10 - 4 - 3?"
+    enunciado: "Un parser implementa expr -> NUM '-' expr | NUM con recursión. ¿Cuánto da 10 - 4 - 3?"
     opciones:
       - { texto: "9", correcta: true, explicacion: "Agrupa a la derecha: 10 - (4 - 3)." }
       - { texto: "3", explicacion: "Es lo que da la asociatividad a izquierda, la habitual de la resta, pero esta regla agrupa al revés." }
@@ -118,7 +118,7 @@ trivia:
     dificultad: basico
     fuente: cornell-ir
   - id: q-lr
-    pregunta: ¿Cuáles son las dos acciones básicas que dan nombre a los parsers LR de abajo hacia arriba?
+    pregunta: ¿Cuáles son las dos acciones básicas de un parser LR, de abajo hacia arriba?
     opciones:
       - { texto: "Desplazar y reducir", correcta: true }
       - { texto: "Predecir y expandir" }

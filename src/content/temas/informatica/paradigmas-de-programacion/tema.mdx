@@ -119,6 +119,11 @@ Lo que tenés que notar: cambiaste el pedido, no un procedimiento. El precio es 
 
 Los cuatro programas de abajo usan los mismos datos inventados (Ana, socia, \$120.000; Beto, \$80.000; Caro, \$150.000; Dani, socio, \$40.000) y la misma regla: 10 % para socios, 5 % desde \$100.000, y se aplica el mayor. Los montos son enteros en pesos. Los cuatro imprimieron lo mismo en Python 3.12.3 (SQLite 3.45.1): descuentos de 12000, 0, 7500 y 4000, total 23500.
 
+```python
+PEDIDOS = (("Ana", "socio", 120000), ("Beto", "comun", 80000),
+           ("Caro", "comun", 150000), ("Dani", "socio", 40000))
+```
+
 ### Estructurado
 
 Todo se arma con secuencia, decisión y repetición, y bloques con una entrada clara.
@@ -136,7 +141,7 @@ for nombre, tipo, monto in PEDIDOS:
 
 Se lee de arriba abajo. Cada regla nueva toca este mismo bloque.
 
-Dijkstra argumentó contra el `goto` sin restricciones: el texto del programa es estático, la ejecución es un proceso en el tiempo, y con saltos libres cuesta saber en qué punto del proceso estás cuando mirás una línea<Cita f="dijkstra" />. No quiere decir que todo salto esté prohibido: la guía de estilo del kernel Linux usa `goto` hacia adelante para juntar la limpieza cuando una función en C sale por varios lados<Cita f="kernel-estilo" />.
+Dijkstra argumentó contra el `goto`: el texto del programa es estático, la ejecución es un proceso en el tiempo, y con saltos libres cuesta saber en qué punto del proceso estás cuando mirás una línea<Cita f="dijkstra" />. Él pedía sacar el `goto` de todos los lenguajes de alto nivel (dejaba como posible excepción el código máquina). La práctica no fue tan lejos en todos lados: la guía de estilo del kernel Linux usa `goto` hacia adelante para juntar la limpieza cuando una función en C sale por varios lados<Cita f="kernel-estilo" />.
 
 ### Objetos
 
@@ -165,9 +170,14 @@ class Caja:
 
     @property
     def total(self): return self._total
+
+caja = Caja([CompraGrande()])
+for nombre, tipo, monto in PEDIDOS:
+    caja.cobrar(monto, Socio() if tipo == "socio" else SinBeneficio())
+print(caja.total)    # 23500
 ```
 
-`Caja` no pregunta de qué clase es cada regla: les pide `porcentaje`. Una promo nueva es una clase nueva. `_total` se toca solo desde adentro (en Python el guion bajo es una convención, no un candado).
+`Caja` no pregunta de qué clase es cada regla: les pide `porcentaje`. Una promo nueva es una clase nueva; si depende del tipo de cliente, además tocás la línea que elige cuál pasar. `_total` se toca solo desde adentro (en Python el guion bajo es una convención, no un candado).
 
 La **herencia** define una clase a partir de otra. Sirve cuando hay una relación "es un" y la hija puede usarse donde esperan a la madre; para reutilizar código suele convenir la **composición**, un objeto que tiene a otro<Cita f="nyu-oop" />. Van Roy recomienda usar herencia lo menos posible: poder extender una clase es una interfaz más de esa clase, que hay que sostener mientras viva y que trae errores<Cita f="vanroy" loc="§5.3" />.
 
@@ -261,7 +271,7 @@ La consulta `?- beneficio(ana, P).` está pensada para dar dos soluciones, `P = 
 | Hay que **buscar** combinaciones que cumplan relaciones | lógico o un motor de restricciones |
 | Es un script corto y lineal | estructurado, sin más |
 
-Es una guía de criterio, no una ley. Python, por ejemplo, permite escribir en estilo procedural, con objetos o funcional, y mezclarlos<Cita f="python-funcional" />. Una combinación que Van Roy propone: la mayor parte del programa sin estado, y el estado concentrado en un lugar chico que llama a las funciones puras<Cita f="vanroy" loc="§4.4" />.
+Es una guía de criterio mía: no sale de las fuentes ni es una ley. Python, por ejemplo, permite escribir en estilo procedural, con objetos o funcional, y mezclarlos<Cita f="python-funcional" />. Una combinación que Van Roy propone: la mayor parte del programa sin estado, y el estado concentrado en un lugar chico que llama a las funciones puras<Cita f="vanroy" loc="§4.4" />.
 
 <SimAlgoritmo
   modo="estructura"
@@ -282,7 +292,7 @@ nivel(C, alto) :- monto(C, M), M >= 100000, !.
 nivel(_, bajo).
 ```
 
-`?- nivel(ana, N).` se queda con `alto`. Pero `?- nivel(ana, bajo).` **daría verdadero**: la primera cláusula no unifica con `bajo`, así que el corte nunca llega a ejecutarse. El programa solo es correcto si consultás con la variable libre.
+`?- nivel(ana, N).` se queda con `alto`. Pero `?- nivel(ana, bajo).` **daría verdadero**: la primera cláusula no unifica con `bajo`, así que el corte nunca llega a ejecutarse. El programa solo responde bien si le das el cliente y dejás libre el nivel, como en `?- nivel(beto, N).` Con `?- nivel(C, N).` devuelve un solo cliente y se pierde los demás.
 
 </Profundizar>
 

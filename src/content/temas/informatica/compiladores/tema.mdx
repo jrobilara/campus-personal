@@ -125,18 +125,51 @@ term   -> factor (("*" | "/") factor)*
 factor -> NUM | ID | "(" expr ")"
 ```
 
-En el **descenso recursivo** (descendente, de la familia LL) cada regla es una función<Cita f="ci" loc="Parsing Expressions" />:
+En el **descenso recursivo** (descendente, de la familia LL) cada regla es una función<Cita f="ci" loc="Parsing Expressions" />. Este es el parser completo; va en el mismo archivo que el léxico:
 
 ```python
-def expr(self):
-    nodo = self.term()
-    while self.actual[1] in ("+", "-"):
-        op = self.avanzar()
-        nodo = (op, nodo, self.term())
-    return nodo
+class Parser:
+    def __init__(self, texto):
+        self.tokens = lexer(texto)
+        self.actual = next(self.tokens)
+
+    def avanzar(self):
+        texto = self.actual[1]
+        self.actual = next(self.tokens, ("FIN", ""))
+        return texto
+
+    def expr(self):
+        nodo = self.term()
+        while self.actual[1] in ("+", "-"):
+            op = self.avanzar()
+            nodo = (op, nodo, self.term())
+        return nodo
+
+    def term(self):
+        nodo = self.factor()
+        while self.actual[1] in ("*", "/"):
+            op = self.avanzar()
+            nodo = (op, nodo, self.factor())
+        return nodo
+
+    def factor(self):
+        if self.actual[0] in ("NUM", "ID"):
+            return self.avanzar()
+        if self.avanzar() == "(":
+            nodo = self.expr()
+            if self.avanzar() == ")":
+                return nodo
+        raise SyntaxError("expresión mal formada")
+
+def parsear(texto):
+    p = Parser(texto)
+    arbol = p.expr()
+    if p.actual[0] != "FIN":
+        raise SyntaxError("sobra texto")
+    return arbol
 ```
 
-Con `term` y `factor` del mismo estilo, `precio * (1 + iva)` da el árbol `('*', 'precio', ('+', '1', 'iva'))`. Los paréntesis no aparecen: la forma del árbol ya dice qué va primero.
+`parsear("precio * (1 + iva)")` da el árbol `('*', 'precio', ('+', '1', 'iva'))`. Los paréntesis no aparecen: la forma del árbol ya dice qué va primero.
 
 Ojo con la **recursión a izquierda**. Si escribís `expr -> expr "-" NUM` tal cual, la función se llama a sí misma sin consumir nada y en Python termina en `RecursionError`. Se reemplaza por el bucle<Cita f="ci" loc="Parsing Expressions" />. Y no la cambies por recursión a derecha sin mirar: `10 - 4 - 3` da 9 agrupando a la derecha y 3 con el bucle, que asocia a la izquierda.
 
@@ -158,13 +191,13 @@ El parser lee de a un token y solo sabe que algo está mal cuando llega uno que 
 
 Pero no siempre reporta la línea siguiente. Con `x = 1` sin `;` antes de `x++;`, gcc 13.3.0 marcó la línea 3, al final, y sugirió agregarlo. Y con un prototipo sin `;` antes de `int main(void) {`, el mensaje fue `expected '=', ',', ';', 'asm' or '__attribute__' before '{' token`. La regla práctica: **mirá la línea indicada y la anterior**, y arreglá el primer error antes de leer el resto.
 
-Para seguir después de un error, un parser puede descartar tokens hasta un punto seguro, como un `;` (**modo pánico**)<Cita f="ci" loc="Parsing Expressions, error recovery" />. Por eso un solo error a veces arrastra varios falsos.
+Para seguir después de un error, un parser puede descartar tokens hasta un punto seguro, como un `;` (**modo pánico**). Así evita buena parte de los errores en cadena, a cambio de no ver los que hubiera en lo descartado<Cita f="ci" loc="§6.3, Syntax Errors" />. Si se reengancha mal, un solo error arrastra varios falsos: por eso conviene arreglar el primero.
 
 ### Semántico
 
 Una frase puede estar bien armada y no tener sentido. Acá se usa la **tabla de símbolos** (qué es cada nombre) y se revisan tipos y declaraciones<Cita f="cornell-ir" loc="Summary: Semantic Analysis" />. Para `int n = "hola" * 2;` y `return m;`, gcc dijo `invalid operands to binary *` y `'m' undeclared`. Las dos líneas son gramaticalmente correctas.
 
-Otro error distinto: declarar `int f(void);`, llamarla y no definirla compila cada archivo, pero falla el **enlazador** (*linker*) con `undefined reference to 'f'`.
+Otro error distinto: declarar `int f(void);`, llamarla y no definirla compila cada archivo, pero falla el **enlazador** (*linker*) con ``undefined reference to `f' ``.
 
 ### Código intermedio
 
@@ -178,7 +211,7 @@ t3 = a + t2
 
 ### Optimización y generación
 
-El optimizador cambia el programa por otro que se comporta igual y es más eficiente<Cita f="ci" loc="A Map of the Territory" />. Por defecto gcc usa `-O0`, con la mayoría de las optimizaciones apagadas para que depurar sea predecible; `-O2` activa muchas más<Cita f="gcc-opt" />.
+El optimizador cambia el programa por otro más eficiente que se comporta igual<Cita f="ci" loc="A Map of the Territory" />, siempre que el tuyo no tenga comportamiento indefinido. Por defecto gcc usa `-O0`, con la mayoría de las optimizaciones apagadas para que depurar sea predecible; `-O2` activa muchas más<Cita f="gcc-opt" />.
 
 ```c
 int suma_hasta(int n) {
