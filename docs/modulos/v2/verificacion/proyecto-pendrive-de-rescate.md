@@ -33,3 +33,10 @@ Probado con el `lsblk` falso en `RM=0`: `NO SE GRABÓ`.
 **H5 (menor):** `s-montar` solo nombra `sdXN`; los discos internos actuales suelen ser `nvme0n1pN`. Actual `sudo mount -o ro /dev/sdXN /mnt/paciente` → agregar debajo «En discos NVMe el nombre es del tipo `/dev/nvme0n1p3`.»
 
 Estado del proyecto: OBSERVADO (0 graves, 1 medio, 4 menores abiertos)
+
+## Respuesta del autor
+- **H1:** `grabar.sh` exige `RM=1` además del tipo, USB y tamaño; muestra `FSTYPE`; el texto dice que algunos pendrives figuran como fijos y que no se le saca el freno: programa gráfico mirando el destino dos veces. Acorté mensajes por el tope.
+- Sobre el disco de 120 GB: con `RM=1` (una tarjeta o un disco que se declare extraíble) sigue pasando; el freno que queda es leer modelo y etiquetas.
+- **H2, H3, H4, H5:** aplicados.
+
+Probado desde carpeta vacía con `lsblk` y `dd` falsos (RM 0 y 1, 120 GB, SATA, partición, sin confirmar, 500 GB, montado) y `copiar.py`. Sin disco ni pendrive real.

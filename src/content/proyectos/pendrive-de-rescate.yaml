@@ -50,40 +50,42 @@ pasos:
       - Windows: **Rufus**, bajado de `rufus.ie`. Revisá que en «Dispositivo» figure tu pendrive.
       - macOS: **balenaEtcher**. Elegí imagen, destino y «Flash».
 
-      En los tres, leé el nombre y el tamaño una segunda vez antes de aceptar. Después, expulsalo de forma segura. Si Windows ofrece «formatear» el pendrive ya grabado, contestá que no. En Linux, para comprobar lo escrito, reconectalo y corré (cambiá `sdX` por el tuyo; solo lee):
+      En los tres, leé el nombre y el tamaño una segunda vez antes de aceptar. Después, expulsalo de forma segura. Si Windows ofrece «formatear» el pendrive ya grabado, o macOS «Inicializar», contestá que no. En Linux, para comprobar lo escrito, reconectalo y corré (cambiá `sdX` por el tuyo; solo lee):
       ```
       sudo cmp -n "$(stat -c %s ubuntu.iso)" ubuntu.iso /dev/sdX && echo IGUAL
       ```
+      Algunos pendrives figuran como fijos y el script del paso siguiente los rechaza: no le saques el freno; usá el programa gráfico mirando el destino dos veces.
       Ningún programa gráfico ni pendrive real se probó al escribir este proyecto.
     fuente: ubuntu-usb
   - id: s-script
     titulo: "Opcional: grabar por terminal, con frenos"
     detalle: |-
-      `dd` no pregunta nada. Si lo usás, que sea con frenos, en `grabar.sh`:
+      Con frenos, en `grabar.sh`:
       ```
       #!/usr/bin/env bash
-      # sudo ./grabar.sh IMAGEN.iso /dev/sdX    BORRA TODO el pendrive
+      # sudo bash grabar.sh IMAGEN.iso /dev/sdX    BORRA TODO el pendrive
       set -euo pipefail
       export LC_ALL=C
       fallar() { echo "NO SE GRABÓ: $*" >&2; exit 1; }
-      [[ $# -eq 2 && -f $1 ]] || fallar "uso: $0 imagen.iso /dev/sdX"
+      [[ $# -eq 2 && -f $1 ]] || fallar "uso: imagen.iso /dev/sdX"
       iso=$1 dev=$2
       [[ -b $dev ]] || fallar "$dev no es un disco"
       dato() { lsblk -bdno "$1" "$dev" | tr -d ' '; }
       [[ $(dato TYPE) == disk ]] || fallar "va el disco entero (sdb), no una partición"
       [[ $(dato TRAN) == usb ]] || fallar "$dev no está conectado por USB"
+      [[ $(dato RM) == 1 ]] || fallar "$dev no es extraíble"
       tam=$(dato SIZE)
-      ((tam < 129 * 1000 ** 3)) || fallar "más de 128 GB: parece un disco externo"
+      ((tam < 129 * 1000 ** 3)) || fallar "más de 128 GB"
       ((tam > $(stat -c %s -- "$iso"))) || fallar "la imagen no entra"
       montado=$(lsblk -no MOUNTPOINT "$dev" | tr -d ' \n')
-      [[ -z $montado ]] || fallar "está montado: expulsá sus particiones primero"
-      lsblk -o NAME,SIZE,TRAN,MODEL,LABEL "$dev"
-      echo "Se borra TODO lo de arriba. Para seguir escribí: BORRAR ${dev##*/}"
+      [[ -z $montado ]] || fallar "está montado"
+      lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL "$dev"
+      echo "Se borra TODO eso. Escribí: BORRAR ${dev##*/}"
       read -r resp || resp=
       [[ $resp == "BORRAR ${dev##*/}" ]] || fallar "sin confirmación; no toqué nada"
       dd if="$iso" of="$dev" bs=4M conv=fsync status=progress
       ```
-      Un externo chico pasa los frenos: mirá el modelo.
+      No reconocen todo: leé modelo y etiquetas.
     fuente: ubuntu-usb
   - id: s-llave
     titulo: "Antes de tocar un arranque: la llave de cifrado"
@@ -118,6 +120,7 @@ pasos:
       sudo mkdir /mnt/paciente
       sudo mount -o ro /dev/sdXN /mnt/paciente
       ```
+      En discos NVMe el nombre es como `/dev/nvme0n1p3`.
       Si es `ext4`, usá `-o ro,noload`: sin `noload` puede escribir al montar. `ro` es «solo lectura»: comprobalo con `findmnt /mnt/paciente`. Si dice `BitLocker`, hace falta la clave de la persona (la aplicación Discos puede pedirla); si no la tiene, se termina acá. No corras `fsck`, `chkdsk` ni reparaciones sobre un disco con datos sin copiar. El externo se abre desde el explorador. Si el disco hace ruidos o tarda muchísimo, no insistas: es trabajo de un servicio de recuperación.
     fuente: mount
   - id: s-copiar
@@ -169,7 +172,7 @@ pasos:
           print(" -", f)
       sys.exit(1 if fallos else 0)
       ```
-      Uso: `python3 copiar.py /mnt/paciente/Users/NOMBRE /media/ubuntu/EXTERNO/rescate-1` (con `sudo` si no deja leer). Un externo con FAT32 no admite archivos de más de 4 GB. Antes de irte, abrí en el externo tres archivos al azar. Python 3.11 o más nuevo.
+      Uso: `python3 copiar.py /mnt/paciente/Users/NOMBRE /media/ubuntu/EXTERNO/rescate-1` (con `sudo` si no deja leer). Un externo con FAT32 no admite archivos de más de 4 GB. Antes de irte, expulsá el externo, reconectalo y abrí tres archivos al azar: recién ahí se lee lo escrito en el disco. Python 3.11 o más nuevo.
     fuente: py-hashlib
   - id: s-practicar
     titulo: "Que te rompan algo y resolvelo con la hoja"
