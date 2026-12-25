@@ -226,3 +226,28 @@ Forzar un envío puede borrar del remoto commits ajenos; se recuperan solo si al
 ````
 
 **Estado del tema: OBSERVADO** (10 abiertos).
+
+## Cierre de ronda 2 (2026-12-25, `git diff c4f5b9d..fd255ba`)
+
+**Actions.** Páginas de versiones (WebFetch): `checkout` v7.0.1 marcada «Latest» y `setup-python` v7.0.0 y v7.1.0, ninguna como pre-release. `action.yml` de las dos v7: `node24`. `python-version` sigue siendo entrada; lo que v7 quita (`pip-install`) no se usa. El YAML parsea con `permissions: contents: read`. La guía de GitHub sigue en v6/v5 y el tema dice que las versiones salen de los README. No se ejecutó en GitHub.
+
+**Avisos.** Tabla (la pérdida va antes de la orden), `git diff` antes de `restore`, `merge --abort`, rebase, `reset --hard`, envío forzado y el aborto de p-conflicto-rebase: antes de la orden. En `pull --rebase` va pegado a la orden y no hay pérdida definitiva. `merge --abort` descarta la resolución a mano: comprobado en repositorio de prueba.
+
+**p-ci-propio**, solo con el enunciado y un remoto local: 3 en verde, commit de los tres archivos, con `>` un clon limpio falla `10000 != 9000`, `git revert` lo arregla. Preventivo: coincide con la diapositiva de Toronto. Pro Git: tres fuentes, cada cita con su sección. YAML: nada cortado. `reset --hard` y push forzado siguen sin correr.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (db5338a) | `setup-python@v7` y `checkout@v7` |
+| H2 | CERRADO (db5338a) | `permissions` |
+| H3 | CERRADO (db5338a) | la fila dice qué se descarta |
+| H4 | CERRADO (db5338a) | avisos antes |
+| H5 | CERRADO (db5338a) | enunciado completo |
+| H6 | CERRADO (db5338a) | dice `python3 -m unittest -v` |
+| H7 | CERRADO (db5338a) | `git init -b main`, sin `--global` |
+| H8 | CERRADO (db5338a) | `progit-reset` y `progit-datos` |
+| H9 | CERRADO (fd255ba) | preventivo |
+| H10 | CERRADO (db5338a) | «vuelven solo si alguien conserva una copia» |
+
+Hallazgos nuevos: ninguno.
+
+**Estado del tema: APROBADO · 0 abiertos**

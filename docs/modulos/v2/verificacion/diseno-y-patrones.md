@@ -144,3 +144,34 @@ explicacion: En este código la excepción corta el bucle. Si hace falta aislarl
 ````
 
 **Estado del tema: OBSERVADO** (6 abiertos).
+
+## Cierre de ronda 2 (2026-12-25, `git diff c4f5b9d..fd255ba`)
+
+Bloques `python` extraídos del tema y corridos en orden con Python 3.12.3: `LoQueHaceHoy` pasa sobre el código sin tocar, `MismoResultado` y `ReglaPorRubro` pasan; Observer manda el mismo mail y total que `confirmar`; 12 combinaciones iguales (8 con error); p-rubro-exento da 3420; `Decimal('209.79')` redondea a 210 y `//` daba 209. Nota de `Decimal` contra la doc de `decimal` 3.12 (fragmento por WebFetch). YAML: nada cortado, ningún `$` suelto. Sin builds ni navegador.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (db5338a) | «la mirás por arriba y subís sin correrla» |
+| H2 | CERRADO (db5338a) | la prueba de `procesar` va antes de separar y corre |
+| H3 | CERRADO (db5338a) | se corta sobre la suma; el cambio de regla está declarado y probado |
+| H4 | CERRADO (db5338a) | SOLID explicado con `neu` §2 |
+| H5 | ABIERTO (menor) | `cornell` cubre Observer y State (sección «State machine», encabezados y frase leídos por WebFetch), no Strategy ni inversión de dependencias. Texto abajo |
+| H6 | CERRADO (db5338a) | «En este código…» |
+
+Hallazgos nuevos: ninguno.
+
+### H5: texto exacto
+
+Las otras parejas ya están citadas en el tema; alcanza con decirlo en la explicación. `practica.yaml`, `e-parejas-patrones`, actual:
+
+````text
+    explicacion: Objeto dios no resuelve nada; es un antipatrón. La conexión se recibe desde afuera para que el cálculo no dependa de una base concreta.
+````
+
+Nuevo (la línea `fuente: cornell` queda igual):
+
+````text
+    explicacion: Objeto dios no resuelve nada; es un antipatrón. La conexión se recibe desde afuera para que el cálculo no dependa de una base concreta. Strategy y State están en el curso de Cambridge (§4.5 y §4.6), y la inversión de dependencias, en el de Northeastern (§2).
+````
+
+**Estado del tema: OBSERVADO** (1 abierto).

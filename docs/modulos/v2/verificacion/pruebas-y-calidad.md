@@ -176,3 +176,22 @@ Nuevo:
 ````
 
 **Estado del tema: OBSERVADO** (8 abiertos).
+
+## Cierre de ronda 2 (2026-12-25, `git diff c4f5b9d..fd255ba`)
+
+`e-limites-rango`: con las tres clases y la versión de 2 valores del enunciado solo sale {0, 1, 100, 101} = 4; los errores 6 y 8 coinciden con ISTQB §4.2.2. El párrafo nuevo de «Elegir los valores» (2 valores: 9999 y 10000; 3 valores: suma 9998 y 10001) coincide con la misma sección. Bloques vueltos a correr: `test_bordes` falla con `10000 != 9000` y pasa con `>=`. `q-fecha`: el cap. 13 propone un doble que fija la hora (fragmento leído en ronda 1). YAML: nada cortado.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 | CERRADO (db5338a) | enunciado y explicaciones de 6 y 8 |
+| H2 | CERRADO (db5338a) | «El costo de la calidad…» |
+| H3 | CERRADO (db5338a) | `p. 5` en las dos filas, en el frontmatter y en FUENTES |
+| H4 | CERRADO (db5338a) | «suelen aparecer fallas» |
+| H5 | CERRADO (db5338a) | fuente `swe-dobles` |
+| H6 | CERRADO (db5338a) | «A mi criterio» |
+| H7 | CERRADO (db5338a) | «un objeto de esa clase» |
+| H8 | CERRADO (db5338a) | comillas angulares |
+
+Hallazgos nuevos: ninguno.
+
+**Estado del tema: APROBADO · 0 abiertos**
