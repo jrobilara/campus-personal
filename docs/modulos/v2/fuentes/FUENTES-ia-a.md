@@ -44,6 +44,24 @@
 - SimBayes, población 10 000: VPP 15,3 / 64,7 / 95,7 %.
 - No cité Kaufman y otros (2012): no abrí el artículo.
 
+## arboles-y-ensambles
+| # | Afirmación clave | Dónde está | Fuente | Ubicación | Cómo la verifiqué |
+|---|---|---|---|---|---|
+| 1 | Gini y entropía; XOR y criterio voraz | Formal; t-nodo-puro, q-gini-mitad | cornell-arboles | impurity, XOR | Leída |
+| 2 | Ganancia; ID3 elige la mayor; no garantiza el mejor árbol | Formal; t-ganancia, t-voraz, e-gini-ganancia, p-quinlan-mano | quinlan | pp. 88-91 | Leí las páginas del PDF |
+| 3 | Pre-poda por irrelevancia | Formal | quinlan | p. 93 | Leída |
+| 4 | Inestabilidad, NP-completo, profundidad y poda por costo-complejidad | Ojo y Formal; t-inestable | skl-arbol | 1.10 | Leída |
+| 5 | Bootstrap con reposición; out-of-bag | Formal; t-bootstrap, q-oob | cornell-bagging | Bagging, OOB | Leída |
+| 6 | Variables al azar; fuerza y correlación; converge al sumar árboles | Formal; t-azar-variables, q-promedio-correlacion, e-mas-arboles | breiman | §1.1, Teoremas 1.2 y 2.3, §3 | Leí pp. 1-7 |
+| 7 | Cadena de árboles, paso chico, baja el sesgo | Formal; t-boosting, e-boosting-paso, e-orden-boosting, q-boosting-blanco | cornell-boosting | Gradient boosted trees | Leída. Que con error cuadrático se ajusten los residuos es la derivada de la pérdida (cuenta propia) |
+| 8 | Importancia por impureza sesgada; permutación y sus límites | Formal; t-permutacion, e-bosque-explica | skl-permutacion | 5.2 | Leída |
+
+### Números
+- Simulador (copia del código): entropía 0,940; ganancias 0,247 / 0,029 / 0,152 / 0,048; aciertos 9, 10, 14, 14.
+- "5 de 14": invertí la etiqueta de cada día por vez y recalculé la primera pregunta por entropía (cambia en los días 3, 6, 7, 12 y 13).
+- Solicitudes de crédito y experimento de fronteras: inventados. La varianza del promedio es cuenta propia.
+- El script del experimento está entero en el tema, con su salida (semillas 5 datos, 1 bosque, 9 permutación).
+
 ## Pedidos al director
 - No pude abrir ISLR ni ESL: los PDF de `hastie.su.domains` dan 404 con las direcciones que probé y el de ISLR en `statlearning.com` supera el tope de la herramienta (10 MB). No bajé archivos por fuera. La fuente académica es el curso CS4780 de Cornell y los artículos de Quinlan y Breiman.
 - Entraron `3656 Estadística Aplicada` en `aprender-de-datos` (`unlam-planes.md`: "Modelos de regresión").

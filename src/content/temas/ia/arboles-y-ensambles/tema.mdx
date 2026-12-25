@@ -1,0 +1,274 @@
+---
+titulo: "Árboles de decisión y ensambles"
+area: ia
+orden: 3
+resumen: "Partir los datos con preguntas: Gini, entropía y ganancia con la cuenta completa, por qué un árbol es inestable y qué ganan y qué cuestan los bosques y el boosting."
+materias:
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+prerrequisitos: [ia/evaluacion-y-sobreajuste]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: quinlan
+    tipo: articulo
+    autor: J. R. Quinlan
+    titulo: "Induction of Decision Trees"
+    edicion: "Machine Learning 1, 1986"
+    url: https://hunch.net/~coms-4771/quinlan.pdf
+    ubicacion: "pp. 86-94"
+    academica: true
+  - id: breiman
+    tipo: articulo
+    autor: Leo Breiman
+    titulo: "Random Forests"
+    edicion: "Machine Learning 45, 2001 (versión del autor, enero de 2001)"
+    url: https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf
+    ubicacion: "§1 a §3"
+    academica: true
+  - id: cornell-arboles
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780, lectura 17: Decision Trees"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote17.html
+    edicion: Fall 2018
+    academica: true
+  - id: cornell-bagging
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780, lectura 18: Bagging"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote18.html
+    edicion: Fall 2018
+    academica: true
+  - id: cornell-boosting
+    tipo: curso-abierto
+    autor: Kilian Weinberger (Cornell University)
+    titulo: "CS4780, lectura 19: Boosting"
+    url: https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote19.html
+    edicion: Fall 2018
+    academica: true
+  - id: skl-arbol
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Decision Trees"
+    url: https://scikit-learn.org/1.7/modules/tree.html
+    edicion: "1.7"
+  - id: skl-permutacion
+    tipo: doc-oficial
+    autor: scikit-learn
+    titulo: "User Guide: Permutation feature importance"
+    url: https://scikit-learn.org/1.7/modules/permutation_importance.html
+    edicion: "1.7"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="¿Por qué me rechazaron el crédito?">
+
+Un banco rechaza una solicitud y la persona pregunta por qué. Con un árbol de decisión la respuesta entra en una frase: "tenías una deuda impaga, y con deuda pedimos ingresos mayores a tal monto".
+
+El equipo de datos propone cambiarlo por un bosque de 500 árboles que en las pruebas acierta más. Ahora, ¿qué le contestás? "Lo votaron 327 árboles contra 173" no le sirve a nadie.
+
+¿Cuánto acierto vale perder la explicación? ¿Y el árbol simple era tan confiable como parecía?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **árbol de decisión** hace preguntas en cadena. Cada pregunta parte los datos en grupos, y en cada grupo se vuelve a preguntar, hasta llegar a una **hoja** con la respuesta. La buena pregunta es la que deja grupos más **puros**: con casi todos de la misma clase.
+
+<Analogia titulo="Adivina quién">
+
+En el juego de las caritas no preguntás "¿es Pedro?" de entrada. Preguntás algo que parta bien lo que queda, como "¿usa anteojos?". El árbol hace lo mismo, midiendo con un número cuánto ordena cada pregunta. La diferencia es que acá las respuestas traen ruido: puede haber dos personas idénticas con etiquetas distintas.
+
+</Analogia>
+
+<SimAprendizaje
+  modo="arbol"
+  consigna="Arranca con una sola pregunta: ¿cuántos de los 14 días acierta? Subí la profundidad a 2 y a 3. Después probá el criterio Gini: ¿cambia la primera pregunta?"
+  titulo="¿Se juega al aire libre?"
+  profundidadMax={1}
+/>
+
+Lo que tenés que notar: con profundidad 0 acierta 9 de 14, con 1 acierta 10 y con 2 ya acierta los 14. Acertar todo lo que viste no dice nada de los días que no viste.
+
+<Ojo titulo="El árbol es frágil">
+
+En esos 14 días, probé cambiar la etiqueta de uno por vez: en 5 de los 14 casos la primera pregunta dejó de ser "cielo" (cuenta propia). Cambiar poco los datos puede dar un árbol completamente distinto<Cita f="skl-arbol" loc="Disadvantages" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Cuánto desordenado está un grupo
+
+Con dos clases y una proporción $p$ de positivos:
+
+<Formula nombre="Impureza de Gini y entropía" tex="G = 2p(1-p), \qquad H = -p\log_2 p - (1-p)\log_2(1-p)">
+
+Las dos valen 0 en un grupo puro y son máximas con mitad y mitad (0,5 y 1 bit)<Cita f="cornell-arboles" loc="impurity" />.
+
+</Formula>
+
+La **ganancia** de una pregunta es la impureza antes menos el promedio de las impurezas de las ramas, ponderado por cuántos casos caen en cada una<Cita f="quinlan" loc="p. 90" />.
+
+Ejemplo **inventado**: 20 solicitudes, 12 pagaron y 8 no. ¿Sirve preguntar por una deuda previa?
+
+| Rama | Casos | Pagaron | $p$ | Gini | Entropía |
+|---|---|---|---|---|---|
+| Todo | 20 | 12 | 0,60 | 0,480 | 0,971 |
+| Con deuda | 8 | 2 | 0,25 | 0,375 | 0,811 |
+| Sin deuda | 12 | 10 | 0,83 | 0,278 | 0,650 |
+
+Promedio de las ramas con Gini: $\frac{8}{20}\,0{,}375 + \frac{12}{20}\,0{,}278 = 0{,}317$. Ganancia: $0{,}480 - 0{,}317 = 0{,}163$. Con entropía: $0{,}971 - 0{,}715 = 0{,}256$. Otra pregunta, "¿ingresos altos?", que dejara 7 de 10 y 5 de 10, apenas gana 0,020 en Gini.
+
+### Cómo crece, y por qué no es óptimo
+
+ID3, el algoritmo de Quinlan, elige el atributo de mayor ganancia, parte y repite en cada rama. Es **voraz** (*greedy*): no vuelve atrás y no garantiza que no exista un árbol mejor<Cita f="quinlan" loc="p. 88" />. Buscar el árbol óptimo es un problema NP-completo<Cita f="skl-arbol" loc="Disadvantages" />. El ejemplo típico es el XOR: ninguna pregunta sola mejora nada, así que el criterio voraz no sabe por dónde empezar<Cita f="cornell-arboles" loc="XOR" />.
+
+Un árbol sin límite sigue partiendo hasta memorizar el ruido. Se frena con profundidad máxima o mínimo de casos por hoja, o se **poda**: se deja crecer y después se cortan las ramas que aportan poco para lo que complican<Cita f="skl-arbol" loc="Minimal cost-complexity pruning" />. Ya en 1986 Quinlan proponía no partir por un atributo si no se puede descartar que sea irrelevante<Cita f="quinlan" loc="p. 93" />.
+
+### Bagging y bosques aleatorios
+
+**Bagging:** sacás muchas muestras del entrenamiento **con reposición**, entrenás un árbol en cada una y votan (o promedian)<Cita f="cornell-bagging" loc="Bagging" />. Un **bosque aleatorio** (*random forest*) suma que en cada partición solo se miran algunas variables elegidas al azar<Cita f="breiman" loc="§3" />, para que los árboles se parezcan menos entre sí.
+
+Por qué ayuda: si $B$ predictores tienen varianza $\sigma^2$ y correlación $\rho$ entre sí, el promedio tiene varianza $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$ (cuenta propia). El segundo término se achica con más árboles; el primero solo baja si los árboles dejan de parecerse. Breiman mostró que la fuerza de cada árbol y la correlación entre ellos gobiernan el error del bosque<Cita f="breiman" loc="Teorema 2.3" />.
+
+Agregar árboles no empeora el sobreajuste: el error converge a un límite<Cita f="breiman" loc="Teorema 1.2" />. Eso **no** dice que un bosque no pueda sobreajustar: ese límite puede ser malo, y en el experimento de abajo acierta 100 % en entrenamiento y bastante menos afuera.
+
+### Boosting
+
+En vez de árboles independientes, una **cadena**: cada árbol chico se agrega para corregir lo que el conjunto todavía hace mal, multiplicado por un paso chico<Cita f="cornell-boosting" loc="Gradient boosted trees" />. Con error cuadrático, "lo que hace mal" es el residuo (real menos predicho). Apunta sobre todo a bajar el **sesgo**, mientras bagging apunta a la **varianza**<Cita f="cornell-boosting" />. Con demasiadas rondas puede sobreajustar, así que la cantidad se elige con validación.
+
+### ¿Árbol, bosque o regresión?
+
+Depende de la forma de los datos. Dos problemas inventados con 10 % de etiquetas cambiadas al azar, 300 casos para entrenar y 2000 para probar:
+
+| Acierto en prueba | Frontera recta | Frontera tipo XOR |
+|---|---|---|
+| Regresión logística | **0,860** | 0,501 |
+| Árbol de profundidad 4 | 0,811 | **0,852** |
+| Árbol sin límite | 0,729 | 0,774 |
+| Bosque de 100 árboles | 0,838 | 0,822 |
+
+En la recta gana la logística. En el XOR ella no puede, y un árbol corto le gana al bosque. El bosque le gana al árbol sin límite en los dos.
+
+### Importancia de variables
+
+El experimento tiene una columna de puro azar con muchos valores distintos. La **importancia por impureza** (cuánta ganancia aportó cada variable en los árboles) le asignó 0,17 en el caso de la recta y 0,20 en el XOR. Ese sesgo a favor de las variables con muchos valores está documentado<Cita f="skl-permutacion" loc="impurity-based importance" />.
+
+La **importancia por permutación** mezcla los valores de una columna en datos que el modelo no usó y mide cuánto empeora<Cita f="skl-permutacion" loc="definición" />. A la columna de azar le dio cerca de cero. También engaña: con dos variables correlacionadas, mezclar una deja la otra y las dos parecen poco importantes. Y mide cuánto la usa **ese** modelo, no cuánto vale la variable<Cita f="skl-permutacion" />. Ninguna de las dos dice que la variable **cause** el resultado.
+
+Para explicar **una** decisión, en un árbol leés el camino: cada pregunta y la respuesta que dio ese caso. En un bosque son cientos de caminos, y una importancia global no explica por qué rechazaron a esa persona.
+
+<Profundizar titulo="El experimento completo, para correrlo">
+
+```python
+import math, random, collections
+
+def datos(n, rng, frontera):
+    X=[];y=[]
+    for _ in range(n):
+        a,b=rng.random(),rng.random()
+        ident=rng.random()            # columna de puro azar con muchos valores
+        z = (a+b>1) if frontera=='recta' else ((a>0.5)!=(b>0.5))
+        if rng.random()<0.1: z=not z  # 10 % de etiquetas cambiadas
+        X.append([a,b,float(rng.random()<0.5),ident]); y.append(int(z))
+    return X,y
+
+def gini(c,n): p=c/n; return 2*p*(1-p)
+def crecer(X,y,idx,prof,maxp,m,rng,imp,ntot):
+    n=len(idx); s=sum(y[i] for i in idx)
+    if s==0 or s==n or prof==maxp or n<2: return int(s*2>n)
+    mejor=None
+    for j in rng.sample(range(len(X[0])),m):
+        ord_=sorted(idx,key=lambda i:X[i][j]); izq=0
+        for k in range(1,n):
+            izq+=y[ord_[k-1]]
+            u,v=X[ord_[k-1]][j],X[ord_[k]][j]
+            if u==v: continue
+            g=(k*gini(izq,k)+(n-k)*gini(s-izq,n-k))/n
+            if mejor is None or g<mejor[0]: mejor=(g,j,(u+v)/2)
+    if mejor is None: return int(s*2>n)
+    g,j,t=mejor
+    imp[j]+=n/ntot*(gini(s,n)-g)
+    a=[i for i in idx if X[i][j]<=t]; b=[i for i in idx if X[i][j]>t]
+    return (j,t,crecer(X,y,a,prof+1,maxp,m,rng,imp,ntot),crecer(X,y,b,prof+1,maxp,m,rng,imp,ntot))
+def pred(a,x):
+    while isinstance(a,tuple): a=a[2] if x[a[0]]<=a[1] else a[3]
+    return a
+def arbol(X,y,maxp=99,m=4,seed=0,idx=None):
+    imp=[0]*4; idx=idx if idx is not None else list(range(len(y)))
+    return crecer(X,y,idx,0,maxp,m,random.Random(seed),imp,len(idx)),imp
+def bosque(X,y,B=100,m=2,seed=1):
+    r=random.Random(seed); T=[];I=[0]*4
+    for b in range(B):
+        idx=[r.randrange(len(y)) for _ in y]
+        t,imp=arbol(X,y,99,m,seed=b,idx=idx); T.append(t); I=[u+v/B for u,v in zip(I,imp)]
+    return T,I
+acc=lambda f,X,y: sum(f(x)==t for x,t in zip(X,y))/len(y)
+def logistica(X,y,it=2000):
+    w=[0]*4;b=0;n=len(y)
+    for _ in range(it):
+        gw=[0]*4;gb=0
+        for x,t in zip(X,y):
+            d=1/(1+math.exp(-(b+sum(p*q for p,q in zip(w,x)))))-t; gb+=d
+            for j in range(4): gw[j]+=d*x[j]
+        b-=2*gb/n; w=[p-2*g/n for p,g in zip(w,gw)]
+    return lambda x:int(b+sum(p*q for p,q in zip(w,x))>0)
+for fr in ['recta','xor']:
+    r=random.Random(5); X,y=datos(300,r,fr); Xp,yp=datos(2000,r,fr)
+    for d in [2,4,99]:
+        t,imp=arbol(X,y,d); print(fr,'prof',d,acc(lambda x:pred(t,x),X,y),acc(lambda x:pred(t,x),Xp,yp))
+        if d==99: tot=sum(imp); print('  imp arbol',[round(v/tot,2) for v in imp])
+    T,I=bosque(X,y)
+    for B in [1,10,100]:
+        f=lambda x:int(sum(pred(t,x) for t in T[:B])*2>B); print(fr,'bosque',B,acc(f,X,y),acc(f,Xp,yp))
+    print('  imp bosque',[round(v/sum(I),2) for v in I])
+    f=lambda x:int(sum(pred(t,x) for t in T)*2>len(T))
+    base=acc(f,Xp,yp)
+    for j in range(4):
+        col=[x[j] for x in Xp]; random.Random(9).shuffle(col)
+        Xs=[x[:j]+[c]+x[j+1:] for x,c in zip(Xp,col)]
+        print('  perm',j,round(base-acc(f,Xs,yp),3))
+    g=logistica(X,y); print(fr,'logistica',acc(g,X,y),acc(g,Xp,yp))
+```
+
+Con Python 3.12.3 (tarda un rato):
+
+```text
+recta prof 2 0.81 0.7675
+recta prof 4 0.8833333333333333 0.811
+recta prof 99 1.0 0.729
+  imp arbol [0.38, 0.44, 0.02, 0.16]
+recta bosque 1 0.8866666666666667 0.6915
+recta bosque 10 0.9933333333333333 0.8075
+recta bosque 100 1.0 0.8375
+  imp bosque [0.4, 0.41, 0.02, 0.17]
+  perm 0 0.207
+  perm 1 0.213
+  perm 2 0.001
+  perm 3 -0.001
+recta logistica 0.8433333333333334 0.8595
+xor prof 2 0.5866666666666667 0.5195
+xor prof 4 0.9 0.852
+xor prof 99 1.0 0.7735
+  imp arbol [0.62, 0.25, 0.02, 0.1]
+xor bosque 1 0.9033333333333333 0.6795
+xor bosque 10 0.9866666666666667 0.801
+xor bosque 100 1.0 0.8215
+  imp bosque [0.41, 0.37, 0.02, 0.2]
+  perm 0 0.331
+  perm 1 0.327
+  perm 2 -0.003
+  perm 3 -0.009
+xor logistica 0.5433333333333333 0.501
+```
+
+Las columnas de cada línea son el acierto en entrenamiento y en prueba. Las variables, en orden: dos que importan, una binaria sin efecto y la de azar.
+
+</Profundizar>
+
+</Formal>
