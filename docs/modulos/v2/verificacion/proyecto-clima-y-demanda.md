@@ -40,3 +40,11 @@ Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
 - H1: `s-bajar` y `seguridad` dicen «Todos los derechos reservados», que no es un dato abierto, que el proyecto no lo incluye y que no se republica (ni los CSV derivados). Ajustada la nota de `costo`.
 - H2: `s-fallas` nombra todos los meses con sesgo (ene-mar, jun-jul, sep-oct); los demás quedan cerca de cero. Se suma el aviso de no reusar ese año como prueba.
 - H3: fecha en otro formato sale con mensaje. Rearmado desde carpeta vacía: mismas cifras (semillas 1-3 y planilla real: 20 °C, 815 contra 1.342).
+
+## Cierre de ronda 2
+Sobre `b31bbc4` (2026-12-25). Rearmado desde carpeta vacía: inventado (semilla 1) y planilla real dan lo mismo (20 °C, 815 contra 1.342).
+- H1 **cerrado**: `s-bajar` y `seguridad` dicen «Todos los derechos reservados», que no es dato abierto y que no se republica ni la planilla ni los CSV derivados.
+- H2 **cerrado**: los meses contra el `resumen.txt` de la corrida: junio +643 y julio +806, septiembre −421 y octubre −549; avisa que ese año ya no sirve de prueba.
+- H3 **cerrado**: `2026-01-01` sale con «Fecha que no entiendo».
+
+Estado del tema: APROBADO · 0 abiertos
