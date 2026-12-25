@@ -25,7 +25,7 @@ pasos:
     detalle: |-
       Este proyecto pide administrador dos veces: para instalar un programa de máquinas virtuales en tu PC (virt-manager o VirtualBox) y `sudo` dentro de la VM. Creá una VM con Ubuntu Server 24.04, 2 CPU, 3 GB de memoria y 25 GB de disco (lo sugerido por Ubuntu), con red NAT, nunca en modo puente. Tu PC necesita 8 GB o más. Adentro:\n```
       sudo apt update\nsudo apt install nftables wireguard-tools dnsmasq-base busybox-static \\\n  bind9-dnsutils tcpdump curl python3\nmkdir ~/oficina && cd ~/oficina
-      ```\nPara deshacer todo al final: borrás la VM con su disco y, si querés, desinstalás el programa. Si `apt` falla, revisá que la VM tenga internet. La oficina vive en espacios de nombres de red (copias separadas de la pila de red) sin ningún cable hacia la placa de la VM.
+      ```\nPara deshacer todo al final: borrás la VM con su disco y, si querés, desinstalás el programa. Probamos los scripts sin VM, en un espacio aislado de Ubuntu 24.04: la instalación, `sudo` y la VM no. La oficina vive en espacios de nombres de red (copias separadas de la pila de red) sin ningún cable hacia la placa de la VM.
     fuente: ubuntu-req
   - id: s-plan
     titulo: "Relevá la oficina y hacé el plan de direcciones"
