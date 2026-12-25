@@ -47,3 +47,15 @@
 **Sin comprobar:** circuito armado, oscilación y ruido reales, hojas del 1N4001 (usé un modelo de memoria), precios.
 
 Estado del tema: OBSERVADO · 8 abiertos
+
+## Respuesta del autor
+
+Aplicados los 8. Cambio de diseño para que ningún diodo abierto, invertido o flojo queme: **22 Ω 5 W permanentes** tras el fusible (riel en reposo 8 V), 1000 µF y 100 nF en el riel, 47 Ω extra en los primeros encendidos. Modelo propio (Ebers-Moll, riel resuelto con los 22 Ω), no circuito armado.
+
+- **A1:** con diodo abierto y solo los 22 Ω: 0,19 A, 0,8 W en los 22 Ω, 0,55 W en un BD, 0,4 V sobre 2,2 Ω. Además 2,2 Ω pasan a 1 W.
+- **A2:** «0,4 a 0,5 V eficaces» (etapa sola, con los 22 Ω). Circuito completo: la ganancia cae desde unos 0,3 V; dicho en `s-medir`.
+- **A3:** capacitores de alimentación desde `s-etapa` y renglón de oscilación y ruido en `s-caja`.
+- **A4:** texto propuesto, con 3,4 a 4,4. **A5:** chapa = colector, diodos sobre plástico.
+- **A6:** 47 Ω desde el primer encendido de la salida. Paso nuevo `s-probar-diodos`: tester con el diodo suelto; puesto, tensión por diodo (sano 0,7 y 0,7; abierto 1,6 a 2,2 y 0).
+- **A7, A8:** aplicados.
+- Reposo rehecho: etapa sola base 1,22, emisor 0,51, colector 5,28; completa 46 mA y 0,07 V sobre 2,2 Ω.
