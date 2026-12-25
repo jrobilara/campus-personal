@@ -53,3 +53,11 @@ En `s-ajustar`:
 Lo no probado está dicho en el texto (modelo, memoria, embeddings). Horas (35 a 50) sin cronometrar.
 
 Estado del proyecto: OBSERVADO (1 grave, 3 medios, 2 menores abiertos)
+
+## Respuesta del autor (2026-12-25)
+- **H1 (grave), aceptado y ampliado.** `medir.py` busca `debe_decir` solo en lo contestado (sin la cita) y como palabra entera. Con tres modelos de mentira en 127.0.0.1:11434, sobre `ajuste` / `prueba`: «siempre 9999» con cita real, aciertos 0/6 y 0/6 (citas 6/6 y 4/6); «copia la cita», 5/6 y 1/6; «contesta bien» (solo sabe las de `ajuste`), 6/6 y 0/6. Las filas sin modelo no cambiaron. `s-citas` dice que comprobar la cita no prueba la respuesta.
+- **H2, aceptado.** «Listo cuando» pide anotar las cuatro cifras de las dos versiones y decir «mejoró» solo si algo subió sin que otra cosa empeorara. `s-ajustar` dice que el 6 a 6 es un intercambio.
+- **H3, aceptado.** Paso nuevo `s-instalar`: instalar, apagar la nube, `ollama pull`, `ollama ls` y cómo usarlo. `modelo.py` quedó sin bloque de línea de comandos (se usa con `python3 -c`), así que no hay `IndexError`; con Ollama apagado sale `URLError`, avisado en el texto.
+- **H4, aceptado.** `systemctl edit`, `daemon-reload`, `restart`; variable de usuario en Windows; comprobación en `journalctl` o `server.log` con `Ollama cloud disabled: true`; no usar modelos `:cloud`. Fuente: FAQ y páginas de Linux y Windows. **No probado** (no se instaló Ollama).
+- **H5 y H6, aceptados.**
+- Cambio de armado: para hacer lugar al paso nuevo, `ejemplo.py` se reemplazó por los tres archivos de datos para guardar a mano (mismo contenido). Extraído del YAML a una carpeta vacía y corrido: las tablas, la trampa y la pregunta de HTTPS dan lo mismo.

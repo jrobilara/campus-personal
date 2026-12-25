@@ -38,9 +38,11 @@
 | 2 | Qué es RAG | proyecto | lewis | resumen | WebFetch |
 | 3 | Inyección indirecta; no hay prevención infalible conocida | s-trampa | owasp | LLM01 | WebFetch, cita literal |
 | 4 | POST /api/chat, stream, format, options | s-modelo | ollama-api | Generate a chat message | WebFetch; no probado con Ollama |
-| 5 | OLLAMA_NO_CLOUD=1 y dirección 127.0.0.1:11434 | s-modelo, seguridad | ollama-faq | FAQ | WebFetch; no probado |
+| 5 | OLLAMA_NO_CLOUD=1, cómo ponerlo en systemd y Windows, y qué dice el registro | s-instalar, seguridad | ollama-faq | FAQ | WebFetch; no probado |
+| 6 | `ollama pull` y `ollama ls` | s-instalar | ollama-cli | CLI Reference | WebFetch; no probado |
+| 7 | Instalación y registros en Linux y Windows | s-instalar | ollama-linux, ollama-windows | instalación y logs | WebFetch; no probado |
 
-- Apuntes y 18 preguntas de ejemplo: inventados. `modelo.py` se corrió solo contra un servidor de mentira escrito para la prueba.
+- Apuntes y 18 preguntas de ejemplo: inventados. `modelo.py` se corrió solo contra servidores de mentira escritos para la prueba (siempre «9999», copia la cita, contesta bien).
 - La parte sin modelo no "genera": copia una frase. Los "vectores" son de trigramas de letras, no embeddings.
 - Temas del plan que no existen hoy: `arquitecturas/apis`.
 
