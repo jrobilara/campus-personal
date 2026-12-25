@@ -59,3 +59,36 @@ Aplicados los 8. Cambio de diseño para que ningún diodo abierto, invertido o f
 - **A6:** 47 Ω desde el primer encendido de la salida. Paso nuevo `s-probar-diodos`: tester con el diodo suelto; puesto, tensión por diodo (sano 0,7 y 0,7; abierto 1,6 a 2,2 y 0).
 - **A7, A8:** aplicados.
 - Reposo rehecho: etapa sola base 1,22, emisor 0,51, colector 5,28; completa 46 mA y 0,07 V sobre 2,2 Ω.
+
+## Cierre de ronda 2 (2026-12-25, `git show 3ad0a97`)
+
+Modelo propio nuevo: simulación en el tiempo (Ebers-Moll, diodos y capacitores, riel tras los 22 Ω), y aparte uno casi estático para ganancia y distorsión; β 50 a 200 en la salida, Vbe 0,58 a 0,70 V. No es el circuito armado. Esquema: pasa.
+
+**Normal.** Reposo 43 mA, riel 8,05 V, 0,06 a 0,07 V en 2,2 Ω (0,03 a 0,11 según Vbe), 0,70 V por diodo. Etapa sola: riel 8,65, base 1,17 a 1,24, emisor 0,44 a 0,51, colector 5,3 a 5,8; recorta entre 0,4 y 0,5 V. Completo: ganancia 3,6 / 4,3 / 4,7 (β 50 / 100 / 200) con 0,1 V. **Sigue valiendo la pena:** unos 0,08 W al 3 % de distorsión y 0,17 a 0,2 W al 7 a 12 %; parlantito de taller, bajo pero audible, y el texto promete justo «una o dos décimas». Con 7,2 V distorsiona bastante antes.
+
+**Fallas simples** (W; 22 Ω de 5 W, BD 1,25 W, 2,2 Ω de 1 W):
+
+| Falla | Corriente | 22 Ω | Peor BD | Peor 2,2 Ω |
+|---|---|---|---|---|
+| Diodo abierto o al revés | 0,18 A | 0,75 | 0,56 | 0,22 |
+| Diodo en corto | 0,02 a 0,09 A | 0,16 | 0,16 | 0,03 |
+| BD139 colector-emisor en corto | 0,22 A | 1,0 | 0,79 | 0,25 |
+| BD140 colector-emisor en corto | 0,29 A | 1,85 | 0,42 | 0,19 |
+| Parlante en corto (con señal) | 0,18 A | 0,69 | 0,30 | 0,20 |
+| 1000 µF de salida en corto | 0,24 A | 1,3 (0,46 en el parlante) | 0,34 | 0,13 |
+| 2N3904 en corto o abierto; BD abierto o base-colector | ≤ 0,07 A | ≤ 0,10 | 0,24 | ≈ 0 |
+| Riel o chapas en corto (cálculo) | 0,41 A | 3,7 | — | — |
+
+Nada pasa su máximo; la 220 Ω llega como mucho a 0,21 W. Con riel en corto el fusible de 0,5 A no abre: protege la 22 Ω de 5 W, que queda muy caliente. Con 47 Ω: sano 1,6 V y 0,68 V por diodo; diodo abierto 2,9 V, 1,7 V en el abierto y ~0 en el otro.
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| A1 (grave) | CERRADO | tabla de fallas |
+| A2 (grave) | CERRADO | 0,4 a 0,5 V etapa sola; desde 0,3 V el circuito completo, dicho en `s-medir` |
+| A3 a A6 | CERRADOS | capacitores del riel, cuenta 3,4 a 4,4, chapa, 47 Ω desde el primer encendido |
+| A7, A8 | CERRADOS | texto y materiales |
+| Coherencia texto, tabla y `listoCuando` | ✅ | mismos rangos: 0,03 a 0,2 V, 0,55 a 0,85 V, 20 %, 1 a 2 y 2,5 V sobre 47 Ω |
+
+Hallazgos nuevos: ninguno. **Sigue sin comprobar:** armado real, oscilación, ruido, calentamiento dentro de la caja.
+
+Estado del tema: APROBADO · 0 abiertos
