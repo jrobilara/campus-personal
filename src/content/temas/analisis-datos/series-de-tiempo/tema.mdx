@@ -1,0 +1,180 @@
+---
+titulo: "Series de tiempo: tendencia, estación y ruido"
+area: analisis-datos
+orden: 5
+resumen: "Cómo separar lo que crece, lo que se repite cada año y lo que es azar, y cómo saber si un pronóstico vale más que repetir el año pasado."
+materias:
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+prerrequisitos:
+  - analisis-datos/limpieza-y-eda
+  - analisis-datos/regresion-y-causalidad
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: fpp3
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (en línea, OTexts), actualizada al 5 de diciembre de 2026"
+    editorial: OTexts
+    ubicacion: "§2.3 y §2.8; §3.1 a §3.4; §5.2, §5.8 y §5.10; §7.3; §8.1; §9.1"
+    url: https://otexts.com/fpp3/
+  - id: nist-ses
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, Single Exponential Smoothing"
+    url: https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc431.htm
+    ubicacion: §6.4.3.1
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Diciembre vendió 40 % más: ¿hay premio?">
+
+Lunes 5 de enero. El gerente entra con el informe: diciembre cerró en 84 millones y noviembre en 60. "Cuarenta por ciento más en un mes. Ese equipo se ganó un premio."
+
+Abrís los dos años anteriores. En 2024, noviembre fue 55 y diciembre 77. En 2023, 50 y 70. Los montos (inventados) ya están a precios constantes, sin inflación.
+
+El salto de diciembre aparece las tres veces, del mismo tamaño. Entonces, ¿qué parte de esos 84 es mérito del equipo, qué parte es la época del año y qué parte es que el negocio viene creciendo? ¿Y con qué número hay que comparar?
+
+</CasoReal>
+
+<Intuicion>
+
+Una serie de tiempo (*time series*) es una columna de mediciones en la que **el orden es parte del dato**: si mezclás las filas, perdés información. Conviene leerla como la suma de tres cosas:
+
+- **Tendencia** (*trend*): la subida o bajada de largo plazo, que no tiene por qué ser una recta.
+- **Estación** (*seasonality*): un patrón que se repite con un período fijo y conocido, como el año o la semana<Cita f="fpp3" loc="§2.3" />.
+- **Resto** (*remainder*): lo que queda, el ruido y los hechos puntuales.
+
+<Analogia titulo="El nivel del agua en un muelle">
+
+La marea sube y baja con horario conocido: es la estación. Si mes a mes el agua promedio está más alta, eso es la tendencia. Las olitas de cada segundo son el resto. Para saber si hoy el río está raro no comparás con hace seis horas, que era otra marea: comparás con el mismo momento del ciclo.
+
+</Analogia>
+
+En el caso, comparar diciembre contra noviembre mezcla la estación con todo lo demás. Comparado con diciembre del año anterior, 84 contra 77 da 9,1 % más, parecido al 10 % que ya había crecido de 2024 contra 2023. El equipo hizo lo que venía haciendo.
+
+<SimDatos
+  consigna="Mirá las tres líneas. ¿Cuál tiene tendencia, cuál se repite con las estaciones y cuál no muestra ninguna de las dos? En la que se repite, ¿cada cuántos meses vuelve a estar arriba?"
+  dataset="ventas-mensuales"
+  vistas={["lineas"]}
+/>
+
+Norte sube casi sin parar, Centro hace una onda de alrededor de un año (arriba cerca del mes 7 y otra vez cerca del 18) y Sur se mueve sin dirección alrededor del mismo valor. Ojo con la letra chica: son solo dos vueltas, muy poco para estimar cuánto pesa cada mes.
+
+Seguir una tendencia hacia adelante (extrapolar) es apostar a que no cambia.
+
+<SimSerieTemporal
+  consigna="El disco está en 70 % y en algún momento empieza a crecer. Con el umbral de 90 %, ¿a qué hora avisa? Activá la alerta predictiva: ¿cuánto antes avisa y qué está suponiendo?"
+  modo="alertas"
+  escenario="disco-llenandose"
+/>
+
+El umbral avisa a las 20:00, dos horas antes de llenarse. La recta sobre la última hora avisa a las 18:01, casi cuatro horas antes. Pero antes de las 16:00 la serie es plana: ninguna recta podía anticipar el cambio.
+
+<Ojo>
+
+Un promedio móvil (*moving average*) sirve para **ver** la tendencia del pasado. El que usa datos de ambos lados del punto no puede calcularse para mañana, porque necesitaría pasado mañana.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Descomponer: aditiva o multiplicativa
+
+$$y_t = T_t + S_t + R_t \qquad \text{o} \qquad y_t = T_t \times S_t \times R_t$$
+
+$y_t$ es el dato del período $t$, $T_t$ la tendencia (junto con los ciclos largos), $S_t$ la estación y $R_t$ el resto. La forma aditiva conviene si la oscilación estacional mide más o menos lo mismo con niveles altos o bajos; la multiplicativa, si crece en proporción al nivel<Cita f="fpp3" loc="§3.2" />. "Diciembre es siempre 1,4 veces noviembre" es multiplicativo.
+
+La descomposición clásica aditiva, con ventas trimestrales inventadas (millones, precios constantes):
+
+| Año | T1 | T2 | T3 | T4 |
+|---|---|---|---|---|
+| 1 | 95 | 108 | 101 | 138 |
+| 2 | 104 | 120 | 115 | 150 |
+| 3 | 116 | 131 | 127 | 161 |
+| 4 | 130 | 143 | 137 | 175 |
+
+**1. Tendencia.** Con período 4 se usa un promedio de cinco trimestres donde las dos puntas pesan la mitad (se llama 2×4), para que cada trimestre cuente lo mismo y el resultado quede centrado<Cita f="fpp3" loc="§3.3 y §3.4" />. En el año 1, T3:
+
+$$T = \frac{0{,}5\cdot 95 + 108 + 101 + 138 + 0{,}5\cdot 104}{4} = 111{,}625$$
+
+**2.** Restás la tendencia a cada dato (año 1, T3: 101 − 111,625 = −10,625). **3.** Promediás esas diferencias por trimestre y las corrés todas lo mismo para que sumen cero: queda el índice estacional. **4.** El resto es dato menos tendencia menos índice<Cita f="fpp3" loc="§3.4" />.
+
+| Trimestre | T1 | T2 | T3 | T4 |
+|---|---|---|---|---|
+| Índice estacional | −12,8 | −1,2 | −9,2 | 23,2 |
+
+El resto queda entre −1,4 y 1,3: casi todo era tendencia y estación. En la multiplicativa se divide donde acá se resta<Cita f="fpp3" loc="§3.4" />. El método clásico no da tendencia en las puntas y supone que la estación no cambia; los autores recomiendan métodos mejores, como STL<Cita f="fpp3" loc="§3.4 y §3.6" />.
+
+### Autocorrelación
+
+La autocorrelación $r_k$ mide la relación lineal entre la serie y ella misma corrida $k$ períodos<Cita f="fpp3" loc="§2.8" />:
+
+$$r_k = \frac{\sum_{t=k+1}^{n} (y_t-\bar y)(y_{t-k}-\bar y)}{\sum_{t=1}^{n}(y_t-\bar y)^2}$$
+
+En los 16 trimestres de arriba, $r_4 = 0{,}55$ es la más alta: cada trimestre se parece al mismo del año anterior. Con tendencia, los primeros rezagos suelen ser grandes y bajan despacio; con estación, resaltan los múltiplos del período<Cita f="fpp3" loc="§2.8" />.
+
+### Pronósticos de base
+
+Antes de cualquier modelo, dos pronósticos ingenuos: repetir el **último valor**, o repetir **el mismo período del año anterior**<Cita f="fpp3" loc="§5.2" />. Entrenando con los años 1 a 3 y prediciendo el 4:
+
+| Pronóstico | T1 | T2 | T3 | T4 | Error medio (MAE) | MAPE |
+|---|---|---|---|---|---|---|
+| Dato real | 130 | 143 | 137 | 175 | | |
+| Último valor | 161 | 161 | 161 | 161 | 21,75 | 15,5 % |
+| Mismo trimestre, año 3 | 116 | 131 | 127 | 161 | 12,5 | 8,6 % |
+| Año 3 + 11,5 de crecimiento | 127,5 | 142,5 | 138,5 | 172,5 | 1,75 | 1,2 % |
+
+El 11,5 es cuánto subió el promedio trimestral del año 2 al 3: (535 − 489) / 4.
+
+El **suavizado exponencial simple** pondera más lo reciente: $F_{t+1} = \alpha\, y_t + (1-\alpha)\, F_t$, con $\alpha$ entre 0 y 1<Cita f="nist-ses" />. Con $\alpha = 1$ es el último valor. Pronostica una línea plana, así que es para series sin tendencia ni estación clara<Cita f="fpp3" loc="§8.1" />.
+
+### Validar sin mirar el futuro
+
+Se entrena con el pasado y se mide contra datos posteriores que el método no vio. Mejor que un solo corte es el **origen móvil** (*time series cross-validation*): pronosticás el período 25 con los 24 anteriores, después el 26 con los 25 anteriores, y promediás los errores<Cita f="fpp3" loc="§5.10" />.
+
+```python
+def mae(serie, pronostico, desde):
+    errores = [abs(serie[t] - pronostico(serie[:t]))   # solo el pasado
+               for t in range(desde, len(serie))]
+    return sum(errores) / len(errores)
+
+ultimo     = lambda h: h[-1]
+estacional = lambda h: h[-12]
+con_crec   = lambda h: h[-12] * sum(h[-12:]) / sum(h[-24:-12])
+```
+
+Corrido sobre 200 series mensuales inventadas de 48 meses (tendencia, diciembre 1,4 veces noviembre y 4 % de ruido, una semilla por serie), prediciendo los meses 25 a 48:
+
+| Método | MAE promedio | MAPE promedio |
+|---|---|---|
+| Último valor | 9,27 | 14,9 % |
+| Suavizado exponencial simple ($\alpha$ elegido solo con el pasado) | 7,46 | 11,4 % |
+| Promedio de los últimos 12 meses | 6,65 | 9,8 % |
+| Mismo mes del año anterior | 4,96 | 7,7 % |
+| Mismo mes × crecimiento interanual | 3,15 | 5,0 % |
+
+El último ganó en las 200. No es mérito universal: las series se fabricaron con la forma que ese método supone. La lección es la vara: si tu modelo no le gana al ingenuo estacional, no aporta.
+
+**MAE** está en las unidades del dato. **MAPE** promedia el error como porcentaje del valor real: se rompe si el real es 0, se dispara si está cerca de 0 y castiga más pronosticar de más que de menos<Cita f="fpp3" loc="§5.8" />.
+
+### Pesos corrientes
+
+Con inflación, los pesos de meses distintos no son la misma unidad. Se deflacta con un índice de precios: $x_t = y_t / z_t \times z_{base}$, donde $z_t$ es el índice del período<Cita f="fpp3" loc="§3.1" />.
+
+### Dos series que suben juntas
+
+Dos series con tendencia pueden dar un $R^2$ altísimo sin tener nada que ver (regresión espuria); un $R^2$ alto con residuos muy autocorrelacionados es señal de alarma<Cita f="fpp3" loc="§7.3" />. Un arreglo habitual es comparar los **cambios** entre períodos (diferenciar)<Cita f="fpp3" loc="§9.1" />. En 1000 pares de series inventadas independientes, ambas creciendo, la correlación de los niveles tuvo mediana 0,89; la de los cambios, −0,01.
+
+<Profundizar titulo="¿Y una recta sobre las ventas?">
+
+Una recta ajustada a las ventas trimestrales resume la subida, pero sus errores repiten el patrón del año: subestima todos los T4. Ese patrón en los residuos avisa que falta la estación. Se puede desestacionalizar primero (restar el índice) y ajustar la tendencia a lo que queda<Cita f="fpp3" loc="§3.2" />, o usar métodos que llevan tendencia y estación juntas, como Holt-Winters, que no desarrollamos acá.
+
+</Profundizar>
+
+</Formal>
