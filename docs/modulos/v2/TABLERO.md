@@ -14,13 +14,14 @@ Base (paquete A) publicada: push de `e5eb2f2`, con PUBLICABLE del revisor Opus d
 ## En marcha (24/12, 23:15; id del subagente, para seguirlo con SendMessage)
 | Qué | Rama | Agente | Sigue |
 |---|---|---|---|
-| Energía: pusheada (45477c1), workflow 51712230878; falta prueba en vivo (`scratchpad/vivo.mjs <páginas> <palabra> <sin conexión>`) | main | director | probar en vivo |
-| Informática: 9 temas validados, cobertura encendida, pantallas miradas | contenido/informatica | proyectos: a8869532b1df7d7c4 (Sonnet) | verificar proyectos, seguridad, chequeo completo, publicar |
-| Redes: 7 temas validados | contenido/redes | proyectos: a5fea390c15934862 (Sonnet) | verificar proyectos, seguridad, publicar |
-| IA 1-3, corrigiendo | contenido/ia | autor a97c39030f8bcbc3d · verif. a99766c795ffe40eb | ronda 2 |
-| IA 4-6, corrigiendo | contenido/ia | autor ac4a2cf8e1a9c44a2 · verif. a5fb9a20c5fe22e9b | ronda 2 |
-| Mate-física: lógica, mecánica, integrales APROBADOS; autovalores, numéricos, optimización escribiéndose | contenido/ampliacion | autor a35fc1bed4a6b130b · (a: autor aecd8cda2b741c259, verif. adad44a8c942ee684) | verificar; falta campos-electromagneticos |
+| Energía: PUBLICADA y probada en vivo (45477c1) | main | — | — |
+| Informática: 9 temas validados, cobertura encendida; 4 proyectos escritos, en contraste | contenido/informatica | verif. a0a5ba140933a03a3 · autor a8869532b1df7d7c4 | arreglos, Opus de proyectos, chequeo completo, publicar |
+| Redes: 7 temas validados; proyectos escribiéndose | contenido/redes | a5fea390c15934862 | verificar, Opus de proyectos, publicar |
+| IA 4-6 APROBADOS; 1-3 corregidos, acortando los experimentos | contenido/ia | autor a97c39030f8bcbc3d · verif. a99766c795ffe40eb | ronda 2 de 1-3; validación Opus del área; proyectos |
+| Mate-física: lógica, mecánica, integrales APROBADOS; autovalores, numéricos, optimización en ronda 2 | contenido/ampliacion | verif. ae45155f276e4863d · autor a35fc1bed4a6b130b | cerrar |
+| Campos, combinatoria, muestreo y ANOVA, escribiéndose | contenido/ampliacion | a0ea0450359709f76 | verificar |
 
+Al integrar, sumar temas que faltaban en su rama: mensaje-escondido (+ cultura-general/shannon, redes-seguridad/criptografia), tu-propio-lenguaje (+ software-gestion/pruebas-y-calidad).
 Aplicar arreglos de una validación de área: `scratchpad/aplicar.py <informe> <base de temas> <cantidad> <nota>`. Escritores y verificadores: YAML con comas dentro de llaves va entre comillas (`tests/texto-cortado.test.ts`).
 `energia-centro-de-datos` no tiene proyecto propio: lo cubre `laboratorio-en-una-pc-vieja` (servidores). Hasta que exista, energia no entra en la lista `proyectos` de cobertura.
 Energía e informática ya tienen main mergeado y compilan en estricto (24/12, 21:55).
