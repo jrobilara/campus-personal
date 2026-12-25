@@ -49,3 +49,8 @@ SQL corrido en sqlite3 3.45.1; datos inventados. La columna "Cuesta" de la tabla
 
 ## Pedidos al director
 - Los prerrequisitos están como dice el plan. `warehouse-y-nosql` menciona en texto el tema de Resiliencia (área Arquitecturas) sin enlace.
+
+## Control de los `ordenar` (cada par de vecinos intercambiado)
+- `e-orden-descomposicion`: 1↔2 no se puede restar una tendencia que no existe; 2↔3 no hay diferencias que promediar; 3↔4 no hay promedios que correr; 4↔5 el resto usa los índices ya ajustados.
+- `e-orden-descomponer`: 1↔2 la clave sale de las dependencias; 2↔3 las violaciones se miden contra la clave; 3↔4 no se sabe qué tablas crear; 4↔5 no hay JOIN que restar; 5↔6 sin la planilla no hay contra qué comparar.
+- `e-orden-estrella`: 1↔2 el grano es de un proceso; 2↔3 las columnas dependen del grano; 3↔4 no hay tablas que cargar; 4↔5 los hechos necesitan las claves de las dimensiones.
