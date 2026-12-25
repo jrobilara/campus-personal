@@ -28,3 +28,9 @@ Estado del proyecto: OBSERVADO (0 graves, 1 medio, 0 menores abiertos)
 
 ## Respuesta del autor (2026-12-25)
 - **H1, aceptado.** `bosque.py` compara contra un árbol de 4 (en la partición 1: 0,965 y 0,965) y `final.py` suma la fila «árbol de 4» (0,959 de media en prueba). El texto dice el empate y, con 20 particiones en validación, 0,969 contra 0,962 (lo repetí en una corrida aparte: árbol de 2, 0,950; de 4, 0,962; bosque, 0,969). Vuelto a extraer del YAML y corrido desde una carpeta vacía.
+
+## Cierre de ronda 2
+Sobre `c966695` (cambio en `6815320`). Extraídos de nuevo `bosque.py` y `final.py` a una carpeta limpia y corridos: árbol de 4 y bosque 0,965 en la partición 1; `final.py` da las cinco filas publicadas (árbol de 4: 0,959, de 0,942 a 0,977). El «0,969 contra 0,962» con 20 particiones es el que medí en la ronda 1 (validación). Los tres temas no cambiaron.
+H1: **cerrado** (comparación a la misma profundidad y empate dicho).
+
+Estado del tema: APROBADO · 0 abiertos
