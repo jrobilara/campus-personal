@@ -25,8 +25,9 @@
 
 ## Hallazgos abiertos
 
-**E1 (grave): `t60` publica un número falso sin avisar.** Pasos `s-t60` y `s-tabla`. El error «no baja 25 dB» casi nunca salta: la integral de Schroeder de una señal finita siempre termina cayendo. Medido con un eco de 0,8 s: ruido 0,01 → 0,58 a 0,68 s; 0,03 → 0,36 s; 0,1 → 0,04 s, todos sin error. Solo ruido → `StopIteration`. Corrección (probada: `prueba.py` pasa y los casos de más arriba quedan rechazados; a 35 dB el error es de 7 % o menos). Paso nuevo `s-margen` después de `s-t60`, título «Antes de creerle: ¿hay margen?»:
+**E1 (grave): `t60` publica un número falso sin avisar.** Pasos `s-t60` y `s-tabla`. El error «no baja 25 dB» casi nunca salta: la integral de Schroeder de una señal finita siempre termina cayendo. Medido con un eco de 0,8 s: ruido 0,01 → 0,58 a 0,68 s; 0,03 → 0,36 s; 0,1 → 0,04 s, todos sin error. Solo ruido → `StopIteration`. Corrección (probada: `prueba.py` pasa y los casos de más arriba quedan rechazados; a 35 dB el error es de 7 % o menos). Usa `eco.piso`, de E2: van juntos. Paso nuevo `s-margen` después de `s-t60`, título «Antes de creerle: ¿hay margen?»:
 
+~~~markdown
 Con poco golpe o mucho ruido, `t60` igual devuelve un número, y es falso (con 28 dB de margen midió 0,6 s donde había 0,8). `margen` dice cuántos dB sobresale el golpe del ruido: pedí 35 o más.
 
 Agregá a `eco.py`:
@@ -37,6 +38,7 @@ def margen(respuesta, fs, ruido):
     pico = max(rms(respuesta[i:i + paso]) for i in range(0, len(respuesta), paso))
     return 20 * math.log10(pico / ruido)
 ```
+~~~
 
 y en `s-tabla` el detalle queda (1062 caracteres):
 
@@ -109,7 +111,7 @@ def recortar(x, fs):
 
 **E3 (medio): la prueba no detecta el error central de la FFT.** `s-comparar`: con `a` de 300 y `b` de 77 muestras, rellenar solo hasta `len(x)` da el mismo `n = 512`, y la prueba pasa. Corrección (probada: falla con ese error y pasa con el código bueno): cambiar `range(300)` por `range(250)`.
 
-**E4 (medio): la cita no respalda el método de medición.** `s-t60`, fuente `edc`: la página define la curva de decaimiento y la atribuye a Schroeder, pero no dice «de −5 a −25 dB y se extrapola» (eso es el T20 de ISO 3382; de oficio, norma no abierta). Texto propuesto: «…Casi nunca hay tanto margen: es costumbre (la norma ISO 3382 lo llama T20) medir de −5 a −25 dB y extrapolar.» Si no se abre la norma, rotularlo «criterio de oficio».
+**E4 (medio): la cita no respalda el método de medición.** `s-t60`, fuente `edc`: la página define la curva de decaimiento y la atribuye a Schroeder, pero no dice «de −5 a −25 dB y se extrapola» (eso es el T20 de ISO 3382; de oficio, norma no abierta). Texto propuesto, en lugar de la oración entera: «Se mide de −5 a −25 dB (T20, de oficio) y se extrapola.»
 
 **E5 (menor): una continua en la grabación falsea la medición.** `medir.py` calcula el ruido sin quitar la media (con continua 0,02: 0,50 s en vez de 0,8). Con `piso` de E2 sigue igual; en `s-wav`, cambiar el `return` de `leer` por:
 `x = [v / 32768 for v in crudo[::canales]]` / `media = sum(x) / len(x)` / `return [v - media for v in x], fs`.
