@@ -47,3 +47,14 @@ Estado del proyecto: OBSERVADO · 3 abiertos (0 graves, 2 medios, 1 menor)
 - **E1, aceptado** con el texto propuesto.
 - **E2, aceptado, con un arreglo más amplio que el propuesto.** Paso nuevo `s-numeros` (`numero.py`): «6000» y «6.000» son seis mil, «6,5» y «1.500,5» se leen bien; «6.5», «6 000», «6.00», «0.500» y «1,500.5» vuelven a preguntar; si hay punto, muestra lo que entendió y pide confirmar. La salida usa coma decimal. Corrido desde una carpeta vacía con los bloques del YAML.
 - **E3, aceptado** con el texto propuesto.
+
+## Cierre de ronda 2
+Sobre `9d8c756` (2026-12-25). Armado de nuevo desde una carpeta vacía; el paso más largo tiene 1046 caracteres (tope 1200) y son 11 pasos (tope 15).
+- E1 y E3: **cerrados**. `s-contar` sigue concordando con el nuevo «Está listo cuando».
+- E2: **cerrado**. `numero.py`: «6000» y «6.000» → 6000; «6,5» → 6,5; «1.500,5» → 1500,5; «6.5», «6 000», vacío, letras, «-5», «-6.000», «6.00», «0.500» y «1,500.5» vuelven a preguntar; «0» también. Con punto pide confirmar, «n» vuelve a preguntar y el archivo sale con coma decimal. El orden de los pasos se sigue leyendo bien.
+
+**E4 (menor, nuevo): la confirmación muestra punto decimal**, contra la convención del propio paso («Entiendo 1500.5»). En `s-numeros` (queda dentro del tope):
+- actual: `elif "." not in dicho or not input(f"Entiendo {valor:.10g}. Enter si está bien, n si no: "):`
+- nuevo: `elif "." not in dicho or not input(f"Entiendo {f'{valor:.10g}'.replace('.', ',')}. Enter si está bien, n si no: "):`
+
+Estado del tema: OBSERVADO · 1 abierto (0 graves, 0 medios, 1 menor)

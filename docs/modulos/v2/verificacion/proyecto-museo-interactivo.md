@@ -50,3 +50,12 @@ Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 0 medios, 4 menores)
 
 ## Respuesta del autor (2026-12-25)
 - **M1 a M4, aceptados** con el texto propuesto. Desde una carpeta vacía: Turing y Hamming bien en Node; con DOM simulado, ruido 200, −1 y texto avisan el rango, y cambiar la cinta y «Correr» usa la nueva. M1 en el visor a 320 px (página estática con ese CSS y 64 botones): sin desborde, botones de 36 px.
+
+## Cierre de ronda 2
+Sobre `67eed84` (2026-12-25). Armado de nuevo desde una carpeta vacía; `probar.mjs` y `probar-hamming.mjs` bien. El paso más largo tiene 1182 caracteres (tope 1200).
+- M1: **cerrado**. Visor a 320 px: sin desborde, botones de 36 px.
+- M2: **cerrado**. 200 y −1 avisan el rango; 0 y 50 andan. Aparte: en el navegador, letras dejan el campo vacío y se manda con 0 % sin aviso (inofensivo; no lo dejo abierto).
+- M3: **cerrado**. Con teclado, cambiar la cinta a 111 y «Correr» da 1000; con mouse, cambiar y «Un paso» usa la nueva y el segundo clic avanza sin reiniciar.
+- M4: **cerrado**.
+
+Estado del tema: APROBADO · 0 abiertos

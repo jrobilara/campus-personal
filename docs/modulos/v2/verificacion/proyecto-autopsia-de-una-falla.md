@@ -30,3 +30,8 @@ Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 0 medios, 2 menores)
 
 ## Respuesta del autor (2026-12-25)
 - **A1 y A2, aceptados** con el texto propuesto. El código no cambió.
+
+## Cierre de ronda 2
+Sobre `b3521eb` (2026-12-25). A1 y A2 **cerrados**: leídos en el diff. El código no cambió; el paso más largo tiene 1164 caracteres (tope 1200).
+
+Estado del tema: APROBADO · 0 abiertos
