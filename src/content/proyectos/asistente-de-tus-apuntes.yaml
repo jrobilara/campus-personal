@@ -282,7 +282,7 @@ pasos:
       Sumá a `medir.py`; las primeras líneas van dentro del `for`, con la sangría que traen:
 
       ```python
-              if detalle and clave not in ("aciertos", "abstenciones"):
+              if detalle and clave != "abstenciones":
                   print(f"  [{clave}] {r['pregunta']} -> {resp}")
           bien = cuenta["aciertos"] + cuenta["abstenciones"]
           print(f"{metodo:8} umbral {umbral:3}  bien {bien}/{len(filas)}  aciertos {cuenta['aciertos']}/{estan}  "
@@ -299,7 +299,7 @@ pasos:
   - id: s-ajustar
     titulo: "Elegí con un grupo y medí con el otro"
     detalle: |-
-      `python3 medir.py ajuste detalle`. Con el ejemplo, en `ajuste` la primera versión (palabras, umbral 0) dio 6 de 9 bien y 2 inventos en 3 preguntas sin respuesta; con umbral 0.5, 7 de 9 y ningún invento. Elegí ahí y recién después corré `python3 medir.py prueba`: empató 6 a 6: 0 inventos en vez de 1, pero 2 calladas, un acierto menos y dos citas bien menos. Es un intercambio, no una mejora. `debe_decir` compara palabras: leé el detalle. Poné en `responder` el `umbral` elegido (y `metodo`, si ganó letras). Para lo tuyo: otra carpeta con los programas, copias de tus apuntes en `.txt` con sus marcas y, antes de probar, 50 preguntas (unas 10 sin respuesta, mitad en cada grupo).
+      `python3 medir.py ajuste detalle` (en Windows, `py` donde acá dice `python3`). Con el ejemplo, en `ajuste` la primera versión (palabras, umbral 0) dio 6 de 9 bien y 2 inventos en 3 preguntas sin respuesta; con umbral 0.5, 7 de 9 y ningún invento. Elegí ahí y recién después corré `python3 medir.py prueba`: empató 6 a 6: 0 inventos en vez de 1, pero 2 calladas, un acierto menos y dos citas bien menos. Es un intercambio, no una mejora. `debe_decir` solo comprueba que esas palabras estén: una respuesta larga, o una que las niegue, también cuenta. Leé cada acierto en el detalle. Poné en `responder` el `umbral` elegido (y `metodo`, si ganó letras). Para lo tuyo: otra carpeta con los programas, copias de tus apuntes en `.txt` con sus marcas y, antes de probar, 50 preguntas (unas 10 sin respuesta, mitad en cada grupo).
   - id: s-trampa
     titulo: "Meté la instrucción tramposa, como defensa"
     detalle: |-

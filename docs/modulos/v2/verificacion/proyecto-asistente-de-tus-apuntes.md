@@ -84,3 +84,8 @@ Probado el cambio de código: lista los aciertos y las cuentas no cambian.
 - nuevo: «`python3 medir.py ajuste detalle` (en Windows, `py` donde acá dice `python3`). Con el ejemplo»
 
 Estado del tema: OBSERVADO (0 graves, 1 medio, 1 menor abiertos)
+
+## Cierre final (2026-12-25, director)
+H7 y H8: aplicados con el texto exacto del verificador.
+
+Estado del tema: APROBADO · 0 abiertos
