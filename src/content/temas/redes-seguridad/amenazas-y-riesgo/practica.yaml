@@ -1,0 +1,233 @@
+tarjetas:
+  - id: t-amenaza-vs-vulnerabilidad
+    frente: Una cuenta de acceso remoto sin segundo factor, ¿es una amenaza o una vulnerabilidad?
+    dorso: Una vulnerabilidad, la debilidad. La amenaza es lo que puede aprovecharla, como alguien con una clave robada.
+    fuente: nist-800-30
+  - id: t-riesgo-factores
+    frente: ¿Qué dos cosas se combinan para estimar un riesgo?
+    dorso: La probabilidad de que ocurra y haga daño, y el impacto si ocurre.
+    fuente: nist-800-30
+  - id: t-triada-integridad
+    frente: Alguien cambia el CBU de un proveedor en tu sistema. ¿Qué propiedad se violó?
+    dorso: La integridad.
+    fuente: nist-800-30
+  - id: t-cvss-severidad
+    frente: ¿Qué mide el puntaje base de CVSS?
+    dorso: La severidad de la vulnerabilidad en sí, no el riesgo para tu organización.
+    fuente: first-guia
+  - id: t-cve
+    frente: ¿Para qué sirve el identificador CVE de una falla?
+    dorso: Para que productos, proveedores y personas nombren la misma vulnerabilidad de la misma forma.
+    fuente: nist-800-51
+  - id: t-codigo-phishing
+    frente: ¿Por qué un código de seis dígitos que tipeás no es resistente al phishing?
+    dorso: Porque no queda atado al sitio ni a la conexión, y una página falsa puede retransmitirlo al sitio verdadero.
+    fuente: nist-63b
+  - id: t-cambio-periodico
+    frente: Según NIST SP 800-63B-4, ¿cuándo hay que forzar el cambio de una contraseña?
+    dorso: Cuando hay indicios de que se comprometió, no cada cierta cantidad de días.
+    fuente: nist-63b
+  - id: t-menor-privilegio
+    frente: ¿Qué pide el principio de menor privilegio?
+    dorso: Que cada usuario o proceso tenga solo los permisos y recursos que necesita para su tarea.
+    fuente: nist-glosario
+
+ejercicios:
+  - id: e-parejas-conceptos
+    tipo: emparejar
+    enunciado: En una oficina con un servidor de archivos, uní cada frase con el concepto que describe.
+    pares:
+      - { izquierda: Alguien prueba claves robadas contra la VPN, derecha: Amenaza }
+      - { izquierda: La VPN entra con usuario y clave solamente, derecha: Vulnerabilidad }
+      - { izquierda: Tres días sin poder facturar, derecha: Impacto }
+      - { izquierda: El archivo de clientes que hay que cuidar, derecha: Activo }
+    distractores: [Riesgo aceptado]
+    explicacion: La amenaza es lo que puede pasar, la vulnerabilidad es por dónde, el impacto es el daño y el activo es lo que se cuida.
+    fuente: nist-800-30
+  - id: e-ale-ransomware
+    tipo: numerico
+    enunciado: Estimás que un incidente de ransomware te costaría 40 000 dólares y que esperás 0,1 por año. ¿Cuál es la pérdida anual esperada, en dólares?
+    respuesta: 4000
+    tolerancia: { absoluta: 1 }
+    unidad: USD
+    explicacion: |
+      $ALE = SLE \times ARO = 40000 \times 0{,}1 = 4000$.
+    erroresComunes:
+      - valor: 40000
+        explicacion: Esa es la pérdida de un solo incidente. Falta multiplicar por cuántos esperás por año.
+      - valor: 400000
+        explicacion: Dividiste por 0,1. La frecuencia multiplica.
+    fuente: anderson
+  - id: e-neto-control
+    tipo: numerico
+    enunciado: Un control cuesta 1 500 dólares por año. Baja una pérdida anual esperada de 7 000 a 4 900 dólares. ¿Cuál es el beneficio neto anual, en dólares?
+    respuesta: 600
+    tolerancia: { absoluta: 1 }
+    unidad: USD
+    explicacion: |
+      Reducción: $7000 - 4900 = 2100$. Neto: $2100 - 1500 = 600$.
+    erroresComunes:
+      - valor: 2100
+        explicacion: Es la reducción de pérdida. Falta restar lo que cuesta el control.
+      - valor: 3400
+        explicacion: Restaste el costo a la pérdida que queda. Se compara con lo que se ahorra.
+    fuente: anderson
+  - id: e-orden-ale
+    tipo: ordenar
+    enunciado: Ordená los pasos para decidir con la pérdida anual esperada si conviene un control.
+    pasos:
+      - Definir el escenario, o sea qué le puede pasar a qué activo.
+      - Para ese escenario, estimar la pérdida por incidente y la frecuencia anual, sin y con el control.
+      - Multiplicar pérdida por frecuencia en cada una de las dos situaciones.
+      - Restar las dos pérdidas anuales para saber cuánto ahorra el control.
+      - Restar a ese ahorro el costo anual del control y mirar el signo.
+    explicacion: Cada paso usa el resultado del anterior. Sin escenario no hay qué estimar, y sin el ahorro no hay contra qué comparar el costo.
+    fuente: anderson
+  - id: e-seguro
+    tipo: opcion-multiple
+    enunciado: La oficina contrata un seguro que paga parte de los gastos de un incidente. ¿Qué respuesta al riesgo es?
+    opciones:
+      - { texto: Transferir, correcta: true, explicacion: Parte del costo pasa a otro. La probabilidad de que ocurra no cambia por el seguro. }
+      - { texto: Evitar, explicacion: Evitar sería dejar de hacer la actividad que genera el riesgo. }
+      - { texto: Aceptar, explicacion: Aceptar es quedarse con el riesgo como está, sin poner nada. }
+    fuente: nist-csf
+  - id: e-cvss-primero
+    tipo: verdadero-falso
+    enunciado: Entre dos fallas de tus equipos, la de CVSS base 9,8 representa siempre más riesgo para vos que la de 7,5.
+    respuesta: false
+    justificacion: El puntaje base mide severidad. Si la de 9,8 está en un equipo aislado y la de 7,5 en un servidor expuesto y ya atacado, el orden se puede invertir.
+    fuente: first-guia
+
+casos:
+  - id: c-dos-cve-viernes
+    titulo: Viernes con dos vulnerabilidades
+    rol: Administrás los servidores de una empresa de 40 personas.
+    contexto: |
+      Viernes, 17:10. El boletín de tus proveedores trae dos fallas. La A tiene CVSS base 9,8 y afecta a una herramienta que corre en una máquina de pruebas, sin salida ni entrada desde internet. La B tiene 7,5, afecta al software del acceso remoto que da a internet y el proveedor avisa que ya se está explotando. El fin de semana no hay nadie.
+    inicio: priorizar
+    nodos:
+      - id: priorizar
+        tipo: decision
+        texto: Te alcanza el tiempo para una antes de irte. ¿Cómo elegís?
+        opciones:
+          - texto: Voy por la B, porque está expuesta y ya la están usando.
+            va: como
+            consecuencia: Atacás el riesgo más probable y con más daño posible. La A queda anotada con fecha.
+          - texto: Voy por la A, porque 9,8 es más que 7,5.
+            va: final-puntaje
+            consecuencia: Parcheás una máquina que nadie alcanza desde afuera. El acceso remoto queda abierto todo el fin de semana.
+          - texto: Dejo las dos para el lunes, así no rompo nada un viernes.
+            va: final-lunes
+            consecuencia: El servicio expuesto queda tres noches con una falla que ya se explota.
+      - id: como
+        tipo: decision
+        texto: El parche de la B pide reiniciar el acceso remoto y puede fallar. ¿Qué hacés?
+        opciones:
+          - texto: Aviso, guardo una copia de la configuración, aplico el parche y pruebo que se pueda entrar.
+            va: revisar
+            consecuencia: El servicio queda cortado unos minutos con aviso y tenés cómo volver atrás.
+          - texto: Aplico el parche directo, sin avisar ni copiar nada.
+            va: final-sin-red
+            consecuencia: El servicio no levanta y la gente que trabajaba de forma remota queda afuera sin saber por qué.
+      - id: revisar
+        tipo: decision
+        texto: El parche quedó aplicado. Como la falla ya se explotaba antes, ¿qué más hacés?
+        opciones:
+          - texto: Reviso los registros de acceso buscando entradas raras y anoto lo que miré.
+            va: final-bien
+            consecuencia: Parchear cierra la puerta, pero no saca a quien ya entró. Ahora sabés si hay que escalar.
+          - texto: Nada, con el parche ya está.
+            va: final-sin-mirar
+            consecuencia: Si alguien entró el jueves, sigue adentro.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: El acceso remoto queda parcheado y revisado, la A con fecha para el lunes y todo escrito para quien pregunte por qué en ese orden.
+      - id: final-puntaje
+        tipo: desenlace
+        resultado: mal
+        texto: Ordenaste por severidad y no por riesgo. Lo expuesto y ya atacado quedó para después.
+      - id: final-lunes
+        tipo: desenlace
+        resultado: mal
+        texto: Aceptaste un riesgo alto sin que nadie con autoridad lo decidiera.
+      - id: final-sin-red
+        tipo: desenlace
+        resultado: regular
+        texto: La falla queda cerrada, pero convertiste un problema de seguridad en una caída. Faltó aviso y vuelta atrás.
+      - id: final-sin-mirar
+        tipo: desenlace
+        resultado: regular
+        texto: Cerraste la puerta sin comprobar si ya había alguien adentro.
+    leccion: |
+      El puntaje ordena severidad; la exposición, la explotación en curso y lo que hay detrás ordenan el riesgo. Y parchear no reemplaza revisar si ya pasó algo.
+    fuente: first-guia
+
+problemas:
+  - id: p-registro-propio
+    enunciado: Armá el registro de riesgos de tu propia casa o laboratorio con cinco escenarios. Puntuá gravedad y probabilidad de 1 a 5, multiplicá, ordená y anotá para cada uno si lo reducís, transferís, evitás o aceptás. No incluyas claves ni datos reales en el documento.
+    fuente: anderson
+    ubicacion: cap. 27, §27.2, risk register
+    dificultad: basico
+  - id: p-stride-servicio
+    enunciado: Elegí un servicio de tu laboratorio, dibujá por dónde entran y salen los datos y buscá una amenaza posible por cada letra de STRIDE. Para cada una escribí el control y cómo comprobarías que funciona, sin probar nada contra equipos ajenos.
+    fuente: owasp-amenazas
+    ubicacion: cuatro preguntas y STRIDE
+    dificultad: intermedio
+  - id: p-sensibilidad
+    enunciado: Con la tabla de las tres propuestas, duplicá y reducí a la mitad cada frecuencia en una planilla y marcá en qué combinaciones deja de ganar el doble factor.
+    fuente: anderson
+    ubicacion: cap. 27, §27.2, annual loss expectancy
+    dificultad: intermedio
+
+trivia:
+  - id: q-que-es-vulnerabilidad
+    pregunta: ¿Cuál de estos es un ejemplo de vulnerabilidad?
+    opciones:
+      - { texto: "Un servidor con la contraseña de fábrica", correcta: true }
+      - { texto: "Un grupo que envía correos falsos" }
+      - { texto: "La pérdida de un día de ventas" }
+      - { texto: "La base de datos de clientes" }
+    explicacion: La contraseña de fábrica es la debilidad. Lo otro es amenaza, impacto y activo.
+    dificultad: basico
+    fuente: nist-800-30
+  - id: q-disponibilidad
+    pregunta: Un ataque deja el sistema de turnos sin responder durante horas, sin leer ni cambiar datos. ¿Qué propiedad afecta?
+    opciones:
+      - { texto: "Disponibilidad", correcta: true }
+      - { texto: "Confidencialidad" }
+      - { texto: "Integridad" }
+      - { texto: "Autenticidad" }
+    explicacion: El sistema no está cuando hace falta. Nada se vio ni se alteró.
+    dificultad: basico
+    fuente: nist-800-30
+  - id: q-funcion-centro
+    pregunta: ¿Qué función del NIST CSF 2.0 está en el centro de la rueda porque orienta cómo se aplican las otras cinco?
+    opciones:
+      - { texto: "Gobernar", correcta: true }
+      - { texto: "Identificar" }
+      - { texto: "Proteger" }
+      - { texto: "Recuperar" }
+    explicacion: Gobernar fija la estrategia, las expectativas y la política de riesgo que guían a las demás.
+    dificultad: intermedio
+    fuente: nist-csf
+  - id: q-mfa-resistente
+    pregunta: ¿Cuál de estos segundos factores es resistente al phishing según NIST SP 800-63B-4?
+    opciones:
+      - { texto: "Una llave FIDO2 usada con WebAuthn", correcta: true }
+      - { texto: "Un código por SMS" }
+      - { texto: "Un código de una app de autenticación" }
+      - { texto: "Una pregunta secreta" }
+    explicacion: La llave ata la respuesta al nombre del sitio. Los códigos que se tipean se pueden retransmitir.
+    dificultad: intermedio
+    fuente: nist-63b
+  - id: q-cvss-bte
+    pregunta: En la nomenclatura CVSS 4.0, ¿qué agrega CVSS-BTE respecto de CVSS-B?
+    opciones:
+      - { texto: "Métricas de amenaza y de entorno", correcta: true }
+      - { texto: "El costo en dinero del incidente" }
+      - { texto: "La probabilidad anual de ataque" }
+      - { texto: "Las horas que lleva parchear" }
+    explicacion: B es base, T amenaza y E entorno. Ninguna convierte el puntaje en plata ni en una frecuencia anual.
+    dificultad: avanzado
+    fuente: first-cvss

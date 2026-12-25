@@ -1,0 +1,234 @@
+---
+titulo: "Amenazas, vulnerabilidades y riesgo"
+area: redes-seguridad
+orden: 6
+resumen: "Cómo decidir en qué gastar cuando todo parece urgente: activo, amenaza, vulnerabilidad, impacto y riesgo, qué se hace con cada riesgo y por qué un puntaje CVSS alto no alcanza para decidir."
+materias:
+  - { carrera: ing-informatica, codigo: "3650", nombre: Seguridad de la Información }
+  - { carrera: ing-informatica, codigo: "3655", nombre: Auditoría y Legislación }
+prerrequisitos: []
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: nist-800-30
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-30 Rev. 1, Guide for Conducting Risk Assessments"
+    edicion: "Rev. 1, septiembre de 2012"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+    ubicacion: "§2.3, Key Risk Concepts, y glosario (apéndice B)"
+  - id: nist-csf
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "The NIST Cybersecurity Framework (CSF) 2.0, CSWP 29"
+    edicion: "versión 2.0, 26 de febrero de 2024"
+    url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+    ubicacion: "§2 (funciones), §5 (respuesta al riesgo) y apéndice A"
+  - id: anderson
+    tipo: libro
+    autor: Ross Anderson
+    titulo: "Security Engineering"
+    edicion: "3.ª ed., 2020 (capítulos libres en el sitio del autor)"
+    url: https://www.cl.cam.ac.uk/archive/rja14/book.html
+    ubicacion: "cap. 2, §2.3; cap. 3, §3.2 a §3.3; cap. 27, §27.2 y §27.3.5"
+  - id: nist-63b
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management"
+    edicion: "Rev. 4, julio de 2025"
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf
+    ubicacion: "§3.1.1.2 y §3.2.5"
+  - id: nist-800-51
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-51 Rev. 1, Guide to Using Vulnerability Naming Schemes"
+    edicion: "Rev. 1, febrero de 2011"
+    url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-51r1.pdf
+    ubicacion: "§2.1"
+  - id: first-cvss
+    tipo: doc-oficial
+    autor: FIRST
+    titulo: "Common Vulnerability Scoring System v4.0: Specification Document"
+    edicion: "CVSS 4.0, publicada el 1 de noviembre de 2023 (documento 1.2, 2024)"
+    url: https://www.first.org/cvss/v4-0/specification-document
+  - id: first-guia
+    tipo: doc-oficial
+    autor: FIRST
+    titulo: "CVSS v4.0 User Guide"
+    edicion: "CVSS 4.0"
+    url: https://www.first.org/cvss/v4-0/user-guide
+    ubicacion: "CVSS Base Score (CVSS-B) Measures Severity, not Risk"
+  - id: nist-glosario
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "Computer Security Resource Center Glossary: least privilege"
+    url: https://csrc.nist.gov/glossary/term/least_privilege
+  - id: owasp-top10
+    tipo: doc-oficial
+    autor: OWASP
+    titulo: "OWASP Top 10:2025"
+    edicion: "2025"
+    url: https://top10.owasp.org/2025
+  - id: owasp-amenazas
+    tipo: doc-oficial
+    autor: OWASP
+    titulo: "Threat Modeling Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
+  - id: cisa-ransomware
+    tipo: doc-oficial
+    autor: CISA y otros organismos de Estados Unidos
+    titulo: "#StopRansomware Guide"
+    url: https://www.cisa.gov/stopransomware/ransomware-guide
+  - id: bl-informe
+    tipo: doc-oficial
+    autor: British Library
+    titulo: "Learning Lessons from the Cyber-Attack: British Library cyber incident review"
+    edicion: "8 de marzo de 2024"
+    url: https://www.bl.uk/home/british-library-cyber-incident-review-8-march-2024.pdf
+    ubicacion: "secciones 1 y 6, pp. 4-8 y 17-18"
+fechaVerificacion: 2026-12-24
+---
+
+<CasoReal titulo="Plata para una sola mejora">
+
+Administrás la red de una oficina de 30 personas. Este año hay presupuesto para **una** cosa: un firewall nuevo, doble factor para todas las cuentas o un curso contra el phishing.
+
+El proveedor del firewall trae una demo con mapas en rojo. Alguien de administración dice que el problema es la gente, porque el mes pasado casi paga una factura falsa. Vos sabés que el acceso remoto entra solo con usuario y contraseña. Y el dueño pregunta: "¿Quién va a querer atacarnos a nosotros, si somos chicos?".
+
+Las tres propuestas suenan importantes. ¿Con qué regla elegís una y explicás por qué dejaste las otras dos?
+
+</CasoReal>
+
+<Intuicion>
+
+La regla es dejar de comparar productos y comparar **riesgos**. Para eso hay que separar palabras que en la charla diaria se mezclan:
+
+- **Activo**: lo que te importa cuidar (la facturación, las cuentas de correo, los archivos).
+- **Amenaza** (*threat*): algo que puede pasar y hacer daño, con o sin mala intención. Un atacante, un error de un compañero, un corte de luz<Cita f="nist-800-30" loc="§2.3, Threats" />.
+- **Vulnerabilidad** (*vulnerability*): una debilidad que la amenaza puede aprovechar<Cita f="nist-800-30" loc="§2.3, Vulnerabilities" />.
+- **Probabilidad** (*likelihood*): qué tan factible es que ocurra y además haga daño, en un plazo definido<Cita f="nist-800-30" loc="§2.3, Likelihood" />.
+- **Impacto** (*impact*): cuánto daño hace si pasa<Cita f="nist-800-30" loc="§2.3, Impact" />.
+- **Riesgo** (*risk*): sale de combinar las dos últimas<Cita f="nist-800-30" loc="§2.3" />.
+
+En seguridad de la información el daño se mira en tres propiedades: **confidencialidad** (que no lo vea quien no debe), **integridad** (que no lo cambie quien no debe) y **disponibilidad** (que esté cuando hace falta)<Cita f="nist-800-30" loc="§2.3" />.
+
+<Analogia titulo="La casa y la ventana">
+
+Lo que hay adentro de tu casa es el activo. El ladrón es la amenaza. La ventana que no cierra es la vulnerabilidad. Que entren por ahí depende del barrio y de si la ventana da a la calle: eso es la probabilidad. Lo que se llevan es el impacto. Una ventana rota en un décimo piso y la misma ventana en planta baja tienen el mismo defecto y muy distinto riesgo.
+
+</Analogia>
+
+Sobre "somos chicos": muchos ataques no eligen. Hay redes de programas maliciosos que barren internet buscando equipos con una debilidad conocida, sin mirar de quién son<Cita f="anderson" loc="cap. 2, §2.3, Mirai" />.
+
+Y sobre los avisos que ya tenés: antes de creerle a una alerta conviene saber cuántas son verdaderas. Si los ataques son una fracción chica de lo que se mira, hasta un buen detector se llena de falsas alarmas (es el tema de [Bayes y los falsos positivos](/campus-personal/probabilidad-estadistica/bayes-falsos-positivos/)).
+
+<SimBayes
+  consigna="Con la prevalencia en 1 %, anotá la probabilidad de que una alerta sea un ataque. Bajala a 0,1 % sin tocar el detector: ¿cuánto queda?"
+  titulo="Una alerta buena, ataques raros"
+  contexto="alerta-seguridad"
+  prevalencia={0.01}
+  sensibilidad={0.95}
+  especificidad={0.98}
+/>
+
+Lo que tenés que notar: el detector es el mismo y la alerta vale mucho menos. La cantidad de ataques reales pesa tanto como la calidad de la herramienta.
+
+</Intuicion>
+
+<Formal>
+
+### Cómo se valora
+
+Una evaluación puede ser **cualitativa** (niveles como bajo, medio, alto), **cuantitativa** (números, como plata por año) o **semicuantitativa** (escalas o rangos, por ejemplo de 1 a 10)<Cita f="nist-800-30" loc="§2.3, Assessment Approaches" />. Un registro de riesgos (*risk register*) típico pone nota de 1 a 5 a la gravedad y a la probabilidad, las multiplica y ordena<Cita f="anderson" loc="cap. 27, §27.2" />.
+
+La versión en plata es la **pérdida anual esperada** (*annual loss expectancy*, ALE)<Cita f="anderson" loc="cap. 27, §27.2" />:
+
+<Formula nombre="Pérdida anual esperada" tex="ALE = SLE \times ARO">
+
+SLE es lo que se pierde en un incidente (*single loss expectancy*) y ARO cuántos incidentes esperás en un año promedio (*annual rate of occurrence*).
+
+</Formula>
+
+Aplicado a tu oficina, con números **inventados** para el ejemplo (en dólares):
+
+| Escenario | Pérdida por incidente | Veces por año | ALE hoy |
+|---|---|---|---|
+| Cuenta tomada por phishing | 8 000 | 0,5 | 4 000 |
+| Ransomware que entra por el acceso remoto | 40 000 | 0,1 | 4 000 |
+| Transferencia a una factura falsa | 15 000 | 0,2 | 3 000 |
+
+Ahora estimás cuánto baja la frecuencia con cada propuesta. A lo que se ahorra por año le restás lo que cuesta por año:
+
+| Propuesta (costo anual) | Qué suponemos que cambia | Baja de ALE | Neto |
+|---|---|---|---|
+| Doble factor resistente (2 000) | cuenta tomada de 0,5 a 0,05; ransomware de 0,1 a 0,06 | 5 200 | 3 200 |
+| Curso (1 500) | cuenta tomada de 0,5 a 0,35; factura falsa de 0,2 a 0,14 | 2 100 | 600 |
+| Firewall (2 500) | ransomware de 0,1 a 0,08 | 800 | -1 700 |
+
+Con **estos** supuestos gana el doble factor. Con otros puede ganar otra cosa, y ahí está el valor: la discusión pasa a ser sobre los supuestos, que se pueden revisar. Desconfiá de la precisión: la frecuencia de los eventos raros suele ser casi una conjetura<Cita f="anderson" loc="cap. 27, §27.2" />.
+
+Ojo con no mezclarlo con la matriz de la mesa de ayuda, que cruza impacto con **urgencia**: ordena qué atender primero entre cosas que **ya pasaron**. El riesgo cruza impacto con **probabilidad**: habla de lo que todavía puede pasar.
+
+<SimMatrizPrioridad
+  consigna="Tocá 'Ordenar por prioridad' y mirá los dos ejes de la matriz. ¿Alguno pregunta qué tan probable es que algo pase? ¿Qué eje cambiarías para evaluar riesgo?"
+  titulo="Prioridad no es riesgo"
+  tickets="mesa-lunes"
+/>
+
+### Qué hacer con un riesgo
+
+El CSF 2.0 nombra cuatro salidas para un riesgo negativo<Cita f="nist-csf" loc="§5" />:
+
+- **Reducir** o mitigar: poner un control que baje la probabilidad o el impacto.
+- **Transferir**: pasar parte del costo a otro, por ejemplo con un seguro.
+- **Evitar**: dejar de hacer lo que genera el riesgo (dar de baja el acceso remoto que nadie usa).
+- **Aceptar**: dejarlo así, sabiendo lo que se deja. Que conste por escrito quién lo decidió.
+
+### Cómo llega el daño
+
+- **Phishing**: un mensaje con un anzuelo. Si está dirigido a una persona concreta se llama *spear phishing*<Cita f="anderson" loc="cap. 2, §2.3" />. Explicarle a la gente cómo leer direcciones ayuda poco cuando está apurada o confundida; sirven más las opciones seguras por defecto<Cita f="anderson" loc="cap. 3, §3.2.5" />.
+- **Ransomware**: programa que cifra archivos para pedir rescate. Muchas veces además roba los datos y amenaza con publicarlos (doble extorsión)<Cita f="cisa-ransomware" />.
+- **Fuga o abuso interno**: el fraude de gente de adentro es tan viejo como las empresas<Cita f="anderson" loc="cap. 2, §2.3.4" />. No hace falta romper nada si la cuenta ya tiene permiso.
+- **Cadena de suministro**: el problema entra por un componente, una herramienta o un proveedor en el que confiás<Cita f="owasp-top10" loc="A03:2025" />. El CSF 2.0 le dedica una categoría entera, GV.SC<Cita f="nist-csf" loc="apéndice A, GV.SC" />.
+
+### Controles que valen para casi todo
+
+- **Menor privilegio**: cada cuenta y cada proceso con lo mínimo que necesita para su tarea<Cita f="nist-glosario" />.
+- **Defensa en profundidad**: varias barreras en capas distintas, con personas, tecnología y procedimientos, para que una que falle no sea el final<Cita f="nist-800-30" loc="glosario, Defense-in-Depth" />.
+- **Doble factor resistente al phishing**: un código que se tipea (SMS o app) **no** lo es, porque una página falsa puede retransmitirlo. Sí lo son los métodos que atan la respuesta al sitio o a la conexión, como WebAuthn (llaves FIDO2)<Cita f="nist-63b" loc="§3.2.5" />. Un código por app sigue siendo mejor que contraseña sola.
+- **Contraseñas**: NIST prohíbe a quienes siguen su guía obligar a cambiarlas cada tanto, y exige forzar el cambio cuando hay indicios de que se filtraron<Cita f="nist-63b" loc="§3.1.1.2, ítem 6" />.
+- **Copias de respaldo** desconectadas, cifradas y probadas<Cita f="cisa-ransomware" /> (ver [Backups](/campus-personal/servidores/backups-rpo-rto/)).
+
+<Ojo titulo="CVSS no es tu riesgo">
+
+Un **CVE** es un nombre único para una falla de software conocida públicamente<Cita f="nist-800-51" loc="§2.1" />. **CVSS** (versión 4.0, de noviembre de 2023) le pone un puntaje de 0 a 10: baja hasta 3,9, media hasta 6,9, alta hasta 8,9 y crítica desde 9<Cita f="first-cvss" />. El puntaje base mide la **severidad** de la falla en sí<Cita f="first-cvss" />, y FIRST advierte que no mide riesgo ni debe usarse solo<Cita f="first-guia" />. Falta saber si tenés ese software, si está expuesto, si ya se está explotando y qué hay detrás. CVSS tiene métricas de amenaza y de entorno para sumar parte de eso (la nomenclatura CVSS-BTE las incluye)<Cita f="first-cvss" />.
+
+</Ojo>
+
+### Modelado de amenazas y marcos
+
+**Modelar amenazas** es pensar los ataques antes de que pasen. Sirve guiarse con cuatro preguntas: en qué estamos trabajando, qué puede salir mal, qué vamos a hacer y si alcanzó<Cita f="owasp-amenazas" />. Para la segunda ayuda **STRIDE**: suplantación, alteración, repudio, divulgación de información, denegación de servicio y elevación de privilegios<Cita f="owasp-amenazas" />. Microsoft adoptó un método que sigue los caminos posibles de ataque por los módulos del sistema<Cita f="anderson" loc="cap. 27, §27.3.5" />.
+
+Los marcos no son lo mismo entre sí:
+
+- **NIST CSF 2.0** (2024): ordena el trabajo en seis funciones, gobernar, identificar, proteger, detectar, responder y recuperar<Cita f="nist-csf" loc="§2" />.
+- **ISO/IEC 27001**: la norma de ISO para sistemas de gestión de seguridad de la información. Es paga y acá va solo por nombre.
+- **OWASP Top 10:2025**: una lista de las categorías de riesgo más importantes en aplicaciones web; la primera es el control de acceso roto<Cita f="owasp-top10" />. No es un marco para toda la organización.
+
+### Un caso contado por el afectado
+
+La British Library publicó en marzo de 2024 su revisión del ataque de ransomware de octubre de 2023<Cita f="bl-informe" loc="pp. 4-8" />.
+
+**Lo que el informe da por comprobado:** el 28 de octubre se detectó que la red estaba comprometida; los atacantes copiaron unos 600 GB de archivos, cifraron o destruyeron buena parte de los servidores; la biblioteca no pagó. El primer acceso no autorizado que se detectó fue en un servidor de acceso remoto para proveedores y administradores, que no pedía segundo factor<Cita f="bl-informe" loc="pp. 6-8" />.
+
+**Lo que presenta como probable, no seguro:** que hayan entrado con credenciales de una cuenta privilegiada, quizá por phishing o probando contraseñas, y que la falta de segundo factor haya contribuido. El propio informe dice que el punto exacto de entrada no se puede saber<Cita f="bl-informe" loc="p. 6" />.
+
+Lo que sirve para tu oficina: la falta de segundo factor en el dominio ya estaba anotada como riesgo desde 2020, y sus consecuencias quizá se subestimaron<Cita f="bl-informe" loc="p. 6" />. Entre las lecciones piden elevar también los riesgos aceptados abajo, porque sumados pesan<Cita f="bl-informe" loc="lección 7" />.
+
+<Profundizar titulo="Cómo estimar sin historial">
+
+Una oficina chica no tiene estadísticas propias. Tres cosas ayudan: trabajar con **rangos** (la factura falsa pasa entre una vez cada diez años y una cada dos), recalcular con el extremo bajo y el alto, y mirar si la decisión cambia. Si el doble factor gana en los dos extremos, no hace falta afinar más. Si cambia según el supuesto, ese es el dato que conviene salir a buscar. En el ejemplo: si la cuenta tomada pasara 0,2 veces por año (y con doble factor 0,02), el doble factor bajaría 1 440 + 1 600 = 3 040 y seguiría dando neto positivo, 1 040. El método de la pérdida anual es el de Anderson<Cita f="anderson" loc="cap. 27, §27.2" />; la prueba con rangos es una sugerencia nuestra.
+
+</Profundizar>
+
+</Formal>
