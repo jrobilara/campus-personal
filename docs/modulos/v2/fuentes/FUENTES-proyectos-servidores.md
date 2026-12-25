@@ -22,3 +22,18 @@ Probado: Ubuntu 24.04, scripts sacados del YAML, `HOME` temporal. No se activó 
 | bash-ref, timer | las mismas del proyecto anterior |
 
 Probado (Ubuntu 24.04, `HOME` temporal, scripts del YAML): clave que no se pisa, copia, restaurar y `diff` igual, carpeta existente y clave mala rechazadas, corte con `KILL` (137, queda `.parcial-`), `restaurar.sh` la rechaza, los frenos y `rm -r -i` sobre la práctica. No probado: disco USB real, desconexión a mitad de copia, unidades activadas, macOS, Windows, restic, nube.
+
+## laboratorio-en-una-pc-vieja
+| id | Qué se leyó |
+|---|---|
+| ubuntu-inst | Ubuntu Server, *Basic installation*: elegir disco, aviso de pérdida de datos y confirmación |
+| libvirt | Ubuntu Server, *libvirt*: paquetes, `kvm-ok`, grupo |
+| virt-install | virt-install(1) en man.archlinux.org y man local: `--cloud-init user-data=,meta-data=`, `--import` |
+| sshd-config | sshd_config(5), man.openbsd.org: vale el primer valor; `KbdInteractiveAuthentication` por defecto `yes` |
+| docker-fw | Docker, *Packet filtering and firewalls*: los puertos publicados esquivan `ufw` |
+| prom-alertas | Prometheus, *Alerting rules*: sin Alertmanager no hay notificación |
+| dnsmasq | dnsmasq(8): `--host-record`, `--local`, `--bind-interfaces`, `--no-resolv`, `--test` |
+
+Versiones comprobadas el 2026-12-25 (releases de GitHub y etiqueta en Docker Hub): prom/prometheus v3.17.0, grafana/grafana 13.4.1. Imagen: `noble/current` en cloud-images.ubuntu.com (listada, no descargada).
+
+Probado: `bash -n`, `docker compose config`, YAML, `dnsmasq --test`, `costo.py`, `crear-vm.sh`, `respaldar-vm.sh` y `probar-restauracion.sh` con `virsh` y `virt-install` falsos y `qemu-img` real; `virt-install --print-xml` contra `test:///default`; `gpgv` + `sha256sum` con firma propia. No probado: instalación, SSH, `ufw`, libvirt, VM, Docker en marcha, Prometheus, Grafana, DNS en marcha, medidor.
