@@ -61,3 +61,8 @@ Actual: «Se dice que más del 95 % de los lazos industriales son PID, muchos si
 Nuevo: «Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Eso no quiere decir que sirva para cualquier planta: el libro lo diseña sobre modelos simples, de primer o segundo orden<Cita f="astrom" loc="§10.2" />, y hay controladores más elaborados, que predicen mejor que la parte derivativa<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte.» (§10.2 leído en su comienzo y en el pasaje de segundo orden; sumarlo a la `ubicacion` de `astrom`.)
 
 **Estado del tema: OBSERVADO** (1 abierto, menor).
+
+## Cierre final (2026-12-25, director)
+H4, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos

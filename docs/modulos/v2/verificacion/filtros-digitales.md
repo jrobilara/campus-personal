@@ -65,3 +65,8 @@ Actual: «…medí el peor rechazo entre 150 y 500 Hz (no desde 80) en los dos p
 Nuevo: «…medí el peor rechazo entre 150 y 500 Hz (no desde 80) en los tres casos (sin ventana, Blackman y Hamming), todos con M = 39, y aparte anotá cuánto deja pasar cada uno a 80 Hz.»
 
 **Estado del tema: OBSERVADO** (1 abierto, menor).
+
+## Cierre final (2026-12-25, director)
+H4, aplicado con el texto exacto.
+
+Estado del tema: APROBADO · 0 abiertos

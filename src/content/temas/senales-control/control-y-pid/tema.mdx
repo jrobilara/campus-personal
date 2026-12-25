@@ -17,7 +17,7 @@ fuentes:
     titulo: "Feedback Systems: An Introduction for Scientists and Engineers"
     edicion: versión electrónica 2.10b, 2009
     editorial: Princeton University Press
-    ubicacion: '§1.4 y §1.5; cap. 9 (§9.3 márgenes y §9.4 retardo); cap. 10 (§10.1, §10.3, §10.4 y §10.5)'
+    ubicacion: '§1.4 y §1.5; cap. 9 (§9.3 márgenes y §9.4 retardo); cap. 10 (§10.1, §10.2, §10.3, §10.4 y §10.5)'
     url: https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-complete_22Feb09.pdf
   - id: mit-6007
     tipo: curso-abierto
@@ -107,7 +107,7 @@ $e = r - y$ es el error (referencia menos salida), $u$ la orden al actuador y $k
 
 En el simulador, agregar $k_d = 2$ (el simulador deriva la medición, no el error) baja el sobrepico de 11,8 % a 4,0 %, y el asentamiento pasa de 11,4 s a 20,5 s: se pasa menos, pero tarda más en entrar en la banda. No hay mejora gratis.
 
-Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte. Un péndulo invertido (una escoba en la mano) es inestable a lazo abierto, y en el ejemplo del MIT ni la proporcional sola ni la derivativa sola lo estabilizan: hay que combinarlas y elegir bien las dos ganancias<Cita f="mit-6007" loc="Lecture 26" />.
+Se dice que más del 95 % de los lazos industriales son PID, muchos sin la D<Cita f="astrom" loc="§1.5" />. Eso no quiere decir que sirva para cualquier planta: el libro lo diseña sobre modelos simples, de primer o segundo orden<Cita f="astrom" loc="§10.2" />, y hay controladores más elaborados, que predicen mejor que la parte derivativa<Cita f="astrom" loc="§1.5" />. Y no siempre alcanza con una sola parte. Un péndulo invertido (una escoba en la mano) es inestable a lazo abierto, y en el ejemplo del MIT ni la proporcional sola ni la derivativa sola lo estabilizan: hay que combinarlas y elegir bien las dos ganancias<Cita f="mit-6007" loc="Lecture 26" />.
 
 ### Retardo y estabilidad
 
