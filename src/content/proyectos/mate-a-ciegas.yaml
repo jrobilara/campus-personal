@@ -1,0 +1,195 @@
+titulo: "¿De verdad distinguís el mate?"
+resumen: "Resolver una discusión de familia con un experimento a ciegas: qué se prueba, qué resultado convence y cuánto podría salir de pura suerte. Las horas suponen que intentás cada paso antes de mirar el código."
+area: probabilidad-estadistica
+temas:
+  - probabilidad-estadistica/combinatoria
+  - probabilidad-estadistica/pruebas-de-hipotesis-ab
+  - probabilidad-estadistica/variables-y-distribuciones
+tipo: datos
+magnitud: chico
+horas: { min: 2, max: 3 }
+costo: { usdMin: 0, usdMax: 5, fecha: "2026-12", nota: "Orientativo, sin relevar precios: dos yerbas y vasitos descartables" }
+dificultad: basico
+materiales:
+  - { nombre: "Dos yerbas (o dos preparaciones) que alguien jure distinguir" }
+  - { nombre: "Diez vasitos iguales por persona (ocho de prueba y dos de muestra) y cinta para marcarlos" }
+  - { nombre: "Dos jarras, colador, balanza de cocina y reloj" }
+  - { nombre: Termómetro de cocina, nota: "Si servís la infusión tibia; si la hacés fría, no hace falta", opcional: true }
+  - { nombre: "PC con Python 3, o un mazo de cartas para sortear" }
+prerrequisitos:
+  - Contar combinaciones de un grupo chico
+  - "Ser tres: quien prueba, quien sirve y quien anota"
+pasos:
+  - id: s-acordar
+    titulo: Acordá antes qué se prueba y qué convence
+    detalle: |-
+      Escribí y que lo firmen: quién prueba, las dos versiones (A y B), y la frase exacta, por ejemplo «distingue la yerba A de la B en infusión». Lo que se compara es **infusión** (mate cocido colado, tibio o frío): un mate cebado cambia con cada cebada y no se puede repartir igual en ocho vasos, así que el resultado no habla de él.
+
+      Ahora el criterio, antes de probar: ocho vasos, cuatro de cada una, la persona sabe que son cuatro y cuatro y señala los cuatro que cree que son A. Convence solo si acierta los cuatro (los 8 vasos quedan bien puestos). Si cambiás el criterio después de ver el resultado, la cuenta de la suerte deja de valer.
+    fuente: mit1805
+  - id: s-contar
+    titulo: Calculá la suerte a mano
+    detalle: |-
+      Antes de seguir, contá en un papel: ¿de cuántas formas se pueden elegir 4 vasos entre 8? ¿En cuántas acertás los cuatro? ¿Y tres de los cuatro?
+
+      Son C(8,4) = 70 formas, todas igual de probables si no distinguís nada. Acertar las cuatro A: 1 forma, 1/70 (1,4 %). Acertar tres: 4 × 4 = 16 formas. Entonces «6 de 8 en su lugar o mejor» sale por azar 17 de 70 veces, casi una de cada cuatro: no alcanza para creerle a nadie. Es la distribución **hipergeométrica**: se saca sin reposición de dos grupos.
+    fuente: openstax-hiper
+  - id: s-preparar
+    titulo: Prepará las dos versiones iguales en todo lo demás
+    detalle: |-
+      Mismo peso de yerba, misma cantidad de agua, misma temperatura, mismo tiempo de reposo, mismo colador. Cualquier otra diferencia (color, temperatura, un palito flotando) es una pista, y entonces no medís el gusto. Si el color se nota, servila fría y en vasos opacos con tapa y sorbete, o que pruebe con los ojos tapados y quien anota le alcance cada vaso sin comentar.
+
+      **Temperatura:** hacela fría, o dejá que las dos jarras bajen juntas y medí: nunca sirvas por encima de 65 °C, y apuntá bastante más abajo. Sin azúcar, edulcorante ni yuyos. Antes, preguntá por alergias, problemas de salud y si alguien no puede tomar mate. Cada persona usa sus propios vasos. Prepará de más para un vaso de muestra de cada versión por persona.
+    fuente: iarc
+  - id: s-sortear
+    titulo: Sorteá el orden sin mirarlo
+    detalle: |-
+      Guardá como `sortear.py`. No muestra la clave: la escribe en un archivo que solo abre quien sirve. Sin semilla usa el azar del sistema. Si prueban varias personas, hacé un sorteo por persona (`clave-ana.csv`, `clave-beto.csv`), que prueben de a una y que no comenten hasta el final.
+      ```
+      import random, sys
+
+      if len(sys.argv) < 2:
+          sys.exit("uso: python3 sortear.py clave.csv [semilla]")
+      azar = (random.Random(int(sys.argv[2])) if len(sys.argv) > 2
+              else random.SystemRandom())
+      versiones = ["A"] * 4 + ["B"] * 4
+      azar.shuffle(versiones)
+      try:
+          with open(sys.argv[1], "x", encoding="utf-8") as f:  # "x": no pisa
+              for vaso, v in enumerate(versiones, 1):
+                  print(vaso, v, sep=";", file=f)
+      except FileExistsError:
+          sys.exit(f"Ya existe {sys.argv[1]}: elegí otro nombre")
+      print(f"Clave guardada en {sys.argv[1]}. No la abra quien prueba ni quien anota.")
+      ```
+      Sin PC: cuatro cartas rojas y cuatro negras, bien mezcladas, dan el orden de los vasos 1 a 8 (rojas = A; para usar `analizar.py`, anotalas en `clave.csv` como `1;A`, una por línea).
+  - id: s-analizar
+    titulo: Programá la cuenta antes de tener datos
+    detalle: |-
+      Guardalo como `analizar.py`. Recibe la clave y los cuatro vasos que la persona señaló como A.
+      ```
+      import sys
+      from math import comb
+
+      if len(sys.argv) != 3:
+          sys.exit("uso: python3 analizar.py clave.csv 2,5,6,8  (vasos que dijo que eran A)")
+      with open(sys.argv[1], encoding="utf-8") as f:
+          clave = dict(l.strip().split(";") for l in f if l.strip())
+      dijo = [v.strip() for v in sys.argv[2].split(",")]
+      if len(set(dijo)) != 4 or not set(dijo) <= set(clave):
+          sys.exit("Tienen que ser 4 vasos distintos, del 1 al 8")
+      k = sum(clave[v] == "A" for v in dijo)  # cuántas A señaló bien
+
+      # hipergeométrica: elegir 4 de 8, donde 4 son A
+      prob = [comb(4, i) * comb(4, 4 - i) / comb(8, 4) for i in range(5)]
+      print(f"Vasos en su lugar: {2 * k} de 8")
+      for i, p in enumerate(prob):
+          print(f"  por azar, {2 * i} de 8: {p * comb(8, 4):.0f}/70 = {p:.1%}")
+      print(f"Probabilidad de acertar {2 * k} o más sin distinguir: {sum(prob[k:]):.1%}")
+      print("Cumple el criterio (8 de 8)" if k == 4 else "No cumple el criterio (8 de 8)")
+      ```
+    fuente: openstax-hiper
+  - id: s-ensayar
+    titulo: Ensayá con una respuesta inventada
+    detalle: |-
+      Con una semilla el sorteo se repite, así que sirve para probar (nunca para el experimento):
+      ```
+      python3 sortear.py ensayo.csv 1
+      python3 analizar.py ensayo.csv 1,3,6,8
+      python3 analizar.py ensayo.csv 1,2,3,4
+      ```
+      En Windows, `python`. Con la semilla 1 las A caen en los vasos 1, 3, 6 y 8: el primer análisis da 8 de 8 y 1,4 %; el segundo, inventado al revés, 4 de 8 y 75,7 %. Si volvés a sortear sobre `ensayo.csv`, el programa corta.
+
+      Los programas se probaron en Linux; la prueba con personas no se hizo.
+  - id: s-probar
+    titulo: Probá a ciegas
+    detalle: |-
+      Tres roles. **Quien sirve** corre `python3 sortear.py clave.csv`, abre la clave, numera los vasos, sirve fuera de la vista y se va o se calla. **Quien anota** no vio la clave ni la preparación. **Quien prueba** primero toma un vaso marcado «A» y uno marcado «B» (aparte de los ocho, de las mismas jarras); después recibe los ocho, puede volver sobre ellos, toma agua entre uno y otro y al final dice sus cuatro A.
+
+      Así ni quien prueba ni quien anota saben la respuesta, y nadie la delata con la cara (doble ciego). Recién entonces se abre la clave: `python3 analizar.py clave.csv` seguido de los cuatro números. Anotá el resultado, salga como salga.
+    fuente: openstax-ciego
+  - id: s-cuantos
+    titulo: "¿Y si distingue, pero no siempre?"
+    detalle: |-
+      Si acierta, digamos, 8 de cada 10 veces, conviene otro diseño: cada vaso se sortea solo, con una moneda, y se pregunta «¿A o B?». `cuantos.py` calcula cuántos aciertos pedir y la **potencia**, la chance de reconocer a alguien que de verdad distingue.
+      ```
+      import random
+      from math import comb
+
+      def cola(n, k, p):  # P(k aciertos o más en n pruebas independientes)
+          return sum(comb(n, i) * p**i * (1 - p)**(n - i) for i in range(k, n + 1))
+
+      print("Mitad y mitad: probabilidad de acertar todo sin distinguir")
+      for m in (3, 4, 5, 6):
+          print(f"  {m} + {m} vasos: 1/{comb(2 * m, m)}")
+
+      print("Vasos sorteados uno por uno (moneda), con 5 % o menos de falso sí")
+      print("  vasos  mínimo  p=0,7  p=0,8  p=0,9")
+      for n in (8, 16, 24, 40):
+          k = next(k for k in range(n + 1) if cola(n, k, 0.5) <= 0.05)
+          pot = "  ".join(f"{cola(n, k, p):5.0%}" for p in (0.7, 0.8, 0.9))
+          print(f"  {n:5}  {k:6}  {pot}")
+
+      print("Comprobación simulando 16 vasos con p=0,8 (mínimo 12)")
+      for semilla in (1, 2, 3):
+          a = random.Random(semilla)
+          si = sum(sum(a.random() < 0.8 for _ in range(16)) >= 12 for _ in range(100000))
+          print(f"  semilla {semilla}: {si / 100000:.1%}")
+      ```
+    fuente: mit1805
+  - id: s-leer-potencia
+    titulo: Leé la tabla y elegí el tamaño
+    detalle: |-
+      Con 8 vasos sueltos hay que pedir 7 aciertos, y quien acierta 8 de cada 10 lo logra la mitad de las veces. Con 24 (mínimo 17) lo logra el 91 %. La simulación con las semillas 1, 2 y 3 dio entre 79,7 % y 79,9 % para 16 vasos, contra 80 % exacto.
+
+      La cuenta supone que cada vaso es independiente; con el paladar cansado deja de valer, así que repartí las tandas en días distintos. Elegí el tamaño **antes**, y no sigas sumando vasos hasta que dé.
+    fuente: mit1805
+  - id: s-concluir
+    titulo: Escribí qué se puede decir y qué no
+    detalle: |-
+      Si acertó todo: «con este criterio, acertar de suerte tenía 1,4 % de probabilidad». No dice cuál es mejor, ni que reconozca la marca, ni que la distinga en mate cebado.
+
+      Si no: «no hay evidencia suficiente», no «no distingue»; con 4 y 4 vasos solo se detecta a quien casi no falla. Y si prueban cinco personas, la chance de que **alguna** acierte todo de pura suerte sube a 1 − (69/70)⁵ ≈ 7 %: al que le salga, que repita otro día.
+    fuente: mit1805
+listoCuando:
+  - "El criterio está escrito y fechado antes de la primera prueba"
+  - "Ni quien probó ni quien anotó vieron la clave antes de cerrar la respuesta"
+  - "Cualquiera de la mesa explica por qué dejar 6 de 8 vasos bien no alcanza (pasa de suerte 17 de cada 70 veces)"
+seguridad:
+  - "Nada de bebida por encima de 65 °C: la IARC clasifica las bebidas muy calientes como probablemente cancerígenas. Fría es más simple."
+  - "Preguntá antes por alergias, problemas de salud y restricciones; sin azúcar ni yuyos, y nadie está obligado a probar."
+  - "Un juego de vasos por persona; no se comparten ni la bombilla ni el vaso."
+seguir:
+  - "Repetí con 24 vasos sorteados de a uno, repartidos en tres días, con el criterio fijado de antemano"
+  - "Cambiá una sola cosa (temperatura del agua o marca) y volvé a probar"
+  - "Seguí con «La ciencia de la fila del súper»: medir algo que no controlás"
+fuentes:
+  - id: openstax-hiper
+    tipo: libro
+    autor: OpenStax (Illowsky y Dean)
+    titulo: Introductory Statistics
+    edicion: "versión web"
+    ubicacion: "§4.5, Hypergeometric Distribution"
+    url: https://openstax.org/books/introductory-statistics/pages/4-5-hypergeometric-distribution
+  - id: openstax-ciego
+    tipo: libro
+    autor: OpenStax (Illowsky y Dean)
+    titulo: Introductory Statistics
+    edicion: "versión web"
+    ubicacion: "§1.4, Experimental Design and Ethics"
+    url: https://openstax.org/books/introductory-statistics/pages/1-4-experimental-design-and-ethics
+  - id: mit1805
+    tipo: curso-abierto
+    autor: Jeremy Orloff y Jonathan Bloom, MIT OpenCourseWare
+    titulo: "18.05 Introduction to Probability and Statistics, Reading 17b"
+    edicion: "Spring 2022"
+    ubicacion: "§3, §4.2 y §4.3"
+    academica: true
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class17-prep-b.pdf
+  - id: iarc
+    tipo: doc-oficial
+    autor: "IARC (OMS), publicado por la OPS"
+    titulo: "IARC Monographs evaluate drinking coffee, maté, and very hot beverages"
+    edicion: "15 de junio de 2016"
+    url: https://www.paho.org/en/news/15-6-2016-iarc-monographs-evaluate-drinking-coffee-mate-and-very-hot-beverages
+fechaVerificacion: 2026-12-25

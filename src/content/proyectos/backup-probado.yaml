@@ -1,0 +1,299 @@
+titulo: Backup de tus cosas, probado en serio
+resumen: "Que perder la notebook sea un mal día y no una tragedia: copias cifradas de tus archivos, restauradas y comparadas de verdad. Las horas suponen que intentás cada paso antes de mirar el código."
+area: servidores
+temas:
+  - servidores/backups-rpo-rto
+  - redes-seguridad/criptografia
+  - servidores/scripting
+tipo: software
+magnitud: mediano
+horas: { min: 8, max: 12 }
+costo: { usdMin: 0, usdMax: 60, fecha: "2026-12", nota: "Gratis si ya tenés un disco externo; si no, un disco de 1 TB (precio estimado, sin relevar)" }
+dificultad: basico
+materiales:
+  - { nombre: "PC con Linux, con gpg y tar", nota: "En Ubuntu ya vienen" }
+  - { nombre: "Disco externo USB con lugar para varias copias de lo tuyo" }
+  - { nombre: "Segundo lugar fuera de tu casa", nota: "Otro disco en otra casa, o una nube" }
+  - { nombre: Papel y lapicera, nota: Para la frase de paso }
+prerrequisitos:
+  - Usar la terminal y saber dónde están tus carpetas
+  - Leer un script corto de Bash
+pasos:
+  - id: s-inventario
+    titulo: "Decidí qué no podés perder"
+    detalle: |-
+      Anotá en una tabla: carpeta, cuánto pesa (`du -sh ~/Documentos`), cuánto trabajo aceptás perder (RPO) y en cuántas horas la necesitás de vuelta (RTO). Ejemplo inventado: facultad, 2 GB, un día, dos horas; fotos, 40 GB, una semana, dos días. Sumá lo que no está en una carpeta: el gestor de contraseñas, los códigos de recuperación del doble factor.
+      La meta es 3-2-1: el original y dos copias, en dos medios distintos, y una fuera de tu casa.
+      Estos scripts son para Linux. En macOS faltan `flock` y varias opciones usadas acá; en Windows, con WSL, llegar al disco externo suma complicaciones. En esos dos sistemas usá una herramienta de backup que cifre (restic, por ejemplo) y conservá las pruebas de este proyecto: restaurar, comparar y cortar. Acá no se probó ninguna de las dos variantes.
+    fuente: cisa-321
+  - id: s-destino
+    titulo: "Reconocé el disco y marcá la carpeta"
+    detalle: |-
+      Este proyecto **no formatea ni particiona nada**. Si el disco trae cosas, quedan donde están. Conectalo y abrilo desde el explorador de archivos; después:
+      ```
+      lsblk -o NAME,SIZE,TRAN,MODEL,MOUNTPOINTS
+      ```
+      El externo es el renglón con `usb` en `TRAN` y el tamaño y modelo de tu disco; abajo, en `MOUNTPOINTS`, está su ruta (algo como `/media/TU_USUARIO/NOMBRE`). Si dudás, desconectalo, corré la orden otra vez y mirá cuál desapareció. Con esa ruta:
+      ```
+      mkdir "/media/TU_USUARIO/NOMBRE/respaldos"
+      touch "/media/TU_USUARIO/NOMBRE/respaldos/.destino-backup"
+      ```
+      La marca es el permiso: sin ella el script no escribe, y así, con el disco desconectado, no llena el interno. Si `lsblk -f` dice `vfat`, no sirve para copias de más de 4 GB.
+      **Un destino por cada carpeta tuya:** `respaldos` es para Documentos; para las fotos creá `respaldos-fotos`, con su propia marca. Mezcladas, las copias solo se distinguen por la fecha, y al limpiar podrías borrar la única de las fotos.
+  - id: s-clave
+    titulo: "Elegí la frase y guardala aparte"
+    detalle: |-
+      Una frase de paso de cinco o seis palabras sin relación entre sí, que no uses en otro lado. Guardala en un archivo para que la copia corra sola (`set -C` hace que no pise uno que ya exista):
+      ```
+      mkdir -p ~/.config/respaldo
+      (umask 077; set -C; read -rsp 'Frase: ' f; echo; read -rsp 'Otra vez: ' g; echo
+       if [[ -n $f && $f == "$g" ]]; then printf '%s\n' "$f" > ~/.config/respaldo/frase
+       else echo 'no coinciden: no guardé nada'; fi)
+      ```
+      Ahora, lo importante: **copiala en papel y guardalo fuera de tu casa**, o en el gestor de contraseñas que puedas abrir desde otro equipo. No en el disco de las copias ni junto a él. Si se pierde la notebook, el archivo se va con ella; si además perdiste la frase, las copias no se abren nunca más: no hay recuperación.
+      Quien tenga tu sesión o tu notebook sin disco cifrado puede leer ese archivo: protege las copias, no la PC.
+    fuente: gpg
+  - id: s-copiar-1
+    titulo: "respaldar.sh, parte 1: frenar antes de escribir"
+    detalle: |-
+      Creá `~/respaldo` y guardá ahí `respaldar.sh`:
+      ```
+      #!/usr/bin/env bash
+      # respaldar.sh ORIGEN DESTINO: hace una copia cifrada NUEVA. No borra ni pisa.
+      set -euo pipefail
+      umask 077
+      FRASE=${FRASE:-$HOME/.config/respaldo/frase}
+      fallar() { echo "NO SE HIZO: $*" >&2; exit 1; }
+      [[ $# -eq 2 ]] || fallar "uso: $0 ORIGEN DESTINO"
+      origen=$(realpath -e -- "$1") || fallar "no existe el origen $1"
+      destino=$(realpath -e -- "$2") || fallar "no existe $2 (¿está el disco?)"
+      [[ -f $destino/.destino-backup ]] || fallar "falta la marca en $destino"
+      [[ $destino/ != "$origen"/* && $origen/ != "$destino"/* ]] ||
+        fallar "origen y destino se contienen"
+      [[ -s $FRASE ]] || fallar "no encuentro la frase en $FRASE"
+      [[ $(realpath -e -- "$FRASE") != "$destino"/* ]] || fallar "la frase está en el disco"
+      [[ -n $(find "$origen" -type f -print -quit) ]] || fallar "origen sin archivos"
+      necesita=$(du -sb -- "$origen" | cut -f1)
+      libre=$(df --output=avail -B1 -- "$destino" | tail -n 1)
+      ((libre > necesita + necesita / 10 + 10000000)) ||
+        fallar "falta lugar: hacen falta unos $((necesita / 1000000)) MB"
+      exec 9>>"$destino/.candado"
+      flock -n 9 || fallar "ya hay otra copia en marcha"
+      ```
+    fuente: bash-ref
+  - id: s-copiar-2
+    titulo: "Parte 2: copiar, comprobar y recién ahí nombrar"
+    detalle: |-
+      A continuación. La copia se arma en `.parcial-...` y recibe la fecha solo si se lee entera y nada cambió.
+      ```
+      gpg_() {
+        gpg --batch --quiet --no-symkey-cache --pinentry-mode loopback \
+          --passphrase-file "$FRASE" "$@"
+      }
+      mkdir -p "$destino/copias"
+      final=$destino/copias/$(date +%F_%H%M%S)
+      [[ ! -e $final ]] || fallar "ya existe $final"
+      parcial=$(mktemp -d "$destino/copias/.parcial-XXXXXX")
+      trap '[[ ! -d $parcial ]] || echo "quedó a medias: $parcial" >&2' EXIT
+      huellas() { (cd "$origen" && find . -type f -print0 | sort -z | xargs -0 sha256sum); }
+      antes=$(huellas)
+      printf '%s\n' "$antes" | gpg_ --symmetric --cipher-algo AES256 -o "$parcial/sumas.gpg"
+      tar -C "$origen" -cf - . |
+        gpg_ --symmetric --cipher-algo AES256 -o "$parcial/datos.tar.gpg"
+      sleep "${PAUSA:-0}" 9>&-            # solo para ensayar un corte
+      gpg_ -d "$parcial/datos.tar.gpg" | tar -tf - >/dev/null
+      [[ $(huellas) == "$antes" ]] || fallar "algo cambió mientras copiaba"
+      sync -f "$parcial"
+      mv -T -- "$parcial" "$final"
+      sync -f "$final"
+      echo "copia completa: $final"
+      ```
+      Cifra GnuPG. `sumas.gpg` guarda la huella de cada archivo, también cifrada: los nombres cuentan cosas.
+    fuente: gpg
+  - id: s-restaurar
+    titulo: "restaurar.sh, parte 1: nunca encima de algo"
+    detalle: |-
+      Una copia que nunca se restauró es una esperanza. Este script **se niega a restaurar encima** de una carpeta que existe. Con `PAPEL=1` no usa el archivo de la PC: pide la frase.
+      ```
+      #!/usr/bin/env bash
+      # restaurar.sh COPIA CARPETA_NUEVA   (PAPEL=1 para tipear la frase)
+      set -euo pipefail
+      umask 077
+      FRASE=${FRASE:-$HOME/.config/respaldo/frase}
+      fallar() { echo "MAL: $*" >&2; exit 1; }
+      [[ $# -eq 2 ]] || fallar "uso: $0 COPIA CARPETA_NUEVA"
+      copia=$(realpath -e -- "$1") || fallar "no existe $1"
+      [[ ${copia##*/} != .parcial-* ]] || fallar "esa copia quedó a medias"
+      [[ -f $copia/datos.tar.gpg && -f $copia/sumas.gpg ]] || fallar "no es una copia"
+      if [[ -n ${PAPEL:-} ]]; then read -rsp 'Frase (del papel): ' frase; echo
+      else frase=$(<"$FRASE"); fi
+      mkdir -- "$2" || fallar "$2 ya existe: elegí un nombre nuevo"
+      nueva=$(realpath -- "$2")
+      ```
+    fuente: tar
+  - id: s-restaurar-2
+    titulo: "Parte 2: descifrar y comparar"
+    detalle: |-
+      Fin del archivo:
+      ```
+      gpg_() {
+        gpg --batch --quiet --no-symkey-cache --pinentry-mode loopback \
+          --passphrase-fd 3 "$@" 3<<<"$frase"
+      }
+      inicio=$SECONDS
+      gpg_ -d "$copia/datos.tar.gpg" | tar -C "$nueva" -xf -
+      (cd "$nueva" && gpg_ -d "$copia/sumas.gpg" | sha256sum -c --quiet -) ||
+        fallar "lo restaurado NO coincide"
+      echo "coincide: $(find "$nueva" -type f | wc -l) archivos en $((SECONDS - inicio)) s"
+      ```
+      En el papel anotá cómo abrir sin el script: entrá a una carpeta nueva y vacía y corré `gpg --pinentry-mode loopback -d /ruta/de/la/copia/datos.tar.gpg | tar -xf -` (pide la frase).
+    fuente: gpg
+  - id: s-practicar
+    titulo: "Practicá con datos inventados, perdelos y recuperalos"
+    detalle: |-
+      Todo en una carpeta de práctica, con una frase de práctica: no toca tus archivos. Si `mkdir` dice que ya existe, frená y usá otro nombre.
+      ```
+      mkdir ~/practica && cd ~/practica
+      mkdir origen disco && touch disco/.destino-backup
+      printf 'apunte uno\n' > "origen/mis apuntes.txt"
+      head -c 100000000 /dev/urandom > origen/foto.bin
+      echo 'frase solo para practicar' > frase
+      FRASE=$PWD/frase bash ~/respaldo/respaldar.sh origen disco
+      ```
+      Ahora «borrá» el original (lo renombramos, para no arriesgar nada) y recuperalo:
+      ```
+      mv origen origen-perdido
+      FRASE=$PWD/frase bash ~/respaldo/restaurar.sh disco/copias/2* vuelta
+      diff -r origen-perdido vuelta && echo IGUALES
+      ```
+      Tiene que decir `IGUALES`. `disco/copias/2*` sirve mientras haya una sola copia; después, poné el nombre completo. Repetí `restaurar.sh` sobre `vuelta`: tiene que negarse. Cambiá la frase del archivo y probá con otra carpeta nueva: no tiene que abrir.
+  - id: s-cortar
+    titulo: "Cortalo por la mitad"
+    detalle: |-
+      ¿Qué pasa si se corta la luz o tiran del cable? Simulalo matando el script mientras está detenido entre copiar y comprobar:
+      ```
+      cd ~/practica
+      PAUSA=40 FRASE=$PWD/frase timeout -s KILL 20 bash ~/respaldo/respaldar.sh origen-perdido disco
+      echo "salió con $?"
+      ls -a disco/copias
+      ```
+      Sale 137 y aparece una carpeta `.parcial-...`, sin fecha: ni `restaurar.sh` ni la comprobación la toman por buena, y las copias anteriores siguen intactas. Repetí sin `PAUSA`: se hace una nueva completa.
+      El resto ocupa lugar. Para sacarlo, primero `ls -la disco/copias`; borrá **solo** una carpeta cuyo nombre empiece con `.parcial-`, escrita completa, con `rm -r -i` (pregunta por cada archivo; contestá `n` para frenar). Con una copia en marcha no borres nada. Matar el proceso no es lo mismo que un corte de luz real, y desconectar el disco en medio de la copia no se probó.
+  - id: s-real
+    titulo: "La primera copia de verdad, abierta con el papel"
+    detalle: |-
+      Cerrá los programas que escriban en la carpeta: si un archivo cambia o aparece mientras se copia, el script falla y deja la copia como `.parcial-`, y es correcto. Con tus rutas entre comillas:
+      ```
+      time bash ~/respaldo/respaldar.sh "$HOME/Documentos" "/media/TU_USUARIO/NOMBRE/respaldos"
+      ```
+      Antes de confiar, restaurá **tipeando la frase desde el papel**, no desde el archivo:
+      ```
+      PAPEL=1 bash ~/respaldo/restaurar.sh "/media/TU_USUARIO/NOMBRE/respaldos/copias/FECHA" ~/prueba-vuelta
+      diff -r "$HOME/Documentos" ~/prueba-vuelta && echo IGUALES
+      ```
+      Si te equivocaste al tipear, repetí con otro nombre (`~/prueba-vuelta-2`). Si con la frase del papel no abre, las copias dependen solo de la notebook: corregí el papel, o elegí otra frase y hacé una copia nueva. Si no hay lugar para restaurar, probá al menos `gpg --no-symkey-cache --pinentry-mode loopback -d ".../copias/FECHA/sumas.gpg" >/dev/null && echo "EL PAPEL ABRE"`.
+      Anotá los minutos (tu RTO, sin contar conseguir una PC). Las diferencias deben explicarse por lo que tocaste después. Los enlaces simbólicos no entran en las sumas. `~/prueba-vuelta` está sin cifrar: borrala al terminar, mirando que no sea el original.
+  - id: s-diario
+    titulo: "Que corra sola y que avise"
+    detalle: |-
+      En `~/.config/systemd/user/`, con el editor (si el archivo ya existe, miralo antes), `respaldo.service`:
+      ```
+      [Unit]
+      Description=Copia cifrada diaria
+      OnFailure=respaldo-fallo.service
+
+      [Service]
+      Type=oneshot
+      ExecStart=/bin/bash %h/respaldo/respaldar.sh %h/Documentos "/media/TU_USUARIO/NOMBRE/respaldos"
+      ```
+      `respaldo-fallo.service`:
+      ```
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/bin/notify-send "No se hizo la copia de seguridad"
+      ```
+      `respaldo.timer`:
+      ```
+      [Timer]
+      OnCalendar=*-*-* 20:00:00
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+      ```
+      Activá con `systemctl --user daemon-reload`, `systemctl --user enable --now respaldo.timer` y probá con `systemctl --user start respaldo.service`; la próxima hora sale en `systemctl --user list-timers`. Por cada carpeta más, sumá otro renglón `ExecStart=` con su origen y su destino; si uno falla, los de abajo no se hacen.
+      Con el disco desconectado tiene que avisar. Como no conviene dejarlo siempre enchufado (último paso), conectalo antes de las 20 y expulsalo cuando `systemctl --user status respaldo.service` muestre `copia completa`. Si avisó, conectalo y repetí el `start`. Estas unidades no se activaron al escribir el proyecto.
+    fuente: timer
+  - id: s-comprobar
+    titulo: "Preguntá si hay una copia reciente"
+    detalle: |-
+      Que no haya avisos no prueba que haya copias. Guardá `~/respaldo/comprobar.sh` y corrélo una vez por semana con cada destino (`bash ~/respaldo/comprobar.sh "/media/TU_USUARIO/NOMBRE/respaldos"`):
+      ```
+      #!/usr/bin/env bash
+      # comprobar.sh DESTINO
+      set -euo pipefail
+      shopt -s nullglob
+      [[ $# -eq 1 && -f $1/.destino-backup ]] || { echo "MAL: no veo el disco"; exit 1; }
+      copias=("$1"/copias/[0-9]*)
+      ((${#copias[@]})) || { echo "MAL: no hay ninguna copia completa"; exit 1; }
+      ultima=${copias[-1]}
+      horas=$((($(date +%s) - $(stat -c %Y "$ultima")) / 3600))
+      ((horas < 48)) || { echo "MAL: la última es de hace $horas horas"; exit 1; }
+      echo "bien: ${ultima##*/}, hay ${#copias[@]}"
+      medias=("$1"/copias/.parcial-*)
+      ((${#medias[@]} == 0)) || echo "ojo: hay ${#medias[@]} a medias"
+      ```
+      Cada copia es completa, así que el disco se llena: cuando el script diga que falta lugar, sacá las más viejas a mano, después de comprobar que una nueva se restaura y dejando al menos tres **en cada destino**. El script no borra ninguna.
+  - id: s-afuera
+    titulo: "La copia de afuera y el recordatorio"
+    detalle: |-
+      Un solo disco siempre enchufado cae con la PC: un robo, una sobretensión o un programa que cifra todo. Conectalo para copiar y desconectalo después, y sumá una de estas dos:
+      - Un segundo disco, con su marca, que vive en otra casa: traelo una vez por mes, copiá y devolvelo. Nunca los dos juntos más que ese rato.
+      - Subir a una nube una carpeta de `copias` completa (ya va cifrada). Después bajala en otra carpeta y restaurala: si no la bajaste y abriste, no sabés que está.
+      Poné en el calendario una cita cada tres meses: restaurar la última copia en una carpeta nueva, abrir tres archivos, comprobar que el papel de la frase sigue donde dijiste y anotar fecha, minutos y resultado.
+    fuente: cisa-321
+listoCuando:
+  - Perdiste a propósito una carpeta de práctica, la restauraste y `diff` dijo que es igual
+  - Restauraste en una carpeta nueva una copia real de cada carpeta de tu inventario y anotaste cuántos minutos tardó
+  - Cortaste una copia por la mitad y viste que no queda como si estuviera completa
+  - Abriste una copia tipeando la frase desde el papel; el papel está en un lugar distinto de la PC y del disco, y hay una copia fuera de tu casa
+seguridad:
+  - "No borres originales para probar: renombralos o trabajá sobre datos inventados"
+  - "Si perdés la frase, las copias no se abren: guardala aparte antes de la primera copia real"
+  - Mirá origen y destino dos veces; restaurá siempre en una carpeta nueva y nunca encima de tus archivos
+  - El proyecto no formatea discos; si algo te pide formatear, frená
+seguir:
+  - Pasar a restic, que guarda solo lo que cambió, y repetir las mismas pruebas de restaurar y cortar
+  - Sumar una copia que no se pueda modificar ni borrar durante un plazo
+fuentes:
+  - id: cisa-321
+    tipo: doc-oficial
+    autor: US-CERT (hoy CISA)
+    titulo: Data Backup Options
+    url: https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf
+    ubicacion: "Regla 3-2-1"
+  - id: gpg
+    tipo: doc-oficial
+    autor: GnuPG (página de manual en man.archlinux.org)
+    titulo: "gpg(1), página de manual"
+    url: https://man.archlinux.org/man/gpg.1.en
+    ubicacion: "--symmetric, --cipher-algo, --passphrase-file, --pinentry-mode y --no-symkey-cache"
+  - id: tar
+    tipo: doc-oficial
+    autor: GNU Project
+    titulo: "tar(1), página de manual"
+    url: https://man7.org/linux/man-pages/man1/tar.1.html
+    ubicacion: "-c, -x, -t, -f y -C"
+  - id: bash-ref
+    tipo: doc-oficial
+    autor: GNU Project (Linux man-pages)
+    titulo: bash(1)
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
+    ubicacion: "SHELL BUILTIN COMMANDS, set (-e, -u y pipefail)"
+  - id: timer
+    tipo: doc-oficial
+    autor: systemd (Linux man-pages)
+    titulo: systemd.timer(5)
+    url: https://man7.org/linux/man-pages/man5/systemd.timer.5.html
+    ubicacion: "OnCalendar= y Persistent="
+fechaVerificacion: 2026-12-25

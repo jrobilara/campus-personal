@@ -1,0 +1,392 @@
+titulo: Un mini data warehouse con datos públicos
+resumen: "Contestar cinco preguntas sobre más de dos millones de reclamos de la Ciudad con una carga que se repite sin duplicar. Las horas suponen que intentás cada paso antes de mirar el código."
+area: analisis-datos
+temas:
+  - analisis-datos/sql-analitico
+  - analisis-datos/modelo-relacional
+  - analisis-datos/warehouse-y-nosql
+  - analisis-datos/limpieza-y-eda
+  - analisis-datos/elegir-el-grafico
+  - servidores/scripting
+tipo: datos
+magnitud: grande
+horas: { min: 35, max: 50 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Datos abiertos, Python y SQLite (viene con Python); se supone que ya tenés PC e internet" }
+dificultad: avanzado
+materiales:
+  - { nombre: "PC con Python 3 (trae SQLite; no hace falta instalar bibliotecas)" }
+  - { nombre: "1 GB libre en el disco", nota: "Los dos CSV pesan unos 440 MB y la base unos 150 MB" }
+  - { nombre: "Planilla de cálculo, para los gráficos" }
+prerrequisitos:
+  - "Escribir consultas con JOIN y GROUP BY"
+  - Escribir funciones en Python y usar la terminal
+pasos:
+  - id: s-preguntas
+    titulo: "Elegí cinco preguntas y recién ahí bajá los datos"
+    detalle: |-
+      Escribí antes qué querés saber; las de esta guía: cuántas solicitudes hay por mes y cuánto cambian contra el mismo mes del año anterior; las 3 más pedidas de cada comuna; el acumulado de higiene en el año; qué parte entra por cada canal; la media móvil diaria de 7 días.
+
+      Bajá los años 2024 y 2025 (CSV) del «Sistema Único de Atención Ciudadana» de https://data.buenosaires.gob.ar/dataset/sistema-unico-atencion-ciudadana. Licencia CC BY 2.5 AR, consultado el 2026-12-25. Guardalos como `2024.csv` y `2025.csv` en una carpeta nueva y anotá dirección, licencia y fecha. Si el portal cambia, buscá el nombre del conjunto; si cambian las columnas, el programa dice cuál falta.
+    fuente: ba-datos
+  - id: s-perfilar
+    titulo: Perfilá antes de diseñar
+    detalle: |-
+      No confíes en que dos años traen el mismo formato. Contá los valores de cada columna:
+      ```
+      import collections, csv, sys
+      with open(sys.argv[1], encoding="utf-8-sig", newline="") as f:
+          sep = ";" if ";" in f.readline() else ","
+          f.seek(0)
+          c = collections.defaultdict(collections.Counter)
+          for x in csv.DictReader(f, delimiter=sep):
+              for k in x:
+                  c[k][x[k]] += 1
+      for k, v in c.items():
+          print(k, len(v), v.most_common(4))
+      ```
+      Guardalo como `perfil.py` y corré `python3 perfil.py 2024.csv` (en Windows, `python`). En los archivos consultados cambiaban el separador, el formato de la fecha, las mayúsculas de los barrios y nombres de canales. Además, un mismo barrio aparece en varias comunas: la regla «cada barrio, una comuna» **no** se cumple en los datos. Anotá esas decisiones.
+  - id: s-inventar
+    titulo: "Fabricá un juego inventado, chico"
+    detalle: |-
+      Guardá como `inventar.py`: 40.000 filas **inventadas**.
+      ```
+      import random
+      from datetime import date, timedelta
+      azar = random.Random(7)
+      tipos = ["Poda;ARBOLADO;Queja", "Barrido;HIGIENE;Queja"]
+      lugares = ["Palermo;14", "Flores;7", "Boca;4", ";"]
+      cols = ("nro_solicitud prestacion categoria tipo fecha_ingreso "
+              "barrio comuna canal estado_general").split()
+      for anio, sep in ((2024, ";"), (2025, ",")):
+          with open(f"inventado-{anio}.csv", "x", encoding="utf-8") as f:
+              print(sep.join(cols), file=f)
+              for n in range(20000):
+                  d = date(anio, 1, 1) + timedelta(azar.randrange(365))
+                  t = azar.choice(tipos).split(";")
+                  barrio, comuna = azar.choice(lugares).split(";")
+                  canal = azar.choice(["Boti", "App BA 147"])
+                  fecha = f"{d.day}/{d.month}/{d.year}"
+                  if anio == 2025:
+                      fecha, barrio = d.isoformat(), barrio.upper()
+                      canal = canal.replace("App BA 147", "APP")
+                  estado = azar.choice(["Cerrado", "Abierto"])
+                  print(sep.join([f"{n:08}/{anio}", *t, fecha, barrio, comuna,
+                                  canal, estado]), file=f)
+      ```
+  - id: s-modelo
+    titulo: "Del CSV ancho a la estrella"
+    detalle: |-
+      Declará el **grano** (una fila de hechos = una solicitud) y después las dimensiones: fecha, prestación, lugar y canal. Dirección, coordenadas y género no se cargan. Todo lo que sigue va en `warehouse.py`, en orden.
+      ```
+      import csv, hashlib, sqlite3, sys, time
+      from datetime import date
+      from pathlib import Path
+
+      ESQUEMA = """
+      CREATE TABLE IF NOT EXISTS dim_fecha (
+        fecha_id INTEGER PRIMARY KEY, fecha TEXT, anio INT, mes INT, dia_semana INT);
+      CREATE TABLE IF NOT EXISTS dim_prestacion (
+        prestacion_id INTEGER PRIMARY KEY, prestacion TEXT, categoria TEXT, tipo TEXT,
+        UNIQUE (prestacion, categoria, tipo));
+      CREATE TABLE IF NOT EXISTS dim_lugar (
+        lugar_id INTEGER PRIMARY KEY, comuna TEXT, barrio TEXT, UNIQUE (comuna, barrio));
+      CREATE TABLE IF NOT EXISTS dim_canal (
+        canal_id INTEGER PRIMARY KEY, canal TEXT UNIQUE);
+      CREATE TABLE IF NOT EXISTS hecho_solicitud (  -- grano: una solicitud
+        nro TEXT PRIMARY KEY,
+        fecha_id INT NOT NULL REFERENCES dim_fecha,
+        prestacion_id INT NOT NULL REFERENCES dim_prestacion,
+        lugar_id INT NOT NULL REFERENCES dim_lugar,
+        canal_id INT NOT NULL REFERENCES dim_canal,
+        abierta INT NOT NULL CHECK (abierta IN (0, 1)));
+      """
+      ```
+    fuente: kimball-pasos
+  - id: s-limpiar
+    titulo: "Limpiá con reglas escritas"
+    detalle: |-
+      Un nombre por cada cosa: si no, «PALERMO» y «Palermo» son dos barrios.
+      ```
+      CANALES = {"APP": "App BA 147", "Operador": "Operador GCBA"}
+
+      def fecha(s):
+          if "/" in s:  # 4/8/2024: día, mes, año
+              d, m, a = map(int, s.split("/"))
+              return date(a, m, d)
+          return date.fromisoformat(s)
+
+      def limpiar(x):
+          barrio = x["barrio"].strip().title()
+          canal = x["canal"].strip()
+          d = fecha(x["fecha_ingreso"].strip())
+          return (x["nro_solicitud"].strip(), int(d.strftime("%Y%m%d")), d.isoformat(),
+                  d.year, d.month, d.isoweekday(), x["prestacion"].strip(),
+                  x["categoria"].strip(), x["tipo"].strip(), x["comuna"].strip(),
+                  "Boca" if barrio == "La Boca" else barrio,
+                  CANALES.get(canal, canal),
+                  int(x["estado_general"].strip() == "Abierto"))
+      ```
+  - id: s-leer
+    titulo: "Leé los dos formatos y definí los controles"
+    detalle: |-
+      ```
+      def leer(ruta, malas):
+          with open(ruta, encoding="utf-8-sig", newline="") as f:
+              sep = ";" if ";" in f.readline() else ","
+              f.seek(0)
+              for x in csv.DictReader(f, delimiter=sep):
+                  try:
+                      yield limpiar(x)
+                  except (ValueError, AttributeError):
+                      malas.append(x)
+                  except KeyError as e:
+                      sys.exit(f"{ruta}: falta la columna {e}; ¿cambió el formato?")
+
+      CONTROLES = {
+          "solicitudes repetidas en el archivo":
+              "SELECT count(*) - count(DISTINCT nro) FROM crudo",
+          "sin número, prestación o categoría":
+              "SELECT count(*) FROM crudo WHERE nro = '' OR prestacion = '' OR categoria = ''",
+          "años mezclados (de más)":
+              "SELECT count(DISTINCT anio) - 1 FROM crudo",
+      }
+      ```
+  - id: s-cargar
+    titulo: "Cargá todo o nada"
+    detalle: |-
+      El archivo entra primero a una tabla temporal. Si un control falla, la transacción se deshace y no queda nada a medias.
+      ```
+      def cargar(db, ruta):
+          malas = []
+          with db:  # una transacción: entra todo o nada
+              db.execute("DELETE FROM crudo")
+              db.executemany("INSERT INTO crudo VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                             leer(ruta, malas))
+              filas = db.execute("SELECT count(*) FROM crudo").fetchone()[0]
+              if not filas or len(malas) > filas / 1000:
+                  sys.exit(f"{ruta}: {len(malas)} filas ilegibles de {filas + len(malas)}; no cargo")
+              for nombre, sql in CONTROLES.items():
+                  n = db.execute(sql).fetchone()[0]
+                  if n:
+                      sys.exit(f"{ruta}: {n} {nombre}; no cargo nada de este archivo")
+              for sql in PASOS:
+                  db.execute(sql)
+          total = db.execute("SELECT count(*) FROM hecho_solicitud").fetchone()[0]
+          print(f"{ruta}: {filas} leídas, {len(malas)} ilegibles, {total} en el warehouse")
+      ```
+  - id: s-pasos
+    titulo: "Que cargar dos veces no duplique"
+    detalle: |-
+      La clave de cada hecho es el número de solicitud: si ya está, se **actualiza**. `WHERE true` evita una ambigüedad de SQLite. Lo borrado en origen queda.
+      ```
+      PASOS = [
+          """INSERT OR IGNORE INTO dim_fecha
+             SELECT DISTINCT fecha_id, fecha, anio, mes, dia_semana FROM crudo""",
+          """INSERT OR IGNORE INTO dim_prestacion (prestacion, categoria, tipo)
+             SELECT DISTINCT prestacion, categoria, tipo FROM crudo ORDER BY 1, 2, 3""",
+          """INSERT OR IGNORE INTO dim_lugar (comuna, barrio)
+             SELECT DISTINCT comuna, barrio FROM crudo ORDER BY 1, 2""",
+          """INSERT OR IGNORE INTO dim_canal (canal)
+             SELECT DISTINCT canal FROM crudo ORDER BY 1""",
+          """INSERT INTO hecho_solicitud
+             SELECT nro, fecha_id, prestacion_id, lugar_id, canal_id, abierta
+             FROM crudo
+             JOIN dim_prestacion USING (prestacion, categoria, tipo)
+             JOIN dim_lugar USING (comuna, barrio)
+             JOIN dim_canal USING (canal)
+             WHERE true
+             ON CONFLICT (nro) DO UPDATE SET
+               fecha_id = excluded.fecha_id, prestacion_id = excluded.prestacion_id,
+               lugar_id = excluded.lugar_id, canal_id = excluded.canal_id,
+               abierta = excluded.abierta""",
+      ]
+      ```
+    fuente: sqlite-upsert
+  - id: s-ventanas1
+    titulo: "Preguntas 1 y 2, con funciones de ventana"
+    detalle: |-
+      Intentá cada consulta antes de leerla. `lag(n, 12)` mira doce filas atrás: supone que no falta ningún mes.
+      ```
+      PREGUNTAS = {
+          "1-meses": """
+              WITH m AS (SELECT anio, mes, count(*) AS n
+                         FROM hecho_solicitud JOIN dim_fecha USING (fecha_id)
+                         GROUP BY anio, mes)
+              SELECT anio, mes, n, round(100.0 * n / lag(n, 12)
+                     OVER (ORDER BY anio, mes) - 100, 1) AS cambio_interanual
+              FROM m ORDER BY anio, mes""",
+          "2-top3-por-comuna": """
+              WITH c AS (SELECT comuna, prestacion, count(*) AS n
+                         FROM hecho_solicitud JOIN dim_lugar USING (lugar_id)
+                         JOIN dim_prestacion USING (prestacion_id)
+                         JOIN dim_fecha USING (fecha_id)
+                         WHERE anio = (SELECT max(anio) FROM dim_fecha) AND comuna <> ''
+                         GROUP BY comuna, prestacion),
+              r AS (SELECT *, row_number() OVER (PARTITION BY comuna
+                    ORDER BY n DESC, prestacion) AS puesto FROM c)
+              SELECT comuna, puesto, prestacion, n FROM r WHERE puesto <= 3
+              ORDER BY CAST(comuna AS INT), puesto""",
+      ```
+    fuente: sqlite-ventanas
+  - id: s-ventanas2
+    titulo: "Preguntas 3 y 4: acumulado y participación"
+    detalle: |-
+      ```
+          "3-acumulado-higiene": """
+              WITH m AS (SELECT anio, mes, count(*) AS n
+                         FROM hecho_solicitud JOIN dim_fecha USING (fecha_id)
+                         JOIN dim_prestacion USING (prestacion_id)
+                         WHERE categoria = 'HIGIENE' GROUP BY anio, mes)
+              SELECT anio, mes, n, sum(n) OVER (PARTITION BY anio ORDER BY mes) AS acumulado
+              FROM m ORDER BY anio, mes""",
+          "4-canales": """
+              WITH c AS (SELECT anio, canal, count(*) AS n
+                         FROM hecho_solicitud JOIN dim_fecha USING (fecha_id)
+                         JOIN dim_canal USING (canal_id) GROUP BY anio, canal)
+              SELECT anio, canal, n,
+                     round(100.0 * n / sum(n) OVER (PARTITION BY anio), 1) AS porciento
+              FROM c ORDER BY anio, n DESC, canal""",
+      ```
+    fuente: sqlite-ventanas
+  - id: s-ventanas3
+    titulo: "Pregunta 5 y escribir las respuestas"
+    detalle: |-
+      La media solo aparece con siete filas detrás. Cada respuesta se guarda en una carpeta nueva y muestra una huella: si dos huellas son iguales, los archivos son iguales.
+      ```
+          "5-media-movil": """
+              WITH d AS (SELECT fecha, count(*) AS n
+                         FROM hecho_solicitud JOIN dim_fecha USING (fecha_id)
+                         GROUP BY fecha)
+              SELECT fecha, n, CASE WHEN count(*) OVER v = 7
+                     THEN round(avg(n) OVER v, 1) END AS media_7_dias
+              FROM d WINDOW v AS (ORDER BY fecha ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+              ORDER BY fecha""",
+      }
+
+
+      def responder(db, carpeta):
+          carpeta.mkdir()
+          for nombre, sql in PREGUNTAS.items():
+              cur = db.execute(sql)
+              ruta = carpeta / f"{nombre}.csv"
+              with ruta.open("w", newline="", encoding="utf-8") as f:
+                  w = csv.writer(f, delimiter=";")
+                  w.writerow([c[0] for c in cur.description])
+                  w.writerows(cur)
+              huella = hashlib.sha256(ruta.read_bytes()).hexdigest()[:12]
+              print(f"{ruta}  huella {huella}")
+      ```
+  - id: s-main
+    titulo: "Un solo comando"
+    detalle: |-
+      ```
+      def main():
+          if len(sys.argv) < 4:
+              sys.exit("uso: python3 warehouse.py base.db carpeta_respuestas archivo.csv...")
+          base, carpeta, archivos = sys.argv[1], Path(sys.argv[2]), sys.argv[3:]
+          if carpeta.exists():
+              sys.exit(f"Ya existe {carpeta}: elegí otro nombre")
+          db = sqlite3.connect(base)
+          db.execute("PRAGMA foreign_keys = ON")
+          db.execute("PRAGMA cache_size = -200000")  # hasta 200 MB de caché
+          db.executescript(ESQUEMA)
+          db.execute("""CREATE TEMP TABLE crudo (nro, fecha_id, fecha, anio, mes,
+              dia_semana, prestacion, categoria, tipo, comuna, barrio, canal, abierta)""")
+          inicio = time.time()
+          for ruta in archivos:
+              cargar(db, ruta)
+          responder(db, carpeta)
+          print(f"{time.time() - inicio:.0f} segundos")
+
+      main()
+      ```
+  - id: s-correr
+    titulo: "Corré, repetí y rompé"
+    detalle: |-
+      ```
+      python3 inventar.py
+      python3 warehouse.py inventado.db r1 inventado-2024.csv inventado-2025.csv
+      python3 warehouse.py inventado.db r2 inventado-2025.csv inventado-2024.csv
+      python3 -c "t=open('inventado-2024.csv').read(); open('repetido.csv','x').write(t+t.splitlines()[-1])"
+      python3 warehouse.py inventado.db r3 repetido.csv
+      ```
+      Las dos primeras cargas deben terminar en 40.000 y dar las mismas cinco huellas; la del archivo repetido tiene que frenar sin crear `r3`. Después, con los reales: `python3 warehouse.py ciudad.db respuestas 2024.csv 2025.csv`. En la PC de la prueba tardó entre 80 y 100 segundos y, con la máquina ocupada, más de 4 minutos (depende de tu PC). Quedaron 2.242.679 solicitudes. Borrá `ciudad.db`, cargá en otra carpeta y compará huellas.
+  - id: s-indice
+    titulo: "Medí un índice antes y después"
+    detalle: |-
+      Guardalo como `indice.py`; corré `python3 indice.py ciudad.db`. En la prueba, marzo de 2025 para la prestación más frecuente: de 180 a 420 ms recorriendo todo (`SCAN`) y de 14 a 36 con índice (`SEARCH`), según lo ocupada que estaba la PC.
+      ```
+      import sqlite3, statistics, sys, time
+
+      db = sqlite3.connect(f"file:{sys.argv[1]}?mode=rw", uri=True)
+      PID = db.execute("""SELECT prestacion_id FROM hecho_solicitud
+          GROUP BY prestacion_id ORDER BY count(*) DESC LIMIT 1""").fetchone()[0]
+      CONSULTA = f"""SELECT count(*), sum(abierta) FROM hecho_solicitud
+          WHERE prestacion_id = {PID} AND fecha_id BETWEEN 20250301 AND 20250331"""
+
+      def medir(titulo):
+          plan = "; ".join(f[3] for f in db.execute("EXPLAIN QUERY PLAN " + CONSULTA))
+          tiempos = []
+          for _ in range(9):
+              t = time.perf_counter()
+              r = db.execute(CONSULTA).fetchone()
+              tiempos.append(time.perf_counter() - t)
+          print(f"{titulo}: {statistics.median(tiempos) * 1000:.2f} ms  {r}\n   {plan}")
+
+      db.execute("DROP INDEX IF EXISTS idx_prestacion_fecha")
+      medir("sin índice")
+      db.execute("""CREATE INDEX idx_prestacion_fecha
+                    ON hecho_solicitud (prestacion_id, fecha_id)""")
+      medir("con índice")
+      ```
+    fuente: sqlite-plan
+  - id: s-contar
+    titulo: "Mirá, graficá y documentá en una página"
+    detalle: |-
+      Abrí los CSV en la planilla (separador `;`, decimales con punto). Elegí un gráfico por pregunta: líneas para los meses y la media móvil, barras ordenadas desde cero para comunas y canales.
+
+      Antes de concluir, desconfiá de los saltos. En los archivos consultados, marzo de 2025 subía 232 % contra marzo de 2024, pero 145.366 de sus 228.816 solicitudes eran una sola prestación de consultas sobre expedientes. Averiguá qué pasa con los demás saltos y con las filas sin comuna (8,7 % en 2024, 33,2 % en 2025). Cerrá con una página: fuente, grano, reglas de limpieza, controles, límites y cómo se corre.
+
+      Todo se probó en Linux, no en Windows.
+listoCuando:
+  - "Borrás la base, corrés un solo comando y las cinco huellas vuelven a ser las mismas"
+  - "Cargar dos veces el mismo archivo no cambia la cantidad de solicitudes, y un archivo con una fila repetida no entra"
+  - "Tenés cinco respuestas con su gráfico y una página que dice qué dejó afuera cada regla"
+seguridad:
+  - "Los CSV originales traen dirección, coordenadas y género: no los publiques, no los subas al repositorio ni los cruces con otros datos para identificar a alguien."
+  - "Citá la fuente y la licencia si mostrás resultados, y aclará que son solicitudes registradas, no problemas ocurridos."
+seguir:
+  - "Programá la carga para que corra sola cada semana y avise si un control la frena"
+  - "Guardá la historia de la categoría de cada prestación como dimensión de tipo 2"
+  - "Armá un tablero encima de las cinco respuestas, o probá la misma estrella en PostgreSQL"
+fuentes:
+  - id: ba-datos
+    tipo: doc-oficial
+    autor: "Gobierno de la Ciudad de Buenos Aires, BA Data"
+    titulo: "Sistema Único de Atención Ciudadana / BA Colaborativa"
+    edicion: "recursos 2024 y 2025"
+    url: https://data.buenosaires.gob.ar/dataset/sistema-unico-atencion-ciudadana
+  - id: kimball-pasos
+    tipo: doc-oficial
+    autor: Kimball Group
+    titulo: "Dimensional Modeling Techniques: Four-Step Dimensional Design Process"
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/four-4-step-design-process/
+  - id: sqlite-upsert
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: "The UPSERT clause"
+    ubicacion: "§2.2, Parsing Ambiguity"
+    url: https://www.sqlite.org/lang_upsert.html
+  - id: sqlite-ventanas
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: "Window Functions"
+    ubicacion: "§2.1 y §2.2"
+    url: https://www.sqlite.org/windowfunctions.html
+  - id: sqlite-plan
+    tipo: doc-oficial
+    autor: SQLite
+    titulo: "EXPLAIN QUERY PLAN"
+    ubicacion: "§1.1, Table and Index Scans"
+    url: https://www.sqlite.org/eqp.html
+fechaVerificacion: 2026-12-25

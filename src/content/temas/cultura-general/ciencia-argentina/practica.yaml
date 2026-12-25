@@ -1,0 +1,178 @@
+tarjetas:
+  - id: t-houssay
+    frente: ¿Por qué descubrimiento recibió Houssay el Nobel de 1947?
+    dorso: Por el papel de una hormona de la hipófisis anterior en el metabolismo del azúcar.
+    fuente: nobel-1947
+  - id: t-leloir
+    frente: ¿Qué descubrió Leloir?
+    dorso: Los azúcares-nucleótidos y su papel en la síntesis de carbohidratos.
+    fuente: nobel-1970
+  - id: t-milstein
+    frente: ¿Qué principio reconoce el Nobel de Milstein y Köhler?
+    dorso: El de producción de anticuerpos monoclonales.
+    fuente: nobel-1984
+  - id: t-clementina
+    frente: ¿Qué era Clementina?
+    dorso: Una computadora Ferranti Mercury de válvulas, instalada en Exactas (UBA) y en marcha en 1961.
+    fuente: jacovkis
+  - id: t-bastones
+    frente: ¿Qué fue la Noche de los Bastones Largos?
+    dorso: El desalojo violento de facultades de la UBA por la policía el 29 de julio de 1966, seguido de renuncias masivas.
+    fuente: dalmas
+  - id: t-huemul
+    frente: ¿Qué pasó con el proyecto Huemul?
+    dorso: La fusión anunciada no existía; una comisión con Balseiro lo mostró en 1952.
+    fuente: cnea
+  - id: t-opal
+    frente: ¿Qué es OPAL?
+    dorso: Un reactor de investigación en Australia, diseñado y construido por INVAP con socios locales.
+    fuente: ansto
+  - id: t-saocom
+    frente: ¿Qué mide el radar de los SAOCOM, como objetivo central?
+    dorso: La humedad del suelo, además de servir en emergencias.
+    fuente: conae-saocom
+  - id: t-inversion
+    frente: ¿Cuánto invirtió la Argentina en I+D en 2024, en porcentaje del PBI?
+    dorso: 0,49 %.
+    fuente: inversion
+
+ejercicios:
+  - id: e-orden-clementina
+    tipo: ordenar
+    enunciado: "Ordená la historia de la computadora de Exactas. Dato: siguió encendida varios años después de 1966."
+    pasos:
+      - Se elige un modelo en una licitación y el CONICET aporta la plata.
+      - La máquina llega a Buenos Aires.
+      - Ya instalada, se la usa para dictar los primeros cursos de programación del instituto.
+      - La intervención a la universidad deja al instituto casi sin su gente.
+      - La máquina, sin repuestos, deja de funcionar.
+    explicacion: No se puede traer lo que no se compró ni usar lo que no llegó. La máquina siguió encendida después de las renuncias, hasta 1970.
+    fuente: jacovkis
+  - id: e-nobel
+    tipo: emparejar
+    enunciado: Uní cada persona con el tema premiado.
+    pares:
+      - { izquierda: Houssay, derecha: "Hipófisis y metabolismo del azúcar" }
+      - { izquierda: Leloir, derecha: "Azúcares-nucleótidos" }
+      - { izquierda: Milstein, derecha: "Anticuerpos monoclonales" }
+    distractores: [Fusión nuclear controlada]
+    explicacion: La fusión controlada fue el anuncio fallido de Huemul, no un premio.
+    fuente: nobel-1984
+  - id: e-memoria
+    tipo: numerico
+    enunciado: Clementina tenía 1024 palabras de 40 bits de memoria principal. ¿A cuántos bytes de 8 bits equivale?
+    respuesta: 5120
+    tolerancia: { absoluta: 0 }
+    unidad: bytes
+    explicacion: 1024 × 40 = 40 960 bits, y 40 960 / 8 = 5120 bytes. Aparte tenía tambores magnéticos.
+    erroresComunes:
+      - valor: 40960
+        explicacion: Eso son bits. Falta dividir por 8.
+      - valor: 1024
+        explicacion: Ese es el número de palabras, y cada una tiene 40 bits, o sea 5 bytes.
+    fuente: jacovkis
+  - id: e-inversion
+    tipo: numerico
+    enunciado: En pesos constantes, la inversión en I+D fue de 4266 (millones, base 2004) en 2023 y de 3479 en 2024. ¿En qué porcentaje cayó? Respondé con un decimal.
+    respuesta: 18.4
+    tolerancia: { absoluta: 0.2 }
+    unidad: "%"
+    explicacion: "(4266 − 3479) / 4266 = 0,184, o sea 18,4 %. Los pesos constantes descuentan la inflación."
+    erroresComunes:
+      - valor: 22.6
+        explicacion: Dividiste por el valor de 2024. La base de la caída es el año de partida.
+    fuente: inversion
+  - id: e-milstein-patente
+    tipo: opcion-multiple
+    enunciado: ¿Qué pasó con la patente de la técnica original para producir anticuerpos monoclonales?
+    opciones:
+      - texto: El organismo británico no la pidió porque no vio una aplicación comercial inmediata.
+        correcta: true
+        explicacion: Milstein se lo presentó y la respuesta fue negativa.
+      - texto: Milstein la registró en la Argentina y cobró regalías.
+        explicacion: No hubo patente de Milstein sobre la técnica.
+      - texto: Se la llevó el CONICET, que la licenció.
+        explicacion: El trabajo se hizo en Cambridge, con financiamiento británico.
+      - texto: La fundación Nobel la compró al entregar el premio.
+        explicacion: El Nobel es un premio, no compra derechos.
+    fuente: marks
+  - id: e-vf-clementina
+    tipo: verdadero-falso
+    enunciado: Clementina dejó de funcionar la noche del 29 de julio de 1966.
+    respuesta: false
+    justificacion: Siguió en actividad unos cuatro años más, hasta 1970.
+    fuente: jacovkis
+
+problemas:
+  - id: p-serie
+    enunciado: "Abrí la serie oficial de inversión en I+D y compará el porcentaje del PBI con la columna de pesos constantes entre 2012 y 2024. Explicá en tres renglones por qué los dos indicadores pueden moverse distinto."
+    fuente: inversion
+    ubicacion: "columnas INV_ID_PBI e INV_ID_PESOS_CONS"
+    dificultad: intermedio
+  - id: p-ic
+    enunciado: "Leé el artículo sobre la segunda vida de Clementina y separá en dos columnas lo que se dice del desmantelamiento y lo que muestran los documentos."
+    fuente: jacovkis
+    ubicacion: "La segunda vida de Clementina"
+    dificultad: basico
+
+trivia:
+  - id: q-leloir
+    pregunta: ¿En qué disciplina recibió Leloir su premio Nobel?
+    opciones:
+      - { texto: "Química", correcta: true }
+      - { texto: "Fisiología o Medicina" }
+      - { texto: "Física" }
+      - { texto: "Ciencias Económicas" }
+    explicacion: Houssay y Milstein lo recibieron en Fisiología o Medicina; Leloir, en Química.
+    dificultad: basico
+    fuente: nobel-1970
+  - id: q-huemul
+    pregunta: ¿Qué concluyó la comisión que revisó el proyecto de la isla Huemul?
+    opciones:
+      - { texto: "Que no se había logrado la fusión anunciada", correcta: true }
+      - { texto: "Que la fusión funcionaba pero era cara" }
+      - { texto: "Que faltaba uranio para sostener la reacción" }
+      - { texto: "Que había que mudarlo a Atucha" }
+    explicacion: El informe encabezado por Balseiro, en 1952, dijo que nunca hubo reacción termonuclear controlada.
+    dificultad: basico
+    fuente: cnea
+  - id: q-opal
+    pregunta: ¿Qué país opera el reactor OPAL, construido por INVAP con socios locales?
+    opciones:
+      - { texto: "Australia", correcta: true }
+      - { texto: "Países Bajos" }
+      - { texto: "Canadá" }
+      - { texto: "Brasil" }
+    explicacion: Está en Lucas Heights y alcanzó la criticidad en 2006.
+    dificultad: intermedio
+    fuente: ansto
+  - id: q-sacb
+    pregunta: ¿Por qué el satélite SAC-B no pudo cumplir su misión?
+    opciones:
+      - { texto: "Falló la separación del cohete lanzador", correcta: true }
+      - { texto: "Se rompió el instrumento de salinidad" }
+      - { texto: "Nunca llegó a salir del país" }
+      - { texto: "Se apagó por falta de presupuesto en órbita" }
+    explicacion: "Según CONAE, el satélite no llegó a soltarse de la tercera etapa del cohete."
+    dificultad: avanzado
+    fuente: conae-sac
+  - id: q-anticuerpos
+    pregunta: ¿Qué son los anticuerpos monoclonales cuyo método reconoció el Nobel de 1984?
+    opciones:
+      - { texto: "Copias de un mismo anticuerpo, de una sola clase de célula", correcta: true }
+      - { texto: "Una mezcla de anticuerpos de muchas clases de células" }
+      - { texto: "Azúcares que activan la síntesis de glucógeno" }
+      - { texto: "Hormonas que regulan el azúcar en sangre" }
+    explicacion: «Mono» y «clon» apuntan a un único linaje de células que fabrica un solo tipo de anticuerpo.
+    dificultad: intermedio
+    fuente: marks
+  - id: q-clementina-fin
+    pregunta: ¿Qué perdió sobre todo el Instituto de Cálculo tras la intervención de 1966?
+    opciones:
+      - { texto: "El equipo de personas que investigaba con la máquina", correcta: true }
+      - { texto: "La computadora, destruida esa misma noche" }
+      - { texto: "El edificio, que fue demolido" }
+      - { texto: "La patente del lenguaje que usaba" }
+    explicacion: La máquina siguió hasta 1970; las renuncias vaciaron el instituto.
+    dificultad: intermedio
+    fuente: jacovkis
