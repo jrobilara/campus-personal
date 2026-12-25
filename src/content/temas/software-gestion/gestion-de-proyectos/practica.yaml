@@ -1,0 +1,145 @@
+tarjetas:
+  - id: t-camino-critico
+    frente: ¿Qué es el camino crítico de un proyecto?
+    dorso: La cadena de tareas dependientes más larga; define la duración mínima del proyecto.
+    fuente: mit-cpm
+  - id: t-margen
+    frente: ¿Qué significa que una tarea tenga 3 días de margen?
+    dorso: Que puede atrasarse hasta 3 días desde su inicio más temprano sin mover el final.
+    fuente: mit-cpm
+  - id: t-rango
+    frente: Te piden la fecha y D puede durar entre 3 y 13 días. ¿Cómo contestás?
+    dorso: Con una fecha probable y el rango, diciendo de qué supuestos depende.
+    fuente: istqb
+  - id: t-little
+    frente: Tenés 12 tareas empezadas y terminás 4 por semana. ¿Cuánto tarda cada una en promedio?
+    dorso: 3 semanas, porque es trabajo en curso dividido por ritmo de terminación.
+    fuente: little
+  - id: t-limite-wip
+    frente: En Kanban, ¿cuándo se empieza una tarea nueva?
+    dorso: Cuando hay una señal de que hay capacidad, sin pasar el límite de trabajo en curso.
+    fuente: kanban
+  - id: t-brooks
+    frente: Proyecto atrasado y te ofrecen tres personas más. ¿Qué observación te tiene que frenar a pensar?
+    dorso: La de Brooks, que dice que sumar gente tarde puede atrasarlo más.
+    fuente: odu-equipo
+  - id: t-terminado
+    frente: ¿Qué mirás en lugar de «90 % listo»?
+    dorso: Qué tareas cumplen ya la definición de terminado.
+    fuente: scrum
+
+ejercicios:
+  - id: e-camino-critico
+    tipo: numerico
+    enunciado: "Un proyecto tiene: A (3 días); B (6, espera a A); C (2, espera a A); D (2, espera a C); E (5, espera a B y D); F (1, espera a E). Sin límite de gente, ¿cuál es la duración mínima?"
+    respuesta: 15
+    tolerancia: { absoluta: 0 }
+    unidad: días
+    explicacion: |
+      A termina el 3; B el 9; C el 5; D el 7. E empieza cuando terminó B (9) y termina el 14; F termina el **15**. El camino crítico es A, B, E, F, y C y D tienen 2 días de margen.
+    erroresComunes:
+      - valor: 19
+        explicacion: Sumaste las seis duraciones. Las tareas en paralelo no se suman.
+      - valor: 13
+        explicacion: Seguiste el camino por C y D. Manda el más largo.
+    fuente: mit-cpm
+  - id: e-tres-puntos
+    tipo: numerico
+    enunciado: "Una tarea: optimista 4 días, probable 6, pesimista 14. ¿Cuál es la estimación de tres puntos en la versión (a + 4m + b) / 6?"
+    respuesta: 7
+    tolerancia: { absoluta: 0.05 }
+    unidad: días
+    explicacion: (4 + 4 · 6 + 14) / 6 = 42 / 6 = 7 días.
+    erroresComunes:
+      - valor: 8
+        explicacion: Promediaste los tres sin dar peso 4 al probable.
+      - valor: 6
+        explicacion: Ese es el probable solo, sin contar que el pesimista está lejos.
+    fuente: istqb
+  - id: e-little-equipo
+    tipo: numerico
+    enunciado: Un equipo tiene en promedio 30 tareas empezadas y termina 6 por semana, con entradas y salidas parejas. ¿Cuántas semanas pasa en promedio una tarea desde que se empieza hasta que se termina?
+    respuesta: 5
+    tolerancia: { absoluta: 0 }
+    unidad: semanas
+    explicacion: 30 tareas / 6 tareas por semana = 5 semanas.
+    erroresComunes:
+      - valor: 180
+        explicacion: Multiplicaste. Se divide el trabajo en curso por el ritmo.
+      - valor: 0.2
+        explicacion: Dividiste al revés.
+    fuente: little
+  - id: e-orden-cpm
+    tipo: ordenar
+    enunciado: Ordená los pasos para hallar a mano el camino crítico de un proyecto sin fecha comprometida.
+    pasos:
+      - Listar las tareas con su duración y de cuáles depende cada una.
+      - Calcular de principio a fin el inicio y el fin más tempranos de cada tarea.
+      - Calcular de fin a principio el fin y el inicio más tardíos que respetan la duración total.
+      - Marcar como críticas las tareas cuyo inicio tardío coincide con el temprano.
+    explicacion: Sin la lista no hay nada que recorrer; la duración total sale de la ida y la vuelta la necesita; para comparar los inicios hacen falta los dos.
+    fuente: mit-cpm
+
+problemas:
+  - id: p-red-propia
+    enunciado: "Tomá algo que tengas que entregar, partilo en 6 a 10 tareas con sus dependencias y hacé la ida y la vuelta a mano. Entregate la tabla con inicios tempranos y tardíos, márgenes y el camino crítico. Después duplicá la duración de una tarea no crítica y mirá si cambia el camino."
+    fuente: mit-cpm
+    ubicacion: CP Algorithm, Latest Start and Finish Times, Slack
+    dificultad: intermedio
+  - id: p-medir-flujo
+    enunciado: "Durante dos semanas anotá cada día cuántas tareas tenés empezadas y cuántas terminaste. Calculá el trabajo en curso promedio, el ritmo de terminación y el tiempo de ciclo que predice Little; comparalo con lo que tardaron de verdad y explicá la diferencia."
+    fuente: little
+    ubicacion: §2 y §4.2
+    dificultad: intermedio
+
+trivia:
+  - id: q-atraso-no-critica
+    pregunta: Una tarea tiene 3 días de margen y se atrasa 2. ¿Qué pasa con la fecha final?
+    opciones:
+      - { texto: "No se mueve", correcta: true }
+      - { texto: "Se atrasa 2 días" }
+      - { texto: "Se atrasa 1 día" }
+      - { texto: "Se atrasa 3 días" }
+    explicacion: El atraso entra entero en el margen, que queda en 1 día.
+    dificultad: basico
+    fuente: mit-cpm
+  - id: q-orden-backlog
+    pregunta: En Scrum, ¿quién ordena el Product Backlog?
+    opciones:
+      - { texto: "El Product Owner", correcta: true }
+      - { texto: "El Scrum Master" }
+      - { texto: "El cliente que más paga" }
+      - { texto: "El desarrollador con más años" }
+    explicacion: Ordenar el backlog es responsabilidad del Product Owner.
+    dificultad: basico
+    fuente: scrum
+  - id: q-sprint-largo
+    pregunta: Según la Scrum Guide, ¿cuál es la duración máxima de un Sprint?
+    opciones:
+      - { texto: "Un mes", correcta: true }
+      - { texto: "Una semana" }
+      - { texto: "Tres meses" }
+      - { texto: "No tiene máximo" }
+    explicacion: Duran un mes o menos, con largo fijo.
+    dificultad: basico
+    fuente: scrum
+  - id: q-pares
+    pregunta: Un equipo pasa de 5 a 9 personas. ¿Cuántos pares de comunicación posibles tiene ahora?
+    opciones:
+      - { texto: "36", correcta: true }
+      - { texto: "72" }
+      - { texto: "18" }
+      - { texto: "45" }
+    explicacion: 9 · 8 / 2 = 36. Sin dividir por 2 contás cada par dos veces.
+    dificultad: intermedio
+    fuente: odu-equipo
+  - id: q-little-hipotesis
+    pregunta: Bajás a la mitad el trabajo en curso. ¿Cuándo predice Little que el tiempo de ciclo promedio baja a la mitad?
+    opciones:
+      - { texto: "Si se termina al mismo ritmo que antes", correcta: true }
+      - { texto: "Si el ritmo de terminación baja a la mitad" }
+      - { texto: "Si todas las tareas miden lo mismo" }
+      - { texto: "Si se atienden en orden de llegada" }
+    explicacion: El tiempo es trabajo en curso sobre ritmo. La ley no depende del orden de atención ni pide tareas iguales.
+    dificultad: avanzado
+    fuente: little
