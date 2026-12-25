@@ -13,6 +13,12 @@ export function parsearNumero(entrada: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** "20.473" o "1.133,33", como escribe los miles el sitio. `null` si no tiene esa forma. */
+function leerConMiles(entrada: string): number | null {
+  const t = entrada.trim().replace(/\s+/g, '').replace(/[−–]/g, '-');
+  return /^[+-]?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(t) ? parsearNumero(t.replace(/\./g, '')) : null;
+}
+
 /** Correcto si |x − respuesta| ≤ absoluta o |x − respuesta| ≤ relativa·|respuesta| (alcanza una de las dos). */
 export function dentroDeTolerancia(x: number, respuesta: number, tol: Tolerancia): boolean {
   const d = Math.abs(x - respuesta);
@@ -35,9 +41,12 @@ export function corregirNumerico(
   entrada: string,
   ej: { respuesta: number; tolerancia: Tolerancia; erroresComunes: { valor: number }[] },
 ): ResultadoNumerico {
-  const valor = parsearNumero(entrada);
-  if (valor === null) return { estado: 'invalido' };
-  if (dentroDeTolerancia(valor, ej.respuesta, ej.tolerancia)) return { estado: 'ok', valor };
-  const i = ej.erroresComunes.findIndex((e) => dentroDeTolerancia(valor, e.valor, ej.tolerancia));
+  // "1.500" puede ser uno y medio o mil quinientos: vale la lectura que dé bien
+  const lecturas = [parsearNumero(entrada), leerConMiles(entrada)].filter((x) => x !== null);
+  const [valor] = lecturas;
+  if (valor === undefined) return { estado: 'invalido' };
+  const bien = lecturas.find((x) => dentroDeTolerancia(x, ej.respuesta, ej.tolerancia));
+  if (bien !== undefined) return { estado: 'ok', valor: bien };
+  const i = ej.erroresComunes.findIndex((e) => lecturas.some((x) => dentroDeTolerancia(x, e.valor, ej.tolerancia)));
   return { estado: 'error', valor, errorComun: i >= 0 ? i : undefined };
 }

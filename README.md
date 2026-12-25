@@ -2,7 +2,7 @@
 
 ![campus-personal](assets/banner.svg)
 
-Un campus personal de repaso: web instalable (PWA) que anda sin internet, en PC y celular, con 6 áreas (análisis de datos, arquitecturas y microservicios, servidores, matemática y física aplicadas, probabilidad y estadística, soporte técnico). Cada tema va de un caso real a la intuición en criollo (con gráficos y simuladores) y después a lo formal, y trae práctica: tarjetas de repaso espaciado, ejercicios que se corrigen solos, casos de guardia y problemas para hacer por cuenta propia.
+Un campus personal de repaso: web instalable (PWA) que anda sin internet, en PC y celular, con 14 áreas y más de 100 temas: matemática y física, probabilidad, datos, informática, inteligencia artificial, software, arquitecturas, servidores, redes y seguridad, soporte, electrónica, electricidad y energía, señales y control, y cultura general. Cada tema va de un caso real a la intuición en criollo (con gráficos y simuladores) y después a lo formal, y trae práctica: tarjetas de repaso espaciado, ejercicios que se corrigen solos, trivia, simulacros de examen, proyectos para hacer con sus horas y costo, casos de guardia y problemas para hacer por cuenta propia.
 
 ## Cómo correrlo
 

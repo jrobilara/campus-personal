@@ -37,3 +37,17 @@ describe('corregirNumerico', () => {
     expect(corregirNumerico('mucho', ej)).toEqual({ estado: 'invalido' });
   });
 });
+
+describe('miles con punto, como los escribe el sitio', () => {
+  const ej = { respuesta: 20473, tolerancia: { relativa: 0.01 }, erroresComunes: [{ valor: 3412 }] };
+  it('"20.473" y "20.473,0" valen veinte mil, también para el error común', () => {
+    expect(corregirNumerico('20.473', ej)).toEqual({ estado: 'ok', valor: 20473 });
+    expect(corregirNumerico('20.473,0', ej)).toEqual({ estado: 'ok', valor: 20473 });
+    expect(corregirNumerico('3.412', ej)).toMatchObject({ estado: 'error', errorComun: 0 });
+  });
+  it('el punto decimal sigue valiendo', () => {
+    const chico = { respuesta: 1.5, tolerancia: { absoluta: 0.01 }, erroresComunes: [] };
+    expect(corregirNumerico('1.500', chico)).toEqual({ estado: 'ok', valor: 1.5 });
+    expect(corregirNumerico('0.500', { ...chico, respuesta: 500 }).estado).toBe('error');
+  });
+});

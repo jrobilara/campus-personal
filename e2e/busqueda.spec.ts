@@ -57,3 +57,13 @@ test('las fórmulas no ensucian el índice: ningún resultado trae LaTeX fuente 
   await page.getByRole('searchbox').fill('varianza');
   await expect(page.locator('[data-testid=resultados] a[href$="probabilidad-estadistica/variables-y-distribuciones/"]')).toBeVisible();
 });
+
+test('a 320 px, un resultado con palabras largas (código, direcciones) no desborda', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('buscar/');
+  for (const q of ['http', 'script', 'PATH']) {
+    await page.getByRole('searchbox').fill(q);
+    await expect(page.locator('[data-testid=resultados] mark').first()).toContainText(new RegExp(q, 'i'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), q).toBeLessThanOrEqual(320);
+  }
+});

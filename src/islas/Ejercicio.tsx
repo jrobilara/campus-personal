@@ -58,7 +58,7 @@ export default function Ejercicio(props: PropsEjercicio) {
   const reiniciar = () => {
     setHecho(null); setEntrada(''); setElegida(null); setError(''); setErrorGuardar(false);
     setOrden(mezclado()); setMovido(null); setElecciones([]);
-    setTimeout(() => (inputRef.current ?? filas.current.get(mezclado()[0]!)?.querySelector<HTMLButtonElement>('button:not(:disabled)') ?? selects.current[0])?.focus(), 0);
+    setTimeout(() => (inputRef.current ?? filas.current.get(mezclado()[0]!)?.querySelector<HTMLButtonElement>('button:not(:disabled)') ?? selects.current[0] ?? document.getElementById(id.split('#')[1]!)?.querySelector<HTMLElement>('input, .vf button'))?.focus(), 0);
   };
 
   // el resultado se muestra siempre; si no se pudo guardar, un aviso discreto (como en Repaso) en vez de perderlo en silencio

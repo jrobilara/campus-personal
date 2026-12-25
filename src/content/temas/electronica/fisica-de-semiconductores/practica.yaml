@@ -1,0 +1,190 @@
+tarjetas:
+  - id: t-semi-salto
+    frente: ¿Qué diferencia a un semiconductor de un aislante en el modelo de bandas?
+    dorso: La estructura es la misma, pero el salto prohibido es chico (en silicio, 1,14 eV), así que el calor alcanza para subir algunos electrones.
+    fuente: openstax-up3
+  - id: t-semi-hueco
+    frente: ¿Qué es un hueco?
+    dorso: Un estado vacío en la banda de valencia, que se mueve como una carga positiva. No es una partícula nueva.
+    fuente: openstax-up3
+  - id: t-semi-producto
+    frente: En equilibrio, ¿qué cumplen n y p aunque el material esté dopado?
+    dorso: $n \cdot p = n_i^2$, que depende del material y de la temperatura.
+    fuente: mit-l2
+  - id: t-semi-neutro
+    frente: ¿Por qué el silicio tipo N no tiene carga total negativa?
+    dorso: Porque cada donor que suelta un electrón queda como ion positivo fijo.
+    fuente: mit-l2
+  - id: t-semi-transporte
+    frente: ¿Cuáles son los dos mecanismos de transporte de portadores?
+    dorso: Arrastre, por un campo eléctrico, y difusión, por una diferencia de concentración.
+    fuente: mit-l3
+  - id: t-semi-potencial
+    frente: ¿Por qué un multímetro no mide el potencial interno de una juntura?
+    dorso: Porque los potenciales de contacto de los terminales lo compensan, y de punta a punta suman cero.
+    fuente: mit-l5
+  - id: t-semi-sesenta
+    frente: En un diodo ideal a temperatura ambiente, ¿cuánta tensión más hace falta para multiplicar la corriente por diez?
+    dorso: Unos 60 mV con factor n = 1 (el doble con n = 2).
+    fuente: fiore-semi
+  - id: t-semi-temperatura
+    frente: ¿Por qué baja la caída de un diodo cuando se calienta, a corriente fija?
+    dorso: Porque la corriente de saturación crece muy rápido; hace falta menos tensión para la misma corriente.
+    fuente: fiore-semi
+  - id: t-semi-indirecto
+    frente: ¿Por qué el silicio es mal emisor de luz?
+    dorso: Su salto es indirecto; la recombinación necesita además una vibración de la red y es poco probable.
+    fuente: ross-luz
+  - id: t-semi-umbral
+    frente: ¿Qué pasa en la superficie de un MOS al superar el umbral?
+    dorso: Se forma una capa de electrones sobre silicio P (inversión), que hace de canal.
+    fuente: mit-l7
+
+ejercicios:
+  - id: e-semi-minoritarios
+    tipo: numerico
+    enunciado: |
+      Un silicio se dopa con $N_D = 10^{17}$ cm⁻³. Con $n_i = 10^{10}$ cm⁻³, ¿cuántos huecos por cm³ quedan en equilibrio?
+    respuesta: 1000
+    tolerancia:
+      relativa: 0.02
+    unidad: cm⁻³
+    explicacion: |
+      $n \approx N_D = 10^{17}$. Entonces $p = n_i^2/n = 10^{20}/10^{17} = 10^3$ cm⁻³.
+    erroresComunes:
+      - valor: 100000000000000000
+        explicacion: Ese es el número de electrones, los mayoritarios. Los huecos salen de n·p = ni².
+      - valor: 10000000000
+        explicacion: Ese es ni, el valor sin dopar. Al agregar electrones, los huecos bajan.
+    fuente: mit-l2
+  - id: e-semi-termometro
+    tipo: numerico
+    enunciado: |
+      Un diodo, con corriente constante, cae 650 mV a 25 °C y su coeficiente es de −2 mV/°C. Ahora medís 560 mV. ¿A qué temperatura está, en °C?
+    respuesta: 70
+    tolerancia:
+      absoluta: 1
+    unidad: °C
+    explicacion: |
+      Bajó $650 - 560 = 90$ mV. A 2 mV por grado son 45 °C más: $25 + 45 = 70$ °C.
+    erroresComunes:
+      - valor: 45
+        explicacion: Esa es la subida de temperatura. Falta sumarla a los 25 °C de partida.
+      - valor: -20
+        explicacion: Invertiste el signo. Menos caída significa más temperatura.
+    fuente: ti-diodo-temp
+  - id: e-semi-dopado-calor
+    tipo: opcion-multiple
+    enunciado: Una barra de silicio poco dopada, tipo N, pasa de 25 °C a 75 °C. Los donores ya estaban todos ionizados y siguen siendo muchísimos más que los portadores intrínsecos. ¿Qué hace su resistencia?
+    opciones:
+      - texto: Sube, porque la movilidad baja y la cantidad de portadores casi no cambia.
+        correcta: true
+        explicacion: Los portadores los fijan los dopantes; lo que cambia es cuánto los frena la red.
+      - texto: Baja mucho, porque todo semiconductor libera portadores con el calor.
+        explicacion: Eso pasa cuando dominan los portadores intrínsecos, y acá el enunciado dice que no.
+      - texto: No cambia, porque el dopaje fija la conductividad.
+        explicacion: El dopaje fija la cantidad de portadores, no su movilidad.
+    fuente: mit-l3
+  - id: e-semi-orden-juntura
+    tipo: ordenar
+    enunciado: Ordená lo que ocurre al formarse una juntura PN sin tensión aplicada.
+    pasos:
+      - Se ponen en contacto un trozo tipo P y uno tipo N.
+      - Los portadores cruzan desde donde abundan hacia donde escasean.
+      - Cerca del límite quedan iones fijos sin la carga móvil que los compensaba.
+      - Esos iones establecen un campo eléctrico a través del límite.
+      - El arrastre llega a igualar a la difusión y la corriente neta es cero.
+    explicacion: Primero cruzan portadores, lo que destapa los iones; los iones hacen el campo, y el campo termina frenando el cruce neto.
+    fuente: mit-l5
+  - id: e-semi-parejas
+    tipo: emparejar
+    enunciado: Uní cada fenómeno con la idea que lo explica.
+    pares:
+      - { izquierda: Corriente de un diodo en directa, derecha: Barrera que baja e inyecta minoritarios }
+      - { izquierda: Celda solar, derecha: Fotones que crean pares separados por la juntura }
+      - { izquierda: Canal de un MOSFET N, derecha: Inversión de la superficie por un campo }
+      - { izquierda: Poca luz en una juntura de silicio, derecha: Salto indirecto }
+    distractores: [Carga neta agregada por el dopaje]
+    explicacion: Las cuatro salen de bandas, portadores y campos; el dopaje no agrega carga neta. La inversión de la superficie se ve en 6.012, clase 7.
+    fuente: ross-luz
+  - id: e-semi-neutralidad
+    tipo: verdadero-falso
+    enunciado: Un trozo aislado de silicio dopado tipo N tiene carga eléctrica total negativa, porque le sobran electrones.
+    respuesta: false
+    justificacion: Los electrones móviles de más están compensados por los iones positivos de los donores. El total es neutro.
+    fuente: mit-l2
+
+problemas:
+  - id: p-semi-dopaje
+    enunciado: Calculá n, p y la conductividad de silicio tipo P con 10^16 aceptores por cm³ y movilidad de huecos de 450 cm²/(V·s). Compará con el intrínseco.
+    fuente: mit-l3
+    ubicacion: conductividad y ejemplo numérico de la clase
+    dificultad: intermedio
+  - id: p-semi-shockley
+    enunciado: Partiendo de la ecuación de Shockley (2.1), calculá cuánto sube la tensión cuando la corriente se multiplica por diez, con n = 1 y con n = 2.
+    fuente: fiore-semi
+    ubicacion: "cap. 2, ecuación 2.1 (Shockley); los problemas del final del capítulo no la usan"
+    dificultad: intermedio
+
+trivia:
+  - id: q-semi-hueco
+    pregunta: En un semiconductor, un hueco es…
+    opciones:
+      - { texto: "La falta de un electrón, que se mueve como carga positiva", correcta: true }
+      - { texto: Una partícula del núcleo que se libera }
+      - { texto: Un átomo que falta en la red }
+      - { texto: Un ion de fósforo libre para moverse }
+    explicacion: Es un estado vacío en la banda de valencia. Los iones de los dopantes quedan fijos.
+    dificultad: basico
+    fuente: openstax-up3
+    ubicacion: §9.6
+  - id: q-semi-donor
+    pregunta: ¿Qué dopante deja silicio tipo N?
+    opciones:
+      - { texto: Fósforo, correcta: true }
+      - { texto: Boro }
+      - { texto: Germanio }
+      - { texto: Carbono }
+    explicacion: El fósforo tiene cinco electrones de valencia y cede uno. El boro tiene tres y deja huecos.
+    dificultad: basico
+    fuente: mit-l2
+  - id: q-semi-voltimetro
+    pregunta: Medís con un voltímetro un diodo suelto, sin luz y en equilibrio. ¿Qué lee?
+    opciones:
+      - { texto: Cero, correcta: true }
+      - { texto: El potencial interno }
+      - { texto: "Siempre 0,7 V" }
+      - { texto: La mitad del potencial interno }
+    explicacion: Los potenciales de contacto de los terminales compensan el potencial interno.
+    dificultad: intermedio
+    fuente: mit-l5
+  - id: q-semi-decada
+    pregunta: A temperatura ambiente y con n = 1, ¿cuánto hay que subir la tensión de un diodo para multiplicar la corriente por diez?
+    opciones:
+      - { texto: Unos 60 mV, correcta: true }
+      - { texto: Unos 600 mV }
+      - { texto: Diez veces la tensión anterior }
+      - { texto: Unos 2 mV }
+    explicacion: Es la marca de la exponencial, (kT/q) por el logaritmo natural de 10.
+    dificultad: intermedio
+    fuente: mit-l14
+  - id: q-semi-indirecto
+    pregunta: ¿Cuál de estos es un mal emisor de luz por tener salto indirecto?
+    opciones:
+      - { texto: Silicio, correcta: true }
+      - { texto: Arseniuro de galio }
+      - { texto: Nitruro de galio }
+      - { texto: Fosfuro de indio }
+    explicacion: En el silicio la recombinación necesita además un fonón, así que casi nunca termina en luz.
+    dificultad: intermedio
+    fuente: ross-luz
+  - id: q-semi-umbral
+    pregunta: ¿Qué forma el canal en un MOSFET N?
+    opciones:
+      - { texto: El campo de la compuerta que junta electrones en la superficie, correcta: true }
+      - { texto: La corriente que la compuerta inyecta a través del óxido }
+      - { texto: El calor que genera la tensión de compuerta }
+      - { texto: Los huecos que la compuerta atrae a la superficie }
+    explicacion: El óxido aísla; lo que actúa es el campo. Con tensión positiva los huecos son repelidos y aparecen electrones.
+    dificultad: avanzado
+    fuente: mit-l7

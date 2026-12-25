@@ -1,0 +1,203 @@
+tarjetas:
+  - id: t-por-que-modular
+    frente: ¿Cuáles son los dos motivos principales para modular?
+    dorso: Que la antena tenga un tamaño posible y que muchos puedan compartir el medio sin pisarse.
+    fuente: mit-602
+  - id: t-am-informacion
+    frente: En AM con un tono, ¿en qué rayas del espectro está la información?
+    dorso: En las dos bandas laterales. La portadora no cambia con el mensaje.
+    fuente: pauly-am-fm
+  - id: t-sobremodulacion
+    frente: ¿Qué pasa en AM si el índice de modulación supera 1?
+    dorso: La envolvente cruza el cero y un detector de envolvente recupera una señal deformada.
+    fuente: pauly-am-fm
+  - id: t-carson
+    frente: ¿Qué estima la regla de Carson y con qué cuenta?
+    dorso: "El ancho de banda aproximado de una FM: dos veces la suma de la desviación y la frecuencia máxima del mensaje."
+    fuente: sfu-carson
+  - id: t-baudios
+    frente: ¿Qué diferencia hay entre baudios y bits por segundo?
+    dorso: "Los baudios cuentan símbolos por segundo. Cada símbolo puede llevar varios bits: con M símbolos posibles, log2 de M."
+    fuente: pysdr-dig
+  - id: t-captura
+    frente: ¿Qué es el efecto captura en FM?
+    dorso: Ante dos señales en la misma frecuencia, el receptor tiende a quedarse con la más fuerte y suprimir la otra.
+    fuente: montana-fm
+  - id: t-superheterodino
+    frente: ¿Qué gana un receptor superheterodino al pasar a una frecuencia intermedia?
+    dorso: Que el filtro selectivo y lo que sigue quedan fijos, sin importar qué emisora sintonices.
+    fuente: pauly-am-fm
+  - id: t-ofdm
+    frente: ¿Qué hace OFDM con un canal ancho?
+    dorso: Lo parte en muchas subportadoras angostas ortogonales, cada una fácil de corregir.
+    fuente: pauly-digital
+
+ejercicios:
+  - id: e-carson
+    tipo: numerico
+    enunciado: Una FM tiene una desviación máxima de 50 kHz y el mensaje llega hasta 10 kHz. Estimá el ancho de banda con la regla de Carson, en kHz.
+    respuesta: 120
+    tolerancia:
+      absoluta: 1
+    unidad: kHz
+    explicacion: "$B \\approx 2(\\Delta f + f_m) = 2(50 + 10) = 120$ kHz."
+    erroresComunes:
+      - valor: 100
+        explicacion: Usaste solo dos veces la desviación. Falta sumar la frecuencia del mensaje.
+      - valor: 20
+        explicacion: Eso es el ancho de una AM con ese mensaje, no de la FM.
+      - valor: 60
+        explicacion: Te faltó multiplicar por 2.
+    fuente: sfu-carson
+  - id: e-bits
+    tipo: numerico
+    enunciado: Un enlace manda 2400 símbolos por segundo con una constelación de 64 puntos. ¿Cuántos bits por segundo son?
+    respuesta: 14400
+    tolerancia:
+      absoluta: 1
+    unidad: bit/s
+    explicacion: "Cada símbolo vale $\\log_2 64 = 6$ bits, así que son $2400 \\times 6 = 14\\,400$ bit/s."
+    erroresComunes:
+      - valor: 153600
+        explicacion: Multiplicaste por 64. Cada símbolo lleva 6 bits, no 64.
+      - valor: 2400
+        explicacion: Esos son los baudios. Falta multiplicar por los bits de cada símbolo.
+    fuente: pysdr-dig
+  - id: e-indice-am
+    tipo: numerico
+    enunciado: En el osciloscopio, una señal de AM con un tono tiene una envolvente cuya altura va de 4 V (mínima) a 12 V (máxima). ¿Cuánto vale el índice de modulación?
+    respuesta: 0.5
+    tolerancia:
+      absoluta: 0.01
+    unidad: ""
+    explicacion: |
+      La envolvente va de $A_c(1-m)$ a $A_c(1+m)$. Entonces $m = (V_{max}-V_{min})/(V_{max}+V_{min}) = 8/16 = 0{,}5$.
+    erroresComunes:
+      - valor: 0.333
+        explicacion: Dividiste el mínimo por el máximo. El índice es la diferencia sobre la suma.
+      - valor: 0.667
+        explicacion: Dividiste la diferencia por el máximo. Va sobre la suma.
+    fuente: pauly-am-fm
+  - id: e-orden-superheterodino
+    tipo: ordenar
+    enunciado: Seguí la señal desde la antena hasta el parlante de un receptor superheterodino.
+    pasos:
+      - El filtro de radiofrecuencia deja pasar, a grandes rasgos, la zona de la banda que interesa.
+      - El mezclador multiplica por el oscilador local y corre la emisora elegida a la frecuencia intermedia.
+      - El filtro fijo de frecuencia intermedia separa esa emisora de sus vecinas.
+      - El detector recupera el audio a partir de la señal de frecuencia intermedia.
+    explicacion: El filtro fino va después del mezclador porque trabaja en una frecuencia fija, y el detector necesita la emisora ya separada.
+    fuente: pauly-am-fm
+  - id: e-parejas-acceso
+    tipo: emparejar
+    enunciado: Uní cada forma de compartir el medio con lo que la distingue.
+    pares:
+      - { izquierda: FDM, derecha: Cada uno transmite en su propia franja }
+      - { izquierda: TDMA, derecha: Cada uno usa el canal en su turno }
+      - { izquierda: CDMA, derecha: Se separan por el código de cada uno }
+    distractores: [Se separan por la altura de la antena]
+    explicacion: Frecuencia, tiempo y código son tres formas distintas de separar usuarios.
+    fuente: mit-602
+  - id: e-fm-ruido
+    tipo: opcion-multiple
+    enunciado: ¿Por qué el ruido del motor de una licuadora molesta menos en FM que en AM?
+    opciones:
+      - texto: El ruido cambia sobre todo la altura de la onda, y la FM guarda el mensaje en la frecuencia
+        correcta: true
+        explicacion: El receptor recorta la altura antes de demodular y se lleva buena parte del ruido.
+      - texto: La licuadora no emite nada en las frecuencias de FM
+        explicacion: El ruido eléctrico puede llegar también a esas frecuencias. La diferencia clave es qué parte de la onda lee el receptor.
+      - texto: La FM transmite siempre con mucha más potencia
+        explicacion: La potencia depende de cada emisora, no de la modulación.
+    fuente: montana-fm
+
+problemas:
+  - id: p-repeticion
+    enunciado: "Escribí en Python puro un canal que invierte cada bit con probabilidad p y comparalo con y sin un código de repetición de 3 bits con voto. Con p = 0,01 vas a medir cerca de 0,0003 de error después de votar. Después probá p = 0,5 y explicá por qué el código ya no sirve. Contá también cuántos bits mandaste por cada bit útil."
+    fuente: mit-602
+    ubicacion: "§5.2"
+    dificultad: basico
+  - id: p-am-python
+    enunciado: "Generá en Python una AM con portadora de 10 kHz, un tono de 500 Hz y muestreo de 100 kHz. Recuperá el tono con valor absoluto y un promedio móvil de 20 muestras (dos períodos de la portadora). Probá con índice 0,5 y 1,5 y describí qué se deforma y por qué."
+    fuente: pauly-am-fm
+    ubicacion: "Lecture 6, Envelope Detection of AM Signals"
+    dificultad: intermedio
+  - id: p-ber
+    enunciado: "Extendé el programa del tema a QPSK (un bit en el eje I y otro en el eje Q, cada eje con ruido independiente) y medí la tasa de error por bit a 0, 4 y 7 dB de Eb/N0. Compará con BPSK y explicá el resultado."
+    fuente: johnson-ber
+    ubicacion: "§6.17"
+    dificultad: avanzado
+
+trivia:
+  - id: q-antena
+    pregunta: Una antena eficiente mide alrededor de un cuarto de la longitud de onda. Para una onda de 300 m, eso es
+    opciones:
+      - { texto: "75 m", correcta: true }
+      - { texto: "300 m" }
+      - { texto: "1200 m" }
+      - { texto: "4 m" }
+    explicacion: Un cuarto de 300 es 75.
+    dificultad: basico
+    fuente: mit-602
+    ubicacion: §14.1
+  - id: q-baudio
+    pregunta: ¿Qué cuenta un baudio?
+    opciones:
+      - { texto: Símbolos por segundo, correcta: true }
+      - { texto: Bits por segundo }
+      - { texto: Bytes por segundo }
+      - { texto: Errores por segundo }
+    explicacion: Coincide con los bits por segundo solo si cada símbolo lleva un bit.
+    dificultad: basico
+    fuente: pysdr-dig
+  - id: q-limitador
+    pregunta: ¿Qué hace el limitador de un receptor de FM?
+    opciones:
+      - { texto: Recorta las variaciones de amplitud, correcta: true }
+      - { texto: Limita el volumen del parlante }
+      - { texto: Fija la frecuencia del oscilador local }
+      - { texto: Reduce la desviación de la emisora }
+    explicacion: La información de FM está en la frecuencia, así que recortar la altura se lleva ruido sin borrar el mensaje.
+    dificultad: intermedio
+    fuente: montana-fm
+  - id: q-eficiencia-am
+    pregunta: En AM con un tono e índice 1, ¿qué fracción de la potencia está en las bandas laterales?
+    opciones:
+      - { texto: Un tercio, correcta: true }
+      - { texto: La mitad }
+      - { texto: Toda }
+      - { texto: Un décimo }
+    explicacion: Es m al cuadrado sobre 2 más m al cuadrado, o sea 1 sobre 3. El resto es portadora.
+    dificultad: avanzado
+    fuente: pauly-am-fm
+    ubicacion: Lecture 6
+  - id: q-qam
+    pregunta: ¿Cuántos bits lleva cada símbolo de 16QAM?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "16" }
+      - { texto: "2" }
+      - { texto: "8" }
+    explicacion: Con 16 símbolos posibles hacen falta 4 bits para elegir uno.
+    dificultad: basico
+    fuente: pysdr-dig
+  - id: q-hamming
+    pregunta: En el código Hamming(7,4), ¿cuántos de cada 7 bits enviados son de datos?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "3" }
+      - { texto: "7" }
+      - { texto: "1" }
+    explicacion: Los otros 3 son de paridad y permiten corregir un error.
+    dificultad: intermedio
+    fuente: pysdr-cod
+  - id: q-ofdm
+    pregunta: ¿Qué técnica reparte los datos en muchas subportadoras ortogonales?
+    opciones:
+      - { texto: OFDM, correcta: true }
+      - { texto: AM de banda lateral única }
+      - { texto: TDMA }
+      - { texto: ASK }
+    explicacion: La usan WiFi y LTE.
+    dificultad: intermedio
+    fuente: pauly-digital

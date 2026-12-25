@@ -22,7 +22,9 @@ interface Props {
 const { tema, area, ejemplo = false } = Astro.props;
 const { Content } = await render(tema.entry);
 const { data, practica } = tema;
-const proyectos = (await cargarCampus()).proyectos.filter((p) => p.data.temas.includes(tema.id));
+const campus = await cargarCampus();
+const tituloDe = (id: string) => campus.temas.find((t) => t.id === id)?.data.titulo;
+const proyectos = campus.proyectos.filter((p) => p.data.temas.includes(tema.id));
 const preguntas = practica.trivia.length;
 const NIVELES = ['basico', 'intermedio', 'avanzado'] as const;
 const NIVEL_TEXTO = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' } as const;
@@ -64,7 +66,7 @@ const indice = [
           {data.prerrequisitos.length > 0 && (
             <p class="meta" style="margin-top:.7rem">
               Antes conviene ver:{' '}
-              {data.prerrequisitos.map((pr, i) => (<>{i > 0 && ', '}<a href={url(`${pr}/`)}>{pr.split('/')[1]!.replace(/-/g, ' ')}</a></>))}
+              {data.prerrequisitos.map((pr, i) => (<>{i > 0 && ', '}<a href={url(`${pr}/`)}>{tituloDe(pr)}</a></>))}
             </p>
           )}
         </header>

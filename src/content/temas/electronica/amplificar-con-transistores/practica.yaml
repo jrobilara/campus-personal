@@ -1,0 +1,178 @@
+tarjetas:
+  - id: t-amp-energia
+    frente: ¿De dónde sale la potencia extra de un amplificador?
+    dorso: De la fuente de alimentación; la señal de entrada solo dirige cuánta pasa.
+    fuente: fiore-semi
+  - id: t-amp-punto-q
+    frente: ¿Qué es el punto Q?
+    dorso: La corriente y la tensión del transistor sin señal, desde donde se mueve en los dos sentidos.
+    fuente: fiore-semi
+  - id: t-amp-recta
+    frente: ¿Qué representa la recta de carga?
+    dorso: Todos los pares de corriente y tensión que permite el circuito externo; el punto de trabajo está sobre ella.
+    fuente: mit-l19
+  - id: t-amp-gm
+    frente: ¿Cómo se calcula la transconductancia de un BJT en su punto de trabajo?
+    dorso: $g_m = I_C / V_T$, con $V_T$ cerca de 26 mV.
+    fuente: fiore-semi
+  - id: t-amp-degeneracion
+    frente: ¿Qué cambia una resistencia de emisor sin puentear?
+    dorso: Baja la ganancia, reduce la distorsión y sube la impedancia de entrada.
+    fuente: fiore-semi
+  - id: t-amp-seguidor
+    frente: ¿Para qué sirve un seguidor de emisor si su ganancia de tensión es casi 1?
+    dorso: Da corriente y baja la impedancia, así una etapa débil puede manejar una carga pesada.
+    fuente: fiore-semi
+  - id: t-amp-diferencial
+    frente: ¿Qué hace un par diferencial?
+    dorso: Amplifica la diferencia entre sus dos entradas y atenúa lo común a las dos.
+    fuente: fiore-opamps
+  - id: t-amp-cruce
+    frente: ¿Qué es la distorsión de cruce?
+    dorso: La zona muerta de la clase B cerca del cero, donde ninguno de los dos transistores conduce.
+    fuente: fiore-semi
+  - id: t-amp-saturacion
+    frente: ¿Qué significa "saturación" en un BJT y en un MOSFET?
+    dorso: En el BJT, prendido a fondo y sin amplificar; en el MOSFET, la zona donde se amplifica.
+    fuente: mit-l9
+
+ejercicios:
+  - id: e-amp-ganancia
+    tipo: numerico
+    enunciado: |
+      Una etapa de emisor común sin degeneración (resistencia de emisor puenteada entera) tiene $I_C = 1$ mA ($r'_e = 26$ Ω), $R_C = 3{,}3$ kΩ y una carga de 10 kΩ acoplada por capacitor. ¿Cuánto vale la ganancia en módulo?
+    respuesta: 95.4
+    tolerancia:
+      relativa: 0.03
+    unidad: ""
+    explicacion: |
+      $r_C = 3300 \parallel 10000 = 2481$ Ω. $|A_v| = 2481/26 = 95{,}4$.
+    erroresComunes:
+      - valor: 126.9
+        explicacion: Te olvidaste la carga. $r_C$ es $R_C$ en paralelo con ella.
+    fuente: fiore-semi
+  - id: e-amp-punto-q
+    tipo: numerico
+    enunciado: |
+      Con 12 V, un divisor de 33 kΩ (arriba) y 10 kΩ (abajo) en la base, $R_E = 1{,}5$ kΩ y $R_C = 3{,}3$ kΩ. Ignorá la corriente de base y usá $V_{BE} = 0{,}7$ V. ¿Qué tensión, en volts, hay en el colector respecto de masa?
+    respuesta: 7.4
+    tolerancia:
+      absoluta: 0.15
+    unidad: V
+    explicacion: |
+      $V_B = 12 \cdot 10/43 = 2{,}79$ V. $I_E = (2{,}79 - 0{,}7)/1500 = 1{,}39$ mA, y $I_C \approx I_E$. $V_C = 12 - 1{,}39 \cdot 3{,}3 = 7{,}40$ V.
+    erroresComunes:
+      - valor: 5.86
+        explicacion: Te saltaste los 0,7 V entre base y emisor.
+      - valor: 4.6
+        explicacion: Esa es la caída en la resistencia de colector. La tensión del colector es la fuente menos esa caída.
+    fuente: fiore-semi
+  - id: e-amp-seguidor
+    tipo: opcion-multiple
+    enunciado: Una señal con impedancia de salida alta tiene que manejar una carga de baja impedancia. ¿Qué etapa intermedia elegís?
+    opciones:
+      - texto: Un seguidor de emisor.
+        correcta: true
+        explicacion: Entrada de alta impedancia, salida de baja y entrega corriente.
+      - texto: Un emisor común con mucha ganancia de tensión.
+        explicacion: Su salida tiene impedancia de unos kiloohms, la carga la aplastaría.
+      - texto: Una resistencia en serie con la carga.
+        explicacion: Solo agrega un divisor y le saca señal a la carga.
+    fuente: fiore-semi
+  - id: e-amp-cadena
+    tipo: ordenar
+    enunciado: En una etapa de emisor común, la tensión de entrada sube un poco. Ordená lo que pasa.
+    pasos:
+      - Sube la tensión entre base y emisor.
+      - Aumenta la corriente de colector.
+      - Crece la caída en la resistencia de colector.
+      - Baja la tensión en el colector.
+    explicacion: La salida se mueve al revés que la entrada, y por eso la ganancia es negativa.
+    fuente: fiore-semi
+  - id: e-amp-clases
+    tipo: emparejar
+    enunciado: Uní cada clase de salida con su rasgo.
+    pares:
+      - { izquierda: Clase A, derecha: Conduce todo el ciclo y calienta aun sin señal }
+      - { izquierda: Clase B, derecha: Cada transistor conduce medio ciclo }
+      - { izquierda: Clase AB, derecha: Pequeña corriente de reposo contra el cruce }
+      - { izquierda: Clase D, derecha: Los transistores trabajan como llaves }
+    explicacion: La diferencia es cuánto tiempo conduce cada transistor y en qué zona.
+    fuente: fiore-semi
+
+problemas:
+  - id: p-amp-ce
+    enunciado: Resolvé problemas de emisor común con carga y con resistencia de degeneración, comparando ganancia e impedancia de entrada.
+    fuente: fiore-semi
+    ubicacion: cap. 7, problemas al final del capítulo
+    dificultad: intermedio
+  - id: p-amp-clase-a
+    enunciado: Calculá la potencia en la carga y el rendimiento de una etapa clase A y compará con el 25 % teórico.
+    fuente: fiore-semi
+    ubicacion: cap. 8, problemas al final del capítulo
+    dificultad: avanzado
+
+trivia:
+  - id: q-amp-energia
+    pregunta: ¿Quién aporta la potencia que entrega un amplificador a la carga?
+    opciones:
+      - { texto: La fuente de alimentación, correcta: true }
+      - { texto: La señal de entrada }
+      - { texto: "El transistor, que la genera" }
+      - { texto: Los capacitores de acople }
+    explicacion: El transistor regula el paso de energía de la fuente; no la crea.
+    dificultad: basico
+    fuente: fiore-semi
+  - id: q-amp-degeneracion
+    pregunta: ¿Qué efecto tiene agregar una resistencia de emisor sin puentear?
+    opciones:
+      - { texto: "Baja la ganancia y también la distorsión", correcta: true }
+      - { texto: "Sube la ganancia y la distorsión" }
+      - { texto: "Sube la ganancia y baja la distorsión" }
+      - { texto: "Baja la impedancia de entrada" }
+    explicacion: Es realimentación local; además sube la impedancia de entrada.
+    dificultad: intermedio
+    fuente: fiore-semi
+    ubicacion: §7.3
+  - id: q-amp-rendimiento
+    pregunta: ¿Cuál es el rendimiento máximo teórico de una etapa clase A con acople RC?
+    opciones:
+      - { texto: 25 %, correcta: true }
+      - { texto: "78,5 %" }
+      - { texto: 100 % }
+      - { texto: 50 % }
+    explicacion: Consume lo mismo con o sin señal, y como mucho un cuarto llega a la carga.
+    dificultad: intermedio
+    fuente: fiore-semi
+    ubicacion: cap. 8
+  - id: q-amp-mosfet-sat
+    pregunta: ¿En qué región se usa un MOSFET para amplificar?
+    opciones:
+      - { texto: Saturación, correcta: true }
+      - { texto: Corte }
+      - { texto: Óhmica }
+      - { texto: Ruptura }
+    explicacion: En el MOSFET la saturación es la zona donde la corriente la fija la compuerta.
+    dificultad: basico
+    fuente: mit-l9
+  - id: q-amp-cruce
+    pregunta: En una salida clase B, ¿qué señales sufren más la distorsión de cruce?
+    opciones:
+      - { texto: Las de poca amplitud, correcta: true }
+      - { texto: Las de mucha amplitud }
+      - { texto: Solo las de frecuencia muy alta }
+      - { texto: Las que tienen componente continua }
+    explicacion: La zona muerta de unos ±0,7 V pesa más cuanto más chica es la señal.
+    dificultad: avanzado
+    fuente: fiore-semi
+    ubicacion: cap. 9
+  - id: q-amp-lm386
+    pregunta: ¿Con qué ganancia de tensión viene un LM386 sin componentes extra entre los pines 1 y 8?
+    opciones:
+      - { texto: "20", correcta: true }
+      - { texto: "200" }
+      - { texto: "1" }
+      - { texto: "2" }
+    explicacion: Trae 20 de fábrica; con componentes entre los pines 1 y 8 llega hasta 200.
+    dificultad: basico
+    fuente: ti-lm386

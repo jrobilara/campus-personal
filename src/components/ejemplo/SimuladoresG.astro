@@ -1,0 +1,12 @@
+---
+// Simuladores de señales y control (PLAN-spec2, parte d), una instancia por modo: la usan sus e2e. Solo se arma en /ejemplo/simuladores-g/.
+import { componentesMdx as C } from '../mdx';
+---
+<div>
+    <C.SimSenal titulo="Señal: convolucion" modo="convolucion" consigna="Movés el cursor de 0 a 9: ¿en qué muestra la salida llega al máximo y por qué dura más que la entrada?" entrada="pulso" largoPulso={5} respuesta="promedio" largoRespuesta={5} />
+    <C.SimSenal titulo="Señal: espectro" modo="espectro" consigna="Subí los armónicos de 9 a 49. ¿El pico de la esquina se achica o solo se angosta?" onda="cuadrada" armonicos={9} />
+    <C.SimSenal titulo="Señal: modulacion" modo="modulacion" consigna="Pasá a FM y buscá el índice donde desaparece la portadora." tipo="am" indice={0.5} />
+    <C.SimSenal titulo="Señal: linea" modo="linea" consigna="Cambiá la carga hasta que toda la potencia llegue. ¿Cuánto vale?" z0={50} cargaOhm={100} />
+    <C.SimControl titulo="Control: lazo" modo="lazo" consigna="Con el lazo cerrado, subí la ganancia. ¿El error llega a cero alguna vez?" lazo="cerrado" kp={4} perturbacion={-10} />
+    <C.SimControl titulo="Control: pid" modo="pid" consigna="Poné ki en cero y mirá dónde se queda. Después subí kp de a poco hasta que empiece a oscilar." kp={3} ki={0.3} kd={0} />
+</div>

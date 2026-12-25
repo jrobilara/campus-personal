@@ -340,8 +340,21 @@ export const propsSimLineaTiempo = z
   });
 
 // SPEC-2. PENDIENTE: las props definitivas las define un anexo del contrato; por ahora, solo consigna y modo.
-export const propsSimSenal = z.strictObject({ ...base, modo: z.string().trim().min(1) });
-export const propsSimControl = z.strictObject({ ...base, modo: z.string().trim().min(1) });
+// PLAN-spec2 (d): señales y control.
+export const propsSimSenal = z
+  .discriminatedUnion('modo', [
+    z.strictObject({ ...base, modo: z.literal('convolucion'), entrada: z.enum(['impulso', 'pulso', 'escalon']).default('pulso'), largoPulso: ent(1, 16).default(5), respuesta: z.enum(['promedio', 'exponencial']).default('promedio'), largoRespuesta: ent(1, 16).default(5), a: num(0.1, 0.95).default(0.8) }),
+    z.strictObject({ ...base, modo: z.literal('espectro'), onda: z.enum(['cuadrada', 'triangular', 'diente']).default('cuadrada'), armonicos: ent(1, 49).default(9), frecuencia: num(1, 20000).default(50) }),
+    z.strictObject({ ...base, modo: z.literal('modulacion'), tipo: z.enum(['am', 'fm']).default('am'), indice: num(0, 8).default(0.5), portadoraKhz: num(100, 2000).default(1000), moduladoraKhz: num(0.1, 20).default(5) }),
+    z.strictObject({ ...base, modo: z.literal('linea'), z0: num(10, 600).default(50), cargaOhm: num(0, 10000).nullable().default(100), frecuenciaMhz: num(1, 3000).default(100), largoM: num(0.01, 100).default(1), factorVelocidad: num(0.5, 1).default(0.66) }),
+  ])
+  .superRefine((p, ctx) => {
+    if (p.modo === 'modulacion' && p.tipo === 'am' && p.indice > 2) ctx.addIssue({ code: 'custom', path: ['indice'], message: 'en AM el índice llega hasta 2 (con más de 1 ya hay sobremodulación)' });
+  });
+export const propsSimControl = z.discriminatedUnion('modo', [
+  z.strictObject({ ...base, modo: z.literal('lazo'), lazo: z.enum(['abierto', 'cerrado']).default('cerrado'), kp: num(0.1, 50).default(4), gananciaPlanta: num(0.1, 10).default(1), tauS: num(1, 60).default(10), referencia: num(0, 100).default(50), perturbacion: num(-20, 20).default(-10) }),
+  z.strictObject({ ...base, modo: z.literal('pid'), kp: num(0, 20).default(3), ki: num(0, 5).default(0.3), kd: num(0, 10).default(0), gananciaPlanta: num(0.1, 10).default(1), tauS: num(1, 20).default(10), retardoS: num(0, 5).default(2), limite: num(1, 20).default(10), antiWindup: z.boolean().default(true) }),
+]);
 
 export const ESQUEMAS_SIMULADORES = {
   SimFuncion: propsSimFuncion,

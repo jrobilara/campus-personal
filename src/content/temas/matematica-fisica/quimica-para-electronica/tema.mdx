@@ -1,0 +1,260 @@
+---
+titulo: "Química para electrónica: enlaces, pilas y corrosión"
+area: matematica-fisica
+orden: 12
+resumen: "Por qué el cobre conduce y el vidrio no, de dónde sale la tensión de una pila, por qué dos metales juntos se corroen y qué pasa de verdad cuando soldás."
+materias:
+  - carrera: ing-electronica
+    codigo: "E10"
+    nombre: Química General
+prerrequisitos:
+  - electronica/ohm-y-kirchhoff
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: openstax-quim
+    tipo: libro
+    autor: "OpenStax (Flowers, Theopold, Langley y Robinson)"
+    titulo: "Chemistry 2e"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§7.1, §7.3, §10.5, §17.2, §17.3, §17.5, §17.6 y §17.7"
+    url: https://openstax.org/books/chemistry-2e/pages/17-2-galvanic-cells
+  - id: openstax-up2
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 2"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§9.3, Resistivity and Resistance"
+    url: https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance
+  - id: nasa-galv
+    tipo: doc-oficial
+    autor: "NASA, Kennedy Space Center"
+    titulo: "Forms of Corrosion"
+    ubicacion: "Galvanic Corrosion"
+    url: https://public.ksc.nasa.gov/corrosion/forms-of-corrosion/
+  - id: nasa-flux
+    tipo: doc-oficial
+    autor: "NASA"
+    titulo: "NASA-STD-8739.3, Soldered Electrical Connections"
+    edicion: "diciembre de 1997"
+    ubicacion: "glosario, Flux"
+    url: https://nepp.nasa.gov/docuploads/06AA01BA-FC7E-4094-AE829CE371A7B05D/NASA-STD-8739.3.pdf
+  - id: nist-soldadura
+    tipo: doc-oficial
+    autor: "R. J. Fields, S. R. Low III y G. K. Lucey (NIST)"
+    titulo: "Physical and Mechanical Properties of Intermetallic Compounds Commonly Found in Solder Joints"
+    edicion: "1991"
+    url: https://www.metallurgy.nist.gov/mechanical_properties/solder_paper.html
+  - id: indium-flux
+    tipo: doc-oficial
+    autor: "Indium Corporation"
+    titulo: "Soldering 101"
+    ubicacion: "tipos de flux"
+    url: https://assets.testequity.com/te1/Documents/ARTICLE_LIBRARY/Indium%20-%20Soldering%20101.pdf
+  - id: hse-humo
+    tipo: doc-oficial
+    autor: "Health and Safety Executive (Reino Unido)"
+    titulo: "Controlling health risks from rosin (colophony)-based solder flux fume (INDG249)"
+    url: https://www.hse.gov.uk/pubns/indg249.pdf
+  - id: energizer-manual
+    tipo: doc-oficial
+    autor: Energizer
+    titulo: "Alkaline Manganese Dioxide Handbook"
+    edicion: "2018"
+    url: https://data.energizer.com/pdfs/alkaline_appman.pdf
+  - id: energizer-faq
+    tipo: doc-oficial
+    autor: Energizer
+    titulo: "Non-Rechargeable Batteries, Frequently Asked Questions"
+    edicion: "versión 6.2, 2012"
+    ubicacion: "preguntas 3, 8, 13 y 18"
+    url: https://data.energizer.com/pdfs/non-rechargeable_faq.pdf
+  - id: ley-pilas
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 26.184, Energía eléctrica portátil (texto original)"
+    ubicacion: "arts. 1 y 2"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-26184-123408/texto
+  - id: inti-pilas
+    tipo: doc-oficial
+    autor: "P. Cruz y otros (INTI)"
+    titulo: "Guía de gestión integral de pilas y baterías en desuso"
+    edicion: "1.ª ed., 2022"
+    ubicacion: "§5.6"
+    url: https://www.inti.gob.ar/assets/uploads/files/ambiente/Guia-de-gestion-integral-PILAS-y-BATERIAS-EN-DESUSO.pdf
+  - id: goodisman
+    tipo: articulo
+    autor: "Jerry Goodisman"
+    titulo: "Observations on Lemon Cells"
+    edicion: "Journal of Chemical Education 78(4), 2001"
+    ubicacion: "introducción, Table 1 y Discussion"
+    url: https://surface.syr.edu/che/2
+    academica: true
+  - id: duracell-faq
+    tipo: doc-oficial
+    autor: Duracell
+    titulo: "Frequently Asked Questions"
+    ubicacion: "How do I clean up after a battery leak?"
+    url: https://duracell.com/faq
+  - id: usfa-litio
+    tipo: doc-oficial
+    autor: "U.S. Fire Administration"
+    titulo: "Lithium-Ion Batteries: Everyday Convenience, Hidden Fire Risks"
+    url: https://www.usfa.fema.gov/blog/lithium-ion-batteries/
+  - id: epa-pilas
+    tipo: doc-oficial
+    autor: "U.S. Environmental Protection Agency"
+    titulo: "Used Household Batteries"
+    ubicacion: "Handling precautions"
+    url: https://www.epa.gov/recycle/used-household-batteries
+  - id: mit-ehs
+    tipo: doc-oficial
+    autor: "MIT Environment, Health and Safety"
+    titulo: "EHS-0167, Soldering Safety and Health Guidelines"
+    edicion: "rev. 1.0, revisada en 2020"
+    ubicacion: "§3.1 y §3.3"
+    url: https://ehs.mit.edu/wp-content/uploads/EHS-0167.pdf
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="La linterna que guardaste con las pilas puestas">
+
+Sacás la linterna del cajón después de dos años. Adentro hay una costra blanca alrededor de las pilas y un resorte con manchas verdes. No prende. Nadie la usó en todo ese tiempo.
+
+Sin embargo, ahí adentro pasaron reacciones químicas. ¿Qué es lo que se mueve en una pila, por qué se derrama y por qué dos metales juntos, con un poco de humedad, se comen uno al otro?
+
+</CasoReal>
+
+<Intuicion>
+
+Todo metal, aislante o semiconductor es un montón de átomos, y lo que decide cómo conduce es qué hacen los **electrones de valencia**, los de la capa de más afuera.
+
+Para comparar materiales sin que importe la forma de la pieza se usa la **resistividad** $\rho$, en Ω·m. Un cable de largo $L$ y sección $A$ tiene una resistencia $R = \rho L / A$<Cita f="openstax-up2" loc="§9.3" />: más largo, más resistencia; más grueso, menos.
+
+<SimEscala
+  consigna="¿Cuántas veces más resistivo es el silicio puro que el cobre? ¿Y el vidrio que el silicio?"
+  titulo="Resistividad de materiales"
+  unidad="Ω·m"
+  items={[
+    { nombre: "Plata", valor: 1.59e-8, f: "openstax-up2" },
+    { nombre: "Cobre", valor: 1.68e-8, f: "openstax-up2" },
+    { nombre: "Aluminio", valor: 2.65e-8, f: "openstax-up2" },
+    { nombre: "Nicromo", valor: 1e-6, f: "openstax-up2" },
+    { nombre: "Carbono puro", valor: 3.5e-5, f: "openstax-up2" },
+    { nombre: "Germanio puro", valor: 0.6, f: "openstax-up2" },
+    { nombre: "Silicio puro", valor: 2300, f: "openstax-up2" },
+    { nombre: "Vidrio (desde)", valor: 1e9, f: "openstax-up2", nota: "Entre mil millones y cien billones" }
+  ]}
+/>
+
+Hay tres formas principales de unión:
+
+| Enlace | Qué pasa con los electrones | Conduce |
+|---|---|---|
+| **Metálico** | quedan sueltos, como un "mar" compartido por todos | sí, bien |
+| **Covalente** | cada par de átomos comparte electrones fijos en ese lugar | en general no; el grafito sí |
+| **Iónico** | un átomo se los da a otro y quedan iones que se atraen | sólido no; fundido o disuelto sí |
+
+<Cita f="openstax-quim" loc="§7.1, §7.3 y §10.5" />. En el cobre hay electrones libres que se corren con un campo. En la sal seca los iones están trabados; en agua salada se mueven, y ahí **la corriente la llevan iones**. El silicio, covalente, es un caso intermedio (semiconductor) que da para otro tema.
+
+<Analogia titulo="Una cinta que pasa pelotas">
+
+Una pila es como una persona que quiere tirar pelotas (electrones) y otra que las quiere agarrar, separadas por una pared. Las pelotas solo pueden ir por el pasillo de afuera (el cable), y ahí hacen trabajo. La analogía se queda corta en que, mientras tanto, por adentro tienen que moverse otras cosas (los iones) para que no se acumule carga de un solo lado.
+
+</Analogia>
+
+Eso es una **celda galvánica**: dos materiales distintos, un **electrolito** (algo que conduce con iones) y un circuito afuera<Cita f="openstax-quim" loc="§17.2" />. En una pila de limón, lo que se gasta para dar energía es el zinc; el jugo conduce y además pone los iones H⁺ del ácido, que son los que reciben los electrones sobre el cobre<Cita f="goodisman" />.
+
+</Intuicion>
+
+<Formal>
+
+### Oxidar y reducir
+
+**Oxidar** es perder electrones; **reducir** es ganarlos. Van siempre juntas (**redox**). El **ánodo** es el electrodo donde ocurre la oxidación y el **cátodo** donde ocurre la reducción<Cita f="openstax-quim" loc="§17.2" />.
+
+En una celda que entrega energía, el ánodo es el polo negativo. En una celda a la que se le mete corriente desde afuera (**electrólisis**, o una batería cargando) la oxidación sigue siendo en el ánodo, pero ese polo es el **positivo**<Cita f="openstax-quim" loc="§17.7" />.
+
+### De dónde sale la tensión
+
+Cada material tiene un **potencial estándar de reducción** $E^\circ$, medido contra una referencia. La tensión de la celda es<Cita f="openstax-quim" loc="§17.3" />:
+
+<Formula nombre="Potencial de la celda" tex="E^\circ_{\text{celda}} = E^\circ_{\text{cátodo}} - E^\circ_{\text{ánodo}}">
+
+Valores en condiciones estándar (soluciones 1 M, 25 °C).
+
+</Formula>
+
+| Par | $E^\circ$ |
+|---|---|
+| Ag⁺/Ag | +0,80 V |
+| Cu²⁺/Cu | +0,34 V |
+| Pb²⁺/Pb | −0,13 V |
+| Sn²⁺/Sn | −0,14 V |
+| Fe²⁺/Fe | −0,45 V |
+| Zn²⁺/Zn | −0,76 V |
+| Al³⁺/Al | −1,66 V |
+
+Con zinc y cobre, cada uno en una solución con sus iones: $0{,}34 - (-0{,}76) = 1{,}10$ V. La pila de limón es otra celda: en el jugo no hay iones de cobre, la reacción es $\text{Zn} + 2\text{H}^+ \to \text{Zn}^{2+} + \text{H}_2$ y el cobre solo hace de contacto<Cita f="goodisman" />. Por eso no le corresponde ese 1,10 V; en la práctica suele dar cerca de 0,9 V<Cita f="goodisman" />.
+
+La **tensión** depende de qué materiales son. La **capacidad**, de cuánto hay: más material, más carga. Por eso una pila seca D y una AAA dan lo mismo, unos 1,5 V, y la grande dura más<Cita f="openstax-quim" loc="§17.5" />. Eso es con la pila nueva: a medida que se gasta, y mientras entrega corriente, la tensión baja. Una alcalina suele usarse entre 1,6 V y 0,9 V<Cita f="energizer-manual" />. Ejemplo: 1 g de zinc que entrega 2 electrones por átomo da, en el ideal, $\frac{1}{65{,}38} \times 2 \times 96485 = 2951$ C, o sea 820 mAh.
+
+### Pila alcalina e ion-litio
+
+La **alcalina** usa zinc (ánodo) y dióxido de manganeso (cátodo), con hidróxido de potasio como electrolito. Es propensa a perder ese electrolito, así que conviene sacarla si el aparato va a quedar guardado<Cita f="openstax-quim" loc="§17.5" />. La costra blanca de una linterna guardada así suele ser resto de ese electrolito ya seco (criterio de oficio): tratala como si fuera el líquido. Es muy cáustico. Si cae en la piel, enjuagá con mucha agua durante 15 minutos y consultá a un médico<Cita f="energizer-faq" loc="pregunta 13" />. Si entra en los ojos, enjuagalos con agua corriente al menos 15 minutos y buscá atención médica ya<Cita f="duracell-faq" />.
+
+Para limpiar el aparato, si las pilas eran alcalinas o recargables de níquel (con litio no: dejalo como está y consultá al fabricante; criterio de oficio)<Cita f="duracell-faq" loc="How do I clean up after a battery leak?" />:
+
+1. Trabajá en un lugar ventilado, con guantes y anteojos.
+2. Sacá las pilas y limpiá los contactos con un hisopo o un cepillo de dientes apenas mojado en vinagre mezclado con agua en partes iguales.
+3. Dejá que el aparato se seque del todo antes de poner pilas nuevas.
+
+El vinagre es solo para los contactos: en la piel y en los ojos va agua, nunca vinagre. No rasques en seco ni soples el polvo, no te toques la cara, y tirá el hisopo o el cepillo (criterio de oficio).
+
+El riesgo sube si se la carga, se mezclan pilas nuevas con usadas o de distinta química, se la golpea, se la calienta o se la descarga hasta el fondo<Cita f="energizer-faq" loc="pregunta 13" />. Además, toda alcalina genera algo de hidrógeno, y en una caja estanca (una linterna de buceo) puede juntarse y formar con el aire una mezcla explosiva<Cita f="energizer-manual" />.
+
+La **ion-litio** es recargable porque la reacción se invierte: iones de litio van y vienen entre un electrodo de grafito y uno de óxido (por ejemplo, de cobalto), y la celda da unos 3,7 V<Cita f="openstax-quim" loc="§17.5" />. Cómo se comparan por Wh, ciclos y costo está en [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/).
+
+<Ojo titulo="Con pilas y baterías, nada de experimentos">
+
+No abras ni perfores ninguna pila o batería<Cita f="energizer-manual" />, no le sueldes cables encima, porque el calor puede hacerla perder, reventar o prenderse (usá un portapilas; criterio de oficio), no la puentees<Cita f="energizer-faq" loc="pregunta 8" />, y no recargues la que no diga «recargable»: aumenta mucho el riesgo de derrame y rotura<Cita f="energizer-faq" loc="pregunta 3" />. Hay pilas de litio que **no** se recargan<Cita f="energizer-faq" loc="pregunta 18" />, como muchas de botón (criterio de oficio). Una batería de litio recargable va solo con un cargador aprobado para ella<Cita f="energizer-faq" loc="pregunta 3" />. Si está hinchada o perforada, dejá de usarla<Cita f="usfa-litio" />; lo mismo si se golpeó o se calienta (criterio de oficio). Si silba, humea o se prende, salí del lugar, avisá y llamá a los bomberos, sin agarrarla (criterio de oficio; el detalle está en [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/)).
+
+</Ojo>
+
+### Corrosión
+
+La herrumbre es una celda en la superficie del hierro, con oxígeno y agua<Cita f="openstax-quim" loc="§17.6" />. Con dos metales distintos se llama **corrosión galvánica** y necesita las dos cosas: contacto eléctrico entre ellos y un electrolito (agua con sales, condensación). El más "activo" hace de ánodo y se come. Cuál es se mira en la **serie galvánica** del ambiente, medida con los metales reales, que no siempre coincide con la tabla de arriba: en agua de mar el zinc queda más activo que el aluminio<Cita f="nasa-galv" />. Por eso un aluminio atornillado con acero en un lugar húmedo es mala idea. Se evita aislando, eligiendo metales parecidos o dejando todo seco<Cita f="nasa-galv" />.
+
+La idea también se usa a favor. El **galvanizado** cubre el acero con zinc, que se oxida primero; un **ánodo de sacrificio** hace lo mismo en un tanque enterrado<Cita f="openstax-quim" loc="§17.6" />. La pátina verde de la Estatua de la Libertad es cobre corroído que, a diferencia de la herrumbre, protege lo de abajo<Cita f="openstax-quim" loc="§17.6" />. Si el resorte de tu linterna tiene cobre, el verde puede ser algo parecido; sin analizarlo no se sabe.
+
+### Electrólisis y metalizado
+
+Metiendo corriente se fuerza una reacción que sola no ocurre. En el **metalizado**, el objeto es el cátodo y sobre él se deposita metal<Cita f="openstax-quim" loc="§17.7" />. La carga es $Q = I\,t$ y los moles de electrones son $Q/96485$<Cita f="openstax-quim" loc="§17.7" />. Con 0,5 A durante 10 minutos sobre cobre (2 electrones por átomo): $300 / 96485 = 3{,}11$ milimoles de electrones, 1,55 de cobre, unos 99 mg.
+
+### Soldar
+
+Soldar no es pegar con metal fundido sin más. El **flux** saca los óxidos de la superficie y ayuda a que se forme una capa de **compuesto intermetálico** entre la soldadura y el metal<Cita f="nasa-flux" />. En una unión de estaño sobre cobre aparecen compuestos como Cu₆Sn₅ y Cu₃Sn, una capa de pocos micrones que sostiene la unión y que, si engorda con el tiempo, puede volverla menos confiable<Cita f="nist-soldadura" />.
+
+¿Limpiar los restos de flux? Depende del tipo<Cita f="indium-flux" />:
+
+| Flux | Qué hacer |
+|---|---|
+| "No-clean" | el resto no conduce ni corroe: se puede dejar, si se calentó bien; el flux que quedó sin calentar se limpia (criterio de oficio) |
+| Resina activada suave (RMA) | conviene limpiar |
+| Soluble en agua | hay que limpiar |
+
+Antes de soldar, con la placa sin alimentación:
+
+- **Humo:** el del flux de resina puede causar asma. Soldá con buena ventilación o extracción y sin poner la cara sobre el humo<Cita f="hse-humo" />.
+- **Plomo:** preferí estaño sin plomo y lavate las manos con agua y jabón al terminar, antes de comer o de fumar; limpiá la mesa con un papel húmedo<Cita f="mit-ehs" loc="§3.3" />.
+- **Quemaduras y ojos:** usá anteojos, porque el estaño fundido salpica. No toques la punta ni la resistencia del soldador, sostené los cables con pinzas, dejalo siempre en su soporte, desenchufalo al terminar y esperá un par de minutos antes de tocar lo soldado<Cita f="mit-ehs" loc="§3.3" />.
+
+Más sobre el armado, en [del esquema a la placa](/campus-personal/electronica/del-esquema-a-la-placa/).
+
+### Qué hacer con las pilas gastadas
+
+La ley 26.184 **no** dice que esté prohibido tirarlas: limita el mercurio (0,0005 % en peso), el cadmio (0,015 %) y el plomo (0,200 %) de las pilas primarias de carbón-zinc y alcalinas que se fabrican, importan y venden<Cita f="ley-pilas" loc="arts. 1 y 2" />. La guía del INTI dice que la disposición final de pilas y baterías solo puede hacerse en sitios registrados y habilitados<Cita f="inti-pilas" loc="§5.6" />. Juntalas aparte y tapá los bornes con cinta aislante (en las de botón, envolvé toda la pila) o poné cada una en su bolsita<Cita f="epa-pilas" />: sueltas, con llaves, monedas u otras pilas, pueden hacer cortocircuito y calentarse<Cita f="energizer-faq" loc="pregunta 8" />. Guardalas lejos de los chicos: si uno se traga una de botón, o sospechás que lo hizo, andá a una guardia ya, sin esperar síntomas (criterio de oficio). Preguntá en tu municipio dónde las reciben. Una de litio hinchada, golpeada o perforada no va con las demás: pedile instrucciones al fabricante<Cita f="epa-pilas" loc="Handling precautions" /> y mirá [almacenamiento de energía](/campus-personal/energia/almacenamiento-de-energia/).
+
+</Formal>

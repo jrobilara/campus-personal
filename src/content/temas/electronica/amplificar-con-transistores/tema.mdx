@@ -1,0 +1,223 @@
+---
+titulo: "Amplificar con transistores"
+area: electronica
+orden: 15
+resumen: Punto de trabajo, recta de carga y pequeña señal, para que una señal débil salga más grande y sin deformarse. Emisor común, seguidor, clases de salida y realimentación.
+materias:
+  - carrera: ing-electronica
+    codigo: E19
+    nombre: Electrónica Aplicada
+  - carrera: ing-electronica
+    codigo: E32
+    nombre: Electrónica Aplicada III
+prerrequisitos: [electronica/transistores-como-llave, electronica/amplificadores-operacionales]
+nivel: avanzado
+minutos: 40
+fuentes:
+  - id: fiore-semi
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Semiconductor Devices: Theory and Application"
+    edicion: 2.ª ed., versión 2.0.10, 2026 (libro abierto)
+    ubicacion: "caps. 5 a 9 y 14"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+  - id: fiore-opamps
+    tipo: libro
+    autor: James M. Fiore
+    titulo: "Operational Amplifiers and Linear Integrated Circuits: Theory and Application"
+    edicion: 3.ª ed., versión 3.2.11, 2024 (libro abierto)
+    ubicacion: "cap. 1, §1.6, el amplificador diferencial y el espejo de corriente"
+    url: https://www2.mvcc.edu/users/faculty/jfiore/books/OperationalAmplifiersAndLinearICs_3E.pdf
+  - id: mit-l9
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012 Microelectronic Devices and Circuits, clase 9, el MOSFET"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec09/
+    edicion: Spring 2009
+    ubicacion: "región de saturación del MOSFET"
+    academica: true
+  - id: mit-l19
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "6.012, clase 19, amplificador de fuente común"
+    url: https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/resources/mit6_012s09_lec19/
+    edicion: Spring 2009
+    ubicacion: "punto de trabajo, ganancia de pequeña señal y efecto de la carga"
+    academica: true
+  - id: onsemi-3904
+    tipo: doc-oficial
+    autor: onsemi
+    titulo: Hoja de datos 2N3903 y 2N3904
+    url: https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf
+    ubicacion: "ganancia de corriente continua h_FE"
+  - id: ti-lm386
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: "Hoja de datos LM386, amplificador de audio de baja tensión"
+    url: https://www.ti.com/lit/ds/symlink/lm386.pdf
+    edicion: SNAS545D, rev. 2023
+    ubicacion: "características, ganancia y aplicación típica"
+  - id: astrom-murray
+    tipo: libro
+    autor: K. J. Åström y R. M. Murray
+    titulo: Feedback Systems
+    edicion: "1.ª ed., versión electrónica de febrero de 2009"
+    ubicacion: "§1.4, propiedades de la realimentación"
+    url: https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-complete_22Feb09.pdf
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="Un transistor, un parlante y casi silencio">
+
+Tenés un parlante suelto de 8 Ω y el celular con la salida de auriculares. Conectado directo, apenas se oye. Armás con pilas una etapa de un transistor, colgás el parlante del colector a través de un capacitor y esperás que suene fuerte. Sale un susurro, y encima deformado.
+
+El circuito no está roto. Le faltan dos cosas: entender en qué punto está "parado" el transistor antes de que llegue la música, y qué pasa cuando le colgás una carga de 8 Ω.
+
+¿Cómo se consigue que una señal chica salga grande y parecida a la original?
+
+</CasoReal>
+
+<Intuicion>
+
+Un transistor como amplificador **no fabrica energía**: la pone la fuente. La señal chica solo dirige cuánta de esa energía pasa y cuándo.
+
+<Analogia titulo="El volante y el motor">
+
+Girar el volante con dirección asistida cuesta poco y mueve ruedas pesadas. La fuerza sale del motor, no de tus brazos; vos solo marcás el movimiento. Falla en que el transistor no responde de forma pareja: cuanto más lejos te vas del punto de partida, más cambia la "relación de dirección".
+
+</Analogia>
+
+Antes de la música, el transistor tiene que estar **a medio camino**, ni apagado ni del todo prendido, para poder moverse en los dos sentidos. Ese es el **punto Q** (de *quiescent*, en reposo).
+
+<Analogia titulo="La hamaca">
+
+Para que una hamaca oscile hacia adelante y hacia atrás, tiene que estar colgada en el medio. Si la atás contra un extremo, cada empujón se choca: la mitad del movimiento desaparece. Ese choque es el **recorte** (*clipping*).
+
+</Analogia>
+
+<SimSemiconductor
+  modo="mosfet"
+  consigna="Con la puerta en 3 V anotá Vds. Pasala a 2,9 y a 3,1 V: ¿cuántos volts cambia la salida por cada volt de entrada?"
+  tensionPuerta={3}
+  tensionUmbral={2}
+  k={0.02}
+  tensionFuente={9}
+  resistencia={470}
+/>
+
+La salida pasa de 5,19 a 3,31 V: unos 9,4 V de cambio por cada volt de entrada, y **al revés** (sube la entrada, baja la salida). La recta que ves en el gráfico es la **recta de carga**: todos los pares de corriente y tensión que la resistencia permite. El punto Q es donde esa recta se cruza con la curva del transistor. El simulador lo llama "a medio abrir" y te advierte que ahí no hay que quedarse; como llave, es cierto. Para amplificar, es justo donde querés estar.
+
+El otro tema es **polarizar**, es decir, fijar ese punto con resistencias. La base se suele alimentar con un divisor, y la base misma le saca corriente al divisor:
+
+<SimCircuito
+  modo="divisor"
+  consigna="Este divisor alimenta la base de un transistor. Apagá la carga y prendela: ¿cuánto baja la tensión? Después probá 10 kΩ."
+  tension={9}
+  r1={47000}
+  r2={10000}
+  carga={100000}
+/>
+
+Sin carga da 1,58 V. Con 100 kΩ (parecido a lo que "se ve" desde la base de este ejemplo) baja a 1,46 V, poco. Con 10 kΩ se cae a 0,87 V: un divisor así ya no fija nada.
+
+<Ojo titulo="La ganancia se mide con la carga puesta">
+
+Una etapa que "tiene ganancia 145" en el papel, con un parlante de 8 Ω colgado puede tener ganancia menor que 1. Es lo que pasó en el caso.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Polarizar sin depender de β
+
+La relación entre corriente de colector y de base, $\beta$ (o $h_{FE}$ en la hoja), varía muchísimo entre piezas. En el 2N3904, a 10 mA va de 100 a 300 (a 1 mA la hoja baja el mínimo a 70)<Cita f="onsemi-3904" />.
+
+**Forma frágil:** una sola resistencia de 1,2 MΩ desde los 9 V a la base. La corriente de base es $(9-0{,}7)/1{,}2\,M\Omega = 6{,}9$ µA y $I_C = \beta I_B$. Con un colector de 4,7 kΩ:
+
+| $\beta$ | $I_C$ | $V_C$ que sale |
+|---|---|---|
+| 100 | 0,69 mA | 5,7 V |
+| 300 | 2,1 mA | no llega: el transistor satura |
+
+**Forma firme:** divisor de 47 kΩ y 10 kΩ en la base y una resistencia de 1 kΩ en el emisor. La del emisor se corrige sola: si la corriente sube, sube la tensión del emisor, queda menos tensión entre base y emisor y la corriente vuelve<Cita f="fiore-semi" loc="§5.4 y §5.5, Emitter Feedback Bias" />. Para la cuenta, el divisor se reemplaza por algo que desde la base se ve igual: una fuente de 1,58 V (su salida sin carga) en serie con 8,2 kΩ (47 kΩ en paralelo con 10 kΩ). Es su **equivalente de Thévenin**. Con $V_{BE} = 0{,}7$ V la corriente de emisor es $I_E \approx (1{,}58 - 0{,}7)/(1000 + 8200/\beta)$: la $\beta$ solo pesa en el término chico. La de colector es apenas menor, y queda entre 0,80 mA ($\beta = 100$) y 0,85 mA ($\beta = 300$). El colector queda cerca de 5,2 V, en el medio.
+
+### Pequeña señal: la recta tangente
+
+Alrededor del punto Q, la curva exponencial del transistor se parece a una recta: su pendiente es la **transconductancia** $g_m$, cuánta corriente de colector cambia por cada volt entre base y emisor.
+
+<Formula nombre="Transconductancia del BJT" tex="g_m = \frac{I_C}{V_T}, \qquad r'_e = \frac{1}{g_m} \approx \frac{26\ \text{mV}}{I_C}">
+
+$r'_e$ es la resistencia que la juntura base-emisor le muestra a la señal, vista desde el emisor. $g_m$ va en siemens: 31 mS son 31 mA por volt. $V_T = kT/q$, unos 26 mV a temperatura ambiente<Cita f="fiore-semi" loc="cap. 7, ec. 7.3" />.
+
+</Formula>
+
+Con $I_C = 0{,}8$ mA: $r'_e = 32{,}5$ Ω y $g_m = 31$ mS.
+
+**Solo vale con señales chicas.** Como la corriente sigue una exponencial, 10 mV de subida entre base y emisor la multiplican por 1,47, y 10 mV de bajada la multiplican por 0,68: sube un 47 % y baja un 32 %. La onda sale asimétrica.
+
+### Emisor común
+
+La señal entra por la base y sale por el colector, invertida<Cita f="fiore-semi" loc="§7.3" />. Los capacitores de acople dejan pasar la señal y cortan la continua, así no se corre el punto Q.
+
+<Formula nombre="Ganancia de emisor común" tex="A_v = -\frac{r_C}{r'_e + r_E}">
+
+$r_C$ es la resistencia de colector **en paralelo con la carga**, y $r_E$ la parte de la resistencia de emisor que no está puenteada con un capacitor<Cita f="fiore-semi" loc="§7.3, ec. 7.4" />. Con $r_E = 0$ es $-g_m r_C$, despreciando la resistencia de salida del propio transistor.
+
+</Formula>
+
+Para la señal, la resistencia de 1 kΩ del emisor se puentea con un capacitor grande, por ejemplo un electrolítico de **470 µF** con la pata + en el emisor (columna «sin $r_E$»); en la columna de 100 Ω se parte en 100 + 900 Ω y se puentea solo la de 900 Ω. La cuenta del capacitor: tiene que valer poco al lado de $r'_e$. Con 470 µF la reactancia $1/(2\pi f C)$ es 3,4 Ω a 100 Hz, contra 32,5 Ω, y 17 Ω a 20 Hz, donde la ganancia cae alrededor de 1 dB. Sin ese capacitor, con el 1 kΩ entero, la ganancia sin carga sería apenas $-4700/1032{,}5 \approx -4{,}5$.
+
+Con $R_C = 4{,}7$ kΩ y $r'_e = 32{,}5$ Ω:
+
+| Qué cuelga | $r_C$ | Ganancia, sin $r_E$ | Con $r_E = 100$ Ω |
+|---|---|---|---|
+| Nada | 4700 Ω | −145 | −35 |
+| 10 kΩ | 3197 Ω | −98 | −24 |
+| 8 Ω (parlante) | 7,99 Ω | −0,25 | −0,06 |
+
+La última fila es el caso: la carga de 8 Ω aplasta el colector. Y también explica la deformación. Cuando la señal apaga el transistor, la corriente solo puede bajar los 0,8 mA que tenía en reposo: sobre 8 Ω son 6,4 mV, y ahí la onda se recorta. Además, un celular entrega cientos de milivolts (criterio de oficio), muy por encima de los 10 mV en los que la curva todavía parece una recta. Hace falta una etapa que entregue corriente, y es lo que viene más abajo. Lo mismo vale en MOSFET: cualquier carga baja la ganancia sin carga<Cita f="mit-l19" loc="efecto de la carga" />.
+
+Dejar parte de la resistencia de emisor sin puentear es la **degeneración**: baja la ganancia, pero la hace depender más de resistencias y menos de $r'_e$, reduce la distorsión y sube la impedancia de entrada<Cita f="fiore-semi" loc="§7.3, resistencia de degeneración" />. Es realimentación a escala de una sola etapa.
+
+### Impedancias y etapas en cadena
+
+La **impedancia de entrada** es la resistencia que la etapa le muestra a la señal que llega: cuanto más **baja**, más carga a la etapa anterior. Vale el divisor en paralelo con $\beta(r'_e + r_E)$<Cita f="fiore-semi" loc="§7.3, ecs. 7.5 y 7.6" />. Sin degeneración y con $\beta = 100$ son unos 2,3 kΩ. La **de salida** del emisor común es aproximadamente $R_C$, 4,7 kΩ. Si conectás dos etapas iguales, la segunda forma un divisor con la salida de la primera y le llega solo un tercio ($2{,}3/(4{,}7+2{,}3)$). Por eso las ganancias no se multiplican sin mirar.
+
+### El seguidor: ganancia 1 y sirve igual
+
+En **colector común** la salida se toma del emisor. La ganancia de tensión es casi 1 y no invierte, pero tiene impedancia de entrada alta y de salida baja<Cita f="fiore-semi" loc="§7.4" />. Entrega corriente: se pone entre una etapa que no puede empujar y una carga pesada, como un parlante.
+
+### Par diferencial y espejo de corriente
+
+Dos transistores que comparten una misma corriente de cola (*tail*) forman un **par diferencial**: amplifica la diferencia entre sus dos entradas y atenúa lo que es común a ambas<Cita f="fiore-opamps" loc="§1.6" />. Es la entrada de un operacional. La corriente de cola suele fijarse con un **espejo de corriente**: un transistor conectado como diodo y otro igual, que copia su corriente<Cita f="fiore-opamps" loc="§1.6, espejo de corriente" />. Funciona bien cuando los dos son muy parecidos, como dentro de un chip.
+
+### Clases de salida
+
+| Clase | Qué conduce cada transistor | Rendimiento máximo teórico | Costo |
+|---|---|---|---|
+| A | todo el ciclo | 25 % con acople RC | calienta más sin señal<Cita f="fiore-semi" loc="cap. 8" /> |
+| B | medio ciclo cada uno | 78,5 % | distorsión de cruce<Cita f="fiore-semi" loc="cap. 9" /> |
+| AB | un poco más de medio | entre A y B | un poco de consumo en reposo |
+| D | actúa como llave | tiende a 100 % con piezas ideales | más circuito, con modulación y filtro<Cita f="fiore-semi" loc="cap. 14" /> |
+
+En clase B pura, los dos transistores no conducen hasta que la señal supera unos ±0,7 V, y esa zona muerta deforma sobre todo las señales chicas<Cita f="fiore-semi" loc="cap. 9, distorsión de cruce" />. La clase AB la corrige dándoles una corriente de reposo chica, típicamente con dos diodos, que imitan la juntura base-emisor mejor que un par de resistencias<Cita f="fiore-semi" loc="cap. 9, clase AB" />. No es un detalle: un transistor bipolar caliente conduce más, eso lo calienta más, y puede terminar destruido (**embalamiento térmico**, *thermal runaway*)<Cita f="fiore-semi" loc="§9.3" />. Los diodos van pegados a los transistores o a su disipador, para que se calienten con ellos y bajen la polarización a tiempo (criterio de oficio).
+
+Para escuchar algo sin diseñar la salida, existe el integrado: el **LM386** trabaja de 4 a 12 V, trae ganancia 20 (ajustable hasta 200), maneja cargas de 4 a 32 Ω y en la aplicación típica entrega al parlante a través de un capacitor de 250 µF, más 10 Ω y 0,05 µF en serie de la salida a masa<Cita f="ti-lm386" loc="§9.2.1, figura 9-1" />. El parlante tiene que aguantar la potencia (mirá su hoja). Con un parlante de 8 Ω y pilas, empezá con el volumen bajo y sin auriculares.
+
+### Respuesta en frecuencia
+
+La ganancia vale en una banda. Abajo la limitan los capacitores de acople y el de emisor; arriba, las capacidades inevitables del transistor y del cableado<Cita f="fiore-semi" loc="§6.4" />. Para un capacitor de entrada $C$ contra la impedancia de entrada $Z$, el corte inferior es $f = 1/(2\pi Z C)$: con 2,3 kΩ y 10 µF, unos 6,8 Hz; con 100 nF, 683 Hz (chau graves). Eso cuenta solo el capacitor de entrada: el de emisor también recorta (470 µF contra $r'_e$ tienen su esquina cerca de 11 Hz), y con 10 µF a la entrada el corte de los dos juntos queda cerca de 16 Hz.
+
+<Profundizar titulo="Realimentar: regalar ganancia para ganar linealidad">
+
+En 1927 Harold Black, ingeniero de Bell Labs, propuso devolver parte de la salida restándola de la entrada en los amplificadores telefónicos: la ganancia bajaba, pero el resultado dependía mucho menos de las imperfecciones de las válvulas<Cita f="astrom-murray" loc="§1.4" />. Es la misma idea de la degeneración de emisor y del operacional con su red de resistencias.
+
+</Profundizar>
+
+#### "Saturación" quiere decir dos cosas
+
+En un **BJT**, saturar es quedar prendido a fondo, sin lugar para moverse: ahí no amplifica<Cita f="fiore-semi" loc="cap. 4" />. En un **MOSFET**, la región de **saturación** es la zona de amplificar, donde la corriente la fija la compuerta y casi no depende de $V_{DS}$<Cita f="mit-l9" loc="saturación" />.
+
+</Formal>

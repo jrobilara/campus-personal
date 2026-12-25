@@ -1,0 +1,264 @@
+---
+titulo: "Líneas de transmisión y antenas"
+area: senales-control
+orden: 6
+resumen: "Cuándo un cable deja de ser un cable, por qué las señales rebotan en la punta, cómo se adapta una línea y cómo pasa la señal de un cable al aire con una antena."
+materias:
+  - carrera: ing-electronica
+    codigo: "E20"
+    nombre: Medios de Enlace
+  - carrera: ing-electronica
+    codigo: "E26"
+    nombre: Sistemas de Comunicaciones
+prerrequisitos:
+  - matematica-fisica/campos-electromagneticos
+  - electronica/alterna-y-rlc
+  - senales-control/modulacion-y-comunicaciones
+nivel: avanzado
+minutos: 30
+fuentes:
+  - id: ellingson1
+    tipo: libro
+    autor: "Steven W. Ellingson"
+    titulo: "Electromagnetics, vol. 1"
+    edicion: "VT Publishing, 2018 (CC BY-SA)"
+    ubicacion: "§3.1, §3.2, §3.7, §3.9, §3.10, §3.12 a §3.15 y §3.19"
+    url: https://doi.org/10.21061/electromagnetics-vol-1
+  - id: ellingson2
+    tipo: libro
+    autor: "Steven W. Ellingson"
+    titulo: "Electromagnetics, vol. 2"
+    edicion: "VT Publishing, 2020 (CC BY-SA)"
+    ubicacion: "§3.8, §9.7, §10.7, §10.13 y §10.14"
+    url: https://vtechworks.lib.vt.edu/items/a8b62b35-3d88-4136-92be-f309749b1c67
+  - id: ti-rs485
+    tipo: doc-oficial
+    autor: "Texas Instruments"
+    titulo: "The RS-485 Design Guide (SLLA272D)"
+    edicion: "rev. 2021"
+    ubicacion: "§5 y §6"
+    url: https://www.ti.com/lit/pdf/slla272
+  - id: tek-tdr
+    tipo: doc-oficial
+    autor: "Tektronix"
+    titulo: "TDR Impedance Measurements: A Foundation for Signal Integrity"
+    edicion: "2008"
+    ubicacion: "coeficiente de reflexión; extremo abierto y en corto"
+    url: https://download.tek.com/document/55W_14601_2.pdf
+  - id: itu-525
+    tipo: doc-oficial
+    autor: "UIT-R"
+    titulo: "Recomendación P.525-5, Cálculo de la atenuación en el espacio libre"
+    edicion: "noviembre de 2024"
+    ubicacion: "ecuación (6)"
+    url: https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.525-5-202411-I!!PDF-E.pdf
+  - id: itu-526
+    tipo: doc-oficial
+    autor: "UIT-R"
+    titulo: "Recomendación P.526-14, Propagación por difracción"
+    edicion: "enero de 2018"
+    ubicacion: "§2.1 (ecuación 3), §2.3 y §2.5"
+    url: https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.526-14-201801-I!!PDF-E.pdf
+  - id: openstax-up3
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 3"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§1.4, Total Internal Reflection"
+    url: https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection
+  - id: ley-27078
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 27.078, Argentina Digital (texto actualizado)"
+    ubicacion: "art. 12, art. 16 y art. 28"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-27078-239771/actualizacion
+  - id: ley-19798
+    tipo: doc-oficial
+    autor: "República Argentina"
+    titulo: "Ley 19.798, Nacional de Telecomunicaciones (texto actualizado)"
+    ubicacion: "art. 6"
+    url: https://www.argentina.gob.ar/normativa/nacional/ley-19798-31922/actualizacion
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: "Atmel (hoy Microchip)"
+    titulo: "ATmega328P, hoja de datos"
+    edicion: "7810D, 01/2015"
+    ubicacion: "Absolute Maximum Ratings, DC current per I/O pin"
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+  - id: nws-rayos
+    tipo: doc-oficial
+    autor: "National Weather Service (Estados Unidos)"
+    titulo: "Lightning Safety Tips and Resources, Indoor Safety"
+    url: https://www.weather.gov/safety/lightning-indoors
+  - id: cpsc-antenas
+    tipo: doc-oficial
+    autor: "U.S. Consumer Product Safety Commission"
+    titulo: "CPSC Alerts Consumers to Electrocution Hazards from Overhead Power Lines"
+    edicion: "2002"
+    url: https://www.cpsc.gov/Newsroom/News-Releases/2002/National-Electrical-Safety-Month-CPSC-Alerts-Consumers-To-Electrocution-Hazards-From-Overhead-Power-Lines
+fechaVerificacion: 2026-12-25
+---
+
+<CasoReal titulo="El cable está sano y los datos llegan mal">
+
+Dos placas se hablan perfecto con un cable de 10 cm. Las separás con uno de 3 m y empiezan a llegar datos que nadie mandó. Medís con el multímetro: continuidad perfecta, ningún corto. El cable está sano.
+
+Las señales del circuito pasan de 0 a 1 en unos 5 ns. En ese tiempo una señal recorre alrededor de un metro de cable. ¿Qué le pasa a un flanco cuando el cable es más largo que eso, y por qué el multímetro no lo ve?
+
+</CasoReal>
+
+<Intuicion>
+
+En los circuitos que venís armando, un cable es un punto: lo que entra sale en el acto. Eso vale mientras el cable sea chiquito comparado con la **longitud de onda** $\lambda = v/f$, con $v$ la velocidad de la señal. Una regla orientativa: hasta $\lambda/100$ es "transparente"<Cita f="ellingson1" loc="§3.1" />. Con señales digitales se mira el **tiempo de subida** del flanco: si el viaje por el cable no es mucho menor, el cable ya es una **línea de transmisión**.
+
+<SimEscala
+  consigna="¿Qué cables (10 cm y 3 m) son chicos frente a la longitud de onda de 10 MHz? ¿Y frente a la de 1 GHz?"
+  titulo="Longitudes de cable contra longitudes de onda"
+  unidad="m"
+  items={[
+    { nombre: "Cable de 10 cm", valor: 0.1, f: "ellingson1" },
+    { nombre: "λ a 1 GHz (en el aire)", valor: 0.3, f: "ellingson1" },
+    { nombre: "Cable de 3 m", valor: 3, f: "ellingson1" },
+    { nombre: "λ a 10 MHz (en el aire)", valor: 30, f: "ellingson1" },
+    { nombre: "λ a 50 Hz (en el aire)", valor: 6000000, f: "ellingson1", nota: "6000 km" }
+  ]}
+/>
+
+La línea tiene una propiedad propia, la **impedancia característica** $Z_0$: la relación entre tensión y corriente de una onda que viaja por ella en un solo sentido<Cita f="ellingson1" loc="§3.7" />. Depende de la forma y los materiales del cable, no del largo. Por eso un cable de "50 Ω" no marca 50 Ω en el multímetro: el multímetro mide en continua, con todo quieto, y ahí no hay ninguna onda viajando. Entre malla y centro de un cable sano con la punta suelta verás un circuito abierto.
+
+Cuando la onda llega al final y la carga $Z_L$ (lo que está conectado en la punta) no vale $Z_0$, parte **rebota**<Cita f="ellingson1" loc="§3.12" />.
+
+Eso explica el caso. Tras cada flanco, los rebotes van y vienen, y la tensión en la punta puede subir y bajar varias veces antes de quedarse quieta. Si en una de esas vuelve a cruzar el umbral entre 0 y 1, el que recibe cuenta un flanco que nadie mandó (criterio de oficio).
+
+<Analogia titulo="La ola en la bañera">
+
+Empujás agua y una ola avanza hasta la pared, rebota y se cruza con las que vienen. Donde coinciden sube más, donde se oponen casi no se mueve. Para que no rebote, la pared tendría que absorber la ola como si la bañera siguiera: eso es una carga igual a $Z_0$. La analogía falla en que en un cable la "altura" es tensión, y según la carga el rebote vuelve derecho o dado vuelta.
+
+</Analogia>
+
+<SimSenal modo="linea" consigna="Cambiá la carga hasta que toda la potencia llegue. ¿Cuánto vale? Probá la punta abierta. Con 100 Ω, apretá «Poner el largo en λ/4»: ¿qué impedancia ve el generador?" z0={50} cargaOhm={100} />
+
+</Intuicion>
+
+<Formal>
+
+### Velocidad y reflexión
+
+En un cable la señal va más lenta que la luz: $v = v_f\,c$, con $v_f$ el **factor de velocidad**. En el cable de ejemplo de un bus industrial es el 78 %<Cita f="ti-rs485" loc="§5" />.
+
+<Formula nombre="Coeficiente de reflexión y ROE" tex="\Gamma = \frac{Z_L - Z_0}{Z_L + Z_0} \qquad \text{ROE} = \frac{1 + |\Gamma|}{1 - |\Gamma|}">
+
+$\Gamma$ es el cociente entre la tensión reflejada y la incidente<Cita f="ellingson1" loc="§3.12" />, y la **ROE** (relación de onda estacionaria) va de 1 a infinito<Cita f="ellingson1" loc="§3.14" />.
+
+</Formula>
+
+| Punta | Γ | ROE | Potencia que llega a la carga |
+|---|---|---|---|
+| Adaptada ($Z_L = Z_0$) | 0 | 1 | 100 % |
+| 100 Ω en un cable de 50 Ω | 0,333 | 2 | 88,9 % |
+| Abierta | +1<Cita f="tek-tdr" /> | ∞ | 0 % |
+| En corto | −1<Cita f="tek-tdr" /> | ∞ | 0 % |
+
+La potencia que llega es $1 - |\Gamma|^2$. Con ROE 2 es medio decibel menos (0,51 dB) que con la línea adaptada (con un generador de 50 Ω, que absorbe lo que vuelve). Si la antena es solo para recibir, lo que rebota es una señal diminuta y no daña nada (criterio de oficio); en transmisión, qué hace el equipo con la onda que vuelve depende de su diseño, y algunos se protegen bajando la potencia (criterio de oficio).
+
+Las ondas que van y vienen se suman y forman una **onda estacionaria**: máximos y mínimos de tensión en lugares fijos<Cita f="ellingson1" loc="§3.13" />. Y lo que "ve" el generador en la entrada ($Z_{in}$) depende del largo<Cita f="ellingson1" loc="§3.15" />:
+
+```python
+import cmath, math
+
+def linea(z0, zl, f_hz, largo_m, vf):
+    gamma = (zl - z0) / (zl + z0)
+    g = abs(gamma)
+    roe = (1 + g) / (1 - g)
+    lam = vf * 299_792_458 / f_hz
+    bl = 2 * math.pi * largo_m / lam
+    z_in = z0 * (zl * math.cos(bl) + 1j * z0 * math.sin(bl)) / (
+        z0 * math.cos(bl) + 1j * zl * math.sin(bl))
+    return gamma, roe, lam, abs(z_in)
+
+for largo in (1.0, 0.4947):
+    gamma, roe, lam, z = linea(50, 100, 100e6, largo, 0.66)
+    print(f"largo {largo} m: gamma {gamma:.3f}  ROE {roe:.2f}  "
+          f"lambda {lam:.3f} m  |Zin| {z:.1f} ohm")
+```
+
+```text
+largo 1.0 m: gamma 0.333  ROE 2.00  lambda 1.979 m  |Zin| 99.8 ohm
+largo 0.4947 m: gamma 0.333  ROE 2.00  lambda 1.979 m  |Zin| 25.0 ohm
+```
+
+Misma carga, mismo cable, distinto largo: 99,8 Ω contra 25 Ω.
+
+### Adaptar
+
+Lo más simple es poner en la punta una resistencia igual a $Z_0$. Eso vale si quien maneja la línea está hecho para esa carga. **No cuelgues 50 ni 120 Ω a masa de un pin de microcontrolador.** La cuenta a 5 V: $5/50 = 100$ mA y $5/120 \approx 42$ mA, de forma sostenida, cuando el máximo absoluto de un pin del ATmega328P es 40 mA<Cita f="atmega328p" loc="Absolute Maximum Ratings" />. Hay dos salidas:
+
+- **Un driver o transceptor de línea** (RS-485, por ejemplo) entre el pin y el cable. Para dos placas separadas 3 m, es lo que corresponde.
+- **Una resistencia en serie** junto a la salida, que sumada a la resistencia interna del pin dé cerca de $Z_0$ (criterio de oficio). Con la punta libre o en una entrada no consume en reposo, pero mientras el flanco va y vuelve la salida entrega $5/(2 Z_0)$: 21 mA en una línea de 120 Ω y 50 mA en una de 50 Ω. Para 50 Ω un pin tampoco alcanza: va un driver. La hoja de datos manda.
+
+En RS-485 se termina **en los dos extremos** del bus, con 120 Ω sobre un par de 120 Ω<Cita f="ti-rs485" loc="§6" />. El cable de 3 m del caso es la línea principal: puede ser largo, siempre que esté terminado. Lo que sí tiene que ser corto son las **derivaciones** que cuelgan de esa línea hasta cada chip: menos de un décimo del tiempo de subida, $L \le \frac{t_r}{10}\,v_f\,c$<Cita f="ti-rs485" loc="§6" />. Con $t_r = 5$ ns y $v_f = 0{,}78$ son unos 12 cm. Un driver más lento, de 100 ns, aguanta derivaciones de unos 2,3 m.
+
+Para adaptar una carga resistiva a una sola frecuencia sirve un tramo de un **cuarto de onda**, con $Z_1 = \sqrt{Z_0 Z_L}$: transforma $Z_L$ en $Z_1^2/Z_L$<Cita f="ellingson1" loc="§3.19" />. Entre 50 Ω y 200 Ω hace falta un tramo de 100 Ω; a 100 MHz y $v_f = 0{,}66$, de 0,49 m. Fuera de esa frecuencia la adaptación empeora.
+
+<Profundizar titulo="De dónde sale Z0">
+
+El cable se modela como muchos tramitos con inductancia $L'$ y capacidad $C'$ por metro (más pérdidas). En el caso sin pérdidas, $Z_0 = \sqrt{L'/C'}$<Cita f="ellingson1" loc="§3.7 y §3.9" />. Por eso la geometría y el material la definen.
+
+</Profundizar>
+
+### Encontrar la falla: reflectometría
+
+Un **reflectómetro** (*TDR*) manda un flanco y mira qué vuelve. El tiempo del eco dice **dónde** está el problema: la señal fue y volvió, así que $d = v\,t/2$ (cinemática), y el signo y tamaño, **qué** es: hacia arriba si la impedancia sube (abierto), hacia abajo si baja (corto)<Cita f="tek-tdr" />. Un eco a los 40 ns en un cable con $v_f = 0{,}66$ está a unos 3,96 m.
+
+### Qué cable usar
+
+| Medio | Idea | Fuente |
+|---|---|---|
+| Par trenzado | dos hilos retorcidos; con señal diferencial el ruido externo pega casi igual en ambos y se cancela | <Cita f="ti-rs485" loc="§5" /> |
+| Coaxil | un conductor central y una malla alrededor, separados por un aislante; el campo queda adentro | <Cita f="ellingson1" loc="§3.10" /> |
+| Fibra óptica | luz atrapada por reflexión total en un hilo de vidrio | <Cita f="openstax-up3" loc="§1.4" /> |
+
+### Antenas: del cable al aire
+
+Ya viste que un campo que cambia puede viajar como onda en [campos electromagnéticos](/campus-personal/matematica-fisica/campos-electromagneticos/). Una **antena** es el adaptador entre la línea y esa onda. La clásica es el **dipolo de media onda**: dos brazos que suman cerca de $\lambda/2$. Para 98 MHz son $\lambda/2 \approx 1{,}53$ m. En la práctica se corta un poco más corto, cerca del 95 % (unos 1,45 m en total, 73 cm por brazo), porque el extremo del alambre agrega capacidad y la resonancia cae antes (criterio de oficio). Para recibir FM, unos centímetros no se notan. El cable se conecta en el medio: el conductor central a un brazo y la malla al otro, sin que los brazos se toquen entre sí. Visto desde el cable, presenta una resistencia de radiación de unos 73 Ω<Cita f="ellingson2" loc="§10.13" />.
+
+Ninguna antena crea potencia: la **ganancia** dice cuánto más densidad de potencia manda en su mejor dirección que repartiendo todo parejo (una antena ideal, **isótropa**), descontadas sus pérdidas. Se mide en **dBi**<Cita f="ellingson2" loc="§10.7" />. Más ganancia es más concentrado para un lado, y menos para otros. El dipolo de media onda tiene unos 2,16 dBi (sale de su área efectiva, $A_e \approx 0{,}131\,\lambda^2$)<Cita f="ellingson2" loc="§10.13" />.
+
+La **polarización** es la orientación del campo eléctrico. Un dipolo vertical y uno horizontal quedan cruzados, y en teoría no se escuchan. La ecuación de abajo supone polarizaciones alineadas<Cita f="ellingson2" loc="§10.14" />.
+
+### dBm y pérdida en espacio libre
+
+Un decibel mide una razón de potencias: $10\log_{10}(P_1/P_2)$<Cita f="ellingson2" loc="§3.8" />. El **dBm** es la potencia referida a 1 mW: 0 dBm = 1 mW y 10 dBm = 10 mW. Las ganancias y pérdidas en dB se suman y restan; las potencias de dos señales independientes no: 10 dBm + 10 dBm dan 13 dBm, no 20.
+
+<Formula nombre="Friis, en decibeles" tex="P_r = P_t + G_t + G_r - L \qquad L = 32{,}4 + 20\log_{10} f_{\text{MHz}} + 20\log_{10} d_{\text{km}}">
+
+$P_t$ es la potencia que se transmite y $P_r$, la que se recibe, en dBm. $G_t$ y $G_r$ son las ganancias de las dos antenas, en dBi, y $L$ es la pérdida en espacio libre<Cita f="itu-525" loc="ec. (6)" />.
+
+</Formula>
+
+Vale con las antenas lejos entre sí (distancia mucho mayor que $\lambda$ y que el tamaño de la antena<Cita f="ellingson2" loc="§9.7" />), sin obstáculos ni reflejos, polarizaciones alineadas y todo adaptado<Cita f="ellingson2" loc="§10.14" />. Ejemplo: 2,4 GHz, 20 dBm, dos dipolos, 100 m. $L = 80{,}0$ dB y $P_r = 20 + 2{,}16 + 2{,}16 - 80{,}0 \approx -55{,}7$ dBm. Duplicar la distancia suma 6 dB de pérdida.
+
+### La zona de Fresnel
+
+Para que valga "sin obstáculos" no alcanza con verse: hace falta despejar un elipsoide alrededor de la línea recta. Su radio, en metros:
+
+<Formula nombre="Primera zona de Fresnel" tex="R_1 = 550\sqrt{\frac{d_1\,d_2}{(d_1 + d_2)\,f}}">
+
+$d_1$ y $d_2$ en km desde cada antena hasta el punto, $f$ en MHz<Cita f="itu-526" loc="ec. (3)" />.
+
+</Formula>
+
+En el medio de un enlace de 1 km en 2,4 GHz, $R_1 \approx 5{,}6$ m. Como criterio de diseño, se despeja al menos el 60 % (3,4 m)<Cita f="itu-526" loc="§2.3 y §2.5" />.
+
+<Ojo titulo="Antenas: recibir para aprender, transmitir solo con permiso">
+
+Armar un dipolo para **recibir** es un buen ejercicio. **Transmitir** pide autorización previa<Cita f="ley-19798" loc="art. 6" /> y, para usar frecuencias, autorización o permiso<Cita f="ley-27078" loc="arts. 12 y 28" />; los equipos que se venden además tienen que estar homologados<Cita f="ley-27078" loc="art. 16" />. Este tema no propone conectar nada que emita.
+
+**Cables eléctricos:** poné la antena adentro o en un balcón seguro, y lejos de los tendidos. La comisión de seguridad de productos de Estados Unidos pide como mínimo una vez y media la altura de la antena o del mástil<Cita f="cpsc-antenas" />. Con margen, tomá el doble de la suma del largo de la antena y el del mástil, y nunca la pongas donde pueda caer sobre un cable (criterio de oficio). Si se te va para el lado de un cable, soltala y alejate. Si quedó tocándolo, no la toques, ni a ella ni a quien la tenga agarrada: llamá a emergencias y a la distribuidora (criterio de oficio).
+
+**Tormenta:** si se anuncia una, desconectá la antena **antes** de que llegue (criterio de oficio). Con la tormenta encima no la toques, no toques sus cables ni desenchufes nada<Cita f="nws-rayos" />. Una antena exterior fija lleva además puesta a tierra según la norma eléctrica<Cita f="cpsc-antenas" /> y descargador (criterio de oficio): que la instale alguien que sepa.
+
+</Ojo>
+
+</Formal>

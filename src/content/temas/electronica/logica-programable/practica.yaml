@@ -1,0 +1,182 @@
+tarjetas:
+  - id: t-fpga-lut
+    frente: ¿Qué es una LUT?
+    dorso: Una tabla de verdad en memoria; las entradas eligen la posición y la salida es lo guardado ahí.
+    fuente: mit6111-fpga
+  - id: t-fpga-describir
+    frente: ¿En qué se diferencia describir hardware de programar?
+    dorso: El código no se ejecuta línea por línea; se convierte en circuitos que funcionan a la vez.
+    fuente: mit6111-fpga
+  - id: t-fpga-nobloq
+    frente: ¿Qué asignación usás en lógica secuencial y cuál en combinacional?
+    dorso: No bloqueante en la secuencial, bloqueante en la combinacional.
+    fuente: cummings-nba
+  - id: t-fpga-latch
+    frente: ¿Cuándo aparece un latch sin que lo pidas?
+    dorso: Cuando un bloque combinacional deja un caso sin asignar y hay que recordar el valor anterior.
+    fuente: mit6111-verilog
+  - id: t-fpga-sinc
+    frente: ¿Por qué se pasa una entrada externa por dos flip-flops?
+    dorso: Para darle tiempo a salir de un posible estado metaestable antes de usarla.
+    fuente: mit6111-verilog
+  - id: t-fpga-banco
+    frente: ¿Qué hace un banco de pruebas?
+    dorso: Genera las entradas y el reloj de un módulo en simulación y observa las salidas.
+    fuente: mit6884-verilog
+  - id: t-fpga-flujo
+    frente: ¿Qué dos pasos principales van del código a la configuración de la FPGA?
+    dorso: Síntesis, y luego ubicación y ruteo.
+    fuente: nextpnr-doc
+  - id: t-fpga-pipe
+    frente: ¿Qué gana y qué paga la segmentación?
+    dorso: Gana frecuencia y caudal; paga más latencia en ciclos y más registros.
+    fuente: mit6004-pipe
+  - id: t-fpga-critico
+    frente: ¿Qué es el camino crítico?
+    dorso: El recorrido combinacional más lento entre registros, que fija la frecuencia máxima.
+    fuente: mit6111-fpga
+
+ejercicios:
+  - id: e-fpga-fmax
+    tipo: numerico
+    enunciado: |
+      Un camino tiene $t_{cq} = 1$ ns, lógica de 7 ns y $t_{setup} = 2$ ns. ¿Cuál es la frecuencia máxima, en MHz?
+    respuesta: 100
+    tolerancia:
+      relativa: 0.01
+    unidad: MHz
+    explicacion: |
+      El período mínimo es $1 + 7 + 2 = 10$ ns, o sea 100 MHz.
+    erroresComunes:
+      - valor: 142.9
+        explicacion: Usaste solo la lógica; faltan los tiempos del flip-flop de salida y de entrada.
+    fuente: mit6111-verilog
+  - id: e-fpga-antirrebote
+    tipo: numerico
+    enunciado: |
+      El módulo de quitar rebotes usa un contador de $N$ bits y exige $2^N$ flancos estables. Con $N = 16$ y reloj de 25 MHz, ¿cuántos milisegundos son, sin contar el sincronizador?
+    respuesta: 2.62
+    tolerancia:
+      relativa: 0.02
+    unidad: ms
+    explicacion: |
+      $2^{16} = 65536$ flancos de 40 ns cada uno: 2,62 ms.
+    erroresComunes:
+      - valor: 0.64
+        explicacion: Usaste 16.000 ciclos; son 2 elevado a la 16, no 16 mil.
+    fuente: mit6111-verilog
+  - id: e-fpga-flujo
+    tipo: ordenar
+    enunciado: Ordená el camino de un diseño, desde la idea hasta la placa.
+    pasos:
+      - Escribir el módulo en Verilog.
+      - Simularlo con un banco de pruebas y corregir los errores.
+      - Sintetizar el código a tablas y flip-flops.
+      - Ubicar y rutear esas piezas en el chip.
+      - Cargar en la placa el archivo generado.
+    explicacion: Cada paso usa lo que produjo el anterior; simular primero ahorra tiempo de depuración en la placa.
+    fuente: yosys-doc
+  - id: e-fpga-nobloq
+    tipo: opcion-multiple
+    enunciado: En un bloque con flanco de reloj escribís `q1 = d; q2 = q1;`. ¿Qué pasa en cada flanco?
+    opciones:
+      - texto: q1 y q2 quedan los dos con el valor de d.
+        correcta: true
+        explicacion: La asignación bloqueante actualiza q1 antes de evaluar la línea siguiente.
+      - texto: q2 recibe el valor que q1 tenía antes del flanco.
+        explicacion: Eso es lo que hace la asignación no bloqueante.
+      - texto: q1 recibe d y q2 no cambia nunca.
+        explicacion: q2 sí se asigna en cada flanco.
+    fuente: cummings-nba
+  - id: e-fpga-parejas
+    tipo: emparejar
+    enunciado: Uní cada problema con su remedio.
+    pares:
+      - { izquierda: Un caso sin asignar en lógica combinacional, derecha: Valor por defecto al empezar el bloque }
+      - { izquierda: Entrada asíncrona de un botón, derecha: Dos flip-flops en serie }
+      - { izquierda: Rebotes del contacto, derecha: Contador que exige estabilidad }
+      - { izquierda: Camino combinacional demasiado largo, derecha: Partirlo con un registro }
+    distractores: [Subir la frecuencia del reloj]
+    explicacion: Cada remedio ataca una causa distinta; subir el reloj empeora los caminos largos.
+    fuente: mit6111-verilog
+  - id: e-fpga-pipeline
+    tipo: verdadero-falso
+    enunciado: Segmentar un cálculo en dos etapas hace que cada resultado individual salga necesariamente antes.
+    respuesta: false
+    justificacion: Puede salir más tarde en tiempo total; lo que mejora es cuántos resultados salen por segundo.
+    fuente: mit6004-pipe
+
+problemas:
+  - id: p-fpga-banco
+    enunciado: Ampliá el banco de pruebas para que aplique rebotes al soltar el botón y verifique que estado vuelve a 0. Predecí en qué flanco antes de correrlo.
+    fuente: mit6884-verilog
+    ubicacion: banco de pruebas, como modelo
+    dificultad: intermedio
+  - id: p-fpga-pipe
+    enunciado: Segmentá en 3 etapas un camino de 12 ns de lógica y calculá la frecuencia máxima y la latencia, con los tiempos de registro que quieras.
+    fuente: mit6004-pipe
+    ubicacion: metodología de segmentación
+    dificultad: avanzado
+
+trivia:
+  - id: q-fpga-que-es-lut
+    pregunta: Dentro de una FPGA, ¿con qué se arma la lógica combinacional?
+    opciones:
+      - { texto: Con tablas de búsqueda (LUT), correcta: true }
+      - { texto: Con un procesador que interpreta el código }
+      - { texto: Con compuertas soldadas a mano }
+      - { texto: Con programas en memoria que se ejecutan en orden }
+    explicacion: Cada LUT guarda la tabla de verdad de una función.
+    dificultad: basico
+    fuente: mit6111-fpga
+  - id: q-fpga-nobloq
+    pregunta: En un always con flanco de reloj, ¿qué asignación se recomienda?
+    opciones:
+      - { texto: "No bloqueante, <=", correcta: true }
+      - { texto: "Bloqueante, =" }
+      - { texto: "Las dos mezcladas" }
+      - { texto: "La comparación ==" }
+    explicacion: La no bloqueante actualiza todo junto, como lo hacen los flip-flops.
+    dificultad: basico
+    fuente: cummings-nba
+  - id: q-fpga-latch
+    pregunta: Un bloque combinacional con un if sin else y sin valor por defecto produce…
+    opciones:
+      - { texto: Un latch, correcta: true }
+      - { texto: Un flip-flop con reloj }
+      - { texto: Un error que impide sintetizar siempre }
+      - { texto: Lógica puramente combinacional }
+    explicacion: Si no se asigna en algún caso, el circuito debe recordar el valor anterior.
+    dificultad: intermedio
+    fuente: mit6111-verilog
+  - id: q-fpga-meta
+    pregunta: ¿Para qué se usan dos flip-flops en serie en una entrada externa?
+    opciones:
+      - { texto: Para reducir el riesgo de metaestabilidad, correcta: true }
+      - { texto: Para eliminar los rebotes del contacto }
+      - { texto: Para duplicar la tensión de entrada }
+      - { texto: Para que el reloj vaya más rápido }
+    explicacion: Sincronizan; los rebotes se filtran con otra lógica.
+    dificultad: intermedio
+    fuente: mit6111-verilog
+  - id: q-fpga-acarreo
+    pregunta: En un sumador con acarreo en serie, al pasar de 8 a 16 bits el retardo en el peor caso…
+    opciones:
+      - { texto: Aproximadamente se duplica, correcta: true }
+      - { texto: Queda igual }
+      - { texto: Se divide por dos }
+      - { texto: Se multiplica por dieciséis }
+    explicacion: El acarreo atraviesa una etapa por bit, así que crece en forma lineal.
+    dificultad: avanzado
+    fuente: mit6111-verilog
+  - id: q-fpga-ice40
+    pregunta: ¿Cuál de estos bloques NO figura en la familia iCE40 LP/HX?
+    opciones:
+      - { texto: Multiplicadores dedicados, correcta: true }
+      - { texto: Celdas lógicas con LUT y flip-flop }
+      - { texto: Memoria de bloque embebida }
+      - { texto: Lazos de enganche de fase (PLL) en algunos modelos }
+    explicacion: La tabla de recursos lista celdas lógicas, memoria y PLL, sin multiplicadores.
+    dificultad: avanzado
+    fuente: lattice-ice40
+    ubicacion: tabla 2.1

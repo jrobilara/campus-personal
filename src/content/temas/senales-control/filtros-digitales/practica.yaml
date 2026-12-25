@@ -1,0 +1,202 @@
+tarjetas:
+  - id: t-fir-iir
+    frente: ¿Qué usa un filtro IIR que un FIR no usa?
+    dorso: Salidas anteriores del propio filtro.
+    fuente: smith-dsp
+  - id: t-ruido-raiz
+    frente: Promediás 100 lecturas con ruido blanco. ¿Cuántas veces más chico queda el ruido?
+    dorso: "10 veces, la raíz cuadrada de 100."
+    fuente: smith-dsp
+  - id: t-movil-frecuencias
+    frente: ¿Para qué es malo el promedio móvil?
+    dorso: Para separar una banda de frecuencias de otra.
+    fuente: smith-dsp
+  - id: t-exponencial-recurrencia
+    frente: ¿Cómo se calcula la salida de un promedio exponencial con coeficiente a?
+    dorso: "$y[n] = a\\,y[n-1] + (1-a)\\,x[n]$."
+    fuente: smith-dsp
+  - id: t-alias-despues
+    frente: Ya muestreaste y apareció un alias. ¿Por qué un filtro digital no lo saca?
+    dorso: Porque en las muestras es idéntico a una frecuencia real más baja.
+    fuente: smith-dsp
+  - id: t-fase-lineal
+    frente: ¿Qué gana un FIR con coeficientes simétricos?
+    dorso: Fase lineal, todas las frecuencias se atrasan lo mismo.
+    fuente: smith-dsp
+  - id: t-ventana
+    frente: ¿Para qué se multiplica la sinc recortada por una ventana?
+    dorso: Para suavizar los extremos y que la respuesta en frecuencia no quede llena de ondulaciones.
+    fuente: smith-dsp
+  - id: t-polo-circulo
+    frente: ¿Dónde tienen que estar los polos en z de un filtro causal para que sea estable?
+    dorso: Dentro del círculo unidad.
+    fuente: smith-dsp
+  - id: t-mediana-picos
+    frente: ¿Qué filtro elimina bien un pico aislado sin repartirlo entre las vecinas?
+    dorso: La mediana móvil.
+    fuente: scipy-medfilt
+  - id: t-fft-que-es
+    frente: ¿Qué calcula la FFT?
+    dorso: La misma DFT, con muchas menos operaciones.
+    fuente: smith-dsp
+  - id: t-patriot
+    frente: En el caso del Patriot, ¿qué error creció con las horas de encendido?
+    dorso: El de representar 1/10 con pocos bits al convertir el tiempo del reloj.
+    fuente: arnold-patriot
+
+ejercicios:
+  - id: e-retardo-fir
+    tipo: numerico
+    enunciado: |
+      Un FIR simétrico de 21 coeficientes procesa muestras a 200 por segundo. ¿Cuánto atrasa la señal? Respondé en milisegundos.
+    respuesta: 50
+    tolerancia:
+      absoluta: 0.5
+    unidad: ms
+    explicacion: |
+      El retardo es $(21-1)/2 = 10$ muestras, o sea $10/200 = 0{,}05$ s = 50 ms.
+    erroresComunes:
+      - valor: 10
+        explicacion: Ese es el retardo en muestras. Falta dividir por la frecuencia de muestreo.
+      - valor: 105
+        explicacion: Eso es lo que dura la ventana entera. El retardo es la mitad de M menos 1.
+    fuente: smith-dsp
+  - id: e-exponencial-tres
+    tipo: numerico
+    enunciado: |
+      Un promedio exponencial con a = 0,9 arranca en 0 y le entra siempre 100. ¿Cuánto vale la salida después de tres muestras? Con un decimal.
+    respuesta: 27.1
+    tolerancia:
+      absoluta: 0.05
+    unidad: ""
+    explicacion: |
+      $0{,}1 \times 100 = 10$; luego $0{,}9 \times 10 + 10 = 19$; luego $0{,}9 \times 19 + 10 = 27{,}1$.
+    erroresComunes:
+      - valor: 72.9
+        explicacion: Eso es lo que todavía falta para llegar a 100.
+      - valor: 30
+        explicacion: Sumaste 10 en cada paso sin descontar el 10 % de lo que ya había.
+    fuente: smith-dsp
+  - id: e-mediana-picos
+    tipo: numerico
+    enunciado: |
+      Aplicás una mediana a estas cinco lecturas de temperatura: 20, 21, 95, 22 y 19. ¿Qué devuelve?
+    respuesta: 21
+    tolerancia:
+      absoluta: 0.1
+    unidad: "°C"
+    explicacion: |
+      Ordenadas quedan 19, 20, 21, 22, 95. La del medio es 21.
+    erroresComunes:
+      - valor: 95
+        explicacion: Tomaste la del medio sin ordenar primero.
+      - valor: 35.4
+        explicacion: Ese es el promedio, que arrastra el pico.
+    fuente: scipy-medfilt
+  - id: e-alias-digital
+    tipo: verdadero-falso
+    enunciado: Si una vibración de 9 Hz se muestreó a 10 por segundo, un buen filtro digital puede separarla después de una señal real de 1 Hz.
+    respuesta: false
+    justificacion: Las muestras de las dos son indistinguibles. Hay que filtrar antes de muestrear o muestrear más rápido.
+    fuente: smith-dsp
+  - id: e-orden-ventana
+    tipo: ordenar
+    enunciado: Ordená el diseño y uso de un pasabajos por ventana que tenga ganancia 1 en continua.
+    pasos:
+      - Elegir la frecuencia de corte y la cantidad de coeficientes.
+      - Calcular los valores de la sinc en esos puntos, centrada.
+      - Multiplicar cada valor por el de la ventana.
+      - Dividir todos los coeficientes por su suma.
+      - Convolucionar la señal con los coeficientes finales.
+    explicacion: La sinc depende del corte, la ventana pesa valores ya calculados y la normalización tiene que ser sobre los coeficientes definitivos.
+    fuente: smith-dsp
+  - id: e-parejas-filtros
+    tipo: emparejar
+    enunciado: Uní cada necesidad con el filtro que mejor le va.
+    pares:
+      - { izquierda: Sacar un salto espurio de una sola lectura, derecha: Mediana móvil }
+      - { izquierda: Bajar ruido blanco con el flanco más abrupto, derecha: Promedio móvil }
+      - { izquierda: Suavizar guardando un solo valor anterior, derecha: Promedio exponencial }
+      - { izquierda: Separar bandas sin deformar la forma, derecha: FIR por ventana }
+    explicacion: La elección depende de qué querés cuidar, el tiempo, la memoria, los picos o las frecuencias.
+    fuente: smith-dsp
+
+problemas:
+  - id: p-registro-sensor
+    enunciado: "Registrá 200 lecturas de un sensor (o generá una con ruido en Python), aplicá un promedio móvil de 10 y uno exponencial con a = 0,8, y compará en una planilla el ruido que queda y cuánto tarda cada uno en seguir un salto."
+    fuente: smith-dsp
+    ubicacion: cap. 15 y cap. 19
+    dificultad: basico
+  - id: p-ventanas
+    enunciado: "Modificá el programa del pasabajos para usar la ventana de Hamming y 40 coeficientes (M = 39). Como el filtro corto tiene una transición mucho más ancha, medí el peor rechazo entre 150 y 500 Hz (no desde 80) en los tres casos (sin ventana, Blackman y Hamming), todos con M = 39, y aparte anotá cuánto deja pasar cada uno a 80 Hz."
+    fuente: smith-dsp
+    ubicacion: cap. 16, ventanas de Hamming y Blackman
+    dificultad: intermedio
+
+trivia:
+  - id: q-exponencial-memoria
+    pregunta: ¿Cuántos valores anteriores necesita guardar un promedio exponencial de un polo?
+    opciones:
+      - { texto: "Uno, la salida anterior", correcta: true }
+      - { texto: "Todas las entradas desde el inicio" }
+      - { texto: "Las últimas M entradas" }
+      - { texto: "Ninguno" }
+    explicacion: La recurrencia usa solo la salida anterior y la entrada actual.
+    dificultad: basico
+    fuente: smith-dsp
+    ubicacion: cap. 19
+  - id: q-promedio-movil-fuerte
+    pregunta: ¿En qué es óptimo el promedio móvil?
+    opciones:
+      - { texto: "En reducir ruido blanco con el flanco más abrupto", correcta: true }
+      - { texto: "En separar dos frecuencias muy cercanas" }
+      - { texto: "En eliminar el alias ya muestreado" }
+      - { texto: "En responder sin ningún retardo" }
+    explicacion: Para un flanco dado, es el filtro lineal que menos ruido blanco deja. Como separador de frecuencias es malo.
+    dificultad: intermedio
+    fuente: smith-dsp
+    ubicacion: cap. 15
+  - id: q-retardo-segundos
+    pregunta: Un filtro atrasa 8 muestras y se muestrea a 1000 por segundo. ¿Cuánto es eso?
+    opciones:
+      - { texto: "8 ms", correcta: true }
+      - { texto: "8 s" }
+      - { texto: "125 ms" }
+      - { texto: "0,8 ms" }
+    explicacion: Tiempo es muestras sobre frecuencia de muestreo, 8/1000 = 0,008 s.
+    dificultad: basico
+    fuente: smith-dsp
+    ubicacion: cap. 3
+  - id: q-iir-estable
+    pregunta: ¿Qué valor de a vuelve inestable al filtro y[n] = a·y[n−1] + x[n]?
+    opciones:
+      - { texto: "1,05", correcta: true }
+      - { texto: "0,99" }
+      - { texto: "0,5" }
+      - { texto: "0" }
+    explicacion: El polo está en z = a. Con módulo mayor que 1 queda fuera del círculo unidad.
+    dificultad: intermedio
+    fuente: smith-dsp
+    ubicacion: cap. 19
+  - id: q-fft-etapas
+    pregunta: ¿En cuántas etapas parte una FFT de 1024 puntos al dividir a la mitad?
+    opciones:
+      - { texto: "10", correcta: true }
+      - { texto: "1024" }
+      - { texto: "512" }
+      - { texto: "32" }
+    explicacion: Son log₂ de 1024, o sea 10.
+    dificultad: avanzado
+    fuente: smith-dsp
+    ubicacion: cap. 12
+  - id: q-hx711-tasa
+    pregunta: ¿Qué tasas de salida ofrece el conversor HX711?
+    opciones:
+      - { texto: "10 u 80 muestras por segundo", correcta: true }
+      - { texto: "25 o 50 muestras por segundo" }
+      - { texto: "1 o 1000 muestras por segundo" }
+      - { texto: "Cualquiera, se programa por software" }
+    explicacion: La hoja de datos da dos tasas, que se eligen con un pin.
+    dificultad: avanzado
+    fuente: hx711
+    ubicacion: características
