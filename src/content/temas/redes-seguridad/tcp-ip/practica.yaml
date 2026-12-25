@@ -1,0 +1,225 @@
+tarjetas:
+  - id: t-capas-numeros
+    frente: En la jerga de las capas, ¿qué número tienen Ethernet, IP y TCP?
+    dorso: Ethernet es capa 2, IP capa 3 y TCP capa 4.
+    fuente: pd-redes
+  - id: t-arp-gateway
+    frente: Vas a mandar algo a un servidor de otra red. ¿La MAC de quién pide ARP?
+    dorso: La de la puerta de enlace; la IP de destino sigue siendo la del servidor.
+    fuente: rfc826
+  - id: t-ipv6-sin-arp
+    frente: ¿Qué usa IPv6 en lugar de ARP?
+    dorso: Neighbor Discovery, con mensajes ICMPv6 enviados por multicast.
+    fuente: rfc4861
+  - id: t-write-no-es-segmento
+    frente: Hacés dos `write` en un socket TCP. ¿El otro lado los recibe en dos lecturas?
+    dorso: No hay garantía; TCP es un flujo de bytes y no conserva los límites.
+    fuente: rfc9293
+  - id: t-rwnd-cwnd
+    frente: ¿Qué protege la ventana de recepción y qué protege la de congestión?
+    dorso: La de recepción cuida al receptor; la de congestión, a la red.
+    fuente: rfc5681
+  - id: t-mss-ipv4
+    frente: MTU 1500, sin opciones. ¿Cuál es el MSS en IPv4?
+    dorso: 1460 bytes (1500 menos 20 de IP y 20 de TCP).
+    fuente: rfc9293
+  - id: t-agujero-negro
+    frente: El saludo TCP anda pero la transferencia grande se cuelga. ¿Qué sospechás primero en el camino?
+    dorso: Un agujero negro de MTU, porque se pierden los avisos ICMP de "paquete demasiado grande".
+    fuente: rfc2923
+  - id: t-bdp
+    frente: ¿Qué calculás multiplicando ancho de banda por RTT?
+    dorso: Cuántos datos puede haber en vuelo para llenar el camino.
+    fuente: pd-redes
+
+ejercicios:
+  - id: e-orden-encapsulado
+    tipo: ordenar
+    enunciado: Un programa manda datos por TCP sobre Ethernet. Ordená lo que pasa **en el equipo que envía**, del primer paso al último.
+    pasos:
+      - El programa entrega los bytes al sistema operativo.
+      - TCP arma un segmento, con puertos y número de secuencia.
+      - IP le pone delante las direcciones de origen y destino y arma el paquete.
+      - Ethernet lo mete en una trama, con direcciones MAC y suma de control.
+      - La placa transmite los bits.
+    explicacion: Cada capa envuelve lo que le entregó la de arriba, así que el orden es aplicación, transporte, red, enlace y medio físico.
+    fuente: pd-redes
+  - id: e-orden-conexion-lan
+    tipo: ordenar
+    enunciado: Tu PC abre una conexión TCP a un servidor IPv4 de **otra red**. Ya sabe la IP, pero su caché ARP está vacía. Ordená lo que ocurre.
+    pasos:
+      - La PC pregunta por difusión quién tiene la IP de la puerta de enlace.
+      - La puerta de enlace contesta con su MAC.
+      - La PC manda el SYN en una trama dirigida a esa MAC.
+      - Llega a la PC el SYN-ACK del servidor.
+      - La PC manda el ACK que cierra el saludo y después su pedido.
+      - Llega a la PC la respuesta del servidor con los datos pedidos.
+    explicacion: Sin la MAC del próximo salto no se puede enviar la trama con el SYN, y los datos del servidor responden a un pedido que sale recién con la conexión establecida.
+    fuente: rfc9293
+  - id: e-mss-vpn
+    tipo: numerico
+    enunciado: El camino por tu VPN tiene una MTU de 1480 bytes y la conexión va sobre IPv6, sin encabezados de extensión ni opciones TCP. ¿Cuántos bytes de datos entran en cada segmento?
+    respuesta: 1420
+    tolerancia: { absoluta: 0 }
+    unidad: bytes
+    explicacion: |
+      $1480 - 40 \text{ (IPv6)} - 20 \text{ (TCP)} = 1420$ bytes.
+    erroresComunes:
+      - valor: 1440
+        explicacion: Restaste un solo encabezado o usaste 20 bytes para IP. IPv6 ocupa 40 y TCP otros 20.
+      - valor: 1460
+        explicacion: Solo restaste 20 bytes. Faltan los dos encabezados completos.
+    fuente: rfc9293
+  - id: e-bdp-enlace
+    tipo: numerico
+    enunciado: Un enlace de 100 Mbit/s une dos sedes con un RTT de 200 ms. ¿Cuántos megabytes (1 MB = 1.000.000 bytes) tiene que haber en vuelo para llenarlo?
+    respuesta: 2.5
+    tolerancia: { absoluta: 0.05 }
+    unidad: MB
+    explicacion: |
+      $100 \times 10^6 \text{ bit/s} \times 0{,}2 \text{ s} = 20 \times 10^6$ bits. Dividido 8: 2,5 MB.
+    erroresComunes:
+      - valor: 20
+        explicacion: Eso son megabits. Falta dividir por 8.
+      - valor: 12.5
+        explicacion: Calculaste los bytes por segundo y no multiplicaste por el RTT.
+    fuente: pd-redes
+  - id: e-emparejar-capas
+    tipo: emparejar
+    enunciado: Uní cada protocolo con lo que aporta.
+    pares:
+      - { izquierda: Ethernet, derecha: Entrega la trama dentro del mismo enlace }
+      - { izquierda: IP, derecha: Direcciona entre redes distintas }
+      - { izquierda: TCP, derecha: "Puertos, orden y retransmisión" }
+      - { izquierda: UDP, derecha: "Puertos, sin retransmisión" }
+      - { izquierda: ARP, derecha: Averigua la MAC que corresponde a una IPv4 }
+    distractores: [Traduce nombres a direcciones IP]
+    explicacion: Traducir nombres es trabajo de DNS, que es un protocolo de aplicación.
+    fuente: rfc768
+
+casos:
+  - id: c-vpn-cuelga-grande
+    titulo: Por la VPN entra el SSH pero no baja el archivo
+    rol: Sos quien administra los servidores y la VPN de una oficina.
+    contexto: |
+      Desde ayer, quienes trabajan por VPN entran por SSH al servidor de archivos (IPv4, 192.0.2.10) y hacen ping sin problema. Pero al copiar un archivo, la barra se queda quieta a los pocos KB. Desde la oficina copia perfecto. La interfaz del túnel en los puestos figura con MTU 1500. Anoche se cambió una regla en el firewall.
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: ¿Por dónde empezás?
+        opciones:
+          - texto: Reinicio el servidor de archivos.
+            va: final-reinicio
+            consecuencia: Cortás a la oficina, que andaba bien. Por VPN sigue igual.
+          - texto: Desde un puesto por VPN pruebo ping con -M do y tamaños crecientes, y corro tracepath.
+            va: medir
+            consecuencia: Con -s 56 responde. Con -s 1472 no vuelve nada. tracepath se queda sin respuestas después del primer salto del túnel.
+          - texto: Como el ping anda, concluyo que la red está bien y que el problema es del disco.
+            va: final-disco
+            consecuencia: El ping chico no prueba paquetes grandes. Perdés la tarde mirando discos sanos.
+      - id: medir
+        tipo: decision
+        texto: Bajando el tamaño, el ping pasa hasta -s 1372 y con -s 1373 no. ¿Qué hacés?
+        opciones:
+          - texto: Reviso la regla de anoche y dejo pasar los ICMP de "fragmentation needed" (y en IPv6, "packet too big").
+            va: final-bien
+            consecuencia: El origen recibe el aviso, achica los paquetes y la copia avanza.
+          - texto: Bajo la MTU a mano en cada notebook hasta que ande.
+            va: final-parche
+            consecuencia: Las que tocaste andan. Las nuevas y las que se reinstalen vuelven a fallar.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: El firewall estaba descartando todo ICMP. Con los avisos permitidos, el camino se ajusta solo. Anotás la regla y por qué.
+      - id: final-parche
+        tipo: desenlace
+        resultado: regular
+        texto: El síntoma desaparece en algunos equipos, pero la causa sigue en el firewall.
+      - id: final-reinicio
+        tipo: desenlace
+        resultado: mal
+        texto: Sumaste un corte a la falla original y no aprendiste nada del problema.
+      - id: final-disco
+        tipo: desenlace
+        resultado: mal
+        texto: La falla estaba en el camino. El ticket queda abierto otro día.
+    leccion: Que lo chico pase no prueba que lo grande pase. Probá con el tamaño que falla y no bloquees ICMP a ciegas.
+    fuente: rfc2923
+
+problemas:
+  - id: p-mtu-propio
+    enunciado: En tu propia red, buscá con ping -M do el mayor -s que llega a tu puerta de enlace, en IPv4 y en IPv6. Sumale los encabezados y compará con la MTU que muestra ip link.
+    fuente: man-ping
+    ubicacion: opciones -M y -s
+    dificultad: basico
+  - id: p-observar-conexiones
+    enunciado: Bajá un archivo grande de un servidor tuyo y, mientras tanto, mirá cada segundo ss -tin. Anotá cómo cambia cwnd y compará mss, pmtu y rtt entre una máquina de la LAN y una remota.
+    fuente: man-ss
+    ubicacion: opción -i
+    dificultad: intermedio
+
+trivia:
+  - id: q-tres-vias
+    pregunta: ¿Cuál es la secuencia del saludo de tres vías de TCP?
+    opciones:
+      - { texto: "SYN, SYN-ACK, ACK", correcta: true }
+      - { texto: "SYN, ACK, FIN" }
+      - { texto: "ACK, SYN, SYN-ACK" }
+      - { texto: "SYN, SYN, RST" }
+    explicacion: El cliente propone, el servidor acepta y propone a su vez, y el cliente confirma. FIN y RST cierran, no abren.
+    dificultad: basico
+    fuente: rfc9293
+    ubicacion: §3.5
+  - id: q-udp-promesa
+    pregunta: ¿Qué promete UDP sobre la entrega?
+    opciones:
+      - { texto: "No asegura entrega ni evita duplicados", correcta: true }
+      - { texto: "Entrega todo, pero en cualquier orden" }
+      - { texto: "Retransmite una sola vez" }
+      - { texto: "Entrega en orden si no hay congestión" }
+    explicacion: UDP agrega puertos, longitud y suma de control; lo demás queda para la aplicación.
+    dificultad: basico
+    fuente: rfc768
+  - id: q-router-ipv6-grande
+    pregunta: A un router le llega un paquete IPv6 que no entra en el enlace siguiente. ¿Qué hace?
+    opciones:
+      - { texto: "Lo descarta y avisa con ICMPv6", correcta: true }
+      - { texto: "Lo fragmenta y lo reenvía" }
+      - { texto: "Lo recorta a 1280 bytes" }
+      - { texto: "Lo guarda hasta que el enlace admita más" }
+    explicacion: En IPv6 solo fragmenta el origen. El aviso "Packet Too Big" le dice cuánto achicar.
+    dificultad: intermedio
+    fuente: rfc8201
+  - id: q-mtu-ethernet
+    pregunta: ¿Cuál es el datagrama IP más grande que entra en Ethernet estándar?
+    opciones:
+      - { texto: "1500 bytes", correcta: true }
+      - { texto: "1460 bytes" }
+      - { texto: "1518 bytes" }
+      - { texto: "65.535 bytes" }
+    explicacion: 1460 es el MSS de TCP sobre IPv4; 1518 es la trama completa, con encabezado y control.
+    dificultad: basico
+    fuente: rfc894
+  - id: q-enlace-lento-rtt
+    pregunta: Contratás un enlace de 10 veces más ancho de banda hacia el mismo servidor lejano. ¿Qué baja seguro?
+    opciones:
+      - { texto: "El tiempo de transmisión de cada paquete", correcta: true }
+      - { texto: "El tiempo de propagación" }
+      - { texto: "El RTT a la décima parte" }
+      - { texto: "La distancia en saltos" }
+    explicacion: La propagación depende del recorrido físico, no de cuántos bits por segundo entran.
+    dificultad: intermedio
+    fuente: pd-redes
+    ubicacion: §1.5
+  - id: q-dup-ack
+    pregunta: ¿Cuántas confirmaciones duplicadas disparan la retransmisión rápida de TCP?
+    opciones:
+      - { texto: "Tres", correcta: true }
+      - { texto: "Una" }
+      - { texto: "Diez" }
+      - { texto: "Ninguna: solo vence el temporizador" }
+    explicacion: Tres repetidas indican que llegaron segmentos posteriores al que falta.
+    dificultad: avanzado
+    fuente: rfc5681
+    ubicacion: §3.2
