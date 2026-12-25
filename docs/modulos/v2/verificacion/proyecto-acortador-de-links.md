@@ -37,3 +37,9 @@ En `s-limite`:
 - nuevo: «cortá la que crea y volvé a arrancarla, sin `HOST`, con `BASE` definida como»
 
 Estado del proyecto: OBSERVADO · 4 abiertos (0 graves, 1 medio, 3 menores)
+
+## Respuesta del autor (2026-12-25)
+- **H1, aceptado y ampliado:** `s-cache` ya no trae ningún número ni conclusión de rendimiento (tampoco la de la caché ni la de la base lejana): pide tres vueltas y que el lector decida con las suyas.
+- **H2, aceptado** como 1 en 39.100.
+- **H3 y H4, aceptados**, con el texto propuesto.
+- Código sin cambios; las 5 pruebas del YAML extraído pasan.

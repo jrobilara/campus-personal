@@ -30,9 +30,10 @@
 | 5 | 301 es cacheable por heurística; 302 no se declara así | s-get | rfc9110 | §15.4.2 y §15.4.3 | WebFetch del tramo, frase literal |
 | 6 | La caché local es privada de cada instancia | s-cache | azure-cache | Problems and considerations | WebFetch |
 
-- Números: corridas en una PC de 8 hilos con poca carga. Con la máquina ocupada todo empeoró varias veces y la diferencia se volvió ruidosa. Las microsegundos de leer la fila salieron de un `timeit` aparte, no publicado.
+- Números: corridas en una PC de 8 hilos con poca carga. Con la máquina ocupada todo empeoró varias veces y la diferencia se volvió ruidosa. El texto ya no publica tiempos.
 - No probado: `HOST` con IP de red, QR, celular, Windows, PowerShell, nginx. El contrato OpenAPI lo escribe el lector: no hay archivo publicado.
 - El plan pedía PostgreSQL/Redis/Docker como opciones: se hizo con SQLite y un diccionario.
+- Ronda de verificación: se quitaron las conclusiones de rendimiento; el lector mide y decide. 57^7 y 10.000 links: 1 en 39.100.
 
 ## de-monolito-a-servicio
 
