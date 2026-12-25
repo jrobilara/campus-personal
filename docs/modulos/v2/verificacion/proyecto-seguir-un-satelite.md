@@ -34,4 +34,4 @@ Armado desde una carpeta vacía con los bloques del YAML leído (Python 3.12.3, 
 - actual: «Dejá el celular quieto al aire libre y grabá 30 minutos»
 - nuevo: «Dejá el celular quieto al aire libre, a tu vista y sin que le pegue el sol fuerte, y grabá 30 minutos»
 
-Estado del proyecto: OBSERVADO (0 graves, 0 medios, 2 menores abiertos)
+Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 0 medios, 2 menores)

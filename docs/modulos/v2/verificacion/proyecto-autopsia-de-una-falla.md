@@ -26,4 +26,4 @@ Armado desde una carpeta vacía con los bloques del YAML leído (Python 3.12.3, 
 - actual: `ubicacion: "Results in Brief, Patriot System Description y apéndice II"`
 - nuevo: `ubicacion: "Results in Brief, Patriot System Description, Patriot Project Office Response to Anomaly y apéndice II"`
 
-Estado del proyecto: APROBADO con 2 menores abiertos (0 graves, 0 medios)
+Estado del proyecto: OBSERVADO · 2 abiertos (0 graves, 0 medios, 2 menores)

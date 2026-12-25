@@ -41,4 +41,4 @@ Armado desde una carpeta vacía con los bloques del YAML leído (Python 3.12.3, 
 - actual: «Corré `python3 escala.py 3 100` con tu cuadra y marcá los ocho: Neptuno queda a 97,3 m.»
 - nuevo: «Corré de nuevo el programa con el Sol que te dio y el largo de tu cuadra (con 100 m, `python3 escala.py 3 100`) y marcá los ocho: con esas medidas Neptuno queda a 97,3 m.»
 
-Estado del proyecto: OBSERVADO (0 graves, 2 medios, 1 menor abiertos)
+Estado del proyecto: OBSERVADO · 3 abiertos (0 graves, 2 medios, 1 menor)
