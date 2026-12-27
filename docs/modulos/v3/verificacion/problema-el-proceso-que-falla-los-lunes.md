@@ -21,4 +21,14 @@
 
 **H3 (menor): la pista 3 dicta la salida 2.** "Hay tareas programadas por semana que quizá no puso nadie de tu equipo" junto con `datos[0]` casi entrega la hipótesis. Corrección: "¿Todo lo que corre en ese servidor lo pusieron ustedes? ¿Cómo lo sabrías?"
 
-Estado: CON HALLAZGOS · 3 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. No reabrí fuentes.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 reintento | resuelto | Solo si repetir es seguro; `cuesta` lo explica. |
+| H2 memoria y disco | resuelto | Condicionado a que algo los registrara. |
+| H3 pista 3 | resuelto | Pregunta sin dar la hipótesis. |
+
+Estado: APROBADO · 0 abiertos

@@ -19,4 +19,13 @@
 
 **H2 (menor): falta la ropa en la indicación.** `datos[2]`. La fuente pide además ropa parecida, que es una de las variables del caso. Corrección: "…en la misma balanza, con ropa parecida, después de ir al baño y antes de comer."
 
-Estado: CON HALLAZGOS · 2 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. No reabrí fuentes.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 promedio semanal y aviso diario | resuelto | `cuesta` dice que no sirve para un control por salud y que el salto de un día se avisa; el umbral sigue en `seguridad[1]`. |
+| H2 ropa parecida | resuelto | Agregada a `datos[2]`. |
+
+Estado: APROBADO · 0 abiertos

@@ -18,4 +18,12 @@
 
 **H1 (medio): la fuente de "punto de no retorno" no la respalda.** `salidas[2].fuente: ashwini`. El paper mide confiabilidad de una línea de colectivo (índices de buffer, de viaje y de planificación); no propone cortar la espera y cambiar de medio. El lector cree que es un método publicado. Corrección: borrar `fuente: ashwini` de esa salida (la fuente sigue usada en `datos[1]`).
 
-Estado: CON HALLAZGOS · 1 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. No reabrí fuentes.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 fuente del punto de no retorno | resuelto | La salida ya no cita a Ashwini; la fuente sigue usada en `datos[1]`. |
+
+Estado: APROBADO · 0 abiertos

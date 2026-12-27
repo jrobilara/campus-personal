@@ -18,4 +18,13 @@
 
 **H2 (menor): "la ropa es rápida de revisar" no está en el caso.** `salidas[0].detalle` usa un costo de revisión que ningún dato da, y `pistas[0]` pregunta por ese costo. Corrección: agregar a `datos[2]` "Revisar la ropa a fondo lleva unos 5 minutos; la entrada, con cajón y bolsos, 15; rehacer el camino de afuera, 20."
 
-Estado: CON HALLAZGOS · 2 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. Rehíce la prioridad por minuto con los tiempos nuevos.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 mirada solo sobre la entrada | resuelto | `datos[2]` lo aclara: vale cuando estaban en la entrada. |
+| H2 tiempo de revisar | resuelto | 5, 15 y 20 minutos en el caso. Con 0,43, 0,29 y 0,29, la ropa rinde más por minuto, y los 40 minutos no entran en la media hora, coherente con el problema. |
+
+Estado: APROBADO · 0 abiertos

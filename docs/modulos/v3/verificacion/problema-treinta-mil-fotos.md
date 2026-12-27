@@ -22,4 +22,14 @@
 
 **H3 (menor): la pista 3 cuenta la solución.** "¿Se puede calcular algo una vez por archivo y agrupar?" es la salida 2 y la idea de fondo. Corrección: "Comparar todas contra todas es mucho trabajo. ¿Qué parte de ese trabajo estás repitiendo?"
 
-Estado: CON HALLAZGOS · 3 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. Repetí la prueba en una carpeta temporal con un programa propio: dos `IMG_0001.jpg` distintos y copias idénticas.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 nombres repetidos | resuelto | Con huella en el nombre y sin pisar quedan los dos distintos, las copias idénticas se archivan una vez y los archivos archivados coinciden con las huellas. La cuarentena por carpeta de origen no pisa nada. |
+| H2 releer el disco enfermo | resuelto | Huellas sobre la copia, aviso de que no se compara contra el original y `seguridad[0]` y `[2]` alineadas. |
+| H3 pista 3 | resuelto | Ya no nombra la solución. |
+
+Estado: APROBADO · 0 abiertos

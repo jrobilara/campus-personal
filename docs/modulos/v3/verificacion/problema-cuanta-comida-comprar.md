@@ -22,4 +22,13 @@
 
 **H2 (menor): "si sobra y se tira, pedís cerca o por debajo" ignora el otro costo.** `salidas[1].detalle`. La propia fuente hace depender la decisión de los dos costos a la vez: aunque lo que sobra se tire, si quedarte corto es mucho peor conviene pedir por encima. Corrección: "Si quedarte corto pesa más que tirar, pedís por encima del promedio; si pesa más tirar, por debajo; si pesan parecido, cerca."
 
-Estado: CON HALLAZGOS · 2 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. No reabrí fuentes.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 desde cuándo corre el reloj | resuelto | `seguridad[0]`: sale del horno o la heladera, o llega del reparto. Coincide con `heladera-sin-luz.yaml`. |
+| H2 los dos costos | resuelto | La salida compara quedarte corto contra tirar. |
+
+Estado: APROBADO · 0 abiertos

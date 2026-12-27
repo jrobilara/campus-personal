@@ -23,4 +23,14 @@
 
 **H3 (menor): falta el cero de más, que también da 180.** `salidas[2].detalle`. Un 20 cargado como 200 difiere en 180 (de oficio que es un error de carga común; la cuenta es directa). Corrección: agregar "un cero de más o de menos (20 cargado como 200)" a la lista de cosas que se buscan.
 
-Estado: CON HALLAZGOS · 3 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. No reabrí fuentes.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 JOIN común | resuelto | Cuenta repetidos y cruza en los dos sentidos; se sacó la cita de Microsoft de esa salida. |
+| H2 enteros en centavos | resuelto | Atribuye solo aritmética decimal. |
+| H3 cero de más | resuelto | Agregado; 200 − 20 = 180 y ahora son cuatro búsquedas. |
+
+Estado: APROBADO · 0 abiertos

@@ -20,4 +20,17 @@
 
 **H2 (medio): el cuaderno queda como si lo recomendara NIST.** `salidas[2].fuente: nist`. La norma habla de secretos "memorized or recorded" y dice que anotarlos o guardarlos no es necesariamente vulnerable, pero que algunas formas de hacerlo sí; no recomienda un cuaderno, y la clave distinta por cuenta es de CISA. Corrección: sacar `fuente: nist` de la salida y, si se quiere el respaldo, agregar en `datos`: { texto: "La guía del NIST no dice que anotar una clave sea siempre inseguro, pero advierte que algunas formas de guardarla sí lo son.", fuente: nist }.
 
-Estado: CON HALLAZGOS · 2 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `20736bc`. Releí el YAML entero; con un script comprobé los topes de campo, que no haya fuentes sin usar ni citas colgadas. Abrí con WebFetch la ayuda de Google sobre códigos de respaldo (https://support.google.com/accounts/answer/1187538).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 correo compartido | resuelto en parte | Avisa, pide presencia y teléfono del segundo factor, pero en un orden que no se puede seguir (H3). |
+| H2 cuaderno atribuido a NIST | resuelto | Sin cita en la salida; `datos[4]` dice lo que dice el apéndice A. |
+
+### Hallazgos nuevos, abiertos
+
+**H3 (medio): el orden activa el segundo factor antes de avisar y pide los códigos antes de poder generarlos.** `salidas[0].detalle` y `seguridad[0]`. Primero dice "antes de cambiar nada: … códigos … y segundo factor configurado" y recién después "avisales" y "definí a qué teléfono llega": quien lo sigue en orden ata el segundo factor a un teléfono antes de hablar con los otros tres. Además, en Google los códigos de respaldo requieren la verificación en dos pasos ya activada ("To use backup codes, make sure 2-Step Verification is on"). Corrección, `detalle`: "Primero el correo. Si lo usan varios, antes de tocar nada avisales, juntalos y definí a qué teléfono va a llegar el segundo factor y cómo va a entrar cada uno. Después, en orden: revisás el teléfono de recuperación, activás el segundo factor, guardás los códigos de respaldo, ponés la clave nueva y única y comprobás que entre cada uno. Si se puede, que cada persona termine con su propio correo." `seguridad[0]`: "De a una cuenta por vez: si la usan varios, avisales antes; revisá la recuperación, activá el segundo factor, guardá los códigos, cambiá la clave, entrá de nuevo desde otro dispositivo y recién entonces seguí."
+
+Estado: CON HALLAZGOS · 1 abiertos
