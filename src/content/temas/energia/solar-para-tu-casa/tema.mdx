@@ -1,0 +1,154 @@
+---
+titulo: "Solar con batería para una casa: hacer la cuenta"
+area: energia
+orden: 11
+resumen: "Cómo pasar de un \"kit de 3 kW\" a una cuenta que responda algo: qué querés que siga andando, cuántos kWh, qué pasa en junio y julio, y qué pedirle a quien presupuesta."
+materias: []
+prerrequisitos:
+  - energia/solar-y-eolica
+  - energia/almacenamiento-de-energia
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: solar-atlas
+    tipo: doc-oficial
+    autor: Banco Mundial y Solargis
+    titulo: Global Solar Atlas
+    edicion: datos 1.7, consultados en diciembre de 2026
+    ubicacion: "punto -34,77, -58,62 (La Matanza), PVOUT mensual"
+    url: https://api.globalsolaratlas.info/data/lta?loc=-34.77,-58.62
+  - id: sandia-pv
+    tipo: doc-oficial
+    autor: Sandia National Laboratories (Whitaker, Newmiller, Ropp, Norris)
+    titulo: "Distributed Photovoltaic Systems Design and Technology Requirements"
+    edicion: SAND2008-0946 P, febrero de 2008
+    ubicacion: "§1 (sistemas aislados), §2.1, §2.2 y §2.3"
+    url: https://www1.eere.energy.gov/solar/pdfs/distributed_pv_system_design.pdf
+  - id: nasa-manual
+    tipo: doc-oficial
+    autor: "Macomber y Ruzek (Monegon), para NASA y el Departamento de Energía de EE.UU."
+    titulo: "Photovoltaic Stand-Alone Systems: Preliminary Engineering Design Handbook"
+    edicion: NASA CR-165352, agosto de 1981
+    ubicacion: "§4.1.2 (reducir la carga), §6.2.1 (cuenta mensual) y §7 (días de reserva)"
+    url: https://www.osti.gov/servlets/purl/6055164
+  - id: pnnl-2022
+    tipo: doc-oficial
+    autor: Pacific Northwest National Laboratory (Viswanathan, Mongird, Franks y otros), Departamento de Energía de EE.UU.
+    titulo: 2022 Grid Energy Storage Technology Cost and Performance Assessment
+    edicion: agosto de 2022
+    ubicacion: "§4.1, tablas 4.3 y 4.4"
+    url: https://www.energy.gov/sites/default/files/2022-09/2022%20Grid%20Energy%20Storage%20Technology%20Cost%20and%20Performance%20Assessment.pdf
+  - id: mackay
+    tipo: libro
+    autor: David J. C. MacKay
+    titulo: Sustainable Energy, Without the Hot Air
+    edicion: 1.ª ed., 2008 (versión web libre)
+    editorial: UIT Cambridge
+    ubicacion: "cap. 22, Efficient electricity use"
+    url: https://www.withouthotair.com/c22/page_155.shtml
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Te ofrecen un kit de 3 kW">
+
+Se cortó la luz 9 horas en febrero. Querés que la próxima vez sigan andando la heladera, las luces y el router. Un vendedor te manda: "Kit solar de **3 kW**, listo". ¿Tres kW de qué? ¿De paneles? ¿Del inversor? ¿Y cuánto dura de noche?
+
+</CasoReal>
+
+<Intuicion>
+
+Hay dos preguntas distintas y el folleto contesta, con suerte, una.
+
+- **¿Cuánto a la vez?** Es potencia, en **kW**: que el inversor banque todo lo que está prendido junto.
+- **¿Durante cuánto?** Es energía, en **kWh**: cuánto entra en la batería y cuánto reponen los paneles.
+
+<Analogia titulo="El tanque de agua">
+
+El caño que baja del tanque fija cuántas canillas podés abrir a la vez (kW). El tamaño del tanque fija cuánto tiempo tenés agua (kWh). La bomba que lo llena son los paneles. La analogía deja de valer en que acá la bomba no anda de noche y en invierno rinde menos.
+
+</Analogia>
+
+Un "kit de 3 kW" puede tener una batería de 2 kWh o de 10, y la noche se vive muy distinto. Este es un día de una casa entera (consume 12,6 kWh, sirve para ver la forma, no la tuya). El rendimiento está en 50 % para acercarlo al invierno.
+
+<SimRedElectrica modo="solar-bateria" consigna="Arrancás con 3 kWp y 5 kWh. Poné la batería en 0, después en 20, y volvé a 5 para subir los paneles a 6 kWp. ¿Qué cambio mueve más la autonomía?" panelesKwp={3} bateriaKwh={5} rendimientoSistema={0.5} />
+
+Fijate: sin batería la casa cubre sola un 35 %; con 5 kWh, un 73 %; con 20 kWh, 86 %, porque ya no sobra sol para llenarla. Aun con 50 % de rendimiento, este modelo da 3,8 kWh por día por kWp, **más** que lo que vas a ver en junio o julio.
+
+<Ojo>
+
+**Un sistema conectado a red sin batería se apaga en un corte.** El respaldo en un corte pide almacenamiento<Cita f="sandia-pv" loc="§2.2" />, además de un equipo preparado para funcionar aislado (lo viste en [Energía solar y eólica](/campus-personal/energia/solar-y-eolica/)).
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Primero la lista, no los paneles
+
+Anotá qué querés que siga andando, con su potencia y sus horas. Valores ilustrativos: medí los tuyos con un enchufe medidor, sobre todo la heladera, que cicla.
+
+| Carga | Potencia | Energía por día |
+|---|---|---|
+| Heladera (promedio con ciclos) | 150 W andando | 1,0 kWh |
+| Módem y router | 15 W | 0,36 kWh |
+| 5 lámparas LED de 9 W, 5 horas | 45 W | 0,23 kWh |
+| Celulares y notebook | 60 W | 0,2 kWh |
+
+Total: unos **1,8 kWh por día** y 270 W andando. Falta el **pico de arranque**: un motor pide al encender mucha más corriente que andando, y el inversor aislado tiene que poder entregar esos golpes<Cita f="sandia-pv" loc="§2.3" />. Si suponés 5 veces para el compresor (supuesto: pedí el dato de tu heladera), son unos 870 W de golpe. Para los **esenciales**, 3 kW de inversor sobran; lo que falta saber son los kWh.
+
+Fijate lo que se gana bajando antes de comprar. Un físico midió que sus aparatos siempre enchufados sumaban 45 W, unos 1,1 kWh por día, y con hábitos y lámparas eficientes pasó de 4 a 2 kWh por día<Cita f="mackay" loc="cap. 22" />. Reducir la carga achica paneles y batería a la vez, y se hace antes de dimensionar<Cita f="nasa-manual" loc="§4.1.2" />.
+
+### La batería: autonomía, profundidad y pérdidas
+
+<Formula nombre="Batería nominal" tex="C \approx \dfrac{E_{día}\cdot N}{DoD\cdot\eta_d}">
+
+$E_{día}$ es la energía por día, $N$ los **días de autonomía** (cuántos días aguantás sin nada de sol)<Cita f="nasa-manual" loc="§7" />, $DoD$ la profundidad de descarga que aceptás y $\eta_d$ la eficiencia al descargar.
+
+</Formula>
+
+Con 1,8 kWh, 1 día, $DoD = 0{,}8$<Cita f="pnnl-2022" loc="§4.1" /> y $\eta_d = 0{,}93$ salen **2,4 kWh** (2,42). Con 2 días, 4,8. El 0,93 sale de la eficiencia de **ida y vuelta**: un sistema de litio instalado devuelve, de alterna a alterna, cerca del 86 % de lo que toma<Cita f="pnnl-2022" loc="tabla 4.4" />, y la raíz es 0,93 por cada sentido. Además, la batería pierde capacidad con los años: preguntá cuánta garantizan a los 10.
+
+### Junio y julio mandan
+
+El Global Solar Atlas estima para un punto de La Matanza, con paneles inclinados óptimamente, **99 kWh por kWp en julio**, **94 en junio** y **163 en enero**<Cita f="solar-atlas" />: unos 3,2, 3,1 y 5,2 kWh por día por kWp. El promedio anual es 4,3.
+
+Como lo que sale de la batería cuesta más de lo que entra, para asegurar 1,8 kWh necesitás generar unos $1{,}8 / 0{,}86 = 2{,}1$ kWh (supongo que todo pasa por la batería: es el lado prudente).
+
+| Con qué mes dimensionás | kWp de paneles | Lo que da en junio |
+|---|---|---|
+| Promedio anual (4,3) | 0,48 | 1,5 kWh: **no alcanza** |
+| Junio (3,1) | 0,67 | 2,1 kWh, justo |
+
+Los sistemas aislados se calculan mes por mes y manda el peor<Cita f="nasa-manual" loc="§6.2.1" />. Y "junio promedio" tampoco es "tres días nublados seguidos": dejá margen.
+
+### ¿Y la casa entera?
+
+La casa del simulador usa 12,6 kWh por día. Con la misma cuenta: batería de unos **17 kWh** para un día sin sol y unos **4,7 kWp** para junio (cuentas propias). Contra 2,4 kWh y 0,7 kWp de los esenciales, es unas 7 veces más equipo. Por eso la primera decisión es **qué** tiene que sobrevivir al corte.
+
+### Conectado a red, aislado, híbrido
+
+| Tipo | Con corte | Para quién |
+|---|---|---|
+| Conectado a red sin batería | se apaga<Cita f="sandia-pv" loc="§2.1 y §2.2" /> | bajar la factura |
+| Aislado | no depende de la red<Cita f="sandia-pv" loc="§2.3" /> | donde no llega la red |
+| Híbrido (red más batería) | puede sostener las cargas críticas<Cita f="sandia-pv" loc="§2.2" /> | respaldo y autoconsumo |
+
+En el híbrido con respaldo, los aparatos esenciales suelen ir en un **tablero aparte** (cargas críticas)<Cita f="sandia-pv" loc="figura 2-4" />. Un aislado puede sumar un grupo electrógeno para los días sin sol<Cita f="sandia-pv" loc="§2.3" />.
+
+<Ojo>
+
+Esto es para **entender y pedir bien un presupuesto, no para instalar**. Paneles en serie juntan tensiones de continua peligrosas, las baterías pueden entregar corrientes enormes y la conexión a la casa la hace un electricista matriculado. No conectes un inversor ni un grupo a un enchufe de la casa. Un grupo va siempre al aire libre.
+
+</Ojo>
+
+### Qué pedir en el presupuesto
+
+- kWp de paneles, kWh **útiles** (no nominales) de batería y kW del inversor, continuos y de pico, y por cuántos segundos.
+- Qué circuitos quedan con respaldo y cuánto tarda el cambio al cortarse la luz.
+- Generación estimada **de junio y julio**, no solo el total anual, y con qué fuente de datos.
+- Eficiencia, garantía de capacidad de la batería y qué pasa con el excedente.
+
+Precios no pongo acá: cambian mes a mes. Pedí al menos dos presupuestos con la misma lista.
+
+</Formal>

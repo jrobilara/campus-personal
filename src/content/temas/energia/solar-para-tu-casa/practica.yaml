@@ -1,0 +1,162 @@
+tarjetas:
+  - id: t-kw-kwh
+    frente: En un kit solar, ¿qué pregunta contestan los kW del inversor y cuál los kWh de la batería?
+    dorso: Los kW, cuánto podés tener prendido a la vez. Los kWh, durante cuánto tiempo.
+    fuente: sandia-pv
+  - id: t-sin-bateria
+    frente: ¿Qué le pasa en un corte a un sistema solar conectado a red sin batería?
+    dorso: No alimenta la casa. Para respaldo hace falta almacenamiento y un equipo que funcione aislado.
+    fuente: sandia-pv
+  - id: t-mes-peor
+    frente: ¿Con qué mes se dimensiona un sistema que tiene que funcionar todo el año sin red?
+    dorso: Con el peor, el de menos generación frente al consumo, no con el promedio anual.
+    fuente: nasa-manual
+  - id: t-autonomia
+    frente: ¿Qué son los días de autonomía de un sistema con batería?
+    dorso: Cuántos días se puede sostener la carga con la batería sin nada de sol.
+    fuente: nasa-manual
+  - id: t-dod
+    frente: ¿Por qué la batería nominal tiene que ser más grande que la energía que querés usar?
+    dorso: Porque no se la descarga al 100 % y al descargarla parte se pierde.
+    fuente: pnnl-2022
+  - id: t-arranque
+    frente: ¿Por qué no alcanza sumar las potencias de funcionamiento para elegir el inversor?
+    dorso: Los motores, como el compresor de la heladera, piden un golpe de corriente mayor al arrancar.
+    fuente: sandia-pv
+  - id: t-reducir
+    frente: Antes de dimensionar paneles y batería, ¿qué conviene mirar?
+    dorso: Cuánto se puede bajar el consumo, porque eso achica las dos cosas a la vez.
+    fuente: nasa-manual
+  - id: t-criticas
+    frente: ¿Qué es un tablero de cargas críticas?
+    dorso: El que alimenta solo lo esencial que tiene que seguir andando en un corte.
+    fuente: sandia-pv
+
+ejercicios:
+  - id: e-bateria-2dias
+    tipo: numerico
+    enunciado: |
+      Querés sostener 2 kWh por día durante 2 días sin sol, con profundidad de descarga 0,8 y eficiencia de descarga 0,93. ¿Qué batería nominal necesitás? Respondé en kWh con un decimal.
+    respuesta: 5.4
+    tolerancia:
+      absoluta: 0.15
+    unidad: kWh
+    explicacion: |
+      $2 \cdot 2 / (0{,}8 \cdot 0{,}93) = 5{,}38$ kWh.
+    erroresComunes:
+      - valor: 4
+        explicacion: Te olvidaste de la profundidad de descarga y de las pérdidas.
+      - valor: 3
+        explicacion: Multiplicaste por 0,8 y 0,93 en vez de dividir. La batería tiene que ser más grande, no más chica.
+    fuente: pnnl-2022
+  - id: e-paneles-junio
+    tipo: numerico
+    enunciado: |
+      Necesitás generar 3 kWh por día y en junio cada kWp da 3,1 kWh por día. ¿Cuántos kWp? Respondé con dos decimales.
+    respuesta: 0.97
+    tolerancia:
+      absoluta: 0.03
+    unidad: kWp
+    explicacion: |
+      $3 / 3{,}1 = 0{,}97$ kWp. El valor del atlas ya incluye las pérdidas del lado solar.
+    erroresComunes:
+      - valor: 0.69
+        explicacion: Usaste el promedio anual (4,34). En junio te quedás corto.
+      - valor: 9.3
+        explicacion: Multiplicaste. Cada kWp aporta 3,1 kWh, así que hay que dividir.
+    fuente: solar-atlas
+  - id: e-corte-sin-bateria
+    tipo: verdadero-falso
+    enunciado: Con 4 kWp conectados a red y sin batería, en un corte al mediodía la casa sigue con luz.
+    respuesta: false
+    justificacion: El respaldo en un corte pide almacenamiento y un equipo preparado para funcionar aislado; sin eso el inversor no alimenta la casa.
+    fuente: sandia-pv
+  - id: e-orden-presupuesto
+    tipo: ordenar
+    enunciado: Ordená la cuenta, en la que cada paso usa el resultado del anterior.
+    pasos:
+      - Decidir qué aparatos tienen que seguir andando en un corte
+      - Sumar la energía diaria de esos aparatos
+      - Dividir esa energía por la eficiencia de ida y vuelta para saber cuánto generar
+      - Dividir lo que hay que generar por los kWh por kWp del peor mes
+    explicacion: Sin la lista no hay energía diaria; sin la energía no se sabe cuánto generar, y recién con eso se calculan los kWp.
+    fuente: nasa-manual
+  - id: e-oferta-3kw
+    tipo: opcion-multiple
+    enunciado: Te ofrecen "un kit de 3 kW" para aguantar cortes. ¿Qué dato es imprescindible pedir para saber cuántas horas aguanta?
+    opciones:
+      - texto: Los kWh útiles de la batería y qué cargas quedan conectadas
+        correcta: true
+        explicacion: La duración sale de la energía disponible dividida por lo que consume lo conectado.
+      - texto: La marca de los paneles
+        explicacion: No dice cuánta energía hay guardada.
+      - texto: La potencia pico del inversor
+        explicacion: Dice si arranca los motores, no cuánto tiempo dura.
+    fuente: sandia-pv
+
+trivia:
+  - id: q-kit
+    pregunta: ¿Qué unidad dice cuánto tiempo puede alimentar algo una batería?
+    opciones:
+      - { texto: kWh, correcta: true }
+      - { texto: kW }
+      - { texto: kWp }
+      - { texto: Voltios }
+    explicacion: El kWh es energía. Dividido por lo que consumís en kW da las horas.
+    dificultad: basico
+    fuente: pnnl-2022
+  - id: q-peor-mes
+    pregunta: En La Matanza, según el Global Solar Atlas, ¿cuál de estos meses da menos por kWp?
+    opciones:
+      - { texto: Junio, correcta: true }
+      - { texto: Enero }
+      - { texto: Marzo }
+      - { texto: Octubre }
+    explicacion: Junio da unos 94 kWh por kWp, contra 163 de enero.
+    dificultad: basico
+    fuente: solar-atlas
+  - id: q-aislado
+    pregunta: ¿Qué sistema funciona sin depender de la red?
+    opciones:
+      - { texto: Uno aislado con batería, correcta: true }
+      - { texto: Uno conectado a red sin batería }
+      - { texto: Un inversor de inyección solo }
+      - { texto: Un medidor bidireccional }
+    explicacion: El aislado genera su propia tensión y guarda la energía.
+    dificultad: basico
+    fuente: sandia-pv
+    ubicacion: §2.3
+  - id: q-rte
+    pregunta: Un sistema con 86 % de ida y vuelta toma 10 kWh. ¿Cuánto devuelve?
+    opciones:
+      - { texto: "8,6 kWh", correcta: true }
+      - { texto: "11,6 kWh" }
+      - { texto: "10 kWh" }
+      - { texto: "1,4 kWh" }
+    explicacion: Devuelve el 86 % de lo que tomó; los 1,4 restantes son pérdidas.
+    dificultad: intermedio
+    fuente: pnnl-2022
+  - id: q-reducir
+    pregunta: ¿Qué medida achica a la vez los paneles y la batería que necesitás?
+    opciones:
+      - { texto: Bajar el consumo, correcta: true }
+      - { texto: Comprar un inversor más grande }
+      - { texto: Sumar un segundo medidor }
+      - { texto: Contar con el promedio anual de sol }
+    explicacion: Menos energía por día es menos a generar y menos a guardar. El promedio anual solo hace que la cuenta parezca más chica.
+    dificultad: intermedio
+    fuente: nasa-manual
+
+problemas:
+  - id: p-tu-lista
+    enunciado: Armá la lista de lo que querés que ande en un corte, medí con un enchufe medidor lo que sea de enchufe (la heladera, 24 horas seguidas) y calculá batería para 1 día y kWp para junio con tu punto del atlas.
+    fuente: solar-atlas
+    ubicacion: PVOUT mensual de tu punto
+    url: https://globalsolaratlas.info/
+    dificultad: intermedio
+  - id: p-pedir-presupuesto
+    enunciado: Escribí en una carilla qué le vas a pedir a un instalador, con tu lista de cargas, las horas de corte que querés cubrir y las preguntas sobre kWh útiles, pico del inversor y generación de junio.
+    fuente: sandia-pv
+    ubicacion: "§2.2 y §2.3"
+    url: https://www1.eere.energy.gov/solar/pdfs/distributed_pv_system_design.pdf
+    dificultad: basico
