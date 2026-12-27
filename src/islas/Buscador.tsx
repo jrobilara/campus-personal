@@ -28,6 +28,7 @@ export default function Buscador() {
   const [areas, setAreas] = useState<string[]>([]);
   const [clase, setClase] = useState('');
   const [hayProyectos, setHayProyectos] = useState(false);
+  const [hayProblemas, setHayProblemas] = useState(false);
   const [res, setRes] = useState<Resultado[] | null>(null);
   const [estado, setEstado] = useState<'listo' | 'buscando' | 'sin-indice'>('listo');
   const pedido = useRef(0);
@@ -36,6 +37,7 @@ export default function Buscador() {
     cargarPagefind().then((pf) => pf.filters()).then((f) => {
       setAreas(Object.keys(f.area ?? {}).sort());
       setHayProyectos((f.clase?.Proyectos ?? 0) > 0);
+      setHayProblemas((f.clase?.Problemas ?? 0) > 0);
     }, () => setEstado('sin-indice'));
   }, []);
 
@@ -60,10 +62,13 @@ export default function Buscador() {
     return () => clearTimeout(t);
   }, [q, area, clase]);
 
+  const clases = ['temas', ...(hayProyectos ? ['proyectos'] : []), ...(hayProblemas ? ['problemas'] : [])];
+  const todo = `${clases.slice(0, -1).join(', ')} y ${clases.at(-1)}`;
+
   return (
     <div className="buscador">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="buscador-campo">
-        <label className="solo-lectores" htmlFor="q">Buscar en los temas, tarjetas, ejercicios y proyectos</label>
+        <label className="solo-lectores" htmlFor="q">Buscar en los temas, tarjetas, ejercicios, proyectos y problemas</label>
         <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Por ejemplo: varianza" autoComplete="off" autoFocus />
         {areas.length > 0 && (
           <>
@@ -74,13 +79,14 @@ export default function Buscador() {
             </select>
           </>
         )}
-        {hayProyectos && (
+        {(hayProyectos || hayProblemas) && (
           <>
-            <label className="solo-lectores" htmlFor="clase">Filtrar por temas o proyectos</label>
+            <label className="solo-lectores" htmlFor="clase">{hayProblemas ? 'Filtrar por temas o proyectos, o por problemas' : 'Filtrar por temas o proyectos'}</label>
             <select id="clase" value={clase} onChange={(e) => setClase(e.target.value)}>
-              <option value="">Temas y proyectos</option>
+              <option value="">{todo[0]!.toUpperCase() + todo.slice(1)}</option>
               <option value="Temas">Solo temas</option>
-              <option value="Proyectos">Solo proyectos</option>
+              {hayProyectos && <option value="Proyectos">Solo proyectos</option>}
+              {hayProblemas && <option value="Problemas">Solo problemas</option>}
             </select>
           </>
         )}

@@ -129,7 +129,8 @@ export default function Repaso() {
           {cola.nuevas.length === 0 && cola.nuevasFuera === 0 && cola.nuevasEnPausa > 0 && (
             <p data-testid="repaso-en-pausa">Las tarjetas nuevas que quedan son de áreas que pusiste en pausa. <a href={url('ajustes/')}>Cambialo en Ajustes</a>.</p>
           )}
-          {cola.masTarde.length === 0 && cola.nuevasFuera === 0 && <p>Las próximas vencen otro día. Mientras tanto, leé un tema o resolvé ejercicios.</p>}
+          {/* con todo en pausa y nada empezado no hay ninguna "próxima" */}
+          {cola.masTarde.length === 0 && cola.nuevasFuera === 0 && !(cola.nuevasEnPausa > 0 && Object.keys(p.tarjetas).length === 0) && <p>Las próximas vencen otro día. Mientras tanto, leé un tema o resolvé ejercicios.</p>}
           <p style={{ marginTop: '1.2rem', display: 'flex', gap: '.7rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <a className="btn btn-marca" href={url('progreso/')}>Ver tu progreso</a>
             <a className="btn" href={url('')}>Ir al inicio</a>

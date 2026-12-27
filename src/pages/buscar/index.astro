@@ -1,10 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Buscador from '../../islas/Buscador';
+import { cargarCampus } from '../../contenido/campus';
+
+const hayProblemas = (await cargarCampus()).problemas.some((p) => !p.data.ejemplo);
 ---
 <Base titulo="Buscar · Campus personal" activo="buscar" sinBuscador noindex>
   <main id="contenido" class="angosto" data-pagefind-ignore>
-    <header class="pagina-cab"><h1>Buscar</h1><p>Temas, tarjetas, ejercicios y proyectos. Funciona sin conexión.</p></header>
+    <header class="pagina-cab"><h1>Buscar</h1><p>{hayProblemas ? 'Temas, tarjetas, ejercicios, proyectos y problemas.' : 'Temas, tarjetas, ejercicios y proyectos.'} Funciona sin conexión.</p></header>
     <Buscador client:only="react"><p class="meta" slot="fallback">Cargando…</p></Buscador>
   </main>
 </Base>

@@ -39,6 +39,8 @@ test('con todo en pausa el repaso lo dice y lleva a Ajustes', async ({ page }) =
   await page.evaluate((ids) => localStorage.setItem('campus:ajustes', JSON.stringify({ areas: Object.fromEntries(ids.map((id) => [id, 'pausa'])) })), areas.map((a) => a.id));
   await page.goto('repaso/');
   await expect(page.getByTestId('repaso-en-pausa')).toContainText('en pausa');
+  // no se empezó ninguna: no hay "próximas" que vayan a vencer
+  await expect(page.getByTestId('repaso-fin')).not.toContainText('vencen otro día');
   await page.getByRole('link', { name: 'Cambialo en Ajustes' }).click();
   await expect(page.getByTestId('manana')).toContainText('lo que queda está en pausa');
 });
