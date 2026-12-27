@@ -19,7 +19,7 @@
 | 9 | Ejercicios, trivia, tarjetas, problemas | script y lectura | | ✅ | resueltos; no encontré segunda respuesta |
 | 10 | No es consejo financiero ni médico | lectura | | ✅ | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (historia; su estado está abajo)
 
 **H1 (medio): la visita de diagnóstico parece contradecir a "llamar".** La mejor opción es "Llamar y arreglar" y la unidad es "una visita vale 1", pero después "si [el técnico] cobra 1, no conviene". Quien lee entiende que no conviene llamarlo, y además que al venir a arreglar ya diagnostica. Lo que la cuenta compara es un diagnóstico pago **aparte** contra arreglar a ciegas. Corrección: en la tabla, "Arreglar sin diagnosticar (cambiar lo que parezca)"; y antes de la cuenta: "Supongamos que además se puede pagar una revisión aparte, solo para saber qué es, antes de decidir; el arreglo se paga después como en la tabla". Al final: "si esa revisión cobra 1…".
 
@@ -27,4 +27,14 @@
 
 **H3 (menor): con chispas, desenchufar puede no ser seguro.** "Si hay olor a quemado o chispas, la desenchufás y listo". Si las chispas son en el enchufe, no hay que tocarlo. Corrección: "…cortás la luz desde la llave general y recién ahí la desenchufás; si las chispas son en el enchufe, no lo toques, y que lo mire un electricista".
 
-Estado del tema: CON HALLAZGOS · 3 abiertos
+## Segunda vuelta (commit `4f60c85`)
+
+Leí el diff y releí el tema; las cuentas no cambiaron. Sin build.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 visita contra "llamar" | ✅ cerrado | Fila "Arreglar sin diagnosticar", revisión aparte explicada y `p-tres-pruebas` con las mismas palabras |
+| H2 dominación | ✅ cerrado | Párrafo tras el arrepentimiento; 9 > 2 y 9 > 7, y la salvedad es correcta |
+| H3 chispas | ✅ cerrado | Llave general antes de desenchufar; en el enchufe, no tocar |
+
+Estado del tema: APROBADO · 0 abiertos

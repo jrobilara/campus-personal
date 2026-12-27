@@ -17,7 +17,7 @@
 | 7 | Regla escrita antes; tamaño de muestra | lectura y script | | ⚠️ H3, H5 | |
 | 8 | Seguridad de gas y agua hirviendo | lectura | | ⚠️ H2, H4, H6 | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (historia; su estado está abajo)
 
 **H1 (grave): faltan la mitad de los litros.** Son 6 rondas × 2 hervores × 1 L = **12 L**, y los materiales dicen "6 L". A la cuarta ronda no hay más agua y la que se saque de la canilla arranca a otra temperatura. Corrección: `cantidad: "12 L"`, y en `s-agua`: "Llená 12 L (dos hervores de 1 L por cada una de las 6 rondas), y 2 L más por si repetís una".
 
@@ -35,4 +35,21 @@
 
 **H8 (menor): no dice cómo sacar el desvío de `s-reaccion`.** Corrección: agregar `python3 -c "import statistics as st; print(st.stdev([10.1, 9.9, 10.2]))"` con tus diez lecturas en la lista.
 
-Estado del tema: CON HALLAZGOS · 8 abiertos
+## Segunda vuelta (commit `4f60c85`)
+
+Leí el diff y releí el proyecto entero. Volví a extraer los bloques y a correrlos: con 6 rondas la salida es idéntica a la mostrada (`diff`); con 8 y 10 (cambiando `RONDAS`) da intervalo y respuesta; 7 filas con `RONDAS = 6` corta con un mensaje claro. El sorteo da 3/3, 4/4 y 5/5. El desvío de ejemplo imprime lo que dice. No herví nada. Sin build.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 litros | ✅ cerrado | 14 L: 12 para 6 rondas y 2 de repuesto; `s-agua` dice 2 L por ronda para 8 o 10 |
+| H2 llama apagada | ✅ cerrado | En `s-medir` y en `seguridad`: cerrar, ventilar, no tocar llaves de luz, distribuidora desde afuera |
+| H3 sumar rondas | ✅ cerrado | Número fijado antes (6, 8 o 10), el programa lo exige y `s-decidir` pide prueba nueva. Solo falla con un `RONDAS` fuera de esos tres, que el texto no ofrece |
+| H4 agua hirviendo | ✅ cerrado | Termo u olla, también en materiales |
+| H5 umbral propio | ✅ cerrado | `s-calcular` pide poner `UMBRAL` y `RONDAS` |
+| H6 olla | ✅ cerrado | 2 L o más; 3 L para la variante |
+| H7 hornalla caliente | ✅ cerrado | Precalentado y 10 minutos entre hervores |
+| H8 desvío | ✅ cerrado | Comando agregado |
+
+Horas (cuenta mía, con los tiempos del ejemplo): 6 rondas son unos 85 min de hervor y 110 de esperas; entra en 4 a 6 h. Con 10 rondas son unas 5 h y media solo de cocina y puede pasarse un poco: es la opción voluntaria, no lo cuento como hallazgo.
+
+Estado del tema: APROBADO · 0 abiertos
