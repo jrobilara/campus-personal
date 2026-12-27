@@ -31,7 +31,7 @@
 
 No encontré otro tema del campus que contradiga el consejo de blindaje (busqué blindaje, lazo de masa, malla).
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (estado al pie, en "Segunda vuelta")
 
 **H1 (grave): "una resistencia que tome la misma corriente" puede quemarse.** Tabla del método, fila 2. Un motor de 6 V que toma 0,5 a 2 A equivale a una resistencia que disipa 3 a 12 W (y al arrancar el motor toma más que andando). Con las de 1/4 W de un kit se quema, y quien lee no recibe ningún aviso (criterio de oficio, P = V·I). Corrección, en la celda: "Motor cambiado por una resistencia **de potencia** que tome la misma corriente (P = V·I, comprada para el doble: a 6 V y 1 A, 6 Ω y 10 W o más; se calienta, no la toques ni la apoyes en la protoboard)".
 
@@ -48,4 +48,25 @@ Condiciones que conviene escribir: √N vale para ruido independiente entre lect
 
 **H6 (menor): "en tu mesa estás en campo cercano".** Vale para 1 MHz. El tema nombra celulares como molestia: a 2,4 GHz λ/2π son 2 cm y en la mesa es campo lejano. Corrección: "para molestias de hasta unos MHz, en tu mesa estás en campo cercano; la de un celular o el Wi-Fi ya llega como campo lejano".
 
-Estado del tema: CON HALLAZGOS · 6 abiertos
+## Segunda vuelta (commits `6781739` y `d3fd3ba`)
+
+Leídos los dos diffs completos y contrastados con el archivo. Pololu, leído como texto en el navegador. La tabla de arriba es la de la primera vuelta. Sin build.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 resistencia que se quema | ✅ cerrado | Fila nueva: cerámico de 100 nF, 25 V, sin polaridad. Pololu cap. 9 respalda el ruido por rebote de escobillas y el 0,1 µF cerámico entre bornes, sin polaridad con giro en los dos sentidos. 25 V sobra para un motor de 6 V (margen de oficio; el diodo del caso recorta el pico al apagar). La prueba no cambia la corriente media: si mejora, apunta a las chispas; si no cambia, el texto manda a mirar, sin darlas por descartadas. Sin PWM, bien |
+| H2 OpenStax §14.1 | ✅ cerrado | `mit-induccion` §11.1, leído en la primera vuelta; no queda OpenStax en el tema |
+| H3 dos puntas a 50 Hz | ✅ cerrado | Texto, consejo y trivia ponen la condición; coincide con la diapositiva "Shield connection" (ω > Rs/Ls) |
+| H4 promedio sin cita | ✅ cerrado | `smith-dsp` cap. 15 da la raíz de N para ruido blanco; `keysight-nplc` dice ciclos enteros de línea, presentado como "la idea". Queda el detalle N2 |
+| H5 definición | ✅ cerrado | Se sumó la cita a Spinelli |
+| H6 campo cercano | ✅ cerrado | Texto nuevo |
+
+Recortes de `d3fd3ba` (caso, analogía, cierre): no cambian ningún dato.
+
+## Hallazgos nuevos, abiertos
+
+**N1 (menor): la frase del capacitor se entiende mal y supone bornes a la vista.** "Se pone desenchufado y con la bomba prendida y apagada directo, sin PWM" mezcla dos cosas; y una bombita sumergible no tiene bornes accesibles. Corrección: "Se suelda o se sujeta con todo desenchufado, en los bornes o, si la bomba es sumergible, en sus cables lo más cerca posible y fuera del agua. Durante la prueba la bomba se prende y se apaga directo, sin PWM".
+
+**N2 (menor): el cap. 15 no respalda "mayor que un paso del conversor".** Esa condición está en Smith cap. 3 (dithering), que `adc-dac-y-pwm` ya cita para lo mismo (vi la cita en ese tema, no reabrí el capítulo). Corrección: en `smith-dsp`, `ubicacion: "cap. 3, dithering; cap. 15, Noise Reduction vs. Step Response"`.
+
+Estado del tema: CON HALLAZGOS · 2 abiertos

@@ -23,7 +23,7 @@
 
 No verificado: que el programa ande en una placa; la velocidad real de cada sensor; la corriente máxima por pin del ESP32 (sin fuente; a 4 mA no veo riesgo, de oficio).
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (estado al pie, en "Segunda vuelta")
 
 **H1 (grave): el programa no compila en ESP32.** El núcleo de Espressif ya declara `static const uint8_t TX = 1;` y `RX = 3;` (`variants/esp32/pins_arduino.h`), y el paso `s-programa` declara `const int TX = 8, RX = A0;`: error "conflicting declaration", también después de cambiar a 25 y 34. Corrección: renombrar a `const int PIN_TX = 8, PIN_RX = A0;  // ESP32: 25 y 34` y usar `PIN_TX` en `mandarBit`, `nivel`, `setup` (`pinMode`, `digitalWrite`) y `PIN_RX` en `mandarBit` y `nivel`; en `s-programa-2`, "En ESP32 cambiá PIN_TX a 25 y PIN_RX a 34".
 
@@ -45,4 +45,25 @@ No verificado: que el programa ande en una placa; la velocidad real de cada sens
 
 **H10 (menor): dos cosas que el programa no hace.** `s-ambiente` pide "dejá el LED apagado e imprimí muchas lecturas" sin dar el código: agregar "reemplazá el contenido de `loop()` por `Serial.println(analogRead(PIN_RX));`". Y `nivel()` toma una sola lectura para el umbral, que bajo una lámpara a 100 Hz cae en cualquier punto del parpadeo: promediar lecturas durante 20 ms.
 
-Estado del tema: CON HALLAZGOS · 10 abiertos
+## Segunda vuelta (commit `6781739`)
+
+Leído el diff completo. El programa lo extraje del YAML y lo compilé y corrí con `g++` contra un Arduino simulado mío, en tres variantes (Uno, ESP32 con `TX`, `RX`, `A0` y `T0` declarados, y Pico), con lecturas de 112, 60 y 5 µs y receptor de primer orden. No es una placa ni el compilador de cada núcleo. Diagrama de la Pico mirado como imagen; página 2831 de Adafruit leída como texto.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 ESP32 | ✅ cerrado | Con `PIN_TX`/`PIN_RX` compila sin avisos en las tres variantes. Con un receptor de 310 µs devuelve "HOLA LUZ" en las 7 duraciones; con uno de 20/30 ms, en 100, 50 y 20 ms y falla desde 5 ms |
+| H2 saturación | ✅ cerrado | Umbrales 950/1023 y 3700/4095. La Pico lee por defecto en escala 0 a 1023 (10 bits), así que le toca el primero; mi "3950 en la Pico" de la primera vuelta estaba mal |
+| H3 pin 8 de la Pico | ✅ cerrado | Diagrama oficial: GP8 = 11, GND = 8, GP26 = 31, 3V3(OUT) = 36 |
+| H4 10 lux | ✅ cerrado | El texto dice que el manual no lo informa |
+| H5 0,4 ms | ✅ cerrado | A 500 µs en Uno: lee a los 375 y termina cerca de 490. Velocidades: 100, 50, 20, 5, 2 ms, 620 y 500 µs = 10, 20, 50, 200, 500, 1613 y 2000 bit/s |
+| H6 Adafruit 2831 | ✅ cerrado | La página manda la pata larga a 3 a 15 V, como dice la nota; el precio del TEPT5700 figura como estimado |
+| H7 fuentes sin citar | ✅ cerrado | Pasos `s-limite-avr` y `s-limite-pico`; las 12 fichas de paso dentro de los topes y ninguna fuente sin paso |
+| H8 "Emisor" | ✅ cerrado | "Circuito que manda" y "Pata E (emisor)" |
+| H9 al revés | ✅ cerrado | Aviso en `s-armar` |
+| H10 ruido y umbral | ✅ cerrado | Umbral promediado 20 ms (corrido en la simulación); línea para `loop()` dada |
+
+Pasos y fuente nuevos (`s-limite-avr`, `s-limite-pico`, `s-patas`, `pico-patas`, aviso de la pieza): dicen lo que dicen sus fuentes. Ninguna fuente es de OpenStax. No encontré hallazgos nuevos.
+
+Sin comprobar: nada corrido en placa; cuánto tarda `analogRead` en ESP32 y Pico (no tengo cifra del núcleo; el RP2040 convierte en 2 µs y a 500 µs quedan 125 µs de margen); la saturación a 5 cm sigue siendo una estimación.
+
+Estado del tema: APROBADO · 0 abiertos

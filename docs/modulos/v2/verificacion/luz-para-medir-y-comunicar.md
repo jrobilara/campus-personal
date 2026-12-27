@@ -27,7 +27,7 @@
 | 17 | No mirar fibra ni puerto | hpe-fibra | guía | ✅ | leído |
 | 18 | Ejercicios, trivia y tarjetas | varias | — | ⚠️ H1 | resueltos; ninguna opción incorrecta me resultó defendible; en `ordenar` ningún par vecino se puede cambiar |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (estado al pie, en "Segunda vuelta")
 
 **H1 (grave): número falso en la explicación de `e-parejas-receptores`.** Dice "Cada escalón está cientos de veces o más por encima del anterior". De 100 ns a 310 µs hay 3100 veces, pero de 310 µs a 20 ms hay **65**. Corrección: "El fototransistor es miles de veces más lento que el fotodiodo, y la LDR, decenas de veces más lenta que el fototransistor".
 
@@ -43,4 +43,20 @@
 
 **H7 (menor): "Un LED común emite luz incoherente en un cono ancho".** Sin cita, y el LED del proyecto de este tema tiene ±4° (TLCR5800). Corrección: "...incoherente y, en general, en un cono mucho más ancho (hay LED de haz angosto)".
 
-Estado del tema: CON HALLAZGOS · 7 abiertos
+## Segunda vuelta (commit `6781739`)
+
+Leído el diff completo y contrastado con el archivo. Sin build. Las filas 8, 12 y 14 y la 18 de arriba quedan resueltas por lo siguiente.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 "cientos de veces" | ✅ cerrado | Ahora "miles" (3100) y "decenas" (65) |
+| H2 OpenStax §1.4 | ✅ cerrado | `mit-guiado`, pp. 11 a 15 leídas: reflexión total y ángulo crítico (la p. 17 muestra núcleo y revestimiento) |
+| H3 OpenStax §8.6 | ✅ cerrado | `osha-laser`, introducción y glosario, leídos; `ubicacion` actualizada |
+| H4 ráfagas | ✅ cerrado | Tema y tarjeta dicen ráfagas y que el parpadeo continuo se descarta, como "Suitable data format" |
+| H5 G.652.B / D | ✅ cerrado | Coincide con las tablas 1 y 2 (08/2024); `p-presupuesto-real` dice G.652.B |
+| H6 Wi-Fi | ✅ cerrado | Texto nuevo |
+| H7 cono del LED | ✅ cerrado | Texto nuevo |
+
+No queda ninguna fuente de OpenStax en el tema. No encontré hallazgos nuevos.
+
+Estado del tema: APROBADO · 0 abiertos
