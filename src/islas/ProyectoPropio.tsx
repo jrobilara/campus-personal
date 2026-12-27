@@ -7,7 +7,7 @@ import type { Propio } from '../progreso/esquema';
 import { borrarPropio, useEstadoGuardado, useProgreso } from '../progreso/store';
 import AvisoGuardado from './AvisoGuardado';
 import Cuaderno from './Cuaderno';
-import { textoError } from './cuaderno-campos';
+import { textoError, useUnaVez } from './cuaderno-campos';
 
 export default function ProyectoPropio() {
   const p = useProgreso();
@@ -15,6 +15,7 @@ export default function ProyectoPropio() {
   const [id, setId] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState('');
+  const [ocupado, unaVez] = useUnaVez();
   useEffect(() => setId(new URLSearchParams(location.search).get('id') ?? ''), []);
   const guardado = id !== null && p && Object.hasOwn(p.propios, id) ? p.propios[id] : undefined;
   // si se borra en otra pestaña, lo que está a la vista (y lo que se esté escribiendo) no desaparece
@@ -69,7 +70,7 @@ export default function ProyectoPropio() {
           <div className="aviso info" role="alertdialog" aria-label="Confirmar que se borra el proyecto">
             <p>Se borra este proyecto y también su cuaderno: lo que esperabas, las mediciones y las anotaciones. No se puede deshacer.</p>
             <div className="fila-acciones">
-              <button type="button" className="btn btn-peligro" onClick={() => void borrar()}>Sí, borrar todo</button>
+              <button type="button" className="btn btn-peligro" disabled={ocupado} onClick={() => void unaVez(borrar)}>Sí, borrar todo</button>
               <button type="button" className="btn" onClick={() => setConfirmando(false)} autoFocus>Cancelar</button>
             </div>
           </div>
