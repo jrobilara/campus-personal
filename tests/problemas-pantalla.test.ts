@@ -1,0 +1,76 @@
+// Lo puro de las pantallas de problemas (CONTRATO-V3 §4).
+import { describe, expect, it } from 'vitest';
+import {
+  estadoDe, filtrarProblemas, ordenarProblemas, pistasALaVista, tieneIdea, textoMarcadas, tituloSalidas, problemasDelTema,
+} from '../src/lib/problemas';
+
+const est = (cambios: Partial<Parameters<typeof estadoDe>[0] & object> = {}) =>
+  ({ ideas: [], pistas: 0, vioSalidas: false, estado: 'abierto' as const, actualizadoEn: '2026-12-27T00:00:00.000Z', ...cambios });
+const idea = (texto: string) => ({ texto, en: '2026-12-27T00:00:00.000Z', noEstaba: false });
+
+describe('estado de un problema', () => {
+  it('sin nada guardado es "sin empezar"', () => {
+    expect(estadoDe(undefined)).toBe('sin');
+    expect(estadoDe(est())).toBe('sin');
+  });
+  it('con ideas, pistas o salidas vistas es "empezado"', () => {
+    expect(estadoDe(est({ ideas: [idea('hielo')] }))).toBe('empezado');
+    expect(estadoDe(est({ pistas: 1 }))).toBe('empezado');
+    expect(estadoDe(est({ vioSalidas: true }))).toBe('empezado');
+  });
+  it('pausa y resuelto mandan', () => {
+    expect(estadoDe(est({ estado: 'pausa' }))).toBe('pausa');
+    expect(estadoDe(est({ estado: 'resuelto', ideas: [idea('x')] }))).toBe('resuelto');
+  });
+});
+
+describe('habilitar pistas y salidas', () => {
+  it('hace falta una idea que no esté en blanco', () => {
+    expect(tieneIdea([])).toBe(false);
+    expect(tieneIdea([idea('  \n ')])).toBe(false);
+    expect(tieneIdea([idea(' '), idea('hielo')])).toBe(true);
+  });
+  it('las pistas a la vista son lo guardado o lo pedido ahora, sin pasarse de las que hay', () => {
+    expect(pistasALaVista(0, 0, 3)).toBe(0);
+    expect(pistasALaVista(2, 1, 3)).toBe(2);
+    expect(pistasALaVista(1, 2, 3)).toBe(2);
+    expect(pistasALaVista(9, 0, 3)).toBe(3);
+  });
+});
+
+describe('lista', () => {
+  const fichas = [
+    { id: 'b', titulo: 'Beta', area: 'redes', minutos: 10 },
+    { id: 'a', titulo: 'Alfa', area: 'energia', minutos: 20 },
+    { id: 'c', titulo: 'Ce', area: 'energia', minutos: 10 },
+  ];
+  it('ordena por área, minutos y título', () => {
+    expect(ordenarProblemas(fichas, ['energia', 'redes']).map((f) => f.id)).toEqual(['c', 'a', 'b']);
+  });
+  it('filtra por área y por estado', () => {
+    const estados = { a: 'pausa' as const };
+    expect(filtrarProblemas(fichas, { area: '', estado: '' }, estados)).toEqual(['b', 'a', 'c']);
+    expect(filtrarProblemas(fichas, { area: 'energia', estado: '' }, estados)).toEqual(['a', 'c']);
+    expect(filtrarProblemas(fichas, { area: '', estado: 'sin' }, estados)).toEqual(['b', 'c']);
+    expect(filtrarProblemas(fichas, { area: 'redes', estado: 'pausa' }, estados)).toEqual([]);
+    expect(filtrarProblemas([], { area: '', estado: '' }, {})).toEqual([]);
+  });
+});
+
+describe('textos', () => {
+  it('título de las salidas', () => {
+    expect(tituloSalidas(3)).toBe('Tres salidas distintas');
+    expect(tituloSalidas(4)).toBe('Cuatro salidas distintas');
+    expect(tituloSalidas(5)).toBe('Cinco salidas distintas');
+  });
+  it('lo que se dice de las ideas marcadas', () => {
+    expect(textoMarcadas(0)).toBe('Marcá las tuyas que no aparecen arriba.');
+    expect(textoMarcadas(1)).toBe('1 de tus ideas no estaba. Vale la pena pensar cuánto gana y cuánto cuesta.');
+    expect(textoMarcadas(2)).toBe('2 de tus ideas no estaban. Vale la pena pensar cuánto ganan y cuánto cuestan.');
+  });
+  it('los problemas de un tema', () => {
+    const ps = [{ id: 'x', data: { temas: ['a/b', 'c/d'] } }, { id: 'y', data: { temas: ['c/d'] } }];
+    expect(problemasDelTema(ps, 'a/b').map((p) => p.id)).toEqual(['x']);
+    expect(problemasDelTema(ps, 'z/z')).toEqual([]);
+  });
+});
