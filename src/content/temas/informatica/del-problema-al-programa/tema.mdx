@@ -114,7 +114,7 @@ Antes del código, tres listas:
 
 - **Entradas:** nombre y pesos que puso cada persona que fue.
 - **Salidas:** pagos de la forma «quién, a quién, cuánto».
-- **Casos borde:** nadie fue; fue una sola persona; nadie puso nada; todos pusieron lo mismo; la división no es exacta; alguien cargó un monto negativo. En las pruebas, los bordes (lista vacía, un solo elemento, números muy grandes o muy chicos) son los primeros candidatos<Cita f="mit-pruebas" />.
+- **Casos borde:** nadie fue; fue una sola persona; nadie puso nada; todos pusieron lo mismo; la división no es exacta; alguien cargó un monto negativo o uno con centavos. En las pruebas, los bordes (lista vacía, un solo elemento, números muy grandes o muy chicos) son los primeros candidatos<Cita f="mit-pruebas" />.
 
 Decidí también qué pasa con lo que no tiene respuesta obvia. Si sobran 2 pesos entre 3, alguien paga uno más: es una regla tuya, no de la matemática.
 
@@ -145,6 +145,8 @@ def saldar(gastos):
     """gastos: nombre -> pesos enteros que puso (0 si no puso nada)."""
     if not gastos:
         raise ValueError("no fue nadie")
+    if any(not isinstance(monto, int) for monto in gastos.values()):
+        raise ValueError("los montos van en pesos enteros")
     if any(monto < 0 for monto in gastos.values()):
         raise ValueError("hay un gasto negativo")
     cuotas = repartir(sumar(gastos), len(gastos))
@@ -209,6 +211,8 @@ from juntada import saldar, repartir   # el programa, guardado en juntada.py
 
 assert saldar({"Ana": 5000}) == []
 assert saldar({"Ana": 0, "Beto": 0}) == []
+assert saldar({"Ana": 30000, "Beto": 12500, "Caro": 0, "Dani": 4000}) == [
+    ("Caro", "Ana", 11625), ("Dani", "Ana", 6750), ("Dani", "Beto", 875)]
 assert repartir(100, 3) == [34, 33, 33]
 assert repartir(2, 3) == [1, 1, 0]
 ```
@@ -216,6 +220,8 @@ assert repartir(2, 3) == [1, 1, 0]
 Al importar, `juntada.py` vuelve a imprimir sus tres renglones; los `assert` no muestran nada si pasan.
 
 ### 5. Plata: enteros
+
+El control de `isinstance` en `saldar` no está de adorno. Sin él, si Ana carga `12500.5` y hay tres personas, los saldos no suman cero, el `while` no termina nunca y la lista de pagos crece hasta llenar la memoria. Con él, el programa frena y dice por qué. Si necesitás centavos, pasá todo a centavos antes (12500.5 pesos son 1250050).
 
 `0.1 + 0.1 + 0.1 == 0.3` da `False`<Cita f="python-flotante" />. Y repartir 1000 pesos entre 3 redondeando, con `round(1000/3, 2)`, da 333.33; tres veces es 999.99: desapareció un centavo. Guardá la plata como **enteros** en la unidad más chica que uses (acá pesos; si hay centavos, centavos), o usá el módulo `decimal`, pensado para contabilidad<Cita f="python-flotante" />.
 
