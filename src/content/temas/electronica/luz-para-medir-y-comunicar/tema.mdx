@@ -1,0 +1,195 @@
+---
+titulo: "Luz para medir y comunicar: LED, láser y fibra"
+area: electronica
+orden: 20
+resumen: Qué emite y qué recibe la luz, qué tan rápido, cómo se la separa del sol, cómo se mide una distancia y por qué una fibra lleva datos a kilómetros.
+materias:
+  - carrera: ing-electronica
+    codigo: "E20"
+    nombre: Medios de Enlace
+  - carrera: ing-electronica
+    codigo: "E26"
+    nombre: Sistemas de Comunicaciones
+prerrequisitos:
+  - electronica/diodos-y-fuentes
+  - senales-control/modulacion-y-comunicaciones
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: os-reflexion
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 3"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§1.4, Total Internal Reflection"
+    url: https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection
+  - id: os-laser
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 3, Lasers"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§8.6, Lasers"
+    url: https://openstax.org/books/university-physics-volume-3/pages/8-6-lasers
+  - id: mit-fibra
+    tipo: curso-abierto
+    autor: MIT, curso 3.46 (Lionel C. Kimerling)
+    titulo: "Lecture 5: Waveguide Design, Optical Fiber and Planar Waveguides"
+    edicion: "primavera 2006"
+    url: https://ocw.mit.edu/courses/3-46-photonic-materials-and-devices-spring-2006/2229d0701ea240ed993e2a499432519b_3_46l5_waveguide.pdf
+    ubicacion: "p. 1"
+    academica: true
+  - id: itu-g652
+    tipo: doc-oficial
+    autor: UIT-T
+    titulo: "Recomendación G.652, Characteristics of a single-mode optical fibre and cable"
+    edicion: "agosto de 2024"
+    url: https://www.itu.int/rec/T-REC-G.652-202408-I
+    ubicacion: "§7.1 y tablas de §8"
+  - id: vishay-als
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: "Ambient Light Sensors, Circuit and Window Design (nota de aplicación 84154)"
+    edicion: "11 de septiembre de 2024"
+    url: https://www.vishay.com/docs/84154/appnotesensors.pdf
+    ubicacion: "Choosing the load resistor y Rise and fall times"
+  - id: gl55
+    tipo: doc-oficial
+    autor: Senba Optical & Electronic
+    titulo: "GL55 Series, CdS Photoresistor Manual"
+    url: https://cdn.shopify.com/s/files/1/0699/1344/4452/files/GL55_Series_Photoresistor.pdf
+    ubicacion: "tabla de tiempos de respuesta, p. 2"
+  - id: bpw34
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: "BPW34, hoja de datos (fotodiodo PIN)"
+    edicion: "Rev. 2.1, 2011"
+    url: https://www.vishay.com/docs/81521/bpw34.pdf
+    ubicacion: "Optical characteristics"
+  - id: tsop
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: "TSOP382 y TSOP384, receptores para control remoto"
+    edicion: "Rev. 2.1, 2025"
+    url: https://www.vishay.com/docs/82491/tsop382.pdf
+    ubicacion: "descripción, figura 6 y Suitable data format"
+  - id: sharp
+    tipo: doc-oficial
+    autor: Sharp
+    titulo: "GP2Y0A21YK0F, Distance Measuring Sensor Unit"
+    edicion: "2006"
+    url: https://pololu.com/file/0J85/gp2y0a21yk0f.pdf
+    ubicacion: "p. 1, descripción"
+  - id: vl53
+    tipo: doc-oficial
+    autor: STMicroelectronics
+    titulo: "VL53L0X, hoja de datos (DS11555, Rev 6)"
+    edicion: "junio de 2024"
+    url: https://www.st.com/resource/en/datasheet/vl53l0x.pdf
+    ubicacion: "p. 1, características"
+  - id: osha-laser
+    tipo: doc-oficial
+    autor: OSHA (Estados Unidos)
+    titulo: "OSHA Technical Manual, sección III, capítulo 6: Laser Hazards"
+    url: https://www.osha.gov/otm/section-3-health-hazards/chapter-6
+    ubicacion: "III (efectos biológicos) y IV (clases)"
+  - id: hpe-fibra
+    tipo: doc-oficial
+    autor: HPE Juniper Networking
+    titulo: "General Laser Safety Guidelines"
+    url: https://networkingdocs.hpe.com/documentation/us/en/hardware/ex4100-h/topics/concept/safety/general-laser-safety-guidelines.html
+    ubicacion: "indicaciones sobre puertos y fibras sin terminar"
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="El control remoto que no anda al sol">
+
+Sacaste el televisor a la galería para el partido. A la tarde, con el sol dando en el aparato, el control remoto obedece a medio metro y a tres metros no. Las pilas son nuevas. Adentro de la casa anda desde cualquier lado.
+
+Mientras, el Wi-Fi que mirás llega a tu casa por un pelo de vidrio que hace lo mismo que el control: prende y apaga luz para mandar datos. ¿Por qué uno se marea con el sol y el otro cruza kilómetros sin enterarse?
+
+</CasoReal>
+
+<Intuicion>
+
+Un enlace con luz tiene un **emisor**, un **camino** y un **receptor**. El problema del control remoto es que el sol es otro emisor, muchísimo más fuerte, apuntando al mismo receptor.
+
+La salida es la de la radio: **modular**. El control no prende el LED y lo deja: lo hace parpadear, típicamente unas 38 mil veces por segundo, y el receptor atiende solo lo que parpadea a ese ritmo. El sol es luz casi constante, y el módulo receptor la descarta, además de tener un filtro óptico que deja pasar el infrarrojo<Cita f="tsop" />.
+
+<Analogia titulo="Hacerte oír en la cancha">
+
+Gritar más fuerte que toda la hinchada no se puede. Silbar un ritmo que tu amigo reconoce, sí: él no escucha el volumen, escucha el patrón. Con la luz, el patrón es la frecuencia de la portadora.
+
+</Analogia>
+
+Pero el filtro no es mágico. La hoja del receptor muestra que, a medida que sube la luz constante que le llega, necesita una señal cada vez más fuerte: con 10 W/m² de fondo (unos 8200 lux de día), más de diez veces la que le alcanza en la oscuridad<Cita f="tsop" loc="fig. 6" />. Por eso al sol el control llega más cerca.
+
+Ahora, **quién recibe**. No todos los sensores de luz son igual de rápidos, y la diferencia es de miles de veces:
+
+<SimEscala
+  titulo="Cuánto tarda en responder cada receptor"
+  consigna="Compará la LDR con el fototransistor con 10 kΩ. ¿Cuántas veces más lenta es? Después compará contra el fotodiodo."
+  unidad="s"
+  items={[
+    { nombre: "Fotodiodo BPW34 (subida)", valor: 1e-7, f: "bpw34", nota: "Con 1 kΩ de carga y 10 V inversos" },
+    { nombre: "Fototransistor con 50 Ω", valor: 4.5e-5, f: "vishay-als" },
+    { nombre: "Fototransistor con 10 kΩ", valor: 3.1e-4, f: "vishay-als", nota: "Con poca luz tarda más" },
+    { nombre: "LDR GL5528 (encendido)", valor: 2e-2, f: "gl55", nota: "El apagado tarda 30 ms" },
+  ]}
+/>
+
+</Intuicion>
+
+<Formal>
+
+### LED contra láser
+
+Un láser emite luz de un solo color (monocromática) y con las ondas en fase (coherente), por emisión estimulada<Cita f="os-laser" />. Su haz sale muy concentrado, y por eso el ojo lo enfoca casi en un punto<Cita f="osha-laser" loc="III.A" />. Un LED común emite luz incoherente en un cono ancho.
+
+### Los tres receptores
+
+| Receptor | Cómo responde | Para qué |
+|---|---|---|
+| LDR | Cambia su resistencia; unos 20 a 30 ms<Cita f="gl55" /> | Saber si es de día |
+| Fototransistor | La luz le hace conducir corriente; decenas a cientos de µs<Cita f="vishay-als" /> | Barreras, enlaces lentos |
+| Fotodiodo | Corriente proporcional a la luz; alrededor de 100 ns<Cita f="bpw34" /> | Enlaces rápidos, con un amplificador |
+
+El circuito típico del fototransistor: colector a 3 a 5 V, emisor a una resistencia de 10 kΩ a masa, y la tensión sobre ella es la lectura<Cita f="vishay-als" loc="Choosing the load resistor" />. Una resistencia más grande da más tensión con la misma luz y lo vuelve más lento<Cita f="vishay-als" loc="Rise and fall times" />.
+
+De ahí sale la velocidad máxima. Como criterio prudente, cada bit debe durar al menos subida más bajada: con LDR, 20 + 30 = 50 ms, o 20 bits por segundo; con el fototransistor y 10 kΩ, unos 0,62 ms, o 1600 bits por segundo. Son estimaciones: la respuesta real depende de cuánta luz llega.
+
+### Medir distancia
+
+**Triangulación**: un LED ilumina el objeto y el reflejo cae en un sensor de posición al costado; según la distancia, cae en otro lugar. Así trabajan sensores como el Sharp de 10 a 80 cm<Cita f="sharp" />. Con separación $b$ entre emisor y lente y distancia focal $f$, el punto se corre $x = f\,b/d$. Con $b$ = 2 cm y $f$ = 1 cm (ejemplo), a 10 cm son 2 mm y a 80 cm, 0,25 mm: lejos se mide peor.
+
+**Tiempo de vuelo** (*time of flight*): se mide cuánto tarda la luz en ir y volver, $d = c\,t/2$. En 1 ns la luz recorre 30 cm, así que un objeto a 1 m devuelve el pulso en 6,7 ns. El VL53L0X lo hace hasta 2 m con un láser infrarrojo de 940 nm, de clase 1<Cita f="vl53" />.
+
+### La fibra
+
+Una fibra es un **núcleo** de vidrio envuelto en un **revestimiento** (*cladding*) de índice un poco menor. Si la luz llega al borde con un ángulo mayor que el crítico, rebota entera: **reflexión total interna**<Cita f="os-reflexion" />.
+
+<Formula nombre="Ángulo crítico (medido desde la normal)" tex="\theta_c = \arcsin\frac{n_2}{n_1}">
+
+$n_1$ es el índice del núcleo y $n_2$ el del revestimiento, con $n_1 > n_2$<Cita f="os-reflexion" />. Con 1,46 y 1,445 (ejemplo) da unos 82°: solo se guían los rayos casi paralelos al eje.
+
+</Formula>
+
+Dentro del vidrio la luz no va a $c$: va a $c/n$. Con $n$ cerca de 1,46<Cita f="mit-fibra" />, son unos 205 000 km/s, o 4,9 µs por kilómetro.
+
+- **Monomodo** (*single-mode*): núcleo de unas 8 a 10 µm, con un solo camino posible. **Multimodo**: núcleo de 50 µm, con muchos caminos que llegan en tiempos distintos (dispersión modal) y ensanchan los pulsos<Cita f="mit-fibra" />. El revestimiento es de 125 µm.
+- **Atenuación**: se usan sobre todo las zonas de **1310** y **1550 nm**, donde el vidrio pierde poco. Para cable monomodo, la UIT fija como máximo 0,4 dB/km a 1310 y 0,35 a 1550; no vale para latiguillos ni cables cortos de interior<Cita f="itu-g652" />.
+
+### Presupuesto óptico
+
+Se suman pérdidas en dB (si los dB te son nuevos, pasá por [modulación](/campus-personal/senales-control/modulacion-y-comunicaciones/) y [líneas y antenas](/campus-personal/senales-control/lineas-y-antenas/)). Ejemplo con números ilustrativos: sale −3 dBm, 10 km a 0,4 dB/km (4 dB), 4 conectores de 0,5 dB (2 dB) y 5 empalmes de 0,1 dB (0,5 dB). Llegan −9,5 dBm. Si el receptor necesita −24 dBm, te sobran 14,5 dB de margen.
+
+### Cuidar los ojos
+
+<Ojo titulo="Que no lo veas no quiere decir que no dañe">
+
+El infrarrojo cercano (0,78 a 1,4 µm) puede lesionar la retina<Cita f="osha-laser" loc="tabla III:6-3" />. La protección de un láser visible de **clase 2** (hasta 1 mW) se apoya en que la luz te encandila y parpadeás<Cita f="osha-laser" loc="IV.B" />: con luz invisible ese reflejo no se dispara. Para lo práctico: LED, o láser de clase 2 como máximo, y nunca mirar un láser. Nunca mires la punta de una fibra ni un puerto óptico destapado, ni con lupa<Cita f="hpe-fibra" />: no sabés si está emitiendo.
+
+</Ojo>
+
+</Formal>

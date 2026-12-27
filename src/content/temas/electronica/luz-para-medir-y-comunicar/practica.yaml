@@ -1,0 +1,164 @@
+tarjetas:
+  - id: t-modular-sol
+    frente: ¿Cómo distingue un receptor la señal del control remoto de la luz del sol?
+    dorso: El control parpadea a una frecuencia fija y el receptor atiende solo ese ritmo; la luz casi constante se descarta.
+    fuente: tsop
+  - id: t-receptor-rapido
+    frente: ¿Cuál es más rápido, una LDR o un fototransistor?
+    dorso: El fototransistor, por mucho. La LDR tarda decenas de milisegundos.
+    fuente: gl55
+  - id: t-carga-foto
+    frente: Subís la resistencia de carga del fototransistor. ¿Qué ganás y qué perdés?
+    dorso: Ganás tensión con la misma luz y perdés velocidad.
+    fuente: vishay-als
+  - id: t-tiempo-vuelo
+    frente: ¿Cuánto recorre la luz en 1 ns, en orden de magnitud?
+    dorso: Unos 30 cm.
+  - id: t-reflexion-total
+    frente: ¿Qué relación de índices necesitan núcleo y revestimiento para que la fibra guíe?
+    dorso: El núcleo con índice mayor que el revestimiento.
+    fuente: os-reflexion
+  - id: t-modos
+    frente: ¿Por qué una fibra multimodo ensancha los pulsos?
+    dorso: La luz recorre varios caminos que tardan distinto (dispersión modal).
+    fuente: mit-fibra
+  - id: t-ventanas
+    frente: ¿En qué longitudes de onda se usan sobre todo las fibras de larga distancia?
+    dorso: Cerca de 1310 y 1550 nm, donde la atenuación es baja.
+    fuente: itu-g652
+  - id: t-punta-fibra
+    frente: Encontrás un latiguillo suelto. ¿Mirás la punta para ver si tiene luz?
+    dorso: No. Puede estar emitiendo infrarrojo que no se ve.
+    fuente: hpe-fibra
+
+ejercicios:
+  - id: e-distancia-vuelo
+    tipo: numerico
+    enunciado: Un pulso de luz vuelve 20 ns después de salir. ¿A cuántos metros está el objeto? Tomá c = 300 000 000 m/s.
+    respuesta: 3
+    tolerancia: { absoluta: 0.05 }
+    unidad: m
+    explicacion: "d = c·t/2 = 3·10⁸ × 20·10⁻⁹ / 2 = 3 m."
+    erroresComunes:
+      - valor: 6
+        explicacion: Ese es el camino de ida y vuelta; la distancia es la mitad.
+    fuente: vl53
+  - id: e-presupuesto
+    tipo: numerico
+    enunciado: Un enlace sale con 0 dBm, recorre 20 km a 0,35 dB/km, pasa por 2 conectores de 0,5 dB y 4 empalmes de 0,1 dB. ¿Con cuántos dBm llega?
+    respuesta: -8.4
+    tolerancia: { absoluta: 0.1 }
+    unidad: dBm
+    explicacion: "Pérdidas: 7 + 1 + 0,4 = 8,4 dB. Llega 0 − 8,4 = −8,4 dBm."
+    erroresComunes:
+      - valor: -7
+        explicacion: Contaste solo la fibra; faltan conectores y empalmes.
+    fuente: itu-g652
+  - id: e-velocidad-ldr
+    tipo: opcion-multiple
+    enunciado: Querés mandar 200 bits por segundo con un LED y tenés una LDR GL5528 (20 ms de subida, 30 ms de bajada). ¿Qué pasa?
+    opciones:
+      - texto: No llega, porque cada bit dura 5 ms y la LDR necesita mucho más
+        correcta: true
+        explicacion: A 200 bit/s el bit dura 5 ms, muy por debajo de los tiempos de respuesta.
+      - texto: Anda bien si le das más corriente al LED
+        explicacion: La señal es más grande, pero la hoja da tiempos de decenas de milisegundos; la corriente no los baja a unos pocos.
+      - texto: Anda bien, porque 5 ms es más que un microsegundo
+        explicacion: La comparación es contra los tiempos de la LDR, que son de decenas de ms.
+      - texto: Anda si ponés una resistencia de carga más grande
+        explicacion: Eso no acelera a la LDR.
+    fuente: gl55
+  - id: e-parejas-receptores
+    tipo: emparejar
+    enunciado: Uní cada receptor con su orden de tiempo de respuesta en las hojas de datos del tema.
+    pares:
+      - { izquierda: Fotodiodo BPW34, derecha: Alrededor de 100 ns }
+      - { izquierda: Fototransistor con 10 kΩ, derecha: Cientos de microsegundos }
+      - { izquierda: LDR GL5528, derecha: Decenas de milisegundos }
+    distractores: [Varios segundos]
+    explicacion: Cada escalón está cientos de veces o más por encima del anterior.
+    fuente: vishay-als
+  - id: e-orden-luz-fibra
+    tipo: ordenar
+    enunciado: Ordená el recorrido de un dato por un enlace de fibra, desde la punta que manda.
+    pasos:
+      - El equipo que envía convierte los bits en pulsos de luz.
+      - La luz avanza por el núcleo rebotando en el borde con el revestimiento.
+      - Al final del camino la señal llega atenuada a un detector.
+      - El detector convierte la luz en corriente y de ahí salen los bits.
+    explicacion: Primero se convierte a luz, después se guía, se atenúa en el camino y se vuelve a convertir.
+    fuente: os-reflexion
+
+problemas:
+  - id: p-barrera
+    enunciado: "Con un LED rojo, su resistencia y un fototransistor visible con 10 kΩ, medí la lectura a 2, 5, 10 y 20 cm, con la luz de la pieza prendida y apagada. Antes de medir, anotá a qué distancia esperás perder la señal."
+    fuente: vishay-als
+    ubicacion: "Choosing the load resistor"
+    dificultad: basico
+  - id: p-presupuesto-real
+    enunciado: "Armá en una planilla el presupuesto óptico de un enlace inventado de 40 km a 1310 y a 1550 nm con los máximos de la UIT. Calculá cuánto cambia el margen entre las dos."
+    fuente: itu-g652
+    ubicacion: "tablas de §8"
+    dificultad: intermedio
+
+trivia:
+  - id: q-sol-control
+    pregunta: ¿Qué usa el receptor de un control remoto para no confundirse con la luz constante?
+    opciones:
+      - { texto: Una portadora y un filtro que la busca, correcta: true }
+      - { texto: Un emisor más potente que el sol }
+      - { texto: Una LDR muy lenta }
+      - { texto: Una fibra entre el control y el televisor }
+    explicacion: La señal va modulada y el receptor descarta lo constante, además de filtrar ópticamente el visible.
+    dificultad: basico
+    fuente: tsop
+  - id: q-velocidad-fibra
+    pregunta: ¿A qué velocidad viaja aproximadamente la luz dentro de una fibra de vidrio?
+    opciones:
+      - { texto: "Unos 200 000 km/s", correcta: true }
+      - { texto: "300 000 km/s, como en el vacío" }
+      - { texto: "Unos 30 000 km/s" }
+      - { texto: "Unos 440 000 km/s" }
+    explicacion: Va a c dividido por el índice del vidrio, cerca de 1,46.
+    dificultad: basico
+    fuente: mit-fibra
+  - id: q-rapido
+    pregunta: ¿Cuál de estos receptores responde más rápido?
+    opciones:
+      - { texto: Fotodiodo PIN, correcta: true }
+      - { texto: Fototransistor con 10 kΩ }
+      - { texto: LDR de sulfuro de cadmio }
+      - { texto: Ojo humano }
+    explicacion: El fotodiodo del tema anda por los 100 ns.
+    dificultad: intermedio
+    fuente: bpw34
+  - id: q-triangulacion
+    pregunta: En un sensor de distancia por triangulación, ¿qué cambia con la distancia?
+    opciones:
+      - { texto: El lugar del sensor donde cae el reflejo, correcta: true }
+      - { texto: El color del LED }
+      - { texto: La velocidad de la luz }
+      - { texto: La frecuencia de la portadora }
+    explicacion: El reflejo llega con otro ángulo y cae en otro punto del detector.
+    dificultad: intermedio
+    fuente: sharp
+  - id: q-monomodo
+    pregunta: ¿Qué distingue a una fibra monomodo de una multimodo?
+    opciones:
+      - { texto: Tiene el núcleo mucho más chico, correcta: true }
+      - { texto: No tiene revestimiento }
+      - { texto: Es de cobre }
+      - { texto: Guía la luz sin reflexión total por ser de un solo color }
+    explicacion: Unas 8 a 10 µm contra 50 µm, así que admite un solo camino.
+    dificultad: intermedio
+    fuente: mit-fibra
+  - id: q-infrarrojo
+    pregunta: ¿Por qué el infrarrojo cercano de un láser pide cuidado especial?
+    opciones:
+      - { texto: No se ve y puede dañar la retina, correcta: true }
+      - { texto: Se ve más brillante que el rojo }
+      - { texto: Solo quema la piel, nunca el ojo }
+      - { texto: Lo detiene cualquier párpado abierto }
+    explicacion: Sin luz visible no hay encandilamiento que te haga cerrar el ojo.
+    dificultad: basico
+    fuente: osha-laser
