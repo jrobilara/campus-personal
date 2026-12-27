@@ -66,4 +66,33 @@ El campus las toma como la misma (`src/lib/cuaderno.ts`, `normalizarUnidad`); `s
 - **Seguridad:** HTML en nombre, campo, unidad y nombre del archivo se ve como texto; el CSV bajado escapa las fórmulas; `fetch` cortado por la CSP; ningún pedido de red.
 - **Pantalla:** sin desborde a 320, 360, 550 (equivale a zoom 200 %) y 1100 px, claro y oscuro; teclado con foco visible; roles y nombres correctos; texto con contraste de 5 a 1 o más.
 
-Estado: CON HALLAZGOS · 10 abiertos
+Resultado de la primera vuelta: 10 hallazgos abiertos.
+
+## Segunda vuelta (commit 04581a9)
+
+| Hallazgo | Resultado |
+|---|---|
+| G1 columna descartada | cerrado: `Medición` y `Sensor` separan series, `Año` queda como nombre, lo que sobra se rechaza nombrándolo (ver R1) |
+| M1 eje a escala | cerrado: también con fechas repetidas y con un solo día |
+| M2 orden sin avisar | cerrado: `dd/mm/aa` ordena; si falta una fecha, avisa (ver R3) |
+| M3 pruebas | cerrado: las cuatro mutaciones hacen fallar (CSV y umbral, 1 unitaria; eje y ⚠, 1 e2e) |
+| m1 a m6 | cerrados |
+
+Además: 106/106 y 14/14; 3.000 idas y vueltas de `aCsv` sin diferencias (incluidos negativos, 1e-7 y comillas); ejes redondos bien con negativos y valores chicos; 360 y 1100 px, claro y oscuro, sin desborde; ningún pedido de red ni error de consola.
+
+Quedan tres.
+
+### R1 (medio) · Una columna de texto cualquiera pasa a ser «la medición» y parte los datos de a uno
+**Reproducir:** `fecha;hora;valor` con 12 filas → «medición: «hora»», 12 series de 1 dato, «Hay un solo dato». Igual con una columna `Fecha y hora`, o `mes;consumo;Comentario` con algo en cada fila (cada factura queda sola). Se dice en el mensaje de carga, pero no se puede analizar nada y no hay cómo deshacerlo sin editar el archivo.
+**Corrección:** tomar como medición una columna desconocida solo si sus valores se repiten (menos valores distintos que filas) y no se llama hora, comentario, nota u observaciones; si no, el mismo error de columna que ya existe.
+
+### R2 (medio) · De 100 para arriba se pierden decimales: el eje repite el mismo número
+**Reproducir:** `fecha;que;valor;unidad` con `1000,01`, `1000,02`, `1000,03` Hz → las cinco marcas del eje dicen «1.000» (con 230,01 a 230,04: cuatro veces «230»). Con 100,25, 100,26 y 100,27: mínimo, mediana y máximo dicen «100,3» y el promedio «100,26».
+**Causa:** `n()` deja un solo decimal desde 100.
+**Corrección:** en las marcas, los decimales que pida el paso del eje; en mediana, mínimo, máximo y cada valor, los que traen los datos (`hasta(v, decimales)`).
+
+### R3 (menor) · «La fila N» sin fecha no es la línea del archivo
+**Reproducir:** `fecha;que;valor` con `…;a;1`, `…;b;1`, `;a;2` → «la fila 2 («dato 2»)», y es la línea 4: cuenta dentro de la medición elegida y sin el encabezado.
+**Corrección:** guardar la línea en cada fila y decir «la línea N», como los errores.
+
+Estado: CON HALLAZGOS · 3 abiertos
