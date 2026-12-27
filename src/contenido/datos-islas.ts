@@ -3,13 +3,13 @@ import { textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
 import type { BancoTrivia, PreguntaBanco } from '../desafio/tipos';
 import type { CatalogoRed, TarjetasRed } from '../progreso/tipos';
 import type { Area, Fuente } from './esquemas';
-import type { ProyectoCargado, TemaCargado } from './campus';
+import type { ProblemaCargado, ProyectoCargado, TemaCargado } from './campus';
 
 type Tema = Pick<TemaCargado, 'id' | 'area' | 'data' | 'practica'>;
 /** El área de un tema es su carpeta, salvo el ejemplo: ahí va explícita. */
 const areaAparte = (t: Tema) => (t.id.split('/')[0] === t.area ? {} : { area: t.area });
 
-export function armarCatalogo(c: { areas: Area[]; temas: Tema[]; proyectos: ProyectoCargado[] }): CatalogoRed {
+export function armarCatalogo(c: { areas: Area[]; temas: Tema[]; proyectos: ProyectoCargado[]; problemas?: ProblemaCargado[] }): CatalogoRed {
   return {
     areas: c.areas.map((a) => ({
       id: a.id, nombre: a.nombre, orden: a.orden, color: a.color, colorOscuro: a.colorOscuro, exigeCasoDeGuardia: a.exigeCasoDeGuardia,
@@ -24,6 +24,7 @@ export function armarCatalogo(c: { areas: Area[]; temas: Tema[]; proyectos: Proy
     proyectos: c.proyectos.map((p) => ({
       id: p.id, titulo: p.data.titulo, area: p.data.area, magnitud: p.data.magnitud, temas: p.data.temas, pasos: p.data.pasos.map((s) => s.id),
     })),
+    problemas: (c.problemas ?? []).map((p) => ({ id: p.id, titulo: p.data.titulo, area: p.data.area, minutos: p.data.minutos })),
   };
 }
 

@@ -1,0 +1,28 @@
+# Problema de ejemplo (CONTRATO-V3 §3): fuera del sitio salvo CAMPUS_INCLUIR_EJEMPLO=1. Lo usan los e2e.
+titulo: Se corta la luz 12 horas y tenés que mantener fría la heladera
+resumen: Te avisan que mañana no va a haber luz de 8 a 20. Hay comida de la semana y tenés que decidir cómo cuidarla.
+area: energia
+temas: [energia/almacenamiento-de-energia]
+minutos: 15
+caso: |-
+  Mañana no hay luz de 8 a 20. Es verano y la heladera tiene comida para la semana.
+  Hoy todavía hay luz. Tenés que llegar a la noche sin tirar comida.
+datos:
+  - { texto: El corte dura 12 horas y empieza mañana a las 8 }
+  - { texto: "Con las puertas cerradas, una heladera conserva la comida hasta unas 4 horas", fuente: cdc }
+pistas:
+  - ¿Qué podés hacer hoy que mañana ya no vas a poder?
+  - El frío se puede guardar antes de que se corte la luz.
+  - Pensá qué cosa de tu casa aguanta el frío muchas horas y cabe en la heladera.
+salidas:
+  - { titulo: Guardar frío antes y no abrir, detalle: "Hoy congelás botellas con agua y mañana van en la heladera, con la puerta cerrada.", ganas: Casi no cuesta plata y no hay nada que conectar., cuesta: Hay que prepararse un día antes y tener lugar en el freezer. }
+  - { titulo: Repartir lo delicado, detalle: "Lo que se echa a perder primero va a una conservadora con hielo y se abre poco.", ganas: La heladera puede quedar cerrada todo el día., cuesta: Hay que conseguir la conservadora y el hielo. }
+  - { titulo: Comer antes lo que no aguanta, detalle: "Hoy cocinás y comés lo más delicado, y mañana no comprás nada que necesite frío.", ganas: Hay menos comida en riesgo., cuesta: "Cambia el menú de dos días, y algo igual queda adentro." }
+ideaDeFondo: Lo que no se puede producir en el momento se puede guardar antes, cuando sobra.
+otroCaso: { titulo: Un servidor que pierde la conexión, area: servidores, detalle: "Guarda en una cola lo que no puede mandar y lo entrega cuando vuelve." }
+seguridad:
+  - La comida que estuvo demasiadas horas sin frío no se prueba para saber si está bien, se tira.
+fuentes:
+  - { id: cdc, tipo: doc-oficial, autor: Centers for Disease Control and Prevention, titulo: Keep Food Safe After a Disaster or Emergency, url: "https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" }
+fechaVerificacion: 2026-12-27
+ejemplo: true

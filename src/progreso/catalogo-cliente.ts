@@ -14,6 +14,7 @@ export function expandirCatalogo(red: CatalogoRed): Catalogo {
     casos: piezas('c'),
     preguntas: piezas('q'),
     proyectos: red.proyectos,
+    problemas: red.problemas ?? [],
   };
 }
 

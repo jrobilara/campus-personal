@@ -6,6 +6,7 @@ export interface CatalogoTema { id: string; area: string; titulo: string; orden:
 export interface CatalogoTarjeta { id: string; tema: string; area: string }
 export interface CatalogoPieza { id: string; tema: string; area: string }
 export interface CatalogoProyecto { id: string; titulo: string; area: string; magnitud: Magnitud; temas: string[]; pasos: string[] }
+export interface CatalogoProblema { id: string; titulo: string; area: string; minutos: number }
 export interface Catalogo {
   areas: CatalogoArea[];
   temas: CatalogoTema[];
@@ -15,12 +16,16 @@ export interface Catalogo {
   casos: CatalogoPieza[];
   preguntas: CatalogoPieza[];
   proyectos: CatalogoProyecto[];
+  /** `expandirCatalogo` siempre lo llena */
+  problemas?: CatalogoProblema[];
 }
 /** Lo que viaja en catalogo.json: ids locales por tema; `area` solo en el ejemplo (su carpeta no es su área). */
 export interface CatalogoRed {
   areas: CatalogoArea[];
   temas: { id: string; titulo: string; orden: number; area?: string; t: string[]; e: string[]; c: string[]; q: string[] }[];
   proyectos: CatalogoProyecto[];
+  /** puede faltar en la copia sin conexión de una versión anterior */
+  problemas?: CatalogoProblema[];
 }
 /** tarjetas.json: id global → [frente en HTML, dorso en HTML] */
 export type TarjetasRed = Record<string, [string, string]>;

@@ -2,7 +2,7 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { parse } from 'yaml';
-import { esquemaArea, esquemaMateriaPlan, esquemaPractica, esquemaProyecto, esquemaTema } from './contenido/esquemas';
+import { esquemaArea, esquemaMateriaPlan, esquemaPractica, esquemaProblema, esquemaProyecto, esquemaTema } from './contenido/esquemas';
 
 const areas = defineCollection({
   loader: file('src/content/areas.yaml'),
@@ -31,4 +31,9 @@ const proyectos = defineCollection({
   schema: esquemaProyecto,
 });
 
-export const collections = { areas, temas, practicas, materias, proyectos };
+const problemas = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/problemas', generateId: ({ entry }) => entry.replace(/\.yaml$/, '') }),
+  schema: esquemaProblema,
+});
+
+export const collections = { areas, temas, practicas, materias, proyectos, problemas };

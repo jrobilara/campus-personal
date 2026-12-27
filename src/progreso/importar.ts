@@ -196,6 +196,7 @@ export function unirCatalogos(a: Catalogo, b: Catalogo): Catalogo {
     casos: [...a.casos, ...b.casos],
     preguntas: [...a.preguntas, ...b.preguntas],
     proyectos: [...proyectos.values()],
+    problemas: [...new Map([...(a.problemas ?? []), ...(b.problemas ?? [])].map((x) => [x.id, x])).values()],
   };
 }
 /** El historial (simulacros, récords, desafíos) no se limpia. Cuadernos, proyectos propios y problemas tampoco: son textos del usuario. */

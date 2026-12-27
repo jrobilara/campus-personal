@@ -269,7 +269,8 @@ export const esquemaCaso = z.object({
 });
 export type Caso = z.infer<typeof esquemaCaso>;
 
-export const esquemaProblema = z.object({
+/** Problema recomendado de un tema (ejercicio de libro o curso). No confundir con `esquemaProblema` (`src/content/problemas/`). */
+export const esquemaProblemaRecomendado = z.object({
   id: idLocal('p'),
   enunciado: texto,
   fuente: refFuente, // id de una fuente del frontmatter (libro, doc oficial o curso abierto)
@@ -305,7 +306,7 @@ export const esquemaPractica = z
     tarjetas: z.array(esquemaTarjeta).min(6, 'cada tema necesita ≥6 tarjetas'),
     ejercicios: z.array(esquemaEjercicio).min(3, 'cada tema necesita ≥3 ejercicios'),
     casos: z.array(esquemaCaso).default([]),
-    problemas: z.array(esquemaProblema).min(2, 'cada tema necesita ≥2 problemas recomendados'),
+    problemas: z.array(esquemaProblemaRecomendado).min(2, 'cada tema necesita ≥2 problemas recomendados'),
     trivia: z.array(esquemaTrivia).default([]), // el mínimo de 5 lo pone I18, así se puede construir por partes
   })
   .superRefine((p, ctx) => {
@@ -462,3 +463,34 @@ export const esquemaProyecto = z
     });
   });
 export type Proyecto = z.infer<typeof esquemaProyecto>;
+
+// ---------- Problemas reales (src/content/problemas/<slug>.yaml, CONTRATO-V3 §3) ----------
+const dato = z.strictObject({ texto, fuente: refFuente.optional() }); // sin fuente, es parte del caso
+export const esquemaProblema = z
+  .strictObject({
+    titulo: texto.max(90),
+    resumen: texto.min(40).max(200),
+    area: slug,
+    temas: z.array(z.string().regex(RE_TEMA_ID, 'tema con forma "<area>/<slug>"')).min(1).max(4),
+    minutos: z.number().int().min(10).max(20),
+    caso: texto.max(900),
+    datos: z.array(dato).min(2).max(6),
+    pistas: z.array(texto).min(3, 'mínimo 3 pistas').max(5, 'máximo 5 pistas'), // de la más abierta a la más concreta
+    salidas: z
+      .array(z.strictObject({ titulo: texto, detalle: texto, ganas: texto, cuesta: texto, fuente: refFuente.optional() }))
+      .min(3, 'mínimo 3 salidas')
+      .max(5, 'máximo 5 salidas'),
+    ideaDeFondo: texto.max(300),
+    otroCaso: z.strictObject({ titulo: texto, area: slug, detalle: texto }),
+    seguridad: z.array(texto), // obligatoria la clave; ≥1 si una salida toca electricidad, gas, altura, remedios o comida (lo revisa quien contrasta)
+    fuentes: z.array(esquemaFuente).min(1),
+    fechaVerificacion: z.coerce.date(),
+    ejemplo: z.boolean().default(false),
+  })
+  .superRefine((p, ctx) => {
+    const mal = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+    if (new Set(p.temas).size !== p.temas.length) mal(['temas'], 'hay temas repetidos');
+    if (new Set(p.fuentes.map((f) => f.id)).size !== p.fuentes.length) mal(['fuentes'], 'hay ids de fuente repetidos');
+    if (!p.fuentes.some((f) => !f.verMas)) mal(['fuentes'], 'hace falta ≥1 fuente que no sea "para ver más"');
+  });
+export type ProblemaReal = z.infer<typeof esquemaProblema>;

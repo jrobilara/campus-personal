@@ -1,6 +1,6 @@
-// src/contenido/integridad.ts — reglas I1-I15 (CONTRATO-CONTENIDO.md §4) e I16-I27 (CONTRATO-V2 §7).
+// src/contenido/integridad.ts — reglas I1-I15 (CONTRATO-CONTENIDO.md §4), I16-I27 (CONTRATO-V2 §7) e I28 (CONTRATO-V3 §3).
 // Función pura: no importa `astro:content` (así Vitest la usa directo).
-import { esAcademica, RE_SLUG, type Area, type Cobertura, type MateriaPlan, type Practica, type Proyecto, type TemaFrontmatter } from './esquemas';
+import { esAcademica, RE_SLUG, type Area, type Cobertura, type MateriaPlan, type Practica, type ProblemaReal, type Proyecto, type TemaFrontmatter } from './esquemas';
 
 export type Severidad = 'error' | 'aviso';
 export interface Problema {
@@ -27,7 +27,7 @@ export interface OpcionesIntegridad {
 }
 
 /** Rutas de la app que un área no puede usar como id (I15). */
-export const RUTAS_RESERVADAS = ['ejemplo', 'repaso', 'progreso', 'buscar', 'ajustes', 'pagefind', 'catalogo', 'desafio', 'proyectos', 'materias', 'trivia', 'tarjetas'] as const;
+export const RUTAS_RESERVADAS = ['ejemplo', 'repaso', 'progreso', 'buscar', 'ajustes', 'pagefind', 'catalogo', 'desafio', 'proyectos', 'materias', 'trivia', 'tarjetas', 'problemas'] as const;
 
 const RE_APERTURA = /^<(CasoReal|Intuicion|Formal)(\s[^>]*)?>\s*$/;
 const RE_CIERRE = /^<\/(CasoReal|Intuicion|Formal)>\s*$/;
@@ -172,11 +172,12 @@ const archivoTema = (id: string) => `src/content/temas/${id}/tema.mdx`;
 const archivoPractica = (id: string) => `src/content/temas/${id}/practica.yaml`;
 
 export interface EntradaProyecto { id: string; archivo: string; data: Proyecto }
+export interface EntradaProblema { id: string; archivo: string; data: ProblemaReal }
 /** Foto cerrada de los 24 temas publicados en v1 (temas-v1.json). */
 export type FotoV1 = Record<string, { ejercicios: number; profundizar: number; ids: string[] }>;
 export interface MundoContenido {
   areas: Area[]; temas: EntradaTema[]; practicas: EntradaPractica[];
-  materias?: MateriaPlan[]; proyectos?: EntradaProyecto[]; cobertura?: Cobertura; temasV1?: FotoV1;
+  materias?: MateriaPlan[]; proyectos?: EntradaProyecto[]; problemas?: EntradaProblema[]; cobertura?: Cobertura; temasV1?: FotoV1;
 }
 
 /** Firma de v1: sin cobertura, todas las áreas cuentan como visibles y I16-I27 no corren. */
@@ -353,14 +354,18 @@ export function proyectosQueSeVen<T extends { data: Proyecto }>(proyectos: T[], 
     .map((p) => ({ ...p, data: { ...p.data, temas: p.data.temas.filter((t) => temas.has(t)) } }))
     .filter((p) => p.data.temas.length > 0);
 }
+/** Un problema con su área o alguno de sus temas oculto no se ve. */
+export function problemasQueSeVen<T extends { data: ProblemaReal }>(problemas: T[], areas: ReadonlySet<string>, temas: ReadonlySet<string>): T[] {
+  return problemas.filter((p) => areas.has(p.data.area) && p.data.temas.every((t) => temas.has(t)));
+}
 const MAGNITUDES = ['chico', 'mediano', 'grande'] as const;
 const ARCHIVO_COBERTURA = 'src/content/cobertura.yaml';
 
 type Anotar = (regla: string, archivo: string, campo: string, mensaje: string, severidad?: Severidad) => void;
 
-/** I16-I26 (CONTRATO-V2 §7). "estricto" = aviso en normal, error con CAMPUS_ESTRICTO=1. */
+/** I16-I26 (CONTRATO-V2 §7) e I28. "estricto" = aviso en normal, error con CAMPUS_ESTRICTO=1. */
 function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err: Anotar): void {
-  const { areas, temas, practicas, materias = [], proyectos = [], temasV1 = {} } = m;
+  const { areas, temas, practicas, materias = [], proyectos = [], problemas = [], temasV1 = {} } = m;
   const estricto: Severidad = op.estricto ? 'error' : 'aviso';
   const areasIds = new Set(areas.map((a) => a.id));
   const visibles = new Set(cob.visibles);
@@ -423,6 +428,7 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
   // I20 — forma del proyecto
   proyectos.forEach((p) => {
     if (!RE_SLUG.test(p.id)) err('I20', p.archivo, 'archivo', `el nombre del archivo ("${p.id}") tiene que ser kebab-case sin tildes`);
+    if (p.id === 'inventar' || p.id === 'mio' || p.id.startsWith('mio-')) err('I20', p.archivo, 'archivo', `el nombre "${p.id}" está reservado para los proyectos propios ("inventar", "mio" y "mio-…")`);
     if (!areasIds.has(p.data.area)) err('I20', p.archivo, 'area', `el área "${p.data.area}" no existe en src/content/areas.yaml`);
     if (p.data.ejemplo) return;
     const areaDe = (id: string) => temaPorId.get(id)?.data.area ?? id.split('/')[0];
@@ -492,5 +498,25 @@ function reglasV2(m: MundoContenido, cob: Cobertura, op: OpcionesIntegridad, err
     p.data.temas.forEach((id, i) => {
       if (!temaPorId.has(id)) err('I26', p.archivo, `temas.${i}`, `el tema "${id}" no existe`, estricto);
     });
+  });
+
+  // I28 — problemas reales
+  problemas.forEach((p) => {
+    const mal = (campo: string, mensaje: string) => err('I28', p.archivo, campo, mensaje);
+    const d = p.data;
+    if (!RE_SLUG.test(p.id)) mal('archivo', `el nombre del archivo ("${p.id}") tiene que ser kebab-case sin tildes`);
+    if (!areasIds.has(d.area)) mal('area', `el área "${d.area}" no existe en src/content/areas.yaml`);
+    d.temas.forEach((id, i) => { if (!temaPorId.has(id)) mal(`temas.${i}`, `el tema "${id}" no existe`); });
+    if (!d.temas.some((id) => temaPorId.get(id)?.data.area === d.area)) mal('temas', `al menos un tema tiene que ser del área "${d.area}"`);
+    if (!areasIds.has(d.otroCaso.area)) mal('otroCaso.area', `el área "${d.otroCaso.area}" no existe en src/content/areas.yaml`);
+    else if (d.otroCaso.area === d.area) mal('otroCaso.area', 'el otro caso tiene que ser de otra área que la del problema');
+    const principales = new Set(d.fuentes.filter((f) => !f.verMas).map((f) => f.id));
+    const citadas = [
+      ...d.datos.map((x, i) => ({ id: x.fuente, campo: `datos.${i}.fuente` })),
+      ...d.salidas.map((x, i) => ({ id: x.fuente, campo: `salidas.${i}.fuente` })),
+    ];
+    citadas.forEach(({ id, campo }) => { if (id && !principales.has(id)) mal(campo, `"${id}" no es una fuente principal del problema`); });
+    const usadas = new Set(citadas.map((c) => c.id));
+    principales.forEach((id) => { if (!usadas.has(id)) mal('fuentes', `la fuente principal "${id}" nunca se usa: citala en datos o en salidas`); });
   });
 }
