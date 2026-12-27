@@ -1,0 +1,86 @@
+titulo: El proceso nocturno que solo falla los lunes
+resumen: De martes a domingo anda y los lunes amanece roto. Cómo encontrar qué tiene de distinto ese día sin tocar producción a ciegas.
+area: servidores
+temas:
+- servidores/linux-procesos-systemd-logs
+- servidores/monitoreo-y-alertas
+- informatica/encontrar-el-error
+minutos: 20
+caso: 'Un servidor Linux genera cada madrugada un reporte. Hace tres semanas que el del lunes falla: queda a medias o no está. El resto de la semana sale bien. Nadie recuerda haber cambiado nada.
+
+  Te piden que el próximo lunes esté.'
+datos:
+- texto: En las expresiones de calendario de systemd, weekly significa los lunes a las 00:00.
+  fuente: systemd-time
+- texto: En crontab, el día de la semana 0 y el 7 son domingo.
+  fuente: crontab
+- texto: journalctl permite ver los mensajes de una unidad (-u) y acotarlos por fecha (--since y --until).
+  fuente: journalctl
+- texto: El libro de SRE de Google sugiere mirar los cambios recientes y relacionar el fallo con otros eventos, y advierte que coincidir no es causar.
+  fuente: sre
+- texto: El proceso corre de madrugada y usa los datos del día anterior.
+pistas:
+- ¿El lunes es especial por lo que corre esa noche o por los datos que le llegan?
+- Juntá un lunes que falló y un martes que anduvo. ¿En qué difieren?
+- Hay tareas programadas por semana que quizá no puso nadie de tu equipo. ¿Dónde se listan?
+- El dato que lee un lunes es el del domingo. ¿Qué tiene de raro un domingo?
+salidas:
+- titulo: Leer los registros y comparar
+  detalle: 'Mirás los mensajes del proceso y del sistema en la franja de un lunes y de un martes: error, duración, memoria y disco.'
+  ganas: Gratis y sin tocar nada. Puede mostrar la causa directa.
+  cuesta: Si el proceso no registra lo suficiente o los registros viejos ya rotaron, queda corto.
+  fuente: journalctl
+- titulo: Buscar qué más corre a esa hora
+  detalle: 'Listás los timers y el cron del sistema y de cada usuario: copias, rotaciones, actualizaciones o mantenimiento semanal que compitan por disco, memoria o un archivo.'
+  ganas: Encuentra causas que no están en tu código.
+  cuesta: Una coincidencia de horario es una sospecha; falta probar que molesta.
+  fuente: systemd-time
+- titulo: Reproducirlo fuera de producción
+  detalle: Copiás los datos de un domingo a una máquina de prueba y corrés el proceso, con las salidas apuntando a otro lado.
+  ganas: Probás la hipótesis de los datos (archivo vacío, pocas filas, cierre de semana) sin esperar al lunes.
+  cuesta: Armar el entorno, y si la causa es el horario o la carga del servidor, ahí no aparece.
+  fuente: sre
+- titulo: Mover o proteger la tarea
+  detalle: Corrés el reporte en otro horario, o agregás reintento y un aviso si no se generó.
+  ganas: El lunes puede estar mientras seguís investigando.
+  cuesta: No arregla la causa y puede esconderla. Los datos pueden no estar listos a otra hora.
+- titulo: Preguntar si el del lunes hace falta
+  detalle: 'Hablás con quien lo lee: quizá alcanza con juntarlo con el del martes o con un resumen semanal.'
+  ganas: Gratis. Puede sacar la urgencia o el reporte entero.
+  cuesta: Puede que la respuesta sea que justo ese es el que más importa.
+ideaDeFondo: 'Cuando algo falla con un patrón, el patrón es la pista: compará un caso malo con uno bueno y buscá qué cambia, en los datos y en lo que corre alrededor.'
+otroCaso:
+  titulo: La conexión que se corta siempre a la misma hora
+  area: redes-seguridad
+  detalle: 'La red de la oficina se cae todos los viernes a la tarde. Se compara un viernes con un jueves: qué tareas arrancan, quién se conecta y qué dicen los registros del router. Que coincida con una copia de seguridad es una hipótesis que se prueba moviendo la copia, no una conclusión.'
+seguridad:
+- En producción, primero mirar. Antes de cambiar un timer, un cron o el script, guardá una copia de la configuración y comprobá que tenés los datos respaldados y cómo volver atrás.
+- 'No corras el proceso a mano en producción sin saber qué escribe o manda: puede duplicar datos o enviar correos.'
+- No pegues registros con claves o datos personales en sitios de terceros.
+fuentes:
+- id: systemd-time
+  tipo: doc-oficial
+  autor: Proyecto systemd (página de manual en man7.org)
+  titulo: systemd.time(7)
+  ubicacion: 'expresiones de calendario: weekly'
+  url: https://man7.org/linux/man-pages/man7/systemd.time.7.html
+- id: crontab
+  tipo: doc-oficial
+  autor: Cronie (página de manual en man7.org)
+  titulo: crontab(5)
+  ubicacion: campo de día de la semana
+  url: https://man7.org/linux/man-pages/man5/crontab.5.html
+- id: journalctl
+  tipo: doc-oficial
+  autor: Proyecto systemd (página de manual en man7.org)
+  titulo: journalctl(1)
+  ubicacion: opciones -u, --since y --until
+  url: https://man7.org/linux/man-pages/man1/journalctl.1.html
+- id: sre
+  tipo: libro
+  autor: Chris Jones y otros, Google
+  titulo: Site Reliability Engineering, capítulo Effective Troubleshooting
+  ubicacion: qué cambió hace poco y correlación
+  url: https://sre.google/sre-book/effective-troubleshooting/
+fechaVerificacion: 2026-12-27
+ejemplo: false

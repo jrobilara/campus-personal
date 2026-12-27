@@ -1,0 +1,77 @@
+titulo: Dos planillas que no cierran y mil renglones
+resumen: Dos registros de lo mismo dan totales distintos. Cómo achicar dónde buscar sin revisar renglón por renglón, y sin romper el original en el intento.
+area: analisis-datos
+temas:
+- analisis-datos/limpieza-y-eda
+- analisis-datos/sql-analitico
+- informatica/encontrar-el-error
+minutos: 20
+caso: 'En una cooperadora escolar inventada para este caso, la planilla de caja y la del tesorero deberían dar el mismo total y no dan: hay una diferencia de 180 pesos. Cada una tiene unos mil renglones, cargados por varias personas.
+
+  La reunión es pasado mañana y tenés que explicar de dónde sale.'
+datos:
+- texto: En experimentos de revisión celda por celda, quien revisa en soledad encuentra cerca de la mitad de los errores de una planilla.
+  fuente: panko
+- texto: Las computadoras guardan los decimales en binario y muchos, como 0,1, no se representan de forma exacta; para contabilidad conviene aritmética decimal o enteros en centavos.
+  fuente: python-decimal
+- texto: La función Quitar duplicados de Excel borra los datos de forma permanente; Microsoft recomienda copiar antes el original.
+  fuente: ms-duplicados
+- texto: Cada renglón tiene fecha, concepto, importe y, casi siempre, número de recibo.
+pistas:
+- ¿Qué puede producir una diferencia? Hacé la lista antes de mirar un solo renglón.
+- ¿Podés saber en qué mes aparece la diferencia sin revisar los demás?
+- 'El número 180 también es una pista: probá qué tipo de errores de carga dan ciertas diferencias.'
+- ¿Qué dato tienen las dos planillas que permita emparejar los renglones?
+salidas:
+- titulo: Partir por la mitad con subtotales
+  detalle: Comparás totales por mes en las dos; donde difiere, por día. En pocas cuentas quedan unas decenas de renglones para mirar.
+  ganas: Gratis y sin tocar los datos.
+  cuesta: Si hay varios errores que se compensan dentro de un mes, ese mes parece sano.
+- titulo: Emparejar por número de recibo
+  detalle: En una copia, cruzás las dos por recibo (con una búsqueda o un JOIN) y listás lo que está en una sola, lo repetido y lo que difiere en importe.
+  ganas: Encuentra también los errores que se compensan.
+  cuesta: Antes hay que emprolijar formatos, y los renglones sin número quedan para mirar a mano.
+  fuente: ms-duplicados
+- titulo: Leer la diferencia
+  detalle: 'Buscás un renglón de 180 (falta o está repetido), uno de 90 (cargado con el signo al revés) y dígitos invertidos, como 4578 por 4758: invertir dos dígitos vecinos da siempre un múltiplo de 9, porque cada potencia de 10 deja resto 1 al dividir por 9.'
+  ganas: 'Rápido: son tres búsquedas.'
+  cuesta: Que 180 sea múltiplo de 9 no prueba que sea una inversión, y la diferencia puede ser la suma de varios errores.
+- titulo: Volver a los papeles
+  detalle: 'Las planillas son copias: cotejás contra los recibos y el resumen de la cuenta el tramo sospechoso, con otra persona.'
+  ganas: Decide cuál de las dos está mal, no solo que difieren. Dos personas ven más que una.
+  cuesta: Tiempo, y puede haber recibos perdidos.
+  fuente: panko
+- titulo: Informar la diferencia y cambiar el método
+  detalle: Si no aparece a tiempo, decís cuánto falta explicar, qué revisaste y proponés un solo registro con recibos numerados y revisión mensual.
+  ganas: No se inventa un ajuste, y el problema deja de repetirse.
+  cuesta: Es incómodo decirlo en la reunión y la diferencia sigue abierta.
+ideaDeFondo: 'No revises todo: usá los totales parciales, una clave común y la forma de la diferencia para achicar el lugar. Y nunca arregles un número sin saber por qué estaba mal.'
+otroCaso:
+  titulo: Dos servidores que deberían tener lo mismo
+  area: servidores
+  detalle: 'Una copia de un directorio pesa distinto que el original. No se comparan archivos de a uno: se comparan tamaños por carpeta, se baja por la que difiere y al final se listan nombres y sumas de comprobación.'
+seguridad:
+- 'Trabajá sobre copias: guardá los dos originales sin tocar y comprobá que las copias abren y dan los mismos totales antes de ordenar, filtrar o borrar.'
+- 'Las planillas tienen nombres y montos: no las subas a servicios que no tengas autorizados.'
+fuentes:
+- id: panko
+  tipo: paper
+  autor: Raymond R. Panko
+  titulo: 'Spreadsheet Errors: What We Know. What We Think We Can Do'
+  edicion: EuSpRIG 2000
+  ubicacion: detección de errores al revisar planillas
+  url: https://arxiv.org/pdf/0802.3457
+- id: python-decimal
+  tipo: doc-oficial
+  autor: Python Software Foundation
+  titulo: 'Floating-Point Arithmetic: Issues and Limitations'
+  ubicacion: representación de 0.1 y módulo decimal
+  url: https://docs.python.org/3/tutorial/floatingpoint.html
+- id: ms-duplicados
+  tipo: doc-oficial
+  autor: Microsoft
+  titulo: Find and remove duplicates
+  ubicacion: aviso de borrado permanente
+  url: https://support.microsoft.com/en-us/office/find-and-remove-duplicates-00e35bea-b46a-4d5d-b28e-66a552dc138d
+fechaVerificacion: 2026-12-27
+ejemplo: false

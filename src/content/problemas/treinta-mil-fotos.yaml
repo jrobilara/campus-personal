@@ -1,0 +1,79 @@
+titulo: Treinta mil fotos repartidas en tres discos
+resumen: Hay copias repetidas, nombres iguales con contenido distinto y miedo a borrar. Cómo ordenar sin perder una foto, y si hace falta borrar algo.
+area: informatica
+temas:
+- informatica/complejidad-algoritmica
+- informatica/estructuras-de-datos
+- servidores/backups-rpo-rto
+minutos: 20
+caso: 'Juntaste fotos de años en la notebook y en dos discos externos: unas 30.000, muchas repetidas, con nombres como IMG_0001 que se repiten entre cámaras. Un disco ya hace ruidos raros.
+
+  Querés un solo archivo ordenado y no perder ninguna.'
+datos:
+- texto: La regla 3-2-1 pide 3 copias de lo importante, en 2 tipos de medio distintos y 1 en otro lugar; y probar que se puede restaurar.
+  fuente: cisa-copias
+- texto: filecmp.cmp de Python, con shallow en verdadero (el valor por omisión), da por iguales dos archivos con el mismo tipo, tamaño y fecha sin leer el contenido; con shallow=False compara tamaño y contenido.
+  fuente: python-filecmp
+- texto: sha256sum calcula la huella SHA-256 de cada archivo y con --check vuelve a verificarla contra una lista guardada.
+  fuente: sha256sum
+- texto: A unos 4 MB por foto, 30.000 fotos son 120 GB. Comparar cada una con todas las demás serían casi 450 millones de pares.
+pistas:
+- ¿Qué es lo primero que puede salir mal hoy, antes de ordenar nada?
+- ¿Cuándo dos fotos son la misma? Pensá en nombre, fecha, tamaño y contenido.
+- Comparar todas contra todas es mucho trabajo. ¿Se puede calcular algo una vez por archivo y agrupar?
+- ¿Hace falta borrar para tener orden?
+salidas:
+- titulo: Rescatar primero
+  detalle: Copiás el disco que hace ruido a otro con lugar, sin ordenar nada, y verificás la copia con las huellas antes de seguir.
+  ganas: Sacás el riesgo más urgente.
+  cuesta: Necesitás al menos un disco con espacio, y uno que falla puede no dejar leer todo.
+  fuente: sha256sum
+- titulo: Agrupar por huella
+  detalle: 'Con un programa calculás el tamaño y el SHA-256 de cada archivo y agrupás los iguales en un diccionario. El resultado es un informe: todavía no se borra nada.'
+  ganas: Encuentra copias exactas aunque tengan otro nombre, leyendo cada archivo una vez.
+  cuesta: 'No reconoce la misma foto reescalada o reenviada por mensajería: esos bytes son otros.'
+  fuente: sha256sum
+- titulo: Archivar sin borrar
+  detalle: Armás una carpeta por año y mes en un disco nuevo, con una sola copia de cada huella, y guardás los discos viejos como están.
+  ganas: Nada es irreversible y el orden queda igual.
+  cuesta: Un disco más y lugar para guardarlo. Los viejos también se degradan.
+- titulo: Borrar en etapas
+  detalle: Con las copias hechas, movés las repetidas a una carpeta de cuarentena, comparás byte a byte, usás las fotos un tiempo y recién después vaciás.
+  ganas: Recuperás espacio con vuelta atrás.
+  cuesta: Semanas, y hay que acordarse de por qué está esa carpeta.
+  fuente: python-filecmp
+- titulo: Elegir qué vale la pena
+  detalle: Separás las fotos que de verdad querés y a esas les das las 3 copias; el resto queda archivado.
+  ganas: La pregunta pasa de ordenar 30.000 a cuidar las que importan.
+  cuesta: Elegir lleva horas y después podés arrepentirte, por eso el resto no se borra.
+  fuente: cisa-copias
+ideaDeFondo: 'Antes de ordenar, asegurá: copiá y verificá. Y para buscar repetidos, calculá una huella por cosa y agrupá en vez de comparar todos contra todos.'
+otroCaso:
+  titulo: Los tickets repetidos de la mesa de ayuda
+  area: soporte
+  detalle: 'Entran cientos de avisos y muchos son del mismo corte. En vez de comparar cada uno con todos, se arma una clave (servicio, error, franja horaria) y se agrupan. No se borran: se enlazan al principal y se pueden separar si la clave juntó de más.'
+seguridad:
+- 'Antes de borrar o mover nada: copia en otro disco y comprobada (misma cantidad de archivos, huellas verificadas y algunas fotos abiertas). Borrar sin copia no tiene vuelta.'
+- Probá el programa primero sobre una carpeta de prueba y que solo liste. No apuntes un borrado automático a tus fotos.
+- Un disco que hace ruidos raros se usa lo menos posible; si lo que tiene es irreemplazable y no se deja leer, llevalo a recuperación de datos sin insistir.
+fuentes:
+- id: cisa-copias
+  tipo: doc-oficial
+  autor: Cybersecurity and Infrastructure Security Agency (CISA)
+  titulo: Back Up Government Data
+  ubicacion: regla 3-2-1 y prueba de restauración
+  url: https://www.cisa.gov/back-government-data
+- id: python-filecmp
+  tipo: doc-oficial
+  autor: Python Software Foundation
+  titulo: 'filecmp: File and Directory Comparisons'
+  ubicacion: filecmp.cmp y el parámetro shallow
+  url: https://docs.python.org/3/library/filecmp.html
+- id: sha256sum
+  tipo: doc-oficial
+  autor: GNU coreutils (página de manual en man7.org)
+  titulo: sha256sum(1)
+  ubicacion: opción --check
+  url: https://man7.org/linux/man-pages/man1/sha256sum.1.html
+fechaVerificacion: 2026-12-27
+ejemplo: false

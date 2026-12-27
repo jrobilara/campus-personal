@@ -1,0 +1,63 @@
+titulo: No aparecen las llaves y tenés que salir
+resumen: Tenés tres lugares sospechosos y poco tiempo. Por dónde empezar, cuánto insistir en cada uno y cuándo dejar de buscar y resolver de otra manera.
+area: probabilidad-estadistica
+temas:
+- probabilidad-estadistica/bayes-falsos-positivos
+- probabilidad-estadistica/decidir-sin-todos-los-datos
+minutos: 15
+caso: 'Volviste anoche y hoy las llaves no están. En media hora tenés que salir y cerrar la casa.
+
+  Pueden estar en la entrada (mesa, cajón, bolsos), en la ropa que usaste o afuera, en el camino. Ya miraste la mesa de la entrada, por arriba, y no las viste.'
+datos:
+- texto: En la búsqueda de los restos del vuelo AF 447 se armó un mapa de probabilidades con la información previa y se lo fue actualizando con lo que no se encontraba, teniendo en cuenta qué tan capaz era cada búsqueda de detectar.
+  fuente: stone-af447
+- texto: Que una búsqueda no encuentre nada baja la probabilidad de ese lugar, pero no la lleva a cero salvo que la búsqueda no pueda fallar.
+  fuente: stone-af447
+- texto: De cada diez veces que perdiste las llaves, a ojo, cinco estaban en la entrada, tres en la ropa y dos afuera. La mirada por arriba las habría visto seis de cada diez veces.
+- texto: Hay otra persona en la casa hasta dentro de un rato y puede tener copia.
+pistas:
+- ¿Los tres lugares son igual de probables? ¿Cuánto cuesta revisar cada uno?
+- Ya miraste la entrada y no estaban. ¿Eso la descarta?
+- 'Separá dos cosas: qué tan probable es que estén en un lugar y qué tan probable es que las veas si están ahí.'
+- Antes de seguir buscando, decidí a qué hora cortás y qué hacés si no aparecieron.
+salidas:
+- titulo: Actualizar y revisar por orden
+  detalle: Con los números del caso, después de la mirada por arriba la entrada baja de 0,5 a 0,29, la ropa sube de 0,3 a 0,43 y afuera de 0,2 a 0,29. Seguís por la ropa, que además es rápida de revisar a fondo.
+  ganas: Gratis, y dejás de dar vueltas por el mismo lugar.
+  cuesta: 'Los números de partida son de memoria: sirven para ordenar, no para asegurar nada.'
+  fuente: stone-af447
+- titulo: Cambiar cómo mirás, no solo dónde
+  detalle: Vaciás el bolso sobre la mesa, das vuelta bolsillos y mirás con luz el piso alrededor. Un lugar revisado mejor vuelve a ser candidato.
+  ganas: Gratis y sube la chance de verlas si están.
+  cuesta: Lleva más tiempo por lugar, así que entran menos lugares en la media hora.
+  fuente: stone-af447
+- titulo: Dejar de buscar y salir
+  detalle: Le pedís la copia a la otra persona, o quedás en que cierre y te abra a la vuelta. Las buscás después con calma.
+  ganas: Gratis y llegás a horario. La pregunta pasa de dónde están a cómo cierro la casa.
+  cuesta: 'Dependés de otra persona y el problema sigue: si las perdiste afuera, hay que pensar qué hacer con la cerradura.'
+- titulo: Reconstruir el camino
+  detalle: Recordás qué hiciste al llegar, paso por paso, y preguntás en los lugares de afuera por donde pasaste.
+  ganas: Gratis, y puede cambiar mucho las probabilidades de partida.
+  cuesta: El recuerdo se arma solo y puede convencerte de algo que no pasó.
+- titulo: Que no se repita
+  detalle: Un lugar fijo al entrar, una copia guardada con alguien de confianza o un llavero rastreador.
+  ganas: La próxima vez la búsqueda empieza casi resuelta.
+  cuesta: Hábito, o plata y pilas en el caso del rastreador. Hoy no te ayuda.
+ideaDeFondo: 'No encontrar algo es información: baja la chance de ese lugar según lo bien que hayas mirado. Y antes de empezar conviene decidir cuándo cortar.'
+otroCaso:
+  titulo: La falla que no aparece en el primer registro
+  area: informatica
+  detalle: 'Buscaste un error en un archivo de registro y no lo viste. No descarta ese componente: depende de si el registro guardaba ese tipo de error. Pesás los sospechosos, mirás primero donde hay más chance por minuto y ponés un límite antes de volver a la versión anterior.'
+seguridad:
+- 'No entres por una ventana ni trepes para recuperar las llaves o abrir la casa: llamá a alguien con copia o a un cerrajero.'
+- Si las llaves se perdieron afuera junto con algo que dice tu dirección, hablalo con quien viva o sea dueño de la casa y evaluá cambiar la cerradura. Antes de descartar la vieja, probá la nueva con todas las copias y la puerta abierta.
+fuentes:
+- id: stone-af447
+  tipo: paper
+  autor: Lawrence Stone, Colleen Keller, Thomas Kratzke y Johan Strumpfer
+  titulo: Search for the Wreckage of Air France Flight AF 447
+  edicion: Statistical Science 29(1), 2014
+  ubicacion: secciones 2 a 4, ecuación 4.1
+  url: https://arxiv.org/pdf/1405.4720
+fechaVerificacion: 2026-12-27
+ejemplo: false

@@ -1,0 +1,72 @@
+titulo: Cada balanza te da un peso distinto
+resumen: La de casa, la de la farmacia y la del gimnasio no coinciden. Cómo saber si tu peso cambió de verdad o si solo cambiaste de aparato, de hora y de ropa.
+area: analisis-datos
+temas:
+- analisis-datos/medir-bien
+- analisis-datos/series-de-tiempo
+- analisis-datos/fue-por-eso-o-casualidad
+minutos: 15
+caso: 'La balanza del baño marcó 72,4. Ayer a la tarde la de la farmacia dio 73,6, y la del gimnasio, 74,1.
+
+  Querés saber si en el último mes cambió algo, sin volverte loco con cada número.'
+datos:
+- texto: Repetir una medición en las mismas condiciones (mismo procedimiento, mismo instrumento, mismo lugar, en poco tiempo) es una cosa; comparar mediciones con condiciones cambiadas es otra, y el acuerdo se evalúa aparte.
+  fuente: nist-tn1297
+- texto: El error sistemático es lo que queda corrido aun promediando infinitas mediciones repetidas, y corregirlo nunca es completo.
+  fuente: nist-tn1297
+- texto: 'Cuando un médico pide controlar el peso todos los días, la indicación típica es: a la mañana al levantarse, en la misma balanza, después de ir al baño y antes de comer.'
+  fuente: medline-peso
+- texto: Las tres lecturas son de balanzas, horas y ropas distintas.
+pistas:
+- 'Antes de preguntar cuál tiene razón: ¿qué querés saber, cuánto pesás o si cambiaste?'
+- Subite tres veces seguidas a la misma balanza. ¿Da lo mismo?
+- ¿Qué cosas distintas hubo entre una lectura y otra, además del aparato?
+- Para ver un cambio, ¿necesitás que la balanza sea exacta o que se equivoque siempre parecido?
+salidas:
+- titulo: Una sola balanza y mismas condiciones
+  detalle: Elegís la de casa, en piso firme, a la misma hora y con la misma rutina, y anotás. Las otras dos no entran en la serie.
+  ganas: Gratis. Un corrimiento fijo se cancela al comparar contigo mismo.
+  cuesta: No sabés tu peso verdadero, y si la balanza cambia de lugar o de pilas hay que desconfiar.
+  fuente: medline-peso
+- titulo: Mirar la tendencia, no el día
+  detalle: Promediás las lecturas de cada semana y comparás semanas. Antes, anotás cuánto saltan de un día a otro para saber qué es ruido.
+  ganas: Un salto aislado deja de parecer una noticia.
+  cuesta: Hace falta un mes de paciencia y anotar.
+- titulo: Contrastar con algo conocido
+  detalle: Pesás en cada balanza un objeto de masa conocida, como bidones de agua cerrados de volumen conocido, sumando el envase.
+  ganas: Sabés cuál está corrida y para qué lado.
+  cuesta: Lleva trabajo, y un objeto liviano no dice cómo se porta la balanza con tu peso. Probarla vos con y sin el objeto ayuda.
+  fuente: nist-tn1297
+- titulo: Cambiar de medida
+  detalle: Si lo que te preocupa es cómo te queda la ropa o cuánto aguantás caminando, seguí eso.
+  ganas: La pregunta vuelve a lo que te importaba, y puede no costar nada.
+  cuesta: Es más subjetivo y más lento. No reemplaza un control que te haya pedido un médico.
+- titulo: No pesarte para esto
+  detalle: Si mirar el número te angustia, lo dejás y lo charlás con un profesional de la salud.
+  ganas: Gratis, y saca una fuente de malestar.
+  cuesta: Perdés el registro; si hay una indicación médica, se sigue con ella.
+ideaDeFondo: Para detectar un cambio importa más medir siempre igual que tener el aparato perfecto. El ruido se promedia; el corrimiento fijo, no, pero se cancela si no cambiás de aparato.
+otroCaso:
+  titulo: El sensor nuevo que marca otra temperatura
+  area: electronica
+  detalle: 'Cambiaste el sensor de un registrador y la curva pegó un salto. No cambió la pieza: cambió el instrumento. Se miden los dos a la vez un rato, se anota la diferencia y no se mezclan las series sin decirlo.'
+seguridad:
+- No te subas a una balanza apoyada en una silla o en una alfombra resbalosa, y no la uses con los pies mojados.
+- Si tenés insuficiencia cardíaca, enfermedad renal, embarazo o una indicación médica de control, seguí lo que te dijeron. Como referencia de MedlinePlus para insuficiencia cardíaca, subir 1 a 1,5 kg en un día o 2 kg en una semana es para avisar al médico. Si además cuesta respirar, es una urgencia.
+- No cambies dieta ni remedios por una lectura.
+fuentes:
+- id: nist-tn1297
+  tipo: doc-oficial
+  autor: Barry N. Taylor y Chris E. Kuyatt, NIST
+  titulo: Technical Note 1297, Appendix D
+  edicion: '1994'
+  ubicacion: 'D.1.1: repetibilidad, reproducibilidad, error sistemático y corrección'
+  url: https://www.nist.gov/pml/nist-tn-1297-appendix-d-clarification-and-additional-guidance
+- id: medline-peso
+  tipo: doc-oficial
+  autor: MedlinePlus, National Library of Medicine
+  titulo: Heart failure - home monitoring
+  ubicacion: control diario del peso y cuándo llamar
+  url: https://medlineplus.gov/ency/patientinstructions/000113.htm
+fechaVerificacion: 2026-12-27
+ejemplo: false

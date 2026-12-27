@@ -1,0 +1,79 @@
+titulo: Dijeron que van 25 y no sabés cuánta comida comprar
+resumen: Siempre falta o sobra. Cómo estimar cuántos vienen de verdad, qué error te duele más y qué hacer con lo que queda sin que sea un riesgo.
+area: probabilidad-estadistica
+temas:
+- probabilidad-estadistica/variables-y-distribuciones
+- probabilidad-estadistica/decidir-sin-todos-los-datos
+minutos: 15
+caso: 'Organizás la comida del sábado. En el grupo, 25 personas dijeron que van. Las otras veces alguna gente faltó, alguna cayó acompañada, y terminaste corriendo a comprar o tirando bandejas.
+
+  Hay que decidir hoy cuánto encargar, con un presupuesto ajustado.'
+datos:
+- texto: Si cada persona viene o no por separado y con la misma probabilidad, la cantidad que viene sigue una distribución binomial.
+  fuente: mit-binomial
+- texto: En el problema de pedir una sola vez, la cantidad conveniente depende de cuánto cuesta que sobre una unidad y cuánto que falte.
+  fuente: mit-pedido
+- texto: La comida perecedera y las sobras van a la heladera antes de las 2 horas; con más de 32 °C de calor, antes de 1 hora.
+  fuente: cdc-prevencion
+- texto: Calculás 3 empanadas por persona. Con 25 personas son 75; con 20, 60.
+- texto: Suponés, a ojo, que cada anotado viene con probabilidad 0,85 y que nadie trae acompañante.
+pistas:
+- ¿25 es cuántos van a venir o cuántos dijeron que iban?
+- '¿Qué es peor el sábado: que falte o que sobre? ¿Cuánto peor?'
+- La gente no siempre decide por separado. ¿Qué pasa si llueve o si un grupo entero se baja junto?
+- ¿Hay alguna forma de comprar una parte ahora y otra cuando ya sepas más?
+salidas:
+- titulo: Estimar con la binomial
+  detalle: Con n=25 y p=0,85, el promedio es 21,25 y en 9 de cada 10 casos vienen 23 o menos. Comprar para 23 son 69 empanadas.
+  ganas: Comprás menos que para 25 y sabés qué riesgo queda.
+  cuesta: El 0,85 es un supuesto. Si la gente se baja en grupo o trae acompañantes, el margen queda corto.
+  fuente: mit-binomial
+- titulo: Elegir según qué error duele
+  detalle: Si quedarte sin comida es grave y lo que sobra se aprovecha, pedís por encima del promedio; si sobra y se tira, más cerca o por debajo.
+  ganas: Ponés la decisión en los costos y no en el miedo.
+  cuesta: Ponerle precio al mal rato de quedarse corto es discutible.
+  fuente: mit-pedido
+- titulo: Partir la compra
+  detalle: 'Encargás lo seguro y dejás para el final algo que se consigue rápido o se guarda sin abrir: pan, fideos, fruta entera, latas.'
+  ganas: Corregís con la gente a la vista.
+  cuesta: Alguien tiene que salir o cocinar en plena reunión.
+- titulo: Preguntar mejor
+  detalle: Dos días antes pedís que confirmen de nuevo y digan si van acompañados. Anotás cuántos dijeron y cuántos fueron.
+  ganas: Gratis. La próxima vez tu probabilidad sale de datos tuyos.
+  cuesta: Insistir molesta un poco y confirmar no obliga a ir.
+- titulo: Que no compres vos todo
+  detalle: Cada persona trae algo para compartir o paga al confirmar y se compra con eso.
+  ganas: La incertidumbre se reparte y no sale de tu bolsillo.
+  cuesta: Coordinar qué trae cada uno, y que no haya seis postres y nada salado.
+ideaDeFondo: 'Cuando hay que comprar una sola vez, no alcanza con saber el promedio: hay que saber cuánto varía y cuál de los dos errores cuesta más.'
+otroCaso:
+  titulo: Cuántos equipos de repuesto tener
+  area: soporte
+  detalle: La mesa de ayuda no sabe cuántas notebooks se van a romper este mes. Tener de más es plata quieta; tener de menos es gente sin trabajar. Se estima con el historial cuánto varía y se decide el stock según cuál de los dos errores cuesta más.
+seguridad:
+- 'Las sobras y lo perecedero no quedan en la mesa: a la heladera antes de 2 horas, o antes de 1 hora si hace más de 32 °C. Si ya pasó ese tiempo, se tiran.'
+- 'Para recalentar sobras, que lleguen a 74 °C por dentro. Ante la duda, se tiran: el olor y el aspecto no alcanzan, y no las pruebes para saber.'
+- Preguntá por alergias antes de comprar y separá lo que alguien no puede comer.
+fuentes:
+- id: mit-binomial
+  tipo: curso-abierto
+  autor: Jeremy Orloff y Jonathan Bloom, MIT OpenCourseWare
+  titulo: '18.05, Reading 4a: Discrete Random Variables'
+  edicion: Spring 2022
+  ubicacion: distribución binomial, sección 3.2
+  url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class04-prep-a.pdf
+- id: mit-pedido
+  tipo: curso-abierto
+  autor: MIT OpenCourseWare
+  titulo: '15.772J D-Lab: Supply Chains, Lecture 14'
+  edicion: Fall 2014
+  ubicacion: 'modelo del vendedor de diarios: costo de sobrante y de faltante'
+  url: https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/0d50c5c77382852102ee30b98f1d4657_MIT15_772JF14_Lec14.pdf
+- id: cdc-prevencion
+  tipo: doc-oficial
+  autor: Centers for Disease Control and Prevention (CDC)
+  titulo: Preventing Food Poisoning
+  ubicacion: 2 horas, 1 hora con más de 90 °F, recalentado a 165 °F
+  url: https://www.cdc.gov/food-safety/prevention/index.html
+fechaVerificacion: 2026-12-27
+ejemplo: false

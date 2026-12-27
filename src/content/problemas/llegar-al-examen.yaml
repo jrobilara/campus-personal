@@ -1,0 +1,68 @@
+titulo: El colectivo tarda entre 30 y 70 minutos y rendís a las 9
+resumen: El promedio dice que llegás, pero algunos días el viaje se estira. Cuánto margen dejar, qué plan tener si falla y cómo saber cuánto tarda de verdad.
+area: probabilidad-estadistica
+temas:
+- probabilidad-estadistica/variables-y-distribuciones
+- probabilidad-estadistica/decidir-sin-todos-los-datos
+- analisis-datos/pronosticar-con-margen
+minutos: 15
+caso: 'El examen es a las 9 y, si llegás tarde, no te dejan entrar. El viaje en colectivo te llevó desde 30 hasta 70 minutos, contando la espera. El promedio que tenés en la cabeza es de 45.
+
+  Tenés que decidir a qué hora salir sin perder media mañana de más.'
+datos:
+- texto: Un percentil 95 es un valor tal que, como mucho, el 95 por ciento de las mediciones quedan por debajo.
+  fuente: nist-percentil
+- texto: En estudios de tiempos de viaje, el tiempo extra (buffer) se mide como la distancia entre el percentil 95 y el promedio, para planear llegar a horario el 95 por ciento de las veces en condiciones normales.
+  fuente: ashwini
+- texto: Los 30 y 70 minutos son los extremos que recordás, no una medición anotada.
+- texto: Saliendo 70 minutos antes, en lo que viste hasta ahora no habrías llegado tarde.
+pistas:
+- '¿Qué te importa: cuánto tarda normalmente o cuánto puede tardar el día que sale mal?'
+- ¿Cuánto cuesta llegar 20 minutos antes? ¿Y 5 minutos después?
+- 'Con los extremos no alcanza: dos viajes con el mismo mínimo y máximo pueden portarse muy distinto.'
+- ¿Hay algún día u horario parecido al del examen que puedas mirar, o algo que puedas hacer si a cierta hora el colectivo no vino?
+salidas:
+- titulo: Salir con el peor caso y algo más
+  detalle: Salís 80 minutos antes y llevás apuntes para leer en la puerta.
+  ganas: Gratis. El peor viaje que recordás te deja 10 minutos de sobra.
+  cuesta: Madrugás y la mayoría de los días vas a esperar. El peor que viste no es el peor posible.
+- titulo: Anotar y usar un percentil
+  detalle: Durante unas semanas anotás hora de salida y de llegada, en el mismo horario del examen, y mirás el percentil 90 o 95. Con 20 viajes, el 95 queda casi pegado al peor, así que tomalo como orientación.
+  ganas: Cambiás una sensación por un número y sabés cuánto margen compra cada minuto.
+  cuesta: Necesita tiempo y un examen lejano. Un paro o un corte no salen de tus anotaciones.
+  fuente: nist-percentil
+- titulo: Poner un punto de no retorno
+  detalle: 'Salís con menos margen, pero decidís de antemano: si a tal hora no subiste, tomás un remís o el tren. La hora se calcula con lo que tarda la alternativa en su mal día.'
+  ganas: Recortás espera sin quedar a merced de un solo medio.
+  cuesta: Plata si se usa, y la alternativa también puede fallar el mismo día.
+  fuente: ashwini
+- titulo: Sacar el viaje de la mañana
+  detalle: Dormís cerca, te llevan o vas la noche anterior a la casa de alguien que viva a pocas cuadras.
+  ganas: La pregunta deja de ser cuánto tarda el colectivo.
+  cuesta: Organizar, pedir un favor y quizá dormir peor.
+- titulo: Preguntar antes
+  detalle: Averiguás en la cátedra si hay tolerancia, otro turno o un aviso que puedas mandar si hay un problema con el transporte.
+  ganas: Gratis. Baja lo que perdés si sale mal.
+  cuesta: La respuesta puede ser que no hay ninguna, y no cambia el viaje.
+ideaDeFondo: Cuando llegar tarde cuesta mucho más que llegar temprano, no se planea con el promedio sino con la cola de la distribución y con un plan para cuando igual falla.
+otroCaso:
+  titulo: El tiempo de respuesta de una API
+  area: arquitecturas
+  detalle: 'Un servicio responde en promedio rápido, pero a veces se cuelga. Quien lo llama no fija su límite de espera con el promedio: mira un percentil alto y decide de antemano qué hace cuando se pasa, como el punto de no retorno de la parada.'
+seguridad: []
+fuentes:
+- id: nist-percentil
+  tipo: doc-oficial
+  autor: NIST/SEMATECH
+  titulo: e-Handbook of Statistical Methods, 7.2.6.2 Percentiles
+  ubicacion: definición y estimación de percentiles
+  url: https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm
+- id: ashwini
+  tipo: paper
+  autor: B. P. Ashwini, R. Sumathi y H. S. Sudhira
+  titulo: 'Analyzing Travel Time Reliability of a Bus Route in a Limited Data Set Scenario: A Case Study'
+  edicion: '2023'
+  ubicacion: Buffer Time Index, fórmula 3
+  url: https://arxiv.org/pdf/2303.17888
+fechaVerificacion: 2026-12-27
+ejemplo: false
