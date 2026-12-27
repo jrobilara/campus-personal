@@ -570,13 +570,19 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
   }
 
   // ---------- Gráfico ----------
+  // El ancho se mide: la letra del sistema cambia de una compu a otra.
+  const regla = document.createElement('canvas').getContext('2d');
+  function medir(texto) {
+    regla.font = `13px ${getComputedStyle(document.documentElement).getPropertyValue('--f-texto')}`;
+    return regla.measureText(texto).width;
+  }
   function grafico(caja, a) {
     const { puntos, unidad, consumo, resumen } = a, largo = puntos.length;
     const W = Math.max(240, caja.clientWidth), H = 240, arriba = 22, abajo = 26;
     const eje = A.marcasEje(consumo ? Math.min(0, resumen.min) : resumen.min, consumo ? Math.max(0, resumen.max) : resumen.max);
     const lo = eje[0], hi = eje.at(-1);
     const marcas = A.textosEje(eje);
-    const izq = Math.max(...marcas.map((m) => m.length)) * 7.5 + 8;
+    const izq = Math.max(...marcas.map(medir)) + 10;
     const ancho = W - izq - 8, paso = ancho / largo;
     // las mediciones con fecha van a escala del tiempo; las barras, parejas
     const t0 = puntos[0].t, lapso = puntos.at(-1).t - t0;
@@ -616,8 +622,9 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
         finMarca = x(i);
         dibujo.append(s('text', { x: x(i), y: Math.min(y(p.v), consumo ? y(0) : y(p.v)) - 7, 'text-anchor': 'middle' }, '⚠'));
       }
+      if (x(i) < finNombre) return;
       const nombre = nombres[i];
-      const medio = nombre.length * 3.6, centro = Math.min(W - medio, Math.max(izq + medio, x(i)));
+      const medio = medir(nombre) / 2, centro = Math.min(W - medio, Math.max(izq + medio, x(i)));
       if (centro - medio >= finNombre + 8) {
         finNombre = centro + medio;
         dibujo.append(s('text', { x: centro, y: H - 6, 'text-anchor': 'middle' }, nombre));

@@ -155,8 +155,9 @@ test('lo que viene de un archivo se ve como texto', async ({ page }) => {
   await expect(page).toHaveTitle('Analizar mis datos');
 });
 
-test('muchos datos: no se pisan las etiquetas y no se traba', async ({ page }) => {
-  const filas = Array.from({ length: 20000 }, (_, i) => `medición número ${i};${20 + (i % 7)}`).join('\n');
+// El ancho de la letra cambia de una compu a otra: con nombres anchos (M) tampoco se pueden pisar.
+for (const nombre of ['medición número ', 'MMMMM']) test(`muchos datos: no se pisan las etiquetas y no se traba («${nombre.trim()}»)`, async ({ page }) => {
+  const filas = Array.from({ length: 20000 }, (_, i) => `${nombre}${i};${20 + (i % 7)}`).join('\n');
   await subir(page, filas);
   await expect(dato(page, 'Datos')).toHaveText('20.000', { timeout: 5000 });
   const cajas = await salida(page).locator('svg text[text-anchor="middle"]').evaluateAll((t) => t.map((x) => x.getBoundingClientRect()).map((r) => [r.left, r.right]));
