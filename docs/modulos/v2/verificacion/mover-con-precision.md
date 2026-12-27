@@ -3,7 +3,7 @@
 - **Tema:** `electronica/mover-con-precision`
 - **Fecha:** 2026-12-27
 - **Verificador:** agente distinto del autor
-- **Veredicto:** CON HALLAZGOS (segunda ronda)
+- **Veredicto:** APROBADO (cierre)
 
 **Método.** Originales descargados y pasados por `pdftotext`: MIT 2.12 cap. 2 (§2.1, §2.2, §2.3, §2.5, §2.6), TI SLVSAR1E (máximos, rangos, §7.3), Parallax v3.0 (entera), pasajes de AN907 (tipos, tamaño de paso, par), ficha de Pololu y la hoja de datos de FEETECH que esa ficha enlaza (`/file/0J1435/FS90-specs.pdf`). Cuentas rehechas. `SimControl` `lazo`: leí `control/calculo.ts` y rehice 40 y 47,14; no lo corrí. `SimMuestreo`: contra CONTRATO-V2 §9.7. Nada corrido en hardware.
 
@@ -74,4 +74,8 @@ Texto propuesto: «Resolvé el ejercicio 2-2 del capítulo: con las ecuaciones d
 **N1 (menor): `p-curva-motor`, «girá el eje y quedate con la lectura más baja».** El texto salió de mi propuesta y está mal dicho: un motor que gira genera tensión (mit212, ec. 2.1.3) y falsea el óhmetro.
 Texto propuesto: «…restale lo que marcan las puntas en corto, medí en varias posiciones del eje, siempre quieto, y quedate con la lectura más baja.»
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+## Cierre
+
+**N1: cerrado** (commit 99cba18). El enunciado dice «medí en varias posiciones del eje, siempre quieto»; `practica.yaml` valida contra el esquema.
+
+Estado del tema: APROBADO · 0 abiertos

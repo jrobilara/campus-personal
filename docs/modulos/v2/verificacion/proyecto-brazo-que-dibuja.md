@@ -3,7 +3,7 @@
 - **Proyecto:** `brazo-que-dibuja`
 - **Fecha:** 2026-12-27
 - **Verificador:** agente distinto del autor
-- **Veredicto:** CON HALLAZGOS (segunda ronda)
+- **Veredicto:** APROBADO (cierre)
 
 **Método.** Extraje `brazo.py` del YAML y lo corrí: misma salida que la publicada. Cinemática rehecha aparte (ley del coseno): ida y vuelta, las dos soluciones en toda la zona, pulsos y sensibilidad a errores. El sketch, extraído del YAML, compiló con `g++` contra un reemplazo mío mínimo de `Servo`, `Serial` y `String` y corrió las órdenes (no en placa ni con `arduino-cli`). `Servo` contrastado con `docs/api.md`, `Servo.h` y `avr/Servo.cpp`. FS90: ficha y pestaña Specs de Pololu y hoja de FEETECH enlazada ahí. Precios abiertos: Pololu (USD 8,40), Adafruit 276 (USD 7,95), SparkFun Uno R3 (USD 27,60). El brazo no se armó.
 
@@ -72,4 +72,8 @@ Observación sin abrir hallazgo: si se mandan `u1 900` y `u2 900`, fuera del pro
 **N1 (grave): `costo.nota` tiene 199 caracteres y el esquema admite 160: el build se rompe.** `esquemaProyecto` devuelve «Too big: expected string to have <=160 characters».
 Texto propuesto (menos de 160): «Dos FS90 a USD 8,40, fuente USD 7,95, Uno compatible USD 9 a 15 y piezas estimadas; el original (USD 27,60) queda fuera. Sin envío ni impuestos»
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+## Cierre
+
+**N1: cerrado** (commit 99cba18). `costo.nota` quedó por debajo de 160 caracteres y el YAML pasa `esquemaProyecto`; nombra la placa original (USD 28) como reemplazo de los 9 a 15.
+
+Estado del tema: APROBADO · 0 abiertos
