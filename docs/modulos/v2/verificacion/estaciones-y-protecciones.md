@@ -27,7 +27,7 @@
 | 17 | SimGrafo `cadena-red`, `buscar-falla` | `SimGrafo.tsx`, `props.ts` | | ✅ 8 tramos, se resuelve partiendo al medio | |
 | 18 | E25 «solo por nombre» | `materias.yaml` | | ✅ | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta
 
 **H1 (grave): la indicación de cable caído está incompleta.** El recuadro «Si ves un cable caído» no da ninguna distancia, no avisa que la corriente puede viajar por el suelo, no prohíbe moverlo con un palo u otro objeto y no dice qué hacer si el cable está sobre un auto. «Alejate» solo deja a alguien parado a un metro. No encontré una distancia oficial argentina (busqué; Edenor, Edesur y argentina.gob.ar no dan metros). Sí la da el Servicio Meteorológico de EE. UU., leído: https://www.weather.gov/media/skywarn/NWS_ACESSafetyGuidance.pdf, regla 8: tratarlos siempre como energizados, porque el sistema intenta reenergizar varias veces; la electricidad pasa por suelo seco o mojado; no usar ningún objeto para moverlo; quedarse a la distancia de dos vanos entre postes. **Corrección:** sumar la fuente `nws-cables` (doc-oficial) y escribir: «Quedate lejos: como referencia, dos tramos entre postes (guía del Servicio Meteorológico de EE. UU.; no encontramos una cifra argentina). La electricidad puede pasar por el suelo, seco o mojado. No lo muevas con nada, tampoco con un palo o una tabla. Si cayó sobre tu auto, quedate adentro, no toques partes metálicas y llamá a emergencias.» La misma fuente reemplaza «(esto es una deducción, no una cita)» sobre la reenergización.
 
@@ -47,4 +47,26 @@
 
 **No comprobado.** La pantalla de los dos simuladores; OpenStax; el nombre actual del organismo en todas sus páginas (lo vi como ENReGE en la de consejos).
 
-Estado del tema: CON HALLAZGOS · 8 abiertos
+
+## Segunda vuelta (2026-12-27, sobre `d1e4188` y `951eddc`)
+
+La tabla y el texto de arriba describen la versión anterior; el estado de cada hallazgo es el de acá.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 cable caído | cerrado | leí el recuadro; NWS regla 8 (texto del PDF) y ESA Ontario (citas pedidas a WebFetch); lo que se perdió en la reescritura va como N1 |
+| H2 OpenStax | cerrado | `grep` sin OpenStax en el tema; encabezados y frases en el PDF de MIT 22.081J |
+| H3 provisorios | cerrado | diff |
+| H4 problema del informe | cerrado | diff |
+| H5 `q-troncal` | cerrado | diff |
+| H6 salvar fusibles | cerrado | diff: frase rotulada como oficio y «falla permanente» en `e-selectividad` |
+| H7 ubicación | cerrado | diff contra el texto de Utah |
+| H8 estimaciones | cerrado | diff |
+
+## Hallazgos nuevos (abiertos)
+
+**N1 (medio): al reescribir el recuadro se perdió avisar a los demás.** La versión anterior decía «no dejes que otros se acerquen» y «no toques nada que lo esté tocando: un alambrado, un charco, un auto»; la nueva no dice ninguna de las dos. Quien lee con el cable adelante puede quedarse lejos y dejar que un vecino se acerque al auto. **Corrección** en el punto 1: «Quedate lejos y no dejes que nadie se acerque. Tampoco toques nada que el cable esté tocando: un alambrado, un charco, un auto.» Lo de avisar a otros y no acercarse al auto está en la página de CDC en castellano ya citada; lo del alambrado y el charco es oficio. Igual en el apagón.
+
+**N2 (menor): la página de CDC en castellano contradice el punto 5 y el texto no lo dice.** Manda seguir manejando para alejarse del cable (leído); ESA también admite salir manejando si se puede sin riesgo; NWS manda quedarse. **Decisión:** citarla así confunde un poco a quien abra la fuente. No la sacaría: sirve para lo que coincide (no tocar y avisar a otros). **Corrección:** en la fuente `cdc-electricidad`, `ubicacion: "no tocar el cable y avisar a otros; sobre el auto no la seguimos: el recuadro indica quedarse adentro (NWS)"`. Y en el punto 4 las citas cubren solo el teléfono del ente: sumar `nws-cables` (911) y `cdc-electricidad` (distribuidora). En el 6, agregar «hasta quedar tan lejos como en el punto 1».
+
+Estado del tema: CON HALLAZGOS · 2 abiertos

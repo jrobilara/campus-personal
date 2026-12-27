@@ -20,7 +20,7 @@
 
 **Lo armo de verdad:** solo Python 3 estándar, sin bibliotecas; nada eléctrico. Se arma desde los pasos.
 
-## Hallazgos
+## Hallazgos de la primera vuelta
 
 **H1 (medio): se le atribuye al enlace algo que no lo necesita.** En una falla en T3 (o T2) las configuraciones sin enlace dejan 4 h sin luz también a los tramos aguas arriba de la llave que se abriría para aislar; con `cfg.enlace` vuelven. En T3, T2 y R2 vuelven abriendo la llave y cerrando el reconectador, sin otro alimentador. La respuesta a «¿qué mejora cada agregado?» sale mezclada. **Corrección:** en `s-falla` agregar: «En este modelo “enlace” quiere decir dos cosas juntas: seccionar para aislar el tramo fallado (que ya devuelve la luz a lo que está antes) y realimentar desde el otro lado (lo que está después). Sin enlace, el modelo no secciona.»
 
@@ -32,4 +32,21 @@
 
 **No comprobado.** Las horas estimadas; la sintaxis con otra versión de Python.
 
-Estado del tema: CON HALLAZGOS · 4 abiertos
+
+## Segunda vuelta (2026-12-27, sobre `d1e4188` y `951eddc`)
+
+La tabla y el texto de arriba describen la versión anterior; el estado de cada hallazgo es el de acá.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 enlace y seccionado | cerrado | diff de `s-falla` |
+| H2 0,5 fallas por km | cerrado | diff contra `semestre` |
+| H3 cable caído | cerrado | las seis líneas dicen lo mismo que el recuadro del tema |
+| H4 fusibles | cerrado | diff de `s-limites` |
+| Salida publicada | coincide | extraje el código del YAML nuevo y lo corrí: idéntica (el cambio en el código son comentarios quitados) |
+
+## Hallazgos nuevos (abiertos)
+
+**N1 (medio): igual que N1 del tema, falta avisar a los demás y no tocar lo que el cable toca.** **Corrección** en «Cable caído, 1»: «…quedate lejos y no dejes que nadie se acerque; tampoco toques nada que el cable esté tocando (alambrado, charco, auto).» Ajustar el resto de la línea para no pasar los 240 caracteres.
+
+Estado del tema: CON HALLAZGOS · 1 abiertos

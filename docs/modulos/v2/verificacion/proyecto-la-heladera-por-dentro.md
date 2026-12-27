@@ -18,7 +18,7 @@
 | 8 | Nada se abre; cable plano por el burlete; placa afuera; 3,3 V | ✅ lectura de los pasos | H3 |
 | 9 | USD 30 a 60 | ❌ | H5 |
 
-## Hallazgos
+## Hallazgos de la primera vuelta
 
 **H1 (grave): la alarma de 4 °C puede callarse con la comida tibia.** `mas_largo_arriba` mide el tramo **seguido** y se reinicia cada vez que el aire baja un instante, algo que pasa en cada ciclo del compresor. Con mi serie corrida 2 °C, la temperatura media fue 4,03 °C, el 75 % del tiempo estuvo sobre 4 °C y el «seguido más largo» dio 22,2 min: la regla de las 2 horas no salta nunca. Además, un punto del estante del medio no dice nada de la puerta. «Es una alarma prudente» invita a concluir que todo está bien. **Corrección:** en `s-codigo-3` imprimir también `media = sum(t for _, t in filas) / len(filas)` y la fracción del registro sobre 4 °C; en `s-codigo-2` cambiar la frase por «Que no salte no prueba que la comida esté bien: es un solo punto y mide aire»; en `s-registrar`: «Si la media pasa de 4 °C, o está sobre 4 °C más de la mitad del tiempo, bajá el termostato a más frío, no des por buena la comida delicada ante cualquier duda y hacé revisar la heladera.» Rehacer la salida publicada.
 
@@ -34,4 +34,34 @@
 
 **No comprobado.** El armado, el paso por el burlete, `medir.py` en la placa y la conducta de una heladera real.
 
-Estado del tema: CON HALLAZGOS · 6 abiertos
+
+## Segunda vuelta (2026-12-27, sobre `d1e4188` y `951eddc`)
+
+La tabla y el texto de arriba describen la versión anterior; el estado de cada hallazgo es el de acá.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 alarma de 4 °C | cerrado | mi serie corrida 2 °C ahora da aviso (media 4,50; 72 %); queda N1 sobre el umbral |
+| H2 Wh por apertura | cerrado | ya no se calculan; queda N2 sobre la recuperación |
+| H3 cable y patas | cerrado | pasos y materiales: 1 m, patas abiertas, tester, sin soldar |
+| H4 no-frost e inverter | cerrado | no quedan ciclos del compresor |
+| H5 costo | cerrado | diff de la nota |
+| H6 lectura fallida | cerrado | `medir.py` con dobles y una excepción en la segunda lectura: saltea la línea y sigue |
+| Salida publicada | coincide | `inventar.py` (lento, rápido, corrido) y `analizar.py` extraídos del YAML: idéntica |
+| Límites del esquema | dentro | 14 pasos, detalle máximo 1153 caracteres, resumen 188 |
+
+## Hallazgos nuevos (abiertos)
+
+**N1 (medio): todavía hay un registro tibio sin aviso, y el paso de registro no coincide del todo con `heladera-sin-luz`.** Mi serie corrida 1,5 °C da media 4,00 y 48 % sobre 4 °C (unas 2,4 horas sumadas en 5) y no imprime aviso; el umbral de «media > 4 o más de la mitad» lo propuse yo y quedó flojo. **Corrección:** `if m > 4 or fr > 0.5 or fr * (filas[-1][0] - filas[0][0]) >= 7200:` (lo probé: avisa en esa serie y la salida publicada no cambia). Y en `s-registrar`, reemplazar «no des por buena la comida delicada ante cualquier duda» por «si aparece el aviso, aplicá la regla de la comida: ante la duda, se tira», y decir ahí que las 2 horas pueden ser sumadas.
+
+**N2 (menor): la recuperación depende de dónde estaba el ciclo.** Con aperturas iguales en mis series dio entre 4,2 y 4,7 min casi siempre, y 9,7 o 16,8 cuando la puerta se abrió con la heladera calentándose. **Corrección** en `s-aperturas`: «El tiempo cambia según si el compresor estaba andando: anotalo mirando el medidor y no compares dos aperturas sueltas.»
+
+**N3 (menor): el medidor es optativo en el paso y obligatorio para terminar.** `s-medidor` permite saltarlo, pero `listoCuando` exige comparar los Wh. **Corrección:** «Si pudiste poner el medidor, comparaste los Wh…».
+
+**N4 (menor): jumpers encadenados en el burlete (oficio).** Las uniones son gruesas y se pueden soltar. **Corrección** en `s-burlete`: «Que en el burlete quede solo cable, ninguna unión; las uniones, afuera y sujetas con cinta.»
+
+**N5 (menor): el tester entró a materiales y el costo no lo dice.** **Corrección:** terminar `costo.nota` con «; sin multímetro».
+
+**Lo seguí como si lo armara, sin hardware:** reglas, armado, `medir.py`, análisis, datos inventados, burlete, medidor, registro, aperturas y cierre. Las comparaciones de 24 h repetidas llevan varios días de espera.
+
+Estado del tema: CON HALLAZGOS · 5 abiertos

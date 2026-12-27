@@ -24,7 +24,7 @@
 | 14 | «La tenés en el problema de la heladera sin luz» | `heladera-sin-luz.yaml` | entero | ❌ | H1 |
 | 15 | `materias: []` | `unlam-planes.md` | Física I y II | ✅ no listan termodinámica | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta
 
 **H1 (grave): manda a una regla de comida que no existe.** «No dejes enfriar de más la comida sobre la mesada: es una regla de seguridad de alimentos, que la tenés en el problema de la heladera sin luz.» Ese problema no dice nada sobre comida caliente ni mesada. Y «de más» sin un número permite dejar un guiso toda la tarde afuera, sobre todo después de leer que no se guarde tibio. **Corrección:** «Eso no quiere decir dejar la comida afuera: las sobras van a la heladera antes de las 2 horas; en porciones chicas y playas pueden entrar todavía calientes (CDC).» Fuente nueva leída: https://www.cdc.gov/food-safety/prevention/index.html.
 
@@ -47,4 +47,24 @@
 
 **No comprobado.** OpenStax; la pantalla del simulador; las fechas de edición de ar-aire.
 
-Estado del tema: CON HALLAZGOS · 6 abiertos
+
+## Segunda vuelta (2026-12-27, sobre `d1e4188` y `951eddc`)
+
+La tabla y el texto de arriba describen la versión anterior; el estado de cada hallazgo es el de acá.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 regla de comida | cerrado | CDC abierta: 2 horas y porciones chicas; título, sección y fecha coinciden |
+| H2 OpenStax y k | cerrado | `grep` sin OpenStax; MIT 15, 37, 25 y 117 y Purdue §3.8.3 contra cada frase (ver N1); NIST recalculado a 290 K: 0,022 (freón 32), 0,039 (CO₂), 0,035 (helio), 0,026 (freón 64); UA 2,08, 54 W, 36 W; «COP 2 a 4» borrado |
+| H3 Carnot | cerrado | 297,15/10 = 29,7; 280,15/43 = 6,5; 280,15/53 = 5,3 |
+| H4 analogía | cerrado | contra `ModoTau.tsx` y las props: la curva es la del capacitor desde 0, τ = 1 s y 2 s con R doble |
+| H5 inverter | cerrado | diff, rotulado como oficio; `t-18` ajustada |
+| H6 trivia | cerrado | diff |
+
+## Hallazgos nuevos (abiertos)
+
+**N1 (menor): el COP de calor queda citado a una página que no lo define.** La oración «El COP es lo que sacás sobre lo que pagás» y sus dos fórmulas citan solo `mit-ciclo`; node25 define el de frío (calor sacado sobre trabajo), no Q_h/W. Purdue sí (ec. 3.195). **Corrección:** sumar `<Cita f="purdue-ciclo" />` después de `mit-ciclo` en esa oración.
+
+**N2 (menor): con calor el plazo es una hora.** La página de CDC citada dice 1 hora si la comida está a más de 32 °C (90 °F), y el caso del tema es un día de 34 °C. Faltaba también en mi corrección. **Corrección:** «…antes de las 2 horas (1 hora si hace más de 32 °C)».
+
+Estado del tema: CON HALLAZGOS · 2 abiertos
