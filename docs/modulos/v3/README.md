@@ -19,7 +19,7 @@ Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, pro
 - [x] Publicación (OK de Juan: "Sí, publicala", 2026-12-27)
 ### Tramo 3: análisis, programación y más problemas
 - [x] 10 temas, 2 proyectos y 16 problemas, escritos y contrastados
-- [ ] Chequeo completo
+- [x] Chequeo completo
 - [ ] Publicación (pide el OK de Juan)
 ### Tramo 4: herramienta
 - [ ] Página de análisis en `herramientas/analizar/`
