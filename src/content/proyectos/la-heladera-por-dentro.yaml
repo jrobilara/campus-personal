@@ -1,0 +1,260 @@
+titulo: La heladera por dentro
+resumen: 'Temperatura adentro y ciclo del compresor, con un sensor por USB y un enchufe medidor comercial: cuánto cuesta abrir la puerta y si cierra bien.'
+area: energia
+temas:
+- energia/frio-y-calor
+tipo: hardware
+magnitud: chico
+horas:
+  min: 3
+  max: 6
+costo:
+  usdMin: 30
+  usdMax: 60
+  fecha: 2026-12
+  nota: 'Orientativo: medidor enchufable USD 25-45 (relevado para otro proyecto del campus) más placa y sensor'
+dificultad: intermedio
+alimentacion: usb
+materiales:
+- nombre: Raspberry Pi Pico con patas soldadas y cable USB de datos
+  nota: Con MicroPython
+- nombre: Sensor DS18B20 en encapsulado TO-92
+- nombre: Resistencia de 4,7 kΩ, protoboard y 3 jumpers macho-hembra en cinta plana
+- nombre: Bolsita con cierre y termocontraíble o cinta aisladora
+- nombre: Medidor de consumo enchufable comprado armado, con certificación y 10 A de máximo
+- nombre: PC con Python 3 y mpremote
+prerrequisitos:
+- Cargar MicroPython en la Pico
+- Usar la terminal y correr un script de Python
+pasos:
+- id: s-reglas
+  titulo: Primero las reglas y lo que esperás
+  detalle: |-
+    La comida no se arriesga. Carne, pollo, pescado, huevos, sobras, leche y frutas o verduras cortadas se tiran si estuvieron 2 horas o más por encima de 4 °C (la regla usa un grado menos que ANMAT). Si hay un remedio que va en frío, leé el prospecto y no hagas las aperturas de prueba.
+
+    Anotá en «qué esperás», antes de medir: cuánto va a durar el compresor andando y parado, qué temperatura mínima y máxima vas a ver, y cuántos minutos de más pedirá una apertura de 30 segundos.
+  fuente: anmat
+- id: s-armar
+  titulo: Armá el sensor con cinta plana
+  detalle: |-
+    Con el USB desconectado. Usá tres jumpers macho-hembra unidos en cinta plana: hembras en las patas del DS18B20, machos en la protoboard. Con la cara plana del sensor hacia vos y las patas hacia abajo: GND, dato, VDD (confirmalo en la hoja). GND a GND, VDD a 3V3(OUT) y dato a GP15, con 4,7 kΩ entre dato y 3V3. Si el sensor se calienta, está al revés: desenchufá, no lo toques.
+
+    Aislá las patas con termocontraíble o cinta, sin que se toquen, y meté el sensor en una bolsita cerrada: baja la condensación. La placa queda siempre **afuera**, lejos de la pileta.
+  fuente: ds18b20
+- id: s-probar
+  titulo: Probalo en la mesa
+  detalle: |-
+    Con MicroPython cargado en la Pico, guardá esto como `medir.py`:
+
+    ```
+    import time
+    import ds18x20, onewire
+    from machine import Pin
+
+    ds = ds18x20.DS18X20(onewire.OneWire(Pin(15)))
+    rom = ds.scan()[0]                # falla si el sensor no está
+    inicio = time.ticks_ms()
+    while True:
+        ds.convert_temp()
+        time.sleep_ms(750)
+        seg = time.ticks_diff(time.ticks_ms(), inicio) // 1000
+        print(f"{seg},{ds.read_temp(rom):.2f}")
+        time.sleep_ms(9250)
+    ```
+
+    Correlo con `mpremote run medir.py`. Muestra una línea cada 10 s: segundos y °C. Apretá la bolsita con los dedos: la temperatura tiene que subir. Si falla en `ds.scan()[0]`, revisá el cableado y la resistencia. Cortás con Ctrl+C.
+  fuente: micropython
+- id: s-codigo-1
+  titulo: 'Analizá: leer y buscar picos'
+  detalle: |-
+    Todo lo del análisis va en un solo `analizar.py` en la PC: tres bloques en orden. El primero lee el registro y busca picos y valles; en la heladera, de pico a valle el compresor está andando y de valle a pico está parado.
+
+    ```
+    import sys
+    from statistics import median
+
+    def leer(ruta):
+        filas = []
+        for linea in open(ruta, encoding="utf-8"):
+            p = linea.strip().split(",")
+            if len(p) == 2 and p[0].isdigit():
+                filas.append((int(p[0]), float(p[1])))
+        return filas
+
+    def extremos(filas, salto=0.5):
+        """Picos y valles: cambia de sentido recién cuando se mueve `salto` grados."""
+        puntos, sube, mejor = [], True, filas[0]
+        for f in filas:
+            if (f[1] > mejor[1]) if sube else (f[1] < mejor[1]):
+                mejor = f
+            elif abs(f[1] - mejor[1]) >= salto:
+                puntos.append(("pico" if sube else "valle", mejor[0]))
+                sube, mejor = not sube, f
+        return puntos
+    ```
+- id: s-codigo-2
+  titulo: Aperturas y tiempo por encima de 4 °C
+  detalle: |-
+    Pegá debajo. Una subida de 1 °C en un minuto se cuenta como puerta abierta. El aire sube y baja más rápido que la comida, así que esto es una alarma prudente, no un termómetro de alimentos.
+
+    ```
+    def aperturas(filas, salto=1.0):
+        """Subidas de `salto` grados en un minuto: eso no lo hace la aislación."""
+        ev, ultima = [], -600
+        for (s0, t0), (s1, t1) in zip(filas, filas[6:]):
+            if t1 - t0 >= salto and s1 - ultima > 300:
+                ev.append(s1)
+                ultima = s1
+        return ev
+
+    def mas_largo_arriba(filas, limite=4.0):
+        peor = desde = 0
+        arriba = False
+        for s, t in filas:
+            if t > limite:
+                if not arriba:
+                    arriba, desde = True, s
+                peor = max(peor, s - desde)
+            else:
+                arriba = False
+        return peor
+    ```
+  fuente: cdc-comida
+- id: s-codigo-3
+  titulo: El resumen
+  detalle: |-
+    Último bloque. Pide dos datos: el archivo y los W que marca el medidor con el compresor andando.
+
+    ```
+    filas = leer(sys.argv[1])
+    watts = float(sys.argv[2])            # W con el compresor andando
+    p = extremos(filas)
+    on = [(b[1] - a[1], a[1], b[1]) for a, b in zip(p, p[1:]) if a[0] == "pico"]
+    off = [b[1] - a[1] for a, b in zip(p, p[1:]) if a[0] == "valle"]
+    if not on or not off:
+        sys.exit("Todavía no hay un ciclo completo: dejalo más tiempo")
+    m_on, m_off = median(d for d, _, _ in on), median(off)
+    print(f"compresor andando: {m_on / 60:.1f} min, parado: {m_off / 60:.1f} min (medianas)")
+    print(f"anda el {m_on / (m_on + m_off):.0%} del tiempo")
+    print(f"seguido más largo por encima de 4 °C: {mas_largo_arriba(filas) / 60:.1f} min")
+    for ap in aperturas(filas):
+        sig = next((c for c in on if c[2] > ap), None)
+        if sig:
+            extra = max(0, sig[0] - m_on)
+            print(f"apertura en el min {ap / 60:.0f}: {extra / 60:.1f} min extra, "
+                  f"{watts * extra / 3600:.1f} Wh")
+    ```
+- id: s-inventado
+  titulo: Probá con datos inventados
+  detalle: |-
+    Guardá como `inventar.py`: simula 5 horas con termostato entre 1,5 y 3,5 °C y dos aperturas.
+
+    ```
+    import random
+
+    azar = random.Random(3)
+    t, encendido = 3.0, False
+    for i in range(1800):                 # 5 horas, una muestra cada 10 s
+        seg = i * 10
+        if seg in (3600, 3610, 3620, 10800, 10810, 10820):
+            t += 0.8                      # puerta abierta
+        if t <= 1.5:
+            encendido = False
+        elif t >= 3.5:
+            encendido = True
+        t += -10 * 2 / 600 if encendido else 10 * 2 / 1200
+        lectura = round((t + azar.gauss(0, 0.02)) * 16) / 16
+        print(f"{seg},{lectura:.2f}")
+    ```
+
+    Corré `python3 inventar.py > inventado.csv` y `python3 analizar.py inventado.csv 100`. La salida fue:
+
+    ```
+    compresor andando: 10.5 min, parado: 19.8 min (medianas)
+    anda el 35% del tiempo
+    seguido más largo por encima de 4 °C: 6.0 min
+    apertura en el min 60: 7.8 min extra, 13.1 Wh
+    apertura en el min 180: 5.8 min extra, 9.7 Wh
+    ```
+
+    El compresor simulado tarda 10 min en bajar y 20 en subir: el programa tiene que acercarse.
+- id: s-burlete
+  titulo: Pasá la cinta por el burlete
+  detalle: 'Antes, hacé la prueba del papel: cerrá la puerta sobre una tira de papel en varios puntos y tirá; tiene que ofrecer resistencia. Apoyá la cinta plana en una esquina, del lado de las bisagras, sin forzar el burlete, y repetí la prueba ahí. Si queda una luz, buscá otro punto o no sigas. El sensor va en un estante del medio, sin tocar la pared del fondo ni la comida. No abras ni desarmes nada de la heladera.'
+  fuente: ar-guia
+- id: s-medidor
+  titulo: Intercalá el medidor comercial
+  detalle: Solo si llegás al enchufe sin arrastrar la heladera y sin alargue ni adaptador; si no, saltá y usá la chapa (y los W serán un supuesto). Con manos secas, desenchufá de la ficha, esperá 5 minutos con la puerta cerrada y enchufá a través del medidor. Fijate que haya arrancado. Anotá los W con el compresor andando (no el pico del arranque) y, 24 horas después, los Wh acumulados.
+  fuente: enre-consejos
+- id: s-registrar
+  titulo: Registrá unas horas
+  detalle: 'Con la PC encendida: `mpremote run medir.py > registro.csv`, al menos 3 horas y usando la heladera como siempre. Mirá que el archivo crezca. Si el sensor marca más de 4 °C durante 2 horas seguidas, cortá la prueba, sacá la cinta y aplicá la regla de la comida. Después: `python3 analizar.py registro.csv 100`, con tus W en lugar de 100.'
+  fuente: mpremote
+- id: s-aperturas
+  titulo: Dos aperturas a propósito
+  detalle: 'Anotá la predicción. Abrí 30 segundos, cerrá y esperá a que termine un ciclo entero. Repetí otra vez, separada por al menos una hora. El análisis da los minutos extra y los Wh. Pasá a plata con el precio variable de tu factura. Es poca cosa: la diferencia del medidor de 24 horas entre un día con muchas aperturas y uno tranquilo te dice más.'
+- id: s-conclusion
+  titulo: Sacá la cinta y concluí
+  detalle: 'Sacá el cable y repetí la prueba del papel. Escribí: cuánto anda el compresor, cuánto gasta por día, cuánto costó cada apertura y si la temperatura pasó de 4 °C. Si el compresor no corta nunca, el burlete no sella o hay hielo de más, llamá a un técnico: no abras el circuito. Límites: medís aire, no comida; la cinta afecta un poco el sello; el medidor tiene su propio error.'
+  fuente: ar-guia
+listoCuando:
+- El análisis de los datos inventados da la misma salida que el paso
+- Tenés un registro de al menos 3 horas con dos ciclos completos o más
+- Sabés cuántos minutos anda el compresor y cuántos Wh extra costó una apertura
+seguridad:
+- 'La comida no se arriesga: carne, pollo, pescado, huevos, sobras, leche y frutas o verduras cortadas se tiran si estuvieron 2 horas o más por encima de 4 °C. Ante la duda, se tira y no se prueba.'
+- 'No se abre ni desarma la heladera: ni la tapa trasera, ni el circuito de refrigerante, ni los capacitores.'
+- 'El medidor va directo de la pared a la heladera, sin alargue ni adaptador. Si la ficha o el medidor se calientan o huelen a quemado, no los toques: bajá la llave general y llamá a un matriculado.'
+- La placa, el USB y sus cables quedan afuera de la heladera y lejos del agua. Nada de eso toca 220 V.
+- 'El sensor se alimenta con 3,3 V. Si se calienta, desenchufá el USB: suele estar al revés.'
+- No dejes la puerta abierta para probar más de 30 segundos cada vez.
+seguir:
+- Poné un segundo DS18B20 en la cocina en el mismo pin y compará el ciclo entre un día fresco y uno de calor
+- Graficá temperatura y marcá los ciclos con una planilla
+- Repetí con la heladera más llena de botellas de agua y compará el largo de cada ciclo
+fuentes:
+- id: ds18b20
+  tipo: doc-oficial
+  autor: Dallas Semiconductor (hoy Analog Devices)
+  titulo: DS18B20, hoja de datos
+  ubicacion: patas, alimentación de 3,0 a 5,5 V y resistencia de dato
+  url: https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf
+- id: micropython
+  tipo: doc-oficial
+  autor: MicroPython
+  titulo: Quick reference for the RP2
+  ubicacion: OneWire y DS18B20
+  url: https://docs.micropython.org/en/latest/rp2/quickref.html
+- id: mpremote
+  tipo: doc-oficial
+  autor: MicroPython
+  titulo: 'MicroPython remote control: mpremote'
+  ubicacion: comando run
+  url: https://docs.micropython.org/en/latest/reference/mpremote.html
+- id: cdc-comida
+  tipo: doc-oficial
+  autor: Centers for Disease Control and Prevention (CDC)
+  titulo: Keep Food Safe After a Disaster or Emergency
+  edicion: '2025'
+  ubicacion: horas de frío y descarte
+  url: https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html
+- id: anmat
+  tipo: doc-oficial
+  autor: ANMAT (Argentina)
+  titulo: Seguridad de los alimentos y del agua
+  ubicacion: cortes de luz; usa 5 °C como límite
+  url: https://www.anmat.gob.ar/Alimentos/Seguridad_los_alimentos_y_del_agua.pdf
+- id: ar-guia
+  tipo: doc-oficial
+  autor: Secretaría de Energía (Argentina)
+  titulo: Guía residencial enereficiente
+  edicion: junio de 2024
+  ubicacion: heladera, burletes
+  url: https://argentina.gob.ar/sites/default/files/guia_residencial_enereficiente.pdf
+- id: enre-consejos
+  tipo: doc-oficial
+  autor: ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar
+  titulo: Consejos para reducir el riesgo de accidentes eléctricos en casa
+  url: https://www.argentina.gob.ar/noticias/consejos-para-reducir-el-riesgo-de-accidentes-electricos-en-casa
+fechaVerificacion: 2026-12-27
+ejemplo: false
