@@ -7,14 +7,14 @@ temas:
 tipo: hardware
 magnitud: chico
 horas: { min: 3, max: 6 }
-costo: { usdMin: 5, usdMax: 35, fecha: "2026-12", nota: "Sensores a 0,95 USD y Pico a 4 USD en Adafruit; el resto es estimado. Sin envío ni impuestos. Menos si ya tenés placa" }
+costo: { usdMin: 5, usdMax: 35, fecha: "2026-12", nota: "Adafruit: Pico 4 USD, LDR 0,95. El TEPT5700 se compra en casas de componentes; su precio y el resto son estimados. Sin envío" }
 dificultad: intermedio
 alimentacion: usb
 materiales:
   - { nombre: "Una placa: Arduino Uno o Nano (5 V), ESP32 o Raspberry Pi Pico (3,3 V)", cantidad: "1" }
   - { nombre: "Protoboard, cables y cable USB" }
   - { nombre: "LED rojo de alta luminosidad de 5 mm (tipo Vishay TLCR5800)", cantidad: "1" }
-  - { nombre: "Fototransistor visible TEPT5700", cantidad: "1", nota: "Si conseguís otro, mirá en su hoja las patas y la tensión máxima" }
+  - { nombre: "Fototransistor visible TEPT5700", cantidad: "1", nota: "Si no dice TEPT5700, no sigas estas patas. El de Adafruit (2831) es otra pieza: su pata larga va a la alimentación" }
   - { nombre: "LDR tipo GL5528", cantidad: "1" }
   - { nombre: "Resistencias de 330 Ω, 1 kΩ y 10 kΩ", cantidad: "1 de cada una" }
   - { nombre: "Tubo opaco (sorbete negro o papel negro) y celofán rojo" }
@@ -26,21 +26,42 @@ pasos:
   - id: s-calcular
     titulo: Calculá la corriente del LED antes de armar
     detalle: >-
-      El LED va del pin a masa con 330 Ω en serie. I = (V del pin − V del LED) / R. La hoja del TLCR5800 da 2,1 V típicos y 2,7 V como máximo a 50 mA; con menos corriente cae algo menos. Tomando 1,9 V: con 5 V son unos 9 mA y con 3,3 V unos 4 mA. El LED aguanta 50 mA y 5 V al revés. El pin del ATmega328P tiene un máximo absoluto de 40 mA y la Pico limita la suma de sus pines a 50 mA: estás lejos. Anotá la cuenta.
+      El LED va del pin a masa con 330 Ω en serie. I = (V del pin − V del LED) / R. La hoja del TLCR5800 da 2,1 V típicos y 2,7 V como máximo a 50 mA; con menos corriente cae algo menos. Tomando 1,9 V: con 5 V son unos 9 mA y con 3,3 V unos 4 mA. El LED aguanta 50 mA y 5 V al revés. Anotá la cuenta.
     fuente: tlcr5800
-  - id: s-armar
-    titulo: Armá el emisor y el receptor
+  - id: s-limite-avr
+    titulo: "Si usás Uno o Nano: el máximo por pin"
     detalle: >-
-      Con el USB desenchufado. Emisor: pin 8 (ESP32: GPIO25), 330 Ω, pata larga del LED; pata corta a GND. Receptor: en el TEPT5700 la pata LARGA es el emisor (E) y la corta el colector (C), al revés de lo que sugiere un LED. Colector a 5 V en Uno o Nano, o a 3V3 en ESP32 y Pico: nunca 5 V ahí, porque la tensión llega al pin analógico. Aguanta 6 V como máximo. Emisor a A0 (ESP32: GPIO34; Pico: GP26) y de ahí 10 kΩ a GND. Ponelos enfrentados, a 5 cm: el haz del LED es muy angosto (±4°), así que apuntá con cuidado y no lo mires de frente.
+      El ATmega328P tiene un máximo absoluto de 40 mA por pin. Con 330 Ω el LED pide unos 9 mA.
+    fuente: atmega328p
+  - id: s-limite-pico
+    titulo: "Si usás Pico: el máximo entre todos los pines"
+    detalle: >-
+      La hoja del RP2040 limita la corriente que entregan sus pines, sumada, a 50 mA. Este armado usa unos 4 mA en uno solo.
+    fuente: rp2040
+  - id: s-patas
+    titulo: "Si usás Pico: ubicá las patas físicas"
+    detalle: >-
+      El número del programa es el GP, no la posición. GP8 es la pata física 11 (la física 8 es GND), GP26 es la 31 y 3V3(OUT) es la 36.
+    fuente: pico-patas
+  - id: s-armar
+    titulo: Armá lo que manda y lo que recibe
+    detalle: |-
+      USB desenchufado. Antes de cortar patas, confirmá la pieza: esto vale si en la bolsa o la factura dice TEPT5700; si no, mirá la hoja de la tuya. En el TEPT5700 la pata LARGA es el emisor (E) y la corta el colector (C), al revés de lo que sugiere un LED.
+
+      Circuito que manda: pin 8 (Pico: GP8, pata física 11; ESP32: GPIO25), 330 Ω, pata larga del LED; corta a GND.
+
+      Receptor: colector a 5 V en Uno o Nano, o a 3V3 en ESP32 y Pico (nunca 5 V ahí: la tensión llega al pin). Pata E (emisor) a A0 (ESP32: GPIO34; Pico: GP26) y de ahí 10 kΩ a GND. Aguanta 6 V; al revés, queda por encima de su máximo de 1,5 V: revisá antes de enchufar.
+
+      Enfrentalos a 5 cm. El haz del LED es muy angosto (±4°): apuntá con cuidado y sin mirarlo de frente.
     fuente: tept5700
   - id: s-programa
     titulo: Cargá la primera mitad del programa
     detalle: |-
       No se probó en una placa: se revisó simulándolo en la PC. Manda cada letra con un bit de arranque, 8 de datos y uno de parada, y lee al 75 % de cada bit.
 
-      const int TX = 8, RX = A0;  // ESP32: TX 25, RX 34
+      const int PIN_TX = 8, PIN_RX = A0;  // ESP32: 25 y 34
       const char MSG[] = "HOLA LUZ";
-      const unsigned long T[] = {100000, 50000, 20000, 5000, 2000, 620, 300};
+      const unsigned long T[] = {100000, 50000, 20000, 5000, 2000, 620, 500};
       int umbral;
 
       void esperar(unsigned long t0, unsigned long us) {
@@ -48,9 +69,9 @@ pasos:
       }
       bool mandarBit(bool b, unsigned long tb) {
         unsigned long t0 = micros();
-        digitalWrite(TX, b);
+        digitalWrite(PIN_TX, b);
         esperar(t0, tb / 4 * 3);
-        bool r = analogRead(RX) > umbral;
+        bool r = analogRead(PIN_RX) > umbral;
         esperar(t0, tb);
         return r;
       }
@@ -66,20 +87,26 @@ pasos:
   - id: s-programa-2
     titulo: Agregá la segunda mitad y cargalo
     detalle: |-
-      Pegá esto debajo. En ESP32 cambiá TX a 25 y RX a 34. Abrí el monitor a 115200.
+      Pegá esto debajo. En ESP32 cambiá PIN_TX a 25 y PIN_RX a 34. Abrí el monitor a 115200.
 
       int nivel(bool v) {
-        digitalWrite(TX, v);
+        digitalWrite(PIN_TX, v);
         delay(500);
-        return analogRead(RX);
+        long suma = 0, n = 0;
+        unsigned long t0 = micros();
+        while (micros() - t0 < 20000) {  // 20 ms
+          suma += analogRead(PIN_RX);
+          n++;
+        }
+        return suma / n;
       }
       void setup() {
         Serial.begin(115200);
-        pinMode(TX, OUTPUT);
+        pinMode(PIN_TX, OUTPUT);
         delay(2000);
         int no = nivel(LOW), si = nivel(HIGH);
         umbral = (no + si) / 2;
-        digitalWrite(TX, LOW);
+        digitalWrite(PIN_TX, LOW);
         Serial.print("apagado "); Serial.print(no);
         Serial.print("  prendido "); Serial.println(si);
       }
@@ -100,20 +127,20 @@ pasos:
   - id: s-esperar
     titulo: Anotá qué esperás antes de medir
     detalle: >-
-      En "qué esperás" del cuaderno: la velocidad máxima de cada sensor. Criterio: un bit debe durar al menos subida más bajada. Con LDR (20 y 30 ms) son 50 ms, o 20 bits por segundo. Con el fototransistor y 10 kΩ, unos 310 µs cada flanco: 0,62 ms, o 1600 bits por segundo. Anotá también la distancia a la que creés que va a fallar. En un Uno cada lectura analógica tarda unos 100 µs, así que por debajo de 0,3 ms el programa mismo ya estorba.
+      En "qué esperás" del cuaderno: la velocidad máxima de cada sensor. Criterio: un bit debe durar al menos subida más bajada. Con LDR (20 y 30 ms) son 50 ms, o 20 bits por segundo. Con el fototransistor y 10 kΩ, unos 310 µs cada flanco: 0,62 ms, o 1600 bits por segundo. Anotá también la distancia a la que creés que va a fallar. En un Uno cada lectura analógica tarda unos 100 µs y se hace al 75 % del bit: por debajo de 0,4 ms el programa mismo estorba. Por eso el más corto es 500 µs.
     fuente: vishay-als
   - id: s-distancia
     titulo: Medí hasta dónde llega
     detalle: >-
-      Con la luz de la pieza apagada, probá 5, 10, 20, 40 y 80 cm. En cada distancia reiniciá la placa con el LED apuntado, para que recalibre el umbral, y anotá "apagado", "prendido" y las letras mal por cada velocidad. Si "prendido" se clava en el máximo (1023 o 4095), el sensor está saturado: cambiá los 10 kΩ por 1 kΩ. Si prendido y apagado casi no difieren, estás fuera de alcance o mal apuntado.
+      Con la luz de la pieza apagada, probá 5, 10, 20, 40 y 80 cm. En cada distancia reiniciá la placa con el LED apuntado, para que recalibre el umbral, y anotá "apagado", "prendido" y las letras mal por cada velocidad. Si "prendido" queda casi en el máximo (más de 950 sobre 1023, o de 3700 sobre 4095), está saturado: cambiá los 10 kΩ por 1 kΩ. Mirá también "apagado": al lado de una ventana puede saturar solo. Si prendido y apagado casi no difieren, estás fuera de alcance o mal apuntado.
   - id: s-ambiente
     titulo: Sumá luz ambiente y cambiá una cosa por vez
     detalle: >-
-      Fijá una distancia donde andaba sin errores. Repetí con la lámpara prendida, después al lado de una ventana. Luego, de a un cambio: tubo opaco delante del sensor; celofán rojo; 1 kΩ en vez de 10 kΩ. Después de cada cambio reiniciá, anotá y volvé al punto de partida. Para ver el ruido solo, dejá el LED apagado e imprimí muchas lecturas seguidas: una lámpara puede parpadear a 100 Hz y se ve como sube y baja.
+      Fijá una distancia donde andaba sin errores. Repetí con la lámpara prendida, después al lado de una ventana. Luego, de a un cambio: tubo opaco delante del sensor; celofán rojo; 1 kΩ en vez de 10 kΩ. Después de cada cambio reiniciá, anotá y volvé al punto de partida. Para ver el ruido solo, reemplazá el contenido de loop() por Serial.println(analogRead(PIN_RX)); (el LED queda apagado): una lámpara puede parpadear a 100 Hz y se ve como sube y baja. Después volvé al programa.
   - id: s-ldr
     titulo: Cambiá el fototransistor por la LDR
     detalle: >-
-      Desenchufá. Poné la LDR entre la alimentación (la misma que usaba el colector) y el pin analógico, dejá los 10 kΩ a GND. No tiene polaridad. Repetí con la misma distancia y luz. Compará en qué duración de bit empieza a fallar cada sensor contra lo que anotaste. La cifra de la hoja está medida a 10 lux, así que con otra luz puede dar distinto: anotalo como resultado, no lo corrijas para que coincida.
+      Desenchufá. Poné la LDR entre la alimentación (la misma que usaba el colector) y el pin analógico, dejá los 10 kΩ a GND. No tiene polaridad. Repetí con la misma distancia y luz. Compará en qué duración de bit empieza a fallar cada sensor contra lo que anotaste. El manual no dice con cuánta luz midió los 20 y 30 ms, así que con la tuya puede dar distinto: anotalo, no lo corrijas para que coincida.
     fuente: gl55
   - id: s-concluir
     titulo: Cerrá con una tabla
@@ -184,4 +211,10 @@ fuentes:
     titulo: RP2040, hoja de datos
     url: https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
     ubicacion: "§5.5.3.4, IO Electrical Characteristics (IIOVDD_MAX)"
+  - id: pico-patas
+    tipo: doc-oficial
+    autor: Raspberry Pi
+    titulo: Raspberry Pi Pico, diagrama de patas
+    url: https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf
+    ubicacion: "diagrama"
 fechaVerificacion: 2026-12-27

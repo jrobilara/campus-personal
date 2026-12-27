@@ -23,14 +23,14 @@ fuentes:
     url: https://spinelli.faculty.polimi.it/class/ele/slides/A6.pdf
     ubicacion: "acoples capacitivo e inductivo, masa, blindajes y campo cercano y lejano"
     academica: true
-  - id: openstax-mutua
-    tipo: libro
-    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
-    titulo: "University Physics Volume 2"
-    edicion: "OpenStax (versión web libre)"
-    editorial: OpenStax
-    ubicacion: "§14.1, Mutual Inductance"
-    url: https://openstax.org/books/university-physics-volume-2/pages/14-1-mutual-inductance
+  - id: mit-induccion
+    tipo: curso-abierto
+    autor: MIT, curso 8.02T
+    titulo: "Chapter 11, Inductance and Magnetic Energy"
+    edicion: "primavera 2005"
+    url: https://ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/5039d9b38e0e96be41771c5455731e34_chap11inductance.pdf
+    ubicacion: "§11.1, Mutual Inductance"
+    academica: true
   - id: mit-ruido
     tipo: curso-abierto
     autor: MIT, curso 6.101
@@ -72,6 +72,26 @@ fuentes:
     titulo: "Debounce (ejemplo oficial, código fuente)"
     url: https://github.com/arduino/arduino-examples/blob/main/examples/02.Digital/Debounce/Debounce.ino
     ubicacion: "comentario inicial"
+  - id: smith-dsp
+    tipo: libro
+    autor: Steven W. Smith
+    titulo: The Scientist and Engineer's Guide to Digital Signal Processing
+    edicion: California Technical Publishing, © 1997-2026 (versión web libre)
+    editorial: California Technical Publishing
+    ubicacion: "cap. 15, Noise Reduction vs. Step Response"
+    url: https://www.dspguide.com/ch15/2.htm
+  - id: keysight-nplc
+    tipo: doc-oficial
+    autor: Keysight
+    titulo: "BenchVue DMM, Aperture Time and Resolution"
+    url: https://helpfiles.keysight.com/BenchVueSoftware_HDML5HelpFiles/DMMApp/English/Content/GUI/Instrument%20Settings/Measurement/Aperture%20Time%20and%20Resolution.htm
+    ubicacion: "NPLC mode"
+  - id: pololu-ruido
+    tipo: doc-oficial
+    autor: Pololu
+    titulo: "Dealing with Motor Noise"
+    url: https://www.pololu.com/docs/0J15/9
+    ubicacion: "capítulo 9"
 fechaVerificacion: 2026-12-27
 ---
 
@@ -89,7 +109,7 @@ Cualquiera de las dos puede andar o no hacer nada. ¿Por dónde entra eso que no
 
 Toda interferencia tiene tres partes: una **fuente** que la genera, un **camino** por el que viaja y una **víctima** que la sufre. En el riego la fuente es el motor, la víctima es la entrada del sensor y lo que no sabés es el camino. Si cortás cualquiera de las tres, el problema desaparece.
 
-Conviene separar dos cosas. **Interferencia** es lo que te mete otro aparato: la red, un celular, un cargador. **Ruido**, en sentido estricto, es lo que el propio circuito genera aunque no haya nada alrededor<Cita f="mit-ruido" loc="Noise vs Interference" />. La primera se puede sacar. El segundo es un piso.
+Conviene separar dos cosas. **Interferencia** es lo que te mete otro aparato: la red, un celular, un cargador. **Ruido**, en sentido estricto, es lo que el propio circuito genera aunque no haya nada alrededor<Cita f="mit-ruido" loc="Noise vs Interference" /><Cita f="polimi" loc="Interference and noise" />. La primera se puede sacar. El segundo es un piso.
 
 <Analogia titulo="El ruido en una videollamada">
 
@@ -132,7 +152,7 @@ Por eso "todas las masas son iguales" es falso: en el esquema es un solo símbol
 
 Entre dos conductores cercanos hay una capacidad chica. Una tensión que cambia rápido mete corriente a través de ella. Con 10 pF y un flanco de 12 V en 100 ns (ejemplo): $i = C\,\Delta V/\Delta t = 1{,}2$ mA<Cita f="polimi" loc="Capacitive coupling" />.
 
-Una corriente que cambia induce tensión en el circuito de al lado, por inductancia mutua (*mutual inductance*)<Cita f="openstax-mutua" />. Con $M$ = 100 nH y 2 A que cambian en 1 µs: $v = M\,\Delta i/\Delta t = 0{,}2$ V. Contra este acople se achica el área del lazo (cada señal junto a su retorno), se cambia la orientación y se alejan los cables<Cita f="polimi" loc="General approach" />.
+Una corriente que cambia induce tensión en el circuito de al lado, por inductancia mutua (*mutual inductance*)<Cita f="mit-induccion" loc="§11.1" />. Con $M$ = 100 nH y 2 A que cambian en 1 µs: $v = M\,\Delta i/\Delta t = 0{,}2$ V. Contra este acople se achica el área del lazo (cada señal junto a su retorno), se cambia la orientación y se alejan los cables<Cita f="polimi" loc="General approach" />.
 
 El **par trenzado** hace lo primero: cada medio giro invierte el lazo y las tensiones inducidas se restan<Cita f="nasa-blindaje" loc="§III" />. Contra el capacitivo ayuda cuando las dos puntas están balanceadas, y un hilo a masa no lo está<Cita f="nasa-blindaje" loc="§III" />.
 
@@ -141,10 +161,10 @@ El **par trenzado** hace lo primero: cada medio giro invierte el lazo y las tens
 No hay una regla única. Depende de qué acople querés frenar, de la frecuencia de la molestia y del largo del cable.
 
 - Conectado en **una sola punta**, el blindaje frena buena parte del acople capacitivo (campo eléctrico). Contra el inductivo hace casi nada<Cita f="nasa-blindaje" loc="§IV" />.
-- Conectado en **las dos**, circula por él una corriente que se opone al campo magnético<Cita f="nasa-blindaje" loc="§IV" />. A frecuencias bajas, en cambio, las dos conexiones forman un **lazo de masa** (*ground loop*): una diferencia de potencial entre las puntas empuja corriente por el blindaje<Cita f="polimi" loc="Shield connection" />.
+- Conectado en **las dos**, circula por él una corriente que se opone al campo magnético<Cita f="nasa-blindaje" loc="§IV" />, pero solo por encima de una frecuencia propia del blindaje (su resistencia dividida por su inductancia); por debajo, frente a los 50 Hz de la red, casi no ayuda<Cita f="polimi" loc="Shield connection" />. A frecuencias bajas, en cambio, las dos conexiones forman un **lazo de masa** (*ground loop*): una diferencia de potencial entre las puntas empuja corriente por el blindaje<Cita f="polimi" loc="Shield connection" />.
 - El largo se compara con la longitud de onda, $\lambda = c/f$. Un criterio es llamar "corto" a un cable de menos de $\lambda/20$: unos 15 km a 1 kHz, 15 m a 1 MHz y 15 cm a 100 MHz (en el vacío; en un cable real, algo menos). En los ensayos de NASA, pasado ese largo el efecto de cada conexión dejó de ser predecible<Cita f="nasa-blindaje" loc="§IV" />.
 
-Como punto de partida, con señales lentas y molestia eléctrica: una punta, en la referencia de la señal<Cita f="polimi" loc="Shield grounding" />. Si la molestia es magnética o de alta frecuencia, probá las dos y medí. Y el blindaje no arregla una impedancia común: eso entra por el cable de masa, no por el aire.
+Como punto de partida, con señales lentas y molestia eléctrica: una punta, en la referencia de la señal<Cita f="polimi" loc="Shield grounding" />. Si la molestia es de alta frecuencia, probá las dos y medí; contra un campo magnético de 50 Hz, achicá el lazo. Y el blindaje no arregla una impedancia común: eso entra por el cable de masa, no por el aire.
 
 <Ojo titulo="El blindaje no es un remedio universal">
 
@@ -154,13 +174,13 @@ Un blindaje fino casi no frena campos magnéticos de baja frecuencia<Cita f="pol
 
 ### Radiado
 
-Cuando la distancia es mucho mayor que $\lambda/2\pi$ estás en campo lejano; mucho más cerca, en campo cercano, donde manda el tipo de fuente (tensión alta, campo eléctrico; corriente alta, magnético)<Cita f="polimi" loc="Near and far field" />. A 1 MHz, λ/2π ya son unos 48 m: en tu mesa estás en campo cercano.
+Cuando la distancia es mucho mayor que $\lambda/2\pi$ estás en campo lejano; mucho más cerca, en campo cercano, donde manda el tipo de fuente (tensión alta, campo eléctrico; corriente alta, magnético)<Cita f="polimi" loc="Near and far field" />. A 1 MHz, λ/2π son unos 48 m: para molestias de hasta unos MHz, en tu mesa estás en campo cercano. La de un celular o el Wi-Fi ya llega como campo lejano.
 
 ### Desacople, filtro y promedio
 
 Un integrado toma corriente a los saltos. El capacitor de **desacople** (*decoupling*) se la entrega de al lado: típicamente 100 nF cerámico, pegado a las patas de alimentación<Cita f="microchip-desacople" />. A diez centímetros, el cable se come parte del efecto.
 
-**Promediar** $N$ lecturas con ruido al azar e independiente divide su dispersión por $\sqrt N$: 16 lecturas, 4 veces menos. No saca un corrimiento constante (como el de la impedancia común con el motor andando parejo), ni una señal que varía despacio, ni la que se repite en fase con tu muestreo. Un truco para la red: promediar durante un período justo de 50 Hz (20 ms) la cancela. Más en [filtros digitales](/campus-personal/senales-control/filtros-digitales/).
+**Promediar** $N$ lecturas divide la dispersión por $\sqrt N$ si el ruido es independiente entre lecturas y mayor que un paso del conversor: 16 lecturas, 4 veces menos<Cita f="smith-dsp" />. No saca un corrimiento constante ni una molestia que varía despacio. Contra la red hay un truco: repartir las lecturas parejo a lo largo de períodos **enteros** (20 o 40 ms) cancela lo que se repite igual a 50 Hz, y también los 100 Hz de una lámpara. Es la idea de los multímetros que integran ciclos enteros de línea<Cita f="keysight-nplc" />. Más en [filtros digitales](/campus-personal/senales-control/filtros-digitales/).
 
 ### El piso: ruido térmico
 
@@ -182,9 +202,11 @@ El **rebote** (*bounce*) no viene de afuera: el contacto de un pulsador abre y c
 | Cambio | Si mejora, sospechá de |
 |---|---|
 | Motor con su propia fuente, masas unidas en un punto | Alimentación o impedancia común |
-| Motor cambiado por una resistencia que tome la misma corriente | El arco y los picos del motor, no la corriente |
+| Capacitor cerámico de 100 nF (25 V, sin polaridad) entre los bornes, lo más cerca del motor | Las chispas de las escobillas, no la corriente |
 | Cables del motor trenzados y lejos de los del sensor | Inductivo o capacitivo |
 | Sensor cambiado por dos resistencias fijas al lado de la placa | Si mejora, entra por el cable o el sensor; si no, por la placa |
+
+El capacitor separa las dos sospechas sin calentar nada: las escobillas rebotan y generan picos rápidos<Cita f="pololu-ruido" />, que el capacitor atenúa ahí mismo, mientras la bomba sigue tomando la misma corriente. Si no cambia nada, mirá la alimentación y la masa compartida. Se pone desenchufado y con la bomba prendida y apagada directo, sin PWM.
 
 La otra mitad, cómo sacarle la señal a lo que ya entró, está en [señales, frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).
 

@@ -16,22 +16,14 @@ prerrequisitos:
 nivel: intermedio
 minutos: 25
 fuentes:
-  - id: os-reflexion
-    tipo: libro
-    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
-    titulo: "University Physics Volume 3"
-    edicion: "OpenStax (versión web libre)"
-    editorial: OpenStax
-    ubicacion: "§1.4, Total Internal Reflection"
-    url: https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection
-  - id: os-laser
-    tipo: libro
-    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
-    titulo: "University Physics Volume 3, Lasers"
-    edicion: "OpenStax (versión web libre)"
-    editorial: OpenStax
-    ubicacion: "§8.6, Lasers"
-    url: https://openstax.org/books/university-physics-volume-3/pages/8-6-lasers
+  - id: mit-guiado
+    tipo: curso-abierto
+    autor: MIT, curso 6.007
+    titulo: "Lecture 34: Fresnel Equations and Light Guiding"
+    edicion: "primavera 2011"
+    url: https://ocw.mit.edu/courses/6-007-electromagnetic-energy-from-motors-to-lasers-spring-2011/4c2d4e2527151fd840c3a725bae3d13a_MIT6_007S11_lec34.pdf
+    ubicacion: "pp. 11 a 15 del PDF, Total Internal Reflection"
+    academica: true
   - id: mit-fibra
     tipo: curso-abierto
     autor: MIT, curso 3.46 (Lionel C. Kimerling)
@@ -93,7 +85,7 @@ fuentes:
     autor: OSHA (Estados Unidos)
     titulo: "OSHA Technical Manual, sección III, capítulo 6: Laser Hazards"
     url: https://www.osha.gov/otm/section-3-health-hazards/chapter-6
-    ubicacion: "III (efectos biológicos) y IV (clases)"
+    ubicacion: "introducción, III (efectos biológicos), IV (clases) y glosario"
   - id: hpe-fibra
     tipo: doc-oficial
     autor: HPE Juniper Networking
@@ -107,7 +99,7 @@ fechaVerificacion: 2026-12-27
 
 Sacaste el televisor a la galería para el partido. A la tarde, con el sol dando en el aparato, el control remoto obedece a medio metro y a tres metros no. Las pilas son nuevas. Adentro de la casa anda desde cualquier lado.
 
-Mientras, el Wi-Fi que mirás llega a tu casa por un pelo de vidrio que hace lo mismo que el control: prende y apaga luz para mandar datos. ¿Por qué uno se marea con el sol y el otro cruza kilómetros sin enterarse?
+Mientras, la internet que repartís por Wi-Fi llega a tu casa por un pelo de vidrio que hace lo mismo que el control: prende y apaga luz para mandar datos. ¿Por qué uno se marea con el sol y el otro cruza kilómetros sin enterarse?
 
 </CasoReal>
 
@@ -115,7 +107,7 @@ Mientras, el Wi-Fi que mirás llega a tu casa por un pelo de vidrio que hace lo 
 
 Un enlace con luz tiene un **emisor**, un **camino** y un **receptor**. El problema del control remoto es que el sol es otro emisor, muchísimo más fuerte, apuntando al mismo receptor.
 
-La salida es la de la radio: **modular**. El control no prende el LED y lo deja: lo hace parpadear, típicamente unas 38 mil veces por segundo, y el receptor atiende solo lo que parpadea a ese ritmo. El sol es luz casi constante, y el módulo receptor la descarta, además de tener un filtro óptico que deja pasar el infrarrojo<Cita f="tsop" />.
+La salida es la de la radio: **modular**. El control no prende el LED y lo deja: lo hace parpadear en ráfagas cortas, típicamente a unas 38 mil veces por segundo. El receptor atiende esas ráfagas y descarta la luz fija, como la del sol, y también un parpadeo que no para. Además tiene un filtro óptico que deja pasar el infrarrojo<Cita f="tsop" />.
 
 <Analogia titulo="Hacerte oír en la cancha">
 
@@ -145,7 +137,7 @@ Ahora, **quién recibe**. No todos los sensores de luz son igual de rápidos, y 
 
 ### LED contra láser
 
-Un láser emite luz de un solo color (monocromática) y con las ondas en fase (coherente), por emisión estimulada<Cita f="os-laser" />. Su haz sale muy concentrado, y por eso el ojo lo enfoca casi en un punto<Cita f="osha-laser" loc="III.A" />. Un LED común emite luz incoherente en un cono ancho.
+Un láser emite luz de un solo color (monocromática) y con las ondas en fase (coherente), por emisión estimulada<Cita f="osha-laser" loc="introducción y glosario" />. Su haz sale muy concentrado, y por eso el ojo lo enfoca casi en un punto<Cita f="osha-laser" loc="III.A" />. Un LED común emite luz incoherente y, en general, en un cono mucho más ancho (hay LED de haz angosto).
 
 ### Los tres receptores
 
@@ -167,18 +159,18 @@ De ahí sale la velocidad máxima. Como criterio prudente, cada bit debe durar a
 
 ### La fibra
 
-Una fibra es un **núcleo** de vidrio envuelto en un **revestimiento** (*cladding*) de índice un poco menor. Si la luz llega al borde con un ángulo mayor que el crítico, rebota entera: **reflexión total interna**<Cita f="os-reflexion" />.
+Una fibra es un **núcleo** de vidrio envuelto en un **revestimiento** (*cladding*) de índice un poco menor. Si la luz llega al borde con un ángulo mayor que el crítico, rebota entera: **reflexión total interna**<Cita f="mit-guiado" loc="pp. 11-15" />.
 
 <Formula nombre="Ángulo crítico (medido desde la normal)" tex="\theta_c = \arcsin\frac{n_2}{n_1}">
 
-$n_1$ es el índice del núcleo y $n_2$ el del revestimiento, con $n_1 > n_2$<Cita f="os-reflexion" />. Con 1,46 y 1,445 (ejemplo) da unos 82°: solo se guían los rayos casi paralelos al eje.
+$n_1$ es el índice del núcleo y $n_2$ el del revestimiento, con $n_1 > n_2$<Cita f="mit-guiado" loc="pp. 11-15" />. Con 1,46 y 1,445 (ejemplo) da unos 82°: solo se guían los rayos casi paralelos al eje.
 
 </Formula>
 
 Dentro del vidrio la luz no va a $c$: va a $c/n$. Con $n$ cerca de 1,46<Cita f="mit-fibra" />, son unos 205 000 km/s, o 4,9 µs por kilómetro.
 
 - **Monomodo** (*single-mode*): núcleo de unas 8 a 10 µm, con un solo camino posible. **Multimodo**: núcleo de 50 µm, con muchos caminos que llegan en tiempos distintos (dispersión modal) y ensanchan los pulsos<Cita f="mit-fibra" />. El revestimiento es de 125 µm.
-- **Atenuación**: se usan sobre todo las zonas de **1310** y **1550 nm**, donde el vidrio pierde poco. Para cable monomodo, la UIT fija como máximo 0,4 dB/km a 1310 y 0,35 a 1550; no vale para latiguillos ni cables cortos de interior<Cita f="itu-g652" />.
+- **Atenuación**: se usan sobre todo las zonas de **1310** y **1550 nm**, donde el vidrio pierde poco. Para el cable monomodo G.652.B, la UIT fija como máximo 0,4 dB/km a 1310 y 0,35 a 1550 (la variante G.652.D pide 0,30 alrededor de 1550); no vale para latiguillos ni cables cortos de interior<Cita f="itu-g652" />.
 
 ### Presupuesto óptico
 

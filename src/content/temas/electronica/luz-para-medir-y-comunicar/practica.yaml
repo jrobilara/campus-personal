@@ -1,7 +1,7 @@
 tarjetas:
   - id: t-modular-sol
     frente: ¿Cómo distingue un receptor la señal del control remoto de la luz del sol?
-    dorso: El control parpadea a una frecuencia fija y el receptor atiende solo ese ritmo; la luz casi constante se descarta.
+    dorso: El control manda ráfagas que parpadean a una frecuencia fija; el receptor las atiende y descarta la luz constante.
     fuente: tsop
   - id: t-receptor-rapido
     frente: ¿Cuál es más rápido, una LDR o un fototransistor?
@@ -17,7 +17,7 @@ tarjetas:
   - id: t-reflexion-total
     frente: ¿Qué relación de índices necesitan núcleo y revestimiento para que la fibra guíe?
     dorso: El núcleo con índice mayor que el revestimiento.
-    fuente: os-reflexion
+    fuente: mit-guiado
   - id: t-modos
     frente: ¿Por qué una fibra multimodo ensancha los pulsos?
     dorso: La luz recorre varios caminos que tardan distinto (dispersión modal).
@@ -76,7 +76,7 @@ ejercicios:
       - { izquierda: Fototransistor con 10 kΩ, derecha: Cientos de microsegundos }
       - { izquierda: LDR GL5528, derecha: Decenas de milisegundos }
     distractores: [Varios segundos]
-    explicacion: Cada escalón está cientos de veces o más por encima del anterior.
+    explicacion: El fototransistor es miles de veces más lento que el fotodiodo, y la LDR, decenas de veces más lenta que el fototransistor.
     fuente: vishay-als
   - id: e-orden-luz-fibra
     tipo: ordenar
@@ -87,7 +87,7 @@ ejercicios:
       - Al final del camino la señal llega atenuada a un detector.
       - El detector convierte la luz en corriente y de ahí salen los bits.
     explicacion: Primero se convierte a luz, después se guía, se atenúa en el camino y se vuelve a convertir.
-    fuente: os-reflexion
+    fuente: mit-guiado
 
 problemas:
   - id: p-barrera
@@ -96,7 +96,7 @@ problemas:
     ubicacion: "Choosing the load resistor"
     dificultad: basico
   - id: p-presupuesto-real
-    enunciado: "Armá en una planilla el presupuesto óptico de un enlace inventado de 40 km a 1310 y a 1550 nm con los máximos de la UIT. Calculá cuánto cambia el margen entre las dos."
+    enunciado: "Armá en una planilla el presupuesto óptico de un enlace inventado de 40 km a 1310 y a 1550 nm con los máximos de la UIT para G.652.B. Calculá cuánto cambia el margen entre las dos."
     fuente: itu-g652
     ubicacion: "tablas de §8"
     dificultad: intermedio
