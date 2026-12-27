@@ -137,3 +137,17 @@ describe('borradores de ideas y reinicio', () => {
     expect(leerBorradorIdea('a')).toBe('media idea');
   });
 });
+
+describe('la misma idea dos veces (dos pestañas)', () => {
+  const AHORA = new Date('2026-12-27T12:00:00.000Z');
+  const textos = (p: ReturnType<typeof progresoVacio>) => p.problemas.x!.ideas.map((i) => i.texto);
+  it('no se anota si es idéntica a la última, y sí si hubo otra en el medio', () => {
+    const una = anotarIdea(progresoVacio(), 'x', 'hielo', AHORA);
+    expect(textos(anotarIdea(una, 'x', ' hielo ', AHORA))).toEqual(['hielo']);
+    expect(textos(anotarIdea(anotarIdea(una, 'x', 'otra', AHORA), 'x', 'hielo', AHORA))).toEqual(['hielo', 'otra', 'hielo']);
+  });
+  it('repetirla en un problema en pausa lo retoma', () => {
+    const p = pausarProblema(anotarIdea(progresoVacio(), 'x', 'hielo', AHORA), 'x', AHORA);
+    expect(anotarIdea(p, 'x', 'hielo', AHORA).problemas.x!.estado).toBe('abierto');
+  });
+});

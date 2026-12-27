@@ -3,9 +3,10 @@
 // no existen en pantalla (ni para el lector ni para Ctrl+F) hasta que se piden. Nada de esto entra a Pagefind.
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { TOPES } from '../progreso/esquema';
+import { CLAVE_PROBLEMAS_BORRADORES } from '../progreso/importar';
 import { anotarIdea, marcarIdea, pausarProblema, pedirPista, resolverProblema, useEstadoGuardado, useProgreso, verSalidas } from '../progreso/store';
 import { noCortar, useNoCortar } from '../lib/recarga';
-import { guardarBorradorIdea, leerBorradorIdea, pistasALaVista, textoMarcadas, tieneIdea, tituloSalidas } from '../lib/problemas';
+import { borradorEn, guardarBorradorIdea, leerBorradorIdea, pistasALaVista, textoMarcadas, tieneIdea, tituloSalidas } from '../lib/problemas';
 import AvisoGuardado from './AvisoGuardado';
 
 export interface SalidaVista { tituloHtml: string; detalleHtml: string; ganasHtml: string; cuestaHtml: string; fuente?: { id: string; autor: string } }
@@ -38,6 +39,17 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
     setTexto(leerBorradorIdea(slug));
     setListo(true);
   }, [slug]);
+  // Si otra pestaña anotó o borró justo lo que este campo muestra, se vacía. Nunca se reemplaza por otro texto:
+  // lo que se está escribiendo acá no lo pisa nadie.
+  useEffect(() => {
+    const mirar = (e: StorageEvent) => {
+      if (e.key !== CLAVE_PROBLEMAS_BORRADORES) return;
+      const antes = borradorEn(e.oldValue, slug);
+      if (antes && !borradorEn(e.newValue, slug)) setTexto((t) => (t === antes ? '' : t));
+    };
+    window.addEventListener('storage', mirar);
+    return () => window.removeEventListener('storage', mirar);
+  }, [slug]);
   // con una idea sin anotar, una versión nueva del sitio no recarga la página
   useNoCortar(texto.trim() !== '');
   const escribir = (t: string) => {
@@ -58,16 +70,15 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
   const tituloDeSalidas = useRef<HTMLHeadingElement>(null);
   const [foco, setFoco] = useState<null | 'pista' | 'salidas'>(null);
 
-  // si lo guardado de este problema desaparece (se reinició o se importó otra cosa), el campo vuelve a lo que haya en borrador
+  // si lo guardado de este problema desaparece (se reinició o se importó otra cosa), los avisos viejos se van
   const habiaEstado = useRef(false);
   useEffect(() => {
     if (habiaEstado.current && !est) {
-      setTexto(leerBorradorIdea(slug));
       setError('');
       setVoz('');
     }
     habiaEstado.current = !!est;
-  }, [est, slug]);
+  }, [est]);
 
   // `pedidas` y `pidio` son solo lo que todavía no está guardado: apenas se guarda manda el progreso
   const vistas = pistasALaVista(est?.pistas ?? 0, pedidas, pistas.length);
@@ -94,7 +105,9 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
       await anotarIdea(slug, idea);
       bien = true;
       // si siguió escribiendo mientras guardaba, eso no se toca
-      if (campo.current?.value.trim() === idea) escribir('');
+      if (campo.current?.value.trim() === idea) setTexto('');
+      // el borrador guardado puede ser otro texto, de otra pestaña: ese no se toca
+      if (leerBorradorIdea(slug).trim() === idea) guardarBorradorIdea(slug, '');
       setVoz('Idea anotada.');
     } catch (err) {
       console.warn('[problemas] no pude anotar la idea', err);

@@ -155,20 +155,23 @@ function cambiarProblema(p: Progreso, slug: string, ahora: Date, cambio: (e: Est
   return { ...p, problemas: { ...p.problemas, [slug]: nuevo } };
 }
 
-/** Anotar en un problema en pausa lo retoma. */
+/** Volver a trabajarlo lo saca de la pausa; resuelto sigue resuelto. */
+const retomar = (e: EstadoProblema) => (e.estado === 'pausa' ? { estado: 'abierto' as const } : null);
+
+/** Anotar en un problema en pausa lo retoma. La misma idea que la última (llega de dos pestañas) no se repite. */
 export const anotarIdea = (p: Progreso, slug: string, texto: string, ahora: Date): Progreso =>
-  cambiarProblema(p, slug, ahora, (e) =>
-    texto.trim() ? { ideas: [...e.ideas, { texto, en: ahora.toISOString(), noEstaba: false }], estado: e.estado === 'pausa' ? 'abierto' : e.estado } : null,
-  );
+  cambiarProblema(p, slug, ahora, (e) => {
+    const idea = texto.trim();
+    if (!idea) return null;
+    if (e.ideas.at(-1)?.texto.trim() === idea) return retomar(e);
+    return { ideas: [...e.ideas, { texto, en: ahora.toISOString(), noEstaba: false }], ...retomar(e) };
+  });
 
 /** "Esta idea mía no estaba en las salidas". `indice` es la posición en `ideas`. */
 export const marcarIdea = (p: Progreso, slug: string, indice: number, noEstaba: boolean, ahora: Date): Progreso =>
   cambiarProblema(p, slug, ahora, (e) =>
     e.ideas[indice] && e.ideas[indice].noEstaba !== noEstaba ? { ideas: e.ideas.map((x, i) => (i === indice ? { ...x, noEstaba } : x)) } : null,
   );
-
-/** Volver a trabajarlo lo saca de la pausa; resuelto sigue resuelto. */
-const retomar = (e: EstadoProblema) => (e.estado === 'pausa' ? { estado: 'abierto' as const } : null);
 
 /** `numero` es cuántas pistas quedan a la vista (1 para la primera): pedir la misma desde dos pestañas cuenta una. */
 export const pedirPista = (p: Progreso, slug: string, numero: number, ahora: Date): Progreso =>
