@@ -24,7 +24,7 @@ Abiertas y leídas el 2026-12-27 (PDF bajado y pasado a texto, o página bajada)
 | mit-primera, mit-segunda, mit-ciclo, mit-conduccion | MIT 16.Unified, Thermodynamics and Propulsion | §2.1, §5.1, §3.4, §16.3 (nodos 15, 37, 25, 117) | primera ley, Clausius, ciclo invertido y COP, conducción | sí |
 | purdue-ciclo | Wassgren, Purdue ME 200 (2021) | §3.8.3 | cuatro piezas, capilar, COP con la fuente fría | sí |
 | nist-pur, nist-kelvin | NIST, poliuretano y unidades de temperatura | curvas; °C + 273,15 | k = 0,026 a 290 K (calculado con sus coeficientes) | no |
-| cdc-comida | CDC, Preventing Food Poisoning (24/11/2025) | Refrigerate food promptly | 2 horas, porciones playas | no |
+| cdc-comida | CDC, Preventing Food Poisoning (24/11/2025) | Refrigerate food promptly | 2 horas (1 hora sobre 32 °C), porciones playas; también en la heladera (`cdc-prevencion`) | no |
 | psu-eer | Penn State EGEE 102, 10.6 | EER | definición | sí |
 | ar-aire | Secretaría de Energía, "Aire acondicionado" (2017) | consejos | 24 °C, inverter | no |
 | ar-guia | Guía residencial enereficiente (junio 2024) | heladera, equipos | burlete, hasta 60 % | no |

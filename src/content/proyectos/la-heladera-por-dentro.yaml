@@ -1,5 +1,5 @@
 titulo: La heladera por dentro
-resumen: 'Temperatura del aire con un sensor por USB y consumo con un medidor comercial: media y tiempo sobre 4 °C, cuánto tarda en recuperarse al abrir y cuánto cambian los Wh con muchas aperturas.'
+resumen: 'Temperatura del aire con un sensor por USB: media, tiempo sobre 4 °C y cuánto tarda en recuperarse al abrir. Si sumás un medidor comercial, cuánto cambian los Wh con muchas aperturas.'
 area: energia
 temas:
 - energia/frio-y-calor
@@ -12,7 +12,7 @@ costo:
   usdMin: 30
   usdMax: 60
   fecha: 2026-12
-  nota: 'Estimado, sin relevar: medidor USD 25-45 (buscador, sin abrir publicaciones), más placa, sensor y cables'
+  nota: Estimado, sin relevar, con el medidor optativo (USD 25-45, buscador), más placa, sensor y cables; sin multímetro
 dificultad: intermedio
 alimentacion: usb
 materiales:
@@ -25,6 +25,7 @@ materiales:
 - nombre: Bolsita con cierre y termocontraíble o cinta aisladora
 - nombre: Multímetro (tester) para medir continuidad
 - nombre: Medidor de consumo enchufable comprado armado, con certificación y 10 A de máximo
+  nota: 'Optativo: sin él quedan las dos medidas de temperatura'
 - nombre: Notebook, o PC con un cable USB largo, con Python 3 y mpremote
 prerrequisitos:
 - Cargar MicroPython en la Pico
@@ -33,9 +34,9 @@ pasos:
 - id: s-reglas
   titulo: Primero las reglas y lo que esperás
   detalle: |-
-    La comida no se arriesga. Carne, pollo, pescado, huevos, sobras, leche y frutas o verduras cortadas se tiran si estuvieron 2 horas o más por encima de 4 °C (un grado menos que ANMAT). Sin un termómetro que lo muestre, pasadas 4 horas sin luz ni hielo, se tiran (regla del CDC). Ante la duda, se tira y no se prueba. Ningún número de este sensor es permiso para comer algo. Si hay un remedio que va en frío, leé el prospecto y no hagas las aperturas de prueba.
+    La comida no se arriesga. Carne, pollo, pescado, huevos, sobras, leche y frutas o verduras cortadas se tiran si estuvieron 2 horas o más por encima de 4 °C, seguidas o sumadas (1 hora si hace más de 32 °C, según el CDC; el límite de 4 °C es un grado menos que el de ANMAT). Sin un termómetro que lo muestre, pasadas 4 horas sin luz ni hielo, se tiran (regla del CDC). Ante la duda, se tira y no se prueba. Ningún número de este sensor es permiso para comer algo. Si hay un remedio que va en frío, leé el prospecto y no hagas las aperturas de prueba.
 
-    Anotá en «qué esperás», antes de medir: la temperatura media, qué parte del tiempo estará sobre 4 °C, cuánto tardará el aire en volver después de abrir 30 segundos y cuántos Wh más gastará un día con muchas aperturas.
+    Anotá en «qué esperás», antes de medir: la temperatura media, qué parte del tiempo estará sobre 4 °C, cuánto tardará el aire en volver después de abrir 30 segundos y, si vas a poner el medidor, cuántos Wh más gastará un día con muchas aperturas.
   fuente: anmat
 - id: s-armar
   titulo: Armá el sensor con cinta plana
@@ -140,12 +141,13 @@ pasos:
     Último bloque: imprime todo, y el aviso si el aire está tibio.
 
     ```
+    LIMITE = 7200   # 2 horas sumadas sobre 4 °C; si hace más de 32 °C, poné 3600
     filas = leer(sys.argv[1])
     m, fr = media(filas), fraccion_arriba(filas)
     print(f"temperatura media del aire: {m:.2f} °C")
     print(f"por encima de 4 °C: {fr:.0%} del registro")
     print(f"seguido más largo por encima de 4 °C: {mas_largo_arriba(filas) / 60:.1f} min")
-    if m > 4 or fr > 0.5:
+    if m > 4 or fr > 0.5 or fr * (filas[-1][0] - filas[0][0]) >= LIMITE:
         print("AVISO: el aire está demasiado tibio. Mirá el paso de registro.")
     for s0, dura in recuperaciones(filas):
         texto = "no volvió en el registro" if dura is None else f"el aire volvió en {dura / 60:.1f} min"
@@ -212,7 +214,7 @@ pasos:
     ```
 - id: s-burlete
   titulo: Pasá la cinta por el burlete
-  detalle: 'Antes, hacé la prueba del papel: cerrá la puerta sobre una tira de papel en varios puntos y tirá; tiene que ofrecer resistencia. Apoyá la cinta plana en una esquina, del lado de las bisagras, sin forzar el burlete, y repetí la prueba ahí. Si queda una luz, buscá otro punto o no sigas. El sensor va en un estante del medio, sin tocar la pared del fondo ni la comida. No abras ni desarmes nada de la heladera.'
+  detalle: 'Antes, hacé la prueba del papel: cerrá la puerta sobre una tira de papel en varios puntos y tirá; tiene que ofrecer resistencia. Apoyá la cinta plana en una esquina, del lado de las bisagras, sin forzar el burlete, y repetí la prueba ahí. Que en el burlete quede solo cable, ninguna unión; las uniones, afuera y sujetas con cinta. Si queda una luz, buscá otro punto o no sigas. El sensor va en un estante del medio, sin tocar la pared del fondo ni la comida. No abras ni desarmes nada de la heladera.'
   fuente: ar-guia
 - id: s-medidor
   titulo: Intercalá el medidor comercial
@@ -221,26 +223,26 @@ pasos:
 - id: s-registrar
   titulo: Registrá unas horas
   detalle: |-
-    Con la PC enchufada y sin suspensión: `mpremote run medir.py > registro.csv`, al menos 3 horas y usando la heladera como siempre. Mirá que el archivo crezca. Si el sensor marca más de 4 °C durante 2 horas seguidas, cortá la prueba, sacá la cinta y aplicá la regla de la comida.
+    Con la PC enchufada y sin suspensión: `mpremote run medir.py > registro.csv`, al menos 3 horas y usando la heladera como siempre. Mirá que el archivo crezca. Si el sensor marca más de 4 °C durante 2 horas seguidas (1 hora si hace más de 32 °C), cortá la prueba, sacá la cinta y aplicá la regla de la comida.
 
-    Después: `python3 analizar.py registro.csv`. Si la media pasa de 4 °C, o está sobre 4 °C más de la mitad del tiempo, bajá el termostato a más frío, no des por buena la comida delicada ante cualquier duda y hacé revisar la heladera. No deduzcas de la temperatura cuándo anda el compresor (en una no-frost o inverter el aire no lo sigue): para eso mirá los W del medidor.
+    Después: `python3 analizar.py registro.csv`. El aviso sale si la media pasa de 4 °C, si está sobre 4 °C más de la mitad del tiempo o si suma 2 horas o más por encima de 4 °C, aunque no sean seguidas (1 hora si hace más de 32 °C: cambiá `LIMITE` a 3600). Si aparece, aplicá la regla de la comida: ante la duda, se tira. Además, bajá el termostato a más frío y hacé revisar la heladera. No deduzcas de la temperatura cuándo anda el compresor (en una no-frost o inverter el aire no lo sigue): para eso mirá los W del medidor, si lo pusiste.
   fuente: mpremote
 - id: s-aperturas
   titulo: 'Aperturas: recuperación y consumo'
   detalle: |-
-    Durante un registro, abrí 30 segundos dos veces, separadas por al menos una hora, y anotá la hora: el análisis da cuánto tardó el aire en volver.
+    Durante un registro, abrí 30 segundos dos veces, separadas por al menos una hora, y anotá la hora: el análisis da cuánto tardó el aire en volver. El tiempo cambia según si el compresor estaba andando: si tenés el medidor, anotalo mirándolo; y no compares dos aperturas sueltas.
 
-    Para el consumo, compará los Wh del medidor de 24 horas tranquilas (abrí lo mínimo) contra 24 horas con muchas aperturas cortas (por ejemplo, 10 de 15 segundos repartidas). La diferencia también depende de la temperatura de la cocina y de cuánto haya adentro: anotá las dos cosas y repetí los dos días antes de sacar conclusiones. Pasá a plata con el precio variable de tu factura.
+    Para el consumo, si pusiste el medidor, compará los Wh del medidor de 24 horas tranquilas (abrí lo mínimo) contra 24 horas con muchas aperturas cortas (por ejemplo, 10 de 15 segundos repartidas). La diferencia también depende de la temperatura de la cocina y de cuánto haya adentro: anotá las dos cosas y repetí los dos días antes de sacar conclusiones. Pasá a plata con el precio variable de tu factura.
 - id: s-conclusion
   titulo: Sacá la cinta y concluí
-  detalle: 'Sacá el cable y repetí la prueba del papel. Escribí: la temperatura media y la parte del tiempo sobre 4 °C, cuánto tardó el aire en volver, los Wh de cada tipo de día con la temperatura de la cocina, y qué no podés concluir. Si el medidor muestra que el compresor no corta nunca, el burlete no sella o hay hielo de más, llamá a un técnico: no abras el circuito. Límites: medís aire, no comida; la cinta afecta un poco el sello; el medidor tiene su propio error.'
+  detalle: 'Sacá el cable y repetí la prueba del papel. Escribí: la temperatura media y la parte del tiempo sobre 4 °C, cuánto tardó el aire en volver, si pusiste el medidor, los Wh de cada tipo de día con la temperatura de la cocina, y qué no podés concluir. Si el medidor muestra que el compresor no corta nunca, el burlete no sella o hay hielo de más, llamá a un técnico: no abras el circuito. Límites: medís aire, no comida; la cinta afecta un poco el sello; el medidor tiene su propio error.'
   fuente: ar-guia
 listoCuando:
 - El análisis de los tres casos inventados da la misma salida que el paso, con el aviso en «corrido»
 - Tenés un registro de al menos 3 horas con la media, el tiempo sobre 4 °C y la recuperación de dos aperturas
-- Comparaste los Wh de 24 h tranquilas y 24 h con muchas aperturas, anotando cocina y contenido
+- Si pudiste poner el medidor, comparaste los Wh de 24 h tranquilas y 24 h con muchas aperturas, anotando cocina y contenido
 seguridad:
-- 'La comida no se arriesga: lo delicado se tira si estuvo 2 horas o más sobre 4 °C, o si pasó 4 horas sin luz ni hielo y no hay termómetro que lo muestre. Ante la duda, se tira y no se prueba.'
+- 'La comida no se arriesga: lo delicado se tira con 2 h sobre 4 °C, seguidas o sumadas (1 h si hace más de 32 °C), o 4 h sin luz ni hielo sin termómetro que muestre el frío. Ante la duda, se tira y no se prueba.'
 - 'Ningún resultado del sensor es permiso para comer algo: mide aire en un solo punto.'
 - 'No se abre ni desarma la heladera: ni la tapa trasera, ni el circuito de refrigerante, ni los capacitores.'
 - 'El medidor va directo de la pared a la heladera, sin alargue ni adaptador. Si la ficha o el medidor se calientan o huelen a quemado, no los toques: bajá la llave general y llamá a un matriculado.'
@@ -250,7 +252,7 @@ seguridad:
 seguir:
 - Poné un segundo DS18B20 en la cocina en el mismo pin y compará un día fresco con uno de calor
 - Graficá la temperatura con una planilla y marcá las aperturas
-- Repetí con más botellas de agua adentro y compará la recuperación y los Wh
+- Repetí con más botellas de agua adentro y compará la recuperación y, si tenés el medidor, los Wh
 fuentes:
 - id: ds18b20
   tipo: doc-oficial
@@ -295,5 +297,12 @@ fuentes:
   autor: ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar
   titulo: Consejos para reducir el riesgo de accidentes eléctricos en casa
   url: https://www.argentina.gob.ar/noticias/consejos-para-reducir-el-riesgo-de-accidentes-electricos-en-casa
+- id: cdc-prevencion
+  tipo: doc-oficial
+  autor: Centers for Disease Control and Prevention (CDC)
+  titulo: Preventing Food Poisoning
+  edicion: 24 de noviembre de 2025
+  ubicacion: 'Refrigerate food promptly: 1 hora por encima de 32 °C'
+  url: https://www.cdc.gov/food-safety/prevention/index.html
 fechaVerificacion: 2026-12-27
 ejemplo: false
