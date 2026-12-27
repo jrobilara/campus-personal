@@ -1,0 +1,206 @@
+---
+titulo: "Técnicas de algoritmos: dividir, elegir, recordar, volver atrás"
+area: informatica
+orden: 13
+resumen: Armar una mochila probando todo no termina nunca. Cuatro maneras de pensar un algoritmo, cuánto ahorra cada una y cuándo te miente.
+materias:
+  - carrera: ing-informatica
+    codigo: "3652"
+    nombre: Programación Avanzada
+prerrequisitos: [informatica/complejidad-algoritmica, informatica/recursividad]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-opt
+    tipo: curso-abierto
+    autor: John Guttag (MIT OpenCourseWare)
+    titulo: "6.0002, clase 2: Optimization Problems"
+    url: https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/3edc8db04a770f3da51086320c8fe4da_MIT6_0002F16_lec2.pdf
+    edicion: Fall 2016
+    ubicacion: "diapositivas 3 a 29"
+    academica: true
+  - id: erickson-rec
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 1: Recursion"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§1.4, Mergesort, y §1.6, The Pattern"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf
+  - id: erickson-bt
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 2: Backtracking"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§2.1, §2.3 y §2.4"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf
+  - id: erickson-pd
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 3: Dynamic Programming"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§3.4 y §3.5"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
+  - id: erickson-voraz
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 4: Greedy Algorithms"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§4.1 a §4.3"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="La mochila y el colectivo que sale a las 6">
+
+Mañana salís de campamento y la mochila aguanta un peso máximo. Tenés 40 cosas sobre la cama, cada una con su peso y con un puntaje de cuánto la querés llevar. Querés el grupo que suma más puntos sin pasarse.
+
+La idea obvia: que un programa pruebe **todas** las combinaciones. Cada cosa va o no va, así que hay $2^{40}$, más de un billón. En una PC de escritorio, en Python, cada combinación costó unos 4 o 5 microsegundos: son alrededor de dos meses (estimación). El colectivo sale en nueve horas. ¿Qué otra manera de buscar hay?
+
+</CasoReal>
+
+<Intuicion>
+
+Probar todo se llama **fuerza bruta** (*brute force*). No es una tontería: es la **vara**. Si es corta de escribir y obviamente correcta, sirve para comprobar, con casos chicos, que la versión rápida no se equivoca.
+
+Para correr menos hay cuatro jugadas, que se preguntan cosas distintas:
+
+- **Dividir y vencer:** ¿puedo partir el problema en partes independientes, resolverlas y juntar?
+- **Voraz** (*greedy*): ¿puedo elegir ya lo que mejor se ve, sin arrepentirme nunca?
+- **Programación dinámica:** ¿estoy resolviendo lo mismo una y otra vez?
+- **Vuelta atrás** (*backtracking*): ¿puedo abandonar un camino apenas veo que no sirve?
+
+<Analogia titulo="Buscar la llave en un llavero">
+
+Probar llave por llave es fuerza bruta. Descartar de entrada las que ni siquiera entran en la ranura es podar: seguís probando, pero sobre menos opciones. Agarrar siempre la que "se ve parecida" sin volver a las otras es ser voraz: rápido, y a veces te quedás afuera.
+
+</Analogia>
+
+<SimAlgoritmo
+  modo="crecimiento"
+  consigna="Arranca con n = 20. Subilo a cerca de 40 y después a 60: compará lo que tarda 2ⁿ con lo que tarda n²."
+  titulo="Probar todo contra una fórmula corta"
+  n={20}
+  funciones={['n', 'n²', '2ⁿ']}
+/>
+
+Ese simulador supone mil millones de operaciones por segundo, mucho más que el Python del caso. Aun así, a $2^n$ cada cosa extra le **duplica** el tiempo. Comprar una máquina diez veces más rápida apenas te deja agregar tres cosas más.
+
+<Ojo titulo="El voraz convence porque es obvio">
+
+"Meto primero lo que más puntos da por kilo" suena perfecto. Con una cámara de 6 kg (30 puntos), una bolsa de 5 kg (24), un abrigo de 5 kg (23) y un tope de 10 kg, agarra la cámara (5 puntos por kilo), y ya no entra ninguno de los otros dos. Saca 30. Bolsa más abrigo pesan justo 10 y dan 47.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### La vara: fuerza bruta
+
+Enumerar todos los subconjuntos, descartar los que se pasan de peso y quedarse con el de más valor<Cita f="mit-opt" loc="diapositiva 4" />. Este programa resuelve la misma mochila de cuatro maneras (a la del ejemplo le suma una olla y un libro):
+
+```python
+from itertools import combinations
+
+# (nombre, peso en kg, cuánto lo querés)
+COSAS = [("cámara", 6, 30), ("bolsa", 5, 24), ("abrigo", 5, 23),
+         ("olla", 3, 8), ("libro", 1, 2)]
+
+def bruta(cosas, cap):                       # probar todos los subconjuntos
+    mejor = 0
+    for k in range(len(cosas) + 1):
+        for grupo in combinations(cosas, k):
+            if sum(c[1] for c in grupo) <= cap:
+                mejor = max(mejor, sum(c[2] for c in grupo))
+    return mejor
+
+def voraz(cosas, cap):                       # primero lo que más rinde por kilo
+    total = 0
+    for _, peso, valor in sorted(cosas, key=lambda c: c[2] / c[1], reverse=True):
+        if peso <= cap:
+            cap, total = cap - peso, total + valor
+    return total
+
+def tabla(cosas, cap):                       # programación dinámica
+    mejor = [0] * (cap + 1)                  # mejor[c]: lo máximo con c kilos
+    for _, peso, valor in cosas:
+        for c in range(cap, peso - 1, -1):   # de atrás para adelante: cada cosa una vez
+            mejor[c] = max(mejor[c], mejor[c - peso] + valor)
+    return mejor[cap]
+
+def poda(cosas, cap, i=0, llevo=0, mejor=0): # vuelta atrás con poda
+    mejor = max(mejor, llevo)
+    if llevo + sum(c[2] for c in cosas[i:]) <= mejor:
+        return mejor                         # ni llevando todo el resto se mejora
+    _, peso, valor = cosas[i]
+    if peso <= cap:
+        mejor = poda(cosas, cap - peso, i + 1, llevo + valor, mejor)
+    return poda(cosas, cap, i + 1, llevo, mejor)
+
+for f in (bruta, voraz, tabla, poda):
+    print(f"{f.__name__:6} {f(COSAS, 10)}")
+```
+
+```
+bruta  47
+voraz  40
+tabla  47
+poda   47
+```
+
+El voraz sacó 40: cámara, olla y libro.
+
+### Dividir y vencer
+
+Tres pasos: partir en instancias más chicas **del mismo problema**, resolver cada una (con recursión) y combinar<Cita f="erickson-rec" loc="§1.6" />. El caso de manual es ordenar por mezcla (*merge sort*): ordena cada mitad y después las intercala, en $\Theta(n \log n)$<Cita f="erickson-rec" loc="§1.4" />. Con 4000 números al azar hizo 42 828 comparaciones; ordenar por inserción, casi 4 millones (3 960 782). Rinde porque las dos mitades no se pisan: lo que se calcula en una no le sirve a la otra.
+
+### Voraz: rápido, pero se demuestra
+
+Un algoritmo voraz toma cada decisión sin resolver subproblemas ni volver atrás. Son raros los problemas de optimización donde eso es correcto<Cita f="erickson-pd" loc="§3.5" />. La demostración típica es un **argumento de intercambio**: suponés una solución óptima distinta de la voraz y mostrás que podés cambiarle la primera diferencia por la elección voraz sin empeorarla<Cita f="erickson-voraz" loc="§4.3" />. Si no podés demostrarlo, buscá un contraejemplo. Con monedas de 1, 7 y 10, para pagar 14 el voraz usa cinco (10, 1, 1, 1, 1) y alcanzaban dos de 7.
+
+### Programación dinámica: recordar
+
+Es recursión sin repetir trabajo: se guardan las respuestas de los subproblemas<Cita f="erickson-pd" loc="§3.4" />. Lo difícil no es la tabla sino plantear bien la recurrencia. Para la mochila, con las primeras $i$ cosas y capacidad $c$:
+
+$$M(i, c) = \max\big(M(i-1, c),\; v_i + M(i-1, c - p_i)\big)$$
+
+La segunda opción solo vale si $p_i \le c$, y $M(0, c) = 0$. Sirve si los subproblemas se **repiten** y la solución óptima se arma con soluciones óptimas de partes<Cita f="mit-opt" loc="diapositiva 20" />. Hay dos estilos: **recordar** (*memoization*, recursión que anota lo ya resuelto)<Cita f="mit-opt" loc="diapositiva 18" /> o **tabla** de abajo hacia arriba, como `tabla`, que usa un renglón de la capacidad en vez de toda la matriz.
+
+La tabla hace a lo sumo $n \cdot C$ actualizaciones, con $n$ cosas y capacidad $C$ en unidades enteras. Ojo: si pesás en gramos en vez de kilos, $C$ se multiplica por mil y el trabajo también.
+
+### Vuelta atrás con poda
+
+Se arma la solución de a una decisión; en cada una se prueban las alternativas con recursión, y al volver se intenta la siguiente<Cita f="erickson-bt" loc="§2.4" />. Para un subconjunto, la decisión es "esta cosa va o no va"<Cita f="erickson-bt" loc="§2.3" />. **Podar** es cortar una rama cuando no puede dar una solución válida o mejor que la que ya tenés: si se pasa de peso, o si ni llevando todo lo que queda se supera el récord. La poda no cambia la respuesta, y el peor caso sigue siendo exponencial: cortar por peso no le cambia el orden de crecimiento<Cita f="mit-opt" loc="diapositiva 8" />.
+
+### Cuántas cuentas hace cada uno
+
+Mochilas al azar (pesos de 1 a 30, puntajes de 1 a 100, capacidad la mitad del peso total; una sola instancia por fila, con semilla fija):
+
+| Cosas | Bruta (subconjuntos) | Poda (llamadas) | Tabla (actualizaciones) | Óptimo | Voraz |
+|---|---|---|---|---|---|
+| 10 | 1024 | 173 | 457 | 445 | 445 |
+| 15 | 32 768 | 639 | 1458 | 683 | 683 |
+| 20 | 1 048 576 | 57 986 | 3224 | 844 | 836 |
+| 22 | 4 194 304 | 41 530 | 3642 | 991 | 966 |
+
+Fijate dos cosas. La poda depende de la suerte: con 22 cosas trabajó **menos** que con 20. Y el voraz, que falló feo en el ejemplo armado, acá quedó cerca.
+
+### Cómo se elige
+
+1. **¿Es chico?** Fuerza bruta. Con 15 cosas son 32 768 combinaciones.
+2. **¿Se parte en pedazos independientes?** Dividir y vencer.
+3. **¿Hay una elección local que puedas demostrar?** Voraz.
+4. **¿Se repiten subproblemas y los parámetros son pocos y enteros chicos?** Programación dinámica.
+5. **¿Nada de eso?** Vuelta atrás con la mejor poda que se te ocurra.
+
+A veces alcanza con **bastante bueno**: el voraz es simple y rápido, pero no garantiza el óptimo ni te dice qué tan lejos quedaste<Cita f="mit-opt" loc="diapositiva 3" />. Para una mochila de campamento, con pesos que además estimaste a ojo, puede sobrar. Si cada punto es plata, no.
+
+<Profundizar titulo="No toda recursión con memoria es programación dinámica que sirva">
+
+Guardar resultados ayuda cuando la misma llamada aparece muchas veces. En Fibonacci ingenuo pasa: el árbol de llamadas repite los mismos valores<Cita f="mit-opt" loc="diapositivas 16 a 19" />. En el ordenamiento por mezcla cada llamada trabaja sobre un tramo distinto de la lista: anotar sus resultados ocupa memoria y no ahorra nada.
+
+Y al revés: un problema puede tener subproblemas repetidos y aun así la tabla ser inmanejable, porque los parámetros toman demasiados valores (pesos con muchos decimales, por ejemplo). Ahí conviene volver a la poda.
+
+</Profundizar>
+
+</Formal>

@@ -1,0 +1,151 @@
+tarjetas:
+  - id: t-para-que-fuerza-bruta
+    frente: Ya tenés una versión rápida. ¿Para qué te sirve todavía la de fuerza bruta?
+    dorso: Como vara, para comparar respuestas en casos chicos y atrapar errores de la rápida.
+    fuente: mit-opt
+  - id: t-combinaciones
+    frente: Tenés n cosas y cada una va o no va. ¿Cuántas combinaciones hay?
+    dorso: 2 a la n.
+    fuente: mit-opt
+  - id: t-dividir-pasos
+    frente: En dividir y vencer, después de partir y resolver cada parte, ¿qué falta?
+    dorso: Combinar las soluciones de las partes en la solución del problema original.
+    fuente: erickson-rec
+  - id: t-voraz-prueba
+    frente: ¿Cómo se demuestra típicamente que un voraz es correcto?
+    dorso: Con un argumento de intercambio, cambiando una elección de la solución óptima por la voraz sin empeorarla.
+    fuente: erickson-voraz
+  - id: t-dinamica-idea
+    frente: ¿Qué es la programación dinámica, en una frase?
+    dorso: Recursión sin repetir trabajo, guardando las respuestas de los subproblemas.
+    fuente: erickson-pd
+  - id: t-dinamica-dificil
+    frente: Al armar una solución dinámica, ¿qué va antes de pensar la tabla?
+    dorso: Plantear la recurrencia, diciendo qué calcula cada subproblema.
+    fuente: erickson-pd
+  - id: t-poda
+    frente: ¿Cuándo podés cortar una rama en vuelta atrás al buscar el máximo?
+    dorso: Cuando ya es inválida o cuando ni con lo mejor que queda supera a tu mejor solución.
+    fuente: erickson-bt
+  - id: t-poda-peor
+    frente: Agregás una poda por peso a la mochila. ¿Deja de ser exponencial en el peor caso?
+    dorso: No; ahorra mucho en la práctica, pero el orden del peor caso no cambia.
+    fuente: mit-opt
+
+ejercicios:
+  - id: e-mochila-a-mano
+    tipo: numerico
+    enunciado: Tu mochila aguanta 6 kg. Hay A (4 kg, 10 puntos), B (3 kg, 7), C (3 kg, 7) y D (2 kg, 3). Cada cosa va una sola vez. ¿Cuál es el puntaje máximo?
+    respuesta: 14
+    tolerancia: { absoluta: 0 }
+    unidad: puntos
+    explicacion: |
+      B y C pesan 6 kg y suman 14. A con D pesa 6 kg y suma 13.
+    erroresComunes:
+      - valor: 13
+        explicacion: Eso da el voraz por puntos por kilo (A y después D). No es el óptimo.
+      - valor: 10
+        explicacion: Te quedaste solo con A; todavía entraba D.
+  - id: e-bruta-tiempo
+    tipo: numerico
+    enunciado: Un programa prueba un millón de subconjuntos por segundo. ¿Cuántos minutos tarda en probar todos los de 30 cosas? Respondé con un decimal.
+    respuesta: 17.9
+    tolerancia: { absoluta: 0.2 }
+    unidad: min
+    explicacion: |
+      $2^{30} = 1\,073\,741\,824$. Dividido por $10^6$ da unos 1074 s, o sea 17,9 min.
+    erroresComunes:
+      - valor: 1073.7
+        explicacion: Eso son segundos; falta dividir por 60.
+  - id: e-elegir-tecnica
+    tipo: emparejar
+    enunciado: Uní cada situación con la técnica que la describe.
+    pares:
+      - { izquierda: Ordenar cada mitad de una lista y después intercalarlas, derecha: Dividir y vencer }
+      - { izquierda: "Anotar el resultado de cada capacidad para no recalcularlo", derecha: Programación dinámica }
+      - { izquierda: "Llenar un sudoku y borrar la última elección cuando no hay salida", derecha: Vuelta atrás }
+      - { izquierda: Probar cada uno de los 10000 códigos de un candado propio, derecha: Fuerza bruta }
+      - { izquierda: "Tomar siempre la tarea que termina antes, con prueba de que es óptimo", derecha: Voraz }
+    explicacion: Cada una ataca algo distinto, desde partir en partes hasta recordar lo repetido o deshacer una elección que no lleva a nada.
+    fuente: erickson-voraz
+  - id: e-pasos-dinamica
+    tipo: ordenar
+    enunciado: Ordená los pasos para armar una solución con programación dinámica.
+    pasos:
+      - Decir en palabras qué calcula cada subproblema.
+      - Escribir la recurrencia y sus casos base en términos de subproblemas más chicos.
+      - Ver de qué otros casilleros depende cada casillero de la tabla.
+      - Elegir un orden de llenado en el que esas dependencias ya estén calculadas.
+      - Escribir los bucles que llenan la tabla en ese orden.
+    explicacion: Sin saber qué calculás no podés escribir la recurrencia; sin la recurrencia no hay dependencias, y de las dependencias sale el orden.
+    fuente: erickson-pd
+  - id: e-memoria-siempre
+    tipo: verdadero-falso
+    enunciado: Guardar los resultados ya calculados acelera cualquier función recursiva.
+    respuesta: false
+    justificacion: Solo ahorra si las mismas llamadas se repiten. En el ordenamiento por mezcla cada llamada trabaja sobre un tramo distinto.
+    fuente: erickson-pd
+
+problemas:
+  - id: p-vara-contra-voraz
+    enunciado: Escribí la mochila de fuerza bruta y la voraz, generá 1000 mochilas al azar de 10 cosas y contá en cuántas el voraz no llega al óptimo. Guardá la de mayor diferencia y explicá por qué falla.
+    fuente: mit-opt
+    ubicacion: diapositivas 3 a 6
+    dificultad: intermedio
+  - id: p-n-reinas
+    enunciado: Programá el problema de las n reinas con vuelta atrás para n = 4 a 10. Contá las llamadas y comparalas con las n a la n maneras de poner una reina por fila.
+    fuente: erickson-bt
+    ubicacion: §2.1, N Queens
+    dificultad: intermedio
+
+trivia:
+  - id: q-una-cosa-mas
+    pregunta: Probás todos los subconjuntos y agregás una cosa a la lista. ¿Qué pasa con el trabajo?
+    opciones:
+      - { texto: Se duplica, correcta: true }
+      - { texto: Crece en una combinación }
+      - { texto: Se cuadruplica }
+      - { texto: Crece en n combinaciones }
+    explicacion: Cada subconjunto anterior puede ir con la cosa nueva o sin ella, así que hay el doble.
+    dificultad: basico
+    fuente: mit-opt
+  - id: q-voraz-14
+    pregunta: Con monedas de 1, 7 y 10, ¿cuántas monedas usa el voraz para pagar 14?
+    opciones:
+      - { texto: "5", correcta: true }
+      - { texto: "2" }
+      - { texto: "4" }
+      - { texto: "14" }
+    explicacion: Toma una de 10 y cuatro de 1. El mínimo es 2, con dos monedas de 7.
+    dificultad: basico
+    fuente: erickson-voraz
+  - id: q-dinamica-cuando
+    pregunta: ¿Qué señal indica que guardar resultados va a ahorrar trabajo?
+    opciones:
+      - { texto: Los mismos subproblemas aparecen muchas veces, correcta: true }
+      - { texto: La función se llama a sí misma }
+      - { texto: La entrada viene ordenada }
+      - { texto: El problema se parte en mitades que no se pisan }
+    explicacion: Una función puede ser recursiva sin repetir nunca una llamada, y ahí guardar no sirve.
+    dificultad: intermedio
+    fuente: mit-opt
+  - id: q-poda-efecto
+    pregunta: En una búsqueda con vuelta atrás, ¿qué hace una poda correcta?
+    opciones:
+      - { texto: Evita explorar ramas que no pueden mejorar la respuesta, correcta: true }
+      - { texto: Vuelve polinomial el peor caso }
+      - { texto: Se queda con la primera solución que aparece }
+      - { texto: Descarta las ramas que parecen poco prometedoras }
+    explicacion: Solo se corta lo que seguro no sirve. Cortar por corazonada puede perder el óptimo.
+    dificultad: intermedio
+    fuente: erickson-bt
+  - id: q-gramos
+    pregunta: La mochila dinámica pesa en kilos enteros. Si pasás todo a gramos, ¿qué le pasa a la tabla?
+    opciones:
+      - { texto: Queda unas mil veces más grande, correcta: true }
+      - { texto: Queda del mismo tamaño }
+      - { texto: Crece al doble }
+      - { texto: Se achica porque los números son más precisos }
+    explicacion: La tabla tiene una entrada por cada capacidad entera, y ahora hay mil veces más.
+    dificultad: avanzado
+    fuente: erickson-pd
