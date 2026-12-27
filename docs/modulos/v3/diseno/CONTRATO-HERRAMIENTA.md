@@ -18,7 +18,8 @@
 - Número: con coma y punto, el último es el decimal. Coma sola, decimal. Un punto solo seguido de tres cifras (`1.234`) es **ambiguo**: se avisa y se elige con un botón entre miles y decimales; por omisión, miles si el separador es `;` y alguna otra fila usa coma decimal, y si no, decimales. Se rechazan `NaN`, infinito, hexadecimal, exponentes y texto con unidad pegada.
 - **Si una línea está mal, no se carga nada** y se dice cuál: "Línea 7: «abc» no es un número". Hasta 5, y cuántas más. Lo que había en pantalla sigue ahí (criterio 8). Líneas vacías, no cuentan. Archivo vacío, binario, de más de 2 MB o con más de 20.000 filas: mensaje claro. Codificación UTF-8 y, si no valida, windows-1252.
 - Varias mediciones (`que`) o unidades en un archivo: se elige cuál mirar; nunca se mezclan unidades.
-- Fechas `aaaa-mm-dd` y `dd/mm/aaaa`, validadas de verdad (31/02 no existe). Con todas las filas fechadas, se ordena por fecha y el tiempo es la fecha; si no, el orden del archivo.
+- Fechas `aaaa-mm-dd`, `dd/mm/aaaa` y `dd/mm/aa`, con hora opcional, validadas de verdad (31/02 no existe). Con todas las filas fechadas, se ordena por fecha y el tiempo es la fecha; si no, el orden del archivo.
+- Ninguna columna se descarta sin decirlo (salió de la revisión, G1 y R1).
 
 ## 4. Cargar a mano
 Mes, consumo en kWh y **días del período (opcional)**. Si todas las filas traen días, se analiza el consumo **por día**, y se dice: dos facturas de distinta cantidad de días no se comparan de otra forma. Si solo algunas, se analiza el total y se avisa. Borrar una fila, vaciar, volver al ejemplo, y **bajar lo cargado** en un CSV que la herramienta vuelve a leer igual. El ejemplo dice "Datos de ejemplo" siempre que haya algo de él en pantalla.

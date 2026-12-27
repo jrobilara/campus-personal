@@ -4,6 +4,13 @@
 
 kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, hook-git-seguro, hook-sensible, cambios-metodo, hooks-lib, candado, scripts, inicio, cierre, githooks, docs, estado, director-obrero
 
+## 2026-12-27 — v3, etapa 4: la herramienta para analizar tus datos
+
+### Added
+- `herramientas/analizar/index.html`: una página que se abre con doble clic en la compu, sin instalar nada y sin internet. Le pasás las mediciones que baja el cuaderno, o cargás los consumos de tus facturas, y muestra gráfico, resumen, valores raros, si hay tendencia y qué no se puede concluir. También calcula panel y batería para un equipo chico.
+- Si una línea del archivo está mal, dice cuál y no carga nada. La página tiene prohibido usar la red: los datos no salen de la máquina. Cómo se usa: `herramientas/README.md`.
+- Técnico: contrato en `docs/modulos/v3/diseno/CONTRATO-HERRAMIENTA.md`. El sitio publicado no cambia. Con esto se cierra el módulo v3.
+
 ## 2026-12-27 — v3, etapa 3: análisis, programación y más problemas
 
 ### Added

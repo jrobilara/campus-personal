@@ -1,6 +1,6 @@
 # SPEC: ampliación v3 — campus-personal
 Repaso según lo que te importa, problemas reales, cuaderno y guía de proyectos, 19 temas y una herramienta de análisis.
-- Estado: READY
+- Estado: COMPLETO 2026-12-27
 - Fecha: 2026-12-26
 - Sello del Arquitecto: `arquitecto: 2026-12-26 · kit 3.2.0 · chequeos: tamaño ✅ · entorno ✅ · tope ✅ · hash 21bb04f7632e`
 

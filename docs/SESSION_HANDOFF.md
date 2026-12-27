@@ -5,10 +5,10 @@
 ## Estado
 - Rama · entorno: main · local; el sitio está publicado en GitHub Pages (`https://jrobilara.github.io/campus-personal/`)
 - Accesos temporales a producción: ninguno
-- Producción: v3, etapa 3, con el OK de Juan del 2026-12-27 ("Sí, publicala"). 14 áreas, 133 temas, 62 proyectos y 24 problemas reales.
+- Producción: v3 completo, con el OK de Juan del 2026-12-27 ("Publica todo no te detengas"). 14 áreas, 133 temas, 62 proyectos y 24 problemas reales. La herramienta de análisis va en el repo, no en el sitio.
 
 ## Próximo paso
-Etapa 4 de v3, la última: la herramienta de análisis en `herramientas/analizar/`, una página que se abre en la compu, sin dependencias ni red. Al cerrarla, el módulo v3 pasa a terminado.
+No hay módulo abierto. Lo primero a decidir con Juan: si se cambia OpenStax por otra fuente en los 27 temas y 9 proyectos publicados que lo citan (`docs/TODO.md`; recomendado: sí, como trabajo aparte).
 
 ## Bloqueos
 - ninguno
@@ -19,7 +19,7 @@ Etapa 4 de v3, la última: la herramienta de análisis en `herramientas/analizar
 - Mirar el campus en el celular y decir qué temas sobran o faltan.
 
 ## En curso
-- v3: módulo dirigido por la sesión del Arquitecto con subagentes Sonnet (`docs/modulos/v3/README.md`).
+- nada
 
 ## Contexto
 - Metodología: una sesión dirige; Sonnet escribe y contrasta (nunca el mismo agente), Opus planifica y valida; cero hallazgos abiertos para publicar.

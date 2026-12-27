@@ -23,6 +23,8 @@
       Lo citan 27 temas y 9 proyectos. Sus páginas piden no usar el libro en inteligencia artificial generativa sin permiso, y el campus se hizo con ayuda de IA. Hay que buscar otra fuente abierta, leerla y volver a contrastar cada uno.
 - [ ] Mirar el campus en un celular de verdad, con lector de pantalla, y en Firefox y Safari
       Los simuladores se miraron con capturas de tamaño celular y de PC, claro y oscuro, en Chromium.
+- [ ] Probar la herramienta de análisis con un archivo tuyo de verdad, y en Firefox
+      Se probó con archivos inventados y en Chromium.
 - [ ] Revisar las pruebas inestables (`progreso.spec.ts`, reiniciar; `sim-maquina-estados.spec.ts`)
 
 ## 🟢 Ideas / algún día
@@ -30,6 +32,8 @@
       Hoy se guarda todo y alcanza: bajando de a varios ya no demora. Opciones: páginas al visitarlas (la mitad de descarga, pero sin red no abre lo que nunca abriste), o eso más el botón. Recortes sin pérdida: unas letras de los gráficos que no se usan (cerca de 0,8 MB).
 - [ ] Desafío del día: si salís a la mitad y volvés, retomar donde quedaste con lo respondido fijo
       Hoy podés salir, ver respuestas y volver a jugarlo desde cero. No está definido en los specs.
+- [ ] Que la herramienta de análisis lea el `datos.csv` del termómetro con registro
+      Trae dos temperaturas por renglón y sin encabezado; la herramienta toma un valor por renglón. Hoy lo rechaza y dice por qué.
 - [ ] Mapa de conexiones entre temas (grafo)
 - [ ] Recordatorio diario de repaso (notificación)
 - [ ] El dueño deja libros nuevos en una carpeta (Kleppmann, Newman, ITIL 4 Foundation, Strang/Grossman, Rosen, Ross/Walpole) para reforzar citas
