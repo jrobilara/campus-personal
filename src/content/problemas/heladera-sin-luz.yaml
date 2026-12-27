@@ -9,10 +9,12 @@ caso: |-
   Te avisan que mañana la luz se corta de 8 a 20. Es pleno verano. En la heladera tenés carne, leche, sobras, verdura, frascos y un remedio que va en frío; el freezer está a medio llenar.
   Tenés hoy entero para prepararte. A la noche, todo lo que se coma tiene que haber estado frío todo el tiempo, y el remedio tiene que seguir sirviendo.
 datos:
-- texto: Con la puerta cerrada, la heladera aguanta unas 4 horas. Pasado eso se tiran carne, pollo, pescado, huevos, leche, sobras y frutas o verduras ya cortadas, salvo que un termómetro muestre que siguieron a 4 °C o menos.
+- texto: Con la puerta cerrada, la heladera aguanta unas 4 horas. El corte dura 12.
   fuente: cdc-comida
-- texto: Lo perecedero que haya estado 2 horas o más por encima del frío de heladera, o que no sepas cuánto estuvo, se tira.
+- texto: Carne, pollo, pescado, huevos y sobras se tiran si estuvieron 2 horas o más sin frío. Acá usamos 4 °C como límite, un grado menos que ANMAT. Sin un termómetro que lo muestre, pasadas 4 horas sin luz ni hielo, se tiran.
   fuente: anmat
+- texto: 'El CDC suma a lo que se tira la leche y las frutas o verduras ya cortadas: para ellas vale la misma regla.'
+  fuente: cdc-comida
 - texto: Un freezer lleno aguanta unas 48 horas sin abrir; a medio llenar, unas 24.
   fuente: cdc-comida
 - texto: Hay remedios que necesitan frío. Si uno no se mantuvo a la temperatura indicada, se consulta al farmacéutico, al médico o al fabricante antes de usarlo.
@@ -35,10 +37,10 @@ salidas:
   cuesta: Lugar, y no todo se congela bien. El remedio no va al freezer salvo que el prospecto lo diga.
   fuente: cdc-comida
 - titulo: Conservadora con hielo y termómetro
-  detalle: 'Para lo que no se puede congelar: a una conservadora con hielo o geles congelados, con un termómetro (mejor de máxima y mínima) junto a la comida. Si la comida pasó de 4 °C por 2 horas o más, o no sabés cuánto, se tira. El remedio va a la temperatura que dice su prospecto; si se salió, no lo tires ni lo uses sin preguntar al farmacéutico o al médico.'
+  detalle: 'Para lo que no se puede congelar: a una conservadora con hielo o geles congelados, con un termómetro (mejor de máxima y mínima) junto a la comida. Carne, pollo, pescado, huevos y sobras se tiran si estuvieron 2 horas o más sin frío. Acá usamos 4 °C como límite, un grado menos que ANMAT. Sin un termómetro que lo muestre, pasadas 4 horas sin luz ni hielo, se tiran. El remedio va a la temperatura que dice su prospecto; si se salió, no lo tires ni lo uses sin preguntar al farmacéutico o al médico.'
   ganas: Enfriás un volumen chico y ves a qué temperatura está cada vez que mirás.
   cuesta: Comprar hielo y termómetro, reponer hielo y revisar seguido. El remedio no debe tocar el hielo.
-  fuente: cdc-comida
+  fuente: anmat
 - titulo: Que el frío esté en otro lado
   detalle: Llevás lo delicado y el remedio, en la conservadora, a lo de alguien que tenga luz. Otra variante es un grupo electrógeno prestado o alquilado, afuera de la casa.
   ganas: La heladera de otro funciona igual que la tuya un día cualquiera.
@@ -51,9 +53,9 @@ otroCaso:
   detalle: 'Un sitio se queda 2 horas sin base de datos por una migración. Antes se calienta la caché con lo más pedido, se apagan las funciones que necesitan escribir y cada entrada tiene un vencimiento: lo vencido no se muestra, igual que la comida que pasó el límite.'
 seguridad:
 - Un grupo electrógeno va siempre afuera, a más de 6 metros de puertas, ventanas y ventilaciones; nunca adentro ni en el garaje, y con un detector de monóxido a pilas en la casa. No lo acerques para ahorrar cable.
-- 'Nunca conectes el grupo a la instalación de la casa ni toques el tablero: eso lo hace un electricista matriculado. A la heladera llegás con un prolongador para exterior, entero, de una sola pieza y con la sección que pida el consumo, sin zapatillas encadenadas ni tramos en el agua.'
+- 'Nunca conectes el grupo a la instalación de la casa ni toques el tablero: eso lo hace un electricista matriculado. A la heladera llegás con un prolongador para exterior, entero, de una sola pieza y con la sección que pida el consumo, sin zapatillas encadenadas ni tramos en el agua. Enchufá con las manos secas.'
 - No uses el grupo bajo la lluvia ni le cargues nafta en caliente. Antes, confirmá en su manual que alcanza para arrancar la heladera.
-- Ante la duda con la comida, se tira.
+- Ante la duda con la comida, se tira. El olor y el aspecto no alcanzan, y no la pruebes para saber.
 - 'El remedio: seguí el prospecto, que no se congele ni toque el hielo, y si estuvo fuera de temperatura preguntá antes de usarlo o tirarlo. Si es indispensable para vivir, no lo suspendas sin hablar con un médico.'
 fuentes:
 - id: cdc-comida
