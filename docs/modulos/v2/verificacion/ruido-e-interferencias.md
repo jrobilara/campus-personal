@@ -69,4 +69,9 @@ Recortes de `d3fd3ba` (caso, analogía, cierre): no cambian ningún dato.
 
 **N2 (menor): el cap. 15 no respalda "mayor que un paso del conversor".** Esa condición está en Smith cap. 3 (dithering), que `adc-dac-y-pwm` ya cita para lo mismo (vi la cita en ese tema, no reabrí el capítulo). Corrección: en `smith-dsp`, `ubicacion: "cap. 3, dithering; cap. 15, Noise Reduction vs. Step Response"`.
 
-Estado del tema: CON HALLAZGOS · 2 abiertos
+## Cierre (commit `19ea284`)
+
+- **N1:** ✅ cerrado. La frase del archivo separa la colocación (desenchufado, bornes o cables fuera del agua) de la prueba (sin PWM).
+- **N2:** ✅ cerrado. Leí en el navegador Smith cap. 3, "Quantization" (https://www.dspguide.com/ch3/1.htm): con la entrada quieta las lecturas salen idénticas y promediar no suma nada; hace falta ruido que las haga saltar entre pasos vecinos. Su ejemplo usa 2/3 de paso de desvío, unos 3 pasos pico a pico. "Mayor que un paso" queda respaldado como condición suficiente, leído pico a pico; Smith no fija ese umbral como mínimo.
+
+Estado del tema: APROBADO · 0 abiertos
