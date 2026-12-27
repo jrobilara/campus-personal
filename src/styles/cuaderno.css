@@ -1,0 +1,57 @@
+/* Cuaderno, guía "Inventá tu proyecto" y "Tus proyectos". */
+.cuaderno { overflow-wrap: anywhere; }
+.cuaderno > h2 { margin-bottom: 0.8rem; }
+.cua-carta { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1rem 1.1rem 1.1rem; margin: 0 0 0.9rem; min-width: 0; }
+.cua-carta h2 { font-size: 1.3rem; margin-bottom: 0.8rem; }
+.cua-carta h3 { font-size: 1.2rem; margin-bottom: 0.6rem; }
+.cua-carta h4 { margin: 1.4rem 0 0.5rem; }
+.cua-carta > :last-child { margin-bottom: 0; }
+.cua-nota { background: var(--aviso-fondo); border-left: 5px solid var(--aviso); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 1rem; }
+.cua-nota p:last-child { margin-bottom: 0; }
+
+.cua-cols { display: grid; gap: 0 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); align-items: start; }
+.cua-campo { margin-bottom: 0.8rem; min-width: 0; }
+.cua-campo label { display: grid; gap: 0.25rem; font-weight: 600; }
+.cua-campo input, .cua-campo textarea, .cua-campo select {
+  width: 100%; min-width: 0; min-height: 2.75rem; font: 400 1rem var(--f-texto); padding: 0.45rem 0.6rem;
+  border-radius: 10px; border: 2px solid var(--linea-fuerte); background: var(--papel); color: inherit;
+}
+.cua-campo textarea { min-height: 5rem; resize: vertical; }
+.cua-error { color: var(--mal); font-size: 0.92rem; margin: 0.2rem 0 0.6rem; }
+.cua-estado { color: var(--ok); font-size: 0.9rem; margin: 0.2rem 0 0.4rem; }
+.cua-estado:empty { margin: 0; }
+.proyecto h1 { margin-bottom: 0.8rem; }
+
+.cuaderno .btn, .proyecto .fila-acciones .btn { height: auto; min-height: 2.75rem; padding-block: 0.4rem; line-height: 1.2; text-align: center; }
+.cua-lista { list-style: none; margin: 0 0 0.8rem; padding: 0; }
+.cua-lista > li { display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linea); padding: 0.3rem 0; margin: 0; }
+.cua-renglon { display: flex; flex-wrap: wrap; gap: 0 0.8rem; justify-content: space-between; flex: 1 1 12rem; min-width: 0; }
+.cua-renglon > * { min-width: 0; }
+.cua-texto { white-space: pre-wrap; }
+.cua-botones { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; justify-content: flex-end; margin-left: auto; }
+.cua-accion { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.5rem; border: 0; background: none; color: var(--suave); font: 600 0.9rem var(--f-titulo); text-decoration: underline; cursor: pointer; }
+.cua-accion:hover { color: var(--tinta); }
+.cua-edicion { flex: 1 1 100%; padding: 0.5rem 0; }
+
+.cua-barras { display: grid; gap: 0.8rem; margin-bottom: 0.4rem; }
+.cua-grupo p { font-weight: 700; margin: 0 0 0.25rem; }
+.cua-barra { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) minmax(2.5rem, auto); gap: 0.5rem; align-items: center; font-size: 0.85rem; }
+.cua-riel { display: block; height: 0.9rem; }
+.cua-riel i { display: block; height: 100%; min-width: 2px; border-radius: 3px; background: var(--color-area); }
+.cua-riel i.esperado { background: var(--linea-fuerte); }
+
+.cua-medidor { display: block; margin: -0.6rem 0 1rem; }
+.cua-casilla { display: flex; gap: 0.7rem; align-items: center; min-height: 2.75rem; padding: 0.3rem 0; cursor: pointer; flex: 1; min-width: 0; }
+.cua-casilla input { flex: none; width: 1.35rem; height: 1.35rem; }
+.cua-casilla span { min-width: 0; overflow-wrap: anywhere; }
+.cua-riesgos { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cua-riesgos legend { padding: 0; margin-bottom: 0.4rem; }
+.cua-salida { margin-top: 1.5rem; }
+.cua-ficha p { white-space: pre-wrap; margin-bottom: 0.6rem; }
+
+.cua-inventar { margin-bottom: 1.2rem; }
+.cua-mios { margin-bottom: 1.5rem; }
+.cua-mios h2 { font-size: 1.35rem; margin-bottom: 0.6rem; }
+.cua-mios ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.cua-mios li { display: grid; background: var(--superficie); border: 2px solid var(--linea-fuerte); border-radius: 12px; padding: 0.4rem 1rem 0.7rem; min-width: 0; overflow-wrap: anywhere; }
+.cua-mios a { display: flex; align-items: center; min-height: 2.75rem; font: 700 1.1rem/1.3 var(--f-titulo); }

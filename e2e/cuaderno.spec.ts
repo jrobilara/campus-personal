@@ -1,0 +1,196 @@
+// El cuaderno de un proyecto: que nada de lo escrito se pierda (CONTRATO-V3 §5).
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { hidratada } from './hidratada';
+
+const EJEMPLO = 'proyectos/ejemplo-medir-latencia/';
+const desborde = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
+const esperas = (page: Page) => page.getByRole('region', { name: 'Qué esperás' });
+const durante = (page: Page) => page.getByRole('region', { name: 'Mediciones y anotaciones' });
+const cierre = (page: Page) => page.getByRole('region', { name: 'Cierre' });
+
+async function abrir(page: Page, ruta = EJEMPLO) {
+  await page.goto(ruta);
+  await expect(esperas(page)).toBeVisible();
+  await hidratada(page.locator('#contenido'));
+}
+async function esperar(page: Page, que: string, valor: string, unidad: string) {
+  const r = esperas(page);
+  await r.getByLabel('Qué', { exact: true }).fill(que);
+  await r.getByLabel('Número').fill(valor);
+  await r.getByLabel('Unidad').fill(unidad);
+  await r.getByRole('button', { name: 'Agregar lo que espero' }).click();
+}
+async function medir(page: Page, que: string, valor: string, unidad: string) {
+  const r = durante(page);
+  await r.getByLabel('Qué mediste').fill(que);
+  await r.getByLabel('Valor').fill(valor);
+  await r.getByLabel('Unidad').fill(unidad);
+  await r.getByRole('button', { name: 'Agregar medición' }).click();
+}
+async function anotar(page: Page, texto: string) {
+  await page.getByLabel('Anotación de hoy').fill(texto);
+  await page.getByRole('button', { name: 'Guardar anotación' }).click();
+}
+const salirDelCampo = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement).blur());
+
+async function llenar(page: Page) {
+  await esperar(page, 'Respuesta del router', '10', 'ms');
+  await expect(page.getByTestId('lista-esperado')).toContainText('10 ms');
+  await medir(page, ' respuesta  DEL router', '1.234,5', 'ms');
+  await expect(page.getByTestId('lista-medicion')).toContainText('1.234,5 ms');
+  await anotar(page, '<b>no es negrita</b>\nsegunda línea');
+  await expect(page.getByTestId('lista-nota')).toContainText('<b>no es negrita</b>');
+  for (const [campo, valor] of [['Horas reales', '6'], ['Plata real (US$)', '1,5'], ['Qué salió distinto', 'Tardó más'], ['Qué cambiarías', 'Medir de noche']] as const) {
+    await cierre(page).getByLabel(campo).fill(valor);
+    await salirDelCampo(page);
+    await expect(cierre(page).getByRole('status').filter({ hasText: 'Guardado.' }).first()).toBeVisible();
+  }
+}
+async function estaTodo(page: Page) {
+  await expect(page.getByTestId('lista-esperado')).toContainText('Respuesta del router');
+  await expect(page.getByTestId('lista-medicion')).toContainText('1.234,5 ms');
+  await expect(page.getByTestId('lista-nota')).toContainText('segunda línea');
+  await expect(cierre(page).getByLabel('Horas reales')).toHaveValue('6');
+  await expect(cierre(page).getByLabel('Plata real (US$)')).toHaveValue('1,5');
+  await expect(cierre(page).getByLabel('Qué salió distinto')).toHaveValue('Tardó más');
+  await expect(cierre(page).getByLabel('Qué cambiarías')).toHaveValue('Medir de noche');
+  await expect(page.getByTestId('previsto')).toContainText('Te pasaste un 50 % del máximo');
+  await expect(page.getByTestId('comparacion')).toContainText('Diferencia: +12.245 %');
+}
+
+test('cuaderno completo: se anota, se compara y sigue ahí al recargar', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  await abrir(page);
+  await expect(page.getByText('Se guarda solo en este navegador. Si borrás los datos')).toBeVisible();
+  await llenar(page);
+  await page.reload();
+  await estaTodo(page);
+  expect(errores).toEqual([]);
+});
+
+test('corregir y borrar un renglón, unidades distintas y número ambiguo', async ({ page }) => {
+  await abrir(page);
+  await esperar(page, 'Consumo', '0', 'W');
+  await medir(page, 'Consumo', '1.234', 'W');
+  await expect(durante(page).getByRole('alert')).toContainText('dos formas');
+  await expect(durante(page).getByLabel('Valor')).toHaveValue('1.234');
+  await durante(page).getByLabel('Valor').fill('-3,5');
+  await durante(page).getByRole('button', { name: 'Agregar medición' }).click();
+  await expect(page.getByTestId('comparacion')).toContainText('Sin porcentaje, porque esperabas 0');
+  await page.getByRole('button', { name: /^Editar: Consumo, / }).click();
+  const edicion = page.getByRole('form', { name: 'Corregir' });
+  await edicion.getByLabel('Unidad').fill('kW');
+  await edicion.getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(page.getByTestId('comparacion')).toContainText('no se comparan');
+  await page.getByRole('button', { name: /^Borrar: Consumo, / }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByTestId('lista-medicion')).toContainText('Todavía nada');
+});
+
+test('exportar, reiniciar e importar devuelve todo; el CSV sale para planilla', async ({ page }, info) => {
+  await abrir(page);
+  await llenar(page);
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar mediciones' }).click()]);
+  expect(readFileSync(await csv.path(), 'utf8')).toMatch(/^﻿fecha;que;valor;unidad\r\n\d{4}-\d\d-\d\d;respuesta {2}DEL router;1234,5;ms\r\n$/);
+  // lo que todavía está en el campo también va en la copia
+  await cierre(page).getByLabel('Qué salió distinto').fill('Tardó más');
+  const [bajada] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar una copia' }).click()]);
+  const archivo = info.outputPath('copia.json');
+  await bajada.saveAs(archivo);
+
+  await page.goto('ajustes/');
+  await hidratada(page.locator('#contenido'));
+  await page.getByLabel('Escribí REINICIAR para confirmar').fill('REINICIAR');
+  await page.getByRole('button', { name: 'Reiniciar progreso' }).click();
+  await expect(page.getByTestId('mensaje-ajustes')).toContainText('Reinicié');
+  await abrir(page);
+  await expect(page.getByTestId('lista-medicion')).toContainText('Todavía nada');
+
+  await page.goto('ajustes/');
+  await hidratada(page.locator('#contenido'));
+  await page.getByTestId('archivo-importar').setInputFiles(archivo);
+  await page.getByRole('button', { name: 'Reemplazar mi progreso' }).click();
+  await expect(page.getByTestId('mensaje-ajustes')).toContainText('importé el progreso');
+  await abrir(page);
+  await estaTodo(page);
+});
+
+test('lo escrito a medias sobrevive a cerrar la pestaña y reiniciar lo borra', async ({ page, context }) => {
+  await abrir(page);
+  await page.getByLabel('Anotación de hoy').fill('a medio escribir');
+  await esperas(page).getByLabel('Qué', { exact: true }).fill('a medias');
+  await cierre(page).getByLabel('Qué cambiarías').fill('sin salir del campo');
+  await page.close();
+  const otra = await context.newPage();
+  await abrir(otra);
+  await expect(otra.getByLabel('Anotación de hoy')).toHaveValue('a medio escribir');
+  await expect(esperas(otra).getByLabel('Qué', { exact: true })).toHaveValue('a medias');
+  await expect(cierre(otra).getByLabel('Qué cambiarías')).toHaveValue('sin salir del campo');
+  // quedó guardado de verdad, no solo como borrador
+  await expect.poll(() => otra.evaluate(() => localStorage.getItem('campus:inventar') ?? '')).not.toContain('sin salir del campo');
+  await otra.goto('ajustes/');
+  await hidratada(otra.locator('#contenido'));
+  await otra.getByLabel('Escribí REINICIAR para confirmar').fill('REINICIAR');
+  await otra.getByRole('button', { name: 'Reiniciar progreso' }).click();
+  await expect(otra.getByTestId('mensaje-ajustes')).toContainText('Reinicié');
+  await abrir(otra);
+  await expect(otra.getByLabel('Anotación de hoy')).toHaveValue('');
+  await expect(cierre(otra).getByLabel('Qué cambiarías')).toHaveValue('');
+});
+
+test('dos pestañas en el mismo cuaderno no se pisan', async ({ page, context }) => {
+  await abrir(page);
+  const otra = await context.newPage();
+  await abrir(otra);
+  await anotar(page, 'desde la primera');
+  await anotar(otra, 'desde la segunda');
+  for (const x of [page, otra]) {
+    await expect(x.getByTestId('lista-nota')).toContainText('desde la primera');
+    await expect(x.getByTestId('lista-nota')).toContainText('desde la segunda');
+  }
+  // las dos tocan el mismo campo: la que llega segunda pregunta en vez de pisar
+  await cierre(page).getByLabel('Qué salió distinto').fill('versión uno');
+  await cierre(otra).getByLabel('Qué salió distinto').fill('versión dos');
+  await otra.getByLabel('Anotación de hoy').focus();
+  await expect(cierre(otra).getByRole('status').filter({ hasText: 'Guardado.' })).toBeVisible();
+  await page.getByLabel('Anotación de hoy').focus();
+  await expect(cierre(page).getByRole('alert')).toContainText('versión dos');
+  await expect(cierre(page).getByLabel('Qué salió distinto')).toHaveValue('versión uno');
+  await cierre(page).getByRole('button', { name: 'Guardar lo mío' }).click();
+  await expect(cierre(otra).getByLabel('Qué salió distinto')).toHaveValue('versión uno');
+});
+
+test('si guardar falla se dice, lo escrito queda y se recupera', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; });
+  await anotar(page, 'no quiero perder esto');
+  await expect(durante(page).getByRole('alert')).toContainText('No pude guardar');
+  await expect(page.getByLabel('Anotación de hoy')).toHaveValue('no quiero perder esto');
+  await cierre(page).getByLabel('Qué salió distinto').fill('esto tampoco');
+  await salirDelCampo(page);
+  await expect(cierre(page).getByRole('alert')).toContainText('No pude guardar');
+  await expect(cierre(page).getByLabel('Qué salió distinto')).toHaveValue('esto tampoco');
+  await page.reload(); // vuelve a andar
+  await expect(page.getByLabel('Anotación de hoy')).toHaveValue('no quiero perder esto');
+  await expect(cierre(page).getByLabel('Qué salió distinto')).toHaveValue('esto tampoco');
+  await expect(cierre(page).getByRole('status').filter({ hasText: 'Guardado.' })).toBeVisible();
+});
+
+test('a 320 y 390 px no desborda y los controles miden 44', async ({ page }) => {
+  for (const ancho of [320, 390]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await abrir(page);
+    if (ancho === 320) {
+      await esperar(page, 'Unapalabralarguísimasinespaciosparaversiserompe', '1234567,123456', 'kWh');
+      await medir(page, 'Unapalabralarguísimasinespaciosparaversiserompe', '7654321', 'kWh');
+      await anotar(page, 'x'.repeat(300));
+    }
+    await expect(page.getByTestId('comparacion')).toBeVisible();
+    expect(await page.evaluate(desborde)).toBeLessThanOrEqual(0);
+    const chicos = await page.locator('#cuaderno').locator('button, input, textarea').evaluateAll((xs) => xs.map((x) => x.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
+    expect(chicos).toBe(0);
+  }
+});
