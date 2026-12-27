@@ -1,0 +1,156 @@
+tarjetas:
+  - id: t-puntero
+    frente: ¿Qué guarda un puntero?
+    dorso: La dirección de memoria de un dato de un tipo determinado.
+    fuente: dive-punteros
+  - id: t-por-valor
+    frente: ¿Cómo hace una función de C para modificar una variable de quien la llama?
+    dorso: Recibe su dirección y escribe a través de ella con `*`.
+    fuente: dive-punteros
+  - id: t-indice
+    frente: ¿Qué significa a[i] escrito con aritmética de punteros?
+    dorso: "*(a + i)."
+    fuente: cpp-indice
+  - id: t-sizeof-param
+    frente: ¿Qué mide sizeof sobre un parámetro declarado como int a[]?
+    dorso: El tamaño de un puntero, no el del arreglo.
+    fuente: dive-arreglos
+  - id: t-nulo
+    frente: ¿Cuántos bytes hacen falta para copiar la cadena s?
+    dorso: strlen(s) + 1, por el carácter nulo del final.
+    fuente: dive-cadenas
+  - id: t-malloc-null
+    frente: ¿Qué devuelve malloc si no pudo reservar?
+    dorso: NULL, y hay que comprobarlo antes de usar el puntero.
+    fuente: dive-dinamica
+  - id: t-local
+    frente: ¿Por qué no se devuelve la dirección de una variable local?
+    dorso: La variable deja de existir al volver de la función.
+    fuente: dive-pila
+  - id: t-indefinido
+    frente: ¿Qué quiere decir comportamiento indefinido en C?
+    dorso: Que el lenguaje no pone ninguna restricción sobre lo que haga el programa.
+    fuente: cpp-indefinido
+  - id: t-free-nulo
+    frente: ¿Qué pasa si llamás a free con un puntero NULL?
+    dorso: Nada, la función no hace nada.
+    fuente: cpp-free
+
+ejercicios:
+  - id: e-traza-punteros
+    tipo: numerico
+    enunciado: "`int a[4] = {10, 20, 30, 40}; int *p = a + 1; *p = *(p + 2) + 1;` ¿Cuánto vale `a[1]` después?"
+    respuesta: 41
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      `p` apunta a `a[1]`. `*(p + 2)` es `a[3]`, o sea 40. Se escribe 41 en `a[1]`.
+    erroresComunes:
+      - valor: 31
+        explicacion: Contaste p + 2 desde el comienzo del arreglo, pero p ya está en a[1].
+      - valor: 23
+        explicacion: Sumaste 2 al valor de *p, no a la dirección.
+    fuente: cpp-indice
+  - id: e-bytes-cadena
+    tipo: numerico
+    enunciado: ¿Cuántos bytes hay que pedirle a malloc para guardar una copia de la cadena "puntero"?
+    respuesta: 8
+    tolerancia: { absoluta: 0 }
+    unidad: bytes
+    explicacion: |
+      Son 7 letras más el `\0` del final.
+    erroresComunes:
+      - valor: 7
+        explicacion: Eso es strlen, que no cuenta el carácter nulo.
+    fuente: dive-cadenas
+  - id: e-errores
+    tipo: emparejar
+    enunciado: Uní cada fragmento con el error que tiene. En todos, `a` se pidió antes con `malloc` para 4 enteros y la función termina justo después.
+    pares:
+      - { izquierda: "a[4] = 0; free(a);", derecha: Acceso fuera de rango }
+      - { izquierda: "free(a); a[0] = 1;", derecha: Uso después de liberar }
+      - { izquierda: "free(a); free(a);", derecha: Doble liberación }
+      - { izquierda: "a[0] = 1; return;", derecha: Fuga de memoria }
+    distractores: [Desborde de pila]
+    explicacion: El bloque tiene los índices 0 a 3. Después de free no se puede tocar ni volver a liberar, y si no se libera nunca queda perdido.
+    fuente: cert-mem30
+  - id: e-orden-nodo
+    tipo: ordenar
+    enunciado: Ordená los pasos para liberar una lista enlazada entera.
+    pasos:
+      - Mientras el puntero a la cabeza no sea NULL, entrar a la vuelta.
+      - Guardar en otra variable el puntero al siguiente nodo.
+      - Liberar el nodo actual con free.
+      - Pasar la cabeza al siguiente que se había guardado.
+    explicacion: Si liberás antes de guardar el siguiente, tenés que leer memoria ya liberada para encontrarlo.
+    fuente: cert-mem30
+  - id: e-fuga-andar
+    tipo: verdadero-falso
+    enunciado: Si un programa en C corre y muestra el resultado esperado, no tiene errores de acceso a memoria.
+    respuesta: false
+    justificacion: Un acceso inválido es comportamiento indefinido y puede parecer que anda. Se detecta con herramientas como AddressSanitizer en los caminos que se ejecutan.
+    fuente: cpp-indefinido
+
+problemas:
+  - id: p-arreglar-saludo
+    enunciado: Compilá el saludo del principio con -Wall -Wextra -g -fsanitize=address,undefined, leé el informe, arreglalo y comprobá que no queda ningún aviso. Probalo también con un nombre vacío.
+    fuente: gcc-sanitizers
+    ubicacion: fsanitize=address
+    dificultad: basico
+  - id: p-borrar-nodo
+    enunciado: Agregá a la lista de invitados una función que borre por nombre, sirva para el primero, uno del medio, el último y uno que no está. Corré los cuatro casos con el sanitizer.
+    fuente: dive-struct
+    ubicacion: structs autorreferenciales
+    dificultad: intermedio
+
+trivia:
+  - id: q-amp
+    pregunta: Si x es un int, ¿qué es &x?
+    opciones:
+      - { texto: "La dirección de x", correcta: true }
+      - { texto: "El valor de x" }
+      - { texto: "Una copia de x" }
+      - { texto: "El tamaño de x en bytes" }
+    explicacion: El operador & da la dirección. El tamaño lo da sizeof.
+    dificultad: basico
+    fuente: dive-punteros
+  - id: q-suma-puntero
+    pregunta: p es un int * y un int ocupa 4 bytes. ¿Cuántos bytes avanza p + 1?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "1" }
+      - { texto: "8" }
+      - { texto: "2" }
+    explicacion: La aritmética de punteros cuenta elementos, no bytes.
+    dificultad: basico
+    fuente: cpp-aritmetica
+  - id: q-quien-libera
+    pregunta: ¿Qué memoria hay que devolver con free?
+    opciones:
+      - { texto: "La que se pidió con malloc", correcta: true }
+      - { texto: "Las variables locales de una función" }
+      - { texto: "Las cadenas escritas entre comillas en el código" }
+      - { texto: "Los parámetros de una función" }
+    explicacion: Las locales y los parámetros se liberan solos al volver. free es solo para lo que dio el asignador.
+    dificultad: basico
+    fuente: dive-dinamica
+  - id: q-strlen
+    pregunta: ¿Cuánto devuelve strlen("hola")?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "5" }
+      - { texto: "8" }
+      - { texto: "3" }
+    explicacion: No cuenta el carácter nulo. El arreglo que guarda la cadena sí necesita 5 bytes.
+    dificultad: basico
+    fuente: dive-cadenas
+  - id: q-sanitizer
+    pregunta: Compilás con -fsanitize=address, corrés y no sale ningún informe. ¿Qué sabés?
+    opciones:
+      - { texto: "Que esa ejecución no disparó ningún error de los que detecta", correcta: true }
+      - { texto: "Que el programa no tiene ningún error de memoria" }
+      - { texto: "Que el programa no puede caerse con ningún dato" }
+      - { texto: "Que el compilador corrigió los errores" }
+    explicacion: La herramienta revisa lo que se ejecuta. Los caminos sin probar quedan sin mirar.
+    dificultad: intermedio
+    fuente: gcc-sanitizers

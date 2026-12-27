@@ -1,0 +1,341 @@
+---
+titulo: "Punteros y memoria en C"
+area: informatica
+orden: 12
+resumen: Direcciones y valores, punteros y arreglos, pila y montón, cadenas y listas enlazadas, los errores de memoria clásicos y las herramientas de GCC para encontrarlos.
+materias:
+  - carrera: ing-informatica
+    codigo: "3629"
+    nombre: Programación Estructurada Básica
+  - carrera: ing-informatica
+    codigo: "3635"
+    nombre: Tópicos de Programación
+prerrequisitos: [informatica/del-problema-al-programa]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: dive-punteros
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2.2: C's Pointer Variables"
+    edicion: "versión web"
+    ubicacion: "direcciones, operadores y NULL"
+    url: https://diveintosystems.org/book/C2-C_depth/pointers.html
+  - id: dive-dinamica
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2: Dynamic Memory Allocation"
+    edicion: "versión web"
+    ubicacion: "heap, malloc y free"
+    url: https://diveintosystems.org/book/C2-C_depth/dynamic_memory.html
+  - id: dive-arreglos
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2: Arrays in C"
+    edicion: "versión web"
+    ubicacion: "arreglos como parámetros"
+    url: https://diveintosystems.org/book/C2-C_depth/arrays.html
+  - id: dive-cadenas
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2: Strings and the String Library"
+    edicion: "versión web"
+    ubicacion: "el carácter nulo"
+    url: https://diveintosystems.org/book/C2-C_depth/strings.html
+  - id: dive-struct
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2: C Structs"
+    edicion: "versión web"
+    ubicacion: "struct, -> y listas"
+    url: https://diveintosystems.org/book/C2-C_depth/structs.html
+  - id: dive-pila
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2.1: Parts of Program Memory and Scope"
+    edicion: "versión web"
+    ubicacion: "marcos de pila"
+    url: https://diveintosystems.org/book/C2-C_depth/scope_memory.html
+  - id: cpp-indice
+    tipo: doc-oficial
+    autor: cppreference.com
+    titulo: "Member access operators (C)"
+    ubicacion: "operador de subíndice"
+    url: https://en.cppreference.com/w/c/language/operator_member_access
+  - id: cpp-aritmetica
+    tipo: doc-oficial
+    autor: cppreference.com
+    titulo: "Arithmetic operators (C)"
+    ubicacion: "aritmética de punteros"
+    url: https://en.cppreference.com/w/c/language/operator_arithmetic
+  - id: cpp-indefinido
+    tipo: doc-oficial
+    autor: cppreference.com
+    titulo: "Undefined behavior (C)"
+    ubicacion: "definición y ejemplos"
+    url: https://en.cppreference.com/w/c/language/behavior
+  - id: cpp-free
+    tipo: doc-oficial
+    autor: cppreference.com
+    titulo: "free"
+    ubicacion: "puntero nulo y memoria ya liberada"
+    url: https://en.cppreference.com/w/c/memory/free
+  - id: cert-mem30
+    tipo: doc-oficial
+    autor: SEI, Carnegie Mellon University
+    titulo: "SEI CERT C, MEM30-C: Do not access freed memory"
+    url: https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/memory-management-mem/mem30-c
+  - id: cert-mem31
+    tipo: doc-oficial
+    autor: SEI, Carnegie Mellon University
+    titulo: "SEI CERT C, MEM31-C: Free dynamically allocated memory when no longer needed"
+    url: https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/memory-management-mem/mem31-c
+  - id: gcc-avisos
+    tipo: doc-oficial
+    autor: Free Software Foundation
+    titulo: "Using the GNU Compiler Collection: Warning Options"
+    edicion: "GCC 13.3"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Warning-Options.html
+  - id: gcc-sanitizers
+    tipo: doc-oficial
+    autor: Free Software Foundation
+    titulo: "Using the GNU Compiler Collection: Program Instrumentation Options"
+    edicion: "GCC 13.3"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Instrumentation-Options.html
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="En mi máquina anda">
+
+Este programa saluda. Lo compilás, lo corrés, dice «Hola, Marianela» y termina sin quejarse.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void)
+{
+    const char *nombre = "Marianela";
+    char *copia = malloc(strlen(nombre));
+    if (copia == NULL)
+        return 1;
+    strcpy(copia, nombre);
+    printf("Hola, %s\n", copia);
+    free(copia);
+    return 0;
+}
+```
+
+Tiene un error: escribe un byte que no pidió. Que no se note acá no dice nada de lo que va a pasar con otro compilador, otra biblioteca u otros datos. ¿Cómo se puede estar mal y andar?
+
+</CasoReal>
+
+<Intuicion>
+
+La memoria es una tira larguísima de casilleros numerados. Cada variable ocupa algunos. Su **valor** es lo que hay adentro; su **dirección** (*address*) es el número del primer casillero. Un **puntero** es una variable cuyo valor es una dirección<Cita f="dive-punteros" />.
+
+<Analogia titulo="La casa y el papelito con la dirección">
+
+La casa es la variable; lo que hay adentro, el valor. Un puntero es un papelito con la dirección anotada. Podés darle el papelito a un plomero y va a arreglar **tu** casa, no una copia. Pero si la casa se demuele, el papelito sigue diciendo lo mismo, y ahora en ese terreno puede haber otra cosa. La analogía se corta en que un plomero nota que no hay casa; el programa no.
+
+</Analogia>
+
+Cada llamada a una función tiene su marco en la **pila** (*stack*), y al volver ese espacio se libera<Cita f="dive-pila" />. Un puntero a algo que vivía ahí queda apuntando a un lugar que ya no es tuyo.
+
+<SimAlgoritmo
+  modo="estructura"
+  consigna="Cada número es un marco de la pila. Poné 3 en Número y tocá Buscar. Tocá Sacar y buscalo de nuevo: ¿sigue estando?"
+  titulo="Lo que sale de la pila deja de ser tuyo"
+  estructura="pila"
+  datos={[1, 2, 3]}
+/>
+
+En C es peor que en el simulador: los bytes pueden seguir ahí un rato, así que un puntero viejo parece funcionar hasta que otra llamada los pisa.
+
+</Intuicion>
+
+<Formal>
+
+### `&` y `*`
+
+`&x` es la dirección de `x`; `*p` es «lo que hay en la dirección que guarda `p`»<Cita f="dive-punteros" />. C pasa los argumentos **por valor**: la función recibe una copia. Para que cambie algo de afuera, le pasás la dirección<Cita f="dive-punteros" />.
+
+```c
+#include <stdio.h>
+
+void duplicar_mal(int x) { x = x * 2; }
+void duplicar(int *p)    { *p = *p * 2; }
+
+int main(void)
+{
+    int stock = 7;
+    duplicar_mal(stock);
+    printf("despues de duplicar_mal: %d\n", stock);
+    duplicar(&stock);
+    printf("despues de duplicar: %d\n", stock);
+    return 0;
+}
+```
+
+```text
+despues de duplicar_mal: 7
+despues de duplicar: 14
+```
+
+Un puntero que no apunta a nada se pone en `NULL`, y desreferenciarlo es un error<Cita f="dive-punteros" />.
+
+### Arreglos y aritmética de punteros
+
+`a[i]` es, por definición, `*(a + i)`<Cita f="cpp-indice" />. Sumar 1 a un puntero avanza un **elemento**, no un byte: con `int` en esta PC, 4 bytes. La aritmética solo está definida dentro del arreglo, o justo un lugar después del último (sin leerlo)<Cita f="cpp-aritmetica" />.
+
+Al pasar un arreglo a una función viaja solo la dirección del comienzo<Cita f="dive-arreglos" />. Por eso `sizeof` adentro no mide el arreglo:
+
+```c
+#include <stdio.h>
+
+void mostrar(int a[])
+{
+    printf("adentro: %zu\n", sizeof a);
+}
+
+int main(void)
+{
+    int a[10] = {0};
+    printf("afuera: %zu\n", sizeof a);
+    mostrar(a);
+    return 0;
+}
+```
+
+En x86-64 imprime `afuera: 40` y `adentro: 8` (el tamaño de un puntero). GCC avisa con `-Wsizeof-array-argument`. Pasá la cantidad de elementos como otro parámetro.
+
+### Cadenas
+
+Una cadena es un arreglo de `char` que termina en el **carácter nulo** `\0`. `strlen` cuenta las letras sin él, así que para copiar hace falta `strlen(s) + 1`<Cita f="dive-cadenas" />. Ese era el error del saludo: faltó el `+ 1`.
+
+### Pila y montón
+
+Las variables locales viven en la pila y desaparecen al volver de la función<Cita f="dive-pila" />. Lo que tiene que durar más se pide al **montón** (*heap*) con `malloc`, que devuelve `NULL` si no pudo, y se devuelve con `free`<Cita f="dive-dinamica" />.
+
+Devolver la dirección de una local es el clásico:
+
+```c
+#include <stdio.h>
+
+int *crear(void)
+{
+    int n = 42;
+    return &n;
+}
+
+int main(void)
+{
+    printf("%d\n", *crear());
+    return 0;
+}
+```
+
+GCC avisa `function returns address of local variable`<Cita f="gcc-avisos" />. En esta PC, con GCC 13.3.0, el programa además se cayó con «Violación de segmento»; con otro compilador podría imprimir cualquier cosa.
+
+**Quién libera:** a cada reserva le corresponde un `free` cuando ya no se usa<Cita f="cert-mem31" />. Para cumplirlo, decidí qué parte del programa es la dueña de cada bloque, escribilo en el comentario de la función y liberá una sola vez.
+
+### `struct` y lista enlazada
+
+Un `struct` agrupa datos de distinto tipo, y `p->campo` es `(*p).campo`. Si un campo es puntero al mismo tipo de `struct`, se pueden encadenar<Cita f="dive-struct" />.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct invitado {
+    char nombre[16];
+    struct invitado *sig;
+};
+
+/* Devuelve la nueva cabeza, o NULL si no hubo memoria. */
+struct invitado *agregar(struct invitado *cabeza, const char *nombre)
+{
+    struct invitado *nuevo = malloc(sizeof *nuevo);
+    if (nuevo == NULL)
+        return NULL;
+    snprintf(nuevo->nombre, sizeof nuevo->nombre, "%s", nombre);
+    nuevo->sig = cabeza;
+    return nuevo;
+}
+
+void liberar(struct invitado *cabeza)
+{
+    while (cabeza != NULL) {
+        struct invitado *siguiente = cabeza->sig;
+        free(cabeza);
+        cabeza = siguiente;
+    }
+}
+
+int main(void)
+{
+    const char *nombres[] = {"Ana", "Beto", "Caro"};
+    struct invitado *lista = NULL;
+    for (size_t i = 0; i < 3; i++) {
+        struct invitado *n = agregar(lista, nombres[i]);
+        if (n == NULL) {
+            liberar(lista);
+            return 1;
+        }
+        lista = n;
+    }
+    for (struct invitado *p = lista; p != NULL; p = p->sig)
+        printf("%s (%zu letras)\n", p->nombre, strlen(p->nombre));
+    liberar(lista);
+    return 0;
+}
+```
+
+```text
+Caro (4 letras)
+Beto (4 letras)
+Ana (3 letras)
+```
+
+Guardá `sig` **antes** de liberar el nodo.
+
+### Los cuatro errores clásicos
+
+| Error | Ejemplo | Lo que dijo AddressSanitizer |
+|---|---|---|
+| Fuera de rango | escribir `a[4]` con 4 elementos | `heap-buffer-overflow` |
+| Usar después de liberar (*use after free*) | leer `a[0]` tras `free(a)` | `heap-use-after-free` |
+| Liberar dos veces (*double free*) | `free(a); free(a);` | `attempting double-free` |
+| No liberar (*memory leak*) | pedir y no devolver | `detected memory leaks` |
+
+Los tres primeros son **comportamiento indefinido** (*undefined behavior*): el lenguaje no pone ninguna restricción sobre lo que hace el programa, y el compilador no está obligado a avisar<Cita f="cpp-indefinido" />. Leer memoria liberada está prohibido por las reglas de CERT<Cita f="cert-mem30" />, y liberar dos veces también es indefinido<Cita f="cpp-free" />. No liberar es una **fuga**: en un programa que corre mucho tiempo, la memoria ocupada crece.
+
+Sin sanitizer, en esta PC y una sola vez, el de fuera de rango imprimió `0` y terminó bien; el de usar después de liberar imprimió un número sin sentido; el de liberar dos veces abortó; y el de la fuga terminó normal. **Nada de eso está garantizado**, ni siquiera que se repita.
+
+### Que te avisen las herramientas
+
+```bash
+gcc -Wall -Wextra -g -fsanitize=address,undefined saludo.c -o saludo
+./saludo
+```
+
+`-Wall -Wextra` activan avisos al compilar<Cita f="gcc-avisos" />. `-fsanitize=address` instrumenta los accesos para detectar fuera de rango y uso después de liberar, y `undefined` busca varias formas de comportamiento indefinido mientras corre<Cita f="gcc-sanitizers" />. Con el saludo del principio, el informe empieza así (recortado):
+
+```text
+ERROR: AddressSanitizer: heap-buffer-overflow
+WRITE of size 10
+    #1 in main saludo.c:11
+... is located 0 bytes after 9-byte region
+```
+
+Se lee: en la línea 11 se escribieron 10 bytes en un bloque de 9. Un sanitizer solo ve **lo que se ejecutó**: un camino que no probaste puede seguir roto.
+
+<Profundizar titulo="Por qué el compilador puede sorprenderte">
+
+Como el comportamiento indefinido no obliga a nada, el compilador puede optimizar suponiendo que nunca ocurre. cppreference muestra un bucle que lee una posición de más en una tabla y que puede compilarse como si la función devolviera siempre lo mismo<Cita f="cpp-indefinido" />. Por eso cambiar el nivel de optimización puede hacer aparecer o desaparecer un síntoma: el error ya estaba.
+
+</Profundizar>
+
+</Formal>
