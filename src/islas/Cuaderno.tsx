@@ -37,8 +37,10 @@ interface PropsRenglones<T> {
   aValores: (r: T) => Valores;
   nombre: (r: T) => string;
   ver: (r: T) => ReactNode;
-  /** un "qué esperás" repetido corrige el que ya está */
-  repetido?: (r: Omit<T, 'id'>) => string | undefined;
+  /** el que ya dice lo mismo (en "qué esperás", el mismo "Qué"): reemplazarlo se pregunta */
+  repetido?: (r: Omit<T, 'id'>, filas: T[]) => T | undefined;
+  /** cómo se muestra el valor en esa pregunta */
+  valor?: (r: Omit<T, 'id'>) => string;
   /** el título de la lista: ahí va el foco después de borrar */
   tituloId: string;
   /** cómo se nombra un alta a medio escribir */
@@ -99,7 +101,7 @@ function Correccion<T extends { id: string }>({ x, id, borrador, actual, enfocar
   async function agregarComoNuevo() {
     const r = x.armar(borrador.v);
     if ('error' in r) { setError(r.error); return; }
-    if (x.repetido?.(r.renglon)) { setError('Ya hay uno con ese «qué»: corregí ese.'); return; }
+    if (x.repetido?.(r.renglon, x.renglones)) { setError('Ya hay uno con ese «qué»: corregí ese.'); return; }
     if (x.renglones.length >= x.max) { setError(`Llegaste al máximo de ${x.max}. Borrá alguno para agregar otro.`); return; }
     const nuevo = nuevoIdRenglon();
     try {
@@ -150,6 +152,9 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
   const [aviso, setAviso] = useState('');
   const [borrando, setBorrando] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [pregunta, setPregunta] = useState<{ fila: T; nuevo: Omit<T, 'id'> } | null>(null);
+  const cuadro = useRef<HTMLDivElement>(null);
+  useEffect(() => { cuadro.current?.focus(); }, [pregunta]);
   const [foco, setFoco] = useState<{ selector: string } | null>(null);
   const recien = useRef('');
   const actual = useRef(alta.v);
@@ -191,27 +196,40 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
     setAbiertas((a) => ({ ...a, [r.id]: leer(r.id) ?? { base: valores, v: valores } }));
   };
 
-  async function agregar(e: { preventDefault(): void }) {
-    e.preventDefault();
+  /** `visto`: el renglón que ya se aceptó reemplazar. Se mira lo guardado en ese momento, no lo de la pantalla. */
+  async function guardarAlta(visto?: T) {
     if (ocupado) return;
     setAviso('');
+    setPregunta(null);
     const enviado = alta.v;
     const r = x.armar(enviado);
     if ('error' in r) { setError(r.error); return; }
-    const igual = x.repetido?.(r.renglon);
-    if (!igual && x.renglones.length >= x.max) { setError(`Llegaste al máximo de ${x.max}. Borrá alguno para agregar otro.`); return; }
     setError('');
     setOcupado(true);
+    const id = nuevoIdRenglon();
     try {
-      await cambiarCuaderno(x.clave, { tipo: `${igual ? 'editar' : 'agregar'}-${x.tipo}`, renglon: { ...r.renglon, id: igual ?? nuevoIdRenglon() } } as unknown as acciones.CambioCuaderno);
+      await mutar((pr) => {
+        const filas = (pr.cuadernos[x.clave]?.[CAMPO[x.tipo]] ?? []) as unknown as T[];
+        const igual = x.repetido?.(r.renglon, filas);
+        if (igual) {
+          const hay = x.aValores(igual);
+          if (iguales(hay, x.aValores({ ...r.renglon, id: igual.id } as T))) return pr; // ya está así
+          if (!visto || !iguales(hay, x.aValores(visto))) throw new Cambiado(igual);
+        } else if (filas.length >= x.max) {
+          throw new acciones.ErrorDatoInvalido(`llegaste al máximo de ${x.max}. Borrá alguno para agregar otro.`);
+        }
+        return acciones.cambiarCuaderno(pr, x.clave, { tipo: `${igual ? 'editar' : 'agregar'}-${x.tipo}`, renglon: { ...r.renglon, id: igual?.id ?? id } } as unknown as acciones.CambioCuaderno, new Date());
+      });
       // si mientras guardaba se siguió escribiendo, eso no se borra
       if (actual.current === enviado) alta.poner(x.inicial());
       setAviso('Guardado.');
     } catch (err) {
-      setError(textoError(err));
+      if (err instanceof Cambiado) setPregunta({ fila: err.fila as T, nuevo: r.renglon });
+      else setError(textoError(err));
     }
     setOcupado(false);
   }
+  const volverAlCampo = () => setFoco({ selector: '.cua-alta input, .cua-alta textarea' });
 
   async function borrar(id: string) {
     setError('');
@@ -263,8 +281,22 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
         ))}
       </ul>
       {huerfanas.map((id) => <div key={id}>{correccion(id, undefined)}</div>)}
-      <form onSubmit={agregar} noValidate>
-        {formulario(alta.v, alta.poner, x.alta)}
+      <form className="cua-alta" onSubmit={(e) => { e.preventDefault(); void guardarAlta(); }} noValidate>
+        {/* si se sigue escribiendo, la pregunta ya no es sobre lo que hay en pantalla */}
+        {formulario(alta.v, (v) => { setPregunta(null); alta.poner(v); }, x.alta)}
+        {pregunta && x.valor && (() => {
+          const texto = `¿Reemplazar ${x.valor(pregunta.fila)} por ${x.valor(pregunta.nuevo)}?`;
+          return (
+            <div className="aviso info" role="alertdialog" aria-label={texto} tabIndex={-1} ref={cuadro}>
+              <p><strong>{texto}</strong></p>
+              <p>Ya anotaste «{x.nombre(pregunta.fila)}».</p>
+              <div className="fila-acciones">
+                <button type="button" className="btn btn-marca" onClick={() => { volverAlCampo(); void guardarAlta(pregunta.fila); }}>Reemplazar</button>
+                <button type="button" className="btn" onClick={() => { setPregunta(null); volverAlCampo(); }}>Cancelar</button>
+              </div>
+            </div>
+          );
+        })()}
         {error && <p className="cua-error" role="alert">{error}</p>}
         {alta.sinBorrador && <p className="cua-error" role="alert">El navegador no me deja guardar el borrador: agregalo antes de salir.</p>}
         <button type="submit" className="btn" disabled={ocupado}>{x.boton}</button>
@@ -460,7 +492,8 @@ export default function Cuaderno({ clave, previsto }: Props) {
               campos={[{ k: 'que', etiqueta: 'Qué', tope: TOPES.que }, { k: 'valor', etiqueta: 'Número' }, unidad]}
               inicial={() => ({ que: '', valor: '', unidad: '' })}
               armar={(v) => { const n = numeroYUnidad(v); return 'error' in n ? n : { renglon: { que: que(v), ...n } }; }}
-              repetido={(r) => c?.esperado.find((e) => normalizar(e.que) === normalizar(r.que))?.id}
+              repetido={(r, filas) => filas.find((e) => normalizar(e.que) === normalizar(r.que))}
+              valor={(r) => `${num(r.valor)} ${r.unidad}`}
               aValores={(r) => ({ que: r.que, valor: textoNumero(r.valor), unidad: r.unidad })}
               nombre={(r) => r.que}
               ver={(r) => <><span>{r.que}</span><strong>{num(r.valor)} {r.unidad}</strong></>}

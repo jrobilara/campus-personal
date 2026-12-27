@@ -317,3 +317,48 @@ test('los botones del formulario de corrección miden 44', async ({ page }) => {
   expect(medidas.length).toBeGreaterThanOrEqual(6);
   expect(medidas.filter((h) => h < 44)).toEqual([]);
 });
+
+test('un «Qué» que ya existe no se reemplaza sin preguntar, lo haya cargado esta pestaña u otra', async ({ page, context }) => {
+  await abrir(page);
+  const otra = await context.newPage();
+  await abrir(otra);
+  await esperar(otra, 'Temperatura', '27', '°C');
+  await esperar(page, ' temperatura ', '25', '°C');
+  const pregunta = page.getByRole('alertdialog', { name: '¿Reemplazar 27 °C por 25 °C?' });
+  const campo = esperas(page).getByLabel('Qué', { exact: true });
+  await expect(pregunta).toBeFocused();
+  await expect(page.getByTestId('lista-esperado')).toContainText('27 °C');
+  await pregunta.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(pregunta).toHaveCount(0);
+  await expect(campo).toBeFocused();
+  await expect(esperas(page).getByLabel('Número')).toHaveValue('25');
+  await esperas(page).getByRole('button', { name: 'Agregar lo que espero' }).click();
+  await pregunta.getByRole('button', { name: 'Reemplazar' }).click();
+  await expect(campo).toBeFocused();
+  await expect(campo).toHaveValue('');
+  await expect(page.getByTestId('lista-esperado').getByRole('listitem')).toHaveCount(1);
+  await expect(otra.getByTestId('lista-esperado')).toContainText('25 °C');
+});
+
+for (const boton of ['Quedarme con lo otro', 'Agregarlo como nuevo'] as const) {
+  test(`el foco después de «${boton}» vuelve al botón del renglón`, async ({ page, context }) => {
+    await abrir(page);
+    await esperar(page, 'uno', '1', 'W');
+    const otra = await context.newPage();
+    await abrir(otra);
+    await editar(otra, 'uno').click();
+    await corregir(otra).getByLabel('Número').fill('2');
+    if (boton === 'Quedarme con lo otro') {
+      await editar(page, 'uno').click();
+      await corregir(page).getByLabel('Número').fill('3');
+      await corregir(page).getByRole('button', { name: 'Guardar cambio' }).click();
+      await expect(page.getByTestId('lista-esperado')).toContainText('3 W');
+      await corregir(otra).getByRole('button', { name: 'Guardar cambio' }).click();
+    } else {
+      await page.getByRole('button', { name: 'Borrar: uno' }).click();
+      await page.getByRole('button', { name: 'Sí, borrar' }).click();
+    }
+    await corregir(otra).getByRole('button', { name: boton }).click();
+    await expect(editar(otra, 'uno')).toBeFocused();
+  });
+}
