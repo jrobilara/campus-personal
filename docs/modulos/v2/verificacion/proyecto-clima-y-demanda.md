@@ -63,3 +63,9 @@ Verificador distinto del autor. Armé `inventar.py`, `clima.py` y `margen.py` ex
 **M1 (menor): si a un mes de la prueba no le quedan días, `margen.py` muere con `ZeroDivisionError`.** `leer` descarta filas sin temperatura y el paso `s-exportar` avisa que la planilla las trae. Lo reproduje borrando la temperatura de un junio. Corrección en el bucle: después de `del_mes = [...]`, agregar `if not del_mes:`, `print(f"  mes {m:2}: sin datos")` y `continue`.
 
 Estado del tema: CON HALLAZGOS · 1 abiertos
+
+### Segunda vuelta (2026-12-27): `9567735` y `3473897`
+
+**M1 cerrado.** Rearmé `margen.py` desde el YAML: con un junio sin temperatura imprime "mes  6: sin datos" y termina. Con las semillas 1, 2 y 3 sigue dando ±674, ±768, ±839 MW y 74, 81, 84 %, como dice el texto recortado. Sin errores nuevos. Con la planilla real sigue sin correr, y el paso lo dice.
+
+Estado del tema: APROBADO · 0 abiertos

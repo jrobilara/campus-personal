@@ -38,3 +38,19 @@ Materia 3670: el plan de `unlam-planes.md` nombra "modelos descriptivos y predic
 **H5 (menor): la tabla del año 5 no se puede rehacer.** Los doce valores de esa continuación no están publicados ni en el tema ni en `FUENTES-tramo3-2.md`. Corrección: agregar al bloque de código `kwh5 = [ ...12 valores... ]` y las cuatro líneas que imprimen la tabla, o dejar la lista en el informe de fuentes.
 
 Estado del tema: CON HALLAZGOS · 5 abiertos
+
+## Segunda vuelta (2026-12-27): `9567735`
+
+Releí el tema y el diff de la práctica. Uní los dos bloques de código, los corrí y comparé con las dos salidas: idénticas. Sin build ni app.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 `e-mae-vara` | cerrado | `valor: 2.5`, que es el promedio con signo |
+| H2 consigna | cerrado | Texto nuevo; coincide con lo que muestra la vista de líneas |
+| H3 "año ajustado" | cerrado, con resto en N1 | Frase agregada |
+| H4 margen con 21 errores | cerrado | ±24 y 38 coinciden con la lista ordenada |
+| H5 tabla del año 5 | cerrado | Doce valores publicados; la salida da 9/−3/16/19 y 1/+66/66/41, igual que la tabla |
+
+**N1 (menor, lo trajo la corrección de H3): "Es el resultado de esa revisión" quedó sin referente.** Ahora sigue a "no una confirmación de la revisión", y se lee como si lo de esta serie fuera el resultado. Corrección: cambiar "Es el resultado de esa revisión, no una ley: probalo contra la vara en tus datos." por "La revisión tampoco es una ley: en tus datos, probá siempre contra la vara."
+
+Estado del tema: CON HALLAZGOS · 1 abiertos

@@ -62,3 +62,9 @@ Verificador distinto del autor. Extraje `raros.py` y `huecos.py` del YAML y los 
 **M1 (medio): marca ruido de 0,1 °C como raro y "Está listo cuando" obliga a explicarlo.** La MAD de estos datos es de 0,02 a 0,03 °C, así que el corte de 3,5 cae cerca de 0,1 °C, muy por debajo del ±0,5 °C propio del DS18B20. En mi corrida con un salto y un corrimiento plantados, "salto" dio 8 tramos (uno real) y en otra, con menos oscilación diaria, 21; varios duran 2 a 10 minutos. Con un sensor muy quieto da además "MAD 0, no sirve" y no revisa nada. Corrección (probada: deja solo lo plantado, y 0 tramos sin fallas): cambiar el `if mad == 0` y su `return` por `corte = max(3.5 * mad / 0.6745, 0.5)`, y la condición por `if abs(x - m) > corte:`. En el texto: "Marca con z modificado mayor que 3,5 y además a más de 0,5 °C, el error propio del DS18B20: diferencias menores no se pueden explicar con estos sensores".
 
 Estado del tema: CON HALLAZGOS · 1 abiertos
+
+### Segunda vuelta (2026-12-27): `9567735`
+
+**M1 cerrado.** Rearmé `raros.py` desde el YAML y lo corrí sobre los mismos casos: con el salto y los 45 minutos corridos marca solo eso; sin fallas, 0 tramos; con el sensor muy quieto ya no sale por "MAD 0". El texto del paso, "Está listo cuando" y "Seguir" coinciden con lo que hace. Sin errores nuevos. Sigue sin probarse con la placa.
+
+Estado del tema: APROBADO · 0 abiertos

@@ -33,3 +33,17 @@ Materia 3670: el plan no nombra anomalías; se apoya en "minería de datos" y la
 **H3 (menor): los números del medidor de agua no se pueden rehacer.** `FUENTES-tramo3-2.md` dice "semilla 3" pero no guarda el generador ni los datos. Corrección: pegar en ese informe el script que genera los 30 días y cuenta cada regla.
 
 Estado del tema: CON HALLAZGOS · 3 abiertos
+
+## Segunda vuelta (2026-12-27): `9567735`
+
+Releí el tema entero. Corrí los dos bloques de código (z modificado y medidor de agua) y comparé con sus salidas: idénticas. Sin build ni app.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 factor 1,4826 | cerrado | El párrafo nuevo coincide con Leys (b = 1,4826, corte 2,5, `mad()` de R) y con 3,5 / 0,6745 = 5,19 |
+| H2 tipos | cerrado | Punto y tramo, globales o locales, como en §2.2; ejercicio, tarjetas y trivia siguen de acuerdo |
+| H3 datos del agua | cerrado | El generador publicado da 41 y 34 horas, 0 sobre 200, 13/10/9 días, 559, 135, 200 y 919, 5 días fuera y el día 24; comprobé aparte los 14 seguidos desde el día 17 |
+
+No encontré errores nuevos.
+
+Estado del tema: APROBADO · 0 abiertos
