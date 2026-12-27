@@ -54,3 +54,7 @@ Releí el tema y el diff de la práctica. Uní los dos bloques de código, los c
 **N1 (menor, lo trajo la corrección de H3): "Es el resultado de esa revisión" quedó sin referente.** Ahora sigue a "no una confirmación de la revisión", y se lee como si lo de esta serie fuera el resultado. Corrección: cambiar "Es el resultado de esa revisión, no una ley: probalo contra la vara en tus datos." por "La revisión tampoco es una ley: en tus datos, probá siempre contra la vara."
 
 Estado del tema: CON HALLAZGOS · 1 abiertos
+
+**N1 cerrado** (`6a0bda1`): la frase quedó con el texto propuesto y el diff no toca nada más del tema.
+
+Estado del tema: APROBADO · 0 abiertos
