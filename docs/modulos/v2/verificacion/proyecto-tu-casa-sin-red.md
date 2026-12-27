@@ -57,4 +57,8 @@ Ninguna fuente es OpenStax.
 
 **N2 (menor): la primera frase de seguridad repite.** «Es una simulación para decidir: … a partir de esto: es para decidir qué pedir.» Corrección: «Es una simulación para decidir qué pedir: no conectes ni armes paneles, baterías ni inversores a partir de esto.»
 
-Estado del tema: CON HALLAZGOS · 2 abiertos
+## Cierre (2026-12-27): `ee2d7f2`
+
+Leí el diff: N1 y N2 cerrados, con los textos propuestos. El YAML se lee bien y el programa no cambió.
+
+Estado del tema: APROBADO · 0 abiertos

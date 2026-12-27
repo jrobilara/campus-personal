@@ -82,4 +82,8 @@ También cambió sin pedido: `minutos` de 20 a 15, analogía y frases más corta
 
 **N1 (menor): el recorte dejó sin referencia la frase de la bomba de calor.** «Con bomba de calor, en el caso comparado a −7 °C, la climatización pidió 38 % menos […]. Preguntalo.» No se sabe menos que qué (la comparación del DOE es contra un auto con solo resistencia eléctrica) ni qué preguntar. Corrección: «Calefaccionar con **bomba de calor** (*heat pump*) en vez de solo resistencia ayuda: en el caso comparado a −7 °C, la climatización pidió 38 % menos<Cita …/>. Preguntá si el usado la tiene.»
 
-Estado del tema: CON HALLAZGOS · 1 abierto
+## Cierre (2026-12-27): `ee2d7f2`
+
+Leí el diff: N1 cerrado, con el texto propuesto. Cuerpo: 1 411 palabras (contando las que tienen letras o números, sin etiquetas ni ficha); partiendo por espacios da 1 522, porque suma las barras de las tablas y signos sueltos. Por debajo de las 1 500 de la guía de estilo.
+
+Estado del tema: APROBADO · 0 abiertos
