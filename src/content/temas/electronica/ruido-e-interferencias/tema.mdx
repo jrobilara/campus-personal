@@ -99,21 +99,21 @@ fechaVerificacion: 2026-12-27
 
 Armaste un riego en la protoboard: un sensor de humedad, una placa y una bombita de 6 V. Con la bomba quieta, el número es estable: 512, 513, 512. Arranca la bomba y salta: 540, 470, 610. A veces la placa se reinicia.
 
-La tierra no cambió. El código tampoco. Lo primero que se te ocurre es "promedio más lecturas". Lo segundo, "le pongo un cable blindado".
+La tierra no cambió. El código tampoco. Se te ocurre promediar o poner cable blindado.
 
-Cualquiera de las dos puede andar o no hacer nada. ¿Por dónde entra eso que no es humedad?
+¿Por dónde entra eso que no es humedad?
 
 </CasoReal>
 
 <Intuicion>
 
-Toda interferencia tiene tres partes: una **fuente** que la genera, un **camino** por el que viaja y una **víctima** que la sufre. En el riego la fuente es el motor, la víctima es la entrada del sensor y lo que no sabés es el camino. Si cortás cualquiera de las tres, el problema desaparece.
+Toda interferencia tiene tres partes: una **fuente** que la genera, un **camino** por el que viaja y una **víctima** que la sufre. En el riego la fuente es el motor, la víctima es la entrada del sensor y lo que no sabés es el camino. Cortando una, desaparece.
 
 Conviene separar dos cosas. **Interferencia** es lo que te mete otro aparato: la red, un celular, un cargador. **Ruido**, en sentido estricto, es lo que el propio circuito genera aunque no haya nada alrededor<Cita f="mit-ruido" loc="Noise vs Interference" /><Cita f="polimi" loc="Interference and noise" />. La primera se puede sacar. El segundo es un piso.
 
 <Analogia titulo="El ruido en una videollamada">
 
-Te escuchan un taladro. Podés pedirle al vecino que pare (atacar la fuente), cerrar la puerta (cortar el camino) o hablar pegado al micrófono (hacer más fuerte la señal en la víctima). Subir el volumen de todo no sirve: sube el taladro también.
+Te escuchan un taladro. Podés pedirle al vecino que pare (atacar la fuente), cerrar la puerta (cortar el camino) o hablar pegado al micrófono (hacer más fuerte la señal en la víctima).
 
 </Analogia>
 
@@ -206,8 +206,8 @@ El **rebote** (*bounce*) no viene de afuera: el contacto de un pulsador abre y c
 | Cables del motor trenzados y lejos de los del sensor | Inductivo o capacitivo |
 | Sensor cambiado por dos resistencias fijas al lado de la placa | Si mejora, entra por el cable o el sensor; si no, por la placa |
 
-El capacitor separa las dos sospechas sin calentar nada: las escobillas rebotan y generan picos rápidos<Cita f="pololu-ruido" />, que el capacitor atenúa ahí mismo, mientras la bomba sigue tomando la misma corriente. Si no cambia nada, mirá la alimentación y la masa compartida. Se pone desenchufado y con la bomba prendida y apagada directo, sin PWM.
+El capacitor separa las dos sospechas: las escobillas rebotan y generan picos rápidos<Cita f="pololu-ruido" />, que el capacitor atenúa ahí mismo, mientras la bomba sigue tomando la misma corriente. Si no cambia nada, mirá la alimentación y la masa compartida. Se pone desenchufado y con la bomba prendida y apagada directo, sin PWM.
 
-La otra mitad, cómo sacarle la señal a lo que ya entró, está en [señales, frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).
+Lo que ya entró se trata en [señales, frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).
 
 </Formal>
