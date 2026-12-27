@@ -343,3 +343,48 @@ test('en oscuro, el botón principal deshabilitado se puede leer', async ({ page
   await expect(boton(page, 'Ver salidas')).toBeDisabled();
   await expect(boton(page, 'Ver salidas')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
+
+test.describe('el mismo problema en dos pestañas', () => {
+  const campo = (p: Page) => p.getByLabel('Una idea', { exact: true });
+  const otraPestana = async (p: Page) => {
+    const b = await p.context().newPage();
+    await abrir(b);
+    return b;
+  };
+
+  test('anotar en una no borra el borrador distinto de la otra ni le toca lo que está escribiendo', async ({ page }) => {
+    await abrir(page);
+    await campo(page).fill('la de la primera');
+    const b = await otraPestana(page);
+    await campo(b).fill('la que escribo en la segunda');
+    await boton(page, 'Anotar idea').click();
+    await expect(page.getByTestId('ideas')).toContainText('la de la primera');
+    await expect(b.getByTestId('ideas')).toContainText('la de la primera');
+    await expect(campo(b)).toHaveValue('la que escribo en la segunda');
+    await b.reload();
+    await expect(campo(b)).toHaveValue('la que escribo en la segunda');
+  });
+
+  test('lo que ya anotó una se va del campo de la otra, y no se duplica', async ({ page }) => {
+    await abrir(page);
+    await campo(page).fill('botellas con hielo');
+    const b = await otraPestana(page);
+    await expect(campo(b)).toHaveValue('botellas con hielo');
+    await boton(page, 'Anotar idea').click();
+    await expect(campo(b)).toHaveValue('');
+    await boton(b, 'Dejarlo para después').click();
+    await expect(b.getByText('Queda en pausa, con tus ideas.')).toBeVisible();
+    await expect(b.getByTestId('ideas').locator('li')).toHaveCount(1);
+  });
+
+  test('reiniciar en otra pestaña vacía un campo que solo tenía borrador', async ({ page, context }) => {
+    await abrir(page);
+    await campo(page).fill('solo borrador');
+    const otra = await context.newPage();
+    await otra.goto('ajustes/');
+    await otra.getByLabel('Escribí REINICIAR para confirmar').fill('REINICIAR');
+    await otra.getByRole('button', { name: 'Reiniciar progreso' }).click();
+    await expect(otra.getByTestId('mensaje-ajustes')).toContainText('Reinicié tu progreso');
+    await expect(campo(page)).toHaveValue('');
+  });
+});

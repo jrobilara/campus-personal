@@ -40,13 +40,25 @@ export const problemasDelTema = <P extends { data: { temas: string[] } }>(proble
   problemas.filter((p) => p.data.temas.includes(tema));
 
 // La idea a medio escribir se guarda en el acto (localStorage es síncrono) para que una recarga no la borre.
-function borradores(): Record<string, unknown> {
+function borradoresDe(json: string | null | undefined): Record<string, unknown> {
   try {
-    const x: unknown = JSON.parse(globalThis.localStorage?.getItem(CLAVE_PROBLEMAS_BORRADORES) ?? '{}');
+    const x: unknown = JSON.parse(json ?? '{}');
     return x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
   } catch {
     return {};
   }
+}
+function borradores() {
+  try {
+    return borradoresDe(globalThis.localStorage?.getItem(CLAVE_PROBLEMAS_BORRADORES));
+  } catch {
+    return {}; // almacenamiento bloqueado
+  }
+}
+/** El borrador de un problema dentro de lo guardado (o de lo que trae un evento `storage`). */
+export function borradorEn(json: string | null, slug: string): string {
+  const t = borradoresDe(json)[slug];
+  return typeof t === 'string' ? t : '';
 }
 export function leerBorradorIdea(slug: string): string {
   const t = borradores()[slug];
