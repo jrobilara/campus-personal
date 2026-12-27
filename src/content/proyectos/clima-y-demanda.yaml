@@ -292,7 +292,7 @@ pasos:
   - id: s-margen
     titulo: "Ponele margen al pronóstico y mirá si cumple"
     detalle: |-
-      `margen.py`, en la misma carpeta: saca el margen de la validación, con un ajuste que no la vio, y lo controla en la prueba. Corré `python3 margen.py region.csv`.
+      `margen.py`, junto a `clima.py`: margen de la validación, control en la prueba. Corré `python3 margen.py region.csv`.
       ```
       from math import ceil
       from pathlib import Path
@@ -316,9 +316,12 @@ pasos:
       print(f"Cumplió en prueba: {100 * ok(prueba):.0f} %")
       for m in range(1, 13):
           del_mes = [d for d in prueba if d.month == m]
+          if not del_mes:
+              print(f"  mes {m:2}: sin datos")
+              continue
           print(f"  mes {m:2}: {100 * ok(del_mes):3.0f} %")
       ```
-      Con los inventados 1, 2 y 3 dio ±674, ±768 y ±839 MW y cumplió 74, 81 y 84 % (no se corrió con los reales). No lo retoques mirando la prueba.
+      Inventados 1 a 3: ±674, ±768, ±839 MW; cumplió 74, 81, 84 % (reales sin probar). No lo retoques mirando la prueba.
     fuente: fpp-margen
 listoCuando:
   - "Con los datos inventados, el programa recupera un umbral cercano a 18 °C y pendientes cercanas a 500 y 400 MW por grado"

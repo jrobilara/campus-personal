@@ -12,8 +12,8 @@
 No abrió: Chandola y otros, "Anomaly detection: a survey" (el repositorio respondió 403; se usó Blázquez-García).
 
 ## Números inventados y cómo se calcularon
-- Consumo de luz: 48 meses inventados, escritos en el código del tema. El salto del año 5 es una continuación aparte: mismo generador (nivel, estación, ruido del 7 %, semilla 99) más 60 kWh.
-- Agua: 30 días por hora generados con semilla 3; duchas y lavarropas al azar, pérdida de 12 L/h desde el día 21.
+- Consumo de luz: 48 meses inventados, escritos en el código del tema. El salto del año 5 es una continuación aparte, publicada en el tema: mismo generador (nivel, estación, ruido del 7 %, semilla 99) más 60 kWh.
+- Agua (el generador está publicado en el tema): 30 días por hora generados con semilla 3; duchas y lavarropas al azar, pérdida de 12 L/h desde el día 21.
 - Simuladores: lecturas calculadas con `series.ts` y `datasets.ts` del repo.
 - `clima-y-demanda`: `margen.py` corrido sobre el `clima.py` publicado con datos inventados (semillas 1, 2 y 3). No se bajó la planilla de CAMMESA.
 - `termometro-con-registro`: `raros.py` corrido sobre un `datos.csv` inventado; no se probó con la placa.

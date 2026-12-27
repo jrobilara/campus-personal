@@ -54,7 +54,7 @@ Un amigo te dice "salgo y en 20 minutos estoy". Después de diez juntadas sabés
 </Analogia>
 
 <SimDatos
-  consigna="Mirá las tres líneas y elegí, para el mes 25 de cada región, entre tres pronósticos tontos: el mes 24, el mes 13 (el mismo mes del año anterior) o el promedio de los dos años. ¿En cuál región cada uno te parece peor?"
+  consigna="En cada región compará tres pronósticos tontos para el mes 25: repetir el mes 24, repetir el mes 13 (el mismo mes del año anterior) o usar el promedio de los dos años. ¿Cuál descartarías en cada una, mirando la forma de la línea?"
   dataset="ventas-mensuales"
   vistas={["lineas"]}
 />
@@ -127,7 +127,7 @@ El **error absoluto medio** (MAE, *mean absolute error*) está en la unidad que 
 
 Un **intervalo de predicción** (*prediction interval*) es un rango donde esperás que caiga el dato con una probabilidad elegida<Cita f="fpp3" loc="§5.5" />. La receta del código es simple: ordenás los errores pasados y tomás el tamaño que cubre el 80 % de ellos. El manual de Hyndman usa otras dos vías, una suponiendo errores normales y otra volviendo a sortear errores pasados (*bootstrap*)<Cita f="fpp3" loc="§5.5" />.
 
-Con 325 y ±24, para separar la plata usás la punta de arriba, 349 kWh: quedarte corto te molesta más que sobrar. Ojo: en un intervalo del 80 % queda afuera 1 de cada 5 meses, repartido entre arriba y abajo.
+Con 325 y ±24, para separar la plata usás la punta de arriba, 349 kWh: quedarte corto te molesta más que sobrar. Con pocos errores este margen es grueso: acá salió ±24 y el error siguiente de la lista ya era 38. Tomalo como un mínimo y rearmalo cuando juntes más meses. Ojo: en un intervalo del 80 % queda afuera 1 de cada 5 meses, repartido entre arriba y abajo.
 
 ### ¿Cumplió?
 
@@ -145,11 +145,28 @@ Con el último valor, el margen a cuatro meses es el doble que a uno. Con el mis
 
 ### Cuándo lo complicado no paga
 
-El "año ajustado" corrige el año anterior según cómo vinieron los últimos tres meses. Suena más inteligente y erró más: 18,9 contra 16,2 en la prueba. Una revisión de 32 trabajos no encontró ninguno donde, en el balance, la complejidad mejorara la exactitud. Ahí, "simple" quiere decir que quien usa el pronóstico entiende cómo se hizo, no que tenga pocas cuentas<Cita f="green-armstrong" />. Es el resultado de esa revisión, no una ley: probalo contra la vara en tus datos.
+El "año ajustado" corrige el año anterior según cómo vinieron los últimos tres meses. Suena más inteligente y erró más: 18,9 contra 16,2 en la prueba. Una revisión de 32 trabajos no encontró ninguno donde, en el balance, la complejidad mejorara la exactitud. Ahí, "simple" quiere decir que quien usa el pronóstico entiende cómo se hizo, no que tenga pocas cuentas<Cita f="green-armstrong" />. Con esa vara, nuestro año ajustado también es simple: que acá haya errado más es un dato de esta serie, no una confirmación de la revisión. Es el resultado de esa revisión, no una ley: probalo contra la vara en tus datos.
 
 ### Cuando cambian las reglas
 
-Pronosticar supone que la forma en que las cosas cambian va a seguir; cuanto menos se parezca el futuro al pasado, menos se puede predecir<Cita f="fpp3" loc="§1.1" />. Supongamos que el año 5 se suma una persona a la casa y el consumo sube unos 60 kWh por mes (otro dato inventado, sumado a una continuación de la serie). Con el mismo método y el mismo margen:
+Pronosticar supone que la forma en que las cosas cambian va a seguir; cuanto menos se parezca el futuro al pasado, menos se puede predecir<Cita f="fpp3" loc="§1.1" />. Supongamos que el año 5 se suma una persona a la casa y el consumo sube unos 60 kWh por mes (otra continuación inventada). Con el mismo método y el mismo margen, agregá esto al final del código:
+
+```python
+kwh5 = kwh + [389, 398, 341, 305, 295, 335,
+              392, 417, 282, 274, 280, 341]   # año 5 (inventado)
+
+for desde in (36, 48):                 # año 4 y año 5
+    e = errores(kwh5, f, desde, desde + 12)
+    aj = errores(kwh5, metodos["año ant. ajustado"], desde, desde + 12)
+    print(f"dentro {sum(abs(x) <= margen for x in e)} de 12, "
+          f"con signo {sum(e) / 12:+.0f}, "
+          f"MAE {sum(map(abs, e)) / 12:.0f} y ajustado {sum(map(abs, aj)) / 12:.0f}")
+```
+
+```text
+dentro 9 de 12, con signo -3, MAE 16 y ajustado 19
+dentro 1 de 12, con signo +66, MAE 66 y ajustado 41
+```
 
 | Año 5 | Antes del cambio (año 4) | Después (año 5) |
 |---|---|---|

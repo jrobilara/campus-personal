@@ -64,10 +64,10 @@ A la semana silenciaste la aplicación. ¿Qué tendría que haber mirado la regl
 
 Un valor no es raro solo: es raro **respecto de algo**. 120 litros en una hora a las 8 de la mañana es una ducha. 12 litros a las 3 de la mañana, todas las noches, es un caño. La primera regla miraba el tamaño de un número suelto, y el problema estaba en la hora y en la insistencia.
 
-Conviene distinguir tres casos<Cita f="blazquez" loc="§2" />:
+Acá importan dos tipos, punto y tramo, y cada uno puede ser global (frente a toda la serie) o local (frente a sus vecinos, su hora o su día)<Cita f="blazquez" loc="§2" />. Tres casos para reconocer:
 
-- **Punto**: un instante que se despega, comparado con toda la serie.
-- **Contexto** (raro local): el valor es normal en general y raro para sus vecinos, su hora o su día.
+- **Punto global**: un instante que se despega de toda la serie.
+- **Punto local** (raro por el contexto): el valor es normal en general y raro para ese momento.
 - **Tramo** (*subsequence*): varios seguidos que juntos son raros aunque ninguno lo sea por separado. La pérdida es esto.
 
 <Analogia titulo="El portero del edificio">
@@ -115,6 +115,8 @@ La alternativa usa la mediana $\tilde x$ y la **MAD** (*median absolute deviatio
 $$M_i = \frac{0{,}6745\,(x_i - \tilde x)}{\text{MAD}}$$
 
 y la recomendación de Iglewicz y Hoaglin que recoge NIST es marcar como posible atípico lo que tenga $|M_i|$ mayor que 3,5<Cita f="nist-atipicos" />. En este tema usamos ese. El corte sigue siendo una decisión que hay que justificar<Cita f="leys" />.
+
+Acá la MAD es la mediana de las distancias, sin multiplicar. Leys la define ya multiplicada por 1,4826, para que valga como un desvío si los datos son normales, y sugiere cortar en 2,5<Cita f="leys" />; la función `mad()` de R también la entrega multiplicada. Si usás esa, no apliques además el 0,6745: es la misma corrección (1/1,4826). Para pasar a límites con la MAD sin multiplicar, $|M| > 3{,}5$ equivale a salirse de mediana ± 5,19 × MAD.
 
 ```python
 from statistics import mean, median, stdev
@@ -179,6 +181,77 @@ Bajar el umbral agarra más cosas de verdad y grita más; subirlo calla y se pie
 | Lo mismo, dos noches seguidas | 9 días | Desde el día 22, sin falsos |
 
 La regla buena usa el contexto (la noche) y la persistencia. Pero la elegimos mirando estos datos: antes de confiar, hay que probarla en un mes nuevo.
+
+<Profundizar titulo="El medidor inventado, para rehacer las cuentas">
+
+Los 30 días salen de este generador con semilla fija. Cambiale la semilla o la pérdida y mirá si la regla nocturna aguanta.
+
+```python
+import random
+from statistics import mean
+
+r = random.Random(3)
+dias = []
+for d in range(30):
+    h = [0] * 24                       # litros por hora
+    for x in (7, 8):
+        h[x] += r.randint(40, 160)
+    h[13] += r.randint(20, 90)
+    for x in (20, 21, 22):
+        h[x] += r.randint(10, 130)
+    if r.random() < 0.4:               # lavarropas
+        h[r.randint(9, 18)] += r.randint(90, 130)
+    for x in range(9, 20):
+        h[x] += r.randint(0, 15)
+    if r.random() < 0.2:               # baño de noche
+        h[r.randint(1, 5)] += r.randint(5, 10)
+    if d >= 20:                        # pérdida desde el día 21
+        h = [v + 12 for v in h]
+    dias.append(h)
+
+for u in (120, 200):
+    print(f"más de {u} L:", sum(v > u for h in dias for v in h), "horas")
+alguna = [any(v > 5 for v in h[1:6]) for h in dias]   # de 1 a 6
+todas = [all(v > 5 for v in h[1:6]) for h in dias]
+dos = [a and b for a, b in zip(todas, todas[1:])]
+for nombre, marcas, ini in (("alguna", alguna, 1), ("todas", todas, 1),
+                            ("dos noches", dos, 2)):
+    d = [i + ini for i, x in enumerate(marcas) if x]
+    print(f"{nombre}: {len(d)} días, {sum(n < 21 for n in d)} falsos,",
+          "primero real el día", min(n for n in d if n >= 21))
+
+total = [sum(h) for h in dias]
+base = total[:20]
+centro = mean(base)
+rm = mean(abs(a - b) for a, b in zip(base[1:], base))
+alto, bajo = centro + 3 * rm / 1.128, centro - 3 * rm / 1.128
+print(f"centro {centro:.0f}, rango móvil {rm:.0f}, "
+      f"límites {bajo:.0f} y {alto:.0f}")
+print("días fuera:", [i + 1 for i, t in enumerate(total)
+                      if not bajo <= t <= alto])
+sin = sum(v - (12 if d >= 20 else 0) > 120
+          for d, h in enumerate(dias) for v in h)
+print("sin la pérdida, más de 120 L:", sin, "horas")
+seguidos = 0
+for i, t in enumerate(total):
+    seguidos = seguidos + 1 if t > centro else 0
+    if seguidos == 8:
+        print("8 seguidos sobre el centro: día", i + 1)
+```
+
+```text
+más de 120 L: 41 horas
+más de 200 L: 0 horas
+alguna: 13 días, 3 falsos, primero real el día 21
+todas: 10 días, 0 falsos, primero real el día 21
+dos noches: 9 días, 0 falsos, primero real el día 22
+centro 559, rango móvil 135, límites 200 y 919
+días fuera: [22, 24, 25, 29, 30]
+sin la pérdida, más de 120 L: 34 horas
+8 seguidos sobre el centro: día 24
+```
+
+</Profundizar>
 
 <Profundizar titulo="¿Y si ya lo marqué como raro?">
 

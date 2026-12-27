@@ -169,7 +169,7 @@ pasos:
   - id: s-raros
     titulo: "Buscá lo raro respecto de los vecinos y del otro sensor"
     detalle: |-
-      En la PC, junto a datos.csv. Compara cada minuto con la mediana de sus 30 vecinos, y el NTC con el digital. Marca con z modificado mayor que 3,5:
+      En la PC, junto a datos.csv. Compara cada minuto con la mediana de sus 30 vecinos, y el NTC con el digital. Marca con z modificado mayor que 3,5 y a más de 0,5 °C (el error del DS18B20; menos no se puede explicar):
       ```
       import csv, math
       from statistics import median
@@ -181,11 +181,10 @@ pasos:
       def marcar(nombre, v):
           m = median(v)
           mad = median(abs(x - m) for x in v)
-          if mad == 0:
-              return print(nombre, ": MAD 0, no sirve")
+          corte = max(3.5 * mad / 0.6745, 0.5)
           tramos = []
           for i, x in enumerate(v):
-              if abs(0.6745 * (x - m) / mad) > 3.5:
+              if abs(x - m) > corte:
                   if not tramos or i != tramos[-1][-1] + 1:
                       tramos.append([])
                   tramos[-1].append(i)
