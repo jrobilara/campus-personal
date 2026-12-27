@@ -148,6 +148,21 @@ describe('SimMaquinaEstados · unidad-systemd', () => {
     s = espera(P, ev(P, s, 'start'), 1000);
     expect(s.e.estado).toBe('active');
   });
+  it('de failed se arranca a mano sin reset-failed, y el resultado de la falla se limpia', () => {
+    let s = muere(cambiarCfg(crearSim(P), 'restart', false));
+    expect(eventoValido(P, s, 'start')).toBe(true);
+    s = espera(P, ev(P, s, 'start'), 1000);
+    expect(s.e.estado).toBe('active');
+    expect((s.e as { resultado?: unknown }).resultado).toBeNull();
+  });
+  it('con start-limit-hit, start se niega hasta reponer o hasta que pasa la ventana', () => {
+    let s = crearSim(P);
+    for (let i = 0; i < 4; i++) s = ciclo(s);
+    s = muere(s);
+    expect(eventoValido(P, s, 'start')).toBe(false);
+    expect(eventoValido(P, ev(P, s, 'reset-failed'), 'start')).toBe(true);
+    expect(eventoValido(P, espera(P, s), 'start')).toBe(true);
+  });
   it('sin el límite, 5 muertes seguidas siguen reiniciando', () => {
     let s = cambiarCfg(crearSim(P), 'limite', false);
     for (let i = 0; i < 6; i++) s = ciclo(s);

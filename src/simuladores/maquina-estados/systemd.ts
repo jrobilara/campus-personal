@@ -29,9 +29,13 @@ export function inicialSystemd(): Salida<EstadoSystemd> {
   return salida(e, [l(0, `Started ${DESCRIPCION}.`)]);
 }
 
-export function esValidoSystemd(e: EstadoSystemd, ev: string): boolean {
+export const muertesRecientes = (e: EstadoSystemd) => e.muertes.filter((m) => e.t - m < VENTANA_MS).length;
+const frenadaPorLimite = (e: EstadoSystemd) => e.resultado === 'start-limit-hit' && muertesRecientes(e) >= RAFAGA;
+
+export function esValidoSystemd(e: EstadoSystemd, ev: string, cfg: Cfg): boolean {
   switch (ev) {
-    case 'start': return e.estado === 'inactive';
+    // de `failed` también se arranca a mano; systemd solo se niega mientras dura el límite de arranques
+    case 'start': return e.estado === 'inactive' || (e.estado === 'failed' && !(cfg.limite && frenadaPorLimite(e)));
     case 'stop':
     case 'restart':
     case 'muere': return e.estado === 'active';
@@ -40,17 +44,15 @@ export function esValidoSystemd(e: EstadoSystemd, ev: string): boolean {
   }
 }
 
-export const muertesRecientes = (e: EstadoSystemd) => e.muertes.filter((m) => e.t - m < VENTANA_MS).length;
-
 export function aplicarSystemd(e0: EstadoSystemd, ev: string, cfg: Cfg): Salida<EstadoSystemd> {
-  if (!esValidoSystemd(e0, ev)) return salida(e0);
+  if (!esValidoSystemd(e0, ev, cfg)) return salida(e0);
   const cambios: Cambio[] = [];
   const log: Linea[] = [];
   const t = e0.t;
   let e = e0;
   switch (ev) {
     case 'start':
-      e = { ...ir(e, 'activating', cambios), desde: t };
+      e = { ...ir(e, 'activating', cambios), desde: t, resultado: null };
       log.push(l(t, `Starting ${DESCRIPCION}...`));
       break;
     case 'stop':
@@ -141,10 +143,11 @@ export const defSystemd: DefMaquina<EstadoSystemd> = {
       { de: 'activating', a: 'active', etiqueta: 'arrancó', curva: 14, corridaAngosta: [0, 17] },
       { de: 'active', a: 'activating', etiqueta: 'muere + Restart', curva: 14, corridaAngosta: [0, -16] },
       { de: 'active', a: 'deactivating', etiqueta: 'stop · restart', corridaAngosta: [8, 4] },
-      { de: 'deactivating', a: 'inactive', etiqueta: 'paró', corridaAngosta: [0, 43] },
+      { de: 'deactivating', a: 'inactive', etiqueta: 'paró', corrida: [0, -62], corridaAngosta: [0, -11] },
       { de: 'deactivating', a: 'activating', etiqueta: 'restart', corrida: [0, -20], corridaAngosta: [2, -20] },
       { de: 'active', a: 'failed', etiqueta: 'muere', corridaAngosta: [22, 0] },
-      { de: 'failed', a: 'inactive', etiqueta: 'reset-failed', curva: 86 },
+      { de: 'failed', a: 'inactive', etiqueta: 'reset-failed', curva: -86 },
+      { de: 'failed', a: 'activating', etiqueta: 'start', corrida: [22, 27], corridaAngosta: [18, 24] },
     ],
   },
   eventos: [
@@ -160,7 +163,7 @@ export const defSystemd: DefMaquina<EstadoSystemd> = {
   ],
   cfgInicial: { restart: true, limite: true },
   inicial: inicialSystemd,
-  esValido: (e, ev) => esValidoSystemd(e, ev),
+  esValido: (e, ev, cfg) => esValidoSystemd(e, ev, cfg),
   aplicar: aplicarSystemd,
   avanzar: (e, dt) => avanzarSystemd(e, dt),
   lecturas: (e) => [
