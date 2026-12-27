@@ -70,7 +70,7 @@ pasos:
 - id: s-falla
   titulo: Qué pasa con una falla
   detalle: |-
-    Una falla **pasajera** con recierre vuelve sola en segundos y no cuenta (solo cuentan los cortes de más de 3 minutos). Un fusible se quema aunque la falla sea pasajera. Las demoras (4 h de reparación, 1 h de maniobra, 0,5 h para ir a cerrar) son supuestas.
+    Pasajera con recierre vuelve sola y no cuenta (solo cuentan cortes de más de 3 minutos); un fusible se quema igual. 4 h de reparación, 1 h de maniobra y 0,5 h para cerrar son supuestas. Acá «enlace» es dos cosas juntas: seccionar el tramo fallado (vuelve la luz a lo de antes) y realimentar lo de después desde el otro lado. Sin enlace, el modelo no secciona.
 
     ```
     Cfg = namedtuple("Cfg", "nombre recierra enlace automatico")
@@ -80,11 +80,11 @@ pasos:
         ap, donde = que_abre(tramo, rotos)
         fuera = cuelgan(donde)
         if pasajera and ap != "fusible" and cfg.recierra:
-            return ap, {}                  # vuelve en segundos: menos de 3 min
+            return ap, {}
         if pasajera and ap != "fusible":
-            return ap, {t: 0.5 for t in fuera}      # alguien va a cerrarlo
-        horas = {t: 4.0 for t in fuera}             # cuadrilla y reparación
-        if cfg.enlace and tramo.startswith("T"):    # aislar y realimentar
+            return ap, {t: 0.5 for t in fuera}
+        horas = {t: 4.0 for t in fuera}
+        if cfg.enlace and tramo.startswith("T"):
             maniobra = 0.0 if cfg.automatico else 1.0
             for t in fuera:
                 if t != tramo and not (t.startswith("R") and RED[t][0] == tramo):
@@ -95,7 +95,7 @@ pasos:
 - id: s-semestre
   titulo: Muchos semestres
   detalle: |-
-    SAIFI son interrupciones por usuario y SAIDI horas por usuario. Cada tramo tiene chance de fallar según su largo y el 70 % de las fallas son pasajeras (supuesto). Se promedian 20 000 semestres con semilla fija para que te dé lo mismo cada vez.
+    SAIFI son interrupciones por usuario y SAIDI horas por usuario. Cada tramo tiene chance de fallar según su largo y el 70 % de las fallas son pasajeras. Cada tramo falla en promedio 0,5 veces por km y por semestre (número inventado, como el 70 %). Se promedian 20 000 semestres con semilla fija para que te dé lo mismo cada vez.
 
     ```
     def semestre(cfg, azar):
@@ -161,7 +161,7 @@ pasos:
     Al final respondé: ¿qué mejora SAIFI y qué mejora SAIDI? ¿Por qué el recierre solo mueve más la cuenta de veces que la de horas?
 - id: s-limites
   titulo: Escribí los límites
-  detalle: 'Cerrá con cinco renglones. El modelo supone que la coordinación siempre funciona, que el otro alimentador tiene capacidad de sobra para tomar la carga, que no hay dos fallas a la vez y que todos los tiempos son fijos. En la red real, el enlace necesita margen y la maniobra la define la empresa. Compará tus valores con los del informe del ENRE solo como orden de magnitud: tu barrio es inventado.'
+  detalle: 'Cerrá con cinco renglones. El modelo supone que la coordinación siempre funciona, que el otro alimentador tiene capacidad de sobra para tomar la carga, que no hay dos fallas a la vez, no modela el disparo rápido que salva fusibles, y que todos los tiempos son fijos. En la red real, el enlace necesita margen y la maniobra la define la empresa. Compará tus valores con los del informe del ENRE solo como orden de magnitud: tu barrio es inventado.'
   fuente: enre-sem59
 listoCuando:
 - El programa imprime las cuatro configuraciones con los mismos números que la salida del paso
@@ -169,7 +169,12 @@ listoCuando:
 - Escribiste qué mejora cada agregado y tres cosas que el modelo no muestra
 seguridad:
 - 'Es una simulación: no sirve para operar ni modificar ninguna red real.'
-- 'Un cable caído se trata como con tensión: alejarse y avisar a la distribuidora y a emergencias.'
+- 'Cable caído, 1: quedate lejos; como referencia, dos tramos entre postes (guía del Servicio Meteorológico de EE. UU.; no encontramos una cifra argentina).'
+- 'Cable caído, 2: tratalo como con tensión. Puede volver a energizarse solo, y la electricidad pasa por el suelo, seco o mojado.'
+- 'Cable caído, 3: no lo toques ni lo muevas con nada, tampoco con un palo o una tabla. Si alguien quedó en contacto, no lo toques.'
+- 'Cable caído, 4: llamá al 911 y a la distribuidora; al ente regulador se lo puede denunciar al 0 800 333 3000 (consultado en diciembre de 2026).'
+- 'Cable caído, 5: si cayó sobre tu auto, quedate adentro, sin tocar partes metálicas, y llamá al 911.'
+- 'Cable caído, 6, solo si se prende fuego: sacate lo suelto, saltá sin tocar a la vez auto y suelo, caé con los pies juntos y alejate arrastrándolos, sin separarlos ni levantarlos.'
 seguir:
 - 'Agregá un segundo alimentador con sus propios usuarios y un límite de capacidad: que el enlace no siempre alcance'
 - Dibujá el árbol con SVG y pintá de rojo lo que quedó sin luz
@@ -197,5 +202,17 @@ fuentes:
   edicion: '2026'
   ubicacion: §2
   url: https://www.argentina.gob.ar/sites/default/files/2018/03/informe_semestral_sobre_el_desempeno_edn_eds_sem59_230926.pdf
+- id: nws-cables
+  tipo: doc-oficial
+  autor: National Weather Service (EE. UU.)
+  titulo: Safety guidance for storm spotters
+  ubicacion: Rule Number 8, downed power lines
+  url: https://www.weather.gov/media/skywarn/NWS_ACESSafetyGuidance.pdf
+- id: esa-auto
+  tipo: doc-oficial
+  autor: Electrical Safety Authority (Ontario, Canadá)
+  titulo: Vehicle safety
+  ubicacion: If the vehicle stays in contact with a powerline
+  url: https://esasafe.com/safety/powerline-safety/vehicles/
 fechaVerificacion: 2026-12-27
 ejemplo: false

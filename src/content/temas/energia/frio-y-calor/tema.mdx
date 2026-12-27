@@ -9,54 +9,61 @@ prerrequisitos:
 nivel: intermedio
 minutos: 22
 fuentes:
-  - id: os-bombas
-    tipo: libro
-    autor: OpenStax (Urone, Hinrichs y otros)
-    titulo: College Physics 2e
-    edicion: OpenStax (versión web libre)
-    editorial: OpenStax
-    ubicacion: "§15.5, bombas de calor y heladeras"
-    url: https://openstax.org/books/college-physics-2e/pages/15-5-applications-of-thermodynamics-heat-pumps-and-refrigerators
-  - id: os-primera
-    tipo: libro
-    autor: OpenStax (Ling, Sanny, Moebs y otros)
-    titulo: University Physics Volume 2
-    edicion: OpenStax (versión web libre)
-    editorial: OpenStax
-    ubicacion: "§3.3, primera ley"
-    url: https://openstax.org/books/university-physics-volume-2/pages/3-3-first-law-of-thermodynamics
-  - id: os-heladeras
-    tipo: libro
-    autor: OpenStax (Ling, Sanny, Moebs y otros)
-    titulo: University Physics Volume 2
-    edicion: OpenStax (versión web libre)
-    editorial: OpenStax
-    ubicacion: "§4.3, heladeras y bombas de calor"
-    url: https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps
-  - id: os-segunda
-    tipo: libro
-    autor: OpenStax (Ling, Sanny, Moebs y otros)
-    titulo: University Physics Volume 2
-    edicion: OpenStax (versión web libre)
-    editorial: OpenStax
-    ubicacion: "§4.4, segunda ley (enunciado de Clausius)"
-    url: https://openstax.org/books/university-physics-volume-2/pages/4-4-statements-of-the-second-law-of-thermodynamics
-  - id: os-carnot
-    tipo: libro
-    autor: OpenStax (Ling, Sanny, Moebs y otros)
-    titulo: University Physics Volume 2
-    edicion: OpenStax (versión web libre)
-    editorial: OpenStax
-    ubicacion: "§4.5, ciclo de Carnot"
-    url: https://openstax.org/books/university-physics-volume-2/pages/4-5-the-carnot-cycle
-  - id: os-conduccion
-    tipo: libro
-    autor: OpenStax (Ling, Sanny, Moebs y otros)
-    titulo: University Physics Volume 2
-    edicion: OpenStax (versión web libre)
-    editorial: OpenStax
-    ubicacion: "§1.6, conducción y Tabla 1.5"
-    url: https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer
+  - id: mit-primera
+    tipo: curso-abierto
+    autor: "MIT, curso 16.Unified"
+    titulo: "Thermodynamics and Propulsion (apuntes)"
+    ubicacion: "§2.1, primera ley y signos"
+    url: https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node15.html
+    academica: true
+  - id: mit-segunda
+    tipo: curso-abierto
+    autor: "MIT, curso 16.Unified"
+    titulo: "Thermodynamics and Propulsion (apuntes)"
+    ubicacion: "§5.1, enunciado de Clausius"
+    url: https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node37.html
+    academica: true
+  - id: mit-ciclo
+    tipo: curso-abierto
+    autor: "MIT, curso 16.Unified"
+    titulo: "Thermodynamics and Propulsion (apuntes)"
+    ubicacion: "§3.4, heladeras y bombas de calor"
+    url: https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node25.html
+    academica: true
+  - id: mit-conduccion
+    tipo: curso-abierto
+    autor: "MIT, curso 16.Unified"
+    titulo: "Thermodynamics and Propulsion (apuntes)"
+    ubicacion: "§16.3, conducción en una placa plana"
+    url: https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node117.html
+    academica: true
+  - id: purdue-ciclo
+    tipo: curso-abierto
+    autor: "C. Wassgren, Purdue University"
+    titulo: "Notes on Thermodynamics, curso ME 200"
+    edicion: "2021"
+    ubicacion: "§3.8.3, ciclos de compresión de vapor"
+    url: https://engineering.purdue.edu/~wassgren/teaching/ME20000/NotesAndReading/Lec35_Reading_Wassgren.pdf
+    academica: true
+  - id: nist-pur
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "Cryogenic material properties: Polyurethane"
+    ubicacion: "curvas de conductividad térmica"
+    url: https://trc.nist.gov/cryogenics/materials/Polyurethane/polyurethanerev.html
+  - id: nist-kelvin
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SI Units: Temperature"
+    ubicacion: "relación entre Celsius y kelvin"
+    url: https://www.nist.gov/pml/owm/si-units-temperature
+  - id: cdc-comida
+    tipo: doc-oficial
+    autor: "Centers for Disease Control and Prevention (CDC)"
+    titulo: "Preventing Food Poisoning"
+    edicion: "24 de noviembre de 2025"
+    ubicacion: "Refrigerate food promptly"
+    url: https://www.cdc.gov/food-safety/prevention/index.html
   - id: psu-eer
     tipo: curso-abierto
     autor: "Penn State, curso EGEE 102"
@@ -94,8 +101,8 @@ El aire no **fabrica** frío: **saca calor** de la pieza y lo tira afuera. Mudar
 
 Dos reglas, sin fórmulas:
 
-1. **El calor va solo de lo caliente a lo frío.** Para llevarlo al revés hay que pagar trabajo (**segunda ley**)<Cita f="os-segunda" />.
-2. **La energía se conserva** (**primera ley**): afuera sale el calor que sacaste de adentro **más** la electricidad que gastaste<Cita f="os-heladeras" />.
+1. **El calor va solo de lo caliente a lo frío.** Para llevarlo al revés hay que pagar trabajo (**segunda ley**)<Cita f="mit-segunda" />.
+2. **La energía se conserva** (**primera ley**): afuera sale el calor que sacaste de adentro **más** la electricidad que gastaste<Cita f="mit-ciclo" />.
 
 En el caso: 3000 W salen de la pieza, 900 W entran por el enchufe y por la unidad de afuera salen 3900 W. La cuenta cierra.
 
@@ -105,13 +112,13 @@ Sacar agua de un sótano no la crea ni la destruye: la subís hasta la calle, y 
 
 </Analogia>
 
-El mismo aparato, mirado desde afuera, calienta: una **bomba de calor** (*heat pump*) es un aire puesto al revés<Cita f="os-bombas" />. La heladera también: saca calor de la comida y lo larga por atrás<Cita f="os-heladeras" />.
+El mismo aparato, mirado desde afuera, calienta: una **bomba de calor** (*heat pump*) es un aire puesto al revés<Cita f="mit-ciclo" />. La heladera también: saca calor de la comida y lo larga por atrás<Cita f="mit-ciclo" />.
 
 Sin luz, la heladera se calienta de a poco: la diferencia con la cocina se achica rápido al principio y más lento después. Ese dibujo es el mismo de un capacitor que se carga:
 
 <SimTransitorio modo="rc" consigna="Con «Carga», mirá cuánto sube en 1τ. Duplicá la resistencia (mejor aislación): ¿cuánto tarda ahora en llegar al 63 %?" tension={12} resistencia={10000} capacidadUf={100} />
 
-Traducción: la tensión es la diferencia de temperatura, la resistencia es la aislación y la capacidad es cuánta "inercia térmica" hay adentro. La analogía deja de valer con la puerta abierta (el aire se cambia de golpe) y con hielo adentro (mientras se derrite, la temperatura casi no se mueve).
+Traducción, con el compresor parado: la tensión de la fuente es la temperatura de la cocina, la tensión del capacitor es la de adentro y lo que falta para llegar (fuente menos capacitor) es la diferencia; la resistencia es la aislación y la capacidad, la inercia térmica. El cero del gráfico es la temperatura fría de arranque. La analogía deja de valer con la puerta abierta (el aire se cambia de golpe) y con hielo adentro (mientras se derrite, la temperatura casi no se mueve).
 
 </Intuicion>
 
@@ -119,15 +126,15 @@ Traducción: la tensión es la diferencia de temperatura, la resistencia es la a
 
 ### La primera ley en una heladera
 
-La primera ley dice que la energía interna $U$ cambia en lo que entra como calor ($Q$) menos lo que sale como trabajo ($W$): $\Delta U = Q - W$, con $Q$ positivo si entra calor y $W$ positivo si el sistema hace trabajo<Cita f="os-primera" />. El refrigerante da vueltas y vuelve al mismo estado, así que en un ciclo $\Delta U = 0$. Con todos los valores en positivo:
+La primera ley dice que la energía interna $U$ cambia en lo que entra como calor ($Q$) menos lo que sale como trabajo ($W$): $\Delta U = Q - W$, con $Q$ positivo si entra calor y $W$ positivo si el sistema hace trabajo<Cita f="mit-primera" />. El refrigerante da vueltas y vuelve al mismo estado, así que en un ciclo $\Delta U = 0$. Con todos los valores en positivo:
 
 $$Q_h = Q_c + W$$
 
-$Q_c$ es el calor que se saca del lado frío, $Q_h$ el que se entrega al caliente y $W$ el trabajo que ponés<Cita f="os-heladeras" />.
+$Q_c$ es el calor que se saca del lado frío, $Q_h$ el que se entrega al caliente y $W$ el trabajo que ponés<Cita f="mit-ciclo" />.
 
 ### El ciclo de compresión, en cuatro piezas
 
-Un fluido (**refrigerante**) recorre este circuito<Cita f="os-bombas" />:
+Un fluido (**refrigerante**) recorre este circuito<Cita f="purdue-ciclo" />:
 
 1. **Evaporador** (adentro): el fluido está muy frío, toma calor y se evapora.
 2. **Compresor**: lo comprime y sube su presión y su temperatura. Acá se gasta la electricidad.
@@ -138,35 +145,35 @@ El circuito **no se abre**: hay gas a presión y, además, capacitores que puede
 
 ### COP, EER y el tope de Carnot
 
-El **coeficiente de desempeño** (COP, *coefficient of performance*) es lo que sacás sobre lo que pagás<Cita f="os-heladeras" />:
+El **coeficiente de desempeño** (COP, *coefficient of performance*) es lo que sacás sobre lo que pagás<Cita f="mit-ciclo" />:
 
 $$\text{COP}_{\text{frío}} = \frac{Q_c}{W} \qquad \text{COP}_{\text{calor}} = \frac{Q_h}{W} = \text{COP}_{\text{frío}} + 1$$
 
 El aire del caso tiene COP 3000 / 900 = **3,33**. Que sea mayor que 1 no es energía gratis: el resto es calor que ya estaba en la pieza. El **EER** es lo mismo pero en BTU/h por watt<Cita f="psu-eer" />; como 1 W son unos 3,41 BTU/h, este equipo tiene un EER cercano a 11,4.
 
-El mejor COP posible lo da un ciclo ideal de Carnot. Con las temperaturas en **kelvin** ($K = °C + 273{,}15$)<Cita f="os-carnot" />:
+El mejor COP posible lo da un ciclo ideal de Carnot. Con las temperaturas en **kelvin** ($K = °C + 273{,}15$)<Cita f="nist-kelvin" /><Cita f="mit-ciclo" />:
 
 $$\text{COP}_{\text{frío, máx}} = \frac{T_c}{T_h - T_c}$$
 
-Los dos $T$ son las del fluido que intercambia, no solo las de la pieza. Supongamos evaporador a 7 °C y condensador a 50 °C: $280{,}15 / 43 = $ **6,5**. El equipo real, 3,33, queda muy abajo: hay fricción, motor, ventiladores y saltos de temperatura en cada serpentín. Si metés Celsius en la fórmula (7 / 43 = 0,16) la cuenta no significa nada.
+Entre una pieza a 24 °C y una calle a 34 °C el máximo teórico es $297{,}15 / 10 \approx$ **30**. Pero para que el calor cruce los serpentines, el fluido tiene que estar más frío que la pieza y más caliente que la calle<Cita f="purdue-ciclo" />. Con evaporador a 7 °C y condensador a 50 °C, el tope baja a $280{,}15 / 43 =$ **6,5**. El equipo real, 3,33, queda muy abajo: hay fricción, motor, ventiladores y saltos de temperatura en cada serpentín. Si metés Celsius en la fórmula (7 / 43 = 0,16) la cuenta no significa nada.
 
-Cuanto más calor hace afuera, más alto queda el condensador y **más chico el tope**: con 60 °C baja a 5,3. Lo mismo del otro lado: una bomba de calor rinde peor cuanto más frío está afuera<Cita f="os-bombas" />. Los equipos reales andan, según ese libro, en un COP de 2 a 4 para calefacción<Cita f="os-bombas" />.
+Cuanto más calor hace afuera, más alto queda el condensador y **más chico el tope**: con 60 °C baja a 5,3. Lo mismo del otro lado: una bomba de calor rinde peor cuanto más frío está afuera<Cita f="purdue-ciclo" />.
 
 ### Bomba de calor contra estufa eléctrica
 
-Una estufa de resistencia entrega, como mucho, 1 J de calor por cada 1 J eléctrico<Cita f="os-carnot" />. Una bomba de calor con COP 3 entrega 3 J: para la misma calefacción gasta un tercio, es decir dos tercios menos. Que convenga en plata depende del precio de la luz, del gas y del equipo<Cita f="os-bombas" />.
+Una estufa de resistencia entrega, como mucho, 1 J de calor por cada 1 J eléctrico, por la primera ley<Cita f="mit-primera" />. Una bomba de calor con COP 3 entrega 3 J: para la misma calefacción gasta un tercio, es decir dos tercios menos. Que convenga en plata depende del precio de la luz, del gas y del equipo.
 
 ### Aislar, pérdidas y UA·ΔT
 
-El calor que se mete por las paredes es, en régimen, $P = UA \cdot \Delta T$, donde $UA$ (W/K) junta conductividad, superficie y espesor<Cita f="os-conduccion" />. Ejemplo con números supuestos: una heladera con 4 m² de superficie y 5 cm de espuma ($k = 0{,}035$ W/m·K<Cita f="os-conduccion" loc="Tabla 1.5" />) tiene $UA = 0{,}035 \cdot 4 / 0{,}05 = 2{,}8$ W/K. Con 30 °C afuera y 4 °C adentro, entran unos 73 W. Con COP 1,5 eso pide unos 49 W de promedio, más lo que se cuela por el burlete y las aperturas.
+El calor que se mete por las paredes es, en régimen, $P = UA \cdot \Delta T$, donde $UA$ (W/K) junta conductividad, superficie y espesor<Cita f="mit-conduccion" />. Ejemplo: 4 m² de superficie y 5 cm de espuma (números supuestos) y $k = 0{,}026$ W/m·K, el valor de la curva del NIST para un poliuretano de 64 kg/m³ a 290 K (según gas y densidad va de 0,022 a 0,039)<Cita f="nist-pur" />. Da $UA = 0{,}026 \cdot 4 / 0{,}05 \approx 2{,}1$ W/K. Con 30 °C afuera y 4 °C adentro, entran unos 54 W. Con COP 1,5 eso pide unos 36 W de promedio, más lo que se cuela por el burlete y las aperturas.
 
 ### Termostato e inverter
 
-El **termostato** prende y apaga: la heladera enfría hasta un valor, corta, se calienta por las pérdidas y vuelve a arrancar (es el ciclo que se ve con un sensor). Un equipo de velocidad fija no puede ir "más fuerte": bajar el aire a 18 °C **no enfría la pieza más rápido**, solo lo deja andar más tiempo. La Secretaría de Energía recomienda 24 °C en verano<Cita f="ar-aire" />. Un **inverter** sí cambia la velocidad del compresor, lo que evita arranques y mantiene la temperatura<Cita f="ar-aire" />; la guía oficial de 2024 habla de hasta 60 % de ahorro en calefacción con un split inverter de clase A o mejor<Cita f="ar-guia" />. Es un máximo de una publicación, no una garantía para tu casa.
+El **termostato** prende y apaga: la heladera enfría hasta un valor, corta, se calienta por las pérdidas y vuelve a arrancar (es el ciclo que se ve con un sensor). Con compresor de velocidad fija, bajar el aire a 18 °C **no enfría la pieza más rápido**, solo lo deja andar más tiempo (oficio). La Secretaría de Energía recomienda 24 °C en verano<Cita f="ar-aire" />. Un **inverter** sí cambia la velocidad del compresor, lo que evita arranques y mantiene la temperatura<Cita f="ar-aire" />. Puede ir más rápido cuando está lejos del valor pedido; aun así, pedir 18 en vez de 24 no asegura llegar antes a 24, y si no lo subís sigue enfriando hasta 18 (oficio). Además, la guía oficial de 2024 habla de hasta 60 % de ahorro en calefacción con un split inverter de clase A o mejor<Cita f="ar-guia" />. Es un máximo de una publicación, no una garantía para tu casa.
 
 ### Dos mitos de cocina
 
-- **"Abrir la heladera enfría la pieza."** No: el calor que saca del interior lo devuelve atrás, sumando la electricidad del compresor. Con la puerta abierta la cocina se calienta (deducción de la primera ley<Cita f="os-heladeras" />). Con un aire sirve porque la unidad caliente está **afuera**.
-- **"Meter comida caliente no cambia nada."** Le suma calor que hay que sacar. La guía oficial pide no guardar alimentos calientes o tibios, abrir poco y revisar el burlete<Cita f="ar-guia" />. No dejes enfriar de más la comida sobre la mesada: es una regla de seguridad de alimentos, que la tenés en el problema de la heladera sin luz.
+- **"Abrir la heladera enfría la pieza."** No: el calor que saca del interior lo devuelve atrás, sumando la electricidad del compresor. Con la puerta abierta la cocina se calienta (deducción de la primera ley<Cita f="mit-ciclo" />). Con un aire sirve porque la unidad caliente está **afuera**.
+- **"Meter comida caliente no cambia nada."** Le suma calor que hay que sacar. La guía oficial pide no guardar alimentos calientes o tibios, abrir poco y revisar el burlete<Cita f="ar-guia" />. Eso no quiere decir dejar la comida afuera: las sobras van a la heladera antes de las 2 horas; en porciones chicas y playas pueden entrar todavía calientes<Cita f="cdc-comida" />.
 
 </Formal>
