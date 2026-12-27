@@ -48,3 +48,18 @@ Sobre `b31bbc4` (2026-12-25). Rearmado desde carpeta vacía: inventado (semilla 
 - H3 **cerrado**: `2026-01-01` sale con «Fecha que no entiendo».
 
 Estado del tema: APROBADO · 0 abiertos
+
+## Ampliación tramo 3: paso `s-margen` (`c69724f`, 2026-12-27)
+
+Verificador distinto del autor. Armé `inventar.py`, `clima.py` y `margen.py` extrayendo los bloques del YAML y los corrí con las semillas 1, 2 y 3, y con una copia con el formato de la planilla (filas de título, `;`, coma decimal, BOM). **No bajé la planilla de CAMMESA**: con datos reales `s-margen` queda sin correr, como dice el propio paso. FPP3 §5.5 leído en el original. Contra `origin/main`, el único id nuevo es `s-margen`; ningún id publicado cambió ni se movió.
+
+| Qué | Resultado |
+|---|---|
+| Corre con la salida de los pasos anteriores (`leer`, `partir`, `predecir`) | ✅ |
+| ±674, ±768, ±839 MW y 74, 81, 84 % | ✅ idéntico |
+| El tema `pronosticar-con-margen` se usa de verdad | ✅ margen empírico y cobertura |
+| Planilla con un mes sin datos dentro de la prueba | ❌ M1 |
+
+**M1 (menor): si a un mes de la prueba no le quedan días, `margen.py` muere con `ZeroDivisionError`.** `leer` descarta filas sin temperatura y el paso `s-exportar` avisa que la planilla las trae. Lo reproduje borrando la temperatura de un junio. Corrección en el bucle: después de `del_mes = [...]`, agregar `if not del_mes:`, `print(f"  mes {m:2}: sin datos")` y `continue`.
+
+Estado del tema: CON HALLAZGOS · 1 abiertos

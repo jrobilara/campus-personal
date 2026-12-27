@@ -47,3 +47,18 @@ Estado del proyecto: OBSERVADO (0 graves, 0 medios, 1 menor abierto)
 H8: aplicado con el texto exacto del verificador.
 
 Estado del proyecto: APROBADO · 0 abiertos
+
+## Ampliación tramo 3: paso `s-raros` (`c69724f`, 2026-12-27)
+
+Verificador distinto del autor. Extraje `raros.py` y `huecos.py` del YAML y los corrí sobre `datos.csv` inventados con el formato de `s-programa-3` (48 h, DS18B20 en pasos de 0,0625 °C, un salto de 1 minuto y 45 minutos corridos). No se probó con la placa. NIST §1.3.5.17 leído en el original. Contra `origin/main`, el único id nuevo es `s-raros`.
+
+| Qué | Resultado |
+|---|---|
+| El script lee el archivo que produce el proyecto | ✅ |
+| "Seguir": salto en las dos listas, corrimiento solo en la del digital | ✅ |
+| El tema `detectar-lo-raro` se usa de verdad | ✅ |
+| Qué marca con ruido normal | ❌ M1 |
+
+**M1 (medio): marca ruido de 0,1 °C como raro y "Está listo cuando" obliga a explicarlo.** La MAD de estos datos es de 0,02 a 0,03 °C, así que el corte de 3,5 cae cerca de 0,1 °C, muy por debajo del ±0,5 °C propio del DS18B20. En mi corrida con un salto y un corrimiento plantados, "salto" dio 8 tramos (uno real) y en otra, con menos oscilación diaria, 21; varios duran 2 a 10 minutos. Con un sensor muy quieto da además "MAD 0, no sirve" y no revisa nada. Corrección (probada: deja solo lo plantado, y 0 tramos sin fallas): cambiar el `if mad == 0` y su `return` por `corte = max(3.5 * mad / 0.6745, 0.5)`, y la condición por `if abs(x - m) > corte:`. En el texto: "Marca con z modificado mayor que 3,5 y además a más de 0,5 °C, el error propio del DS18B20: diferencias menores no se pueden explicar con estos sensores".
+
+Estado del tema: CON HALLAZGOS · 1 abiertos
