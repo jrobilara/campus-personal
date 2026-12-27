@@ -1,0 +1,177 @@
+---
+titulo: "¿Fue por eso o fue casualidad?"
+area: analisis-datos
+orden: 8
+resumen: "Antes de atribuirle una mejora a lo que cambiaste: qué habría pasado sin el cambio, las trampas que fabrican efectos y cómo probarlo vos con orden al azar."
+materias:
+  - carrera: ing-informatica
+    codigo: "3656"
+    nombre: Estadística Aplicada
+prerrequisitos:
+  - analisis-datos/regresion-y-causalidad
+  - probabilidad-estadistica/pruebas-de-hipotesis-ab
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: levin-causal
+    tipo: curso-abierto
+    autor: Keith Levin, University of Wisconsin-Madison
+    titulo: "STAT 340, Lecture 11: causal inference"
+    edicion: noviembre de 2022
+    url: https://pages.stat.wisc.edu/~kdlevin/teaching/Fall2022/STAT340/lecs/L11_causal.html
+    ubicacion: contrafácticos, confusión, causa inversa, asignación al azar, experimentos naturales y diferencias en diferencias
+    academica: true
+  - id: lane-regresion
+    tipo: libro
+    autor: David M. Lane (ed.), Rice University
+    titulo: "Online Statistics Education: An Interactive Multimedia Course of Study"
+    edicion: en línea, dominio público
+    url: https://onlinestatbook.com/2/regression/regression_toward_mean.html
+    ubicacion: capítulo de regresión, "Regression Toward the Mean"
+  - id: cameron-did
+    tipo: curso-abierto
+    autor: A. Colin Cameron, University of California, Davis
+    titulo: "Introduction to Causal Methods: Differences in Differences"
+    edicion: noviembre de 2024
+    url: https://cameron.econ.ucdavis.edu/causal/tr_dind.pdf
+    ubicacion: diapositivas sobre dos períodos y tendencias paralelas
+    academica: true
+  - id: gelman-loken
+    tipo: articulo
+    autor: Andrew Gelman y Eric Loken
+    titulo: "The garden of forking paths: Why multiple comparisons can be a problem, even when there is no fishing expedition or p-hacking"
+    edicion: manuscrito no publicado, Columbia University, noviembre de 2013
+    url: https://sites.stat.columbia.edu/gelman/research/unpublished/p_hacking.pdf
+    ubicacion: resumen y §1
+  - id: nist-bloques
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, Randomized block designs"
+    url: https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm
+    ubicacion: §5.3.3.2
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Moviste el router y anda mejor">
+
+Lunes a la noche. Hartos de que la videollamada se corte, movés el router del piso al estante. Probás: **47 Mbps**, cuando venías midiendo alrededor de 30. Toda la semana anda bien y lo contás como victoria.
+
+El sábado te enterás de que los vecinos del piso de arriba y del de al lado se fueron de vacaciones justo ese lunes. Sus redes usaban el mismo aire que la tuya.
+
+¿Fue el estante o fueron los vecinos? ¿Y qué habría marcado tu test esa semana si el router se quedaba en el piso?
+
+</CasoReal>
+
+<Intuicion>
+
+"Funcionó" quiere decir: con el cambio pasó algo distinto de lo que **habría pasado sin el cambio**. Ese mundo sin cambio es el contrafáctico (*counterfactual*) y no lo podés observar: hiciste una de las dos cosas<Cita f="levin-causal" />. Todo el oficio es conseguir un buen reemplazo de lo que no viste.
+
+<Analogia titulo="La receta con un ingrediente nuevo">
+
+Le pusiste comino a la salsa y salió rica. Para saber si fue el comino necesitás la misma salsa, el mismo día, los mismos tomates, sin comino. Si la comparás con la del mes pasado, cambiaron el comino, los tomates y tu hambre.
+
+</Analogia>
+
+Antes de mirar causas, mirá cuánto se mueven las cosas solas, sin que hayas tocado nada.
+
+<SimInferencia
+  modo="ab"
+  tasaA={0.1}
+  tasaB={0.1}
+  nPorGrupo={100}
+  consigna="Acá A y B son idénticos: no cambiaste nada. Con 100 casos por grupo, apretá 'Correr 1 experimento' diez veces y anotá la diferencia observada. ¿Cuántas veces 'gana' B por 3 puntos o más? Después subí a 5.000 por grupo y repetí."
+/>
+
+Lo que hay que notar: con pocos casos la diferencia salta para los dos lados sin que exista ningún efecto; con 100 por grupo y una tasa de 10 %, el desvío de la diferencia ronda 4 puntos. Con muchos casos se achica, pero nunca es exactamente cero.
+
+Y hay trampas que fabrican efectos aunque midas muchísimo:
+
+- **Confusión**: algo que movés junto con tu cambio también mueve el resultado. Los vecinos, el horario, el clima<Cita f="levin-causal" />.
+- **Causa inversa**: el resultado provoca el "tratamiento". No es que la antena nueva empeore la señal; la compraste porque la señal era mala<Cita f="levin-causal" />.
+- **Selección**: quién recibe el cambio depende de cosas que afectan el resultado. Si solo actualizan la app los que tienen teléfono nuevo, "la app nueva anda más rápido" puede ser el teléfono<Cita f="levin-causal" />.
+
+<Ojo>
+
+**Regresión a la media** (*regression to the mean*): si elegís actuar cuando algo anda muy mal, lo más probable es que la próxima medición sea mejor aunque no hayas hecho nada, porque parte de ese "muy mal" fue mala suerte<Cita f="lane-regresion" />. Llamaste al soporte justo el peor día; al día siguiente mejoró. ¿Gracias al soporte?
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Verlo pasar en una simulación
+
+Diez mil mediciones de una conexión que siempre es de 50 Mbps más ruido. "Arreglamos" (sin hacer nada) solo cuando mide menos de 40:
+
+```python
+import random, statistics as st
+random.seed(7)
+mal, despues = [], []
+for _ in range(10000):
+    antes = random.gauss(50, 8)
+    if antes < 40:                      # solo "arreglás" cuando anda mal
+        mal.append(antes)
+        despues.append(random.gauss(50, 8))   # y no hiciste nada
+print(len(mal), round(st.mean(mal), 1), round(st.mean(despues), 1))
+```
+
+```text
+1024 36.0 49.9
+```
+
+De 36 a 49,9 Mbps sin tocar nada. Por eso, "mejoró después, entonces fue por eso" no alcanza<Cita f="lane-regresion" />.
+
+### Grupo de comparación y azar
+
+Si vos decidís quién recibe el cambio, pueden colarse diferencias. Si lo decide el azar, las diferencias que no controlás se reparten entre los grupos sin un patrón a favor de ninguno, y una diferencia mayor que la que da el azar se le puede atribuir al cambio<Cita f="levin-causal" />. Para saber cuánto da el azar están las pruebas de hipótesis, que ya viste.
+
+### Antes y después, con un control
+
+A veces no se puede sortear. Entonces buscá algo que haya vivido lo mismo que vos **salvo el cambio**. Diferencias en diferencias (*differences-in-differences*): el cambio del grupo tratado menos el cambio del control<Cita f="cameron-did" />.
+
+$$\text{efecto} = (T_{después} - T_{antes}) - (C_{después} - C_{antes})$$
+
+Con el router (números inventados): el Wi-Fi pasó de 30 a 47 Mbps. La computadora conectada **por cable**, a la que el estante no le cambia nada, pasó de 90 a 98 (menos gente en la cuadra, proveedor menos cargado). Si sin el cambio los dos habrían subido lo mismo en Mbps, el efecto es $(47-30) - (98-90) = 9$ Mbps, no 17. Con velocidades tan distintas es un supuesto discutible: comparando en porcentaje el número sale distinto.
+
+La condición para creerle es la de **tendencias paralelas**: sin el cambio, tratado y control habrían evolucionado igual<Cita f="cameron-did" />. No se puede demostrar; se puede mirar si venían paralelos antes. Acá además el cable no sufre la interferencia de las redes vecinas, así que los vecinos quedan sin controlar: tu control tiene un agujero, y decirlo es parte de la respuesta.
+
+### Probar en vos mismo, alternando al azar
+
+Si el cambio se puede poner y sacar (el router, la posición de la silla, apagar una extensión), hacé varias rondas. En cada ronda medís las dos condiciones seguidas y sorteás cuál va primero. Las dos comparten el día, el clima y los vecinos (un **bloque**), y el orden al azar se ocupa de lo que no viste: en el manual de NIST la regla es bloquear lo que puedas y sortear el resto<Cita f="nist-bloques" />.
+
+```python
+import random
+random.seed(2026)
+for dia in range(1, 7):
+    orden = ["A", "B"]
+    random.shuffle(orden)
+    print(f"día {dia}: {orden[0]} y después {orden[1]}")
+```
+
+```text
+día 1: B y después A
+día 2: A y después B
+día 3: B y después A
+día 4: B y después A
+día 5: A y después B
+día 6: A y después B
+```
+
+Sirve cuando el efecto aparece rápido y se va al sacar el cambio. Si deja rastro (un entrenamiento, un remedio), la segunda condición hereda la primera y la comparación se ensucia; las pruebas con salud son con tu médico.
+
+### Cuando no se puede experimentar
+
+A veces quedan los experimentos naturales: algo externo, parecido a un sorteo, expone a unos y no a otros<Cita f="levin-causal" />. Si tampoco hay, podés decir menos, y decirlo así es correcto: "desde el cambio mejoró; no descarto los vecinos; lo apoyaría que volviera a empeorar al bajar el router". Ayuda preguntar: ¿el cambio fue antes que la mejora?, ¿hay un mecanismo razonable?, ¿más cambio da más efecto?, ¿al sacarlo vuelve atrás?
+
+### Elegí qué vas a mirar antes de mirar
+
+Si medís velocidad de bajada, de subida, ping y cortes, a tres horas distintas, y después contás "la que mejoró", casi siempre vas a encontrar una. Aun sin trampa, decidir el análisis **después** de ver los datos multiplica las oportunidades de hallar algo por azar<Cita f="gelman-loken" loc="resumen y §1" />. Anotá antes: qué métrica, cuántas rondas y qué diferencia te haría cambiar algo.
+
+<Profundizar titulo="Controlar de más también se equivoca">
+
+"Sumo todas las variables al modelo y listo" no es una receta. Algunas, si las controlás, borran justo el efecto que querías medir, o inventan una relación que no existía; cuáles conviene controlar sale de entender cómo se conectan las causas, no de los datos. El tema de regresión lo desarrolla con el dibujo causal. El azar evita tener que acertar esa lista<Cita f="levin-causal" />.
+
+</Profundizar>
+
+</Formal>

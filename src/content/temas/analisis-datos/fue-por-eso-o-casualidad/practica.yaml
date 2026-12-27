@@ -1,0 +1,157 @@
+# Simulaciones corridas con Python 3.12 (stdlib): regresión a la media (semilla 7) y sorteo de orden (semilla 2026). Los demás números son inventados.
+tarjetas:
+  - id: t-contrafactico
+    frente: ¿Qué es el contrafáctico de un cambio que hiciste?
+    dorso: Lo que habría pasado si no lo hacías, que no se puede observar.
+    fuente: levin-causal
+  - id: t-confusion
+    frente: ¿Qué es un factor de confusión en "moví el router y mejoró"?
+    dorso: Algo que cambió junto con el router y también afecta la velocidad, como los vecinos.
+    fuente: levin-causal
+  - id: t-causa-inversa
+    frente: Las casas con repetidor tienen peor señal. ¿Qué otra explicación hay además de "el repetidor empeora"?
+    dorso: Causa inversa, porque se compra repetidor donde la señal ya era mala.
+    fuente: levin-causal
+  - id: t-regresion-media
+    frente: ¿Por qué algo suele mejorar después de que intervenís en su peor momento?
+    dorso: Porque parte de ese mal momento fue azar y la siguiente medición tiende al valor habitual.
+    fuente: lane-regresion
+  - id: t-azar-que-hace
+    frente: ¿Qué consigue sortear quién recibe el cambio?
+    dorso: Que las diferencias que no controlás se repartan sin favorecer sistemáticamente a ningún grupo.
+    fuente: levin-causal
+  - id: t-did-cuenta
+    frente: ¿Qué se resta en diferencias en diferencias?
+    dorso: Al cambio del tratado, el cambio del control en el mismo período.
+    fuente: cameron-did
+  - id: t-paralelas
+    frente: ¿Qué supone diferencias en diferencias sobre el control?
+    dorso: Que sin el cambio, tratado y control habrían evolucionado igual.
+    fuente: cameron-did
+  - id: t-bloque
+    frente: ¿Para qué medís las dos condiciones el mismo día, en orden sorteado?
+    dorso: Para que compartan las condiciones del día y el orden no favorezca siempre a la misma.
+    fuente: nist-bloques
+  - id: t-elegir-antes
+    frente: ¿Por qué anotar la métrica antes de mirar los datos?
+    dorso: Para no quedarte con la que mejoró por azar entre muchas posibles.
+    fuente: gelman-loken
+
+ejercicios:
+  - id: e-did-numerico
+    tipo: numerico
+    enunciado: |
+      Cambiaste la forma de estudiar. Tus notas pasaron de 5,5 a 7,5 de un cuatrimestre al otro. El promedio del curso, que no cambió nada, pasó de 6,0 a 6,8. Con diferencias en diferencias, ¿cuántos puntos le atribuís al cambio?
+    respuesta: 1.2
+    tolerancia:
+      absoluta: 0.01
+    unidad: puntos
+    explicacion: |
+      $(7{,}5 - 5{,}5) - (6{,}8 - 6{,}0) = 2{,}0 - 0{,}8 = 1{,}2$. Vale solo si sin el cambio habrías subido como el curso.
+    erroresComunes:
+      - valor: 2
+        explicacion: Es el antes y después sin control; incluye lo que subió todo el curso.
+      - valor: 0.7
+        explicacion: Restaste al final (7,5 − 6,8). Eso compara niveles, no cambios.
+    fuente: cameron-did
+  - id: e-que-trampa
+    tipo: emparejar
+    enunciado: Uní cada historia con la trampa principal que tiene.
+    pares:
+      - { izquierda: "Fue mi peor noche en meses, tomé un té y la siguiente dormí mejor.", derecha: Regresión a la media }
+      - { izquierda: "La encuesta la contestan solo quienes siguen siendo clientes, y da muy bien.", derecha: Selección }
+      - { izquierda: "Cambié la lamparita en marzo y la luz bajó; en marzo también se apagó el aire.", derecha: Confusión }
+      - { izquierda: "Las casas con matafuegos tuvieron más incendios: los compraron después.", derecha: Causa inversa }
+    explicacion: Las cuatro tienen un antes y después que parece causal y no lo demuestra.
+    fuente: levin-causal
+  - id: e-orden-prueba-casera
+    tipo: ordenar
+    enunciado: Querés probar si poner el router en el estante mejora la velocidad. Ordená los pasos.
+    pasos:
+      - Escribir qué vas a medir, cuántas rondas harás y qué diferencia te haría dejarlo arriba.
+      - Sortear para cada ronda qué posición va primero.
+      - Medir las dos posiciones en cada ronda, en el orden sorteado, y anotar todo.
+      - Calcular la diferencia de cada ronda y ver cuánto varía entre rondas.
+      - Comparar contra la regla escrita al principio y decidir.
+    explicacion: La regla va antes para que no la acomodes al resultado; las diferencias se calculan por ronda porque cada ronda es un bloque.
+    fuente: nist-bloques
+  - id: e-que-mas-fuerte
+    tipo: opcion-multiple
+    enunciado: ¿Cuál de estos diseños da mejor evidencia de que un filtro de agua cambia el gusto del mate?
+    opciones:
+      - texto: Cada día probás los dos, en orden sorteado, sin saber cuál es cuál, y anotás antes qué vas a puntuar.
+        correcta: true
+        explicacion: Comparás en las mismas condiciones, con azar en el orden y sin que tus expectativas pesen.
+      - texto: Una semana sin filtro y la siguiente con filtro, puntuando cada día.
+        explicacion: Se mezcla el filtro con todo lo que cambió de una semana a la otra, y sabés cuál es.
+      - texto: Preguntás a diez personas que compraron el filtro si les gusta más.
+        explicacion: Se eligieron solas y pueden querer justificar la compra; falta la comparación.
+      - texto: Probás con filtro el día que el mate te salió mal y ves si mejora.
+        explicacion: Elegiste el peor momento, así que la mejora puede ser regresión a la media.
+    fuente: levin-causal
+
+problemas:
+  - id: p-regresion-a-la-media
+    enunciado: "Cambiá el código del tema para 'arreglar' solo cuando la medición es mayor que 60, y después prueba con umbrales 45, 40 y 30. Anotá cuánto 'mejora' o 'empeora' el segundo promedio en cada caso y explicá la tendencia."
+    fuente: lane-regresion
+    ubicacion: "Regression Toward the Mean"
+    url: https://onlinestatbook.com/2/regression/regression_toward_mean.html
+    dificultad: basico
+  - id: p-did-propio
+    enunciado: "Elegí algo que haya cambiado en tu casa o trabajo y buscá un control que no lo haya recibido. Anotá antes y después de los dos, hacé la cuenta de diferencias en diferencias y escribí por qué creés (o no) que venían en paralelo."
+    fuente: cameron-did
+    ubicacion: dos períodos y tendencias paralelas
+    url: https://cameron.econ.ucdavis.edu/causal/tr_dind.pdf
+    dificultad: intermedio
+
+trivia:
+  - id: q-contrafactico
+    pregunta: ¿Qué nombre tiene lo que habría pasado si no hacías el cambio?
+    opciones:
+      - { texto: Contrafáctico, correcta: true }
+      - { texto: Placebo }
+      - { texto: Sesgo de selección }
+      - { texto: Residuo }
+    explicacion: Es el mundo que no observaste; los diseños buscan un buen reemplazo.
+    dificultad: basico
+    fuente: levin-causal
+  - id: q-peor-dia
+    pregunta: Llamás al técnico el día de la peor velocidad del mes y al día siguiente mejora. ¿Qué explicación hay que descartar primero?
+    opciones:
+      - { texto: Regresión a la media, correcta: true }
+      - { texto: Error de redondeo }
+      - { texto: Sobreajuste }
+      - { texto: Multicolinealidad }
+    explicacion: Elegiste un extremo, y lo que sigue a un extremo suele ser más normal.
+    dificultad: basico
+    fuente: lane-regresion
+  - id: q-azar
+    pregunta: ¿Qué aporta asignar al azar quién recibe el cambio?
+    opciones:
+      - { texto: Reparte sin patrón lo que no controlás, correcta: true }
+      - { texto: Hace que la muestra sea más grande }
+      - { texto: Elimina el error de medición }
+      - { texto: Asegura que el efecto sea positivo }
+    explicacion: El azar no agranda ni mide mejor; evita que los grupos difieran de forma sistemática.
+    dificultad: intermedio
+    fuente: levin-causal
+  - id: q-did
+    pregunta: 'El tratado sube de 20 a 30 y el control de 20 a 26. ¿Cuánto da diferencias en diferencias?'
+    opciones:
+      - { texto: '4', correcta: true }
+      - { texto: '10' }
+      - { texto: '6' }
+      - { texto: '16' }
+    explicacion: El tratado subió 10 y el control 6, así que la diferencia de cambios es 4.
+    dificultad: basico
+    fuente: cameron-did
+  - id: q-bifurcaciones
+    pregunta: ¿Qué riesgo hay en decidir qué mirar después de ver los datos?
+    opciones:
+      - { texto: Encontrar efectos que son puro azar, correcta: true }
+      - { texto: Que baje el tamaño de la muestra }
+      - { texto: Que el promedio deje de existir }
+      - { texto: Que los datos queden desordenados }
+    explicacion: Con muchas formas posibles de mirar, alguna va a dar bien aunque no haya nada.
+    dificultad: intermedio
+    fuente: gelman-loken
