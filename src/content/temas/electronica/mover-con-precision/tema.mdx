@@ -1,0 +1,174 @@
+---
+titulo: "Mover con precisión: puente H, encoder, servo y paso a paso"
+area: electronica
+orden: 18
+resumen: Por qué un motorcito gira lindo en la mesa y no levanta nada, cómo se le cambia el sentido y la velocidad sin quemar nada y cuándo conviene un servo, un paso a paso o un motor sin escobillas.
+materias:
+  - carrera: ing-electronica
+    codigo: "E34"
+    nombre: Electrónica de Potencia
+  - carrera: ing-electronica
+    codigo: "E25"
+    nombre: Máquinas e Instalaciones Eléctricas
+prerrequisitos: [electronica/transistores-como-llave, electronica/adc-dac-y-pwm]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: mit212
+    tipo: curso-abierto
+    autor: H. Harry Asada (MIT OpenCourseWare)
+    titulo: "2.12 Introduction to Robotics, cap. 2, Actuators and Drive Systems"
+    url: https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/9158f91fc935aae58345446fc110f6e7_chapter2.pdf
+    edicion: Fall 2005
+    ubicacion: "§2.1 motor de continua, §2.2 reducción, §2.3 PWM y puente H, §2.5 encoders y §2.6 sin escobillas"
+    academica: true
+  - id: drv8833
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: Hoja de datos DRV8833, doble puente H (SLVSAR1E)
+    url: https://www.ti.com/lit/ds/symlink/drv8833.pdf
+    edicion: rev. E, julio 2015
+    ubicacion: "características, máximos, §7.3.2 (lógica del puente) y §7.3.3 (límite de corriente)"
+  - id: an907
+    tipo: doc-oficial
+    autor: Reston Condit y Douglas W. Jones (Microchip)
+    titulo: AN907, Stepping Motors Fundamentals
+    url: https://homepage.divms.uiowa.edu/~jones/step/an907a.pdf
+    edicion: DS00907A, 2004
+    ubicacion: "tipos de motor, tamaño del paso y par contra velocidad"
+  - id: fs90
+    tipo: doc-oficial
+    autor: Pololu
+    titulo: "FEETECH FS90 Micro Servo, ficha y especificaciones"
+    url: https://www.pololu.com/product/2818
+    ubicacion: "descripción (señal y pulsos) y pestaña Specs (par y corrientes a 6 V)"
+  - id: parallax
+    tipo: doc-oficial
+    autor: Parallax
+    titulo: "Parallax Standard Servo (#900-00005), guía v3.0"
+    url: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5728/900-00005_Guide.pdf
+    edicion: "3.0, 2022"
+    ubicacion: "conexión, especificaciones de tensión, precauciones de alimentación y señales de control"
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Gira hermoso y no levanta una tuerca">
+
+Armaste un montacargas de juguete: un motorcito de 6 V, un hilo y un carretel de 1 cm de radio atado directo al eje. En la mesa, sin carga, chilla a miles de vueltas. Le colgás 100 g y se queda quieto, zumbando y calentándose.
+
+Probás con uno que trae cajita de engranajes: ahora sube, pero cuando cortás la corriente sigue un poco de largo y nunca para dos veces en el mismo lugar. No está roto ninguno de los dos. ¿Qué le pedís a un motor y qué te puede dar?
+
+</CasoReal>
+
+<Intuicion>
+
+Un motor de continua (*DC motor*) da dos cosas que se negocian entre sí: **par** (*torque*, la fuerza de giro) y **velocidad**. Parado empuja con todo; a medida que se acelera, empuja cada vez menos, hasta que sin carga gira a su máxima velocidad y ya no le queda par de sobra<Cita f="mit212" loc="§2.1" />.
+
+La razón es que al girar el motor también genera tensión en contra (*back EMF*), proporcional a la velocidad<Cita f="mit212" loc="§2.1" />. Parado no hay nada en contra y la corriente la frena solo la resistencia del bobinado: es la corriente de **arranque**, la misma que la de **trabado** (*stall*).
+
+<Analogia titulo="La bici sin cambios">
+
+Parado en una subida hacés toda tu fuerza y no avanzás rápido. En bajada pedaleás a lo loco y casi no empujás. La reducción es el plato chico: cambiás velocidad por fuerza. La analogía se rompe en que vos podés descansar trabado, y el motor trabado sigue chupando corriente y calentándose.
+
+</Analogia>
+
+Para regular la velocidad no se baja la tensión con una resistencia: se prende y apaga muy rápido (PWM) y el motor ve el promedio.
+
+<SimMuestreo
+  modo="pwm"
+  consigna="La tensión está en 6 V. Subí el ciclo útil de 30 % a 60 %: ¿cuánto pasa a valer el promedio? Después mové la frecuencia: ¿cambia el promedio?"
+  titulo="Lo que ve el motor"
+  cicloUtil={30}
+  tension={6}
+/>
+
+Lo que tenés que notar: el promedio lo manda el ciclo útil, no la frecuencia. El motor, con su inductancia, suaviza los pulsos<Cita f="mit212" loc="§2.3.1" />.
+
+Pero el promedio no garantiza una velocidad. Si la carga cambia, la velocidad cambia, salvo que alguien la mida y corrija:
+
+<SimControl
+  modo="lazo"
+  consigna="La perturbación es la carga que frena. Con el lazo abierto mirá la salida final; pasalo a cerrado y compará. ¿Desaparece el error del todo?"
+  titulo="Velocidad con carga: sin medir y midiendo"
+  lazo="abierto"
+  kp={20}
+  tauS={1}
+/>
+
+Con lazo abierto la salida queda en 40 cuando querías 50; cerrado, en 47,1. Los números son de un modelo simple sin unidades: el error que queda con control proporcional lo trató [control y PID](/campus-personal/senales-control/control-y-pid/).
+
+<Ojo titulo="El motor nunca sale de un pin ni del regulador de la placa">
+
+Un pin da miliamperes y el regulador de una placa está para la lógica. Motores y servos van con su propia fuente, con la **masa unida** a la de la placa<Cita f="parallax" loc="conexión" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### El motor en una línea
+
+Si $u$ es la tensión, $R$ la resistencia del bobinado y $K_t$ la constante del motor, en régimen<Cita f="mit212" loc="§2.1" />:
+
+<Formula nombre="Par contra velocidad" tex="\tau = \frac{K_t}{R}\,u - \frac{K_t^2}{R}\,\omega">
+
+$\tau$ es el par en N·m y $\omega$ la velocidad en rad/s. Es una recta que baja.
+
+</Formula>
+
+Con $u = 6$ V, $R = 4$ Ω y $K_t = 0{,}005$ N·m/A (un motor ilustrativo): corriente de trabado $6/4 = 1{,}5$ A, par de trabado 7,5 mN·m y velocidad sin carga $6/0{,}005 = 1200$ rad/s, ignorando rozamientos. Tu carga de 100 g en un carretel de 1 cm pide $0{,}1 \cdot 9{,}81 \cdot 0{,}01 = 9{,}8$ mN·m: más que el trabado. Por eso no sube.
+
+Con una **reducción** $r$ el par de salida se multiplica por $r$ y la velocidad se divide por $r$, menos las pérdidas de los engranajes<Cita f="mit212" loc="§2.2" />. Con $r = 48$ y un rendimiento supuesto de 50 %, el par de trabado a la salida es $7{,}5 \cdot 48 \cdot 0{,}5 = 180$ mN·m, y levantar los 100 g le pide al motor unos 0,08 A.
+
+### Sentido, freno y el cortocircuito
+
+Un **puente H** son cuatro llaves en forma de H con el motor en el travesaño. Cerrando una diagonal gira para un lado, con la otra para el contrario. Con las cuatro abiertas queda libre; con las dos de abajo cerradas, el motor queda en corto consigo mismo y **frena**. El estado prohibido es cerrar arriba y abajo de la **misma rama**: corto de la fuente a masa<Cita f="mit212" loc="§2.3.3" />.
+
+Un integrado como el DRV8833 trae dos puentes y protecciones<Cita f="drv8833" loc="§7.3.2" />:
+
+| IN1 | IN2 | Qué hace |
+|---|---|---|
+| 0 | 0 | libre |
+| 1 | 0 | adelante |
+| 0 | 1 | atrás |
+| 1 | 1 | freno |
+
+Para la velocidad se aplica PWM a una entrada<Cita f="drv8833" loc="§7.3.2" />. Ojo con sus límites: trabaja de 2,7 a 10,8 V, así que **una fuente de 12 V no sirve**; la corriente eficaz por puente es de 500 mA o 1,5 A según el encapsulado, y puede limitarla con una resistencia de medición<Cita f="drv8833" loc="§7.3.3" />. Antes de comprar un módulo, compará con la corriente de trabado de tu motor.
+
+Las bobinas necesitan un camino para la corriente al cortar (diodos de rueda libre)<Cita f="mit212" loc="§2.3.2" />; en estos integrados ya están adentro. La frecuencia del PWM suele ir de 2 a 20 kHz: por encima de unos 15 kHz no se oye, pero al subirla crecen las pérdidas en las llaves<Cita f="mit212" loc="§2.3.2" />.
+
+### Encoder: saber cuánto giró
+
+Un **encoder** óptico es un disco con ranuras y un sensor. Con uno solo contás pulsos pero no sabés el sentido. Con dos, desfasados 90° (canales A y B, **cuadratura**), el que llega primero dice para dónde gira; contando todos los flancos de los dos obtenés cuatro cuentas por ranura. Es **incremental**: al encender no sabe dónde está y hay que llevarlo a una posición de referencia<Cita f="mit212" loc="§2.5" />.
+
+<Formula nombre="Avance por cuenta" tex="\Delta x = \frac{\pi D}{4\,N\,r}">
+
+$D$ es el diámetro de la rueda, $N$ las ranuras por vuelta del motor y $r$ la reducción.
+
+</Formula>
+
+Con $D = 65$ mm, $N = 11$ y $r = 48$: 2112 cuentas por vuelta de rueda, 0,097 mm cada una. Es resolución, no exactitud: el juego de los engranajes y el patinaje no los ve.
+
+### Qué motor para qué
+
+| Motor | Qué es | Cuándo |
+|---|---|---|
+| Continua con reducción y encoder | velocidad y par; la posición la cerrás vos | ruedas |
+| Servo de hobby | motor, engranajes<Cita f="parallax" loc="lista de materiales del servo" /> y control adentro; le pedís un ángulo | timones, brazos chicos |
+| Paso a paso | avanza en pasos fijos, sin sensor | impresoras, mesas, plotters |
+| Sin escobillas (*brushless*) | conmuta con electrónica | drones, ventiladores |
+
+**Servo.** Recibe un pulso cada 20 ms y su ancho dice el ángulo<Cita f="parallax" loc="señales de control" />. No hay un estándar de qué ancho es qué ángulo: en el FS90, de 900 a 2100 µs son unos 120°, y acepta señal de 3,3 o 5 V<Cita f="fs90" />. A 6 V da 1,5 kg·cm trabado y ahí pide unos 600 mA, medidos por el vendedor<Cita f="fs90" loc="Specs" />.
+
+**Paso a paso.** Con un híbrido de 1,8° son 200 pasos por vuelta<Cita f="an907" loc="step size" />. Gira "a ciegas": la posición es la cuenta de pasos **mientras no pase el par disponible**, que cae al subir la velocidad. Si la carga o la aceleración exigen más, pierde pasos y el programa no se entera; hay que dimensionarlo con margen o ponerle sensor<Cita f="an907" loc="torque" />.
+
+**Sin escobillas.** Los imanes van en el rotor y las bobinas en el estator; la electrónica conmuta según la posición del rotor<Cita f="mit212" loc="§2.6" />. Sin escobillas que se gasten.
+
+<Profundizar titulo="Por qué el pico de arranque manda en la fuente">
+
+En el instante de arrancar $\omega = 0$, así que $i = u/R$<Cita f="mit212" loc="§2.1" />. Con dos motores de 1,5 A arrancando juntos son 3 A de pico, aunque andando pidan décimas. Si la fuente no los da, la tensión se hunde y la placa que comparte esa fuente se reinicia. Por eso: fuente aparte, con margen sobre el trabado, masa común y un capacitor grande cerca de los motores.
+
+</Profundizar>
+
+</Formal>

@@ -1,0 +1,207 @@
+tarjetas:
+  - id: t-par-velocidad
+    frente: ¿Qué le pasa al par de un motor de continua a medida que gira más rápido?
+    dorso: Baja en línea recta, hasta casi cero a la velocidad sin carga.
+    fuente: mit212
+  - id: t-trabado
+    frente: ¿Por qué un motor pide su corriente máxima justo cuando está parado?
+    dorso: Porque sin giro no genera tensión en contra y solo lo frena la resistencia del bobinado.
+    fuente: mit212
+  - id: t-reduccion
+    frente: ¿Qué cambia una reducción de engranajes en la salida de un motor?
+    dorso: Multiplica el par y divide la velocidad, con pérdidas en el camino.
+    fuente: mit212
+  - id: t-puente-corto
+    frente: ¿Qué par de llaves de un puente H no se puede cerrar nunca?
+    dorso: Las de arriba y abajo de una misma rama, porque cortocircuitan la fuente.
+    fuente: mit212
+  - id: t-freno
+    frente: En un DRV8833, ¿qué hace el motor con IN1 = IN2 = 1?
+    dorso: Frena, porque sus bornes quedan en corto entre sí.
+    fuente: drv8833
+  - id: t-cuadratura
+    frente: ¿Para qué un encoder usa dos canales desfasados 90°?
+    dorso: Para saber el sentido de giro según cuál cambia primero.
+    fuente: mit212
+  - id: t-incremental
+    frente: ¿Qué no sabe un encoder incremental al encender?
+    dorso: Dónde está; hay que llevarlo a una referencia.
+    fuente: mit212
+  - id: t-pasos-perdidos
+    frente: ¿Cuándo pierde pasos un motor paso a paso sin sensor?
+    dorso: Cuando la carga o la aceleración piden más par del que tiene a esa velocidad.
+    fuente: an907
+  - id: t-servo-pulso
+    frente: ¿Qué le indica a un servo de hobby el ancho del pulso?
+    dorso: El ángulo al que tiene que ir.
+    fuente: parallax
+
+ejercicios:
+  - id: e-corriente-trabado
+    tipo: numerico
+    enunciado: Un motor de 6 V tiene un bobinado de 2,5 Ω. ¿Qué corriente, en A, tiene que aguantar la fuente si arranca? Un decimal.
+    respuesta: 2.4
+    tolerancia:
+      absoluta: 0.05
+    unidad: A
+    explicacion: |
+      Parado no hay tensión en contra: $I = 6 / 2{,}5 = 2{,}4$ A.
+    erroresComunes:
+      - valor: 15
+        explicacion: Multiplicaste tensión por resistencia. La corriente es la división.
+    fuente: mit212
+  - id: e-avance-encoder
+    tipo: numerico
+    enunciado: Una rueda de 60 mm de diámetro va con un encoder de 7 ranuras en el eje del motor, contado en cuadratura completa, y reducción 30. ¿Cuántos mm avanza por cuenta? Tres decimales.
+    respuesta: 0.224
+    tolerancia:
+      absoluta: 0.002
+    unidad: mm
+    explicacion: |
+      Cuentas por vuelta: $4 \cdot 7 \cdot 30 = 840$. Perímetro: $\pi \cdot 60 = 188{,}5$ mm. $188{,}5 / 840 = 0{,}224$ mm.
+    erroresComunes:
+      - valor: 0.898
+        explicacion: Te faltó el factor 4 de la cuadratura.
+    fuente: mit212
+  - id: e-elegir-motor
+    tipo: emparejar
+    enunciado: Uní cada necesidad con el motor que la resuelve más directo.
+    pares:
+      - { izquierda: Mover el alerón de un avión a un ángulo pedido, derecha: Servo de hobby }
+      - { izquierda: Avanzar un carro de impresora en tramos fijos sin sensor, derecha: Paso a paso }
+      - { izquierda: Hélice de un dron que gira muchas horas, derecha: Motor sin escobillas }
+      - { izquierda: Rueda de un robot que mide cuánto avanzó, derecha: Continua con reducción y encoder }
+    explicacion: Cada uno se elige por lo que ya trae resuelto.
+    fuente: an907
+  - id: e-orden-arranque
+    tipo: ordenar
+    enunciado: Ordená lo que pasa desde que le das tensión a un motor con carga hasta que se estabiliza.
+    pasos:
+      - La corriente es máxima porque el rotor todavía no gira.
+      - El par del motor supera al de la carga y el rotor acelera.
+      - Al girar más rápido aparece tensión en contra y la corriente baja.
+      - El par iguala al de la carga y la velocidad queda constante.
+    explicacion: La tensión en contra crece con la velocidad, así que la corriente y el par bajan hasta el equilibrio.
+    fuente: mit212
+  - id: e-fuente-servo
+    tipo: opcion-multiple
+    enunciado: Tenés un ESP32 y dos servos. ¿Cómo los conectás?
+    opciones:
+      - texto: Los rojos de los servos al pin de 3,3 V de la placa.
+        explicacion: El regulador de la placa no está para el pico de dos servos, y 3,3 V es menos de lo que piden.
+      - texto: Fuente de 5 V aparte para los servos, masa unida a la de la placa y señal desde los pines.
+        correcta: true
+        explicacion: La corriente fuerte no pasa por la placa y la señal tiene la misma referencia.
+      - texto: Fuente de 5 V aparte, sin unir las masas, para aislar el ruido.
+        explicacion: Sin masa común el servo no tiene contra qué leer el pulso.
+    fuente: parallax
+
+casos:
+  - id: c-plotter-corrido
+    titulo: El dibujo sale corrido a mitad de hoja
+    rol: Armaste un plotter casero con dos paso a paso sin sensores.
+    contexto: |
+      Las primeras líneas salen perfectas. Cuando pedís un trazo largo y rápido, el resto del dibujo aparece desplazado unos milímetros, siempre en el mismo eje.
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: ¿Qué probás primero?
+        opciones:
+          - texto: Repito el dibujo con la mitad de velocidad y menos aceleración.
+            va: confirmar
+            consecuencia: El dibujo sale bien. El problema aparece cuando se le pide par a alta velocidad.
+          - texto: Corrijo el desplazamiento en el programa sumando milímetros.
+            va: final-mal
+            consecuencia: El corrimiento cambia según el dibujo y la corrección lo empeora.
+      - id: confirmar
+        tipo: decision
+        texto: Ya sabés que perdía pasos. Querés volver a la velocidad de antes.
+        opciones:
+          - texto: Reviso si el eje roza, y si no, pongo rampa de aceleración más suave o un motor con más margen.
+            va: final-bien
+            consecuencia: El trazo largo y rápido sale sin corrimientos.
+          - texto: Dejo la velocidad alta y repito cada trazo dos veces.
+            va: final-regular
+            consecuencia: El segundo trazo cae corrido respecto del primero.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Arreglaste la causa, el par que faltaba.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Repetir no devuelve los pasos perdidos.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Sin saber cuántos pasos se perdieron no hay corrección que alcance.
+    leccion: Un paso a paso sin sensor cree que está donde le pediste. Si exigís más par del que da, se equivoca en silencio.
+    fuente: an907
+
+problemas:
+  - id: p-curva-motor
+    enunciado: Medí con el multímetro la resistencia de un motorcito desconectado, calculá su corriente de trabado y elegí en la hoja del DRV8833 si el módulo que ibas a usar lo banca. Entregate la cuenta y la conclusión.
+    fuente: drv8833
+    ubicacion: máximos y §7.3.3
+    dificultad: intermedio
+  - id: p-reduccion-optima
+    enunciado: Leé la deducción de la reducción que más acelera la articulación y rehacela con los números de un motor y una carga tuyos.
+    fuente: mit212
+    ubicacion: §2.2
+    dificultad: avanzado
+
+trivia:
+  - id: q-par-maximo
+    pregunta: ¿A qué velocidad da más par un motor de continua alimentado con tensión fija?
+    opciones:
+      - { texto: Detenido, correcta: true }
+      - { texto: A la mitad de su velocidad máxima }
+      - { texto: A la velocidad máxima }
+      - { texto: El par no depende de la velocidad }
+    explicacion: A la mitad de la velocidad sale la máxima potencia mecánica, no el máximo par.
+    dificultad: intermedio
+    fuente: mit212
+    ubicacion: §2.1
+  - id: q-pwm-promedio
+    pregunta: PWM de 8 V al 25 %. ¿Cuál es la tensión promedio?
+    opciones:
+      - { texto: 2 V, correcta: true }
+      - { texto: 4 V }
+      - { texto: 6 V }
+      - { texto: 8 V }
+    explicacion: El promedio es la tensión por el ciclo útil. El motor ve pulsos de 8 V, pero suaviza.
+    dificultad: basico
+    fuente: mit212
+    ubicacion: §2.3.1
+  - id: q-estado-peligroso
+    pregunta: ¿Cuál es el estado prohibido de un puente H?
+    opciones:
+      - { texto: Las dos llaves de una misma rama cerradas, correcta: true }
+      - { texto: Las dos llaves de abajo cerradas }
+      - { texto: Las cuatro llaves abiertas }
+      - { texto: Una diagonal cerrada }
+    explicacion: Las dos de abajo frenan; las cuatro abiertas dejan libre; una diagonal hace girar.
+    dificultad: basico
+    fuente: mit212
+    ubicacion: §2.3.3
+  - id: q-pasos-vuelta
+    pregunta: Un paso a paso de 1,8° por paso, ¿cuántos pasos enteros necesita para una vuelta?
+    opciones:
+      - { texto: "200", correcta: true }
+      - { texto: "180" }
+      - { texto: "360" }
+      - { texto: "400" }
+    explicacion: 360 dividido 1,8 da 200. Con medios pasos serían 400.
+    dificultad: basico
+    fuente: an907
+  - id: q-limite-drv
+    pregunta: ¿Por qué no alimentar un DRV8833 con 12 V?
+    opciones:
+      - { texto: Porque su rango de trabajo llega a 10,8 V, correcta: true }
+      - { texto: Porque sus entradas solo aceptan PWM con 6 V }
+      - { texto: Porque a 12 V no puede frenar }
+      - { texto: Porque trabaja siempre a 5 V }
+    explicacion: El rango de la hoja es 2,7 a 10,8 V y el máximo absoluto 11,8 V.
+    dificultad: intermedio
+    fuente: drv8833
