@@ -5,9 +5,10 @@ temas:
   - electronica/adc-dac-y-pwm
   - electronica/microcontroladores-y-buses
   - electronica/sensores-e-iot
+  - analisis-datos/detectar-lo-raro
 tipo: hardware
 magnitud: mediano
-horas: { min: 10, max: 14 }
+horas: { min: 11, max: 15 }
 costo: { usdMin: 15, usdMax: 35, fecha: "2026-12", nota: "Pico W (USD 6), DS18B20 sumergible (USD 10), piezas y cargador; tiendas de EE. UU., sin envío ni impuestos" }
 dificultad: intermedio
 alimentacion: usb
@@ -165,15 +166,51 @@ pasos:
     titulo: Explicá cada subida
     detalle: >-
       Marcá en el gráfico cada subida de más de 1 °C y anotá la causa: sol en la ventana, la PC trabajando, una puerta cerrada, la cocina. Las que no puedas explicar, repetilas un día más con un apunte de horarios.
+  - id: s-raros
+    titulo: "Buscá lo raro respecto de los vecinos y del otro sensor"
+    detalle: |-
+      En la PC, junto a datos.csv. Compara cada minuto con la mediana de sus 30 vecinos, y el NTC con el digital. Marca con z modificado mayor que 3,5:
+      ```
+      import csv, math
+      from statistics import median
+
+      filas = [f for f in csv.reader(open("datos.csv")) if len(f) == 3 and f[2]]
+      filas = [f for f in filas if math.isfinite(float(f[1]))]
+      ntc = [float(f[1]) for f in filas]
+
+      def marcar(nombre, v):
+          m = median(v)
+          mad = median(abs(x - m) for x in v)
+          if mad == 0:
+              return print(nombre, ": MAD 0, no sirve")
+          tramos = []
+          for i, x in enumerate(v):
+              if abs(0.6745 * (x - m) / mad) > 3.5:
+                  if not tramos or i != tramos[-1][-1] + 1:
+                      tramos.append([])
+                  tramos[-1].append(i)
+          print(f"{nombre}: MAD {mad:.2f}, {len(tramos)} tramos")
+          for t in tramos:
+              peor = max((v[i] - m for i in t), key=abs)
+              print(f"  {filas[t[0]][0]}  {len(t)} min  {peor:+.2f}")
+
+      marcar("salto", [x - median(ntc[max(0, i - 15):i + 16])
+                       for i, x in enumerate(ntc)])
+      marcar("NTC-digital", [float(f[1]) - float(f[2]) for f in filas])
+      ```
+      No borres nada: anotá una causa probable por tramo.
+    fuente: nist-atipicos
 listoCuando:
   - 48 horas seguidas con 0 huecos según el script
   - La diferencia mediana entre el NTC calibrado y el DS18B20 es menor a 0,5 °C
+  - Cada tramo de más de un minuto que marcó el script tiene anotada una causa probable o un «no sé»
 seguridad:
   - "Solo USB: la Pico W desde la PC o un cargador comercial. Nada de 220 V a la vista y no tapes el cargador."
   - Desenchufá antes de cambiar cables; una resistencia o sensor mal puesto puede poner 3V3 contra GND
   - "Las entradas de la Pico no toleran 5 V: alimentá los sensores desde 3V3"
   - Sensores siempre secos, salvo que uses la versión sumergible y solo por su cápsula
 seguir:
+  - "Probá el script con un archivo inventado con un salto de un minuto y 45 minutos de un sensor corrido: el salto aparece en las dos listas y el corrimiento largo, en la del digital"
   - Alarma al celular cuando pase de un umbral, suscribiéndote al tópico desde la red de casa
   - "Sumar TLS (puerto 8883) al broker, que es parte del mínimo de seguridad de un equipo IoT"
   - "Modo de bajo consumo a pilas: VSYS admite 1,8 a 5,5 V, así que 3 AA sí y 4 alcalinas nuevas (6,4 V) no. Nunca con las pilas y el USB a la vez: el USB las cargaría y pueden reventar"
@@ -208,10 +245,16 @@ fuentes:
     autor: Eclipse Mosquitto
     titulo: Authentication methods
     url: https://mosquitto.org/documentation/authentication-methods/
+  - id: nist-atipicos
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, Detection of Outliers"
+    url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm
+    ubicacion: "§1.3.5.17, z modificado"
   - id: picow
     tipo: doc-oficial
     autor: Raspberry Pi Ltd
     titulo: Raspberry Pi Pico W, product brief
     url: https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008313-DS-1-pico-w-product-brief.pdf
     ubicacion: "Alimentación de entrada 1,8 a 5,5 V"
-fechaVerificacion: 2026-12-24
+fechaVerificacion: 2026-12-27

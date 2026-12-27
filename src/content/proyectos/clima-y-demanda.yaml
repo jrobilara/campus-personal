@@ -4,12 +4,13 @@ area: analisis-datos
 temas:
   - analisis-datos/regresion-y-causalidad
   - analisis-datos/series-de-tiempo
+  - analisis-datos/pronosticar-con-margen
   - energia/red-electrica-argentina
   - ia/aprender-de-datos
   - ia/evaluacion-y-sobreajuste
 tipo: datos
 magnitud: mediano
-horas: { min: 10, max: 14 }
+horas: { min: 11, max: 15 }
 costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Descarga gratuita de CAMMESA y Python sin bibliotecas; se supone que ya tenés PC e internet" }
 dificultad: intermedio
 materiales:
@@ -288,10 +289,42 @@ pasos:
 
       Escribí tres límites: usaste la temperatura **medida** (en la vida real sería la pronosticada, con su error); es una media diaria, no la máxima; y fuera del rango visto está extrapolando. Y uno de causalidad: es razonable que el calor haga prender aires, pero este ajuste no lo demuestra; con la estación cambian también las vacaciones y las horas de luz (confusores).
     fuente: fpp-causa
+  - id: s-margen
+    titulo: "Ponele margen al pronóstico y mirá si cumple"
+    detalle: |-
+      `margen.py`, en la misma carpeta: saca el margen de la validación, con un ajuste que no la vio, y lo controla en la prueba. Corré `python3 margen.py region.csv`.
+      ```
+      from math import ceil
+      from pathlib import Path
+
+      fuente = Path("clima.py").read_text(encoding="utf-8").rstrip()
+      assert fuente.endswith("main()")
+      exec(fuente[:-len("main()")])   # define todo sin correr el informe
+
+      dias, _ = leer(sys.argv[1])
+      entrena, valida, prueba = partir(dias)
+      u = elegir_umbral(dias, entrena, valida)
+      error = lambda w, d: dias[d][0] - predecir(w, dias[d], u)
+
+      w = ajustar(dias, entrena, u)             # no vio la validación
+      e = sorted(abs(error(w, d)) for d in valida)
+      margen = e[ceil(0.8 * len(e)) - 1]
+      print(f"Margen 80 %: ±{margen:.0f} MW")
+
+      w = ajustar(dias, entrena + valida, u)    # el modelo del informe
+      ok = lambda ds: sum(abs(error(w, d)) <= margen for d in ds) / len(ds)
+      print(f"Cumplió en prueba: {100 * ok(prueba):.0f} %")
+      for m in range(1, 13):
+          del_mes = [d for d in prueba if d.month == m]
+          print(f"  mes {m:2}: {100 * ok(del_mes):3.0f} %")
+      ```
+      Con los inventados 1, 2 y 3 dio ±674, ±768 y ±839 MW y cumplió 74, 81 y 84 % (no se corrió con los reales). No lo retoques mirando la prueba.
+    fuente: fpp-margen
 listoCuando:
   - "Con los datos inventados, el programa recupera un umbral cercano a 18 °C y pendientes cercanas a 500 y 400 MW por grado"
   - "Sabés cuántos MW de error tienen tu modelo y la línea de base en un año que no se usó para ajustar ni elegir"
   - "Si no le gana a la base, escribiste por qué; y en los dos casos, tres cosas que el modelo no permite afirmar"
+  - "Tenés un margen del 80 % en MW y sabés en qué proporción de los días de la prueba cumplió"
 seguridad:
   - "Bajá la planilla una vez y trabajá con tu copia local; el sitio reserva todos los derechos: no la redistribuyas, entera ni en partes."
   - "Es un ejercicio: no sirve para decidir nada sobre la operación de la red."
@@ -334,6 +367,13 @@ fuentes:
     edicion: "3.ª ed. (versión web)"
     ubicacion: "§7.7, Nonlinear regression"
     url: https://otexts.com/fpp3/nonlinear-regression.html
+  - id: fpp-margen
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (versión web)"
+    ubicacion: "§5.5, Distributional forecasts and prediction intervals"
+    url: https://otexts.com/fpp3/prediction-intervals.html
   - id: fpp-causa
     tipo: libro
     autor: Rob J. Hyndman y George Athanasopoulos
@@ -341,4 +381,4 @@ fuentes:
     edicion: "3.ª ed. (versión web)"
     ubicacion: "§7.8, Correlation, causation and forecasting"
     url: https://otexts.com/fpp3/causality.html
-fechaVerificacion: 2026-12-25
+fechaVerificacion: 2026-12-27
