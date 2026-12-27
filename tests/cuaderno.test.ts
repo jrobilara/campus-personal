@@ -1,6 +1,6 @@
 // Lo puro del cuaderno (CONTRATO-V3 §5): comparar, previsto contra real, CSV, números y borradores.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { aCsv, comparar, contraPrevisto, cortar, guardarBorrador, leerBorrador, leerNumero, textoNumero } from '../src/lib/cuaderno';
+import { aCsv, comparar, contraPrevisto, cortar, guardarBorrador, limitar, textoDiferencia, leerBorrador, leerNumero, textoNumero } from '../src/lib/cuaderno';
 import { CLAVE_INVENTAR } from '../src/progreso/importar';
 
 const med = (que: string, valor: number, unidad: string, fecha = '2026-12-20', id = 'a') => ({ id, fecha, que, valor, unidad });
@@ -22,12 +22,25 @@ describe('comparar', () => {
     expect(comparar(esp(2, ' kWh '), [med('Heladera por día', 2, 'kWh')]).estado).toBe('ok');
   });
   it('con esperado 0 no da porcentaje', () => {
-    expect(comparar(esp(0), [med('Heladera por día', 3, 'kWh')])).toEqual({ estado: 'ok', medido: 3, porcentaje: null });
+    expect(comparar(esp(0), [med('Heladera por día', 3, 'kWh')])).toEqual({ estado: 'ok', medido: 3, diferencia: 3, porcentaje: null });
   });
   it('con valores negativos el signo del porcentaje dice si subió o bajó', () => {
     const r = comparar(esp(-10), [med('Heladera por día', -5, 'kWh')]);
     expect(r.estado === 'ok' && r.porcentaje).toBe(50);
   });
+  it.each([['°C', 'ºC'], ['°C', '˚C'], ['°C', '℃'], ['µA', 'μA'], ['m / s', '  m  /  s '], ['°C', '° C']])('%s y %s son la misma unidad', (a, b) => {
+    expect(comparar(esp(2, a), [med('Heladera por día', 2, b)]).estado).toBe('ok');
+  });
+});
+
+describe('textoDiferencia', () => {
+  const dif = (e: number, m: number, u: string) => textoDiferencia(esp(e, u), comparar(esp(e, u), [med('Heladera por día', m, u)]));
+  it('en °C y °F no hay porcentaje', () => {
+    expect(dif(27, 31.5, '°C')).toBe('+4,5 °C');
+    expect(dif(80, 70, 'ºF')).toBe('-10 ºF');
+  });
+  it('en las demás unidades van las dos', () => expect(dif(1.7, 2, 'A')).toBe('+0,3 A (+18 %)'));
+  it('con esperado 0, solo la diferencia', () => expect(dif(0, 3, 'W')).toBe('+3 W'));
 });
 
 describe('contraPrevisto', () => {
@@ -76,6 +89,17 @@ describe('cortar', () => {
     expect(cortar('abcd', 3)).toEqual({ texto: 'abc', cortado: true });
     expect(cortar('ab🙂', 3)).toEqual({ texto: 'ab', cortado: true });
   });
+});
+
+describe('limitar: en el tope no se toca lo que ya estaba', () => {
+  const lleno = 'abcdefghij';
+  it('rechaza lo escrito al principio', () => expect(limitar(lleno, 'Xabcdefghij', 10, 1)).toEqual({ texto: lleno, cursor: 0, cortado: 'nada' }));
+  it('rechaza lo escrito en el medio', () => expect(limitar(lleno, 'abcXdefghij', 10, 4)).toEqual({ texto: lleno, cursor: 3, cortado: 'nada' }));
+  it('de lo pegado entra lo que hay lugar, donde está el cursor', () => expect(limitar('abcdefgh', 'abXYZWcdefgh', 10, 6)).toEqual({ texto: 'abXYcdefgh', cursor: 4, cortado: 'parte' }));
+  it('pegar sobre una selección reemplaza la selección y respeta el resto', () => expect(limitar(lleno, 'aZZZZZefghij', 10, 6)).toEqual({ texto: 'aZZZefghij', cursor: 4, cortado: 'parte' }));
+  it('con letras repetidas usa el cursor', () => expect(limitar('aaaa', 'aaaaa', 4, 1)).toEqual({ texto: 'aaaa', cursor: 0, cortado: 'nada' }));
+  it('no parte un emoji', () => expect(limitar('abc', '🙂abc', 4, 2)).toEqual({ texto: 'abc', cursor: 0, cortado: 'nada' }));
+  it('lo que entra pasa igual', () => expect(limitar('ab', 'abc', 10, 3)).toEqual({ texto: 'abc', cursor: 3, cortado: '' }));
 });
 
 describe('borradores', () => {

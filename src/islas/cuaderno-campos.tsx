@@ -1,6 +1,6 @@
 // Piezas que comparten el cuaderno y la guía: el campo con tope, el borrador y los errores a la vista.
 import { useId, useState } from 'react';
-import { cortar, guardarBorrador, leerBorrador } from '../lib/cuaderno';
+import { guardarBorrador, leerBorrador, limitar } from '../lib/cuaderno';
 import { AVISOS } from '../progreso/avisos';
 import { ErrorDatoInvalido } from '../progreso/acciones';
 import { ErrorVersionFutura } from '../progreso/migrar';
@@ -56,12 +56,17 @@ interface PropsCampo {
 }
 /** Corta en el tope y lo dice (nada de `maxLength`, que recorta lo pegado sin avisar). */
 export function Campo({ etiqueta, valor, onCambio, tope, largo, tipo = 'text', decimal, lista, onBlur, onEnter }: PropsCampo) {
-  const [cortado, setCortado] = useState(false);
+  const [cortado, setCortado] = useState<'' | 'parte' | 'nada'>('');
   const aviso = useId();
-  const cambiar = (t: string) => {
-    const r = tope ? cortar(t, tope) : { texto: t, cortado: false };
-    setCortado(r.cortado);
-    onCambio(r.texto);
+  const cambiar = (el: HTMLInputElement | HTMLTextAreaElement) => {
+    const r = tope ? limitar(valor, el.value, tope, el.selectionStart ?? el.value.length) : null;
+    setCortado(r?.cortado ?? '');
+    if (r?.cortado) {
+      el.value = r.texto;
+      el.setSelectionRange(r.cursor, r.cursor);
+    }
+    const texto = r ? r.texto : el.value;
+    if (texto !== valor) onCambio(texto);
   };
   const comunes = { value: valor, onBlur, 'aria-describedby': cortado ? aviso : undefined };
   return (
@@ -69,11 +74,11 @@ export function Campo({ etiqueta, valor, onCambio, tope, largo, tipo = 'text', d
       <label>
         <span>{etiqueta}</span>
         {largo
-          ? <textarea rows={2} {...comunes} onChange={(e) => cambiar(e.target.value)} />
-          : <input type={tipo} inputMode={decimal ? 'decimal' : undefined} list={lista} autoComplete="off" {...comunes} onChange={(e) => cambiar(e.target.value)}
+          ? <textarea rows={2} {...comunes} onChange={(e) => cambiar(e.target)} />
+          : <input type={tipo} inputMode={decimal ? 'decimal' : undefined} list={lista} autoComplete="off" {...comunes} onChange={(e) => cambiar(e.target)}
               onKeyDown={onEnter ? (e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter(); } } : undefined} />}
       </label>
-      {cortado && <p className="cua-error" id={aviso} role="alert">Llegaste al máximo de {tope} caracteres: el resto no entró.</p>}
+      {cortado && <p className="cua-error" id={aviso} role="alert">Máximo {tope} caracteres: lo que agregaste {cortado === 'nada' ? 'no entró' : 'entró solo una parte'}. Lo que ya estaba no se tocó.</p>}
     </div>
   );
 }

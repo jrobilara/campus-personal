@@ -56,7 +56,7 @@ async function estaTodo(page: Page) {
   await expect(cierre(page).getByLabel('Qué salió distinto')).toHaveValue('Tardó más');
   await expect(cierre(page).getByLabel('Qué cambiarías')).toHaveValue('Medir de noche');
   await expect(page.getByTestId('previsto')).toContainText('Te pasaste un 50 % del máximo');
-  await expect(page.getByTestId('comparacion')).toContainText('Diferencia: +12.245 %');
+  await expect(page.getByTestId('comparacion')).toContainText('Diferencia: +1.224,5 ms (+12.245 %)');
 }
 
 test('cuaderno completo: se anota, se compara y sigue ahí al recargar', async ({ page }) => {
@@ -79,7 +79,7 @@ test('corregir y borrar un renglón, unidades distintas y número ambiguo', asyn
   await expect(durante(page).getByLabel('Valor')).toHaveValue('1.234');
   await durante(page).getByLabel('Valor').fill('-3,5');
   await durante(page).getByRole('button', { name: 'Agregar medición' }).click();
-  await expect(page.getByTestId('comparacion')).toContainText('Sin porcentaje, porque esperabas 0');
+  await expect(page.getByTestId('comparacion')).toContainText('Diferencia: -3,5 W');
   await page.getByRole('button', { name: /^Editar: Consumo, / }).click();
   const edicion = page.getByRole('form', { name: 'Corregir' });
   await edicion.getByLabel('Unidad').fill('kW');
@@ -193,4 +193,127 @@ test('a 320 y 390 px no desborda y los controles miden 44', async ({ page }) => 
     const chicos = await page.locator('#cuaderno').locator('button, input, textarea').evaluateAll((xs) => xs.map((x) => x.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
     expect(chicos).toBe(0);
   }
+});
+
+const notas = (page: Page) => page.getByTestId('lista-nota');
+const corregir = (page: Page) => page.getByRole('form', { name: /^Corregir/ });
+const editar = (page: Page, que: string) => page.getByRole('button', { name: `Editar: ${que}` });
+
+test('en el tope, lo que se pega al principio no entra y lo escrito queda entero', async ({ page }) => {
+  await abrir(page);
+  const campo = page.getByLabel('Anotación de hoy');
+  const lleno = `${'a'.repeat(1990)}FINAL-UNO!`;
+  await campo.fill(lleno);
+  await campo.press('Control+Home');
+  await page.keyboard.insertText('XYZ');
+  await expect(campo).toHaveValue(lleno);
+  await expect(durante(page).getByRole('alert')).toContainText('no entró');
+  expect(await campo.evaluate((x: HTMLTextAreaElement) => x.selectionStart)).toBe(0);
+  await campo.fill(lleno.slice(2));
+  await campo.press('Control+Home');
+  await page.keyboard.insertText('XYZ');
+  await expect(campo).toHaveValue(`XY${lleno.slice(2)}`);
+  await expect(durante(page).getByRole('alert')).toContainText('solo una parte');
+});
+
+test('cada renglón tiene su corrección: abrir otra no pisa la primera', async ({ page }) => {
+  await abrir(page);
+  await esperar(page, 'uno', '1', 'W');
+  await esperar(page, 'dos', '2', 'W');
+  await editar(page, 'uno').click();
+  await corregir(page).getByLabel('Número').fill('11');
+  await editar(page, 'dos').click();
+  await expect(corregir(page)).toHaveCount(2);
+  await page.reload();
+  await expect(page.getByRole('form', { name: 'Corregir: uno' }).getByLabel('Número')).toHaveValue('11');
+});
+
+test('dos pestañas en el mismo renglón: la segunda elige, no pisa', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  const otra = await context.newPage();
+  await abrir(otra);
+  for (const x of [page, otra]) await x.getByRole('button', { name: /^Editar: anotación/ }).click();
+  await corregir(page).getByLabel('Anotación').fill('de la primera');
+  await corregir(page).getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(notas(otra)).toContainText('original'); // el formulario sigue abierto
+  await corregir(otra).getByLabel('Anotación').fill('de la segunda');
+  await corregir(otra).getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(corregir(otra).getByRole('alert')).toContainText('de la primera');
+  await expect(corregir(otra).getByRole('alert')).toContainText('de la segunda');
+  await expect(notas(page)).toContainText('de la primera');
+  await corregir(otra).getByRole('button', { name: 'Guardar lo mío' }).click();
+  await expect(notas(page)).toContainText('de la segunda');
+});
+
+test('guardar sin tocar nada no escribe, aunque el renglón haya cambiado', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  const otra = await context.newPage();
+  await abrir(otra);
+  await otra.getByRole('button', { name: /^Editar: anotación/ }).click();
+  await page.getByRole('button', { name: /^Editar: anotación/ }).click();
+  await corregir(page).getByLabel('Anotación').fill('cambiada');
+  await corregir(page).getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(notas(page)).toContainText('cambiada');
+  await corregir(otra).getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(corregir(otra)).toHaveCount(0);
+  await expect(notas(otra)).toContainText('cambiada');
+  await expect(notas(page)).not.toContainText('original');
+});
+
+test('si el renglón se borró en la otra pestaña, se avisa y se puede agregar como nuevo', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  const otra = await context.newPage();
+  await abrir(otra);
+  await otra.getByRole('button', { name: /^Editar: anotación/ }).click();
+  await corregir(otra).getByLabel('Anotación').fill('no perder');
+  await page.getByRole('button', { name: /^Borrar: anotación/ }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(corregir(otra).getByRole('alert')).toContainText('se borró');
+  await corregir(otra).getByRole('button', { name: 'Agregarlo como nuevo' }).click();
+  await expect(notas(page)).toContainText('no perder');
+});
+
+test('el foco sigue a lo que se hace', async ({ page }) => {
+  await abrir(page);
+  await esperar(page, 'uno', '1', 'W');
+  await editar(page, 'uno').click();
+  await expect(corregir(page).getByLabel('Qué', { exact: true })).toBeFocused();
+  await corregir(page).getByRole('button', { name: 'Cancelar' }).click();
+  await expect(editar(page, 'uno')).toBeFocused();
+  await editar(page, 'uno').click();
+  await corregir(page).getByLabel('Número').fill('2');
+  await corregir(page).getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(editar(page, 'uno')).toBeFocused();
+  await page.getByRole('button', { name: 'Borrar: uno' }).click();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('button', { name: 'Borrar: uno' })).toBeFocused();
+  await page.getByRole('button', { name: 'Borrar: uno' }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByRole('heading', { name: 'Antes de empezar: qué esperás' })).toBeFocused();
+});
+
+test('exportar dice qué quedó afuera de la copia', async ({ page }) => {
+  await abrir(page);
+  await anotar(page, 'guardada');
+  await page.getByRole('button', { name: /^Editar: anotación/ }).click();
+  await corregir(page).getByLabel('Anotación').fill('corrección sin guardar');
+  await page.getByLabel('Anotación de hoy').fill('a medias');
+  await esperas(page).getByLabel('Qué', { exact: true }).fill('a medias');
+  await cierre(page).getByLabel('Horas reales').fill('muchas');
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar una copia' }).click()]);
+  const afuera = page.getByTestId('afuera');
+  for (const x of ['Horas reales', 'anotación a medio escribir', 'qué esperás', 'corrección de anotación']) await expect(afuera).toContainText(x);
+});
+
+test('los botones del formulario de corrección miden 44', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await abrir(page);
+  await medir(page, 'uno', '1', 'W');
+  await editar(page, 'uno').click();
+  const medidas = await corregir(page).locator('button, input').evaluateAll((xs) => xs.map((x) => x.getBoundingClientRect().height));
+  expect(medidas.length).toBeGreaterThanOrEqual(6);
+  expect(medidas.filter((h) => h < 44)).toEqual([]);
 });

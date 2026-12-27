@@ -8,7 +8,11 @@ export const normalizar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleL
 export type Comparacion =
   | { estado: 'sin-medir' }
   | { estado: 'unidades'; medido: number; unidad: string }
-  | { estado: 'ok'; medido: number; porcentaje: number | null };
+  | { estado: 'ok'; medido: number; diferencia: number; porcentaje: number | null };
+
+/** Para comparar: º y ˚ son °, µ es μ y los espacios no cuentan de más. Las mayúsculas sí: mW no es MW. */
+const normalizarUnidad = (u: string) =>
+  u.replace(/℃/g, '°C').replace(/℉/g, '°F').replace(/[º˚]/g, '°').replace(/µ/g, 'μ').trim().replace(/\s+/g, ' ').replace(/° /g, '°');
 
 /** La última medición del mismo "qué": por fecha y, si empatan, la última cargada. */
 export function comparar(esperado: Esperado, mediciones: Medicion[]): Comparacion {
@@ -16,10 +20,17 @@ export function comparar(esperado: Esperado, mediciones: Medicion[]): Comparacio
   let m: Medicion | undefined;
   for (const x of mediciones) if (normalizar(x.que) === que && (!m || x.fecha >= m.fecha)) m = x;
   if (!m) return { estado: 'sin-medir' };
-  // las unidades distinguen mayúsculas: mW no es MW
-  if (m.unidad.trim() !== esperado.unidad.trim()) return { estado: 'unidades', medido: m.valor, unidad: m.unidad };
+  if (normalizarUnidad(m.unidad) !== normalizarUnidad(esperado.unidad)) return { estado: 'unidades', medido: m.valor, unidad: m.unidad };
   const e = esperado.valor;
-  return { estado: 'ok', medido: m.valor, porcentaje: e === 0 ? null : ((m.valor - e) / Math.abs(e)) * 100 };
+  return { estado: 'ok', medido: m.valor, diferencia: m.valor - e, porcentaje: e === 0 ? null : ((m.valor - e) / Math.abs(e)) * 100 };
+}
+
+const conSigno = (n: number, decimales: number) => n.toLocaleString('es-AR', { maximumFractionDigits: decimales, signDisplay: 'exceptZero' });
+/** "+0,3 A (+18 %)". En °C y °F el cero es arbitrario: un porcentaje no dice nada. */
+export function textoDiferencia(esperado: Esperado, c: Comparacion): string {
+  if (c.estado !== 'ok') return '';
+  const d = `${conSigno(c.diferencia, 6)} ${esperado.unidad}`;
+  return c.porcentaje === null || /^°[cf]$/i.test(normalizarUnidad(esperado.unidad)) ? d : `${d} (${conSigno(c.porcentaje, 0)} %)`;
 }
 
 export type Prevision = { estado: 'falta' | 'entro' | 'debajo' } | { estado: 'pasado'; porcentaje: number | null };
@@ -52,6 +63,21 @@ export function leerNumero(entrada: string): Numero {
 export function cortar(texto: string, tope: number): { texto: string; cortado: boolean } {
   if (texto.length <= tope) return { texto, cortado: false };
   return { texto: texto.slice(0, tope).replace(/[\uD800-\uDBFF]$/, ''), cortado: true };
+}
+
+/**
+ * Un campo en su tope: de lo que se agrega (donde quedó el cursor) entra lo que hay lugar; lo que ya estaba no se toca.
+ * `cortado`: '' entró todo, 'parte' entró un pedazo, 'nada' no entró.
+ */
+export function limitar(anterior: string, nuevo: string, tope: number, cursor: number): { texto: string; cursor: number; cortado: '' | 'parte' | 'nada' } {
+  if (nuevo.length <= tope) return { texto: nuevo, cursor, cortado: '' };
+  const despues = nuevo.slice(cursor);
+  const max = Math.min(cursor, anterior.length - despues.length);
+  let i = 0;
+  while (i < max && anterior[i] === nuevo[i]) i++;
+  const { texto: entra } = cortar(nuevo.slice(i, cursor), Math.max(0, tope - i - despues.length));
+  if (!entra) return { texto: anterior, cursor: i, cortado: 'nada' };
+  return { texto: nuevo.slice(0, i) + entra + despues, cursor: i + entra.length, cortado: 'parte' };
 }
 
 /** Comillas dobladas, y un apóstrofo delante de lo que una planilla tomaría como fórmula. */
@@ -90,7 +116,8 @@ export function guardarBorrador(casillero: string, valor: unknown): boolean {
     return false;
   }
 }
-/** Todos los casilleros que empiezan así (al borrar un proyecto propio). */
+export const casilleros = (prefijo: string): string[] => Object.keys(todos()).filter((k) => k.startsWith(prefijo));
+/** Todos los que empiezan así (al borrar un proyecto propio). */
 export function borrarBorradores(prefijo: string) {
-  for (const k of Object.keys(todos())) if (k.startsWith(prefijo)) guardarBorrador(k, null);
+  for (const k of casilleros(prefijo)) guardarBorrador(k, null);
 }
