@@ -53,10 +53,11 @@ describe('seguridad', () => {
 describe('qué pregunta y qué no', () => {
   it.each([
     '24 VCC', '48Vdc', 'una fuente VDC', 'algo en VAC', 'mido los voltios', '1.000 V', '12.000 voltios', '13,2 kV', 'una batería li-ion', 'pack li-po', 'LITIO',
-    'la toma corriente', 'un tomacorriente', 'la red eléctrica', 'va a 220', 'lo conecto a 220 directo', 'de 220.', '220V', '220 voltios', '12 a 24 V', '13,8 volts',
+    'la toma corriente', 'un tomacorriente', 'la red eléctrica', 'va a 220', 'lo conecto a 220 directo', 'de 220.', '220V', '220 voltios', '12 a 24 V', '13,8 volts', '24-volt', '24 volts', 'fuente 24/12 V', '12/24 V', '220', '(220)', '220, por ahora', '220/380',
+    'los 220 de la pared', 'tiene 220 en la pieza', '220 y tierra', '220 o más', '220 con llave', '220 para la bomba', '220 por el techo', '220 que entra', '220 alterna', '220 domiciliaria', '220 del medidor',
   ])('sí: %s', (t) => expect(menciones(completo({ problema: t }))).toEqual([t]));
   it.each([
-    '5 V', '12 V', '3,3V', '9 V', '500 mV', 'mido en mV', '12 vueltas', '220 minutos', '220 ohm', '220 Ω', '220 µF', '220 μF', '2200', '1.220 datos', '3.300 mV', '9 voltios', 'una polilla',
+    '5 V', '12 V', '3,3V', '9 V', '500 mV', 'mido en mV', '12 vueltas', '220 minutos', '220 ohm', '220 Ω', '220 µF', '220 μF', '2200', '1.220 datos', '3.300 mV', '9 voltios', 'una polilla', '220 °C', '220 ºC', '220 grados', '$ 220', 'US$ 220', 'US$220.', '220 US$', '220 u$s', '220 kilos', '220 centímetros', '220 meses', '220 personas', '220 %', '5/12 V',
   ])('no: %s', (t) => expect(menciones(completo({ problema: t }))).toEqual([]));
   it.each([['48', 'V', true], ['13,2', 'kV', true], ['220', 'V', true], ['9', 'voltios', false], ['500', 'mV', false], ['220', 'ohm', false], ['12', 'V', false]])('criterio %s + %s', (valor, unidad, si) => {
     expect(menciones(completo({ criterio: { que: 'Tensión', valor, unidad } })).length > 0).toBe(si);

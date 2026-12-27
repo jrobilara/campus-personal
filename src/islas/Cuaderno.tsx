@@ -9,7 +9,7 @@ import { nuevoIdRenglon } from '../progreso/ids';
 import { exportarProgreso, leerParaExportar, ErrorProgresoDanado } from '../progreso/importar';
 import { almacenIdb, cambiarCuaderno, mutar, useProgreso } from '../progreso/store';
 import AvisoGuardado from './AvisoGuardado';
-import { bajar, Campo, textoError, useBorrador } from './cuaderno-campos';
+import { bajar, Campo, textoError, useBorrador, useUnaVez } from './cuaderno-campos';
 
 export interface Previsto { horas: { min: number; max: number }; usd: { min: number; max: number } }
 interface Props { clave: string; previsto?: Previsto }
@@ -71,6 +71,7 @@ function Correccion<T extends { id: string }>({ x, id, borrador, actual, enfocar
   const [error, setError] = useState('');
   const [otro, setOtro] = useState<T | null>(null);
   const [borrado, setBorrado] = useState(false);
+  const [ocupado, unaVez] = useUnaVez();
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => { if (enfocar) form.current?.querySelector<HTMLElement>('input, textarea')?.focus(); }, []);
   const falta = !actual || borrado;
@@ -113,7 +114,7 @@ function Correccion<T extends { id: string }>({ x, id, borrador, actual, enfocar
   }
 
   return (
-    <form className="cua-edicion" ref={form} onSubmit={(e) => { e.preventDefault(); if (!falta) void guardar(); }} noValidate aria-label={`Corregir: ${actual ? x.nombre(actual) : 'renglón borrado'}`}>
+    <form className="cua-edicion" ref={form} onSubmit={(e) => { e.preventDefault(); if (!falta) void unaVez(() => guardar()); }} noValidate aria-label={`Corregir: ${actual ? x.nombre(actual) : 'renglón borrado'}`}>
       {formulario(borrador.v, (v) => onCambio({ base: borrador.base, v }))}
       {error && <p className="cua-error" role="alert">{error}</p>}
       {falta && <p className="aviso mal" role="alert">Este renglón se borró en otra pestaña. Lo que escribiste sigue acá.</p>}
@@ -124,15 +125,15 @@ function Correccion<T extends { id: string }>({ x, id, borrador, actual, enfocar
           <p>Lo tuyo:</p>
           <p className="cua-version">{'error' in mio ? mio.error : x.ver({ ...mio.renglon, id } as T)}</p>
           <div className="fila-acciones">
-            <button type="button" className="btn" onClick={() => void guardar(x.aValores(otro))}>Guardar lo mío</button>
+            <button type="button" className="btn" disabled={ocupado} onClick={() => void unaVez(() => guardar(x.aValores(otro)))}>Guardar lo mío</button>
             <button type="button" className="btn" onClick={() => onCerrar(id)}>Quedarme con lo otro</button>
           </div>
         </div>
       )}
       <div className="fila-acciones">
         {falta
-          ? <button type="button" className="btn btn-marca" onClick={() => void agregarComoNuevo()}>Agregarlo como nuevo</button>
-          : !otro && <button type="submit" className="btn btn-marca">Guardar cambio</button>}
+          ? <button type="button" className="btn btn-marca" disabled={ocupado} onClick={() => void unaVez(agregarComoNuevo)}>Agregarlo como nuevo</button>
+          : !otro && <button type="submit" className="btn btn-marca" disabled={ocupado}>Guardar cambio</button>}
         <button type="button" className="btn" onClick={() => onCerrar(id)}>Cancelar</button>
       </div>
     </form>
@@ -151,7 +152,7 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [borrando, setBorrando] = useState('');
-  const [ocupado, setOcupado] = useState(false);
+  const [ocupado, unaVez] = useUnaVez();
   const [pregunta, setPregunta] = useState<{ fila: T; nuevo: Omit<T, 'id'> } | null>(null);
   const cuadro = useRef<HTMLDivElement>(null);
   useEffect(() => { cuadro.current?.focus(); }, [pregunta]);
@@ -182,12 +183,19 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
 
   /** El borrador se escribe solo si difiere de lo que había: abrir y mirar no pisa el de otra pestaña. */
   const cambiar = (id: string, b: Abierta) => {
+    if (iguales(b.v, b.base)) soltar(id);
+    else guardarBorrador(prefijo + id, b);
     setAbiertas((a) => ({ ...a, [id]: b }));
-    guardarBorrador(prefijo + id, iguales(b.v, b.base) ? null : b);
+  };
+  /** Borra el borrador guardado solo si es el de esta pestaña: si dice otra cosa, lo está escribiendo otra. */
+  const soltar = (id: string) => {
+    const guardado = leer(id);
+    const mio = abiertas[id];
+    if (!guardado || (mio && iguales(guardado.v, mio.v))) guardarBorrador(prefijo + id, null);
   };
   const cerrar = (id: string, volverA = id) => {
+    soltar(id);
     setAbiertas(({ [id]: _, ...resto }) => resto);
-    guardarBorrador(prefijo + id, null);
     setFoco({ selector: `[data-editar="${volverA}"]` });
   };
   const abrir = (r: T) => {
@@ -198,14 +206,12 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
 
   /** `visto`: el renglón que ya se aceptó reemplazar. Se mira lo guardado en ese momento, no lo de la pantalla. */
   async function guardarAlta(visto?: T) {
-    if (ocupado) return;
     setAviso('');
     setPregunta(null);
     const enviado = alta.v;
     const r = x.armar(enviado);
     if ('error' in r) { setError(r.error); return; }
     setError('');
-    setOcupado(true);
     const id = nuevoIdRenglon();
     try {
       await mutar((pr) => {
@@ -227,7 +233,6 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
       if (err instanceof Cambiado) setPregunta({ fila: err.fila as T, nuevo: r.renglon });
       else setError(textoError(err));
     }
-    setOcupado(false);
   }
   const volverAlCampo = () => setFoco({ selector: '.cua-alta input, .cua-alta textarea' });
 
@@ -266,7 +271,7 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
                 {borrando === r.id ? (
                   <div className="cua-botones">
                     <span>¿Borrar?</span>
-                    <button type="button" className="btn btn-peligro" onClick={() => void borrar(r.id)}>Sí, borrar</button>
+                    <button type="button" className="btn btn-peligro" disabled={ocupado} onClick={() => void unaVez(() => borrar(r.id))}>Sí, borrar</button>
                     <button type="button" className="btn" onClick={() => { setBorrando(''); setFoco({ selector: `[data-borrar="${r.id}"]` }); }} autoFocus>Cancelar</button>
                   </div>
                 ) : (
@@ -281,7 +286,7 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
         ))}
       </ul>
       {huerfanas.map((id) => <div key={id}>{correccion(id, undefined)}</div>)}
-      <form className="cua-alta" onSubmit={(e) => { e.preventDefault(); void guardarAlta(); }} noValidate>
+      <form className="cua-alta" onSubmit={(e) => { e.preventDefault(); void unaVez(() => guardarAlta()); }} noValidate>
         {/* si se sigue escribiendo, la pregunta ya no es sobre lo que hay en pantalla */}
         {formulario(alta.v, (v) => { setPregunta(null); alta.poner(v); }, x.alta)}
         {pregunta && x.valor && (() => {
@@ -291,7 +296,7 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
               <p><strong>{texto}</strong></p>
               <p>Ya anotaste «{x.nombre(pregunta.fila)}».</p>
               <div className="fila-acciones">
-                <button type="button" className="btn btn-marca" onClick={() => { volverAlCampo(); void guardarAlta(pregunta.fila); }}>Reemplazar</button>
+                <button type="button" className="btn btn-marca" disabled={ocupado} onClick={() => { volverAlCampo(); void unaVez(() => guardarAlta(pregunta.fila)); }}>Reemplazar</button>
                 <button type="button" className="btn" onClick={() => { setPregunta(null); volverAlCampo(); }}>Cancelar</button>
               </div>
             </div>

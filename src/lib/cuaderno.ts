@@ -66,18 +66,23 @@ export function cortar(texto: string, tope: number): { texto: string; cortado: b
 }
 
 /**
- * Un campo en su tope: de lo que se agrega (donde quedó el cursor) entra lo que hay lugar; lo que ya estaba no se toca.
- * `cortado`: '' entró todo, 'parte' entró un pedazo, 'nada' no entró.
+ * Un campo en su tope: de lo que se agrega entra lo que hay lugar; lo que ya estaba no se toca.
+ * Lo agregado sale de comparar el antes y el después (el cursor no sirve: al soltar texto queda al principio).
+ * `cursor`: dónde termina lo que entró. `cortado`: '' entró todo, 'parte' entró un pedazo, 'nada' no entró.
  */
-export function limitar(anterior: string, nuevo: string, tope: number, cursor: number): { texto: string; cursor: number; cortado: '' | 'parte' | 'nada' } {
-  if (nuevo.length <= tope) return { texto: nuevo, cursor, cortado: '' };
-  const despues = nuevo.slice(cursor);
-  const max = Math.min(cursor, anterior.length - despues.length);
-  let i = 0;
-  while (i < max && anterior[i] === nuevo[i]) i++;
-  const { texto: entra } = cortar(nuevo.slice(i, cursor), Math.max(0, tope - i - despues.length));
-  if (!entra) return { texto: anterior, cursor: i, cortado: 'nada' };
-  return { texto: nuevo.slice(0, i) + entra + despues, cursor: i + entra.length, cortado: 'parte' };
+export function limitar(anterior: string, nuevo: string, tope: number): { texto: string; cursor: number; cortado: '' | 'parte' | 'nada' } {
+  const corto = Math.min(anterior.length, nuevo.length);
+  let p = 0;
+  while (p < corto && anterior[p] === nuevo[p]) p++;
+  if (/[\uD800-\uDBFF]/.test(anterior[p - 1] ?? '')) p--; // sin partir un emoji
+  let s = 0;
+  while (s < corto - p && anterior[anterior.length - 1 - s] === nuevo[nuevo.length - 1 - s]) s++;
+  if (/[\uDC00-\uDFFF]/.test(anterior[anterior.length - s] ?? '')) s--;
+  // borrar siempre se puede
+  if (nuevo.length <= tope || nuevo.length < anterior.length) return { texto: nuevo, cursor: nuevo.length - s, cortado: '' };
+  const { texto: entra } = cortar(nuevo.slice(p, nuevo.length - s), Math.max(0, tope - p - s));
+  if (!entra) return { texto: anterior, cursor: p, cortado: 'nada' };
+  return { texto: nuevo.slice(0, p) + entra + nuevo.slice(nuevo.length - s), cursor: p + entra.length, cortado: 'parte' };
 }
 
 /** Comillas dobladas, y un apóstrofo delante de lo que una planilla tomaría como fórmula. */

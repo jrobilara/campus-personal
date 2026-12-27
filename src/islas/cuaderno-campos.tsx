@@ -1,5 +1,5 @@
 // Piezas que comparten el cuaderno y la guía: el campo con tope, el borrador y los errores a la vista.
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { guardarBorrador, leerBorrador, limitar } from '../lib/cuaderno';
 import { AVISOS } from '../progreso/avisos';
 import { ErrorDatoInvalido } from '../progreso/acciones';
@@ -20,6 +20,19 @@ export function bajar(nombre: string, texto: string, tipo: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Para los botones que escriben: mientras uno está en marcha, otro clic no hace nada (la referencia corta hasta el doble clic). */
+export function useUnaVez() {
+  const corriendo = useRef(false);
+  const [ocupado, setOcupado] = useState(false);
+  const unaVez = async (f: () => Promise<void>) => {
+    if (corriendo.current) return;
+    corriendo.current = true;
+    setOcupado(true);
+    try { await f(); } finally { corriendo.current = false; setOcupado(false); }
+  };
+  return [ocupado, unaVez] as const;
 }
 
 /** Campos de texto de un formulario, guardados en el acto para que no se pierdan al salir. */
@@ -59,7 +72,7 @@ export function Campo({ etiqueta, valor, onCambio, tope, largo, tipo = 'text', d
   const [cortado, setCortado] = useState<'' | 'parte' | 'nada'>('');
   const aviso = useId();
   const cambiar = (el: HTMLInputElement | HTMLTextAreaElement) => {
-    const r = tope ? limitar(valor, el.value, tope, el.selectionStart ?? el.value.length) : null;
+    const r = tope ? limitar(valor, el.value, tope) : null;
     setCortado(r?.cortado ?? '');
     if (r?.cortado) {
       el.value = r.texto;

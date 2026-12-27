@@ -362,3 +362,50 @@ for (const boton of ['Quedarme con lo otro', 'Agregarlo como nuevo'] as const) {
     await expect(editar(otra, 'uno')).toBeFocused();
   });
 }
+
+test('arrastrar y soltar en un campo casi lleno no borra nada', async ({ page }) => {
+  await abrir(page);
+  const campo = page.getByLabel('Anotación de hoy');
+  const lleno = `${'a'.repeat(1987)}FINAL-UNO!`;
+  await campo.fill(lleno);
+  // así queda el campo al soltar texto: lo agregado seleccionado, el cursor al principio de eso
+  await campo.evaluate((el: HTMLTextAreaElement) => {
+    const nuevo = `${el.value.slice(0, 1990)}XYZWV${el.value.slice(1990)}`;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(el, nuevo);
+    el.setSelectionRange(1990, 1995);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(campo).toHaveValue(`${lleno.slice(0, 1990)}XYZ${lleno.slice(1990)}`);
+});
+
+test('dos clics en «Agregarlo como nuevo» agregan uno solo', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  const otra = await context.newPage();
+  await abrir(otra);
+  await otra.getByRole('button', { name: /^Editar: anotación/ }).click();
+  await corregir(otra).getByLabel('Anotación').fill('una sola vez');
+  await page.getByRole('button', { name: /^Borrar: anotación/ }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await corregir(otra).getByRole('button', { name: 'Agregarlo como nuevo' }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); });
+  await expect(corregir(otra)).toHaveCount(0);
+  await expect(notas(otra)).toContainText('una sola vez');
+  await otra.reload();
+  await expect(notas(otra).getByRole('listitem')).toHaveCount(1);
+});
+
+for (const como of ['cancela', 'guarda'] as const) {
+  test(`si la otra pestaña ${como} su corrección del mismo renglón, no se lleva mi borrador`, async ({ page, context }) => {
+    await abrir(page);
+    await anotar(page, 'original');
+    const otra = await context.newPage();
+    await abrir(otra);
+    for (const x of [page, otra]) await x.getByRole('button', { name: /^Editar: anotación/ }).click();
+    if (como === 'guarda') await corregir(otra).getByLabel('Anotación').fill('de la otra');
+    await corregir(page).getByLabel('Anotación').fill('mi borrador');
+    await corregir(otra).getByRole('button', { name: como === 'guarda' ? 'Guardar cambio' : 'Cancelar' }).click();
+    await expect(corregir(otra)).toHaveCount(0);
+    await page.reload();
+    await expect(corregir(page).getByLabel('Anotación')).toHaveValue('mi borrador');
+  });
+}

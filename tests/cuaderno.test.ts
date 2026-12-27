@@ -93,13 +93,39 @@ describe('cortar', () => {
 
 describe('limitar: en el tope no se toca lo que ya estaba', () => {
   const lleno = 'abcdefghij';
-  it('rechaza lo escrito al principio', () => expect(limitar(lleno, 'Xabcdefghij', 10, 1)).toEqual({ texto: lleno, cursor: 0, cortado: 'nada' }));
-  it('rechaza lo escrito en el medio', () => expect(limitar(lleno, 'abcXdefghij', 10, 4)).toEqual({ texto: lleno, cursor: 3, cortado: 'nada' }));
-  it('de lo pegado entra lo que hay lugar, donde está el cursor', () => expect(limitar('abcdefgh', 'abXYZWcdefgh', 10, 6)).toEqual({ texto: 'abXYcdefgh', cursor: 4, cortado: 'parte' }));
-  it('pegar sobre una selección reemplaza la selección y respeta el resto', () => expect(limitar(lleno, 'aZZZZZefghij', 10, 6)).toEqual({ texto: 'aZZZefghij', cursor: 4, cortado: 'parte' }));
-  it('con letras repetidas usa el cursor', () => expect(limitar('aaaa', 'aaaaa', 4, 1)).toEqual({ texto: 'aaaa', cursor: 0, cortado: 'nada' }));
-  it('no parte un emoji', () => expect(limitar('abc', '🙂abc', 4, 2)).toEqual({ texto: 'abc', cursor: 0, cortado: 'nada' }));
-  it('lo que entra pasa igual', () => expect(limitar('ab', 'abc', 10, 3)).toEqual({ texto: 'abc', cursor: 3, cortado: '' }));
+  it('rechaza lo escrito al principio', () => expect(limitar(lleno, 'Xabcdefghij', 10)).toEqual({ texto: lleno, cursor: 0, cortado: 'nada' }));
+  it('rechaza lo escrito en el medio', () => expect(limitar(lleno, 'abcXdefghij', 10)).toEqual({ texto: lleno, cursor: 3, cortado: 'nada' }));
+  it('de lo pegado entra lo que hay lugar, donde está el cursor', () => expect(limitar('abcdefgh', 'abXYZWcdefgh', 10)).toEqual({ texto: 'abXYcdefgh', cursor: 4, cortado: 'parte' }));
+  it('pegar sobre una selección reemplaza la selección y respeta el resto', () => expect(limitar(lleno, 'aZZZZZefghij', 10)).toEqual({ texto: 'aZZZefghij', cursor: 4, cortado: 'parte' }));
+  it('con letras repetidas no pierde ninguna', () => expect(limitar('aaaa', 'aaaaa', 4)).toMatchObject({ texto: 'aaaa', cortado: 'nada' }));
+  it('no parte un emoji', () => expect(limitar('abc', '🙂abc', 4)).toEqual({ texto: 'abc', cursor: 0, cortado: 'nada' }));
+  it('lo que entra pasa igual', () => expect(limitar('ab', 'abc', 10)).toEqual({ texto: 'abc', cursor: 3, cortado: '' }));
+  it('dos emojis que comparten la mitad no quedan partidos', () => expect(limitar('ab😀', 'ab😁😀', 5).texto).toBe('ab😀'));
+  it('borrar siempre se puede', () => expect(limitar('abcdef', 'abcde', 3)).toMatchObject({ texto: 'abcde', cortado: '' }));
+
+  it('propiedad: con textos y posiciones al azar lo anterior queda entero y no se pasa el tope', () => {
+    let semilla = 1234;
+    const azar = (n: number) => { semilla = (semilla * 48271) % 2147483647; return semilla % n; };
+    const letras = ['a', 'a', 'a', 'b', ' ', '😀', '😁'];
+    const texto = (n: number) => Array.from({ length: n }, () => letras[azar(letras.length)]!);
+    for (let vuelta = 0; vuelta < 20_000; vuelta++) {
+      const antes = texto(azar(9));
+      const anterior = antes.join('');
+      const tope = anterior.length + azar(5);
+      const i = azar(antes.length + 1);
+      const j = vuelta % 2 ? i : i + azar(antes.length - i + 1); // inserción pura o pegado sobre una selección
+      const [a, b] = [antes.slice(0, i).join(''), antes.slice(j).join('')];
+      const nuevo = a + texto(1 + azar(8)).join('') + b;
+      const r = limitar(anterior, nuevo, tope);
+      const caso = JSON.stringify({ anterior, nuevo, tope, r });
+      expect(r.texto.length <= tope || nuevo.length < anterior.length, caso).toBe(true);
+      expect(r.texto.isWellFormed(), caso).toBe(true);
+      const entero = Array.from({ length: anterior.length + 1 }, (_, k) => k).some((k) => r.texto.length >= anterior.length && r.texto.startsWith(anterior.slice(0, k)) && r.texto.endsWith(anterior.slice(k)));
+      // si se reemplazó una selección, lo que tiene que quedar es lo de afuera de ella
+      const afuera = r.texto.startsWith(a) && r.texto.endsWith(b) && r.texto.length >= a.length + b.length;
+      expect(i === j ? entero : entero || afuera || nuevo.length < anterior.length, caso).toBe(true);
+    }
+  });
 });
 
 describe('borradores', () => {
