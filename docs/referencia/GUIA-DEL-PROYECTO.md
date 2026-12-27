@@ -85,16 +85,17 @@ Configuración real (`src/progreso/fsrs.ts`): modelo FSRS-7, retención deseada 
 
 ### 2.5 Progreso
 
-Detalle: `docs/modulos/v2/diseno/PROGRESO-V2.md` (y `docs/modulos/v1/diseno/PROGRESO-JSON.md`).
+Detalle: `docs/modulos/v3/diseno/CONTRATO-V3.md` §2, `docs/modulos/v2/diseno/PROGRESO-V2.md` y `docs/modulos/v1/diseno/PROGRESO-JSON.md`.
 
 - IndexedDB, clave `campus:progreso-v2`. La de v1 (`campus:progreso`) se lee y no se escribe: queda de respaldo.
-- `version: 2` suma trivia, simulacros y proyectos. Un v1 guardado o importado se migra (`src/progreso/migrar.ts`); uno de una versión futura no se pisa.
+- `version: 3`: la 2 sumó trivia, simulacros y proyectos; la 3, cuadernos, proyectos propios y problemas, en la misma clave. Un progreso anterior guardado o importado se migra (`src/progreso/migrar.ts`); uno de una versión futura no se pisa ni se reinicia.
+- Lo que escribe el dueño (cuadernos, proyectos propios, ideas) no lo toca "limpiar datos viejos". Las áreas elegidas para el repaso son un ajuste de cada dispositivo: no viajan en el archivo exportado.
 - Un import inválido avisa y no toca nada; antes de reemplazar se guarda una copia para deshacer.
 - Los ids globales son `<area>/<slug>#<id>`: **un id publicado no se renombra ni se borra**. Cambiar el formato exige subir `version` y escribir su migración.
 
 ### 2.6 Qué controla el build
 
-Zod mira cada archivo solo; `verificarMundo` (`src/contenido/integridad.ts`) lo que cruza archivos, reglas I1-I27. El detalle está en `docs/modulos/v1/diseno/CONTRATO-CONTENIDO.md` §4 y `docs/modulos/v2/diseno/CONTRATO-V2.md` §7. Las que más aparecen al sumar contenido:
+Zod mira cada archivo solo; `verificarMundo` (`src/contenido/integridad.ts`) lo que cruza archivos, reglas I1-I28. El detalle está en `docs/modulos/v1/diseno/CONTRATO-CONTENIDO.md` §4 y `docs/modulos/v2/diseno/CONTRATO-V2.md` §7. Las que más aparecen al sumar contenido:
 
 | Regla | Pide | Cuándo corta |
 |---|---|---|
@@ -106,6 +107,7 @@ Zod mira cada archivo solo; `verificarMundo` (`src/contenido/integridad.ts`) lo 
 | I18 | ≥5 preguntas de trivia, con ≥2 dificultades | estricto |
 | I21, I22 | Todo tema está en ≥1 proyecto; cada área, ≥3 con las tres magnitudes | estricto |
 | I23 | Toda materia con `exigeCobertura` tiene un tema visible | estricto |
+| I28 | Un problema: temas de su área, el otro caso en otra área, fuentes citadas y usadas | siempre |
 | I26 | Nada visible apunta a un tema oculto o inexistente | estricto |
 
 Variables de entorno:
@@ -163,6 +165,15 @@ Un archivo `src/content/proyectos/<slug>.yaml`:
 - hardware: además `alimentacion` (`usb`, `pilas`, `fuente-hasta-12v`, `medidor-comercial`, `manual`) y `seguridad`.
 
 **Seguridad:** solo baja tensión (≤12 V, USB o pilas), nada de 220 V ni litio suelto; el consumo de la casa, con enchufe medidor comercial; la seguridad informática, en laboratorio propio. El verificador sigue los pasos como si fuera a armarlo, y el texto dice qué no se probó. Informe: `docs/modulos/v2/verificacion/proyecto-<slug>.md`.
+
+### 3.3 bis Un problema real
+
+Un archivo `src/content/problemas/<slug>.yaml`, con la forma de `CONTRATO-V3.md` §3: caso, 2 a 6 datos, 3 a 5 pistas, 3 a 5 salidas con lo que ganan y cuestan, la idea de fondo y otro caso de otra área.
+
+- Las salidas son de verdad distintas: una cambia la pregunta y una es barata o gratis. Ninguna pista cuenta una salida.
+- `seguridad` es obligatoria si una salida toca electricidad, gas, altura, remedios o comida. El esquema no lo controla: lo mira quien contrasta.
+- Sin números que venzan (tarifas, subsidios). Una sola regla cuando dos fuentes dan límites distintos, la más prudente.
+- Informe: `docs/modulos/v3/verificacion/problema-<slug>.md`, de otro agente, con `Estado: APROBADO · 0 abiertos`. Sin eso no se publica (`tests/publicacion.test.ts`).
 
 ### 3.4 Trivia
 

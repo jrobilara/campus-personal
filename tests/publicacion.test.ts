@@ -47,6 +47,16 @@ describe('publicación', () => {
     });
     expect(sin.map((t) => t.id)).toEqual([]);
   });
+  it.runIf(estricto)('todo problema real publicado tiene su verificación aprobada', () => {
+    const carpeta = resolve(RAIZ, 'src/content/problemas');
+    const publicados = readdirSync(carpeta).filter((f) => f.endsWith('.yaml') && !(parse(readFileSync(resolve(carpeta, f), 'utf8')) as { ejemplo?: boolean }).ejemplo).map((f) => f.replace('.yaml', ''));
+    const sin = publicados.filter((slug) => {
+      const informe = resolve(RAIZ, `docs/modulos/v3/verificacion/problema-${slug}.md`);
+      const estado = existsSync(informe) ? readFileSync(informe, 'utf8').trimEnd().split('\n').at(-1)! : '';
+      return !/^Estado: APROBADO · 0 abiertos$/.test(estado);
+    });
+    expect(sin).toEqual([]);
+  });
   it.runIf(cobertura.final)('con final: true, ≥14 áreas en todas las listas y ≥110 temas visibles', () => {
     for (const k of ['visibles', 'trivia', 'proyectos'] as const) expect(cobertura[k].length, k).toBeGreaterThanOrEqual(14);
     expect(visibles.length).toBeGreaterThanOrEqual(110);
