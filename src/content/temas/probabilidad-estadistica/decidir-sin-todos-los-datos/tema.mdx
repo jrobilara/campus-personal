@@ -1,0 +1,145 @@
+---
+titulo: "Decidir sin todos los datos"
+area: probabilidad-estadistica
+orden: 8
+resumen: "Cómo decidir hoy con lo que sabés: opciones, escenarios, valor esperado, arrepentimiento, cuánto vale averiguar más y dónde cambia la respuesta."
+materias: []
+prerrequisitos:
+  - probabilidad-estadistica/variables-y-distribuciones
+  - probabilidad-estadistica/bayes-falsos-positivos
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: sep-decision
+    tipo: articulo
+    autor: R. A. Briggs (Stanford Encyclopedia of Philosophy)
+    titulo: "Normative Theories of Rational Choice: Expected Utility"
+    edicion: "Stanford Encyclopedia of Philosophy, 2014, revisión de 2023"
+    url: https://plato.stanford.edu/entries/rationality-normative-utility/
+    ubicacion: estados, actos y resultados; utilidad y dinero; decisiones que no se repiten
+    academica: true
+  - id: mit15053
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "15.053 Optimization Methods in Management Science, Lecture 19: Decision Analysis 2, the value of information"
+    edicion: Spring 2013
+    url: https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/b68f3b255275ffa42099958e373248b1_MIT15_053S13_lec19.pdf
+    ubicacion: valor de la información perfecta e imperfecta
+    academica: true
+  - id: york-decision
+    tipo: curso-abierto
+    autor: Alan Marshall, York University
+    titulo: "Decision Theory, Lecture 2"
+    edicion: 2003
+    url: https://www.yorku.ca/amarshal/M5120L02.pdf
+    ubicacion: tablas de pagos, maximin, arrepentimiento minimax y valor esperado
+    academica: true
+  - id: baron-hershey
+    tipo: articulo
+    autor: Jonathan Baron y John C. Hershey
+    titulo: "Outcome Bias in Decision Evaluation"
+    edicion: Journal of Personality and Social Psychology, vol. 54, n.º 4, 1988
+    url: https://bear.warrington.ufl.edu/brenner/mar7588/Papers/baron-hershey-jpsp1988.pdf
+    ubicacion: resumen e introducción
+    academica: true
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="La heladera hace ruido y hay que decidir hoy">
+
+Sábado, 11:00. La heladera, que ya tiene sus años, empezó a hacer un ruido nuevo. Enfría, por ahora.
+
+Las opciones son **llamar al técnico** y arreglar lo que sea, **cambiarla ya** o **esperar**. No sabés si el ruido es un ventilador que vibra o el compresor que se está muriendo. El dato que te falta no lo vas a tener mirándola, y si se muere un día de calor con la compra adentro, sale caro.
+
+¿Qué elegís con lo que sabés hoy? ¿Cómo te das cuenta después si elegiste bien?
+
+</CasoReal>
+
+<Intuicion>
+
+Primero separá dos cosas: la **decisión** y el **resultado**. La decisión es lo que hiciste con la información que tenías; el resultado mezcla eso con la suerte. Una decisión es una apuesta, y se juzga por lo que estaba en juego y las probabilidades, no por cómo salió<Cita f="baron-hershey" loc="introducción" />. En estudios de 1988, la gente calificó mejor el razonamiento de otros cuando el desenlace fue favorable, aun sabiendo que no debía<Cita f="baron-hershey" loc="resumen" />.
+
+<Analogia titulo="Cruzar en rojo">
+
+Cruzás en rojo sin mirar y no pasa nada: el resultado fue bueno y la decisión fue mala. Cruzás en verde y un auto que no frenó te salpica: la decisión fue buena. Si juzgás por el final, aprendés exactamente al revés.
+
+</Analogia>
+
+<SimDistribucion
+  distribucion="binomial"
+  parametros={{ n: 1, p: 0.8 }}
+  mostrarIntervalo
+  consigna="Una decisión buena sale bien con p = 0,8. Con n = 1, mirá la barra del cero: ¿qué tan seguido la decisión buena sale mal? Subí n a 20 (20 decisiones así) y poné el intervalo 'desde 16 hasta 20': ¿con qué probabilidad salen bien al menos 16?"
+/>
+
+Lo que hay que notar: una de cada cinco veces la decisión buena sale mal. Con veinte decisiones, "salieron bien al menos 16" (el 80 %) pasa en unos 63 de cada 100 recorridos. O sea que unas 37 de cada 100 veces alguien que decide igual de bien queda por debajo de su 80 %.
+
+Para decidir hace falta dibujar tres cosas: **opciones** (lo que controlás), **estados** (lo que no controlás) y **consecuencias** (qué pasa en cada combinación)<Cita f="sep-decision" />. Y la tabla se llena aunque los números sean estimaciones a ojo: se ve cuáles importan.
+
+</Intuicion>
+
+<Formal>
+
+### La tabla de la heladera
+
+Los números son inventados. Las consecuencias van en "visitas del técnico" (una visita vale 1), así no se vencen. Probabilidad de que el ruido sea inocente, 0,7; de que sea el compresor, 0,3.
+
+| Costo | Inocente (0,7) | Compresor (0,3) |
+|---|---|---|
+| Esperar | 0 | 14 (se muere con la compra adentro) |
+| Llamar y arreglar lo que sea | 2 | 7 |
+| Cambiar ya | 9 | 9 |
+
+### Valor esperado
+
+El costo esperado de cada opción es el promedio de sus consecuencias pesado por la probabilidad de cada estado<Cita f="york-decision" />:
+
+<Formula nombre="Costo esperado de una opción" tex="E(a) = \sum_{s} p(s)\, c(a, s)">
+
+$a$ es la opción, $s$ cada estado, $p(s)$ su probabilidad y $c(a,s)$ el costo si elegís $a$ y pasa $s$.
+
+</Formula>
+
+Esperar: 4,2. Arreglar: 3,5. Cambiar: 9. Con este criterio, llamar.
+
+### Peor caso y arrepentimiento
+
+Si no te animás a poner probabilidades, hay otros criterios<Cita f="york-decision" />. **Peor caso** (*maximin*; con costos, el menor de los máximos): esperar 14, arreglar 7, cambiar 9, gana arreglar. **Arrepentimiento** (*minimax regret*): en cada estado restás el mejor costo posible y elegís la opción cuyo arrepentimiento máximo sea menor.
+
+| Arrepentimiento | Inocente | Compresor | Máximo |
+|---|---|---|---|
+| Esperar | 0 | 7 | 7 |
+| Arreglar | 2 | 0 | **2** |
+| Cambiar | 9 | 2 | 9 |
+
+### Cuándo el valor esperado no alcanza
+
+El promedio se defiende bien cuando la decisión se repite muchas veces; en una sola, el argumento flaquea<Cita f="sep-decision" />. Además, los números de la tabla no tienen por qué ser plata: lo que importa es cuánto pesa cada resultado **para vos**, y los mismos pesos no valen igual para quien tiene poco que para quien tiene mucho<Cita f="sep-decision" />. Si una de las consecuencias te deja sin margen (no podés reponer la heladera, o hay un remedio que va en frío), no la promedies: descartá las opciones que la permiten, o cubrila aparte.
+
+### Cuánto vale averiguar más
+
+El **valor de la información perfecta** es cuánto mejora tu resultado esperado si supieras el estado antes de decidir<Cita f="mit15053" />. Sabiendo que es inocente, esperás (0); sabiendo que es el compresor, arreglás (7). Esperado: $0{,}3 \times 7 = 2{,}1$, contra 3,5 sin saber: vale **1,4 visitas**. Es el techo: ninguna averiguación real vale más<Cita f="mit15053" />.
+
+Un diagnóstico de verdad se equivoca. Supongamos que el técnico dice "es el compresor" el 90 % de las veces que lo es, y también el 20 % de las veces que no. Actualizás con Bayes: si dice que sí, la probabilidad pasa de 0,30 a 0,66 y conviene arreglar (5,29); si dice que no, cae a 0,05 y conviene esperar (0,71). Promediando lo que puede decir (0,41 y 0,59), el costo esperado es 2,59. La visita mejora 0,91: **si cobra 1, no conviene por un pelo; si cobra la mitad, sí**.
+
+### Dónde cambia la respuesta
+
+Con $p$ la probabilidad del compresor, esperar cuesta $14p$ y arreglar $2 + 5p$. Se cruzan en $p = 2/9 \approx 22\,\%$: por debajo conviene esperar, por encima llamar. Eso es **análisis de sensibilidad**: no discutas si es 0,30 o 0,35, preguntate si puede ser menor que 0,22.
+
+### Se puede deshacer o no
+
+Antes de cerrar, mirá la reversibilidad. Esperar mirando un termómetro y con el plan listo se puede cambiar mañana; comprar una nueva y tirar la vieja, casi no. Ante dudas parecidas, preferí lo que te deja corregir, y poné por escrito la señal que te hace cambiar: "si no enfría, o si el ruido sube, llamo". Con la heladera, mientras esperás, la comida manda: si deja de enfriar se trata como en un corte de luz. Y si hay olor a quemado o chispas, la desenchufás y listo, sin tabla.
+
+<Ojo>
+
+Esperar el dato perfecto también es una decisión: es "esperar", con su costo en la tabla. Si la información no va a cambiar lo que hacés, no vale nada, por barata que sea.
+
+</Ojo>
+
+<Profundizar titulo="¿Y las probabilidades de dónde salen?">
+
+De lo que sepas: cuántas heladeras de tu entorno con ese ruido terminaron en compresor, lo que dice el manual, un conocido que arregla. Son tus creencias, no frecuencias medidas; la teoría de la utilidad esperada admite esa lectura<Cita f="sep-decision" />. Lo honesto es anotar el número, hacer la sensibilidad y actualizarlo cuando aparezca algo: un técnico, un ruido nuevo, una factura de luz rara.
+
+</Profundizar>
+
+</Formal>

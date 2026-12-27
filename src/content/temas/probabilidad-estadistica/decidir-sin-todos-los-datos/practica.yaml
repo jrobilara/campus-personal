@@ -1,0 +1,177 @@
+# Cuentas hechas con Python 3.12 (stdlib). Los costos y las probabilidades son inventados.
+tarjetas:
+  - id: t-decision-resultado
+    frente: ¿Una decisión que salió mal fue necesariamente mala?
+    dorso: No, porque el resultado mezcla la decisión con la suerte.
+    fuente: baron-hershey
+  - id: t-sesgo-resultado
+    frente: ¿Cómo se llama juzgar el razonamiento por cómo terminó?
+    dorso: Sesgo de resultado (outcome bias).
+    fuente: baron-hershey
+  - id: t-tres-piezas
+    frente: ¿Qué tres cosas lleva una tabla de decisión?
+    dorso: Opciones que controlás, estados que no controlás y la consecuencia de cada combinación.
+    fuente: sep-decision
+  - id: t-valor-esperado
+    frente: ¿Cómo se calcula el costo esperado de una opción?
+    dorso: Multiplicando cada consecuencia por la probabilidad de su estado y sumando.
+    fuente: york-decision
+  - id: t-arrepentimiento
+    frente: ¿Qué es el arrepentimiento de una opción en un estado?
+    dorso: La diferencia entre lo que te tocó y lo mejor que podrías haber elegido en ese estado.
+    fuente: york-decision
+  - id: t-vipi
+    frente: ¿Cuál es el máximo que conviene pagar por averiguar algo antes de decidir?
+    dorso: El valor de la información perfecta.
+    fuente: mit15053
+  - id: t-info-inutil
+    frente: Una información nunca cambiaría tu elección. ¿Cuánto vale?
+    dorso: Nada.
+    fuente: mit15053
+  - id: t-una-sola-vez
+    frente: ¿Por qué el promedio pesa menos en una decisión que tomás una vez?
+    dorso: Porque el argumento a favor suele apoyarse en repetir muchas veces, y acá no hay repeticiones.
+    fuente: sep-decision
+  - id: t-reversible
+    frente: Dos opciones te dan parecido. ¿Qué otra propiedad mirás?
+    dorso: Cuál se puede deshacer si te equivocaste.
+  - id: t-sensibilidad
+    frente: ¿Para qué sirve buscar la probabilidad a la que cambia la decisión?
+    dorso: Para saber si vale la pena afinar la estimación o si cualquier valor razonable da lo mismo.
+
+ejercicios:
+  - id: e-valor-esperado
+    tipo: numerico
+    enunciado: |
+      Arreglar un lavarropas cuesta 3 con probabilidad 0,8 de quedar bien y 0,2 de tener que comprar otro después (total 13). ¿Cuál es el costo esperado de arreglar?
+    respuesta: 5
+    tolerancia:
+      absoluta: 0.05
+    unidad: unidades
+    explicacion: |
+      $0{,}8 \times 3 + 0{,}2 \times 13 = 2{,}4 + 2{,}6 = 5$.
+    erroresComunes:
+      - valor: 3
+        explicacion: Ignoraste el caso en que falla.
+      - valor: 8
+        explicacion: Promediaste 3 y 13 sin pesarlos por la probabilidad.
+    fuente: york-decision
+  - id: e-umbral
+    tipo: numerico
+    enunciado: |
+      Llevar paraguas cuesta 1 llueva o no. No llevarlo cuesta 0 si no llueve y 5 si llueve. ¿Desde qué probabilidad de lluvia conviene llevarlo, en porcentaje?
+    respuesta: 20
+    tolerancia:
+      absoluta: 0.5
+    unidad: "%"
+    explicacion: |
+      No llevar cuesta $5p$; llevar cuesta 1. Se cruzan en $p = 0{,}2$, o sea 20 %.
+    erroresComunes:
+      - valor: 50
+        explicacion: El umbral depende de los costos, no de que la lluvia sea más probable que no.
+    fuente: york-decision
+  - id: e-vipi
+    tipo: numerico
+    enunciado: |
+      Con costos esperados de 6 para la mejor opción sin saber nada, y 4,5 si supieras el estado antes de decidir, ¿cuánto vale la información perfecta?
+    respuesta: 1.5
+    tolerancia:
+      absoluta: 0.01
+    unidad: unidades
+    explicacion: |
+      Es la mejora esperada: $6 - 4{,}5 = 1{,}5$.
+    erroresComunes:
+      - valor: 4.5
+        explicacion: Ese es el costo sabiendo; el valor de saber es cuánto te ahorra.
+    fuente: mit15053
+  - id: e-orden-decidir
+    tipo: ordenar
+    enunciado: Ordená los pasos para decidir con una tabla y revisar después.
+    pasos:
+      - Listar las opciones y los estados que no controlás.
+      - Poner la consecuencia de cada opción en cada estado.
+      - Estimar las probabilidades y calcular el costo esperado y el peor caso.
+      - Ver a qué probabilidad cambiaría la elección y si conviene averiguar antes.
+      - Elegir, anotar por qué y qué señal te haría cambiar.
+    explicacion: Sin consecuencias no hay cuentas, y la sensibilidad necesita las cuentas hechas.
+    fuente: york-decision
+  - id: e-juzgar
+    tipo: opcion-multiple
+    enunciado: Con 90 % de chance de sol saliste sin paraguas y llovió. ¿Qué se puede decir?
+    opciones:
+      - texto: La decisión pudo ser buena aunque el resultado haya sido malo.
+        correcta: true
+        explicacion: Un 10 % ocurre una de cada diez veces; para juzgar hacen falta los costos y la probabilidad que tenías.
+      - texto: La decisión fue mala porque te mojaste.
+        explicacion: Es juzgar por el resultado, el sesgo de resultado.
+      - texto: La probabilidad de 90 % estaba mal.
+        explicacion: Un solo caso no alcanza para decir que el pronóstico estaba mal.
+      - texto: La próxima conviene llevar paraguas siempre.
+        explicacion: Un solo resultado no cambia la tabla; depende de cuánto cuesta cargarlo y de la probabilidad.
+    fuente: baron-hershey
+
+problemas:
+  - id: p-tu-decision
+    enunciado: "Elegí una decisión pendiente de tu casa. Armá la tabla con al menos tres opciones y dos estados, en unidades que no sean precios. Calculá costo esperado y arrepentimiento, hallá la probabilidad donde cambia la mejor opción y escribí qué señal te haría revisarla. Guardá la hoja y releela cuando se sepa qué pasó, sin juzgar por el final."
+    fuente: york-decision
+    ubicacion: tablas de pagos y criterios
+    url: https://www.yorku.ca/amarshal/M5120L02.pdf
+    dificultad: intermedio
+  - id: p-tres-pruebas
+    enunciado: "Rehacé la cuenta de la heladera cambiando la calidad del diagnóstico: un técnico que acierta 70 % y 70 %, y uno que acierta 100 % y 100 %. ¿En qué caso la visita a 1 conviene? Explicá por qué el segundo coincide con el valor de la información perfecta."
+    fuente: mit15053
+    ubicacion: valor de la información imperfecta
+    url: https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/b68f3b255275ffa42099958e373248b1_MIT15_053S13_lec19.pdf
+    dificultad: avanzado
+
+trivia:
+  - id: q-resultado
+    pregunta: ¿Qué sesgo es juzgar una decisión por cómo salió?
+    opciones:
+      - { texto: Sesgo de resultado, correcta: true }
+      - { texto: Sesgo de anclaje }
+      - { texto: Sesgo de selección }
+      - { texto: Sesgo de disponibilidad }
+    explicacion: El resultado incluye suerte que no dependía de quien decidió.
+    dificultad: basico
+    fuente: baron-hershey
+  - id: q-esperado
+    pregunta: 'Ganás 10 con probabilidad 0,5 y perdés 4 con 0,5. ¿Cuánto vale en promedio?'
+    opciones:
+      - { texto: '3', correcta: true }
+      - { texto: '6' }
+      - { texto: '7' }
+      - { texto: '5' }
+    explicacion: '0,5 por 10 es 5 y 0,5 por menos 4 es menos 2; suman 3.'
+    dificultad: basico
+    fuente: york-decision
+  - id: q-peor-caso
+    pregunta: Con costos, ¿qué opción elige el criterio del peor caso?
+    opciones:
+      - { texto: La que tiene el costo máximo más bajo, correcta: true }
+      - { texto: La que tiene el costo mínimo más bajo }
+      - { texto: La de menor costo promedio simple }
+      - { texto: La de mayor costo en el estado probable }
+    explicacion: Se mira lo peor de cada opción y se queda con la menos mala.
+    dificultad: intermedio
+    fuente: york-decision
+  - id: q-techo
+    pregunta: ¿Qué es el valor de la información perfecta respecto de un diagnóstico que se equivoca?
+    opciones:
+      - { texto: Un techo de lo que el diagnóstico puede valer, correcta: true }
+      - { texto: El precio justo del diagnóstico }
+      - { texto: Un piso de lo que el diagnóstico vale }
+      - { texto: El doble de lo que el diagnóstico vale }
+    explicacion: Ninguna información real puede mejorar más que saber la verdad.
+    dificultad: intermedio
+    fuente: mit15053
+  - id: q-arrepentimiento
+    pregunta: En un estado, la mejor opción cuesta 2 y la tuya 9. ¿Cuál es tu arrepentimiento en ese estado?
+    opciones:
+      - { texto: '7', correcta: true }
+      - { texto: '9' }
+      - { texto: '11' }
+      - { texto: '2' }
+    explicacion: Es lo que pagaste de más respecto de lo mejor posible en ese estado.
+    dificultad: basico
+    fuente: york-decision
