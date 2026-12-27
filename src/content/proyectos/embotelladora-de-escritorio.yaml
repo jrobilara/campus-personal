@@ -11,9 +11,9 @@ horas:
   max: 5
 costo:
   usdMin: 15
-  usdMax: 30
+  usdMax: 40
   fecha: 2026-12
-  nota: Uno compatible (unos USD 9) u original (unos USD 24) en tiendas de EE. UU., más piezas; sin envío ni impuestos
+  nota: 'Precio estimado en diciembre de 2026, sin confirmar en la tienda: Uno compatible unos USD 9, original unos USD 28, más piezas; sin envío ni impuestos'
 dificultad: basico
 alimentacion: usb
 materiales:
@@ -24,17 +24,17 @@ materiales:
   cantidad: '4'
 - nombre: Pulsadores
   cantidad: '3'
-- nombre: Protoboard y cables, incluidos dos puentes sueltos de color distinto
+- nombre: Protoboard y cables, incluidos tres puentes sueltos
 prerrequisitos:
 - Instalar el Arduino IDE y cargar el ejemplo Blink
 pasos:
 - id: s-estados
   titulo: Dibujá la máquina de estados
-  detalle: 'Cinco estados: DETENIDA, AVANZANDO (LED verde, la cinta), LLENANDO (azul, 3 s), TAPANDO (amarillo, 1 s) y EN_FALLA (rojo). De AVANZANDO se pasa a LLENANDO cuando el sensor ve una botella; si en 5 s no la ve, es falla. Cada 6 botellas es una caja. De EN_FALLA solo se sale reconociendo, y queda DETENIDA: nunca arranca sola. Escribí la tabla estado por evento antes de programar.'
+  detalle: 'Cinco estados: DETENIDA, AVANZANDO (LED verde, la cinta), LLENANDO (azul, 3 s), TAPANDO (amarillo, 1 s) y EN_FALLA (rojo). De AVANZANDO se pasa a LLENANDO cuando el sensor ve una botella; si en 5 s no la ve, es falla. Cada 6 botellas es una caja. De EN_FALLA solo se sale reconociendo, y queda DETENIDA: nunca arranca sola. La parada lleva a DETENIDA (salvo que haya una falla) y la seta a EN_FALLA, desde cualquier estado. Escribí la tabla estado por evento antes de programar.'
   fuente: jack
 - id: s-armar
   titulo: Armá entradas y salidas
-  detalle: 'Con el USB desconectado. LED entre pin y GND, con su resistencia del lado del pin: verde 9, azul 10, amarillo 11, rojo 12. Pulsadores entre pin y GND: arranque 2, sensor de botella 3, reconocer 4. La parada es un puente de cable entre el pin 5 y GND, y la seta de emergencia otro entre el 6 y GND. Van cerrados en reposo, como un contacto normalmente cerrado: sacar el puente es apretar, y un cable cortado hace lo mismo. Cuatro LED a unos 9 mA cada uno quedan lejos de los 40 mA máximos por pin.'
+  detalle: 'Con el USB desconectado. LED entre pin y GND, con su resistencia del lado del pin: verde 9, azul 10, amarillo 11, rojo 12. Pulsadores entre pin y GND: arranque 2, sensor de botella 3, reconocer 4. La parada es un puente de cable entre el pin 5 y GND, y la seta de emergencia otro entre el 6 y GND. Van cerrados en reposo, como un contacto normalmente cerrado: sacar el puente es apretar, y un cable cortado hace lo mismo. Cada LED toma como mucho unos 9 mA (el azul y el verde pueden tomar menos), lejos de los 40 mA que la hoja de datos da como máximo absoluto por pin.'
   fuente: jack
 - id: s-prog1
   titulo: 'Programa, parte 1: estados y registro'
@@ -102,6 +102,8 @@ pasos:
       leer();                                            // 1. foto de las entradas
       unsigned long t = millis() - desde;
 
+      if (antes[SETA] == LOW && firme[SETA] == HIGH && estado == EN_FALLA) pasar(EN_FALLA, "EMERGENCIA");
+
       // 2. lógica. Las paradas van primero: ganan siempre.
       if (firme[SETA] == HIGH) {
         if (estado != EN_FALLA) pasar(EN_FALLA, "EMERGENCIA");
@@ -149,10 +151,10 @@ pasos:
     Tus tiempos van a variar según cuándo aprietes.
 - id: s-fallas
   titulo: Provocá las fallas
-  detalle: 'Anotá antes en «qué esperás» qué estado y qué causa van a salir. Probá: 1) no apretar el sensor durante 5 s; 2) dejarlo apretado hasta que venza la espera; 3) sacar el puente de parada llenando; 4) sacar el puente de la seta, volver a ponerlo y apretar arranque sin reconocer. En el último caso no tiene que arrancar. Guardá el registro: es lo que te faltaba a las 3 de la mañana.'
+  detalle: 'Anotá antes en «qué esperás» qué estado y qué causa van a salir. Probá: 1) no apretar el sensor durante 5 s; 2) mantener apretado el sensor desde antes de dar arranque y no soltarlo: a los 5 s tiene que salir SENSOR TRABADO; 3) sacar el puente de parada llenando; 4) sacar el puente de la seta, volver a ponerlo y apretar arranque sin reconocer. En el último caso no tiene que arrancar. Guardá el registro: es lo que te faltaba a las 3 de la mañana.'
 - id: s-cableado
   titulo: Simulá el corte cableado
-  detalle: 'Llevá las patas negativas de los LED verde, azul y amarillo (no la del rojo) a una fila propia de la protoboard y uní esa fila a GND con un tercer puente. Sacalo junto con el de la seta: los actuadores se apagan aunque el programa siga creyendo que están prendidos. Probá sacar solo el tercero: el registro no se entera. Es una simulación con LED a 5 V; una parada de emergencia real corta la energía con dispositivos certificados y no depende del programa.'
+  detalle: 'Llevá las patas negativas de los LED verde, azul y amarillo (no la del rojo) a una fila propia de la protoboard y uní esa fila a GND con un tercer puente. Sacalo junto con el de la seta: los actuadores se apagan aunque el programa siga creyendo que están prendidos. Probá sacar solo el tercero: el registro no se entera. Volvé a ponerlo: el LED se prende solo, sin que nadie dé arranque. En una máquina real eso no puede pasar: el corte exige un rearme aparte. Es una simulación con LED a 5 V; una parada de emergencia real corta la energía con dispositivos certificados y no depende del programa.'
   fuente: jack
 listoCuando:
 - Contás una caja de 6 y el registro muestra CAJA COMPLETA

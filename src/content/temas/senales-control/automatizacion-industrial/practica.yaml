@@ -44,7 +44,7 @@ ejercicios:
       $0{,}005 / 0{,}25 = 0{,}02$ s, o sea 20 ms.
     erroresComunes:
       - valor: 50
-        explicacion: Dividiste la velocidad por el largo al revés.
+        explicacion: Dividiste la velocidad por el largo; es el largo sobre la velocidad.
     fuente: jack
   - id: e-orden-arranque
     tipo: ordenar
@@ -103,7 +103,7 @@ casos:
         opciones:
           - texto: Anoto el estado de entradas, salidas y luces, y pido que la próxima vez no se rearranque sin mirar.
             va: registro
-            consecuencia: La tercera parada se encuentra con el sensor de botellas apagado aunque hay botella.
+            consecuencia: "La tercera parada aparece con el sensor apagado aunque hay botella. Antes de meter mano: cortar la energía, bloquear el corte y comprobar que no quede presión ni tensión."
           - texto: Rearranco y espero a ver si vuelve a pasar.
             va: final-regular
             consecuencia: Vuelve a pasar y seguís sin datos.
@@ -179,7 +179,7 @@ trivia:
     dificultad: intermedio
     fuente: jack
   - id: q-sfc
-    pregunta: ¿Qué representa un SFC o Grafcet?
+    pregunta: ¿Qué representa un SFC, el pariente del Grafcet en un PLC?
     opciones:
       - { texto: Una secuencia de pasos y transiciones, correcta: true }
       - { texto: El cableado de fuerza de un motor }

@@ -12,6 +12,7 @@
 | kalman | robotica | Welch y Bishop, TR 95-041: ciclo de predicción y corrección. Sin marca académica (informe técnico) | PDF |
 | osha | robotica | OSHA Technical Manual IV-4: colaborativas y velocidad de enseñanza | web, parcial |
 | jack | automatizacion, embotelladora | Hugh Jack, v5.1: §2.1, §3.5, §6.3, cap. 8, §9.2 a §9.4, cap. 12 y 20, §31.3 y §31.4. Libro | PDF (copia de archive.org) |
+| osha147 | automatizacion | OSHA 29 CFR 1910.147 (d), secuencia de bloqueo y etiquetado. https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147 . Doc oficial | Página (resumen de WebFetch) |
 | nist | automatizacion | SP 800-82r3: §2.3, §5.2.3, §6.2.10 | PDF |
 | arduino-servo | brazo | docs/api.md de la biblioteca Servo y defines de Servo.h | web |
 | adafruit | brazo | Capacitor para servos: unos 100 µF por servo | web |
@@ -29,3 +30,6 @@
 
 ## Pedidos al director
 - Ninguno.
+
+
+Precio del Uno Rev3: la tienda oficial de EE. UU. respondió 429 dos veces el 2026-12-27; queda como estimado.

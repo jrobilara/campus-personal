@@ -21,6 +21,12 @@ fuentes:
     edicion: "versión 5.1, marzo de 2008"
     url: https://archive.org/details/ost-engineering-plcbook5_1
     ubicacion: "§2.1 (enclavamiento), §3.5 (cableado de arranque y parada), §6.3 (serie, paralelo y sello con parada), cap. 8 (ciclo), §9.2 a §9.4 (retención, temporizadores, contadores), cap. 12 (estados), cap. 20 (SFC) y §31.3 (diseño a prueba de fallas)"
+  - id: osha147
+    tipo: doc-oficial
+    autor: OSHA (Departamento de Trabajo de Estados Unidos)
+    titulo: "29 CFR 1910.147, The control of hazardous energy (lockout/tagout)"
+    url: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147
+    ubicacion: "(d), secuencia de aplicación del control de energía"
   - id: nist
     tipo: doc-oficial
     autor: NIST
@@ -41,7 +47,7 @@ El equipo "anduvo": hizo lo que le dijeron. ¿Qué tendría que haber guardado p
 
 <Intuicion>
 
-Un **PLC** (*programmable logic controller*) es una computadora hecha para estar al lado de una máquina: entradas y salidas robustas, conectadas a sensores, botones y actuadores<Cita f="jack" loc="cap. 8" />. No es una PC con más tornillos: hace una sola cosa, en ciclos, y se piensa para que no se cuelgue.
+Un **PLC** (*programmable logic controller*) es una computadora hecha para estar al lado de una máquina: entradas y salidas robustas, conectadas a sensores, botones y actuadores<Cita f="jack" loc="cap. 8" />. No es una PC con más tornillos: corre un programa en ciclos, y está hecha para no colgarse.
 
 Ese ciclo se llama **scan**: revisa su propio estado, saca una foto de las entradas, resuelve toda la lógica con esa foto y recién entonces actualiza las salidas. Y vuelve a empezar, típicamente de 10 a 100 veces por segundo<Cita f="jack" loc="§8.2" />.
 
@@ -56,7 +62,7 @@ La lógica más común se dibuja como **escalera** (*ladder*), que imita circuit
 <SimLogica
   modo="flip-flop"
   tipo="sr"
-  consigna="S es arranque y R es parada. Poné S en 1 y dale un flanco; bajá S y dá otro: ¿sigue Q? Ahora poné R. Después probá las dos juntas."
+  consigna="S es arranque y R es parada. Poné S en 1 y dale un flanco; bajá S y da otro: ¿sigue Q? Ahora poné R. Después probá las dos juntas."
   titulo="La memoria del arranque"
 />
 
@@ -76,6 +82,8 @@ Contar es la otra tarea de todos los días: seis botellas y se cierra la caja.
 
 El botón rojo tiene que **cortar la energía** de lo que se mueve por cableado, sin depender de que el programa esté sano. Hacerlo solo como una entrada del PLC deja la seguridad en manos de lo que puede fallar<Cita f="jack" loc="§31.3" />.
 
+Y antes de tocar la máquina o un cable: apagarla, aislar la energía, bloquear el corte (candado y etiqueta), descargar lo que quede acumulado y comprobar que no haya presión ni tensión<Cita f="osha147" loc="(d)" />. Quieta no es apagada.
+
 </Ojo>
 
 </Intuicion>
@@ -84,7 +92,19 @@ El botón rojo tiene que **cortar la energía** de lo que se mueve por cableado,
 
 ### Escalera, tiempo y cuenta
 
-Cada escalón combina contactos (condiciones) y una bobina (resultado). En serie es un **y**, en paralelo es un **o**<Cita f="jack" loc="cap. 6" />. Para retener un estado hay dos formas: el contacto propio en paralelo, o instrucciones de enganche y desenganche<Cita f="jack" loc="§9.2" />.
+Cada escalón combina contactos (condiciones) y una bobina (resultado). En serie es un **y**, en paralelo es un **o**<Cita f="jack" loc="cap. 6" />. Para retener un estado hay dos formas: el contacto propio en paralelo, o instrucciones de enganche y desenganche (*latch* y *unlatch*)<Cita f="jack" loc="§2.1 y §9.2" />. No son iguales: el contacto propio se cae si se corta la energía y hay que volver a apretar arranque; una salida enganchada puede recordar su valor y volver sola, según el PLC y cómo se lo configure<Cita f="jack" loc="§9.2" />. Para mover algo, va el contacto propio.
+
+El arranque y parada con enclavamiento, en un escalón<Cita f="jack" loc="§2.1 y §6.3" />:
+
+```text
+| ARRANQUE    PARADA   MOTOR |
+|---] [---+----] [------( )--|
+|         |                  |
+| MOTOR   |                  |
+|---] [---+                  |
+```
+
+Se lee: si el contacto `ARRANQUE` **o** el de `MOTOR` están cerrados, **y** además `PARADA` conduce, se activa `MOTOR`. `PARADA` se dibuja como contacto normalmente abierto aunque el botón sea normalmente cerrado: con el botón en reposo la entrada ya está en 1 y el contacto conduce.
 
 Además hay **temporizadores**: con retardo a la conexión (espera antes de activarse) o a la desconexión (sigue un rato después), y **contadores** que acumulan flancos hasta un valor<Cita f="jack" loc="§9.3 y §9.4" />. Fijate que el contador cuenta el cambio de apagado a prendido, no el tiempo que la señal está prendida.
 
@@ -92,17 +112,17 @@ El scan pone un límite. Si la cinta va a 0,5 m/s y el sensor ve una tapa de 10 
 
 ### De la escalera a los estados
 
-Una línea con varias etapas se entiende mejor como **máquina de estados**: esperar botella, llenar, tapar, avanzar<Cita f="jack" loc="cap. 12" />. El **SFC** (*sequential function chart*), también llamado Grafcet o IEC 848, la dibuja como pasos y transiciones, y permite varios activos a la vez<Cita f="jack" loc="cap. 20" />.
+Una línea con varias etapas se entiende mejor como **máquina de estados**: esperar botella, llenar, tapar, avanzar<Cita f="jack" loc="cap. 12" />. El **SFC** (*sequential function chart*), emparentado con Grafcet, la dibuja como pasos y transiciones, y permite varios activos a la vez<Cita f="jack" loc="cap. 20" />.
 
-Las fallas piden lo mismo que un servidor: quedar en un estado de falla y esperar que alguien lo reconozca.
+Las fallas se parecen a las de un servidor: el sistema queda en un estado de falla hasta que alguien actúa.
 
 <SimMaquinaEstados
   preset="unidad-systemd"
-  consigna="Apagá Restart=on-failure y tocá 'el proceso muere'. ¿Qué botones quedan disponibles? ¿Cuántos pasos hacen falta para volver a 'active'?"
-  titulo="Falla enclavada y reposición"
+  consigna="Apagá Restart=on-failure y tocá 'el proceso muere'. Tocá 'Esperar 10 s': ¿sale sola de failed? Llevala de nuevo a 'active' y anotá qué botones tuviste que apretar."
+  titulo="Una falla que espera a alguien"
 />
 
-Lo que tenés que notar: en *failed* no se puede arrancar hasta reponer. En una máquina es la alarma que hay que reconocer antes de rearrancar. Deja de valer en que systemd no es un PLC: el reinicio automático, que en un servidor es cómodo, en una cinta con gente cerca puede lastimar.
+Lo que tenés que notar: de *failed* no sale sola. Alguien tiene que dar `start`, y si llegó al límite de arranques, primero hay que reponer (`reset-failed`) o esperar que pase la ventana. En una máquina se exige más a propósito: la falla queda enclavada, alguien la reconoce y recién después arranca. La comparación deja de valer además en que systemd no es un PLC: el reinicio automático, que en un servidor es cómodo, en una cinta con gente cerca puede lastimar.
 
 ### Sensores, cableado y falla segura
 
