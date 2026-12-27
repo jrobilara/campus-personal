@@ -25,7 +25,7 @@ tarjetas:
     fuente: erickson-pd
   - id: t-poda
     frente: ¿Cuándo podés cortar una rama en vuelta atrás al buscar el máximo?
-    dorso: Cuando ya es inválida o cuando ni con lo mejor que queda supera a tu mejor solución.
+    dorso: "Cuando ya es inválida: no puede terminar en ninguna solución."
     fuente: erickson-bt
   - id: t-poda-peor
     frente: Agregás una poda por peso a la mochila. ¿Deja de ser exponencial en el peor caso?
@@ -67,7 +67,6 @@ ejercicios:
       - { izquierda: Probar cada uno de los 10000 códigos de un candado propio, derecha: Fuerza bruta }
       - { izquierda: "Tomar siempre la tarea que termina antes, con prueba de que es óptimo", derecha: Voraz }
     explicacion: Cada una ataca algo distinto, desde partir en partes hasta recordar lo repetido o deshacer una elección que no lleva a nada.
-    fuente: erickson-voraz
   - id: e-pasos-dinamica
     tipo: ordenar
     enunciado: Ordená los pasos para armar una solución con programación dinámica.
@@ -84,7 +83,7 @@ ejercicios:
     enunciado: Guardar los resultados ya calculados acelera cualquier función recursiva.
     respuesta: false
     justificacion: Solo ahorra si las mismas llamadas se repiten. En el ordenamiento por mezcla cada llamada trabaja sobre un tramo distinto.
-    fuente: erickson-pd
+    fuente: mit-opt
 
 problemas:
   - id: p-vara-contra-voraz
@@ -118,7 +117,7 @@ trivia:
       - { texto: "14" }
     explicacion: Toma una de 10 y cuatro de 1. El mínimo es 2, con dos monedas de 7.
     dificultad: basico
-    fuente: erickson-voraz
+    fuente: mit-opt
   - id: q-dinamica-cuando
     pregunta: ¿Qué señal indica que guardar resultados va a ahorrar trabajo?
     opciones:
@@ -132,11 +131,11 @@ trivia:
   - id: q-poda-efecto
     pregunta: En una búsqueda con vuelta atrás, ¿qué hace una poda correcta?
     opciones:
-      - { texto: Evita explorar ramas que no pueden mejorar la respuesta, correcta: true }
+      - { texto: Evita explorar ramas que no pueden dar una solución válida, correcta: true }
       - { texto: Vuelve polinomial el peor caso }
       - { texto: Se queda con la primera solución que aparece }
       - { texto: Descarta las ramas que parecen poco prometedoras }
-    explicacion: Solo se corta lo que seguro no sirve. Cortar por corazonada puede perder el óptimo.
+    explicacion: Solo se corta lo que seguro no sirve. Cortar por corazonada puede perder soluciones.
     dificultad: intermedio
     fuente: erickson-bt
   - id: q-gramos
@@ -149,3 +148,4 @@ trivia:
     explicacion: La tabla tiene una entrada por cada capacidad entera, y ahora hay mil veces más.
     dificultad: avanzado
     fuente: erickson-pd
+    ubicacion: §3.8, Subset Sum

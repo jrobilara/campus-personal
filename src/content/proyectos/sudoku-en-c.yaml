@@ -29,7 +29,7 @@ pasos:
 
       - **Entrada:** 81 caracteres, `1` a `9` o `.` para vacío, un tablero por línea.
       - **Salida:** el tablero completo, o "sin solución".
-      - **Casos borde:** línea corta o larga, una letra, dos pistas iguales en la misma fila, un tablero válido que no tiene solución.
+      - **Casos borde:** línea corta o larga, una letra, dos pistas iguales en la misma fila, un tablero válido sin solución, uno con más de una.
 
       En "qué esperás": con 8 casillas vacías, si probás los 9 números en cada una, ¿cuántas combinaciones hay? Hacé la cuenta antes de seguir.
     fuente: mit-debug
@@ -96,7 +96,7 @@ pasos:
   - id: s-bruta
     titulo: "Primera versión: fuerza bruta"
     detalle: |-
-      Agregá la primera mitad de `p3`: llenar todo y revisar al final. Es recursiva: resuelve la casilla `pos` y le pide el resto a otra llamada. `llamadas` se pasa por puntero para contar.
+      Agregá la primera versión: llenar todo y revisar al final. Es recursiva: resuelve la casilla `pos` y le pide el resto a otra llamada. `llamadas` se pasa por puntero para contar.
 
       ```c
       /* Fuerza bruta: llena todo y revisa recién al final. */
@@ -112,7 +112,6 @@ pasos:
           return 0;
       }
       ```
-    fuente: erickson
   - id: s-poda
     titulo: "Segunda versión: poda"
     detalle: |-
@@ -160,11 +159,10 @@ pasos:
           return 0;
       }
       ```
-    fuente: erickson
   - id: s-cargar
     titulo: "Cargar muchos tableros en memoria"
     detalle: |-
-      Los tableros van a un arreglo pedido con `realloc`, que se agranda al doble. Si `realloc` falla, el bloque viejo sigue vivo: por eso se guarda en `nueva` y no se pisa `lista`.
+      Van a un arreglo de `realloc` que crece al doble. Si falla, el bloque viejo sigue vivo: por eso se guarda en `nueva` y no se pisa `lista`.
 
       ```c
       /* Lee un tablero por línea en un arreglo que crece. El que llama hace free. */
@@ -190,6 +188,7 @@ pasos:
               n++;
           }
           fclose(f);
+          if (n == 0) fprintf(stderr, "%s no tiene tableros\n", ruta);
           *cuantos = n;
           return lista;
       }
@@ -273,7 +272,8 @@ pasos:
       ```
 
       Con 8 vacías la bruta tardó 11 s; las otras, menos de una milésima. Con 56 vacías, `elegir` hace muchas menos llamadas que `poda` pero cada una trabaja más: en la prueba fue más lento (0,010 s contra 0,004 s en el tercero). Anotá tu conclusión.
-    fuente: erickson
+
+      El programa da la primera solución que encuentra. Si un tablero tiene varias, `poda` y `elegir` pueden mostrar distintas y las dos estar bien: para comparar (y para `probar.sh`) usá tableros de solución única, como estos.
   - id: s-fuga
     titulo: "Rompé la memoria a propósito"
     detalle: |-
@@ -287,6 +287,8 @@ pasos:
       ```
 
       1296 son 4 tableros de 81 enteros de 4 bytes: el lugar pedido, aunque usaste 3. Volvé a poner el `free`.
+
+      Para "sin solución", en un tablero todo de puntos poné `12345678.` como primera fila y un `9` al final de la segunda. Probalo con `elegir`, no con `bruta`.
     fuente: gcc-san
   - id: s-guardar
     titulo: "Guardá una versión sana con su prueba"
@@ -344,7 +346,7 @@ pasos:
   - id: s-bisect
     titulo: "Encontrá el commit con git bisect"
     detalle: |-
-      Antes de mirar diffs, corré:
+      `git status` no tiene que mostrar cambios en archivos seguidos: viajan a cada versión y pueden acusar a un commit inocente. Antes de mirar diffs, corré:
 
       ```
       git bisect start HEAD sano
@@ -356,7 +358,7 @@ pasos:
   - id: s-depurar
     titulo: "Explicá la causa con gdb y arreglala"
     detalle: |-
-      Compilá `gcc -std=c17 -g -O0 sudoku.c -o prueba` y corré `gdb --args ./prueba elegir sudokus.txt`. Escribí una hipótesis, poné un punto de parada dentro de `entra` (con condición si hace falta) y mirá las variables. En un ensayo, el síntoma fue "tablero mal escrito o con repetidos" en un archivo sano. Con `break sudoku.c:30 if i == 0 && c == 2` (la línea de `int enFila` puede ser otra en tu archivo):
+      Compilá `gcc -std=c17 -g -O0 sudoku.c -o prueba` y corré `gdb --args ./prueba elegir sudokus.txt`. Escribí una hipótesis y fijate qué modo falla: si fallan `poda` y `elegir`, mirá lo que comparten (`entra`); si falla solo `elegir`, mirá `elegir`. Poné un punto de parada ahí (con condición si hace falta) y mirá las variables. En un ensayo, el síntoma fue "tablero mal escrito o con repetidos" en un archivo sano. Con `break sudoku.c:30 if i == 0 && c == 2` (la línea de `int enFila` puede ser otra en tu archivo):
 
       ```
       (gdb) p c

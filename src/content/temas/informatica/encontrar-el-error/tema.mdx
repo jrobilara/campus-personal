@@ -234,11 +234,13 @@ int main(void) {
 }
 ```
 
-Con `gcc -pthread -O0`, cinco corridas dieron 1143389, 1425270, 2000000, 1614385 y 1460040. Con `-O2`, cinco veces 2000000. El error sigue ahí: cambió cómo se compila y con eso, los tiempos. A los errores que desaparecen o cambian al mirarlos, o al agregar un `print`, se les dice *heisenbugs*<Cita f="mit-concur" />. Que un arreglo "parezca" haber funcionado no alcanza: tenés que poder explicar la causa (acá, falta un candado, *mutex*).
+Con `gcc -pthread -O0`, cinco corridas dieron 1143389, 1425270, 2000000, 1614385 y 1460040. Con `-O2`, cinco veces 2000000. No está arreglado: el compilador juntó el millón de sumas de cada hilo en una sola y la ventana para pisarse quedó chiquita; repetí cientos de veces y puede salir 1000000. El error sigue ahí: cambió cómo se compila y con eso, los tiempos. A los errores que desaparecen o cambian al mirarlos, o al agregar un `print`, se les dice *heisenbugs*<Cita f="mit-concur" />. Que un arreglo "parezca" haber funcionado no alcanza: tenés que poder explicar la causa (acá, falta un candado, *mutex*).
 
 ### Partir la historia: git bisect
 
 "Antes andaba" es un regalo: hay una versión buena y una mala, y algún cambio en el medio. `git bisect` va probando la del medio y descarta la mitad cada vez<Cita f="git-bisect" />. Con un repo de juguete de 16 versiones y una prueba que sale con 0 si el total está bien:
+
+Antes de empezar, `git status` no tiene que mostrar cambios sin commitear en archivos seguidos por git: viajan con cada versión que probás y pueden acusar a un commit inocente. Y dejá `probar.py` sin agregar a git, así está en todas las versiones<Cita f="git-bisect" />.
 
 ```
 git bisect start HEAD HEAD~15     # HEAD está mal, 15 atrás estaba bien
