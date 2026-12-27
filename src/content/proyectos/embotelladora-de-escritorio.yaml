@@ -1,0 +1,191 @@
+titulo: Embotelladora de escritorio con parada y alarmas
+resumen: 'Una línea de llenado hecha con LED y botones: avanza, llena, tapa y cuenta cajas, se detiene con causa registrada y no rearranca sola.'
+area: senales-control
+temas:
+- senales-control/automatizacion-industrial
+- electronica/logica-secuencial
+tipo: hardware
+magnitud: chico
+horas:
+  min: 3
+  max: 5
+costo:
+  usdMin: 15
+  usdMax: 30
+  fecha: 2026-12
+  nota: Uno compatible (unos USD 9) u original (unos USD 24) en tiendas de EE. UU., más piezas; sin envío ni impuestos
+dificultad: basico
+alimentacion: usb
+materiales:
+- nombre: Arduino Uno o compatible con cable USB
+- nombre: 'LED de 5 mm: verde, azul, amarillo y rojo'
+  cantidad: '4'
+- nombre: Resistencias de 330 Ω
+  cantidad: '4'
+- nombre: Pulsadores
+  cantidad: '3'
+- nombre: Protoboard y cables, incluidos dos puentes sueltos de color distinto
+prerrequisitos:
+- Instalar el Arduino IDE y cargar el ejemplo Blink
+pasos:
+- id: s-estados
+  titulo: Dibujá la máquina de estados
+  detalle: 'Cinco estados: DETENIDA, AVANZANDO (LED verde, la cinta), LLENANDO (azul, 3 s), TAPANDO (amarillo, 1 s) y EN_FALLA (rojo). De AVANZANDO se pasa a LLENANDO cuando el sensor ve una botella; si en 5 s no la ve, es falla. Cada 6 botellas es una caja. De EN_FALLA solo se sale reconociendo, y queda DETENIDA: nunca arranca sola. Escribí la tabla estado por evento antes de programar.'
+  fuente: jack
+- id: s-armar
+  titulo: Armá entradas y salidas
+  detalle: 'Con el USB desconectado. LED entre pin y GND, con su resistencia del lado del pin: verde 9, azul 10, amarillo 11, rojo 12. Pulsadores entre pin y GND: arranque 2, sensor de botella 3, reconocer 4. La parada es un puente de cable entre el pin 5 y GND, y la seta de emergencia otro entre el 6 y GND. Van cerrados en reposo, como un contacto normalmente cerrado: sacar el puente es apretar, y un cable cortado hace lo mismo. Cuatro LED a unos 9 mA cada uno quedan lejos de los 40 mA máximos por pin.'
+  fuente: jack
+- id: s-prog1
+  titulo: 'Programa, parte 1: estados y registro'
+  detalle: |-
+    Las cuatro partes van seguidas en un sketch.
+    ```
+    const byte ARRANQUE = 2, BOTELLA = 3, REPONER = 4, PARADA = 5, SETA = 6;
+    const byte CINTA = 9, LLENADO = 10, TAPA = 11, ALARMA = 12;
+    const byte ENTRADAS[] = {ARRANQUE, BOTELLA, REPONER, PARADA, SETA};
+    const byte SALIDAS[] = {CINTA, LLENADO, TAPA, ALARMA};
+
+    enum Estado { DETENIDA, AVANZANDO, LLENANDO, TAPANDO, EN_FALLA };
+    const char *NOMBRE[] = {"DETENIDA", "AVANZANDO", "LLENANDO", "TAPANDO", "EN_FALLA"};
+
+    Estado estado = DETENIDA;
+    unsigned long desde = 0;           // cuándo entró al estado actual
+    unsigned long cambio[13];          // último cambio de cada entrada
+    bool crudo[13], firme[13], antes[13];
+    unsigned int botellas = 0;
+
+    void pasar(Estado nuevo, const char *causa) {
+      estado = nuevo;
+      desde = millis();
+      Serial.print(millis() / 1000.0, 1);
+      Serial.print(" s  ");
+      Serial.print(NOMBRE[estado]);
+      Serial.print("  botellas=");
+      Serial.print(botellas);
+      Serial.print("  ");
+      Serial.println(causa);
+    }
+    ```
+- id: s-prog2
+  titulo: 'Programa, parte 2: antirrebote y arranque'
+  detalle: |-
+    ```
+    void leer() {                      // antirrebote de 30 ms
+      for (byte p : ENTRADAS) {
+        antes[p] = firme[p];
+        bool v = digitalRead(p);
+        if (v != crudo[p]) { crudo[p] = v; cambio[p] = millis(); }
+        if (millis() - cambio[p] >= 30) firme[p] = v;
+      }
+    }
+
+    bool apretado(byte p) { return antes[p] == HIGH && firme[p] == LOW; }   // flanco
+
+    void setup() {
+      Serial.begin(9600);
+      for (byte p : ENTRADAS) {
+        pinMode(p, INPUT_PULLUP);
+        crudo[p] = firme[p] = digitalRead(p);
+      }
+      for (byte p : SALIDAS) pinMode(p, OUTPUT);
+      pasar(DETENIDA, "encendido");
+    }
+    ```
+  fuente: ganssle
+- id: s-prog3
+  titulo: 'Programa, parte 3: la lógica en ciclos'
+  detalle: |-
+    Como un PLC: leer, decidir, escribir.
+    ```
+    void loop() {
+      leer();                                            // 1. foto de las entradas
+      unsigned long t = millis() - desde;
+
+      // 2. lógica. Las paradas van primero: ganan siempre.
+      if (firme[SETA] == HIGH) {
+        if (estado != EN_FALLA) pasar(EN_FALLA, "EMERGENCIA");
+      } else if (firme[PARADA] == HIGH) {
+        if (estado != DETENIDA && estado != EN_FALLA) pasar(DETENIDA, "parada");
+      } else if (estado == DETENIDA && apretado(ARRANQUE)) {
+        pasar(AVANZANDO, "arranque");
+      } else if (estado == AVANZANDO && apretado(BOTELLA)) {
+        pasar(LLENANDO, "botella en posicion");
+      } else if (estado == AVANZANDO && t >= 5000) {
+        pasar(EN_FALLA, firme[BOTELLA] == LOW ? "SENSOR TRABADO" : "SIN BOTELLAS");
+      } else if (estado == LLENANDO && t >= 3000) {
+        pasar(TAPANDO, "tiempo de llenado");
+      } else if (estado == TAPANDO && t >= 1000) {
+        botellas++;
+        pasar(AVANZANDO, botellas % 6 == 0 ? "CAJA COMPLETA" : "tapada");
+      } else if (estado == EN_FALLA && apretado(REPONER)) {
+        pasar(DETENIDA, "falla reconocida");
+      }
+    ```
+  fuente: jack
+- id: s-prog4
+  titulo: 'Programa, parte 4: las salidas'
+  detalle: |-
+    Cierra la función loop. Las salidas se escriben en un solo lugar, a partir del estado.
+    ```
+      // 3. salidas, todas en un solo lugar
+      digitalWrite(CINTA, estado == AVANZANDO);
+      digitalWrite(LLENADO, estado == LLENANDO);
+      digitalWrite(TAPA, estado == TAPANDO);
+      digitalWrite(ALARMA, estado == EN_FALLA);
+    }
+    ```
+- id: s-recorrido
+  titulo: Corré una caja completa
+  detalle: |-
+    Antes de mirar, anotá en «qué esperás» qué LED se prende después de cada acción y cuánto dura. Abrí el monitor a 9600, apretá arranque y, cada vez que se prenda el verde, apretá el sensor. Corrido en la PC con pines simulados, el mismo programa registró esto al encender, arrancar y ver una botella:
+    ```
+    0.0 s  DETENIDA  botellas=0  encendido
+    1.0 s  AVANZANDO  botellas=0  arranque
+    2.2 s  LLENANDO  botellas=0  botella en posicion
+    5.2 s  TAPANDO  botellas=0  tiempo de llenado
+    6.2 s  AVANZANDO  botellas=1  tapada
+    ```
+    Tus tiempos van a variar según cuándo aprietes.
+- id: s-fallas
+  titulo: Provocá las fallas
+  detalle: 'Anotá antes en «qué esperás» qué estado y qué causa van a salir. Probá: 1) no apretar el sensor durante 5 s; 2) dejarlo apretado hasta que venza la espera; 3) sacar el puente de parada llenando; 4) sacar el puente de la seta, volver a ponerlo y apretar arranque sin reconocer. En el último caso no tiene que arrancar. Guardá el registro: es lo que te faltaba a las 3 de la mañana.'
+- id: s-cableado
+  titulo: Simulá el corte cableado
+  detalle: 'Llevá las patas negativas de los LED verde, azul y amarillo (no la del rojo) a una fila propia de la protoboard y uní esa fila a GND con un tercer puente. Sacalo junto con el de la seta: los actuadores se apagan aunque el programa siga creyendo que están prendidos. Probá sacar solo el tercero: el registro no se entera. Es una simulación con LED a 5 V; una parada de emergencia real corta la energía con dispositivos certificados y no depende del programa.'
+  fuente: jack
+listoCuando:
+- Contás una caja de 6 y el registro muestra CAJA COMPLETA
+- Ante cada una de las cuatro pruebas el registro dice la causa y la línea no vuelve a avanzar sin un arranque nuevo
+- Con el tercer puente afuera, ningún LED de actuador se prende
+seguridad:
+- 'Solo LED a 5 V por USB: sin agua, bombas, motores ni nada de 220 V'
+- 'La parada y la seta de este proyecto son una simulación: no protegen a nadie y no se copian a una máquina'
+- Cada LED con su resistencia y ningún puente entre 5V y GND
+- Desconectá el USB antes de cambiar el cableado
+seguir:
+- Guardar las últimas fallas en la memoria EEPROM para verlas después de apagar
+- Mostrar el registro en una página con la hora de la PC, como una HMI mínima
+fuentes:
+- id: jack
+  tipo: libro
+  autor: Hugh Jack
+  titulo: Automating Manufacturing Systems with PLCs
+  edicion: versión 5.1, marzo de 2008
+  url: https://archive.org/details/ost-engineering-plcbook5_1
+  ubicacion: §3.5, §8.2, cap. 12 y §31.3
+- id: ganssle
+  tipo: articulo
+  autor: Jack Ganssle
+  titulo: A Guide to Debouncing
+  edicion: The Ganssle Group (copia en University of Utah)
+  url: https://my.eng.utah.edu/~cs5780/debouncing.pdf
+  ubicacion: Bounce Stats
+- id: atmega328p
+  tipo: doc-oficial
+  autor: Atmel (hoy Microchip)
+  titulo: ATmega328P, hoja de datos
+  url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+  edicion: 7810D, 01/2015
+  ubicacion: cap. 13 (puertos) y §28.1 (máximos absolutos)
+fechaVerificacion: '2026-12-27'

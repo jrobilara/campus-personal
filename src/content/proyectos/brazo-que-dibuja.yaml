@@ -1,0 +1,251 @@
+titulo: Brazo de dos servos que dibuja
+resumen: Un brazo de cartón con dos servos que traza el cuadrado o el círculo que le pidas, calculando sus ángulos, y cuyo error medís con una regla.
+area: senales-control
+temas:
+- electronica/mover-con-precision
+- senales-control/robotica
+tipo: hardware
+magnitud: mediano
+horas:
+  min: 6
+  max: 12
+costo:
+  usdMin: 40
+  usdMax: 60
+  fecha: 2026-12
+  nota: Dos FS90 a USD 8,40, fuente 5 V 2 A a USD 7,95, Uno de USD 9 a 24 y piezas estimadas; sin envío ni impuestos
+dificultad: intermedio
+alimentacion: fuente-hasta-12v
+materiales:
+- nombre: Arduino Uno o compatible con cable USB
+- nombre: Micro servo FEETECH FS90 (posicional, de 120°)
+  cantidad: '2'
+- nombre: Fuente regulada de 5 V y 2 A o más, con adaptador a bornes
+- nombre: Capacitor electrolítico de 470 µF, 10 V o más
+- nombre: Protoboard y cables
+- nombre: Cartón rígido o palitos, tornillos o pegamento, y un lápiz o fibra fina
+- nombre: Regla, escuadra, papel y transportador
+- nombre: Multímetro
+prerrequisitos:
+- Cargar un sketch desde el Arduino IDE y usar el monitor serie
+- Python 3 en la PC
+pasos:
+- id: s-entender
+  titulo: Dibujá el brazo y sus límites
+  detalle: 'Dos eslabones de 80 mm entre ejes, ejes verticales, sobre una mesa. El hombro es el origen. El ángulo del hombro se mide desde la derecha y puede ir de 30° a 150°; el del codo, respecto del primer eslabón, de −150° a −30°: 120° cada uno. Vas a dibujar dentro de un rectángulo de x entre 20 y 110 mm e y entre 40 y 100 mm. Marcalo en el papel antes de armar nada.'
+  fuente: modern
+- id: s-cuenta1
+  titulo: 'Probá la cuenta en la PC: funciones'
+  detalle: |-
+    Guardá esto y lo del paso siguiente en brazo.py.
+    ```
+    import math
+
+    L1 = L2 = 80                       # mm, entre ejes
+    LIM1, LIM2 = (30, 150), (-150, -30)  # grados que cubre cada servo (120)
+
+    def directa(t1, t2):
+        a, b = math.radians(t1), math.radians(t1 + t2)
+        return L1*math.cos(a) + L2*math.cos(b), L1*math.sin(a) + L2*math.sin(b)
+
+    def inversa(x, y):
+        c = (x*x + y*y - L1*L1 - L2*L2) / (2*L1*L2)
+        if abs(c) > 1:
+            return []
+        soluciones = []
+        for signo in (-1, 1):
+            t2 = signo * math.acos(c)
+            t1 = math.atan2(y, x) - math.atan2(L2*math.sin(t2), L1 + L2*math.cos(t2))
+            soluciones.append((math.degrees(t1), math.degrees(t2)))
+        return soluciones
+
+    def usable(t1, t2):
+        return LIM1[0] <= t1 <= LIM1[1] and LIM2[0] <= t2 <= LIM2[1]
+    ```
+  fuente: modern
+- id: s-cuenta2
+  titulo: 'Probá la cuenta en la PC: verificaciones'
+  detalle: |-
+    ```
+    # ida y vuelta, las dos soluciones
+    for t1, t2 in inversa(60, 70):
+        x, y = directa(t1, t2)
+        print(f"hombro {t1:7.2f}  codo {t2:7.2f}  -> ({x:.2f}, {y:.2f})  usable: {usable(t1, t2)}")
+
+    print("(200, 0):", inversa(200, 0))
+
+    # toda la zona de dibujo, punto por punto
+    malos = [(x, y) for x in range(20, 111) for y in range(40, 101)
+             if not any(usable(*s) for s in inversa(x, y))]
+    print("puntos de la zona que no se alcanzan:", len(malos))
+
+    # cuánto mueve la punta 1 grado de error en cada servo
+    peor = 0
+    for x in range(20, 111, 5):
+        for y in range(40, 101, 5):
+            t1, t2 = [s for s in inversa(x, y) if usable(*s)][0]
+            e = max(math.dist((x, y), directa(t1 + a, t2 + b)) for a in (-1, 1) for b in (-1, 1))
+            peor = max(peor, e)
+    print(f"peor error por 1 grado en cada servo: {peor:.1f} mm")
+    ```
+    Al correrlo, python3 brazo.py, dio:
+    ```
+    hombro  104.21  codo -109.63  -> (60.00, 70.00)  usable: True
+    hombro   -5.42  codo  109.63  -> (60.00, 70.00)  usable: False
+    (200, 0): []
+    puntos de la zona que no se alcanzan: 0
+    peor error por 1 grado en cada servo: 3.9 mm
+    ```
+    Hay dos soluciones para (60, 70) y solo una entra en los topes; (200, 0) no se alcanza.
+- id: s-armar
+  titulo: Armá la mecánica
+  detalle: 'Pegá el hombro a una base pesada o sujetala a la mesa. Primer eslabón de 80 mm del eje del hombro al eje del codo; el segundo, 80 mm del eje del codo a la punta del lápiz. Hacelo liviano: cartón rígido doble o palitos. El lápiz va vertical y flojo en su porta, apoyado por su propio peso. No atornilles los brazos a los servos todavía: primero hay que saber dónde queda cada ángulo.'
+- id: s-cablear
+  titulo: Cableá con fuente aparte
+  detalle: 'Con todo desenchufado: el rojo de cada servo al + de la fuente de 5 V; el marrón o negro al − de la fuente; la señal del hombro al pin 9 y la del codo al 10. Uní el − de la fuente con GND del Arduino. El + de la fuente NO va a ningún pin ni al 5V del Arduino, que se alimenta por USB. El capacitor va entre + y − de los servos, con la franja (negativo) al −. Medí con el multímetro, antes de conectar los servos, que la fuente dé entre 4,8 y 5,2 V. Con un ESP32 o un Pico los pines son de 3,3 V: el FS90 acepta esa señal, pero la biblioteca cambia. Regla de partida para el capacitor: unos 100 µF por servo; 470 µF da margen.'
+  fuente: fs90
+- id: s-sketch1
+  titulo: 'Sketch, parte 1: ángulos y pulsos'
+  detalle: |-
+    Las tres partes van seguidas en el mismo archivo. Compilá la cuenta completa antes de colocar los brazos.
+    ```
+    #include <Servo.h>
+
+    const float L1 = 80, L2 = 80;                 // mm entre ejes: medí los tuyos
+    const byte PIN1 = 9, PIN2 = 10;
+    // Calibración: pulso en el ángulo de referencia y microsegundos por grado (negativo si gira al revés)
+    const float REF1 = 90, US_REF1 = 1500, K1 = 10;
+    const float REF2 = -90, US_REF2 = 1500, K2 = 10;
+
+    Servo hombro, codo;
+    float px = 65, py = 70;                       // dónde está la punta ahora
+
+    bool angulos(float x, float y, float &us1, float &us2) {
+      float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+      if (c < -1 || c > 1) return false;          // fuera de alcance
+      float t2 = -acos(c);
+      float t1 = atan2(y, x) - atan2(L2 * sin(t2), L1 + L2 * cos(t2));
+      us1 = US_REF1 + K1 * (t1 * 180 / PI - REF1);
+      us2 = US_REF2 + K2 * (t2 * 180 / PI - REF2);
+      return us1 >= 900 && us1 <= 2100 && us2 >= 900 && us2 <= 2100;
+    }
+    ```
+  fuente: arduino-servo
+- id: s-sketch2
+  titulo: 'Sketch, parte 2: moverse en línea recta'
+  detalle: |-
+    ```
+    bool linea(float x, float y) {                // recta desde donde está, de a 1 mm
+      float us1, us2;
+      if (x < 20 || x > 110 || y < 40 || y > 100 || !angulos(x, y, us1, us2)) {
+        Serial.println("fuera de la zona");
+        return false;
+      }
+      float x0 = px, y0 = py;
+      int n = max(1, (int)ceil(hypot(x - x0, y - y0)));
+      for (int i = 1; i <= n; i++) {
+        if (!angulos(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n, us1, us2)) return false;
+        hombro.writeMicroseconds(us1);
+        codo.writeMicroseconds(us2);
+        delay(30);
+      }
+      px = x; py = y;
+      return true;
+    }
+    ```
+    Si fueras de golpe al destino, la punta haría una curva. Por eso se parte el camino en tramos de 1 mm.
+- id: s-sketch3
+  titulo: 'Sketch, parte 3: figuras y monitor serie'
+  detalle: |-
+    ```
+    void cuadrado() {
+      linea(45, 50); linea(85, 50); linea(85, 90); linea(45, 90); linea(45, 50);
+    }
+
+    void circulo() {
+      for (int g = 0; g <= 360; g += 5)
+        linea(65 + 25 * cos(g * PI / 180), 70 + 25 * sin(g * PI / 180));
+    }
+
+    void setup() {
+      Serial.begin(9600);
+      hombro.attach(PIN1, 900, 2100);
+      codo.attach(PIN2, 900, 2100);
+      float us1, us2;
+      angulos(px, py, us1, us2);
+      hombro.writeMicroseconds(us1);
+      codo.writeMicroseconds(us2);
+      Serial.println("x y | c = cuadrado | o = circulo");
+    }
+
+    void loop() {
+      if (!Serial.available()) return;
+      String s = Serial.readStringUntil('\n');
+      s.trim();
+      if (s.startsWith("u1 ")) hombro.writeMicroseconds(s.substring(3).toInt());   // calibración
+      else if (s.startsWith("u2 ")) codo.writeMicroseconds(s.substring(3).toInt());
+      else if (s == "c") cuadrado();
+      else if (s == "o") circulo();
+      else {
+        int esp = s.indexOf(' ');
+        if (esp > 0) linea(s.substring(0, esp).toFloat(), s.substring(esp + 1).toFloat());
+      }
+    }
+    ```
+- id: s-calibrar
+  titulo: Calibrá cada servo con los brazos sueltos
+  detalle: 'Con los brazos sin colocar, mandá por el monitor serie (con fin de línea «Nueva línea») u1 1500. Colocá el primer eslabón apuntando hacia arriba en el papel (90°). Mandá u1 1200 y u1 1800 y medí los dos ángulos con el transportador. K1 = 600 dividido (ángulo en 1800 − ángulo en 1200): si da negativo, está bien, el servo gira al revés. Para el codo, con u2 1500 colocá el segundo eslabón a −90° (90° en sentido horario respecto del primero) y repetí para K2. El primer pulso de un arranque mueve los servos de golpe: manos y lápiz fuera. Anotá en «qué esperás» qué K te tendría que dar (cerca de 10 o −10) antes de medir.'
+  fuente: parallax
+- id: s-medir
+  titulo: Medí el error en milímetros
+  detalle: 'Marcá en el papel cinco puntos con regla: (30, 50), (100, 50), (65, 70), (30, 90) y (100, 90). Antes de mandar nada, anotá en «qué esperás» cuántos mm creés que va a fallar cada uno; la cuenta dice que 1° en cada servo mueve la punta hasta 3,9 mm. Mandá cada punto escribiendo, por ejemplo, 30 50, marcá dónde quedó el lápiz y medí la distancia. Hacé la ronda dos veces llegando desde lados distintos: la diferencia es juego (backlash) de los engranajes.'
+- id: s-figuras
+  titulo: Dibujá y ajustá
+  detalle: Mandá c y o. Si el cuadrado sale corrido entero, corregí REF o US_REF; si sale agrandado o achicado, K; si las rectas salen curvas, medí de nuevo los largos L1 y L2 entre ejes. Cambiá una cosa por vez y volvé a medir los cinco puntos.
+listoCuando:
+- Los cinco puntos quedan a menos de 8 mm de su marca, y tenés anotado el error de cada uno antes y después de calibrar
+- El brazo dibuja el cuadrado y el círculo y responde «fuera de la zona» a 200 0
+seguridad:
+- Los servos se alimentan de la fuente de 5 V, nunca de un pin ni del regulador de la placa; el negativo de la fuente va unido a GND
+- 'El capacitor electrolítico tiene polaridad: al revés puede calentarse y reventar. La franja va al negativo y su tensión, 10 V o más'
+- 'Si un servo zumba contra un tope, desenchufá la fuente: trabado pide unos 600 mA a 6 V y calienta'
+- 'Antes de enchufar la fuente, apartá dedos, pelo y el lápiz: los servos saltan a la posición inicial'
+- 'Cambiá cables solo con la fuente y el USB desconectados. La fuente va entera y cerrada: no se abre'
+seguir:
+- Sumar un tercer servo que levante el lápiz para dibujar letras separadas
+- Leer una lista de puntos desde la PC y dibujar tu nombre
+fuentes:
+- id: modern
+  tipo: libro
+  autor: Kevin M. Lynch y Frank C. Park
+  titulo: 'Modern Robotics: Mechanics, Planning, and Control'
+  edicion: preimpresión de mayo de 2017
+  editorial: Cambridge University Press
+  ubicacion: '§6, introducción: brazo plano de dos eslabones'
+  url: http://hades.mech.northwestern.edu/images/7/7f/MR.pdf
+- id: fs90
+  tipo: doc-oficial
+  autor: Pololu
+  titulo: FEETECH FS90 Micro Servo, ficha y especificaciones
+  url: https://www.pololu.com/product/2818
+  ubicacion: señal de 3,3 o 5 V, pulsos de 900 a 2100 µs; pestaña Specs
+- id: parallax
+  tipo: doc-oficial
+  autor: Parallax
+  titulo: Parallax Standard Servo (#900-00005), guía v3.0
+  url: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5728/900-00005_Guide.pdf
+  edicion: 3.0, 2022
+  ubicacion: conexión y precauciones de alimentación
+- id: arduino-servo
+  tipo: doc-oficial
+  autor: Arduino
+  titulo: Servo library, referencia de la API
+  url: https://raw.githubusercontent.com/arduino-libraries/Servo/master/docs/api.md
+  ubicacion: attach y writeMicroseconds
+- id: adafruit
+  tipo: doc-oficial
+  autor: Adafruit
+  titulo: 16-Channel PWM/Servo Driver, conexión
+  url: https://learn.adafruit.com/16-channel-pwm-servo-driver/hooking-it-up
+  ubicacion: 'capacitor: unos 100 µF por servo como punto de partida'
+fechaVerificacion: '2026-12-27'
