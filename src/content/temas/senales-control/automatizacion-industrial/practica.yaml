@@ -1,0 +1,200 @@
+tarjetas:
+  - id: t-scan
+    frente: ¿Cuál es el orden del ciclo de scan de un PLC?
+    dorso: Autochequeo, lectura de entradas, resolución de la lógica y escritura de salidas.
+    fuente: jack
+  - id: t-foto
+    frente: ¿Por qué el PLC resuelve la lógica con una copia de las entradas?
+    dorso: Para que un valor no cambie a mitad del ciclo y dé resultados incoherentes.
+    fuente: jack
+  - id: t-pulso-corto
+    frente: ¿Qué le pasa a un pulso más corto que el tiempo de scan?
+    dorso: Puede caer entre dos lecturas y perderse.
+    fuente: jack
+  - id: t-sello
+    frente: ¿Qué mantiene prendida una salida de arranque después de soltar el botón?
+    dorso: Su propio contacto en paralelo con el botón (enclavamiento).
+    fuente: jack
+  - id: t-nc
+    frente: ¿Por qué un botón de parada se cablea normalmente cerrado?
+    dorso: Si se corta el cable, la máquina se para como si lo apretaras.
+    fuente: jack
+  - id: t-emergencia
+    frente: ¿Por qué la parada de emergencia no puede depender solo del programa?
+    dorso: Porque debe cortar la energía aunque el controlador falle.
+    fuente: jack
+  - id: t-scada
+    frente: ¿Qué hace un SCADA que no hace un solo PLC?
+    dorso: Juntar datos de equipos dispersos en un centro, con alarmas e historial.
+    fuente: nist
+  - id: t-contador-flanco
+    frente: ¿Qué cuenta un contador de PLC, el tiempo prendido o los cambios?
+    dorso: Los cambios de apagado a prendido.
+    fuente: jack
+
+ejercicios:
+  - id: e-pulso
+    tipo: numerico
+    enunciado: Una cinta va a 0,25 m/s y el sensor ve una marca de 5 mm de largo. ¿Cuántos ms dura el pulso?
+    respuesta: 20
+    tolerancia:
+      absoluta: 0.5
+    unidad: ms
+    explicacion: |
+      $0{,}005 / 0{,}25 = 0{,}02$ s, o sea 20 ms.
+    erroresComunes:
+      - valor: 50
+        explicacion: Dividiste la velocidad por el largo al revés.
+    fuente: jack
+  - id: e-orden-arranque
+    tipo: ordenar
+    enunciado: Ordená lo que pasa con un circuito de arranque con enclavamiento.
+    pasos:
+      - Se aprieta el botón de arranque.
+      - La bobina de salida se activa.
+      - El contacto de la salida se cierra en paralelo con el botón.
+      - Se suelta el botón y la salida sigue activa.
+      - Se aprieta la parada y la salida se apaga.
+    explicacion: El contacto de sello tiene que cerrarse antes de soltar el botón para retener.
+    fuente: jack
+  - id: e-parada
+    tipo: opcion-multiple
+    enunciado: ¿Cuál es la mejor manera de hacer la parada de emergencia de una cinta?
+    opciones:
+      - texto: Una entrada del PLC que el programa revisa en cada scan.
+        explicacion: Si el programa o el controlador fallan, la cinta sigue.
+      - texto: Un corte cableado de la alimentación de los motores, y además avisarle al PLC.
+        correcta: true
+        explicacion: La energía se corta sin depender del programa; la señal al PLC sirve para registrar y exigir rearranque.
+      - texto: Un botón en la pantalla del operador.
+        explicacion: Depende de la HMI, la red y el programa.
+    fuente: jack
+  - id: e-parejas
+    tipo: emparejar
+    enunciado: Uní cada pieza con su trabajo.
+    pares:
+      - { izquierda: PLC, derecha: Ejecuta la lógica en ciclos junto a la máquina }
+      - { izquierda: HMI, derecha: Muestra el estado y permite ajustar consignas }
+      - { izquierda: Historian, derecha: Guarda el registro de lo que pasó }
+      - { izquierda: Cortafuegos, derecha: Limita qué pasa entre zonas de red }
+    explicacion: Cada una resuelve algo distinto; la HMI no reemplaza al PLC.
+    fuente: nist
+  - id: e-contador-valor
+    tipo: numerico
+    enunciado: Un contador con preset 6 arranca en 0. El sensor da 6 pulsos y en el quinto la señal queda prendida 3 segundos antes de apagarse. ¿Cuánto vale la cuenta después del sexto?
+    respuesta: 6
+    tolerancia:
+      absoluta: 0.1
+    unidad: pulsos
+    explicacion: Solo importa cuántas veces pasó de apagado a prendido, no cuánto tiempo estuvo.
+    fuente: jack
+
+casos:
+  - id: c-linea-madrugada
+    titulo: La línea que se para sola
+    rol: Te piden ayuda con la línea de llenado que se detuvo dos veces de madrugada.
+    contexto: |
+      El PLC no registra eventos. Al llegar, la máquina está detenida y con arranque vuelve a andar.
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: ¿Qué hacés antes de tocar nada?
+        opciones:
+          - texto: Anoto el estado de entradas, salidas y luces, y pido que la próxima vez no se rearranque sin mirar.
+            va: registro
+            consecuencia: La tercera parada se encuentra con el sensor de botellas apagado aunque hay botella.
+          - texto: Rearranco y espero a ver si vuelve a pasar.
+            va: final-regular
+            consecuencia: Vuelve a pasar y seguís sin datos.
+          - texto: Puenteo el sensor para que no moleste.
+            va: final-mal
+            consecuencia: La línea llena en el aire y derrama.
+      - id: registro
+        tipo: decision
+        texto: Sospechás del sensor. ¿Qué dejás armado?
+        opciones:
+          - texto: Un registro de cada falla con hora y causa, y una alarma que exija reconocerla.
+            va: final-bien
+            consecuencia: La próxima parada dice qué pasó y a qué hora, y aparece un cable flojo.
+          - texto: Un reinicio automático a los 30 segundos.
+            va: final-mal
+            consecuencia: Tapa la causa y puede arrancar con alguien metiendo la mano.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: La causa queda a la vista y el rearranque es consciente.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Se produjo algo, pero la causa sigue sin conocerse.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Sacaste la protección en vez de encontrar la falla.
+    leccion: Una parada sin registro es un misterio que se repite. Primero se hace visible, después se arregla.
+    fuente: jack
+
+problemas:
+  - id: p-semaforo-escalera
+    enunciado: Dibujá en papel el estado de una secuencia de tres luces con temporizadores y después pasala a escalera. Comprobá en qué estado queda si se corta la energía a la mitad.
+    fuente: jack
+    ubicacion: cap. 12, diseño basado en estados
+    dificultad: intermedio
+  - id: p-red-planta
+    enunciado: Dibujá una red de planta con PLC, HMI y la red de oficina, y marcá qué puede hablar con qué. Entregate el dibujo con las reglas del cortafuegos en palabras.
+    fuente: nist
+    ubicacion: §5.2.3
+    dificultad: intermedio
+
+trivia:
+  - id: q-primero-scan
+    pregunta: En el scan de un PLC, justo antes de resolver la lógica se…
+    opciones:
+      - { texto: Leen las entradas, correcta: true }
+      - { texto: Escriben las salidas }
+      - { texto: Envían los datos al SCADA }
+      - { texto: Borran los temporizadores }
+    explicacion: La lógica se resuelve con la foto de las entradas; las salidas van al final.
+    dificultad: basico
+    fuente: jack
+  - id: q-paralelo
+    pregunta: Dos contactos en paralelo en un escalón equivalen a una…
+    opciones:
+      - { texto: Operación O, correcta: true }
+      - { texto: Operación Y }
+      - { texto: Negación }
+      - { texto: Demora }
+    explicacion: Basta que uno cierre. En serie haría falta que cierren los dos.
+    dificultad: basico
+    fuente: jack
+  - id: q-cable-cortado
+    pregunta: Se corta el cable de un botón de parada normalmente cerrado. ¿Qué pasa?
+    opciones:
+      - { texto: La máquina se para, correcta: true }
+      - { texto: La máquina sigue y la parada deja de funcionar }
+      - { texto: La máquina arranca sola }
+      - { texto: Nada hasta que alguien lo apriete }
+    explicacion: Para el controlador es igual a apretarlo. Por eso se cablea así.
+    dificultad: intermedio
+    fuente: jack
+  - id: q-sfc
+    pregunta: ¿Qué representa un SFC o Grafcet?
+    opciones:
+      - { texto: Una secuencia de pasos y transiciones, correcta: true }
+      - { texto: El cableado de fuerza de un motor }
+      - { texto: El formato de las tramas de una red }
+      - { texto: La curva de par de un motor }
+    explicacion: Sirve para ver en qué paso está el proceso y qué lo hace avanzar.
+    dificultad: intermedio
+    fuente: jack
+  - id: q-remoto
+    pregunta: ¿Qué recomienda NIST para el acceso remoto a la red de control?
+    opciones:
+      - { texto: "Restringirlo y protegerlo, por ejemplo con VPN", correcta: true }
+      - { texto: Publicar la HMI en internet con clave }
+      - { texto: Unir la red de planta con la de oficina }
+      - { texto: Desactivar los registros para ir más rápido }
+    explicacion: La segmentación y el control del acceso remoto reducen quién puede llegar a los equipos.
+    dificultad: intermedio
+    fuente: nist

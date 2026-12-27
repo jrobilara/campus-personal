@@ -1,0 +1,125 @@
+---
+titulo: "Automatización industrial: PLC, escalera y SCADA"
+area: senales-control
+orden: 8
+resumen: Cómo piensa el controlador que maneja una línea de producción, cómo se arma un arranque y parada que no falle, por qué la parada de emergencia va cableada y qué muestra la pantalla del operador.
+materias:
+  - carrera: ing-electronica
+    codigo: "E31"
+    nombre: Sistemas de Control
+  - carrera: ing-electronica
+    codigo: "E29"
+    nombre: Técnicas Digitales III
+prerrequisitos: [electronica/logica-secuencial]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: jack
+    tipo: libro
+    autor: Hugh Jack
+    titulo: Automating Manufacturing Systems with PLCs
+    edicion: "versión 5.1, marzo de 2008"
+    url: https://archive.org/details/ost-engineering-plcbook5_1
+    ubicacion: "§2.1 (enclavamiento), §3.5 (cableado de arranque y parada), §6.3 (serie, paralelo y sello con parada), cap. 8 (ciclo), §9.2 a §9.4 (retención, temporizadores, contadores), cap. 12 (estados), cap. 20 (SFC) y §31.3 (diseño a prueba de fallas)"
+  - id: nist
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "SP 800-82r3, Guide to Operational Technology (OT) Security"
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf
+    edicion: septiembre de 2023
+    ubicacion: "§2.3 (PLC, HMI y SCADA), §5.2.3 (segmentación) y §6.2.10 (acceso remoto)"
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="03:12, la línea se paró sola">
+
+Una línea llena botellas de noche. A las 3:12 se detiene. El de mantenimiento llega, ve la máquina quieta, aprieta arranque y sigue. A las 4:40 se para de nuevo. Nadie sabe si faltaron botellas, si alguien tocó el botón rojo, si saltó un sensor o si fue el programa.
+
+El equipo "anduvo": hizo lo que le dijeron. ¿Qué tendría que haber guardado para contestarlo?
+
+</CasoReal>
+
+<Intuicion>
+
+Un **PLC** (*programmable logic controller*) es una computadora hecha para estar al lado de una máquina: entradas y salidas robustas, conectadas a sensores, botones y actuadores<Cita f="jack" loc="cap. 8" />. No es una PC con más tornillos: hace una sola cosa, en ciclos, y se piensa para que no se cuelgue.
+
+Ese ciclo se llama **scan**: revisa su propio estado, saca una foto de las entradas, resuelve toda la lógica con esa foto y recién entonces actualiza las salidas. Y vuelve a empezar, típicamente de 10 a 100 veces por segundo<Cita f="jack" loc="§8.2" />.
+
+<Analogia titulo="El mozo que toma el pedido de la mesa entera">
+
+El mozo anota todo lo que pide la mesa (foto de las entradas), va a la cocina y trae todo junto (salidas). Si cambiás de idea mientras está en la cocina, se entera en la próxima vuelta. La analogía falla en que el mozo te puede oír igual; el PLC no, y un cambio más corto que una vuelta se puede perder.
+
+</Analogia>
+
+La lógica más común se dibuja como **escalera** (*ladder*), que imita circuitos con relés. El primer circuito que se aprende es el de **arranque y parada con enclavamiento** (*seal-in*): apretás arranque, la salida se activa y su propio contacto queda en paralelo con el botón, así sigue prendida cuando soltás. Apretar parada corta todo<Cita f="jack" loc="§2.1 y §6.3" />.
+
+<SimLogica
+  modo="flip-flop"
+  tipo="sr"
+  consigna="S es arranque y R es parada. Poné S en 1 y dale un flanco; bajá S y dá otro: ¿sigue Q? Ahora poné R. Después probá las dos juntas."
+  titulo="La memoria del arranque"
+/>
+
+Lo que tenés que notar: Q recuerda. La analogía deja de valer con las dos a la vez: el simulador dice "no válido", y en una escalera de arranque y parada bien armada **gana la parada**, porque su contacto corta el escalón.
+
+Contar es la otra tarea de todos los días: seis botellas y se cierra la caja.
+
+<SimLogica
+  modo="contador"
+  consigna="Dejá 3 bits y poné módulo 6. Cada flanco es una botella que pasa: ¿en cuál vuelve a cero?"
+  titulo="Contar botellas"
+  bits={3}
+  modulo={6}
+/>
+
+<Ojo titulo="La parada de emergencia no es una entrada más">
+
+El botón rojo tiene que **cortar la energía** de lo que se mueve por cableado, sin depender de que el programa esté sano. Hacerlo solo como una entrada del PLC deja la seguridad en manos de lo que puede fallar<Cita f="jack" loc="§31.3" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Escalera, tiempo y cuenta
+
+Cada escalón combina contactos (condiciones) y una bobina (resultado). En serie es un **y**, en paralelo es un **o**<Cita f="jack" loc="cap. 6" />. Para retener un estado hay dos formas: el contacto propio en paralelo, o instrucciones de enganche y desenganche<Cita f="jack" loc="§9.2" />.
+
+Además hay **temporizadores**: con retardo a la conexión (espera antes de activarse) o a la desconexión (sigue un rato después), y **contadores** que acumulan flancos hasta un valor<Cita f="jack" loc="§9.3 y §9.4" />. Fijate que el contador cuenta el cambio de apagado a prendido, no el tiempo que la señal está prendida.
+
+El scan pone un límite. Si la cinta va a 0,5 m/s y el sensor ve una tapa de 10 mm, la señal dura $0{,}01/0{,}5 = 20$ ms. Con un scan de 30 ms, puede caer entre dos fotos y perderse<Cita f="jack" loc="§9.2" />.
+
+### De la escalera a los estados
+
+Una línea con varias etapas se entiende mejor como **máquina de estados**: esperar botella, llenar, tapar, avanzar<Cita f="jack" loc="cap. 12" />. El **SFC** (*sequential function chart*), también llamado Grafcet o IEC 848, la dibuja como pasos y transiciones, y permite varios activos a la vez<Cita f="jack" loc="cap. 20" />.
+
+Las fallas piden lo mismo que un servidor: quedar en un estado de falla y esperar que alguien lo reconozca.
+
+<SimMaquinaEstados
+  preset="unidad-systemd"
+  consigna="Apagá Restart=on-failure y tocá 'el proceso muere'. ¿Qué botones quedan disponibles? ¿Cuántos pasos hacen falta para volver a 'active'?"
+  titulo="Falla enclavada y reposición"
+/>
+
+Lo que tenés que notar: en *failed* no se puede arrancar hasta reponer. En una máquina es la alarma que hay que reconocer antes de rearrancar. Deja de valer en que systemd no es un PLC: el reinicio automático, que en un servidor es cómodo, en una cinta con gente cerca puede lastimar.
+
+### Sensores, cableado y falla segura
+
+La regla de cableado: los contactos de **arranque** son normalmente abiertos y los de **parada** normalmente cerrados. Así, si se corta un cable, la máquina no arranca sola y, si está andando, se para<Cita f="jack" loc="§3.5" />. Los sensores que detienen algo siguen la misma idea<Cita f="jack" loc="§31.3" />.
+
+Para la emergencia: corte de la alimentación principal por cableado, no solo una señal al PLC; y después de soltar el botón, hace falta una secuencia de rearranque<Cita f="jack" loc="§31.3 y §31.4" />. Las instalaciones reales se diseñan según normas y con gente habilitada; esto es para entenderlas.
+
+### HMI, SCADA y red
+
+El operador ve el proceso en una **HMI** (*human-machine interface*): estados, valores, históricos, y desde ahí ajusta consignas<Cita f="nist" loc="§2.3" />. Un **SCADA** junta datos de equipos dispersos en un centro de control, con alarmas, registro histórico (*historian*) y órdenes a los sitios remotos<Cita f="nist" loc="§2.3.2" />.
+
+Los PLC hablan con buses industriales como Modbus u otros buses de campo<Cita f="nist" loc="§2.3" />, pensados para la planta, no para internet. NIST recomienda separar la red de control de la corporativa en zonas, con cortafuegos entre ellas<Cita f="nist" loc="§5.2.3" />, y restringir el acceso remoto con controles como una VPN<Cita f="nist" loc="§6.2.10" />. Un PLC accesible desde cualquier lado es un problema que ya no es solo informático: mueve cosas.
+
+<Profundizar titulo="Sistema de seguridad aparte del de control">
+
+En procesos peligrosos hay un **sistema instrumentado de seguridad** (SIS) que, por diseño, suele ser independiente del que controla: si el control falla, la seguridad no tiene que verse afectada<Cita f="nist" loc="§2.3" />. La parada cableada de una máquina chica es la misma idea en versión mínima.
+
+</Profundizar>
+
+</Formal>
