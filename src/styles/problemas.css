@@ -1,0 +1,46 @@
+/* /problemas/ y cada problema. */
+:root:not(.js) .prob-con-js { display: none !important; }
+:root.js .prob-sin-js { display: none; }
+/* Con JavaScript las salidas no existen en pantalla (ni para el lector de pantalla ni para Ctrl+F) hasta que se piden. */
+:root.js .prob-salidas:not([data-abierta]) { display: none; }
+:root.js .prob-salidas > summary { display: none; }
+
+.prob-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.prob-lista > li { min-width: 0; }
+.prob-lista > li[hidden] { display: none; }
+.prob-tarjeta { display: block; min-height: 2.75rem; background: var(--superficie); border: 1px solid var(--linea); border-left: 0.6rem solid var(--color-area); border-radius: 4px 14px 14px 4px; padding: 0.9rem 1.1rem; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.prob-tarjeta:hover { box-shadow: var(--sombra); }
+.prob-tarjeta h2 { font-size: 1.2rem; margin: 0 0 0.5rem; }
+.prob-area { display: block; font: 650 0.85rem var(--f-titulo); color: var(--color-area); margin-bottom: 0.3rem; }
+.prob-etiquetas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.prob-etq { font: 700 0.8rem var(--f-titulo); padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--superficie-2); border: 1px solid var(--linea); }
+.prob-etq-pausa { background: var(--aviso-fondo); border-color: var(--aviso); }
+.prob-etq-resuelto { background: var(--ok-fondo); border-color: var(--ok); }
+
+.problema-pagina { overflow-wrap: anywhere; }
+.prob-carta { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1rem 1.15rem; margin: 0 0 0.9rem; min-width: 0; }
+.prob-carta > :last-child { margin-bottom: 0; }
+.prob-carta h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+.prob-carta h3 { font-size: 1.1rem; margin: 0.8rem 0 0.5rem; }
+.prob-carta > h3:first-child { margin-top: 0; }
+.prob-carta li { margin-bottom: 0.3rem; }
+.prob-campo { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.prob-trabajo textarea { display: block; width: 100%; min-width: 0; min-height: 5rem; resize: vertical; font: inherit; padding: 0.45rem 0.6rem; border: 2px solid var(--linea-fuerte); border-radius: 10px; background: var(--papel); color: inherit; }
+.prob-error { color: var(--mal); font-weight: 600; margin: 0.4rem 0; }
+.prob-error:empty { margin: 0; }
+.prob-ideas li, .prob-mias span { white-space: pre-wrap; min-width: 0; }
+.prob-ideas { margin-top: 0.9rem; }
+.prob-fila { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.7rem; }
+.prob-trabajo .btn { min-height: 2.75rem; height: auto; line-height: 1.2; text-align: center; }
+.prob-pistas li { padding: 0.15rem 0.3rem; }
+.prob-sin-js summary, .prob-salidas > summary { min-height: 2.75rem; display: list-item; padding-block: 0.6rem; cursor: pointer; font: 700 1rem var(--f-titulo); }
+.prob-salidas > h2 { margin-block: 1.4rem 0.8rem; }
+.prob-seguridad { background: var(--aviso-fondo); border-left: 5px solid var(--aviso); border-radius: 8px; padding: 0.7rem 1rem; margin-bottom: 0.9rem; }
+.prob-seguridad h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.prob-seguridad ul { margin: 0; padding-left: 1.2rem; }
+fieldset.prob-mias > legend { float: left; width: 100%; font: 700 1.1rem var(--f-titulo); margin-bottom: 0.5rem; padding: 0; }
+fieldset.prob-mias > legend + * { clear: both; }
+.prob-mias label { display: flex; gap: 0.7rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.prob-mias input { flex: none; width: 1.4rem; height: 1.4rem; accent-color: var(--ok); }
+.problema-pagina .lista-fuentes { overflow-wrap: anywhere; }
+.prob-trabajo form .btn { margin-top: 0.6rem; }

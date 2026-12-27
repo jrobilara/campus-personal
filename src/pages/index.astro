@@ -41,6 +41,14 @@ const cuenta = (id: string) => campus.temas.filter((t) => t.area === id).length;
           </a>
         </li>
         <li>
+          <a class="entrada" href={url('problemas/')}>
+            <h3>Problemas reales</h3>
+            <p>{campus.problemas.length === 0
+              ? 'Situaciones con más de una salida. Se están armando.'
+              : `${campus.problemas.length} ${campus.problemas.length === 1 ? 'situación' : 'situaciones'} con más de una salida, sin nota ni reloj.`}</p>
+          </a>
+        </li>
+        <li>
           <a class="entrada" href={url('materias/')}>
             <h3>Materias</h3>
             <p>Qué temas preparan cada materia de tu plan de la UNLaM.</p>
@@ -70,3 +78,8 @@ const cuenta = (id: string) => campus.temas.filter((t) => t.area === id).length;
   </main>
   <p class="pie">Tu progreso se guarda en este navegador. Para pasarlo a otro dispositivo, exportalo desde Ajustes.</p>
 </Base>
+
+<style>
+  /* cuatro entradas: en ancho van en una fila, sin dejar una sola abajo */
+  .entradas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+</style>

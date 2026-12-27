@@ -8,6 +8,7 @@ import Fuentes from './Fuentes.astro';
 import { componentesMdx } from './mdx';
 import { cargarCampus } from '../contenido/campus';
 import { MAGNITUD, textoHoras } from '../lib/proyectos';
+import { problemasDelTema } from '../lib/problemas';
 import { sinFormato, textoCorto, textoCortoEnLinea } from '../lib/texto-corto';
 import { url } from '../lib/url';
 import type { Area } from '../contenido/esquemas';
@@ -25,6 +26,7 @@ const { data, practica } = tema;
 const campus = await cargarCampus();
 const tituloDe = (id: string) => campus.temas.find((t) => t.id === id)?.data.titulo;
 const proyectos = campus.proyectos.filter((p) => p.data.temas.includes(tema.id));
+const problemasReales = problemasDelTema(campus.problemas, tema.id);
 const preguntas = practica.trivia.length;
 const NIVELES = ['basico', 'intermedio', 'avanzado'] as const;
 const NIVEL_TEXTO = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' } as const;
@@ -146,7 +148,7 @@ const indice = [
               </ul>
             </div>
 
-            {(preguntas > 0 || proyectos.length > 0) && (
+            {(preguntas > 0 || proyectos.length > 0 || problemasReales.length > 0) && (
               <div class="practica-bloque">
                 <h3>Para seguir <small>ponete a prueba y aplicalo</small></h3>
                 {preguntas > 0 && (
@@ -158,6 +160,16 @@ const indice = [
                     <ul>
                       {proyectos.map((p) => (
                         <li><a href={url(`proyectos/${p.id}/`)}>{p.data.titulo}</a> <span class="meta">{MAGNITUD[p.data.magnitud]} · {textoHoras(p.data.horas)}</span></li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {problemasReales.length > 0 && (
+                  <>
+                    <h4>Problemas que lo usan</h4>
+                    <ul>
+                      {problemasReales.map((p) => (
+                        <li><a href={url(`problemas/${p.id}/`)}>{p.data.titulo}</a> <span class="meta">{p.data.minutos} minutos</span></li>
                       ))}
                     </ul>
                   </>

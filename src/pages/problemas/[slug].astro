@@ -1,0 +1,64 @@
+---
+import '../../styles/proyectos.css';
+import '../../styles/problemas.css';
+import Base from '../../layouts/Base.astro';
+import Fuentes from '../../components/Fuentes.astro';
+import TrabajoProblema from '../../islas/TrabajoProblema';
+import { cargarCampus } from '../../contenido/campus';
+import { sinFormato, textoCorto, textoCortoEnLinea } from '../../lib/texto-corto';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const campus = await cargarCampus();
+  return campus.problemas.map((problema) => ({ params: { slug: problema.id }, props: { problema } }));
+}
+const { problema } = Astro.props;
+const d = problema.data;
+const campus = await cargarCampus();
+const area = campus.areas.find((a) => a.id === d.area)!;
+const otraArea = campus.todasLasAreas.find((a) => a.id === d.otroCaso.area)!;
+const enLinea = textoCortoEnLinea;
+const fuenteDe = (id: string) => ({ id, autor: d.fuentes.find((f) => f.id === id)!.autor });
+const salidas = d.salidas.map((s) => ({
+  tituloHtml: enLinea(s.titulo), detalleHtml: textoCorto(s.detalle), ganasHtml: enLinea(s.ganas), cuestaHtml: enLinea(s.cuesta),
+  ...(s.fuente ? { fuente: fuenteDe(s.fuente) } : {}),
+}));
+---
+<Base titulo={`${sinFormato(d.titulo)} · Campus personal`} descripcion={sinFormato(d.resumen)} activo="problemas" colorArea={area.color} colorAreaOscuro={area.colorOscuro} noindex={d.ejemplo} sinBuscador={d.ejemplo}>
+  <main id="contenido" class="angosto problema-pagina" {...(d.ejemplo ? { 'data-pagefind-ignore': '' } : { 'data-pagefind-body': '', 'data-pagefind-meta': `area:${area.nombre}`, 'data-pagefind-filter': `area:${area.nombre}` })}>
+    {!d.ejemplo && <span data-pagefind-filter="clase:Problemas" data-pagefind-meta="clase:Problema"></span>}
+    <header class="tema-cab">
+      <p class="migas"><a href={url('problemas/')}>Problemas reales</a> › unos {d.minutos} minutos</p>
+      <h1 data-pagefind-meta="title" set:html={enLinea(d.titulo)} />
+    </header>
+
+    <section class="prob-carta" aria-labelledby="caso-t">
+      <h2 id="caso-t">El caso</h2>
+      <Fragment set:html={textoCorto(d.caso)} />
+      <h3>Los datos</h3>
+      <ul>
+        {d.datos.map((x) => (
+          <li>
+            <span set:html={enLinea(x.texto)} />
+            {x.fuente && <span class="meta"> (Fuente: <a href={`#fuente-${x.fuente}`}>{fuenteDe(x.fuente).autor}</a>)</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <TrabajoProblema
+      client:load
+      slug={problema.id}
+      pistas={d.pistas.map((x) => enLinea(x))}
+      salidas={salidas}
+      ideaDeFondoHtml={enLinea(d.ideaDeFondo)}
+      otroCaso={{ areaNombre: otraArea.nombre, tituloHtml: enLinea(d.otroCaso.titulo), detalleHtml: textoCorto(d.otroCaso.detalle) }}
+      seguridad={d.seguridad.map((x) => enLinea(x))}
+    />
+
+    <section aria-labelledby="fuentes-t" class="proy-bloque" id="fuentes" data-pagefind-ignore="all">
+      <h2 id="fuentes-t">Fuentes</h2>
+      <Fuentes fuentes={d.fuentes} fecha={d.fechaVerificacion} />
+    </section>
+  </main>
+</Base>

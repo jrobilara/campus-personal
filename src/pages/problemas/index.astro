@@ -1,0 +1,35 @@
+---
+import '../../styles/proyectos.css';
+import '../../styles/problemas.css';
+import Base from '../../layouts/Base.astro';
+import ListaProblemas from '../../islas/ListaProblemas';
+import { cargarCampus } from '../../contenido/campus';
+import { ordenarProblemas } from '../../lib/problemas';
+
+const campus = await cargarCampus();
+const areas = new Map(campus.areas.map((a) => [a.id, a]));
+const problemas = ordenarProblemas(
+  campus.problemas.map((p) => {
+    const a = areas.get(p.data.area)!;
+    return { id: p.id, titulo: p.data.titulo, area: a.id, areaNombre: a.nombre, color: a.color, colorOscuro: a.colorOscuro, minutos: p.data.minutos };
+  }),
+  campus.areas.map((a) => a.id),
+);
+const conProblemas = campus.areas.filter((a) => problemas.some((p) => p.area === a.id)).map((a) => ({ id: a.id, nombre: a.nombre }));
+---
+<Base titulo="Problemas reales · Campus personal" descripcion="Situaciones con más de una salida, para pensar sin nota ni reloj." activo="problemas" sinBuscador>
+  <main id="contenido" class="angosto">
+    <header class="pagina-cab">
+      <h1>Problemas reales</h1>
+      <p>Situaciones con más de una salida. Sin nota ni reloj.</p>
+    </header>
+    {problemas.length === 0 ? (
+      <div class="vacio">
+        <h2>Los problemas se están armando</h2>
+        <p>Todavía no hay ninguno publicado. Mientras tanto, cada área tiene sus temas y su repaso.</p>
+      </div>
+    ) : (
+      <ListaProblemas client:load problemas={problemas} areas={conProblemas} />
+    )}
+  </main>
+</Base>

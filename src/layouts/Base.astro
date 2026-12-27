@@ -10,7 +10,7 @@ import Icono from '../components/Icono.astro';
 import ContadorHoy from '../islas/ContadorHoy';
 import { url } from '../lib/url';
 
-export type ItemNav = 'inicio' | 'repaso' | 'desafio' | 'proyectos' | 'materias' | 'progreso' | 'buscar' | 'ajustes';
+export type ItemNav = 'inicio' | 'repaso' | 'desafio' | 'proyectos' | 'problemas' | 'materias' | 'progreso' | 'buscar' | 'ajustes';
 interface Props {
   titulo: string;
   descripcion?: string;
@@ -33,6 +33,7 @@ const principales: Item[] = [
 ];
 const resto: Item[] = [
   { id: 'materias', texto: 'Materias', ruta: 'materias/' },
+  { id: 'problemas', texto: 'Problemas', ruta: 'problemas/' },
   { id: 'progreso', texto: 'Progreso', ruta: 'progreso/' },
   { id: 'buscar', texto: 'Buscar', ruta: 'buscar/' },
   { id: 'ajustes', texto: 'Ajustes', ruta: 'ajustes/' },
