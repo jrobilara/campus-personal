@@ -21,11 +21,15 @@ tarjetas:
     fuente: pnnl-2022
   - id: t-arranque
     frente: ¿Por qué no alcanza sumar las potencias de funcionamiento para elegir el inversor?
-    dorso: Los motores, como el compresor de la heladera, piden un golpe de corriente mayor al arrancar.
-    fuente: sandia-pv
+    dorso: Los motores, como el compresor de la heladera, piden mucho más al arrancar. Un fabricante aconseja contar 5 veces para elegir el inversor.
+    fuente: samlex-300
+  - id: t-vacio
+    frente: ¿Cuánto gasta en un día un inversor que consume 20 W en vacío?
+    dorso: Unos 0,48 kWh, aunque no tenga nada enchufado. El dato cambia de un equipo a otro, hay que pedirlo.
+    fuente: samlex-3000
   - id: t-reducir
     frente: Antes de dimensionar paneles y batería, ¿qué conviene mirar?
-    dorso: Cuánto se puede bajar el consumo, porque eso achica las dos cosas a la vez.
+    dorso: Cuánto se puede bajar el consumo. Menos energía por día es menos panel y menos batería.
     fuente: nasa-manual
   - id: t-criticas
     frente: ¿Qué es un tablero de cargas críticas?
@@ -36,23 +40,25 @@ ejercicios:
   - id: e-bateria-2dias
     tipo: numerico
     enunciado: |
-      Querés sostener 2 kWh por día durante 2 días sin sol, con profundidad de descarga 0,8 y eficiencia de descarga 0,93. ¿Qué batería nominal necesitás? Respondé en kWh con un decimal.
-    respuesta: 5.4
+      Tus cargas usan 1,8 kWh por día y el inversor gasta 20 W encendido las 24 horas. Querés sostener todo 2 días sin sol, con profundidad de descarga 0,8 y eficiencia de descarga 0,93. ¿Qué batería nominal necesitás? Respondé en kWh con un decimal.
+    respuesta: 6.1
     tolerancia:
       absoluta: 0.15
     unidad: kWh
     explicacion: |
-      $2 \cdot 2 / (0{,}8 \cdot 0{,}93) = 5{,}38$ kWh.
+      El inversor suma 0,48 kWh, así que son 2,28 kWh por día: $2{,}28 \cdot 2 / (0{,}8 \cdot 0{,}93) = 6{,}13$ kWh.
     erroresComunes:
-      - valor: 4
+      - valor: 4.8
+        explicacion: Te olvidaste del consumo del inversor encendido.
+      - valor: 4.6
         explicacion: Te olvidaste de la profundidad de descarga y de las pérdidas.
-      - valor: 3
+      - valor: 3.4
         explicacion: Multiplicaste por 0,8 y 0,93 en vez de dividir. La batería tiene que ser más grande, no más chica.
     fuente: pnnl-2022
   - id: e-paneles-junio
     tipo: numerico
     enunciado: |
-      Necesitás generar 3 kWh por día y en junio cada kWp da 3,1 kWh por día. ¿Cuántos kWp? Respondé con dos decimales.
+      Entre tus cargas y el inversor encendido necesitás generar 3 kWh por día, y en junio cada kWp da 3,1 kWh por día. ¿Cuántos kWp? Respondé con dos decimales.
     respuesta: 0.97
     tolerancia:
       absoluta: 0.03
@@ -76,7 +82,7 @@ ejercicios:
     enunciado: Ordená la cuenta, en la que cada paso usa el resultado del anterior.
     pasos:
       - Decidir qué aparatos tienen que seguir andando en un corte
-      - Sumar la energía diaria de esos aparatos
+      - Sumar la energía diaria de esos aparatos y la que gasta el inversor encendido
       - Dividir esa energía por la eficiencia de ida y vuelta para saber cuánto generar
       - Dividir lo que hay que generar por los kWh por kWp del peor mes
     explicacion: Sin la lista no hay energía diaria; sin la energía no se sabe cuánto generar, y recién con eso se calculan los kWp.
@@ -136,6 +142,16 @@ trivia:
     explicacion: Devuelve el 86 % de lo que tomó; los 1,4 restantes son pérdidas.
     dificultad: intermedio
     fuente: pnnl-2022
+  - id: q-vacio
+    pregunta: Un inversor consume 20 W encendido sin nada enchufado. ¿Cuánta energía gasta en 24 horas?
+    opciones:
+      - { texto: "0,48 kWh", correcta: true }
+      - { texto: "0,02 kWh" }
+      - { texto: "4,8 kWh" }
+      - { texto: "Nada, no hay carga" }
+    explicacion: 20 W por 24 horas son 480 Wh. Entra en la batería y en los paneles como cualquier otra carga.
+    dificultad: intermedio
+    fuente: samlex-3000
   - id: q-reducir
     pregunta: ¿Qué medida achica a la vez los paneles y la batería que necesitás?
     opciones:
@@ -149,13 +165,13 @@ trivia:
 
 problemas:
   - id: p-tu-lista
-    enunciado: Armá la lista de lo que querés que ande en un corte, medí con un enchufe medidor lo que sea de enchufe (la heladera, 24 horas seguidas) y calculá batería para 1 día y kWp para junio con tu punto del atlas.
+    enunciado: Armá la lista de lo que querés que ande en un corte, sumale el consumo en vacío del inversor, medí con un enchufe medidor lo que sea de enchufe (la heladera, 24 horas seguidas) y calculá batería para 1 día y kWp para junio con tu punto del atlas.
     fuente: solar-atlas
     ubicacion: PVOUT mensual de tu punto
     url: https://globalsolaratlas.info/
     dificultad: intermedio
   - id: p-pedir-presupuesto
-    enunciado: Escribí en una carilla qué le vas a pedir a un instalador, con tu lista de cargas, las horas de corte que querés cubrir y las preguntas sobre kWh útiles, pico del inversor y generación de junio.
+    enunciado: Escribí en una carilla qué le vas a pedir a un instalador, con tu lista de cargas, el consumo en vacío del inversor, las horas de corte que querés cubrir y las preguntas sobre kWh útiles, pico del inversor y generación de junio.
     fuente: sandia-pv
     ubicacion: "§2.2 y §2.3"
     url: https://www1.eere.energy.gov/solar/pdfs/distributed_pv_system_design.pdf

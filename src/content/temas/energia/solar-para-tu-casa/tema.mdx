@@ -46,12 +46,26 @@ fuentes:
     editorial: UIT Cambridge
     ubicacion: "cap. 22, Efficient electricity use"
     url: https://www.withouthotair.com/c22/page_155.shtml
+  - id: samlex-300
+    tipo: doc-oficial
+    autor: Samlex America
+    titulo: "Pure Sine Wave Inverter PST-300-12/24, Owner's Manual"
+    edicion: "11001-PST-300-12-24-1221 (12 V, 120 V 60 Hz)"
+    ubicacion: "§2, tabla 2.1 (factor de dimensionamiento), arranque de motores y especificaciones"
+    url: https://samlexamerica.com/wp-content/uploads/2020/01/11001-PST-300-12-24-1221_Lrez.pdf
+  - id: samlex-3000
+    tipo: doc-oficial
+    autor: Samlex America
+    titulo: "PST-3000-12/24/48, especificaciones"
+    edicion: "12001-PST-3000-12-24-48-0726"
+    ubicacion: "tabla de especificaciones, consumo en vacío"
+    url: https://samlexamerica.com/wp-content/uploads/2026/07/12001-PST-3000-12-24-48-0726.pdf
 fechaVerificacion: 2026-12-27
 ---
 
 <CasoReal titulo="Te ofrecen un kit de 3 kW">
 
-Se cortó la luz 9 horas en febrero. Querés que la próxima vez sigan andando la heladera, las luces y el router. Un vendedor te manda: "Kit solar de **3 kW**, listo". ¿Tres kW de qué? ¿De paneles? ¿Del inversor? ¿Y cuánto dura de noche?
+Se cortó la luz 9 horas en febrero. Querés que la próxima vez sigan andando la heladera, las luces y el router. Un vendedor te manda: "Kit solar de **3 kW**, listo". ¿Tres kW de qué? ¿De paneles? ¿Del inversor? ¿Cuánto dura de noche? ¿Y cuánto se come el propio inversor por estar prendido?
 
 </CasoReal>
 
@@ -71,6 +85,8 @@ El caño que baja del tanque fija cuántas canillas podés abrir a la vez (kW). 
 Un "kit de 3 kW" puede tener una batería de 2 kWh o de 10, y la noche se vive muy distinto. Este es un día de una casa entera (consume 12,6 kWh, sirve para ver la forma, no la tuya). El rendimiento está en 50 % para acercarlo al invierno.
 
 <SimRedElectrica modo="solar-bateria" consigna="Arrancás con 3 kWp y 5 kWh. Poné la batería en 0, después en 20, y volvé a 5 para subir los paneles a 6 kWp. ¿Qué cambio mueve más la autonomía?" panelesKwp={3} bateriaKwh={5} rendimientoSistema={0.5} />
+
+Ojo: la "autonomía" del simulador es qué parte del consumo cubrís sin comprarle a la red. No dice si vas a tener luz en un corte ni son los días de autonomía de más abajo.
 
 Fijate: sin batería la casa cubre sola un 35 %; con 5 kWh, un 73 %; con 20 kWh, 86 %, porque ya no sobra sol para llenarla. Aun con 50 % de rendimiento, este modelo da 3,8 kWh por día por kWp, **más** que lo que vas a ver en junio o julio.
 
@@ -94,10 +110,13 @@ Anotá qué querés que siga andando, con su potencia y sus horas. Valores ilust
 | Módem y router | 15 W | 0,36 kWh |
 | 5 lámparas LED de 9 W, 5 horas | 45 W | 0,23 kWh |
 | Celulares y notebook | 60 W | 0,2 kWh |
+| Inversor encendido (supuesto) | 20 W en vacío | 0,48 kWh |
 
-Total: unos **1,8 kWh por día** y 270 W andando. Falta el **pico de arranque**: un motor pide al encender mucha más corriente que andando, y el inversor aislado tiene que poder entregar esos golpes<Cita f="sandia-pv" loc="§2.3" />. Si suponés 5 veces para el compresor (supuesto: pedí el dato de tu heladera), son unos 870 W de golpe. Para los **esenciales**, 3 kW de inversor sobran; lo que falta saber son los kWh.
+Total: unos **2,3 kWh por día**. Las cargas son 1,8 kWh y 270 W andando; el resto lo gasta el inversor aun sin nada enchufado. Ese consumo en vacío cambia de un equipo a otro: un fabricante declara menos de 0,5 A a 12 V en su modelo de 300 W<Cita f="samlex-300" loc="especificaciones" /> y menos de 1,6 A en el de 3000 W<Cita f="samlex-3000" loc="especificaciones" />, unos 6 y 19 W (cuenta propia). Los 20 W son un supuesto: **pedí el dato del tuyo**.
 
-Fijate lo que se gana bajando antes de comprar. Un físico midió que sus aparatos siempre enchufados sumaban 45 W, unos 1,1 kWh por día, y con hábitos y lámparas eficientes pasó de 4 a 2 kWh por día<Cita f="mackay" loc="cap. 22" />. Reducir la carga achica paneles y batería a la vez, y se hace antes de dimensionar<Cita f="nasa-manual" loc="§4.1.2" />.
+Falta el **arranque**: un motor pide al encender mucha más corriente que andando, y el inversor aislado tiene que poder entregar esos golpes<Cita f="sandia-pv" loc="§2.3" />. Un fabricante de inversores aconseja contar 5 veces la potencia de funcionamiento para una heladera a compresor al elegirlo, y avisa que el arranque puede llegar a 10 veces<Cita f="samlex-300" loc="§2, tabla 2.1" />. Con 150 W son unos 750 W de inversor solo para la heladera. El 5 es un margen de elección, no una medición de tu heladera: pedí el dato. Para los **esenciales**, 3 kW de inversor sobran; lo que falta saber son los kWh.
+
+Fijate lo que se gana bajando antes de comprar. Un físico midió que sus aparatos siempre enchufados sumaban 45 W, unos 1,1 kWh por día, y con hábitos y lámparas eficientes pasó de 4 a 2 kWh por día<Cita f="mackay" loc="cap. 22" />. El manual de la NASA pone buscar cómo reducir la carga antes de dimensionar<Cita f="nasa-manual" loc="§4.1.2" />; y menos energía por día es menos panel y menos batería.
 
 ### La batería: autonomía, profundidad y pérdidas
 
@@ -107,24 +126,24 @@ $E_{día}$ es la energía por día, $N$ los **días de autonomía** (cuántos d�
 
 </Formula>
 
-Con 1,8 kWh, 1 día, $DoD = 0{,}8$<Cita f="pnnl-2022" loc="§4.1" /> y $\eta_d = 0{,}93$ salen **2,4 kWh** (2,42). Con 2 días, 4,8. El 0,93 sale de la eficiencia de **ida y vuelta**: un sistema de litio instalado devuelve, de alterna a alterna, cerca del 86 % de lo que toma<Cita f="pnnl-2022" loc="tabla 4.4" />, y la raíz es 0,93 por cada sentido. Además, la batería pierde capacidad con los años: preguntá cuánta garantizan a los 10.
+Con 2,3 kWh, 1 día, $DoD = 0{,}8$<Cita f="pnnl-2022" loc="§4.1" /> y $\eta_d = 0{,}93$ salen unos **3,0 kWh** (3,04). Con 2 días, 6,1. El 0,93 sale de la eficiencia de **ida y vuelta**: un sistema de litio instalado devuelve, de alterna a alterna, cerca del 86 % de lo que toma<Cita f="pnnl-2022" loc="tabla 4.4" />, y la raíz es 0,93 por cada sentido. Además, la batería pierde capacidad con los años: preguntá cuánta garantizan a los 10. Los paneles también: dejá margen (el manual de la NASA, de 1981, supone 10 % de pérdida<Cita f="nasa-manual" loc="§6.2.2" />).
 
 ### Junio y julio mandan
 
 El Global Solar Atlas estima para un punto de La Matanza, con paneles inclinados óptimamente, **99 kWh por kWp en julio**, **94 en junio** y **163 en enero**<Cita f="solar-atlas" />: unos 3,2, 3,1 y 5,2 kWh por día por kWp. El promedio anual es 4,3.
 
-Como lo que sale de la batería cuesta más de lo que entra, para asegurar 1,8 kWh necesitás generar unos $1{,}8 / 0{,}86 = 2{,}1$ kWh (supongo que todo pasa por la batería: es el lado prudente).
+Como lo que sale de la batería cuesta más de lo que entra, para asegurar 2,3 kWh necesitás generar unos $2{,}27 / 0{,}86 = 2{,}6$ kWh (supongo que todo pasa por la batería: es el lado prudente).
 
 | Con qué mes dimensionás | kWp de paneles | Lo que da en junio |
 |---|---|---|
-| Promedio anual (4,3) | 0,48 | 1,5 kWh: **no alcanza** |
-| Junio (3,1) | 0,67 | 2,1 kWh, justo |
+| Promedio anual (4,3) | 0,61 | 1,9 kWh: **no alcanza** |
+| Junio (3,1) | 0,84 | 2,6 kWh, justo |
 
 Los sistemas aislados se calculan mes por mes y manda el peor<Cita f="nasa-manual" loc="§6.2.1" />. Y "junio promedio" tampoco es "tres días nublados seguidos": dejá margen.
 
 ### ¿Y la casa entera?
 
-La casa del simulador usa 12,6 kWh por día. Con la misma cuenta: batería de unos **17 kWh** para un día sin sol y unos **4,7 kWp** para junio (cuentas propias). Contra 2,4 kWh y 0,7 kWp de los esenciales, es unas 7 veces más equipo. Por eso la primera decisión es **qué** tiene que sobrevivir al corte.
+La casa del simulador usa 12,6 kWh por día; con el mismo inversor encendido, 13,1. Con la misma cuenta: batería de unos **18 kWh** para un día sin sol y unos **4,9 kWp** para junio (cuentas propias). Contra 3,0 kWh y 0,84 kWp de los esenciales, es casi 6 veces más equipo. Por eso la primera decisión es **qué** tiene que sobrevivir al corte.
 
 ### Conectado a red, aislado, híbrido
 
@@ -145,6 +164,7 @@ Esto es para **entender y pedir bien un presupuesto, no para instalar**. Paneles
 ### Qué pedir en el presupuesto
 
 - kWp de paneles, kWh **útiles** (no nominales) de batería y kW del inversor, continuos y de pico, y por cuántos segundos.
+- Cuánto consume el inversor en vacío.
 - Qué circuitos quedan con respaldo y cuánto tarda el cambio al cortarse la luz.
 - Generación estimada **de junio y julio**, no solo el total anual, y con qué fuente de datos.
 - Eficiencia, garantía de capacidad de la batería y qué pasa con el excedente.

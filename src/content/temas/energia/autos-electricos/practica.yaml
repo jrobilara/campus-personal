@@ -2,7 +2,7 @@ tarjetas:
   - id: t-arrastre-cuadrado
     frente: ¿Cómo crece la fuerza del aire sobre un auto cuando aumenta la velocidad?
     dorso: Con el cuadrado de la velocidad. Al doble de velocidad, cuatro veces más fuerza.
-    fuente: openstax-arrastre
+    fuente: mit-arrastre
   - id: t-calefaccion
     frente: ¿Por qué el frío le pega más a un eléctrico que a un naftero?
     dorso: Calefacciona con la batería, sin calor de motor que aprovechar, y la batería fría entrega menos.
@@ -22,15 +22,15 @@ tarjetas:
   - id: t-kw-kwh
     frente: En la ficha de un eléctrico, ¿qué te dicen los kWh de la batería y qué los kW?
     dorso: Los kWh, cuánta energía entra (alcance). Los kW, qué tan rápido entra o sale.
-    fuente: mackay
+    fuente: mit-evt
   - id: t-perdidas-carga
     frente: ¿Dónde se pierde más al cargar en casa, en una toma común o en un cargador de pared de 11 kW?
     dorso: En la toma común. ADAC midió ahí de 13 a 24 % contra 5 a 7 % en la pared.
     fuente: adac-perdidas
   - id: t-pozo-rueda
     frente: ¿Por qué no alcanza comparar los kWh del eléctrico con los de la nafta?
-    dorso: La electricidad ya pasó por una central, una red y un cargador; hay que sumar esas pérdidas.
-    fuente: mackay
+    dorso: La electricidad ya pasó por central, red y cargador, y traer gas o nafta también cuesta; las dos cadenas se miden desde el origen.
+    fuente: netl-gas
 
 ejercicios:
   - id: e-alcance-ruta
@@ -78,7 +78,7 @@ ejercicios:
         explicacion: El cubo vale para la potencia, no para la fuerza.
       - texto: No cambia, lo que cambia es el tiempo de viaje
         explicacion: La fuerza del aire depende fuerte de la velocidad.
-    fuente: openstax-arrastre
+    fuente: mit-arrastre
   - id: e-parejas-unidades
     tipo: emparejar
     enunciado: Uní cada magnitud de un eléctrico con lo que te dice.
@@ -89,7 +89,7 @@ ejercicios:
       - { izquierda: Tasa C, derecha: Potencia relativa al tamaño de la batería }
     distractores: [Cuántos ciclos le quedan]
     explicacion: Energía, potencia, consumo y potencia relativa son cuatro cosas distintas.
-    fuente: mackay
+    fuente: mit-evt
   - id: e-vf-freno
     tipo: verdadero-falso
     enunciado: Con frenado regenerativo, bajar una cuesta y frenar devuelve a la batería toda la energía que se gastó en subirla.
@@ -107,8 +107,8 @@ trivia:
       - { texto: No depende de la velocidad }
     explicacion: La fuerza va con v²; la que va con el cubo es la potencia necesaria.
     dificultad: basico
-    fuente: openstax-arrastre
-    ubicacion: §6.4
+    fuente: mit-arrastre
+    ubicacion: §8.6
   - id: q-frio
     pregunta: En las pruebas de laboratorio del DOE a −7 °C, ¿cuánto cayó el alcance promedio de los eléctricos ensayados?
     opciones:
@@ -129,7 +129,7 @@ trivia:
       - { texto: "9000 C" }
     explicacion: 150 / 60 = 2,5. A ese ritmo constante se llenaría en 0,4 horas.
     dificultad: intermedio
-    fuente: mackay
+    fuente: mit-evt
   - id: q-ac
     pregunta: Un auto admite 7 kW en alterna y lo enchufás a un cargador de pared de 22 kW. ¿A cuánto carga como máximo?
     opciones:
@@ -154,13 +154,13 @@ trivia:
   - id: q-gas
     pregunta: Si la electricidad sale de gas, ¿qué hay que incluir para compararla con un naftero?
     opciones:
-      - { texto: Las pérdidas de central, red y carga, correcta: true }
+      - { texto: "Las pérdidas de extracción, central, red y carga", correcta: true }
       - { texto: Solo lo que marca el tablero }
       - { texto: Solo el precio del kWh }
       - { texto: Nada, un kWh es un kWh }
-    explicacion: El rendimiento de cada eslabón decide el resultado.
+    explicacion: El rendimiento de cada eslabón decide el resultado, y las dos cadenas tienen que arrancar en el mismo lugar.
     dificultad: avanzado
-    fuente: mit-ciclo
+    fuente: netl-gas
 
 problemas:
   - id: p-tu-viaje
