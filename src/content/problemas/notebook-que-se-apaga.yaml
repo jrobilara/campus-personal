@@ -1,0 +1,107 @@
+titulo: La notebook se apaga sola cuando hace calor
+resumen: Con calor, la notebook se apaga de golpe en medio del trabajo. Antes de comprar otra conviene saber si es temperatura y de dónde sale.
+area: soporte
+temas:
+- soporte/troubleshooting-metodico
+- informatica/cpu-y-assembler
+minutos: 15
+caso: |-
+  Tarde de enero. Estás compilando o en una videollamada con la notebook apoyada en la cama y se apaga sin avisar. A la noche anda bien. Ya pasó tres veces esta semana.
+  La necesitás para laburar mañana. Tiene unos años y nunca la limpiaste.
+datos:
+- texto: Cuando Linux detecta que se cruzó la temperatura crítica, apaga o reinicia el equipo para proteger el hardware.
+  fuente: kernel-termico
+- texto: En Linux las temperaturas se pueden leer en /sys/class/hwmon, en milésimas de grado.
+  fuente: kernel-hwmon
+- texto: Sobre una cama o un sillón los ventiladores trabajan peor que sobre una superficie dura y plana; con el ambiente caluroso arrancan antes y giran más rápido.
+  fuente: apple-temperatura
+- texto: Si la batería se hincha hasta deformar el equipo, se deja de usar y no se aprieta ni se pincha.
+  fuente: ms-bateria
+- texto: En Linux, journalctl -b -1 muestra los mensajes del arranque anterior, si el sistema los guardó.
+  fuente: journalctl
+- texto: Ante un incendio, bomberos es el 100; el 911 es la central nacional de emergencias.
+  fuente: emergencias-ar
+pistas:
+- '"Se apaga con calor" es una hipótesis. ¿Cómo la confirmarías antes de arreglar nada?'
+- ¿Qué estaba haciendo y dónde estaba apoyada las tres veces?
+- La temperatura depende de cuánto calor se genera y cuánto se puede sacar. ¿Cuál de los dos cambió?
+- ¿Todo lo que la hace calentar tiene que correr en esa máquina y a esa hora?
+salidas:
+- titulo: Medir antes de tocar
+  detalle: Anotás hora, lugar y tarea de cada apagón, mirás las temperaturas mientras trabaja y, si usás Linux, el registro del arranque anterior (journalctl -b -1, si el sistema lo guarda).
+  ganas: Gratis. Si no es temperatura (batería, fuente, programa), no gastás en lo que no es.
+  cuesta: Esperar a que vuelva a pasar. El apagón puede no dejar rastro.
+  fuente: kernel-hwmon
+- titulo: Darle aire
+  detalle: Mesa en vez de cama, rejillas libres, lugar sin sol y más fresco.
+  ganas: Gratis e inmediato.
+  cuesta: Si las rejillas están tapadas adentro, mejora poco.
+  fuente: asus-limpieza
+- titulo: Limpiar las rejillas por fuera
+  detalle: Apagada y desenchufada, con aire comprimido en lata, a cierta distancia y sin poner la lata boca abajo. Sin abrir el equipo y sin compresor, que puede romper el ventilador.
+  ganas: Barato y ataca una causa muy común.
+  cuesta: La lata, y puede no llegar a la pelusa de adentro.
+  fuente: asus-limpieza
+- titulo: Bajar la carga o mudar el trabajo pesado
+  detalle: Cerrás lo que no usás, limitás los núcleos de la compilación, la dejás para la noche o la corrés en otra máquina.
+  ganas: Sirve ya, sin esperar repuestos.
+  cuesta: Trabajás más lento o con otro flujo, y la falla sigue ahí.
+- titulo: Llevarla al servicio técnico
+  detalle: Revisión del ventilador y limpieza interna. Podés preguntar si conviene renovar la pasta térmica (eso no sale de la fuente citada).
+  ganas: Ataca lo que desde afuera no se ve.
+  cuesta: Plata y unos días sin la máquina. Antes, hacé copia de seguridad.
+  fuente: asus-limpieza
+ideaDeFondo: 'Cuando algo se protege apagándose, no le saques la protección: bajá lo que entra o mejorá por dónde sale.'
+otroCaso:
+  titulo: El servicio que se cae en el pico
+  area: arquitecturas
+  detalle: 'Una API se reinicia cada vez que llega el pico de pedidos porque se queda sin memoria. Subirle el límite solo corre el problema: se rechaza o encola parte de la carga (load shedding), o se suman instancias, que es bajar lo que entra o agrandar la salida.'
+seguridad:
+- Si la batería no está hinchada ni huele a quemado, antes que nada copiá lo que no puedas perder a otro lado y guardá seguido.
+- 'Si la batería está hinchada, la carcasa se deforma o huele a quemado: apagala, desenchufá el cargador y no la vuelvas a cargar. Dejala sobre una superficie dura, lejos de la cama y de cosas que ardan, y llevala al servicio técnico, sin apretarla ni pincharla. Si sale humo o fuego, alejate y llamá a los bomberos (100) o al 911.'
+- No saques ni guardes una batería de litio suelta, ni abras la fuente o el cargador. Limpiá siempre apagada y desenchufada.
+fuentes:
+- id: kernel-termico
+  tipo: doc-oficial
+  autor: The Linux Kernel documentation
+  titulo: Generic Thermal Sysfs driver How To
+  ubicacion: §5, Critical Events
+  url: https://docs.kernel.org/driver-api/thermal/sysfs-api.html
+- id: kernel-hwmon
+  tipo: doc-oficial
+  autor: The Linux Kernel documentation
+  titulo: Naming and data format standards for sysfs files
+  ubicacion: temperaturas
+  url: https://docs.kernel.org/hwmon/sysfs-interface.html
+- id: apple-temperatura
+  tipo: doc-oficial
+  autor: Apple
+  titulo: About fans and fan noise in your Apple product
+  ubicacion: superficie y temperatura ambiente
+  url: https://support.apple.com/en-us/101576
+- id: asus-limpieza
+  tipo: doc-oficial
+  autor: ASUS
+  titulo: 'Troubleshooting: overheating and fan issues (FAQ 1015064)'
+  ubicacion: superficie, limpieza y servicio
+  url: https://www.asus.com/support/faq/1015064/
+- id: ms-bateria
+  tipo: doc-oficial
+  autor: Microsoft
+  titulo: Caring for your battery in Windows
+  ubicacion: batería hinchada
+  url: https://support.microsoft.com/en-us/windows/experience/power-battery/caring-for-your-battery-in-windows
+- id: journalctl
+  tipo: doc-oficial
+  autor: Proyecto systemd (man7.org)
+  titulo: journalctl(1), manual de Linux
+  ubicacion: opción -b
+  url: https://man7.org/linux/man-pages/man1/journalctl.1.html
+- id: emergencias-ar
+  tipo: doc-oficial
+  autor: Gobierno de la República Argentina
+  titulo: 'Emergencias: números y consejos'
+  ubicacion: 100 y 911
+  url: https://www.argentina.gob.ar/tema/emergencias
+fechaVerificacion: 2026-12-27
+ejemplo: false

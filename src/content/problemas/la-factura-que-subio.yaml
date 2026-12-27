@@ -1,0 +1,95 @@
+titulo: La factura de luz subió y en tu casa nadie cambió nada
+resumen: Llegó la factura bastante más cara y en tu casa juran que hacen lo mismo de siempre. Antes de apagar cosas, averiguá qué fue lo que subió.
+area: energia
+temas:
+- energia/red-electrica-argentina
+- analisis-datos/series-de-tiempo
+minutos: 15
+caso: |-
+  Abrís la factura de la luz y es un 60 % más que la anterior. En tu casa nadie compró nada grande, nadie se mudó y todos dicen que usan lo mismo de siempre.
+  Tenés las facturas de los últimos meses, podés ver el medidor desde afuera y querés saber por qué subió antes de pelearte con alguien.
+datos:
+- texto: La factura suele traer la lectura anterior y la actual del medidor; la diferencia es el consumo en kWh que se cobra.
+  fuente: sse-factura
+- texto: El ente regulador sugiere revisar los importes de la boleta y comparar los kWh facturados con lo que marca el medidor; si no cierran, se puede reclamar.
+  fuente: enre-reclamo
+- texto: 'Con subsidio nacional, el descuento vale solo hasta un tope de kWh por mes, que cambia según el mes y la zona; lo que pasa del tope se cobra sin descuento. El tope y el porcentaje se modifican por resolución: mirá cuáles te aplicaron en cada factura.'
+  fuente: decreto-943
+- texto: Durante 2026 hubo además un descuento extraordinario que la norma previó solo para ese año y cuyo porcentaje varió. Si comparás una factura de 2026 con una de 2027, fijate si sigue.
+  fuente: decreto-943
+- texto: El ente regulador estima un termotanque eléctrico en 1,5 kWh por hora de funcionamiento y una heladera con freezer en 0,09 kWh por hora.
+  fuente: enre-consumo
+pistas:
+- '"Subió" se refiere a un número en pesos. ¿De qué está hecho ese número?'
+- Compará dos facturas renglón por renglón. ¿Cambiaron los kWh, el precio de cada uno o la cantidad de días?
+- Si cambiaron los kWh, el medidor puede decirte en qué horas se van, sin abrir nada.
+- ¿Qué cosas de tu casa consumen aunque nadie haga nada distinto? Pensá en las que se prenden solas.
+salidas:
+- titulo: Separar precio, días y consumo
+  detalle: 'Ponés dos o tres facturas, y la del mismo período del año pasado, en una planilla: días del período, kWh, total y kWh por día. Si los kWh por día son parecidos, lo que cambió es el precio, el subsidio o el largo del período, y no hay nada que apagar.'
+  ganas: Es gratis, lleva un rato y evita buscar un culpable que no existe.
+  cuesta: No baja la factura. Si subió el precio, las opciones son consumir menos o revisar si te corresponde el subsidio.
+  fuente: decreto-943
+- titulo: Chequear la lectura contra el medidor
+  detalle: 'Mirás el medidor desde afuera: tiene que marcar igual o más que la lectura actual de la factura, teniendo en cuenta los días que pasaron. Fijate si dice que la lectura fue estimada. Si no puede ser, reclamás a la distribuidora y, si no responde, al ente regulador de tu zona. Mientras reclamás, preguntá cuánto pagar para que no te corten.'
+  ganas: Si la lectura está mal, se corrige y te devuelven lo cobrado de más.
+  cuesta: Trámite y paciencia. Si la lectura está bien, el consumo es real.
+  fuente: enre-reclamo
+- titulo: Buscar el consumo con el medidor y una tabla
+  detalle: 'Anotás el medidor a la noche y a la mañana, y al volver de estar afuera. Con la tabla de consumos estimás qué artefacto puede explicar la diferencia: potencia por las horas que de verdad funciona; para la heladera usá la columna de consumo por hora.'
+  ganas: Gratis, y encuentra cosas como un termotanque o una estufa que trabajan más de lo que creías.
+  cuesta: 'Constancia de una semana, y las tablas son promedios: tu aparato puede gastar otra cosa.'
+  fuente: enre-consumo
+- titulo: Medir el sospechoso con un medidor enchufable
+  detalle: Comprás un medidor de consumo que va entre el enchufe y el aparato y lo dejás un día entero en la heladera o la compu.
+  ganas: Un número de tu aparato, no de un promedio.
+  cuesta: Plata, y solo sirve para aparatos que se enchufan y no superan su máximo.
+- titulo: Recortar lo que corre solo
+  detalle: Cargadores y equipos en espera desenchufados, burletes de la heladera en buen estado, heladera lejos de fuentes de calor y con espacio atrás.
+  ganas: Baja el consumo que nadie nota.
+  cuesta: Hábitos, y el ahorro puede ser chico frente a lo que subió.
+  fuente: enre-ahorro
+ideaDeFondo: Cuando un total sube, partilo en cantidad, precio y período antes de buscar un culpable.
+otroCaso:
+  titulo: La factura de la nube
+  area: servidores
+  detalle: El gasto mensual del proveedor de nube subió sin despliegues nuevos. Antes de optimizar código se separa horas de uso, precio por hora y días facturados, y recién ahí se buscan máquinas olvidadas prendidas, que son el consumo en espera de esa casa.
+seguridad:
+- 'No abras el medidor, el tablero ni ningún enchufe: se lee desde afuera. Si algo en la instalación calienta, huele o hace chispas, llamá a un electricista matriculado.'
+- No toques precintos ni intentes intervenir el medidor. Un medidor de consumo enchufable se usa tal cual viene, seco, y sin superar la potencia que indica.
+fuentes:
+- id: sse-factura
+  tipo: doc-oficial
+  autor: Subsecretaría de Ahorro y Eficiencia Energética (Argentina)
+  titulo: Entendiendo la factura eléctrica
+  ubicacion: energía consumida y lecturas del medidor
+  url: https://www.argentina.gob.ar/sites/default/files/como_leer_la_factura_electrica_-_ssayee.pdf
+- id: enre-reclamo
+  tipo: doc-oficial
+  autor: Ente Nacional Regulador de la Electricidad
+  titulo: 'Facturación excesiva: cómo detectarla'
+  edicion: '2023'
+  ubicacion: comparación y reclamo
+  url: https://www.argentina.gob.ar/noticias/facturacion-excesiva-como-detectarla
+- id: decreto-943
+  tipo: doc-oficial
+  autor: Poder Ejecutivo Nacional (Argentina)
+  titulo: Decreto 943/2025, Subsidios Energéticos Focalizados
+  edicion: '2025'
+  ubicacion: arts. 4, 6, 8 y 12
+  url: https://www.argentina.gob.ar/normativa/nacional/decreto-943-2025-422016/texto
+- id: enre-consumo
+  tipo: doc-oficial
+  autor: ENReGE (ex ENRE)
+  titulo: Consumo básico de electrodomésticos
+  ubicacion: tabla de potencias y consumo por hora
+  url: https://www.argentina.gob.ar/enre/uso-eficiente-y-seguro/consumo-basico-electrodomesticos
+- id: enre-ahorro
+  tipo: doc-oficial
+  autor: Ente Nacional Regulador de la Electricidad
+  titulo: Guía para el ahorro de electricidad
+  edicion: '2022'
+  ubicacion: heladera y consumo en espera
+  url: https://www.argentina.gob.ar/sites/default/files/guiaahorroelectricidad_sept2022.pdf
+fechaVerificacion: 2026-12-27
+ejemplo: false

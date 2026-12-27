@@ -1,0 +1,101 @@
+titulo: Te vas diez días y las plantas necesitan agua
+resumen: Diez días afuera en verano y varias macetas que no aguantan tanto sin riego. Se puede regar solo, pedir ayuda o lograr que tomen menos.
+area: electronica
+temas:
+- electronica/sensores-e-iot
+- electronica/transistores-como-llave
+minutos: 20
+caso: |-
+  En una semana te vas diez días. Es verano. Tenés unas ocho macetas, varias adentro junto a la ventana y algunas en el balcón; dos se ponen tristes si pasan tres días sin agua.
+  Querés encontrarlas vivas al volver, sin inundar el piso ni el departamento de abajo. Tenés una placa tipo Arduino o ESP32, cables y resistencias; bomba no.
+datos:
+- texto: Lejos de las ventanas calientes y del sol directo, las plantas de interior gastan menos agua, y agrupadas se conserva mejor la humedad.
+  fuente: uf-vacaciones
+- texto: Una mecha de algodón que va de un recipiente con agua a la tierra puede regar mientras no estás; la universidad de Florida la propone para viajes de tres a cuatro semanas.
+  fuente: uf-vacaciones
+- texto: 'Un pin de un Arduino Uno entrega como máximo 20 mA: no puede alimentar una bomba directamente.'
+  fuente: arduino-pinout
+- texto: Una bomba sumergible chica de 3 a 6 V puede pedir de 150 a 370 mA, mucho más que un pin.
+  fuente: bomba
+- texto: 'Los recipientes grandes con agua tienen que quedar tapados: son criaderos posibles del mosquito del dengue.'
+  fuente: dengue
+- texto: Un tubo ya lleno sigue pasando agua sin bomba mientras la salida esté más baja que el nivel del recipiente (efecto sifón).
+  fuente: sifon
+pistas:
+- 'El problema no es regar: es que la tierra no se seque. ¿Qué la seca?'
+- ¿Las ocho macetas necesitan lo mismo?
+- Si no estás, ¿qué puede llevar agua de un lugar a otro? No todo lo que sirve usa electricidad.
+- Cualquier cosa que armes, ¿cómo vas a saber que funciona antes de irte?
+salidas:
+- titulo: Que tomen menos
+  detalle: Riego a fondo antes de salir, las macetas agrupadas, lejos del sol fuerte, y una capa de material que tape la tierra (mulch) en las grandes. En el balcón, dejá escurrir antes de irte.
+  ganas: Gratis y ayuda a cualquier otra salida.
+  cuesta: Para las dos más sensibles, diez días puede ser demasiado. Con menos luz no es para dejarlas así siempre.
+  fuente: uf-vacaciones
+- titulo: Pedirle a alguien que pase
+  detalle: Un vecino o familiar pasa al menos tres veces (cada dos o tres días). Dejás anotado cuánto y a cuál.
+  ganas: 'Ve lo que ningún sensor ve: una hoja caída, una planta enferma, un charco.'
+  cuesta: Un favor y una llave.
+- titulo: Mechas desde un balde
+  detalle: Cordones de algodón desde un balde puesto más alto que las macetas (una silla o una mesa firme) a la tierra de cada una. El balde va tapado. Los probás unos días antes para ver cuánto baja el agua.
+  ganas: Barato, sin electricidad ni programa.
+  cuesta: Calibrar a ojo, lugar para el balde, y cada maceta toma distinto.
+  fuente: uf-vacaciones
+- titulo: Riego con la placa y una bomba chica
+  detalle: Sensor de humedad o simple horario, bomba de 5 V, un módulo con transistor y diodo que la maneje, y un cargador USB aparte para la bomba. La placa solo da la orden. Antes de irte la probás varios días con vos en casa.
+  ganas: Riega según lo que mide o cuando vos decidís, y aprendés a manejar una carga.
+  cuesta: Comprar bomba y sensor, armar, calibrar y probar. Si falla, o no riega y las plantas se secan, o no para y vacía el balde en el piso.
+  fuente: fiore
+ideaDeFondo: Antes de automatizar el suministro, achicá la demanda; y lo que automatices, probalo mientras todavía podés ver si falla.
+otroCaso:
+  titulo: La guardia cuando quien sabe se va de vacaciones
+  area: soporte
+  detalle: Una persona de soporte se toma diez días. Primero se baja la cantidad de pedidos (se arreglan las dos fallas que más se repiten), después se escribe el instructivo y se ensaya una semana antes, con quien se va todavía disponible para ver dónde falla.
+seguridad:
+- Todo a 5 o 12 V como máximo, con cargador USB o pilas. Nada de armar con 220 V ni litio suelto.
+- 'La bomba se alimenta de un cargador USB aparte, no de un pin ni del regulador de la placa, con las masas unidas. La bomba nunca va directo a un pin: va con un módulo o un transistor y un diodo en paralelo con el motor, que banque su corriente, con la raya hacia el positivo. El módulo o transistor tiene que funcionar con la señal de tu placa (5 V o 3,3 V), y a un transistor suelto se le pone la resistencia que le toca en la base o la compuerta (ver el tema Transistores como llave).'
+- La punta de la manguera va siempre más alta que el borde del balde. En el programa poné un tiempo máximo de riego y que arranque con la bomba apagada. No la dejes andar en seco.
+- La placa y el cargador quedan adentro, lejos del balde y de la lluvia; al balcón salen solo baja tensión y manguera. El cable hace una panza hacia abajo antes del enchufe, para que el agua gotee ahí.
+- 'Son diez días sin nadie: probalo varios días con vos en casa, sobre una bandeja, y pensá qué pasa si falla. El agua de todo el balde no tiene que poder causar daño, y para las dos plantas sensibles conviene que alguien pase igual. Si no pasó la prueba, se deja apagado.'
+- El balde queda tapado, con agujeros justos para la mecha o la manguera y sellados o con tela mosquitera alrededor. Nada de platos ni portamacetas con agua juntada.
+- En el balcón, nada apoyado donde pueda caerse a la calle.
+fuentes:
+- id: uf-vacaciones
+  tipo: doc-oficial
+  autor: University of Florida IFAS Extension, Gardening Solutions
+  titulo: Vacation Plant Care
+  ubicacion: sombra, agrupado, mulch y mechas
+  url: https://gardeningsolutions.ifas.ufl.edu/design/outdoor-living/vacation-plant-care/
+- id: arduino-pinout
+  tipo: doc-oficial
+  autor: Arduino
+  titulo: UNO R3 full pinout (A000066)
+  ubicacion: nota de corriente máxima por pin
+  url: https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf
+- id: fiore
+  tipo: libro
+  autor: James M. Fiore
+  titulo: 'Semiconductor Devices: Theory and Application'
+  edicion: versión 2.0.10, 2026 (libro abierto)
+  ubicacion: diodo sobre un motor manejado por transistor, p. 109
+  url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+- id: bomba
+  tipo: doc-oficial
+  autor: DFRobot
+  titulo: DC water pump 3-6V, especificación (producto 2647)
+  ubicacion: corriente de 150 a 370 mA
+  url: https://www.dfrobot.com/product-2647.html
+- id: dengue
+  tipo: doc-oficial
+  autor: Gobierno de la República Argentina
+  titulo: ¿Cómo prevenir el dengue?
+  ubicacion: recipientes tapados
+  url: https://www.argentina.gob.ar/como-prevenir-el-dengue
+- id: sifon
+  tipo: curso-abierto
+  autor: Joshua Halpern, Physics LibreTexts
+  titulo: 'General Physics I, 52.5: The Siphon'
+  url: https://phys.libretexts.org/Courses/Prince_Georges_Community_College/General_Physics_I:_Classical_Mechanics/52:_Fluid_Dynamics/52.05:_The_Siphon
+  academica: true
+fechaVerificacion: 2026-12-27
+ejemplo: false

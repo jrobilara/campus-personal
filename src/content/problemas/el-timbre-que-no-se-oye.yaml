@@ -1,0 +1,83 @@
+titulo: Tocan el timbre y en casa nadie lo oye
+resumen: Con auriculares, en el patio o con poca audición, el timbre no alcanza. Se puede llevar el aviso hasta la persona, cambiar de señal o no depender del timbre.
+area: electronica
+temas:
+- electronica/sensores-e-iot
+- electronica/microcontroladores-y-buses
+minutos: 15
+caso: |-
+  El repartidor toca, espera y se va. En la casa había gente: una persona con auriculares, otra en el patio del fondo y tu abuela, que escucha poco.
+  Hay que lograr que quien esté en casa se entere de que hay alguien en la puerta.
+datos:
+- texto: Existen avisadores para personas con poca audición que detectan el timbre y responden con luz, vibración o sonido, y receptores para poner en distintas partes de la casa.
+  fuente: nidcd
+- texto: Un pin de un Arduino Uno entrega como máximo 20 mA, así que un motorcito o una tira de luces necesitan un transistor o un módulo.
+  fuente: arduino-pinout
+- texto: 'Los pines de un ESP32 trabajan a 3,3 V: no aguantan 5 ni 12 V. Casi todos traen resistencia pull-up interna; los de solo entrada (34 a 39) no.'
+  fuente: esp32
+- texto: Un LED va en serie con una resistencia que limita su corriente.
+  fuente: fiore
+- texto: El timbre actual está cableado y no sabés a qué tensión trabaja.
+- texto: En casa hay una placa tipo Arduino o ESP32, cables y resistencias.
+pistas:
+- '¿Qué necesita saber la persona: que sonó el timbre, o que hay alguien esperando?'
+- El sonido es una señal entre varias. ¿Cuál notaría cada una de las tres personas?
+- ¿Dónde está cada quien cuando no oye?
+- Fijate si podés agregar algo sin tocar el timbre que ya está.
+salidas:
+- titulo: No depender del timbre
+  detalle: Cartel en la puerta con "mandá mensaje al llegar" o un teléfono, y horarios acordados para lo que esperás.
+  ganas: Gratis y funciona en el patio y con auriculares.
+  cuesta: Depende de que quien llega lea y quiera. A la abuela quizá no le sirva si no usa el celular.
+- titulo: Timbre inalámbrico con varios receptores
+  detalle: Un botón a pilas nuevo junto a la puerta y receptores donde haga falta, uno en el fondo.
+  ganas: Se instala en minutos sin tocar el cableado.
+  cuesta: Plata, pilas y probar que la señal llegue al fondo.
+- titulo: Aviso con luz o vibración
+  detalle: Un receptor que destella en el comedor o uno que vibra en el bolsillo, para quien no oye aunque esté cerca.
+  ganas: Sirve con auriculares, de noche y con poca audición.
+  cuesta: Cuesta más que un timbre común; la luz solo se ve si mirás y el que vibra hay que llevarlo puesto y cargado.
+  fuente: nidcd
+- titulo: Armarlo con la placa
+  detalle: Un pulsador propio en la puerta y, del otro lado, un LED o un vibrador en un lugar fijo, o un aviso al celular por wifi con un ESP32. Todo alimentado por USB o pilas.
+  ganas: Lo ajustás a tu casa y aprendés entradas, salidas y antirrebote.
+  cuesta: 'Horas de armado y alguien que lo mantenga. Si se cuelga, nadie se entera: conviene dejar el timbre viejo andando.'
+  fuente: arduino-pinout
+ideaDeFondo: 'Si un aviso no llega, no alcanza con subirle el volumen: cambiá de señal o llevala hasta donde está la persona.'
+otroCaso:
+  titulo: La alerta que nadie vio
+  area: servidores
+  detalle: 'El monitoreo manda un correo cuando se llena un disco y nadie lo lee de noche. Se cambia de canal (una llamada a quien está de guardia), se pide confirmación y, si no contesta, se avisa a otra persona: el receptor en el fondo de la casa.'
+seguridad:
+- 'No abras ni puentees el timbre existente, su botón o su transformador: puede haber 220 V. Si hay que tocarlo, lo hace un electricista matriculado.'
+- Lo que armes va a 5 o 12 V como máximo, con USB o pilas, sin litio suelto. El pulsador de la puerta, protegido del agua y separado de la placa.
+- El pulsador solo une el pin con masa, usando la resistencia pull-up. A un pin nunca le llegan 12 V, y en un ESP32 tampoco 5 V.
+- 'El LED va siempre con su resistencia. El vibrador nunca va directo a un pin: va con un módulo o un transistor y un diodo en paralelo con el motor, que banque su corriente, con la raya hacia el positivo. El módulo o transistor tiene que funcionar con la señal de tu placa (5 V o 3,3 V), y a un transistor suelto se le pone la resistencia que le toca en la base o la compuerta (ver el tema Transistores como llave).'
+fuentes:
+- id: nidcd
+  tipo: doc-oficial
+  autor: National Institute on Deafness and Other Communication Disorders (NIH)
+  titulo: Assistive Devices for People with Hearing, Voice, Speech, or Language Disorders
+  ubicacion: dispositivos de aviso (alerting devices)
+  url: https://www.nidcd.nih.gov/health/assistive-devices-people-hearing-voice-speech-or-language-disorders
+- id: arduino-pinout
+  tipo: doc-oficial
+  autor: Arduino
+  titulo: UNO R3 full pinout (A000066)
+  ubicacion: nota de corriente máxima por pin
+  url: https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf
+- id: esp32
+  tipo: doc-oficial
+  autor: Espressif
+  titulo: ESP32 Series Datasheet
+  ubicacion: "tabla 5-3 (VIH y pull-up interna); §2.3.1 y notas de IO_MUX (pines de solo entrada)"
+  url: https://documentation.espressif.com/esp32_datasheet_en.pdf
+- id: fiore
+  tipo: libro
+  autor: James M. Fiore
+  titulo: 'Semiconductor Devices: Theory and Application'
+  edicion: versión 2.0.10, 2026 (libro abierto)
+  ubicacion: LED con resistencia limitadora y transistor como llave, p. 107
+  url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+fechaVerificacion: 2026-12-27
+ejemplo: false
