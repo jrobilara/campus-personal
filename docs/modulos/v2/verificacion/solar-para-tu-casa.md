@@ -25,7 +25,7 @@
 | 15 | Ejercicios, `ordenar`, trivia e incorrectas | script | | ✅ ninguna incorrecta defendible | |
 | 16 | Nadie sale creyendo que puede instalarlo | lectura | `<Ojo>` | ✅ lo dice claro | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (historia; su estado está abajo)
 
 **H1 (grave): falta el consumo propio del inversor y la batería sale corta.** Un inversor encendido gasta aunque no haya nada prendido, todo el día. El manual Samlex PST-3000-12 (abierto y leído, especificaciones) declara «DC input current at no load < 1.6 A» a 12 V, unos 19 W = 0,46 kWh/día, un cuarto de los 1,8 kWh esenciales (el de 600 W, < 0,6 A). Con eso: 2,26 kWh/día, batería de **3,0 kWh** (no 2,4) y **0,84 kWp** en junio (no 0,67). El 86 % de PNNL es de un sistema de red y no incluye este gasto de un inversor casi sin carga. Corrección: fila en la tabla «Inversor encendido (supuesto 20 W; pedí el dato) | 20 W en vacío | 0,48 kWh»; total 2,3 kWh/día; rehacer 2,4/4,8 kWh, 0,48/0,67 kWp, «unas 7 veces» y la frase de los 3 kW; sumar a «Qué pedir en el presupuesto»: «cuánto consume el inversor en vacío». Fuente: `https://s1.solacity.com/docs/Samlex/11001-PST-600-1000-12-24-0618_Lrez.pdf` y `https://cdn.shopify.com/s/files/1/0782/2077/files/11001-PST-3000-12-24-1221_Lrez.pdf` (copias de distribuidores; son inversores de 12 V a 120 V y 60 Hz, sirven como orden de magnitud).
 
@@ -37,4 +37,18 @@
 
 **H5 (menor): falta el envejecimiento de los paneles.** El mismo manual (§6.2.2) agranda el arreglo suponiendo 10 % de pérdida en su vida (lo leí; es un supuesto de 1981). Agregar junto a la batería: «los paneles también pierden con los años: dejá margen».
 
-Estado del tema: CON HALLAZGOS · 5 abiertos
+## Segunda vuelta (2026-12-27): control de `4ca57de`
+
+Leí el diff completo del tema, la práctica, el proyecto y `FUENTES-tramo2-1.md`, también lo que cambió sin pedido. Sin builds ni app. Las filas de la tabla de arriba describen la primera versión.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 consumo del inversor | cerrado | Manuales del fabricante, bajados y leídos: PST-300-12 «DC input current at no load < 500 mA»; PST-3000-12 «< 1.6 A» (6 y 19 W). Script: 2,265 kWh/día; 3,04 y 6,09 kWh; 0,845 kWp (2,63 kWh en junio); promedio anual 0,61 kWp (1,9 kWh); casa entera 13,08 kWh, 17,6 kWh y 4,88 kWp; «casi 6 veces» (5,8). Fila en la tabla, punto en el presupuesto, caso y práctica |
+| H2 «autonomía» | cerrado | Advertencia bajo el simulador |
+| H3 ×5 | cerrado | PST-300, tabla 2.1: compresor, 5; arranque hasta 10 veces; el texto dice que es margen de elección |
+| H4 §4.1.2 | cerrado | Redacción nueva en cuerpo y `t-reducir` |
+| H5 paneles | cerrado | 10 %, §6.2.2, aclarado que es de 1981 |
+
+Práctica rehecha con script: `e-bateria-2dias` 6,13 (errores 4,8, 4,6 y 3,4, cada uno reproduce su explicación); `e-paneles-junio` 0,97; `q-vacio` 0,48 kWh, incorrectas no defendibles; `t-vacio` 0,48. Busqué números viejos (1,8, 2,4, 4,8, 0,48, 0,67, 870, 17 kWh, 4,7, «unas 7»): los 1,8 que quedan son las cargas sin inversor y el 4,8 es un distractor. El proyecto da el mismo consumo (2,265; el tema lo redondea a 2,27 y el programa imprime 2,26). Ninguna fuente es OpenStax. No hay hallazgos nuevos.
+
+Estado del tema: APROBADO · 0 abiertos

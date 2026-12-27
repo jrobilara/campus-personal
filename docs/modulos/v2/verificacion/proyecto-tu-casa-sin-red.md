@@ -19,7 +19,7 @@
 | 9 | Costo 0 USD, medidor opcional; 5 a 8 h; `mediano` | | | ✅ coherente | horas no medidas |
 | 10 | «Está listo cuando» comprobable | lectura | | parcial | H2 |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (historia; su estado está abajo)
 
 **H1 (grave): la casa simulada no tiene el consumo propio del inversor, y la conclusión cambia.** Con 0,02 kW más en cada hora (fuente y supuesto: H1 del informe de `solar-para-tu-casa`): 2,26 kWh/día en vez de 1,78; **3 kWh sin paneles pasan de aguantar el 100 % de los cortes de 24 h al 0 %**; 1 kWp con 2 kWh sin red pasa de 190 a 614 h sin luz; 1 kWh sin paneles, de 37,5 % a 0 % en cortes de 12 h. Es justo el número que la persona lleva al instalador. Corrección en `consumo()`: `inversor = 0.02  # kW encendido, sin nada enchufado: poné el dato del tuyo` y `total = heladera + router + luces + equipos + inversor`; volver a publicar las dos salidas, el `s-control` (2,26 kWh/día, unas 16 h) y la frase de la columna de 2 kWh.
 
@@ -35,4 +35,26 @@
 
 **H7 (menor): seguridad.** «No conectes… a la instalación de tu casa» deja la puerta abierta a armar un banco propio. Cambiar por: «no conectes ni armes paneles, baterías ni inversores a partir de esto: es para decidir qué pedir».
 
-Estado del tema: CON HALLAZGOS · 7 abiertos
+## Segunda vuelta (2026-12-27): control de `4ca57de`
+
+Leí el diff completo del tema, la práctica, el proyecto y `FUENTES-tramo2-1.md`, también lo que cambió sin pedido. Sin builds ni app. Las filas de la tabla de arriba describen la primera versión.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 inversor | cerrado | Armé otra vez `casa.py` desde los pasos y lo corrí con la descarga real de 2023: las cuatro tablas son idénticas a las publicadas (`diff` sin líneas en blanco); `--sintetico` corre. `s-resto` y `s-control` coinciden con la salida (16 h: 15,8) |
+| H2 kW y pico | cerrado, con resto en N1 | Paso `s-potencia` con fuente `samlex` |
+| H3 «horas sin luz» | cerrado | Título nuevo en programa y salida |
+| H4 cita NASA | cerrado | Sin `fuente`, «método propio»; no queda referencia a `manual` |
+| H5 cuatro tablas | cerrado | Título y «está listo cuando» |
+| H6 listas del atlas | cerrado | La respuesta de la API que bajé tiene `monthly` con `PVOUT_csi` y `GHI` |
+| H7 seguridad | cerrado, con resto en N2 | Texto nuevo |
+
+Ninguna fuente es OpenStax.
+
+## Hallazgos nuevos
+
+**N1 (menor): `s-potencia` pide «el pico» y no dice cómo sacarlo.** Explica los continuos (con la heladera a 5 veces) y menciona que el arranque puede llegar a 10. Agregar: «Para el pico, tomá el peor caso: 10 veces los W de la heladera más todo lo demás que esté prendido». (Mi corrección de H2 tampoco lo decía.)
+
+**N2 (menor): la primera frase de seguridad repite.** «Es una simulación para decidir: … a partir de esto: es para decidir qué pedir.» Corrección: «Es una simulación para decidir qué pedir: no conectes ni armes paneles, baterías ni inversores a partir de esto.»
+
+Estado del tema: CON HALLAZGOS · 2 abiertos

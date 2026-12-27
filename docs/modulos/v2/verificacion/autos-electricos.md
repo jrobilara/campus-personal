@@ -34,7 +34,7 @@
 | 24 | Consigna de `SimFuncion` (x² de 2 a 3: 4 a 9) | código | `funciones.ts` | ✅ se puede contestar | |
 | 25 | `p-tu-viaje`, `p-ficha-medida` | adac-consumo | | ✅ realizables | las diferencias de ADAC también incluyen tolerancias y temperatura |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (historia; su estado está abajo)
 
 **H1 (grave): el pozo a la rueda compara cadenas de distinto largo.** Al naftero se le suma extraer y refinar (0,85) y al eléctrico a gas no se le suma extraer y transportar el gas: la cadena termina en la puerta de la central. El «entre un 23 y un 46 % menos» queda inflado. Con el mismo trato: contra el tanque, sin origen en ninguno, da 9 a 37 %; con gas en origen al 0,90 (supuesto) contra nafta al 0,85 da 14 a 41 %. Corrección: agregar a la tabla «Gas en el yacimiento (extracción y transporte 0,90, supuesto) | 52 kWh con turbina sola, 36 kWh con ciclo combinado», y cambiar la frase por: «con gas en el origen el eléctrico gasta menos combustible, entre un 14 y un 41 % menos según la central (contando en los dos casos lo que cuesta llevar el combustible hasta donde se usa)». Revisar también la tarjeta `t-pozo-rueda`.
 
@@ -58,4 +58,28 @@
 
 **H11 (menor): 762 km a 30 km/h** es a velocidad constante, sin una sola frenada ni arranque. Agregar «a velocidad constante, sin semáforos» donde se habla de «ciudad».
 
-Estado del tema: CON HALLAZGOS · 11 abiertos
+## Segunda vuelta (2026-12-27): control de `4ca57de`
+
+Leí el diff completo del tema, la práctica, el proyecto y `FUENTES-tramo2-1.md`, también lo que cambió sin pedido. Sin builds ni app. Las filas de la tabla de arriba describen la primera versión.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 pozo a la rueda | cerrado | Abrí el PDF de NETL (2014): resumen y figura 4-3, «92 percent of the natural gas extracted at the well is delivered to a power plant»; el 8 % es venteo, antorcha y gas quemado en equipos, datos de 2010, EE. UU. Script: 17, 18,9, 47,2, 32,6, 51,3, 35,4, 52, 61,2; 16,1 y 42,2 % menos. Las dos cadenas van del yacimiento o pozo a la rueda. La frase dice «En EE.UU.» y el 0,85 del petróleo dice «supuesto» |
+| H2 fila inexistente | cerrado | Texto nuevo; 13/0,85 = 15,3 |
+| H3 OpenStax | cerrado | `mit-arrastre`, §8.6, `academica: true`, en ficha, cita, tarjeta, ejercicio y trivia; `grep openstax` en el tema, la práctica y el proyecto: nada |
+| H4 regenerativo | cerrado | Cita el manual Hyundai que leí y aclara que es un híbrido enchufable |
+| H5 §8.7 | cerrado | Ficha y `loc` |
+| H6 MacKay | cerrado | `mit-evt` en `t-kw-kwh`, `e-parejas-unidades`, `q-tasa-c` y el cuerpo; volví a bajar el PDF y leí «C- and E- rates» y «Energy or Nominal Energy» |
+| H7 600 m | cerrado | «entre 400 y 650 m»; script: 393 y 665 m |
+| H8 «más de la mitad» | cerrado | La frase y la fuente `ngp-perfiles` salieron; ningún `id` quedó sin definir |
+| H9 degradación | cerrado | Frase nueva; el alcance es proporcional a los kWh |
+| H10 largo | cerrado | Recortado (1 399 palabras con mi conteo) |
+| H11 762 km | cerrado | «a velocidad constante y sin semáforos» |
+
+También cambió sin pedido: `minutos` de 20 a 15, analogía y frases más cortas, `q-gas` suma «extracción» a la correcta (revisé las incorrectas: ninguna defendible). Verifiqué que los `id` de fuentes de cuerpo y práctica estén definidos y usados.
+
+## Hallazgos nuevos
+
+**N1 (menor): el recorte dejó sin referencia la frase de la bomba de calor.** «Con bomba de calor, en el caso comparado a −7 °C, la climatización pidió 38 % menos […]. Preguntalo.» No se sabe menos que qué (la comparación del DOE es contra un auto con solo resistencia eléctrica) ni qué preguntar. Corrección: «Calefaccionar con **bomba de calor** (*heat pump*) en vez de solo resistencia ayuda: en el caso comparado a −7 °C, la climatización pidió 38 % menos<Cita …/>. Preguntá si el usado la tiene.»
+
+Estado del tema: CON HALLAZGOS · 1 abierto
