@@ -1,10 +1,11 @@
 // Lo que se hace en /problemas/<slug>/ después del caso: ideas, pistas de a una, pausa y salidas (CONTRATO-V3 §4).
 // El HTML del servidor trae pistas y salidas dentro de <details> para que sin JavaScript se puedan abrir; con JavaScript
 // no existen en pantalla (ni para el lector ni para Ctrl+F) hasta que se piden. Nada de esto entra a Pagefind.
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { TOPES } from '../progreso/esquema';
 import { anotarIdea, marcarIdea, pausarProblema, pedirPista, resolverProblema, useEstadoGuardado, useProgreso, verSalidas } from '../progreso/store';
-import { pistasALaVista, textoMarcadas, tieneIdea, tituloSalidas } from '../lib/problemas';
+import { noCortar, useNoCortar } from '../lib/recarga';
+import { guardarBorradorIdea, leerBorradorIdea, pistasALaVista, textoMarcadas, tieneIdea, tituloSalidas } from '../lib/problemas';
 import AvisoGuardado from './AvisoGuardado';
 
 export interface SalidaVista { tituloHtml: string; detalleHtml: string; ganasHtml: string; cuestaHtml: string; fuente?: { id: string; autor: string } }
@@ -28,23 +29,47 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
   const est = p?.problemas[slug];
   const ideas = est?.ideas ?? [];
   const habilitado = tieneIdea(ideas);
+  const lleno = ideas.length >= TOPES.ideas;
   const bloqueado = !p || guardado === 'futuro';
 
   const [listo, setListo] = useState(false);
-  useEffect(() => setListo(true), []);
   const [texto, setTexto] = useState('');
+  useEffect(() => {
+    setTexto(leerBorradorIdea(slug));
+    setListo(true);
+  }, [slug]);
+  // con una idea sin anotar, una versión nueva del sitio no recarga la página
+  useNoCortar(texto.trim() !== '');
+  const escribir = (t: string) => {
+    setTexto(t);
+    guardarBorradorIdea(slug, t);
+  };
   const [errorIdea, setErrorIdea] = useState('');
   const [error, setError] = useState('');
   const [voz, setVoz] = useState('');
   const [pedidas, setPedidas] = useState(0);
   const [pidio, setPidio] = useState(false);
   const [marcas, setMarcas] = useState<Record<number, boolean>>({});
+  const [errorMarca, setErrorMarca] = useState<number | null>(null);
+  const [errorResolver, setErrorResolver] = useState('');
   const anotando = useRef(false);
   const campo = useRef<HTMLTextAreaElement>(null);
   const nuevaPista = useRef<HTMLLIElement>(null);
   const tituloDeSalidas = useRef<HTMLHeadingElement>(null);
   const [foco, setFoco] = useState<null | 'pista' | 'salidas'>(null);
 
+  // si lo guardado de este problema desaparece (se reinició o se importó otra cosa), el campo vuelve a lo que haya en borrador
+  const habiaEstado = useRef(false);
+  useEffect(() => {
+    if (habiaEstado.current && !est) {
+      setTexto(leerBorradorIdea(slug));
+      setError('');
+      setVoz('');
+    }
+    habiaEstado.current = !!est;
+  }, [est, slug]);
+
+  // `pedidas` y `pidio` son solo lo que todavía no está guardado: apenas se guarda manda el progreso
   const vistas = pistasALaVista(est?.pistas ?? 0, pedidas, pistas.length);
   const abiertas = pidio || !!est?.vioSalidas;
 
@@ -60,7 +85,26 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
     setError(que);
   };
 
-  async function anotar(e: { preventDefault(): void }) {
+  /** `true` si quedó guardada (y el campo, libre). */
+  async function guardarIdea(idea: string): Promise<boolean> {
+    anotando.current = true;
+    setErrorIdea('');
+    let bien = false;
+    try {
+      await anotarIdea(slug, idea);
+      bien = true;
+      // si siguió escribiendo mientras guardaba, eso no se toca
+      if (campo.current?.value.trim() === idea) escribir('');
+      setVoz('Idea anotada.');
+    } catch (err) {
+      console.warn('[problemas] no pude anotar la idea', err);
+      setErrorIdea(`${NO_GUARDO} la idea. Lo que escribiste sigue en el campo: probá de nuevo o copialo.`);
+    }
+    anotando.current = false;
+    return bien;
+  }
+
+  function anotar(e: { preventDefault(): void }) {
     e.preventDefault();
     if (anotando.current || bloqueado) return;
     const idea = texto.trim();
@@ -69,18 +113,7 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
       campo.current?.focus();
       return;
     }
-    anotando.current = true;
-    setErrorIdea('');
-    try {
-      await anotarIdea(slug, idea);
-      // si siguió escribiendo mientras guardaba, eso no se toca
-      setTexto((t) => (t.trim() === idea ? '' : t));
-      setVoz('Idea anotada.');
-    } catch (err) {
-      console.warn('[problemas] no pude anotar la idea', err);
-      setErrorIdea(`${NO_GUARDO} la idea. Lo que escribiste sigue en el campo: probá de nuevo o copialo.`);
-    }
-    anotando.current = false;
+    void guardarIdea(idea);
   }
 
   function verPista() {
@@ -90,7 +123,10 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
     setError('');
     setVoz(`Pista ${n} de ${pistas.length}.`);
     setFoco('pista');
-    pedirPista(slug, n).catch((e) => fallo(e, `${NO_GUARDO} que pediste la pista: al recargar no va a estar abierta.`));
+    pedirPista(slug, n).then(
+      () => setPedidas((x) => (x === n ? 0 : x)),
+      (e) => fallo(e, `${NO_GUARDO} que pediste la pista: al recargar no va a estar abierta.`),
+    );
   }
 
   function mostrarSalidas() {
@@ -98,34 +134,47 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
     setError('');
     setVoz('Se abrieron las salidas.');
     setFoco('salidas');
-    verSalidas(slug).catch((e) => fallo(e, `${NO_GUARDO} que viste las salidas.`));
+    verSalidas(slug).then(() => setPidio(false), (e) => fallo(e, `${NO_GUARDO} que viste las salidas.`));
   }
 
-  function pausar() {
+  async function pausar() {
+    if (anotando.current) return;
     setError('');
-    pausarProblema(slug).catch((e) => fallo(e, `${NO_GUARDO} la pausa. Tus ideas anotadas antes siguen guardadas.`));
+    const idea = texto.trim();
+    // lo escrito se anota antes de pausar; si no se pudo, no se pausa y queda en el campo
+    const soltar = noCortar(); // al vaciarse el campo no puede entrar una recarga antes de que se guarde la pausa
+    if (!idea || lleno || (await guardarIdea(idea))) {
+      await pausarProblema(slug).catch((e) => fallo(e, `${NO_GUARDO} la pausa. Tus ideas anotadas antes siguen guardadas.`));
+    }
+    soltar();
   }
 
   function resolver() {
     if (est?.estado === 'resuelto' || bloqueado) return;
-    setError('');
-    resolverProblema(slug).then(() => setVoz('Marcado como resuelto.'), (e) => fallo(e, `${NO_GUARDO} que lo resolviste.`));
+    setErrorResolver('');
+    resolverProblema(slug).then(
+      () => setVoz('Marcado como resuelto.'),
+      (e) => {
+        console.warn('[problemas] no pude resolver', e);
+        setErrorResolver(`${NO_GUARDO} que lo resolviste.`);
+      },
+    );
   }
 
   async function marcar(i: number, valor: boolean) {
     setMarcas((m) => ({ ...m, [i]: valor }));
-    setError('');
+    setErrorMarca(null);
     try {
       await marcarIdea(slug, i, valor);
     } catch (e) {
-      fallo(e, `${NO_GUARDO} la marca.`);
+      console.warn('[problemas] no pude marcar la idea', e);
+      setErrorMarca(i);
     }
     setMarcas(({ [i]: _, ...resto }) => resto);
   }
 
   const marcada = (i: number) => marcas[i] ?? ideas[i]!.noEstaba;
   const resuelto = est?.estado === 'resuelto';
-  const lleno = ideas.length >= TOPES.ideas;
 
   return (
     <div className="prob-trabajo" data-pagefind-ignore="all">
@@ -140,7 +189,7 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
           <textarea
             id={`${uid}-idea`} ref={campo} rows={3} value={texto} maxLength={TOPES.texto} disabled={!listo}
             aria-describedby={errorIdea ? `${uid}-error` : undefined}
-            onChange={(e) => { setTexto(e.target.value); if (e.target.value.trim()) setErrorIdea(''); }}
+            onChange={(e) => { escribir(e.target.value); if (e.target.value.trim()) setErrorIdea(''); }}
           />
           {texto.length >= TOPES.texto && <p className="meta" role="status">Llegaste al tope de {TOPES.texto} letras: lo que pase de ahí no entra.</p>}
           {lleno && <p className="meta">Llegaste al tope de {TOPES.ideas} ideas en este problema.</p>}
@@ -175,8 +224,8 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
           <button type="button" className="btn" disabled={!habilitado} aria-disabled={vistas >= pistas.length || undefined} onClick={verPista}>
             {vistas >= pistas.length ? 'No hay más pistas' : 'Ver una pista'}
           </button>
-          {!resuelto && <button type="button" className="btn" disabled={bloqueado} onClick={pausar}>Dejarlo para después</button>}
-          <button type="button" className="btn btn-marca" disabled={!habilitado} aria-expanded={abiertas} onClick={() => (abiertas ? tituloDeSalidas.current?.focus() : mostrarSalidas())}>Ver salidas</button>
+          {!resuelto && <button type="button" className="btn" disabled={bloqueado} onClick={() => void pausar()}>Dejarlo para después</button>}
+          <button type="button" className="btn btn-marca" disabled={!habilitado} aria-expanded={abiertas} onClick={mostrarSalidas}>Ver salidas</button>
         </div>
         {p && !habilitado && <p className="meta prob-con-js">Las pistas y las salidas se habilitan con tu primera idea.</p>}
         <p className="prob-error" role="alert">{error}</p>
@@ -215,15 +264,19 @@ export default function TrabajoProblema({ slug, pistas, salidas, ideaDeFondoHtml
           <fieldset className="prob-carta prob-mias prob-con-js">
             <legend>¿Qué idea tuya no estaba?</legend>
             {ideas.map((x, i) => (
-              <label key={i}>
-                <input type="checkbox" checked={marcada(i)} disabled={bloqueado} onChange={(e) => void marcar(i, e.target.checked)} />
-                <span>{x.texto}</span>
-              </label>
+              <Fragment key={i}>
+                <label>
+                  <input type="checkbox" checked={marcada(i)} disabled={bloqueado} onChange={(e) => void marcar(i, e.target.checked)} />
+                  <span>{x.texto}</span>
+                </label>
+                {errorMarca === i && <p className="prob-error" role="alert">{NO_GUARDO} la marca.</p>}
+              </Fragment>
             ))}
             <p className="meta" role="status">{textoMarcadas(ideas.filter((_, i) => marcada(i)).length)}</p>
             <button type="button" className="btn btn-marca" disabled={bloqueado} aria-disabled={resuelto || undefined} onClick={resolver}>
               {resuelto ? '✓ Resuelto' : 'Marcar como resuelto'}
             </button>
+            <p className="prob-error" role="alert">{errorResolver}</p>
           </fieldset>
         )}
       </details>

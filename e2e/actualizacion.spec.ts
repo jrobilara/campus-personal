@@ -79,3 +79,16 @@ test('con el repaso empezado no se recarga; la página siguiente ya es la versi�
   await page.locator('.nav a', { hasText: 'Inicio' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Acordate');
 });
+
+test('con una idea a medio escribir en un problema no se recarga hasta que se anota', async ({ page, sitio }) => {
+  await instalar(page, sitio.url);
+  await page.goto(`${sitio.url}problemas/heladera-sin-luz/`);
+  await expect(page.getByLabel('Una idea', { exact: true })).toBeEnabled();
+  await page.getByLabel('Una idea', { exact: true }).fill('todavía la estoy pensando');
+  await actualizar(page, sitio.publicar);
+  expect(await sigueLaMisma(page)).toBe(true);
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('todavía la estoy pensando');
+  await page.getByRole('button', { name: 'Anotar idea' }).click();
+  await expect.poll(() => sigueLaMisma(page)).toBe(false);
+  await expect(page.getByTestId('ideas')).toContainText('todavía la estoy pensando');
+});

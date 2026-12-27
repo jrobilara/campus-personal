@@ -44,3 +44,5 @@ fieldset.prob-mias > legend + * { clear: both; }
 .prob-mias input { flex: none; width: 1.4rem; height: 1.4rem; accent-color: var(--ok); }
 .problema-pagina .lista-fuentes { overflow-wrap: anywhere; }
 .prob-trabajo form .btn { margin-top: 0.6rem; }
+/* En oscuro el amarillo apagado dejaba el texto ilegible. */
+:root[data-theme='dark'] .prob-trabajo .btn-marca[disabled] { background: transparent; color: var(--tinta); border-color: var(--linea-fuerte); }

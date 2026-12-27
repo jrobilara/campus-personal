@@ -1,17 +1,19 @@
 // Problemas reales (CONTRATO-V3 §4): lista, ideas, pistas de a una, pausa, salidas tapadas y sin red.
 // El único seguro en la corrida e2e es el de ejemplo (CAMPUS_INCLUIR_EJEMPLO=1), que no entra al buscador.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { areasVisibles } from './util';
 import { hidratada } from './hidratada';
 
 const CARPETA = resolve(import.meta.dirname, '../src/content/problemas');
-const publicado = (existsSync(CARPETA) ? readdirSync(CARPETA) : [])
-  .map((f) => ({ id: f.replace(/\.yaml$/, ''), ...(parse(readFileSync(resolve(CARPETA, f), 'utf8')) as { titulo: string; area: string; ejemplo?: boolean; salidas: { detalle: string }[] }) }))
-  .find((p) => !p.ejemplo && areasVisibles().has(p.area));
-
+type Publicado = { id: string; titulo: string; area: string; ejemplo?: boolean; caso: string; pistas: string[]; ideaDeFondo: string; salidas: { titulo: string; detalle: string; ganas: string; cuesta: string }[] };
+const publicados = readdirSync(CARPETA)
+  .map((f) => ({ id: f.replace(/\.yaml$/, ''), ...(parse(readFileSync(resolve(CARPETA, f), 'utf8')) as Omit<Publicado, 'id'>) }))
+  .filter((p) => !p.ejemplo && areasVisibles().has(p.area));
+/** El índice agrega puntos y espacios entre bloques y no lleva las marcas de formato. */
+const soloLetras = (t: string) => t.toLocaleLowerCase('es').replace(/[^\p{L}\p{N}]/gu, '');
 const RUTA = 'problemas/ejemplo-heladera-sin-luz/';
 const SALIDA = 'Guardar frío antes y no abrir';
 const desborde = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -21,7 +23,7 @@ const boton = (page: Page, name: string | RegExp) => page.locator('.prob-trabajo
 async function abrir(page: Page) {
   await page.goto(RUTA);
   await hidratada(page.locator('main'));
-  await expect(page.getByLabel('Una idea')).toBeEnabled();
+  await expect(page.getByLabel('Una idea', { exact: true })).toBeEnabled();
 }
 /** Llega con Tab, como quien no usa mouse. */
 async function tabHasta(page: Page, destino: Locator) {
@@ -32,10 +34,19 @@ async function tabHasta(page: Page, destino: Locator) {
   await expect(destino).toBeFocused();
 }
 async function anotar(page: Page, texto: string) {
-  await page.getByLabel('Una idea').fill(texto);
+  await page.getByLabel('Una idea', { exact: true }).fill(texto);
   await boton(page, 'Anotar idea').click();
   await expect(page.getByTestId('ideas')).toContainText(texto);
 }
+
+/** Desde que se pone `window.fallar`, IndexedDB rechaza las escrituras. */
+const fallarAlGuardar = (page: Page) => page.addInitScript(() => {
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (...a) {
+    if ((window as unknown as { fallar?: boolean }).fallar) throw new DOMException('lleno', 'QuotaExceededError');
+    return put.apply(this, a);
+  };
+});
 
 test('recorrido completo solo con teclado: idea, pistas de a una, salidas, marcar y resolver', async ({ page }) => {
   await page.goto('problemas/');
@@ -47,7 +58,7 @@ test('recorrido completo solo con teclado: idea, pistas de a una, salidas, marca
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Se corta la luz');
   await hidratada(page.locator('main'));
-  await expect(page.getByLabel('Una idea')).toBeEnabled();
+  await expect(page.getByLabel('Una idea', { exact: true })).toBeEnabled();
 
   // antes de la primera idea: nada de pistas ni salidas, ni para la vista ni para el lector
   await expect(boton(page, 'Ver una pista')).toBeDisabled();
@@ -58,12 +69,12 @@ test('recorrido completo solo con teclado: idea, pistas de a una, salidas, marca
   expect(await page.locator('main').ariaSnapshot()).not.toContain(SALIDA);
 
   // una idea en blanco no cuenta
-  await tabHasta(page, page.getByLabel('Una idea'));
+  await tabHasta(page, page.getByLabel('Una idea', { exact: true }));
   await page.keyboard.type('   ');
   await tabHasta(page, boton(page, 'Anotar idea'));
   await page.keyboard.press('Enter');
   await expect(page.getByText('Escribí algo antes de anotarlo.')).toBeVisible();
-  await expect(page.getByLabel('Una idea')).toBeFocused();
+  await expect(page.getByLabel('Una idea', { exact: true })).toBeFocused();
   await expect(boton(page, 'Ver una pista')).toBeDisabled();
 
   // lo escrito se muestra como texto, no como HTML
@@ -73,7 +84,7 @@ test('recorrido completo solo con teclado: idea, pistas de a una, salidas, marca
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('ideas').locator('li')).toHaveText('<img src=x onerror=alert(1)> y botellas con hielo');
   await expect(page.getByTestId('ideas').locator('img')).toHaveCount(0);
-  await expect(page.getByLabel('Una idea')).toHaveValue('');
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('');
 
   await tabHasta(page, boton(page, 'Ver una pista'));
   await page.keyboard.press('Enter');
@@ -145,24 +156,41 @@ test('dejar en pausa, recargar y volver: siguen las ideas y las pistas pedidas; 
 });
 
 test('si guardar falla, lo dice y no borra lo escrito', async ({ page }) => {
-  await page.addInitScript(() => {
-    const put = IDBObjectStore.prototype.put;
-    IDBObjectStore.prototype.put = function (...a) {
-      if ((window as unknown as { fallar?: boolean }).fallar) throw new DOMException('lleno', 'QuotaExceededError');
-      return put.apply(this, a);
-    };
-  });
+  await fallarAlGuardar(page);
   await abrir(page);
   await anotar(page, 'primera');
   await page.evaluate(() => { (window as unknown as { fallar: boolean }).fallar = true; });
-  await page.getByLabel('Una idea').fill('segunda, que no tiene que perderse');
+  await page.getByLabel('Una idea', { exact: true }).fill('segunda, que no tiene que perderse');
   await boton(page, 'Anotar idea').click();
   await expect(page.getByRole('alert').filter({ hasText: 'No pude guardar' })).toBeVisible();
-  await expect(page.getByLabel('Una idea')).toHaveValue('segunda, que no tiene que perderse');
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('segunda, que no tiene que perderse');
   await expect(page.getByTestId('ideas').locator('li')).toHaveCount(1);
+  // con texto en el campo, dejar para después primero lo anota: si no puede, no pausa
+  await boton(page, 'Dejarlo para después').click();
+  await expect(page.getByRole('alert').filter({ hasText: 'No pude guardar en el navegador la idea' })).toBeVisible();
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('segunda, que no tiene que perderse');
+  await expect(page.getByText('Queda en pausa, con tus ideas.')).toHaveCount(0);
+  await page.getByLabel('Una idea', { exact: true }).fill('');
   await boton(page, 'Dejarlo para después').click();
   await expect(page.getByRole('alert').filter({ hasText: 'No pude guardar en el navegador la pausa' })).toBeVisible();
   await expect(page.getByText('Queda en pausa, con tus ideas.')).toHaveCount(0);
+});
+
+test('si marcar o resolver fallan, el aviso sale al lado del control', async ({ page }) => {
+  await fallarAlGuardar(page);
+  await abrir(page);
+  await anotar(page, 'primera');
+  await boton(page, 'Ver salidas').click();
+  await expect(salidas(page)).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { fallar: boolean }).fallar = true; });
+  const mias = salidas(page).locator('fieldset');
+  const casilla = mias.getByRole('checkbox', { name: 'primera' });
+  await casilla.click();
+  await expect(mias.getByRole('alert').filter({ hasText: 'la marca' })).toBeVisible();
+  await expect(casilla).not.toBeChecked();
+  await boton(page, 'Marcar como resuelto').click();
+  await expect(mias.getByRole('alert').filter({ hasText: 'que lo resolviste' })).toBeVisible();
+  await expect(boton(page, 'Marcar como resuelto')).toBeVisible();
 });
 
 test('sin JavaScript: las salidas vienen cerradas y se abren con <details>', async ({ browser, baseURL }) => {
@@ -171,7 +199,7 @@ test('sin JavaScript: las salidas vienen cerradas y se abren con <details>', asy
   await page.goto(RUTA);
   const titulo = page.getByRole('heading', { name: new RegExp(SALIDA) });
   await expect(titulo).toBeHidden();
-  await expect(page.getByLabel('Una idea')).toBeHidden();
+  await expect(page.getByLabel('Una idea', { exact: true })).toBeHidden();
   await page.getByText('Pista 1', { exact: true }).click();
   await expect(page.getByText('¿Qué podés hacer hoy')).toBeVisible();
   await salidas(page).locator('summary').click();
@@ -187,15 +215,83 @@ test('las pistas y las salidas quedan fuera del índice del buscador', async ({ 
   expect(html.indexOf('prob-trabajo')).toBeLessThan(html.indexOf(SALIDA));
 });
 
-test('el buscador encuentra un problema publicado y no sus salidas', async ({ page }) => {
-  test.skip(!publicado, 'todavía no hay problemas publicados');
+test('el índice del buscador tiene el caso de cada problema y nada de sus pistas, salidas ni idea de fondo', async ({ page }) => {
+  expect(publicados.length).toBeGreaterThanOrEqual(8);
   await page.goto('buscar/');
-  const enlace = page.locator(`[data-testid=resultados] a[href$="problemas/${publicado!.id}/"]`);
-  await page.getByRole('searchbox').fill(publicado!.titulo);
-  await expect(enlace).toBeVisible();
-  await page.getByRole('searchbox').fill(publicado!.salidas[0]!.detalle);
-  await page.waitForTimeout(700);
-  await expect(enlace).toHaveCount(0);
+  for (const p of publicados) {
+    const indexado = await page.evaluate(async ({ titulo, id }) => {
+      const ruta = '/campus-personal/pagefind/pagefind.js'; // existe solo en el sitio construido
+      const pf = await import(/* @vite-ignore */ ruta);
+      await pf.options({ baseUrl: '/campus-personal/' });
+      const r = await pf.search(titulo, { filters: { clase: 'Problemas' } });
+      for (const x of r.results) {
+        const d = await x.data();
+        if (d.url.endsWith(`/problemas/${id}/`)) return d.content as string;
+      }
+      return null;
+    }, { titulo: p.titulo, id: p.id });
+    expect(indexado, p.id).not.toBeNull();
+    const texto = soloLetras(indexado!);
+    expect(texto, `${p.id}: falta el caso`).toContain(soloLetras(p.caso).slice(0, 40));
+    for (const oculto of [...p.pistas, ...p.salidas.flatMap((s) => [s.titulo, s.detalle, s.ganas, s.cuesta]), p.ideaDeFondo]) {
+      expect(texto, `${p.id}: el índice muestra «${oculto}»`).not.toContain(soloLetras(oculto));
+    }
+  }
+});
+
+test('el buscador filtra solo problemas y los nombra', async ({ page }) => {
+  await page.goto('buscar/');
+  await expect(page.getByText('proyectos y problemas. Funciona sin conexión.')).toBeVisible();
+  const filtro = page.getByLabel('Filtrar por temas o proyectos, o por problemas');
+  await expect(filtro.locator('option').first()).toHaveText('Temas, proyectos y problemas');
+  await page.getByRole('searchbox').fill(publicados[0]!.titulo);
+  await filtro.selectOption('Problemas');
+  const resultados = page.locator('[data-testid=resultados] li');
+  await expect(resultados.first()).toContainText('Problema ·');
+  for (const enlace of await resultados.locator('a').all()) await expect(enlace).toHaveAttribute('href', /\/problemas\//);
+});
+
+test('dejar para después con algo escrito lo anota; lo que no se anotó sobrevive a la recarga', async ({ page }) => {
+  await abrir(page);
+  await page.getByLabel('Una idea', { exact: true }).fill('idea sin apretar el botón');
+  await boton(page, 'Dejarlo para después').click();
+  await expect(page.getByTestId('ideas')).toContainText('idea sin apretar el botón');
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('');
+  await expect(page.getByText('Queda en pausa, con tus ideas.')).toBeVisible();
+
+  await page.getByLabel('Una idea', { exact: true }).fill('otra a medio escribir');
+  await page.reload();
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('otra a medio escribir');
+
+  // pedir una pista retoma: el cartel de pausa se va
+  await boton(page, 'Ver una pista').click();
+  await expect(page.getByText('Queda en pausa, con tus ideas.')).toHaveCount(0);
+  await boton(page, 'Dejarlo para después').click();
+  await expect(page.getByText('Queda en pausa, con tus ideas.')).toBeVisible();
+  await boton(page, 'Ver salidas').click();
+  await expect(salidas(page)).toBeVisible();
+  await expect(page.getByText('Queda en pausa, con tus ideas.')).toHaveCount(0);
+});
+
+test('si el progreso se reinicia en otra pestaña, pistas, salidas e ideas vuelven a lo guardado', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'una idea');
+  await boton(page, 'Ver una pista').click();
+  await boton(page, 'Ver salidas').click();
+  await expect(salidas(page)).toBeVisible();
+  await page.getByLabel('Una idea', { exact: true }).fill('borrador que el reinicio borra');
+
+  const otra = await context.newPage();
+  await otra.goto('ajustes/');
+  await otra.getByLabel('Escribí REINICIAR para confirmar').fill('REINICIAR');
+  await otra.getByRole('button', { name: 'Reiniciar progreso' }).click();
+  await expect(otra.getByTestId('mensaje-ajustes')).toContainText('Reinicié tu progreso');
+
+  await expect(page.getByTestId('ideas')).toHaveCount(0);
+  await expect(page.getByTestId('pistas')).toHaveCount(0);
+  await expect(salidas(page)).toBeHidden();
+  await expect(boton(page, 'Ver salidas')).toBeDisabled();
+  await expect(page.getByLabel('Una idea', { exact: true })).toHaveValue('');
 });
 
 for (const ancho of [320, 390]) {
@@ -224,7 +320,7 @@ test('el menú, la portada y la página del tema llevan a los problemas', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problemas reales');
   await page.goto('energia/almacenamiento-de-energia/');
   await expect(page.getByRole('heading', { name: 'Problemas que lo usan' })).toBeVisible();
-  await page.locator('#practica').getByRole('link', { name: /Se corta la luz/ }).click();
+  await page.locator(`#practica a[href$="/${RUTA}"]`).click();
   await expect(page).toHaveURL(new RegExp(`${RUTA}$`));
 });
 
@@ -238,4 +334,12 @@ test('sin red: la lista y un problema abren y se puede anotar', async ({ page, c
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problemas reales');
   await abrir(page);
   await anotar(page, 'sin conexión también');
+});
+
+test('en oscuro, el botón principal deshabilitado se puede leer', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await abrir(page);
+  // amarillo al 45 % con texto oscuro daba 1,9 de contraste: deshabilitado va sin relleno
+  await expect(boton(page, 'Ver salidas')).toBeDisabled();
+  await expect(boton(page, 'Ver salidas')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });

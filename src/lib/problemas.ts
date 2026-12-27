@@ -1,5 +1,6 @@
 // Lo puro de las pantallas de problemas (CONTRATO-V3 §4).
 import type { EstadoProblema } from '../progreso/esquema';
+import { CLAVE_PROBLEMAS_BORRADORES } from '../progreso/importar';
 
 export type EstadoVisto = 'sin' | 'empezado' | 'pausa' | 'resuelto';
 export const ETIQUETA_ESTADO: Record<EstadoVisto, string> = { sin: 'Sin empezar', empezado: 'Empezado', pausa: 'En pausa', resuelto: 'Resuelto' };
@@ -37,3 +38,26 @@ export function textoMarcadas(n: number): string {
 
 export const problemasDelTema = <P extends { data: { temas: string[] } }>(problemas: P[], tema: string): P[] =>
   problemas.filter((p) => p.data.temas.includes(tema));
+
+// La idea a medio escribir se guarda en el acto (localStorage es síncrono) para que una recarga no la borre.
+function borradores(): Record<string, unknown> {
+  try {
+    const x: unknown = JSON.parse(globalThis.localStorage?.getItem(CLAVE_PROBLEMAS_BORRADORES) ?? '{}');
+    return x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+export function leerBorradorIdea(slug: string): string {
+  const t = borradores()[slug];
+  return typeof t === 'string' ? t : '';
+}
+export function guardarBorradorIdea(slug: string, texto: string) {
+  const todos = borradores();
+  if (texto.trim()) todos[slug] = texto;
+  else delete todos[slug];
+  try {
+    if (Object.keys(todos).length === 0) globalThis.localStorage?.removeItem(CLAVE_PROBLEMAS_BORRADORES);
+    else globalThis.localStorage?.setItem(CLAVE_PROBLEMAS_BORRADORES, JSON.stringify(todos));
+  } catch { /* sin almacenamiento: el texto sigue en el campo */ }
+}
