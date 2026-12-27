@@ -38,4 +38,6 @@ Leí el diff, releí el tema, volví a extraer y correr el código (Python, divi
 
 **H3 (menor): la cita del aviso no respalda lo que dice, y el párrafo quedó en el medio.** La página de git-bisect que leí no pide árbol limpio ni dejar la prueba sin agregar; dice que es más seguro tenerla fuera del repo. Además el aviso cayó entre los dos puntos de "Con un repo de juguete… :" y su bloque de comandos. Corrección: subir el párrafo antes de "Con un repo de juguete" y dejarlo así: "Antes de empezar, `git status` no tiene que mostrar cambios sin commitear en archivos seguidos por git: viajan con cada versión que probás y pueden acusar a un commit inocente. Y dejá `probar.py` sin agregar a git, así está en todas las versiones; el manual recomienda, todavía más seguro, tenerlo fuera del repo<Cita f="git-bisect" />."
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+**Cierre (`ebf7d9b`).** H3 ✅ cerrado: leí el diff, el aviso va antes de "Con un repo de juguete", que vuelve a preceder al bloque, y la cita queda junto a lo que el manual recomienda.
+
+Estado del tema: APROBADO · 0 abiertos

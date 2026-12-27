@@ -41,4 +41,6 @@ Leí el diff, releí el tema, volví a extraer el código de la página y a corr
 
 **H2 (menor): `t-poda` pregunta por el máximo y el dorso ya no contesta eso.** Frente: "al buscar el máximo"; dorso: solo la rama inválida. El tema enseña además la cota contra el récord, así que la tarjeta hace memorizar media respuesta. Viene de la corrección que propuse yo. Corrección: frente "En vuelta atrás, una elección ya rompió una restricción. ¿Qué hacés con esa rama y por qué es seguro?"; dorso "La cortás: nada de lo que siga puede volverla válida."
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+**Cierre (`ebf7d9b`).** H2 ✅ cerrado: leí el diff, `t-poda` tiene el frente y el dorso propuestos.
+
+Estado del tema: APROBADO · 0 abiertos
