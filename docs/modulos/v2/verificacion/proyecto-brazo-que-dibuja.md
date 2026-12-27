@@ -3,7 +3,7 @@
 - **Proyecto:** `brazo-que-dibuja`
 - **Fecha:** 2026-12-27
 - **Verificador:** agente distinto del autor
-- **Veredicto:** CON HALLAZGOS (primera ronda)
+- **Veredicto:** CON HALLAZGOS (segunda ronda)
 
 **Método.** Extraje `brazo.py` del YAML y lo corrí: misma salida que la publicada. Cinemática rehecha aparte (ley del coseno): ida y vuelta, las dos soluciones en toda la zona, pulsos y sensibilidad a errores. El sketch, extraído del YAML, compiló con `g++` contra un reemplazo mío mínimo de `Servo`, `Serial` y `String` y corrió las órdenes (no en placa ni con `arduino-cli`). `Servo` contrastado con `docs/api.md`, `Servo.h` y `avr/Servo.cpp`. FS90: ficha y pestaña Specs de Pololu y hoja de FEETECH enlazada ahí. Precios abiertos: Pololu (USD 8,40), Adafruit 276 (USD 7,95), SparkFun Uno R3 (USD 27,60). El brazo no se armó.
 
@@ -13,7 +13,7 @@
 - `attach(pin, 900, 2100)` y `writeMicroseconds` hacen lo que el sketch supone.
 - Dos servos trabados: 1,6 A a 6 V con la hoja del fabricante, menos que los 2 A de la fuente. Masa común, fuente aparte, polaridad del capacitor y señal de 3,3 V: bien.
 
-## Hallazgos abiertos
+## Hallazgos de la primera ronda (texto original)
 
 **H1 (grave): la calibración no mide el ángulo de referencia y el brazo no puede cumplir el «listo cuando».** `s-calibrar` calcula solo K y supone que a 1500 µs el brazo quedó en 90° y −90°. El eje del FS90 tiene 20 dientes (hoja de FEETECH, «Horn gear spline 20T»): el brazo solo se puede poner cada 18°, con hasta ±9° de error. Con 8,6° en cada servo los cinco puntos fallan entre 18 y 31 mm (criterio: 8). El ajuste a ojo de `s-figuras` no alcanza como procedimiento (ver H3).
 Texto propuesto para `s-calibrar`: «Cargá el sketch. Con u1 1500 poné el primer eslabón lo más cerca de 90° que deje el diente, **medí el ángulo real** y escribilo en REF1. Después u1 1200 y u1 1800: K1 = 600 / (ángulo en 1800 − ángulo en 1200). Igual con el codo (REF2 y K2). Volvé a cargar el sketch.»
@@ -39,4 +39,37 @@ Texto propuesto: «… y tenés anotado el error de cada uno en la primera ronda
 
 **H9 (menor): sketch.** `u1`/`u2` mueven el servo sin actualizar `px, py`, así que la orden siguiente salta; y si un punto intermedio queda fuera de pulsos, `linea` corta sin avisar. Con REF y K calibrados la esquina (20, 40) queda a 2,5° del tope y puede rechazarse. Propuesta: imprimir «fuera de la zona» en el `return false` del lazo y decir en el paso que después de `u1`/`u2` se reinicie la placa.
 
-Estado del tema: CON HALLAZGOS · 9 abiertos
+## Segunda ronda (commit 192a9b2)
+
+**Método.** Diff y archivo completos. `brazo.py` extraído y corrido: misma salida que la publicada (93,48 / −96,96; 3,8 mm). Sketch nuevo extraído y compilado con `g++` contra mi reemplazo mínimo (también con funciones `float`): figuras y cinco puntos sin rechazos, `200 0` rechazado. Simulación de calibración propia (100.000 montajes: ±9°, K ±10 %, lectura ±1° a 1500, 1100 y 1900, más todos los extremos). El YAML contra `esquemaProyecto` con `node`: **falla** (N1).
+
+| Peor de los cinco puntos | Mediana | 95 % | Máximo al azar | Extremos |
+|---|---|---|---|---|
+| Sin calibrar | 13,5 | 27,6 | 42,4 | 43,4 |
+| Calibrado | 1,7 | 3,3 | 5,4 | 7,1 |
+| Calibrado, con banda muerta ±5 µs | 2,1 | 3,8 | 6,8 | — |
+
+Margen a los topes en la zona 50 a 100, calibrado: nunca menos de 74 µs; ningún punto rechazado. Con valores nominales: hombro 72° a 112°, codo −128° a −56°. Dos servos trabados: 1,6 A a 6 V (hoja), menos que 2 A.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 (grave) REF sin medir | cerrado | `s-calibrar` y `s-calibrar2` miden REF1 y REF2; la simulación confirma los números que da el texto |
+| H2 signo | cerrado | `s-entender` y `s-calibrar2` definen antihorario y el codo negativo |
+| H3 diagnóstico | cerrado | Texto nuevo de `s-figuras` |
+| H4 «menos de 8 mm» | cerrado | Dice que es estimado por simulación; `s-calibrar2` aclara «sin juego ni flexión». Sin juego, ni con banda muerta se llega a 8 |
+| H5 corriente | cerrado | `seguridad` y `s-cablear` usan 800 mA |
+| H6 «antes y después» | cerrado | «en la primera ronda y tras ajustar» |
+| H7 precio | cerrado, abre N1 | La nota separa compatible y original |
+| H8 cable y polaridad | cerrado | Naranja y borne + en `s-cablear` |
+| H9 sketch | cerrado | `suelto` actualiza `px, py`; el corte a mitad de recta avisa |
+
+Números viejos (zona 20 a 110, (30, 50), 3,9 mm, 600 mA como único dato): no quedó ninguno en el proyecto. Una corrección a lo mío: en H4 puse que la banda muerta de 10 µs era «1° por servo, hasta unos 4 mm»; son 10 µs de ancho, ±0,5° alrededor del objetivo (unos 4 mm solo entre llegar de un lado o del otro).
+
+Observación sin abrir hallazgo: si se mandan `u1 900` y `u2 900`, fuera del procedimiento, la punta queda donde ninguna recta arranca y el sketch responde «fuera de la zona» hasta reiniciar la placa.
+
+## Nuevos
+
+**N1 (grave): `costo.nota` tiene 199 caracteres y el esquema admite 160: el build se rompe.** `esquemaProyecto` devuelve «Too big: expected string to have <=160 characters».
+Texto propuesto (menos de 160): «Dos FS90 a USD 8,40, fuente USD 7,95, Uno compatible USD 9 a 15 y piezas estimadas; el original (USD 27,60) queda fuera. Sin envío ni impuestos»
+
+Estado del tema: CON HALLAZGOS · 1 abiertos

@@ -3,7 +3,7 @@
 - **Tema:** `electronica/mover-con-precision`
 - **Fecha:** 2026-12-27
 - **Verificador:** agente distinto del autor
-- **Veredicto:** CON HALLAZGOS (primera ronda)
+- **Veredicto:** CON HALLAZGOS (segunda ronda)
 
 **Método.** Originales descargados y pasados por `pdftotext`: MIT 2.12 cap. 2 (§2.1, §2.2, §2.3, §2.5, §2.6), TI SLVSAR1E (máximos, rangos, §7.3), Parallax v3.0 (entera), pasajes de AN907 (tipos, tamaño de paso, par), ficha de Pololu y la hoja de datos de FEETECH que esa ficha enlaza (`/file/0J1435/FS90-specs.pdf`). Cuentas rehechas. `SimControl` `lazo`: leí `control/calculo.ts` y rehice 40 y 47,14; no lo corrí. `SimMuestreo`: contra CONTRATO-V2 §9.7. Nada corrido en hardware.
 
@@ -30,7 +30,7 @@
 | 18 | Materias E34 y E25 | materias.yaml | ✅ | solo por nombre |
 | 19 | MIT OCW como académica | | ✅ | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera ronda (texto original)
 
 **H1 (medio): la corriente de trabado del FS90 queda corta.** `tema.mdx`, «Servo». Pololu midió 600 mA a 6 V, pero la hoja de FEETECH enlazada desde esa misma ficha dice «Stall current 700 mA (4.8 V), 800mA (6V)». Para elegir fuente vale el número mayor.
 Texto propuesto: «A 6 V da 1,5 kg·cm trabado; ahí pide 800 mA según la hoja del fabricante (700 mA a 4,8 V); el vendedor midió unos 600 mA. Dimensioná la fuente con 800 por servo.» Sumar la hoja a `fuentes` (`https://www.pololu.com/file/0J1435/FS90-specs.pdf`).
@@ -54,4 +54,24 @@ Texto propuesto: «Resolvé el ejercicio 2-2 del capítulo: con las ecuaciones d
 
 (No hay H6.)
 
-Estado del tema: CON HALLAZGOS · 8 abiertos
+## Segunda ronda (commit 192a9b2)
+
+**Método.** Leí el diff completo y el archivo; validé `tema.mdx` y `practica.yaml` contra `esquemas.ts` con `node` (pasan). No corrí build ni simuladores.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 corriente de trabado | cerrado | El texto dice 800 mA a 6 V y 700 a 4,8 V y suma la fuente `feetech`; coincide con la fila 4-5 de la hoja |
+| H2 seguridad | cerrado | `Ojo` con 12 V / 10,8 V, dedos y pelo, motor trabado |
+| H3 pico al invertir | cerrado | Párrafo nuevo; sigue de la ec. 2.1.4 de mit212 |
+| H4 `p-reduccion-optima` | cerrado | Pide resolver el ejercicio 2-2, que existe |
+| H5 fuente de `e-elegir-motor` | cerrado | `mit212` (encoder y sin escobillas); servo y paso a paso están citados en el cuerpo del tema |
+| H7 ubicación del PWM | cerrado | `§2.3.1 y §2.3.2` |
+| H8 «nunca del regulador» | cerrado | Título y frase sin «nunca» |
+| H9 `p-curva-motor` | cerrado, abre N1 | Enunciado cambiado |
+
+## Nuevos
+
+**N1 (menor): `p-curva-motor`, «girá el eje y quedate con la lectura más baja».** El texto salió de mi propuesta y está mal dicho: un motor que gira genera tensión (mit212, ec. 2.1.3) y falsea el óhmetro.
+Texto propuesto: «…restale lo que marcan las puntas en corto, medí en varias posiciones del eje, siempre quieto, y quedate con la lectura más baja.»
+
+Estado del tema: CON HALLAZGOS · 1 abiertos
