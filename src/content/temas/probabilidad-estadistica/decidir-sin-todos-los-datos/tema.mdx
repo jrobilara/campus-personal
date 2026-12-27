@@ -87,7 +87,7 @@ Los números son inventados. Las consecuencias van en "visitas del técnico" (un
 | Costo | Inocente (0,7) | Compresor (0,3) |
 |---|---|---|
 | Esperar | 0 | 14 (se muere con la compra adentro) |
-| Llamar y arreglar lo que sea | 2 | 7 |
+| Arreglar sin diagnosticar (cambiar lo que parezca) | 2 | 7 |
 | Cambiar ya | 9 | 9 |
 
 ### Valor esperado
@@ -100,7 +100,7 @@ $a$ es la opción, $s$ cada estado, $p(s)$ su probabilidad y $c(a,s)$ el costo s
 
 </Formula>
 
-Esperar: 4,2. Arreglar: 3,5. Cambiar: 9. Con este criterio, llamar.
+Esperar: 4,2. Arreglar: 3,5. Cambiar: 9. Con este criterio, llamar y arreglar.
 
 ### Peor caso y arrepentimiento
 
@@ -112,6 +112,8 @@ Si no te animás a poner probabilidades, hay otros criterios<Cita f="york-decisi
 | Arreglar | 2 | 0 | **2** |
 | Cambiar | 9 | 2 | 9 |
 
+Mirá que cambiar ya pierde contra arreglar pase lo que pase (9 contra 2 y 9 contra 7): está **dominada** y se puede tachar sin saber ninguna probabilidad. Vale con estos números; si arreglar un compresor costara más que una nueva, volvería a la mesa.
+
 ### Cuándo el valor esperado no alcanza
 
 El promedio se defiende bien cuando la decisión se repite muchas veces; en una sola, el argumento flaquea<Cita f="sep-decision" />. Además, los números de la tabla no tienen por qué ser plata: lo que importa es cuánto pesa cada resultado **para vos**, y los mismos pesos no valen igual para quien tiene poco que para quien tiene mucho<Cita f="sep-decision" />. Si una de las consecuencias te deja sin margen (no podés reponer la heladera, o hay un remedio que va en frío), no la promedies: descartá las opciones que la permiten, o cubrila aparte.
@@ -120,7 +122,7 @@ El promedio se defiende bien cuando la decisión se repite muchas veces; en una 
 
 El **valor de la información perfecta** es cuánto mejora tu resultado esperado si supieras el estado antes de decidir<Cita f="mit15053" />. Sabiendo que es inocente, esperás (0); sabiendo que es el compresor, arreglás (7). Esperado: $0{,}3 \times 7 = 2{,}1$, contra 3,5 sin saber: vale **1,4 visitas**. Es el techo: ninguna averiguación real vale más<Cita f="mit15053" />.
 
-Un diagnóstico de verdad se equivoca. Supongamos que el técnico dice "es el compresor" el 90 % de las veces que lo es, y también el 20 % de las veces que no. Actualizás con Bayes: si dice que sí, la probabilidad pasa de 0,30 a 0,66 y conviene arreglar (5,29); si dice que no, cae a 0,05 y conviene esperar (0,71). Promediando lo que puede decir (0,41 y 0,59), el costo esperado es 2,59. La visita mejora 0,91: **si cobra 1, no conviene por un pelo; si cobra la mitad, sí**.
+Un diagnóstico de verdad se equivoca. Supongamos que además se puede pagar una **revisión aparte**, solo para saber qué es antes de decidir; el arreglo se paga después, como en la tabla. La revisión dice "es el compresor" el 90 % de las veces que lo es, y también el 20 % de las veces que no. Actualizás con Bayes: si dice que sí, la probabilidad pasa de 0,30 a 0,66 y conviene arreglar (5,29); si dice que no, cae a 0,05 y conviene esperar (0,71). Promediando lo que puede decir (0,41 y 0,59), el costo esperado es 2,59. La revisión mejora 0,91: **si esa revisión cobra 1, no conviene por un pelo; si cobra la mitad, sí**. No es la visita para arreglar: esa ya está en la tabla.
 
 ### Dónde cambia la respuesta
 
@@ -128,7 +130,7 @@ Con $p$ la probabilidad del compresor, esperar cuesta $14p$ y arreglar $2 + 5p$.
 
 ### Se puede deshacer o no
 
-Antes de cerrar, mirá la reversibilidad. Esperar mirando un termómetro y con el plan listo se puede cambiar mañana; comprar una nueva y tirar la vieja, casi no. Ante dudas parecidas, preferí lo que te deja corregir, y poné por escrito la señal que te hace cambiar: "si no enfría, o si el ruido sube, llamo". Con la heladera, mientras esperás, la comida manda: si deja de enfriar se trata como en un corte de luz. Y si hay olor a quemado o chispas, la desenchufás y listo, sin tabla.
+Antes de cerrar, mirá la reversibilidad. Esperar mirando un termómetro y con el plan listo se puede cambiar mañana; comprar una nueva y tirar la vieja, casi no. Ante dudas parecidas, preferí lo que te deja corregir, y poné por escrito la señal que te hace cambiar: "si no enfría, o si el ruido sube, llamo". Con la heladera, mientras esperás, la comida manda: si deja de enfriar se trata como en un corte de luz. Y si hay olor a quemado o chispas, sin tabla: cortás la luz desde la llave general y recién ahí la desenchufás; si las chispas son en el enchufe, no lo toques y que lo mire un electricista.
 
 <Ojo>
 

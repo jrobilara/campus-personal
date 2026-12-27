@@ -17,7 +17,7 @@ fuentes:
     autor: JCGM (BIPM, IEC, ISO y otros)
     titulo: "JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM)"
     url: https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
-    ubicacion: "§3.2, §3.3, §4.2, §4.3.7, §5.1.2, §6, §7.2.6 y F.2.2.1"
+    ubicacion: "§3.2, §3.3, §4.2, §4.3.7, §5.1.2, §6, §7.2.3, §7.2.6 y F.2.2.1"
   - id: vim
     tipo: doc-oficial
     autor: JCGM (BIPM, IEC, ISO y otros)
@@ -37,7 +37,7 @@ fuentes:
     autor: NIST
     titulo: "Mercury Thermometer Alternatives: verification at the ice point"
     url: https://www.nist.gov/pml/sensor-science/thermodynamic-metrology/mercury-thermometer-alternatives/mercury-thermometer-7
-    ubicacion: procedimiento del punto de hielo
+    ubicacion: "punto de hielo y qué hacer si un termómetro no pasa la verificación"
   - id: fluke-exactitud
     tipo: doc-oficial
     autor: Fluke (fabricante)
@@ -84,7 +84,7 @@ Y una tercera: **resolución** (*resolution*), el cambio más chico que el apara
   consigna="Con 10 bits, entrada 3,30 V y referencia 5,0 V, anotá el código. Bajá la referencia a 4,8 V sin tocar la entrada. Un programa que cree que sigue en 5,0 V calcula código × 5 / 1024: ¿cuánto se equivoca, y cuántos escalones son?"
 />
 
-Lo que hay que notar: el código pasa de 675 a 704, y el programa confiado informa 3,44 V en vez de 3,30 V. Se equivoca en 0,14 V, casi 29 escalones, mientras sigue mostrando tres decimales muy seguros. La resolución es de unos 5 mV; el error es de sistema y no lo arregla ninguna repetición.
+Lo que hay que notar: el código pasa de 675 a 704, y el programa confiado informa 3,44 V en vez de 3,30 V. Se equivoca en 0,14 V, los 29 códigos de diferencia, mientras sigue mostrando tres decimales muy seguros. La resolución es de unos 5 mV; el error es de sistema y no lo arregla ninguna repetición.
 
 <Ojo>
 
@@ -122,7 +122,7 @@ Si las componentes son independientes y suman directo sobre el resultado, se com
 
 $$u_c = \sqrt{u_A^2 + u_{res}^2 + u_B^2} = \sqrt{0{,}047^2 + 0{,}029^2 + 0{,}577^2} = 0{,}58 \text{ °C}$$
 
-La componente más grande manda: repetir mil veces casi no cambia nada. Para informar un intervalo se multiplica por un factor de cobertura $k$ (muchas veces 2) y se **dice cuál usaste**<Cita f="gum" loc="§6" />. Acá: $23{,}2 \pm 1{,}2$ °C con $k = 2$. La incertidumbre se escribe con una o dos cifras significativas y el resultado se redondea a la misma posición<Cita f="gum" loc="§7.2.6" />.
+La componente más grande manda: repetir mil veces casi no cambia nada. Para informar un intervalo se multiplica por un factor de cobertura $k$ (muchas veces 2) y se **dice cuál usaste**<Cita f="gum" loc="§6 y §7.2.3" />. Acá: $23{,}2 \pm 1{,}2$ °C con $k = 2$. La incertidumbre se escribe con una o dos cifras significativas y el resultado se redondea a la misma posición<Cita f="gum" loc="§7.2.6" />.
 
 ### ¿Los dos termómetros marcan distinto?
 
@@ -132,15 +132,17 @@ Y el promedio 23,85 solo tiene sentido si no sabés cuál es mejor y tratás a l
 
 ### Calibrar contra una referencia
 
-Calibrar (*calibration*) es comparar las indicaciones del aparato con valores de referencia que tienen su propia incertidumbre, y con eso armar la relación para corregir lo que lee<Cita f="vim" loc="§2.39" />. No es lo mismo que ajustar el aparato<Cita f="vim" loc="§2.39, nota 2" />. Cuando conocés un efecto sistemático, lo corregís, y la duda que queda sobre la corrección sigue sumando<Cita f="gum" loc="§3.2.3" />.
+Calibrar (*calibration*) es comparar las indicaciones del aparato con valores de referencia que tienen su propia incertidumbre, y con eso armar la relación para corregir lo que lee<Cita f="vim" loc="§2.39" />. No es lo mismo que ajustar el aparato<Cita f="vim" loc="§2.39, nota 2" />. Cuando conocés un efecto sistemático y corresponde corregirlo, lo corregís, y la duda que queda sobre la corrección sigue sumando<Cita f="gum" loc="§3.2.3" />.
 
-Una referencia casera para termómetros de sonda es el **punto de hielo**: un recipiente aislante lleno de hielo picado y agua de arriba abajo, con agua destilada o purificada para las dos cosas, y la sonda metida varios centímetros; el termómetro tiene que leer 0 °C y lo que se aparte es su error ahí<Cita f="nist-hielo" />. No metas en el agua un aparato que no sea sumergible: el reloj no se sumerge, se compara al lado de una sonda ya verificada.
+Una referencia casera para termómetros de sonda es el **punto de hielo**: un recipiente aislante lleno de hielo picado y agua de arriba abajo, con agua destilada o purificada para las dos cosas y trozos de 1 cm o menos. La sonda va lo más hondo que permita (10 a 15 cm si se puede), con la punta a unos 2 cm de las paredes y 5 cm del fondo. El termómetro tiene que leer 0 °C y lo que se aparte es su error ahí<Cita f="nist-hielo" />. No metas en el agua un aparato que no sea sumergible: el reloj no se sumerge, se compara al lado de una sonda ya verificada.
+
+**¿Corregís o no?** Si el desvío, repetido y revisado el uso, es mayor que lo que declara el fabricante (o que lo que tu uso tolera), no lo arregles restando a mano: puede estar roto. NIST pide sacarlo de uso y recalibrarlo, salvo que el fabricante recomiende corregir<Cita f="nist-hielo" />. Si entra en lo declarado, anotalo como su desvío en ese punto, con su duda.
 
 Anotá las **condiciones**: fecha, referencia usada, temperatura ambiente, dónde estaban los sensores y cuánto esperaste. Una corrección medida a 0 °C no está demostrada a 23 °C.
 
 ### Leer la especificación de un multímetro
 
-Se escribe como ±(% de la lectura + dígitos). Los dígitos son cuentas de la última cifra que muestra la pantalla<Cita f="fluke-exactitud" />. Supongamos ±(0,5 % + 2) y una lectura de 5,00 V: $0{,}005 \times 5{,}00 + 2 \times 0{,}01 = 0{,}045$ V, o sea entre 4,955 y 5,045 V. Los números valen solo en las condiciones que declara el manual (rango, temperatura, tiempo desde la calibración)<Cita f="gum" loc="§4.3.7, ejemplo 2" />: buscalas antes de creerle.
+Se escribe como ±(% de la lectura + dígitos). Los dígitos son cuentas de la última cifra que muestra la pantalla<Cita f="fluke-exactitud" />. Supongamos ±(0,5 % + 2) y una lectura de 5,00 V: $0{,}005 \times 5{,}00 + 2 \times 0{,}01 = 0{,}045$ V, o sea entre 4,955 y 5,045 V. Los números valen solo en las condiciones que declara el manual (rango, tiempo desde la calibración)<Cita f="gum" loc="§4.3.7, ejemplo 2" />; suele declarar además un rango de temperatura. Buscalas antes de creerle.
 
 <Profundizar titulo="¿Y si la cuenta no es una suma?">
 

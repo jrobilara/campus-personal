@@ -7,15 +7,16 @@ temas:
   - probabilidad-estadistica/decidir-sin-todos-los-datos
 tipo: datos
 magnitud: chico
-horas: { min: 3, max: 5 }
-costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Se usa lo que ya hay en la cocina; el gas y el agua son de casa" }
+horas: { min: 4, max: 6 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "Se usa lo que ya hay; el gas de unos 12 hervores y el agua son de casa" }
 dificultad: basico
 materiales:
-  - { nombre: "Olla metálica con tapa de vidrio", nota: "La tapa de vidrio deja ver el hervor sin destaparla" }
+  - { nombre: "Olla metálica de 2 L o más con tapa de vidrio", nota: "La tapa de vidrio deja ver el hervor sin destaparla. Una olla chica y tapada rebalsa y apaga la llama" }
   - { nombre: "Jarra medidora de 1 litro" }
-  - { nombre: "Botellas o bidón para juntar el agua de todas las pruebas", cantidad: "6 L" }
+  - { nombre: "Botellas o bidón para juntar el agua de todas las pruebas", cantidad: "14 L", nota: "12 L para 6 rondas y 2 L por si repetís una" }
   - { nombre: "Celular con cronómetro" }
   - { nombre: "Manoplas o agarraderas" }
+  - { nombre: "Termo u otra olla para el agua caliente" }
   - { nombre: "PC con Python 3.10 o posterior", nota: "Solo biblioteca estándar" }
   - { nombre: "Termómetro de cocina", opcional: true, nota: "Para confirmar que el agua arranca a la misma temperatura" }
 prerrequisitos:
@@ -25,7 +26,7 @@ pasos:
   - id: s-pregunta
     titulo: "Escribí la pregunta, la regla y lo que esperás"
     detalle: |-
-      Antes de tocar la cocina, anotá en «qué esperás»: cuántos segundos creés que ahorra la tapa al hervir 1 L, y el **umbral**: cuánto tiene que ahorrar para que te importe (en el programa, 30 s). La regla: si todo el intervalo queda por arriba del umbral, conviene tapar; si queda todo por debajo, no llega; si lo cruza, no se puede saber todavía.
+      Antes de tocar la cocina, anotá en «qué esperás»: cuántos segundos creés que ahorra la tapa al hervir 1 L, y el **umbral**: cuánto tiene que ahorrar para que te importe (el ejemplo usa 30 s). Anotá también **cuántas rondas** vas a hacer: 6 (o 8 o 10, decidido ahora). Ese número no se cambia después de mirar datos. La regla: si todo el intervalo queda por arriba del umbral, conviene tapar; si queda todo por debajo, no llega; si lo cruza, no se puede saber todavía.
 
       Esto se escribe antes para que no puedas acomodarlo al resultado.
   - id: s-criterio
@@ -35,16 +36,23 @@ pasos:
   - id: s-reaccion
     titulo: "Medí tu propio margen con el cronómetro"
     detalle: |-
-      Mirá un reloj con segundero y, diez veces, medí con el celular un intervalo de 10 s. Anotá las diez lecturas y su desvío: es tu parte de la duda (arrancar y frenar a mano). Comparala con los segundos que esperás que ahorre la tapa. Antes, anotá en «qué esperás» cuánto creés que vas a variar.
+      Mirá un reloj con segundero y, diez veces, medí con el celular un intervalo de 10 s. Anotá las diez lecturas y su desvío: es tu parte de la duda (arrancar y frenar a mano). Antes, anotá en «qué esperás» cuánto creés que vas a variar. El desvío sale así, con tus diez lecturas en la lista:
+
+      ```bash
+      python3 -c "import statistics as st; print(st.stdev([10.1, 9.9, 10.2, 10.0, 9.8, 10.1, 10.3, 9.9, 10.0, 10.1]))"
+      ```
+
+      Con esas lecturas de ejemplo imprime `0.150554530541816`: unos 0,15 s. Comparalo con los segundos que esperás que ahorre la tapa.
   - id: s-agua
     titulo: "Juntá el agua y sorteá el orden"
     detalle: |-
-      Llená las botellas con la misma canilla y dejalas unas horas en la cocina, así todas las pruebas arrancan a la misma temperatura. Después corré el sorteo: hay tres rondas que empiezan sin tapa y tres que empiezan con tapa, en orden al azar. Copialo en tu cuaderno y no lo cambies.
+      Juntá 2 L por ronda (12 L para 6) y 2 L de repuesto, de la misma canilla, y dejalos unas horas en la cocina: así todos los hervores arrancan a la misma temperatura. Después corré el sorteo, con tu número en `RONDAS`: la mitad empieza sin tapa y la mitad con tapa. Copialo en tu cuaderno y no lo cambies.
 
       ```python
       import random
       random.seed()   # sin semilla fija: que no puedas elegir el orden
-      base = ["sin", "sin", "sin", "con", "con", "con"]
+      RONDAS = 6       # 6, 8 o 10: el que anotaste
+      base = ["sin", "con"] * (RONDAS // 2)
       random.shuffle(base)
       for ronda, primero in enumerate(base, 1):
           print(f"ronda {ronda}: primero {primero} tapa")
@@ -62,11 +70,13 @@ pasos:
       ```
     fuente: nist-bloques
   - id: s-medir
-    titulo: "Hacé las seis rondas"
+    titulo: "Hacé las rondas"
     detalle: |-
-      Cada ronda son dos hervores de 1 L, en el orden sorteado: uno sin tapa y otro con. Entre uno y otro, con las manoplas, llevá la olla a la pileta, guardá el agua caliente para usarla (mate, lavar) y enjuagá la olla con agua fría hasta que esté fría al tacto. No mojes con agua fría la tapa de vidrio caliente. Anotá los segundos apenas frenás.
+      Cada ronda son dos hervores de 1 L, en el orden sorteado: uno sin tapa y otro con. Antes del primero, calentá la hornalla unos minutos; después dejá pasar siempre 10 minutos entre hervor y hervor, así todos arrancan con la reja parecida.
 
-      Si algo se sale de lo previsto (se apagó la llama, te distrajiste), anotalo y repetí **la ronda entera**, no solo el lado que te gustó menos.
+      Al terminar cada uno, con manoplas, pasá el agua a un termo o a otra olla (sirve para el mate o para lavar), nunca a las botellas de plástico. Enjuagá la olla con agua fría hasta que esté fría al tacto; la tapa de vidrio caliente, no. Anotá los segundos apenas frenás.
+
+      **Si la llama se apaga:** cerrá el gas, ventilá, no prendas nada ni toques llaves de luz, y esperá a que no haya olor. Si algo se sale de lo previsto, anotalo y repetí **la ronda entera**, no solo el lado que te gustó menos.
   - id: s-cargar
     titulo: "Cargá las mediciones"
     detalle: |-
@@ -84,18 +94,21 @@ pasos:
   - id: s-calcular
     titulo: "Corré el análisis"
     detalle: |-
-      Toma el ahorro de cada ronda (sin menos con) y arma un intervalo del 95 %, con t de Student por ser pocas rondas. Guardalo como `analisis.py`.
+      Arma un intervalo del 95 % para el ahorro por ronda (sin menos con). Guardalo como `analisis.py` y poné en `UMBRAL` y `RONDAS` lo que anotaste.
 
       ```python
       import csv, statistics as st
 
-      UMBRAL = 30   # segundos que tiene que ahorrar para que te importe; lo escribís ANTES de medir
-      T = {5: 2.571, 7: 2.365, 9: 2.262}   # t de Student, 95 %, según rondas menos 1 (6, 8 o 10 rondas)
+      UMBRAL = 30   # segundos que tiene que ahorrar para que te importe (anotado ANTES)
+      RONDAS = 6    # 6, 8 o 10 (anotado ANTES)
+      T = {5: 2.571, 7: 2.365, 9: 2.262}   # t de Student, 95 %, según rondas menos 1
 
       with open("mediciones.csv", newline="", encoding="utf-8") as f:
           filas = list(csv.DictReader(f))
       ahorros = [float(x["sin_tapa_s"]) - float(x["con_tapa_s"]) for x in filas]
       n = len(ahorros)
+      if n != RONDAS:
+          raise SystemExit(f"Hay {n} rondas y fijaste {RONDAS}: completalas antes de mirar el resultado.")
       media = st.mean(ahorros)
       margen = T[n - 1] * st.stdev(ahorros) / n ** 0.5
       bajo, alto = media - margen, media + margen
@@ -109,30 +122,31 @@ pasos:
       else:
           print("con estos datos no se puede saber")
       ```
-
-      Con el ejemplo de arriba imprime:
+    fuente: nist-pares
+  - id: s-decidir
+    titulo: "Decidí y escribí cuánto le creés"
+    detalle: |-
+      Con las mediciones de ejemplo, el programa imprime:
 
       ```text
       ahorros por ronda (s): [54, 46, 64, 36, 63, 50]
       ahorro medio: 52.2 s, intervalo del 95 %: 41.0 a 63.3 s
       conviene tapar
       ```
-    fuente: nist-pares
-  - id: s-decidir
-    titulo: "Decidí y escribí cuánto le creés"
-    detalle: |-
-      Aplicá la regla que escribiste, sin cambiarla. Anotá la respuesta, el intervalo, tu margen de cronómetro y qué quedó sin controlar (presión del gas, otra persona cocinando). Si dio "no se puede saber", está bien: decidí si vale la pena sumar rondas. Si cuesta lo mismo tapar siempre, quizás ya tenés la respuesta práctica sin medir más.
+
+      Aplicá la regla que escribiste, sin cambiarla. Anotá la respuesta, el intervalo, tu margen de cronómetro y qué quedó sin controlar (presión del gas, otra persona cocinando). Si dio "no se puede saber", esa es la respuesta de esta prueba: no le sumes rondas. Si querés seguir, hacé una prueba nueva, con el número de rondas decidido antes y otro sorteo, sin mezclar los datos. Y si tapar no te cuesta nada, quizás ya tenés la respuesta práctica.
 listoCuando:
   - "Tu regla de decisión y tu expectativa están escritas con fecha anterior a la primera medición"
-  - "mediciones.csv tiene las seis rondas y analisis.py imprime el ahorro, el intervalo y una de las tres respuestas"
+  - "mediciones.csv tiene las rondas que fijaste antes y analisis.py imprime el ahorro, el intervalo y una de las tres respuestas"
   - "Anotaste la respuesta junto con tu margen de cronómetro y al menos una cosa que no controlaste"
 seguridad:
   - "No dejes la hornalla sola y poné el mango hacia adentro. Sin chicos ni mascotas cerca mientras hay agua hirviendo"
   - "Levantá la tapa inclinada hacia el otro lado, por el vapor, y movés la olla solo con manoplas y el piso despejado"
-  - "Si sentís olor a gas, cerrá la llave, ventilá y no sigas"
+  - "Si la llama se apaga (un derrame puede apagarla) o hay olor a gas: cerrá la llave, ventilá, no prendas nada ni toques llaves de luz y esperá. Si el olor sigue, salí y llamá a la distribuidora desde afuera"
+  - "Cociná con la ventilación de siempre, sin una corriente de aire que pegue en la llama"
 seguir:
   - "La misma prueba con el router en dos posiciones: seis rondas de velocidad con orden sorteado"
-  - "Probar 0,5 L y 2 L y ver si el ahorro en porcentaje cambia"
+  - "Probar 0,5 L y 2 L (para 2 L, olla de 3 L o más) y ver si el ahorro en porcentaje cambia"
 fuentes:
   - id: nist-bloques
     tipo: doc-oficial
