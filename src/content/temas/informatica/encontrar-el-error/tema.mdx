@@ -238,9 +238,11 @@ Con `gcc -pthread -O0`, cinco corridas dieron 1143389, 1425270, 2000000, 1614385
 
 ### Partir la historia: git bisect
 
-"Antes andaba" es un regalo: hay una versión buena y una mala, y algún cambio en el medio. `git bisect` va probando la del medio y descarta la mitad cada vez<Cita f="git-bisect" />. Con un repo de juguete de 16 versiones y una prueba que sale con 0 si el total está bien:
+"Antes andaba" es un regalo: hay una versión buena y una mala, y algún cambio en el medio. `git bisect` va probando la del medio y descarta la mitad cada vez<Cita f="git-bisect" />.
 
-Antes de empezar, `git status` no tiene que mostrar cambios sin commitear en archivos seguidos por git: viajan con cada versión que probás y pueden acusar a un commit inocente. Y dejá `probar.py` sin agregar a git, así está en todas las versiones<Cita f="git-bisect" />.
+Antes de empezar, `git status` no tiene que mostrar cambios sin commitear en archivos seguidos por git: viajan con cada versión que probás y pueden acusar a un commit inocente. Y dejá `probar.py` sin agregar a git, así está en todas las versiones; el manual recomienda, todavía más seguro, tenerlo fuera del repo<Cita f="git-bisect" />.
+
+Con un repo de juguete de 16 versiones y una prueba que sale con 0 si el total está bien:
 
 ```
 git bisect start HEAD HEAD~15     # HEAD está mal, 15 atrás estaba bien
