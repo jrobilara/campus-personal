@@ -1,0 +1,202 @@
+tarjetas:
+  - id: t-ciclo-robot
+    frente: Si un robot decide bien pero con datos equivocados de dónde está, ¿qué etapa del ciclo falló?
+    dorso: La estimación.
+    fuente: modern
+  - id: t-dos-soluciones
+    frente: ¿Cuántas soluciones tiene la cinemática inversa de dos eslabones para un punto interior de la corona?
+    dorso: "Dos: el codo doblado hacia un lado o hacia el otro."
+    fuente: modern
+  - id: t-fuera-alcance
+    frente: ¿Cómo se ve en la cuenta que un punto está fuera del alcance del brazo?
+    dorso: El coseno del codo sale mayor que 1 o menor que −1.
+    fuente: modern
+  - id: t-odometria-error
+    frente: ¿Por qué la odometría empeora con la distancia recorrida?
+    dorso: Cada error de patinaje o de medida se integra y no se corrige solo.
+    fuente: modern
+  - id: t-giro-deriva
+    frente: ¿Qué defecto tiene integrar un giroscopio para saber el ángulo?
+    dorso: Cualquier sesgo se acumula y el ángulo deriva.
+    fuente: ee267
+  - id: t-complementario
+    frente: En el filtro complementario, ¿a qué sensor se le cree a largo plazo?
+    dorso: Al acelerómetro, porque no deriva.
+    fuente: ee267
+  - id: t-kalman-pasos
+    frente: ¿Cuáles son los dos pasos que repite un filtro de Kalman?
+    dorso: Predecir con el modelo y corregir con la medición.
+    fuente: kalman
+  - id: t-atan2
+    frente: ¿Por qué usar atan2 y no arcotangente de y/x?
+    dorso: Porque usa los signos de x e y y da el cuadrante correcto.
+    fuente: modern
+
+ejercicios:
+  - id: e-codo
+    tipo: numerico
+    enunciado: Brazo con L1 = 10 cm y L2 = 10 cm. Punto a alcanzar (10; 10). ¿Cuánto vale el ángulo del codo θ2 (solución positiva), en grados?
+    respuesta: 90
+    tolerancia:
+      absoluta: 0.5
+    unidad: grados
+    explicacion: |
+      $\cos\theta_2 = (200 - 100 - 100)/200 = 0$, así que $\theta_2 = 90°$.
+    erroresComunes:
+      - valor: 45
+        explicacion: 45° es la dirección del punto, no el ángulo del codo.
+    fuente: modern
+  - id: e-alcance
+    tipo: opcion-multiple
+    enunciado: Un brazo con eslabones de 12 y 9 cm. ¿Cuál de estos puntos (en cm, desde el hombro) NO alcanza?
+    opciones:
+      - texto: (2; 0)
+        correcta: true
+        explicacion: Está a 2 cm y el mínimo es 12 − 9 = 3 cm.
+      - texto: (15; 8)
+        explicacion: A 17 cm, dentro de la corona, con dos soluciones.
+      - texto: (0; 20)
+        explicacion: A 20 cm, menos que 21.
+      - texto: (21; 0)
+        explicacion: Justo en el borde, con el brazo estirado, una sola solución.
+    fuente: modern
+  - id: e-deriva
+    tipo: numerico
+    enunciado: Un giroscopio con sesgo de 0,2°/s se integra solo durante 2 minutos. ¿Cuántos grados de error acumula?
+    respuesta: 24
+    tolerancia:
+      absoluta: 0.1
+    unidad: grados
+    explicacion: |
+      $0{,}2 \cdot 120 = 24°$.
+    erroresComunes:
+      - valor: 0.4
+        explicacion: Multiplicaste por minutos; hay que pasar a segundos.
+    fuente: ee267
+  - id: e-orden-ciclo
+    tipo: ordenar
+    enunciado: Ordená lo que hace un robot en una vuelta de su ciclo, empezando por la lectura de sensores.
+    pasos:
+      - Lee los sensores.
+      - Calcula dónde cree que está y qué tiene alrededor.
+      - Elige la próxima acción según esa estimación.
+      - Manda la orden a los motores.
+    explicacion: No se puede decidir sin estimar, ni estimar sin leer.
+    fuente: modern
+  - id: e-parejas-sensores
+    tipo: emparejar
+    enunciado: Uní cada concepto con su característica.
+    pares:
+      - { izquierda: Odometría, derecha: Barata y acumula error }
+      - { izquierda: Giroscopio integrado, derecha: Suave a corto plazo y deriva }
+      - { izquierda: Acelerómetro, derecha: No deriva pero es ruidoso }
+      - { izquierda: Filtro de Kalman, derecha: Calcula cuánto creerle a cada dato }
+    explicacion: Cada uno cubre lo que al otro le falta.
+    fuente: ee267
+
+casos:
+  - id: c-aspiradora-rincon
+    titulo: El robot que se va corriendo
+    rol: Armaste un carrito con dos ruedas y encoders, que tiene que volver al punto de partida.
+    contexto: |
+      Va 3 m, gira y vuelve. En el piso de cerámica termina a unos 30 cm del punto. Repetís y siempre cae para el mismo lado.
+    inicio: mirar
+    nodos:
+      - id: mirar
+        tipo: decision
+        texto: El error siempre va para el mismo lado. ¿Qué hacés?
+        opciones:
+          - texto: Mido el avance real de cada rueda en una recta larga y corrijo el diámetro que usa el programa.
+            va: resto
+            consecuencia: El error baja mucho; queda un resto que cambia de una vez a otra.
+          - texto: Agrego una pausa antes de cada giro.
+            va: final-mal
+            consecuencia: El corrimiento es el mismo.
+      - id: resto
+        tipo: decision
+        texto: Lo que queda es irregular. ¿Cómo seguís?
+        opciones:
+          - texto: Agrego una referencia externa, como una marca o una pared, para corregir la posición cada tanto.
+            va: final-bien
+            consecuencia: El error deja de crecer con la distancia.
+          - texto: Sigo ajustando el diámetro con cada recorrido.
+            va: final-regular
+            consecuencia: Cada ajuste arregla un viaje y arruina el siguiente.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Corregiste lo sistemático calibrando y lo aleatorio mirando afuera.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: El patinaje no es un número fijo que se pueda calibrar.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Una pausa no cambia la geometría de las ruedas.
+    leccion: Los errores sistemáticos se calibran; los que se acumulan al azar se corrigen mirando el mundo.
+    fuente: modern
+
+problemas:
+  - id: p-ik-planilla
+    enunciado: Programá la cinemática directa e inversa de dos eslabones, verificá ida y vuelta con 10 puntos y comprobá que pida ayuda cuando el punto no se alcanza.
+    fuente: modern
+    ubicacion: cap. 6, introducción
+    dificultad: intermedio
+  - id: p-kalman-constante
+    enunciado: Reproducí el ejemplo del informe de estimar una constante ruidosa, y probá cambiar R para ver cuánto tarda en converger.
+    fuente: kalman
+    ubicacion: ejemplo de estimación de una constante
+    dificultad: intermedio
+
+trivia:
+  - id: q-inversa
+    pregunta: ¿Qué calcula la cinemática inversa?
+    opciones:
+      - { texto: Los ángulos para llegar a un punto, correcta: true }
+      - { texto: El punto a partir de los ángulos }
+      - { texto: La fuerza que hace cada motor }
+      - { texto: La velocidad máxima de la punta }
+    explicacion: Del punto a los ángulos. Al revés es la directa.
+    dificultad: basico
+    fuente: modern
+  - id: q-corona
+    pregunta: Con eslabones de 10 y 6 cm, ¿qué distancias desde el hombro alcanza la punta?
+    opciones:
+      - { texto: De 4 a 16 cm, correcta: true }
+      - { texto: De 0 a 16 cm }
+      - { texto: De 6 a 10 cm }
+      - { texto: De 10 a 16 cm }
+    explicacion: La corona va de la diferencia a la suma de los largos.
+    dificultad: intermedio
+    fuente: modern
+  - id: q-odometria
+    pregunta: ¿Qué usa la odometría para estimar la posición?
+    opciones:
+      - { texto: El giro medido de las ruedas, correcta: true }
+      - { texto: La señal de GPS }
+      - { texto: Una cámara mirando el techo }
+      - { texto: El tiempo que lleva prendido }
+    explicacion: Integra cuánto giró cada rueda; lo demás son ayudas externas.
+    dificultad: basico
+    fuente: modern
+  - id: q-deriva
+    pregunta: ¿Qué sensor deriva al integrarlo?
+    opciones:
+      - { texto: El giroscopio, correcta: true }
+      - { texto: El acelerómetro leído como inclinación }
+      - { texto: Un tope mecánico }
+      - { texto: Un sensor de línea }
+    explicacion: El sesgo del giroscopio se suma con el tiempo; la inclinación por gravedad se lee directo.
+    dificultad: intermedio
+    fuente: ee267
+  - id: q-kalman-peso
+    pregunta: En un Kalman de una dimensión, si la medición es muy ruidosa (R grande), la ganancia K…
+    opciones:
+      - { texto: Se acerca a 0, correcta: true }
+      - { texto: Se acerca a 1 }
+      - { texto: Se vuelve negativa }
+      - { texto: No cambia con R }
+    explicacion: K = P/(P+R). Con R grande le cree más a la predicción.
+    dificultad: avanzado
+    fuente: kalman

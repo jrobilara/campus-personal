@@ -1,0 +1,154 @@
+---
+titulo: "Robótica: sentir, decidir y moverse"
+area: senales-control
+orden: 7
+resumen: El ciclo de un robot, cómo se calcula a qué ángulos poner un brazo para llegar a un punto, por qué la posición calculada se va corriendo sola y cómo se combinan dos sensores que fallan distinto.
+materias:
+  - carrera: ing-electronica
+    codigo: "E31"
+    nombre: Sistemas de Control
+prerrequisitos: [senales-control/control-y-pid, matematica-fisica/vectores-y-matrices, electronica/mover-con-precision]
+nivel: intermedio
+minutos: 30
+fuentes:
+  - id: modern
+    tipo: libro
+    autor: Kevin M. Lynch y Frank C. Park
+    titulo: "Modern Robotics: Mechanics, Planning, and Control"
+    edicion: preimpresión de mayo de 2017
+    editorial: Cambridge University Press
+    ubicacion: "§6 (introducción: brazo 2R), §10.2.4 (búsqueda en grafos) y §13.4 (odometría)"
+    url: http://hades.mech.northwestern.edu/images/7/7f/MR.pdf
+  - id: ee267
+    tipo: curso-abierto
+    autor: Gordon Wetzstein (Stanford University)
+    titulo: "EE 267, notas sobre unidades de medición inercial"
+    url: https://web.stanford.edu/class/ee267/notes/ee267_notes_imu.pdf
+    ubicacion: "§3.3, corrección de la deriva con filtro complementario"
+    academica: true
+  - id: kalman
+    tipo: articulo
+    autor: Greg Welch y Gary Bishop
+    titulo: "An Introduction to the Kalman Filter (informe técnico TR 95-041)"
+    edicion: "Universidad de North Carolina, actualizado en abril de 2004"
+    url: https://techreports.cs.unc.edu/papers/95-041.pdf
+    ubicacion: "el filtro discreto: ciclo de predicción y corrección"
+  - id: osha
+    tipo: doc-oficial
+    autor: OSHA (Departamento de Trabajo de Estados Unidos)
+    titulo: "Technical Manual, sección IV, capítulo 4: sistemas de robots industriales"
+    url: https://www.osha.gov/otm/section-4-safety-hazards/chapter-4
+    ubicacion: "aplicaciones colaborativas y programación a velocidad reducida"
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="La aspiradora que limpia dos veces el mismo rincón">
+
+Una aspiradora robot sale de su base, hace franjas prolijas y a los veinte minutos pasa otra vez por el rincón que ya limpió, mientras deja una franja sucia al lado del sillón. No tiene las ruedas rotas ni el programa colgado.
+
+El robot cree estar en un lugar y está en otro. ¿Cómo puede pasar si cuenta cada vuelta de rueda?
+
+</CasoReal>
+
+<Intuicion>
+
+Casi cualquier robot repite el mismo ciclo, muchas veces por segundo: **sentir** (leer sensores), **estimar** (¿dónde estoy y qué hay alrededor?), **decidir** (¿qué hago?) y **actuar** (mover motores). Si la estimación está mal, la decisión sale mal aunque el programa sea perfecto.
+
+<Analogia titulo="Caminar a ciegas contando pasos">
+
+Con los ojos cerrados podés contar pasos y giros para saber dónde estás. Al principio acertás; después de tres habitaciones, no. Cada paso tiene un error chiquito y ninguno se borra. La analogía falla en que vos te das cuenta de que dudás; el robot, si no lo programaste, está seguro.
+
+</Analogia>
+
+Moverse es geometría. Un brazo de dos eslabones son dos varillas y dos giros: cada eslabón es un vector que se rota.
+
+<SimTransformacion2D
+  preset="rotacion-90"
+  editable={true}
+  consigna="Arrastrá v y mirá Av: ¿cambia el largo o solo la dirección? Imaginá que v es el eslabón y A el giro del motor."
+  titulo="Girar un eslabón"
+/>
+
+Lo que tenés que notar: una matriz de rotación gira sin estirar, como vimos en [vectores y matrices](/campus-personal/matematica-fisica/vectores-y-matrices/). En un brazo, el segundo giro se suma al primero.
+
+Decidir por dónde ir también es un problema conocido: convertís el mapa en un grafo y buscás el camino barato<Cita f="modern" loc="§10.2.4" />.
+
+<SimGrafo
+  grafo="red-ciudad"
+  modo="camino-minimo"
+  consigna="De Oeste a Colinas, subí el tráfico de la avenida central de a poco. ¿A partir de qué factor cambia el camino? Pensá la avenida como un pasillo lleno de muebles."
+  titulo="Elegir por dónde ir"
+/>
+
+El camino no cambia al primer aumento: solo cuando rodear sale más barato.
+
+<Ojo titulo="Más sensores no es cero error">
+
+Dos sensores con ruido dan una estimación mejor, no perfecta. Si los dos se equivocan igual (un piso resbaloso los engaña a los dos), sumarlos no arregla nada.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Cinemática directa e inversa
+
+**Directa:** dados los ángulos, dónde queda la punta. Con eslabones $L_1$ y $L_2$, hombro $\theta_1$ (desde el eje $x$) y codo $\theta_2$ (respecto del primer eslabón)<Cita f="modern" loc="§6" />:
+
+<Formula nombre="Cinemática directa de dos eslabones" tex="x = L_1\cos\theta_1 + L_2\cos(\theta_1+\theta_2), \quad y = L_1\sin\theta_1 + L_2\sin(\theta_1+\theta_2)">
+
+</Formula>
+
+**Inversa:** dado el punto, qué ángulos. Primero el codo, después el hombro:
+
+$$\cos\theta_2 = \frac{x^2+y^2-L_1^2-L_2^2}{2L_1L_2}$$
+
+$$\theta_1 = \operatorname{atan2}(y,x) - \operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)$$
+
+`atan2` es el arcotangente que mira los signos de las dos coordenadas y da el cuadrante correcto<Cita f="modern" loc="§6" />. Hay **dos soluciones** ($\theta_2$ positivo o negativo, codo para un lado o para el otro) dentro de la corona alcanzable, una sola en su borde y **ninguna** afuera: el radio interior es $|L_1-L_2|$ y el exterior $L_1+L_2$<Cita f="modern" loc="§6" />.
+
+Con $L_1=12$ cm, $L_2=9$ cm y el punto $(15, 8)$, a 17 cm del hombro:
+
+| Solución | $\theta_1$ | $\theta_2$ | Punta recalculada |
+|---|---|---|---|
+| A | 58,45° | −72,76° | (15; 8) |
+| B | −2,30° | 72,76° | (15; 8) |
+
+El punto $(25, 0)$ está a 25 cm, más que 21: el $\cos\theta_2$ da mayor que 1 y no hay ángulo. Tu programa tiene que preguntar eso **antes** de llamar a `acos`. Y lo geométrico no alcanza: los topes de cada motor descartan soluciones.
+
+### Odometría: contar ruedas
+
+La **odometría** estima la posición integrando cuánto giraron las ruedas. Es barata y sirve a corto plazo, pero el patinaje y la integración acumulan error, así que conviene corregirla cada tanto con algo que mire afuera<Cita f="modern" loc="§13.4" />.
+
+El error de rumbo es el peor. Si las ruedas están separadas 23 cm y una es un 1 % más grande de lo que dice el programa, después de 5 m "derechos" el robot giró $0{,}01 \cdot 500 / 23 = 0{,}217$ rad, unos 12,5°, y terminó unos 54 cm al costado. Los números son supuestos; la cuenta es la que importa.
+
+### Combinar dos sensores imperfectos
+
+Un giroscopio mide velocidad de giro: integrarlo es suave pero **deriva**. Un acelerómetro da la inclinación mirando la gravedad: no deriva, pero es ruidoso. El **filtro complementario** toma de cada uno lo bueno<Cita f="ee267" loc="§3.3" />:
+
+<Formula nombre="Filtro complementario" tex="\theta_k = \alpha\,(\theta_{k-1} + \omega_k\,\Delta t) + (1-\alpha)\,\theta_{\text{acel},k}">
+
+$\alpha$ cerca de 1 confía en el giroscopio a corto plazo y en el acelerómetro a largo plazo.
+
+</Formula>
+
+Con un sesgo de 0,5°/s, $\Delta t = 10$ ms y $\alpha = 0{,}98$, el error se estabiliza en unos 0,245°. Integrando solo el giroscopio, al minuto ya son 30°.
+
+El **filtro de Kalman** hace la misma mezcla pero calculando el peso: **predice** con el modelo y **corrige** con la medición, según cuánta incertidumbre tiene cada una<Cita f="kalman" loc="ciclo de predicción y corrección" />. En una dimensión:
+
+$$K=\frac{P}{P+R}, \qquad \hat x = \hat x^- + K\,(z-\hat x^-)$$
+
+Con predicción 10, varianza $P=4$, medición 13 y varianza $R=1$: $K=0{,}8$, estimación 12,4 y varianza nueva 0,8.
+
+### Cerca de personas
+
+Una aplicación **colaborativa** es la que está pensada para trabajar junto a personas, y ahí la seguridad se diseña y se evalúa; no alcanza con que el robot sea chico. Mientras se le enseñan las posiciones (*teach*), se mueve a velocidad reducida: 250 mm/s o menos<Cita f="osha" />.
+
+<Profundizar titulo="Buscar el camino: de Dijkstra a A*">
+
+**A\*** explora primero los nodos que parecen más prometedores: suma el costo ya recorrido y una estimación optimista de lo que falta. Si la estimación nunca exagera, devuelve el camino de costo mínimo<Cita f="modern" loc="§10.2.4" />. Con estimación cero, se comporta como Dijkstra.
+
+</Profundizar>
+
+</Formal>
