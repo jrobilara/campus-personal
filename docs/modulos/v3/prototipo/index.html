@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo v3 · Campus</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--papel:#f2f5f8;--sup:#fff;--sup2:#e8edf2;--tinta:#0f1b26;--suave:#485767;--linea:#d3dce5;--fuerte:#718596;--grilla:rgba(30,90,150,.075);--marca:#ffe14a;--marca-t:#0f1b26;--ok:#0f7a43;--ok-f:#e1f4e9;--mal:#b3261e;--mal-f:#fdebea;--aviso:#8f5300;--aviso-f:#fff1d6;--c:#2563eb;--ft:'Bricolage Grotesque Variable','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--papel:#0d141b;--sup:#141d26;--sup2:#1c2733;--tinta:#e9eef3;--suave:#9eb0c1;--linea:#263544;--fuerte:#6b8093;--grilla:rgba(120,180,240,.055);--marca:#f5d83a;--marca-t:#0d141b;--ok:#4fd88b;--ok-f:#11301f;--mal:#ff8a80;--mal-f:#3a1815;--aviso:#ffc266;--aviso-f:#33260b;--c:#60a5fa}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--papel);background-image:linear-gradient(var(--grilla) 1px,transparent 1px),linear-gradient(90deg,var(--grilla) 1px,transparent 1px);background-size:28px 28px;color:var(--tinta);font:1.0625rem/1.6 system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--ft);line-height:1.15;margin:0 0 .6rem;letter-spacing:-.015em}
+h1{font-size:clamp(1.8rem,1.2rem + 3vw,2.6rem)}h2{font-size:1.4rem;margin-top:1.8rem}h3{font-size:1.12rem}
+p{margin:0 0 .9rem}a{color:inherit}ul,ol{padding-left:1.3rem}
+.proto{border-bottom:3px solid var(--tinta);background:var(--sup);padding:.8rem 1rem}
+.proto strong{display:block;max-width:70rem;margin:0 auto .6rem;font:800 1.05rem/1.3 var(--ft)}
+.proto nav{max-width:70rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:.35rem}
+.proto button{min-height:44px;font:600 .9rem var(--ft);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--fuerte);background:var(--papel);color:var(--tinta);cursor:pointer}
+.proto button[aria-current=page]{background:var(--marca);color:var(--marca-t);border-color:var(--marca-t)}
+main{max-width:44rem;margin:0 auto;padding:1.25rem 1rem 4rem}
+main:focus{outline:none}
+.pregunta{background:var(--marca);color:var(--marca-t);border-radius:12px;padding:.8rem 1rem;font:700 1.05rem/1.4 var(--ft);margin-bottom:1.4rem}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.suave{color:var(--suave)}.chico{font-size:.9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.8rem;padding:.3rem 1.15rem;border-radius:999px;border:2px solid var(--tinta);background:var(--sup);color:var(--tinta);font:650 1rem var(--ft);cursor:pointer}
+.btn.marca{background:var(--marca);color:var(--marca-t);border-color:var(--marca-t)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.carta{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.8rem;min-width:0}
+.carta>:last-child{margin-bottom:0}.carta h2{margin-top:0}
+button.carta{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.etq{display:inline-block;font:700 .78rem var(--ft);padding:.1rem .55rem;border-radius:999px;background:var(--sup2);border:1px solid var(--linea)}
+.etq.ok{background:var(--ok-f);border-color:var(--ok)}.etq.ojo{background:var(--aviso-f);border-color:var(--aviso)}
+.nota{border-radius:10px;padding:.8rem 1rem;border-left:5px solid var(--c);background:var(--sup2);margin-bottom:1rem}
+.nota>:last-child{margin:0}
+.nota.ok{background:var(--ok-f);border-color:var(--ok)}.nota.mal{background:var(--mal-f);border-color:var(--mal)}.nota.ojo{background:var(--aviso-f);border-color:var(--aviso)}
+.campo{display:block;margin-bottom:.8rem;font-weight:600;min-width:0}
+input[type=text],input[type=number],input[type=date],select,textarea{display:block;width:100%;min-width:0;min-height:44px;margin-top:.25rem;font:inherit;font-weight:400;padding:.45rem .6rem;border-radius:10px;border:2px solid var(--fuerte);background:var(--papel);color:var(--tinta)}
+textarea{min-height:5rem;resize:vertical}
+input[type=checkbox],input[type=radio]{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--c);margin:0}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=file]:focus-visible+label{outline:3px solid var(--c);outline-offset:2px}
+fieldset.carta>legend{float:left;width:100%;margin-bottom:.7rem;font-size:1.25rem}
+fieldset.carta>legend+*{clear:both}
+.casilla{display:flex;gap:.7rem;align-items:center;min-height:44px;padding:.35rem 0;cursor:pointer}
+.cols{display:grid;gap:0 .8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));align-items:end}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:700 1rem var(--ft)}
+.area{border-left:.55rem solid var(--a);display:flex;flex-wrap:wrap;gap:.4rem .8rem;justify-content:space-between;align-items:center;background:var(--sup);border-radius:4px 12px 12px 4px;padding:.55rem .7rem;margin-bottom:.45rem}
+.area b{font-family:var(--ft);flex:1 1 11rem}
+.seg{display:flex;flex:1 1 16rem}
+.seg label{flex:1;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:100%;height:100%}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid var(--fuerte);margin-left:-2px;font-size:.93rem;background:var(--papel)}
+.seg label:first-child span{border-radius:10px 0 0 10px;margin:0}.seg label:last-child span{border-radius:0 10px 10px 0}
+.seg input:checked+span{background:var(--tinta);color:var(--papel);border-color:var(--tinta);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--c);outline-offset:2px;position:relative}
+.barra{height:.55rem;background:var(--sup2);border-radius:99px;overflow:hidden;margin:.3rem 0 1.1rem}
+.barra i{display:block;height:100%;background:var(--c)}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.5rem;margin:0 0 1rem}
+.datos div{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:.5rem .7rem}
+.datos dt{font-size:.82rem;color:var(--suave)}.datos dd{margin:0;font:700 1.15rem var(--ft)}
+.lista{list-style:none;padding:0;margin:0 0 .8rem}
+.lista li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--linea);padding:.3rem 0}
+.lista li span{min-width:0}
+svg{display:block;max-width:100%}
+svg text{fill:var(--tinta);font:13px system-ui,sans-serif}
+.soltar{border:2px dashed var(--fuerte);border-radius:12px;padding:1rem;margin-bottom:.8rem}
+.soltar.encima{border-color:var(--c);background:var(--sup2)}
+.cuenta{font-family:ui-monospace,monospace;font-size:.9rem;background:var(--sup2);border-radius:8px;padding:.6rem .7rem}
+.solo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<header class="proto">
+  <strong>Prototipo de prueba: se puede tocar todo, no se guarda nada. Los datos son de ejemplo.</strong>
+  <nav aria-label="Pantallas del prototipo" id="nav"></nav>
+</header>
+<main id="app" tabindex="-1">
+
+<section id="s-areas">
+  <p class="pregunta">¿Esta pantalla te alcanza para decidir por dónde empieza tu repaso?</p>
+  <p class="suave chico">Ajustes › Áreas que te importan</p>
+  <h1>Áreas que te importan</h1>
+  <p><b>Primero:</b> sus tarjetas nuevas entran antes. <b>Normal:</b> después. <b>Pausa:</b> no entran tarjetas nuevas; las que ya empezaste siguen saliendo.</p>
+  <div class="fila" style="margin-bottom:.8rem"><button type="button" class="btn" id="a-hoy">Sin elegir nada (como hoy)</button><button type="button" class="btn" id="a-ej">Volver al ejemplo</button></div>
+  <div id="a-lista"></div>
+  <h2>Mañana te tocan</h2>
+  <p class="suave chico" id="a-resumen" role="status"></p>
+  <ol class="carta" id="a-manana" style="padding-left:2.4rem"></ol>
+</section>
+
+<section id="s-problemas" hidden>
+  <p class="pregunta">¿Esta pantalla te alcanza para elegir un problema según el tiempo que tenés?</p>
+  <h1>Problemas reales</h1>
+  <p>Situaciones con más de una salida. Sin nota ni reloj.</p>
+  <div id="p-lista"></div>
+  <p class="nota" id="p-aviso" role="status" hidden></p>
+</section>
+
+<section id="s-problema" hidden>
+  <p class="pregunta">¿Esta pantalla te alcanza para pelear un problema y ver otras formas de resolverlo?</p>
+  <p class="suave chico">Problemas reales › unos 15 minutos</p>
+  <h1>Se corta la luz 12 horas y tenés que mantener fría la heladera</h1>
+  <div class="carta">
+    <h2>El caso</h2>
+    <p>Te avisan que mañana no hay luz de 8 a 20. Es verano. En la heladera hay comida de la semana y un remedio que va en frío.</p>
+    <h3>Los datos</h3>
+    <ul>
+      <li>Cerrada, una heladera mantiene el frío unas 4 horas.</li>
+      <li>Un freezer lleno aguanta unas 48 horas; a medio llenar, unas 24.</li>
+      <li>La comida no debería pasar de 4 °C.</li>
+      <li>Tenés hoy entero para prepararte.</li>
+    </ul>
+    <p class="suave chico">Referencia: guía de cortes de luz del Departamento de Agricultura de EE. UU. En la app iría con el enlace.</p>
+  </div>
+  <div class="carta">
+    <h2>Tus ideas</h2>
+    <p>Anotá al menos una antes de pedir pistas. Vale cualquiera.</p>
+    <form id="f-idea">
+      <label class="campo">Una idea<textarea id="idea" rows="2"></textarea></label>
+      <button class="btn marca">Anotar idea</button>
+    </form>
+    <p class="chico" id="idea-error" role="alert"></p>
+    <ul id="ideas"></ul>
+  </div>
+  <div class="carta">
+    <h2>Si te trabás</h2>
+    <ol id="pistas"></ol>
+    <div class="fila"><button type="button" class="btn" id="b-pista" disabled>Ver una pista</button><button type="button" class="btn" id="b-despues">Dejarlo para después</button><button type="button" class="btn marca" id="b-salidas" disabled>Ver salidas</button></div>
+    <p class="chico suave" id="traba" style="margin-top:.6rem">Las pistas y las salidas se habilitan con tu primera idea.</p>
+    <div class="nota" id="pausa" role="status" hidden><p><b>Queda en pausa, con tus ideas.</b> Cortar un rato suele ayudar, sobre todo si antes lo peleaste: al volver se ven caminos que no veías. No es garantía.</p></div>
+  </div>
+  <div id="salidas" hidden tabindex="-1">
+    <h2>Tres salidas distintas</h2>
+    <div class="carta"><h3>1. Guardar frío antes y no abrir</h3><p>Hoy congelás botellas con agua. Mañana van en la heladera y la puerta queda cerrada.</p><p><b>Ganás:</b> casi no cuesta plata y no hay nada que conectar.<br><b>Cuesta:</b> prepararte un día antes y lugar en el freezer. No sabés la temperatura si no la medís.</p></div>
+    <div class="carta"><h3>2. Achicar lo que hay que enfriar</h3><p>Lo delicado y el remedio pasan a una conservadora con hielo. El resto se cocina hoy o se compra después.</p><p><b>Ganás:</b> enfriás poco volumen y lo controlás con un termómetro.<br><b>Cuesta:</b> comprar hielo, mover cosas y revisar. El remedio no debe tocar el hielo: confirmá su rango en el prospecto.</p></div>
+    <div class="carta"><h3>3. Sacar el frío de la casa o traer energía</h3><p>Llevás lo delicado a lo de alguien con luz, o alquilás un grupo electrógeno.</p><p><b>Ganás:</b> la que se lleva es simple; el grupo aguanta más de 12 horas.<br><b>Cuesta:</b> favores o plata. El grupo va siempre afuera (su gas mata) y no se conecta a la instalación de la casa.</p></div>
+    <div class="nota ok"><p><b>La idea de fondo:</b> si por un rato no podés reponer algo, guardalo antes, gastá menos y protegé primero lo más delicado.</p></div>
+    <div class="carta"><h3>Otro problema que se resuelve igual (informática)</h3><p>Vas a viajar 12 horas sin internet y tenés que seguir trabajando. Bajás antes lo que vas a usar, priorizás lo que no puede faltar y dejás los cambios para mandar al volver.</p></div>
+    <fieldset class="carta"><legend>¿Qué idea tuya no estaba?</legend>
+      <div id="mias" style="margin-top:.4rem"></div>
+      <p class="chico suave" id="mias-txt" role="status">Marcá las tuyas que no aparecen arriba.</p>
+      <button type="button" class="btn marca" id="b-resuelto">Marcar como resuelto</button>
+    </fieldset>
+  </div>
+</section>
+
+<section id="s-cuaderno" hidden>
+  <p class="pregunta">¿Esta pantalla te alcanza para dejar registrado qué esperabas, qué mediste y qué aprendiste?</p>
+  <p class="suave chico">Proyectos › página del proyecto</p>
+  <h1 id="c-titulo"></h1>
+  <div id="c-pasos"></div>
+  <h2>Mi cuaderno</h2>
+  <div class="nota ojo"><p>Se guarda solo en este navegador. Si borrás los datos del navegador, se pierde.</p><button type="button" class="btn" id="b-exportar">Exportar una copia</button><p class="chico" id="export-msg" role="status"></p></div>
+
+  <div class="carta">
+    <h2>Antes de empezar: qué esperás</h2>
+    <ul class="lista" id="esp"></ul>
+    <form id="f-esp">
+      <div class="cols">
+        <label class="campo">Qué<input type="text" id="e-que" required></label>
+        <label class="campo">Número<input type="number" step="any" id="e-val" required></label>
+        <label class="campo">Unidad<input type="text" id="e-uni" required></label>
+      </div>
+      <button class="btn">Agregar lo que espero</button>
+    </form>
+  </div>
+  <div class="carta">
+    <h2>Durante: anotaciones y mediciones</h2>
+    <ul class="lista" id="med"></ul>
+    <form id="f-med">
+      <div class="cols">
+        <label class="campo">Fecha<input type="date" id="m-fecha" required></label>
+        <label class="campo">Qué mediste<input type="text" id="m-que" list="m-lista" required></label>
+        <label class="campo">Valor<input type="number" step="any" id="m-val" required></label>
+        <label class="campo">Unidad<input type="text" id="m-uni" required></label>
+      </div>
+      <datalist id="m-lista"></datalist>
+      <button class="btn">Agregar medición</button>
+    </form>
+    <h3 style="margin-top:1.2rem">Anotaciones</h3>
+    <ul class="lista" id="notas"></ul>
+    <form id="f-nota">
+      <label class="campo">Anotación de hoy<textarea id="n-txt" rows="2" required></textarea></label>
+      <button class="btn">Guardar anotación</button>
+    </form>
+  </div>
+  <div class="carta">
+    <h2>Al cerrar: previsto contra real</h2>
+    <div class="cols">
+      <label class="campo">Horas reales<input type="number" min="0" step="any" id="c-horas"></label>
+      <label class="campo">Plata real (US$)<input type="number" min="0" step="any" id="c-plata"></label>
+    </div>
+    <ul id="c-prev" role="status"></ul>
+    <h3>Esperado contra medido</h3>
+    <div id="c-comp"></div>
+    <div id="c-graf"></div>
+    <label class="campo">Qué salió distinto<textarea id="c-dist" rows="2"></textarea></label>
+    <label class="campo">Qué cambiarías<textarea id="c-camb" rows="2"></textarea></label>
+  </div>
+</section>
+
+<section id="s-inventar" hidden>
+  <p class="pregunta">¿Esta pantalla te alcanza para pasar de un problema de tu casa a un proyecto que puedas arrancar?</p>
+  <h1>Inventá tu proyecto</h1>
+  <p class="chico" id="i-avance" role="status"></p>
+  <div class="barra" aria-hidden="true"><i id="i-barra"></i></div>
+  <form id="f-inv" novalidate>
+    <fieldset class="carta" data-paso="0"><legend>El problema de tu casa</legend>
+      <label class="campo">¿Qué te molesta o te cuesta plata?<textarea id="i-prob">La pieza del fondo se pone muy caliente a la tarde.</textarea></label></fieldset>
+    <fieldset class="carta" data-paso="1" hidden><legend>Qué sabés y qué medirías</legend>
+      <label class="campo">Qué ya sabés<textarea id="i-se">Le da el sol de tarde en la ventana.</textarea></label>
+      <label class="campo">Qué medirías<textarea id="i-medir">La temperatura adentro y afuera cada hora.</textarea></label></fieldset>
+    <fieldset class="carta" data-paso="2" hidden><legend>Tres ideas distintas antes de elegir</legend>
+      <label class="campo">Idea 1<input type="text" class="i-idea" value="Registrar temperaturas con una placa"></label>
+      <label class="campo">Idea 2<input type="text" class="i-idea" value="Probar una cortina y medir antes y después"></label>
+      <label class="campo">Idea 3<input type="text" class="i-idea" placeholder="Algo bien diferente"></label>
+      <label class="campo">¿Con cuál vas?<select id="i-elegida"><option value="0">Idea 1</option><option value="1">Idea 2</option><option value="2">Idea 3</option></select></label></fieldset>
+    <fieldset class="carta" data-paso="3" hidden><legend>Materiales y costo</legend>
+      <p class="chico suave">Marcá lo que ya tenés. Los precios son de ejemplo.</p>
+      <div id="i-mat"></div>
+      <div class="cols"><label class="campo">Otro material<input type="text" id="i-otro"></label><label class="campo">Precio (US$)<input type="number" min="0" id="i-precio"></label></div>
+      <button type="button" class="btn" id="i-agregar">Agregar material</button>
+      <p style="margin-top:.8rem" id="i-total" role="status"></p></fieldset>
+    <fieldset class="carta" data-paso="4" hidden><legend>Cómo vas a saber si funcionó</legend>
+      <label class="campo">Qué vas a medir<input type="text" id="i-crit" value="Temperatura a las 17"></label>
+      <div class="cols"><label class="campo">Número que querés lograr<input type="number" step="any" id="i-num" value="27"></label><label class="campo">Unidad<input type="text" id="i-uni" value="°C"></label></div></fieldset>
+    <fieldset class="carta" data-paso="5" hidden><legend>Control de seguridad</legend>
+      <p>¿Tu idea usa algo de esto?</p>
+      <label class="casilla"><input type="checkbox" class="i-riesgo" value="220">220 V (enchufe de pared, tablero, motores de la casa)</label>
+      <label class="casilla"><input type="checkbox" class="i-riesgo" value="litio">Baterías de litio sueltas</label>
+      <label class="casilla"><input type="checkbox" class="i-riesgo" value="volt">Más de 12 V</label>
+      <label class="casilla"><input type="checkbox" id="i-seguro">Nada de eso: anda con USB, pilas o hasta 12 V</label>
+      <div class="nota mal" id="i-freno" role="alert" hidden></div></fieldset>
+    <p class="nota mal" id="i-error" role="alert" hidden></p>
+    <div class="fila" id="i-botones"><button type="button" class="btn" id="i-atras">← Atrás</button><button class="btn marca" id="i-sig">Siguiente →</button></div>
+  </form>
+  <div id="i-ficha" tabindex="-1" hidden></div>
+</section>
+
+<section id="s-herramienta" hidden>
+  <p class="pregunta">¿Esta pantalla te alcanza para sacar conclusiones de tus mediciones o facturas?</p>
+  <div class="nota"><p><b>Esto se abre en la computadora</b>, como una página aparte dentro del repo. Tus datos no salen de la máquina. Acá la ves para probar.</p></div>
+  <h1>Analizar mis datos</h1>
+  <div class="fila" style="margin-bottom:1rem" role="group" aria-label="Qué querés hacer"><button type="button" class="btn marca" id="t-datos" aria-pressed="true">Mediciones y consumos</button><button type="button" class="btn" id="t-panel" aria-pressed="false">Panel y batería</button></div>
+  <div id="v-datos">
+    <div class="soltar" id="soltar"><p><b>Arrastrá acá un archivo de mediciones</b> o elegilo. Una línea por dato: <code>nombre;valor</code></p><input type="file" id="archivo" accept=".csv,.txt,text/csv,text/plain"><label class="btn" for="archivo">Elegir archivo</label><p class="chico" id="arch-msg" role="status"></p></div>
+    <form class="carta" id="f-fac"><h2>O cargá consumos de tus facturas</h2>
+      <div class="cols"><label class="campo">Mes<input type="text" id="f-mes" placeholder="ene 26" required></label><label class="campo">Consumo (kWh)<input type="number" min="0" step="any" id="f-kwh" required></label></div>
+      <div class="fila"><button class="btn">Agregar mes</button><button type="button" class="btn" id="d-vaciar">Vaciar</button><button type="button" class="btn" id="d-ej">Volver al ejemplo</button></div></form>
+    <p class="etq ojo" id="d-origen"></p>
+    <div id="d-salida"></div>
+  </div>
+  <div id="v-panel" hidden>
+    <div class="carta">
+      <p>Para un equipo chico de 12 V o USB. No sirve para la instalación de la casa.</p>
+      <div class="cols">
+        <label class="campo">Consumo diario (Wh)<input type="number" min="0" step="any" id="s-wh" value="60"></label>
+        <label class="campo">Horas de sol pleno por día<input type="number" min="0" step="any" id="s-h" value="3"></label>
+        <label class="campo">Días sin sol a cubrir<input type="number" min="0" step="any" id="s-d" value="2"></label>
+        <label class="campo">Tipo de batería<select id="s-t"><option value="0.5">Plomo o gel (se usa la mitad)</option><option value="0.8">Litio ferrofosfato armada (se usa 80 %)</option></select></label>
+      </div>
+    </div>
+    <div id="s-salida" role="status"></div>
+  </div>
+</section>
+</main>
+<p class="solo" aria-live="polite" id="voz"></p>
+<noscript><p>Este prototipo necesita JavaScript.</p></noscript>
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const n = (v, d = 1) => v.toLocaleString('es-AR', { maximumFractionDigits: d });
+const voz = (t) => { $('#voz').textContent = t; };
+const PANTALLAS = [['areas','1. Áreas'],['problemas','2. Problemas'],['problema','3. Un problema'],['cuaderno','4. Cuaderno'],['inventar','5. Inventar'],['herramienta','6. Herramienta']];
+
+/* 1. Áreas */
+const AREAS = [
+  ['Análisis de datos','#2563eb',['limpiar datos','valores que faltan','elegir el gráfico','agrupar y resumir','consultas']],
+  ['Arquitecturas y microservicios','#7c3aed',['monolito','colas','reintentos','contratos','caché']],
+  ['Servidores','#0f766e',['permisos','servicios','backups','monitoreo','contenedores']],
+  ['Matemática y física aplicadas','#b45309',['derivadas','matrices','grafos','señales','unidades']],
+  ['Probabilidad y estadística','#be123c',['mediana','intervalos','pruebas A/B','Bayes','distribuciones']],
+  ['Soporte técnico','#4d7c0f',['prioridades','SLA','diagnóstico','escalar','hablar con el usuario']],
+  ['Electrónica','#c2410c',['ley de Ohm','divisor de tensión','carga de un capacitor','el LED y su resistencia','lectura analógica']],
+  ['Electricidad y energía','#8a6100',['potencia y energía','la térmica','el diferencial','factor de potencia','la factura']],
+  ['Informática','#4338ca',['binario','complejidad','memoria','procesos','compilar']],
+  ['Redes y seguridad','#0e7490',['subredes','DNS','TLS','TCP','contraseñas']],
+  ['Inteligencia artificial','#a21caf',['sobreajuste','conjunto de prueba','regresión','redes neuronales','modelos de lenguaje']],
+  ['Software y gestión','#475569',['requisitos','pruebas','versiones','estimar','licencias']],
+  ['Cultura general','#78350f',['Shannon','Ariane 5','el transistor','Therac-25','internet']],
+  ['Señales, control y comunicaciones','#166534',['muestreo','filtros','lazo cerrado','modulación','ruido']],
+];
+const EJEMPLO = AREAS.map((a, i) => (i === 6 || i === 7 ? 'primero' : 'normal'));
+let eleccion = [...EJEMPLO];
+$('#a-lista').innerHTML = AREAS.map(([nombre, color], i) => `<div class="area" style="--a:${color}" role="radiogroup" aria-label="${nombre}"><b>${nombre}</b><div class="seg">${[['primero','Primero'],['normal','Normal'],['pausa','Pausa']].map(([v, t]) => `<label><input type="radio" name="a${i}" value="${v}" data-a="${i}"><span>${t}</span></label>`).join('')}</div></div>`).join('');
+function manana() {
+  $$('[data-a]').forEach((r) => { r.checked = eleccion[r.dataset.a] === r.value; });
+  const de = (v) => AREAS.map((_, i) => i).filter((i) => eleccion[i] === v);
+  const primero = de('primero'), usadas = AREAS.map(() => 0), salen = [];
+  const tarjeta = (i) => { const k = usadas[i]++, t = AREAS[i][2]; salen.push([i, t[k % 5] + (k >= 5 ? ' (otra tarjeta)' : '')]); };
+  for (let k = 0; primero.length && k < 10; k++) tarjeta(primero[k % primero.length]);
+  for (const i of de('normal')) while (salen.length < 10 && usadas[i] < 10) tarjeta(i);
+  $('#a-manana').innerHTML = salen.map(([i, t]) => `<li><b>${AREAS[i][0]}</b>: ${t}</li>`).join('') || '<li>Ninguna tarjeta nueva.</li>';
+  $('#a-resumen').textContent = salen.length ? `${salen.length} tarjetas nuevas (ejemplo). ${primero.length ? 'Se reparten entre lo que pusiste en «Primero».' : 'Siguen el orden de las áreas, como hoy.'} Los repasos pendientes salen aparte.` : 'Todo en pausa: no entran tarjetas nuevas. Los repasos siguen saliendo.';
+}
+$$('[data-a]').forEach((r) => r.onchange = () => { eleccion[r.dataset.a] = r.value; manana(); });
+$('#a-hoy').onclick = () => { eleccion = AREAS.map(() => 'normal'); manana(); };
+$('#a-ej').onclick = () => { eleccion = [...EJEMPLO]; manana(); };
+manana();
+
+/* 2. Problemas */
+const PROBLEMAS = [
+  ['Se corta la luz 12 horas y tenés que mantener fría la heladera', 15, 'sin'],
+  ['El wifi no llega a la pieza del fondo', 10, 'pausa'],
+  ['La factura de luz subió y nadie cambió nada', 20, 'sin'],
+  ['Hay humedad en una pared y no sabés de dónde viene', 15, 'resuelto'],
+  ['Te vas diez días y las plantas necesitan agua', 15, 'sin'],
+  ['La notebook se apaga sola cuando hace calor', 10, 'sin'],
+];
+const ESTADO = { sin: ['Sin empezar', ''], pausa: ['En pausa', 'ojo'], resuelto: ['Resuelto', 'ok'] };
+function lista() {
+  $('#p-lista').innerHTML = PROBLEMAS.map(([t, m, e], i) => `<button type="button" class="carta" data-p="${i}"><h3>${t}</h3><span class="etq">${m} minutos</span> <span class="etq ${ESTADO[e][1]}">${ESTADO[e][0]}</span></button>`).join('');
+  $$('[data-p]').forEach((b) => b.onclick = () => {
+    if (b.dataset.p === '0') return ir('problema');
+    const a = $('#p-aviso'); a.hidden = false; a.textContent = 'En este prototipo solo está armado el de la heladera (el primero).'; a.scrollIntoView({ block: 'nearest' });
+  });
+}
+lista();
+
+/* 3. Un problema */
+const PISTAS = ['No podés fabricar frío sin luz. ¿Podés guardarlo desde antes?', '¿Todo lo que está adentro necesita el mismo cuidado?', '¿El problema es la heladera o la comida? Quizá no tiene que quedarse en tu casa.'];
+const ideas = []; let dadas = 0;
+$('#f-idea').onsubmit = (e) => {
+  e.preventDefault();
+  const t = $('#idea').value.trim();
+  $('#idea-error').textContent = t ? '' : 'Escribí algo antes de anotarlo.';
+  if (!t) return $('#idea').focus();
+  ideas.push(t); $('#idea').value = '';
+  $('#ideas').innerHTML = ideas.map((x) => `<li>${esc(x)}</li>`).join('');
+  $('#b-pista').disabled = dadas >= PISTAS.length; $('#b-salidas').disabled = false; $('#traba').hidden = true;
+  dibMias(); voz('Idea anotada');
+};
+function dibMias() {
+  const marcadas = $$('#mias input').map((c) => c.checked);
+  $('#mias').innerHTML = ideas.map((x, i) => `<label class="casilla"><input type="checkbox" ${marcadas[i] ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('');
+}
+$('#mias').onchange = () => { const k = $$('#mias input:checked').length; $('#mias-txt').textContent = k ? `${k} de tus ideas no estaban. Vale la pena pensar cuánto ganan y cuánto cuestan.` : 'Marcá las tuyas que no aparecen arriba.'; };
+$('#b-pista').onclick = () => {
+  $('#pistas').insertAdjacentHTML('beforeend', `<li>${PISTAS[dadas++]}</li>`); voz('Pista ' + dadas + ': ' + PISTAS[dadas - 1]);
+  if (dadas === PISTAS.length) { $('#b-pista').disabled = true; $('#b-pista').textContent = 'No hay más pistas'; }
+};
+function estado0(e) { PROBLEMAS[0][2] = e; lista(); }
+$('#b-despues').onclick = () => { $('#pausa').hidden = false; if (PROBLEMAS[0][2] !== 'resuelto') estado0('pausa'); };
+$('#b-salidas').onclick = () => { $('#salidas').hidden = false; $('#salidas').focus(); $('#salidas').scrollIntoView(); };
+$('#b-resuelto').onclick = () => { estado0('resuelto'); $('#b-resuelto').textContent = '✓ Resuelto'; $('#b-resuelto').disabled = true; voz('Marcado como resuelto'); };
+
+/* 4. Cuaderno */
+const PASOS_R = ['Listá tus aparatos y apostá antes de medir','Sacá de la factura los kWh y lo que cuesta cada uno','Leé el medidor desde afuera dos días seguidos','Conocé el límite del medidor enchufable','Medí diez aparatos de enchufe','Dejá la heladera 24 horas','Cazá lo que gasta apagado','Sumá todo y comparalo con la factura','Mirá el tablero desde afuera','Apretá el botón de prueba del diferencial','Elegí un cambio y hacé la cuenta'];
+const HOY = '2026-12-26';
+let C = {
+  titulo: 'Radiografía eléctrica de tu casa', pasos: PASOS_R, hechos: new Set([0, 1]), horas: [3, 5], usd: [25, 45], h: 6, p: 38,
+  esp: [['Heladera por día', 2.2, 'kWh'], ['Consumo apagado', 10, 'W'], ['Televisor andando', 90, 'W']],
+  med: [['2026-12-20', 'Heladera por día', 1.7, 'kWh'], ['2026-12-21', 'Consumo apagado', 23, 'W'], ['2026-12-21', 'Televisor andando', 82, 'W']],
+  notas: [['2026-12-20', 'La heladera estuvo pegada a la pared. Repetir separada.']],
+  dist: 'Gasta más lo apagado que lo que pensaba.', camb: 'Mediría también en invierno.',
+};
+const fecha = (f) => f.split('-').reverse().join('/');
+const igual = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+function pintarCuaderno() {
+  $('#c-titulo').textContent = C.titulo;
+  $('#c-pasos').innerHTML = C.pasos.length ? `<details class="carta" open><summary style="min-height:44px;cursor:pointer"><b>Pasos</b> <span id="c-avance"></span></summary>${C.pasos.map((t, i) => `<label class="casilla"><input type="checkbox" data-s="${i}" ${C.hechos.has(i) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</details>` : '<p class="nota">Proyecto tuyo: acá no hay pasos cargados, solo el cuaderno.</p>';
+  const av = () => { if ($('#c-avance')) $('#c-avance').textContent = `(${C.hechos.size} de ${C.pasos.length})`; };
+  $$('[data-s]').forEach((c) => c.onchange = () => { c.checked ? C.hechos.add(+c.dataset.s) : C.hechos.delete(+c.dataset.s); av(); }); av();
+  $('#c-horas').value = C.h; $('#c-plata').value = C.p; $('#c-dist').value = C.dist; $('#c-camb').value = C.camb; $('#m-fecha').value = HOY;
+  $('#export-msg').textContent = '';
+  pintarDatos();
+}
+function pintarDatos() {
+  $('#esp').innerHTML = C.esp.map(([q, v, u]) => `<li><span>${esc(q)}</span><b>${n(v, 2)} ${esc(u)}</b></li>`).join('') || '<li class="suave">Todavía nada.</li>';
+  $('#med').innerHTML = C.med.map(([f, q, v, u]) => `<li><span><span class="suave chico">${fecha(f)}</span> ${esc(q)}</span><b>${n(v, 2)} ${esc(u)}</b></li>`).join('') || '<li class="suave">Todavía nada.</li>';
+  $('#notas').innerHTML = C.notas.map(([f, t]) => `<li><span><span class="suave chico">${fecha(f)}</span> ${esc(t)}</span></li>`).join('') || '<li class="suave">Todavía nada.</li>';
+  $('#m-lista').innerHTML = C.esp.map(([q]) => `<option value="${esc(q)}">`).join('');
+  cierre();
+}
+function cierre() {
+  const rango = (rot, v, [a, b], u) => v === '' || v === null ? `<li>${rot}: previsto ${a} a ${b} ${u}; falta el dato real.</li>` : `<li>${rot}: previsto ${a} a ${b} ${u}, real <b>${n(+v, 2)} ${u}</b>. ${+v > b ? `Te pasaste un ${n((v - b) / b * 100, 0)} % del máximo.` : +v < a ? 'Quedó por debajo de lo previsto.' : 'Entró en lo previsto.'}</li>`;
+  $('#c-prev').innerHTML = C.horas ? rango('Horas', C.h, C.horas, 'h') + rango('Plata', C.p, C.usd, 'US$') : `<li>Horas reales: ${C.h === '' ? 'sin anotar' : n(+C.h) + ' h'}.</li><li>Plata real: ${C.p === '' ? 'sin anotar' : 'US$ ' + n(+C.p)}.</li>`;
+  const filas = C.esp.map(([q, v, u]) => { const m = C.med.filter((x) => igual(x[1], q)).at(-1); return { q, v, u, m: m && m[2], mu: m && m[3] }; });
+  $('#c-comp').innerHTML = filas.length ? '<ul>' + filas.map((f) => {
+    const t = f.m === undefined ? 'todavía sin medir.' : !igual(f.u, f.mu) ? `esperabas en ${esc(f.u)} y mediste en ${esc(f.mu)}: no se comparan.` : `esperabas ${n(f.v, 2)} ${esc(f.u)}, mediste ${n(f.m, 2)} ${esc(f.u)}. <b>${f.v === 0 ? 'Sin porcentaje, porque esperabas 0.' : `Diferencia: ${f.m > f.v ? '+' : ''}${n((f.m - f.v) / Math.abs(f.v) * 100, 0)} %`}</b>`;
+    return `<li>${esc(f.q)}: ${t}</li>`;
+  }).join('') + '</ul>' : '<p class="suave">Anotá algo que esperás y medilo.</p>';
+  const ok = filas.filter((f) => f.m !== undefined && igual(f.u, f.mu));
+  const g = $('#c-graf'), W = g.clientWidth || 300;
+  g.innerHTML = ok.length ? `<svg width="${W}" height="${ok.length * 74}" viewBox="0 0 ${W} ${ok.length * 74}" role="img" aria-label="Barras de esperado contra medido; los números están en la lista de arriba">${ok.map((f, i) => {
+    const max = Math.max(Math.abs(f.v), Math.abs(f.m)) || 1, y = i * 74, largo = (x) => Math.max(2, Math.abs(x) / max * (W - 150));
+    return `<text x="0" y="${y + 14}" style="font-weight:700">${esc(f.q.slice(0, 34))} (${esc(f.u)})</text>` +
+      [['Esperado', f.v, 'var(--fuerte)'], ['Medido', f.m, 'var(--c)']].map(([r, v, col], k) => `<text x="0" y="${y + 35 + k * 22}">${r}</text><rect x="72" y="${y + 23 + k * 22}" width="${largo(v)}" height="16" rx="3" style="fill:${col}"/><text x="${78 + largo(v)}" y="${y + 36 + k * 22}">${n(v, 2)}</text>`).join('');
+  }).join('')}</svg><p class="chico suave">Cada grupo tiene su propia escala.</p>` : '';
+}
+$('#f-esp').onsubmit = (e) => { e.preventDefault(); const q = $('#e-que').value.trim(), u = $('#e-uni').value.trim(); if (!q || !u) return; C.esp = C.esp.filter((x) => !igual(x[0], q)).concat([[q, +$('#e-val').value, u]]); e.target.reset(); pintarDatos(); voz('Agregado'); };
+$('#f-med').onsubmit = (e) => { e.preventDefault(); const q = $('#m-que').value.trim(), u = $('#m-uni').value.trim(); if (!q || !u) return; C.med.push([$('#m-fecha').value, q, +$('#m-val').value, u]); e.target.reset(); $('#m-fecha').value = HOY; pintarDatos(); voz('Medición agregada'); };
+$('#f-nota').onsubmit = (e) => { e.preventDefault(); const t = $('#n-txt').value.trim(); if (!t) return; C.notas.push([HOY, t]); e.target.reset(); pintarDatos(); voz('Anotación guardada'); };
+for (const [id, k] of [['c-horas', 'h'], ['c-plata', 'p'], ['c-dist', 'dist'], ['c-camb', 'camb']]) $('#' + id).oninput = (e) => { C[k] = e.target.value; cierre(); };
+$('#b-exportar').onclick = () => { $('#export-msg').textContent = 'En la app, acá se baja un archivo con tu cuaderno. En el prototipo no baja nada.'; };
+
+/* 5. Inventar */
+const PASOS_I = 6;
+let paso = 0;
+const MAT = [['Multímetro', 20, true], ['Placa ESP32', 9, true], ['Cables y protoboard', 5, true], ['Resistencias', 3, true], ['Sensor de temperatura', 4, false], ['Cargador USB', 6, false]];
+function materiales() {
+  $('#i-mat').innerHTML = MAT.map(([t, p, tengo], i) => `<label class="casilla"><input type="checkbox" data-m="${i}" ${tengo ? 'checked' : ''}><span>${esc(t)} · US$ ${n(p)}</span></label>`).join('');
+  $$('[data-m]').forEach((c) => c.onchange = () => { MAT[c.dataset.m][2] = c.checked; total(); });
+  total();
+}
+const costo = () => MAT.filter((m) => !m[2]).reduce((s, m) => s + m[1], 0);
+function total() { $('#i-total').innerHTML = `<b>A comprar: US$ ${n(costo())}</b> (lo que ya tenés no suma).`; }
+materiales();
+$('#i-agregar').onclick = () => { const t = $('#i-otro').value.trim(), p = +$('#i-precio').value; if (!t || p < 0) return $('#i-otro').focus(); MAT.push([t, p, false]); $('#i-otro').value = $('#i-precio').value = ''; materiales(); };
+const ALT = { '220': '220 V: no lo abras ni le conectes nada. Alternativa: medí desde afuera, con un medidor enchufable comprado armado o con sensores alimentados por USB.', litio: 'Litio suelto: puede prenderse fuego. Alternativa: pilas comunes o un cargador portátil comprado, con su protección.', volt: 'Más de 12 V: queda afuera. Alternativa: rediseñalo para 5 V (USB) o hasta 12 V, o probalo en un simulador.' };
+function riesgos() {
+  const r = $$('.i-riesgo:checked').map((c) => c.value);
+  $('#i-freno').hidden = !r.length;
+  $('#i-freno').innerHTML = r.length ? '<p><b>Frená acá.</b> Así no se arma.</p>' + r.map((x) => `<p>${ALT[x]}</p>`).join('') : '';
+  $('#i-sig').disabled = paso === 5 && r.length > 0;
+  return r.length;
+}
+$$('.i-riesgo').forEach((c) => c.onchange = () => { if (c.checked) $('#i-seguro').checked = false; riesgos(); });
+$('#i-seguro').onchange = () => { $('#i-error').hidden = true; };
+function pasoI(foco) {
+  $$('[data-paso]').forEach((f) => { f.hidden = +f.dataset.paso !== paso; });
+  $('#i-avance').textContent = `Paso ${paso + 1} de ${PASOS_I}`;
+  $('#i-barra').style.width = (paso + 1) / PASOS_I * 100 + '%';
+  $('#i-atras').disabled = paso === 0;
+  $('#i-sig').textContent = paso === 5 ? 'Terminar' : 'Siguiente →';
+  $('#i-error').hidden = true; $('#i-sig').disabled = false; riesgos();
+  if (foco) $(`[data-paso="${paso}"] textarea, [data-paso="${paso}"] input`)?.focus();
+}
+function falta() {
+  const v = (s) => $(s).value.trim();
+  if (paso === 0 && !v('#i-prob')) return 'Contá el problema.';
+  if (paso === 1 && (!v('#i-se') || !v('#i-medir'))) return 'Completá las dos cosas.';
+  if (paso === 2) { const ids = $$('.i-idea').map((x) => x.value.trim().toLowerCase()); if (ids.some((x) => !x)) return 'Faltan ideas: escribí las tres antes de elegir.'; if (new Set(ids).size < 3) return 'Hay dos ideas iguales.'; }
+  if (paso === 4 && (!v('#i-crit') || !v('#i-num') || !v('#i-uni'))) return 'Poné qué vas a medir, un número y la unidad.';
+  if (paso === 5 && !$('#i-seguro').checked) return 'Confirmá que anda con USB, pilas o hasta 12 V.';
+  return '';
+}
+$('#f-inv').onsubmit = (e) => {
+  e.preventDefault();
+  if (paso === 5 && riesgos()) return;
+  const f = falta();
+  if (f) { $('#i-error').textContent = f; $('#i-error').hidden = false; return; }
+  if (paso < 5) { paso++; return pasoI(true); }
+  const idea = $$('.i-idea')[+$('#i-elegida').value].value, crit = $('#i-crit').value, num = +$('#i-num').value, uni = $('#i-uni').value;
+  $('#f-inv').hidden = true; const d = $('#i-ficha'); d.hidden = false;
+  d.innerHTML = `<div class="carta"><h2>Ficha de tu proyecto</h2><h3>${esc(idea)}</h3><p><b>Problema:</b> ${esc($('#i-prob').value)}</p><p><b>Vas a medir:</b> ${esc($('#i-medir').value)}</p><p><b>Comprás:</b> ${MAT.filter((m) => !m[2]).map((m) => esc(m[0])).join(', ') || 'nada'} (US$ ${n(costo())}, ejemplo)</p><p><b>Funcionó si:</b> ${esc(crit)} llega a ${n(num, 2)} ${esc(uni)}</p><p><b>Seguridad:</b> USB, pilas o hasta 12 V.</p><div class="fila"><button type="button" class="btn marca" id="i-abrir">Abrir su cuaderno</button><button type="button" class="btn" id="i-volver">Corregir</button></div></div>`;
+  d.focus();
+  $('#i-volver').onclick = () => { d.hidden = true; $('#f-inv').hidden = false; paso = 0; pasoI(true); };
+  $('#i-abrir').onclick = () => { C = { titulo: idea, pasos: [], hechos: new Set(), horas: null, h: '', p: '', esp: [[crit, num, uni]], med: [], notas: [], dist: '', camb: '' }; pintarCuaderno(); ir('cuaderno'); };
+};
+$('#i-atras').onclick = () => { paso--; pasoI(true); };
+pasoI();
+
+/* 6. Herramienta */
+const MESES = ['ene 26','feb 26','mar 26','abr 26','may 26','jun 26','jul 26','ago 26','sep 26','oct 26','nov 26','dic 26'];
+const KWH = [210,195,188,175,180,230,260,245,190,410,185,200];
+const ejemplo = () => MESES.map((m, i) => [m, KWH[i]]);
+let datos = ejemplo(), unidad = 'kWh', origen = 'Datos de ejemplo: consumos de 12 facturas';
+const mediana = (v) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const prom = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+function analizar() {
+  $('#d-origen').textContent = origen;
+  const s = $('#d-salida');
+  if (!datos.length) { s.innerHTML = '<p class="nota">No hay datos. Cargá un mes o un archivo.</p>'; return; }
+  const u = esc(unidad), v = datos.map((d) => d[1]), med = mediana(v), pr = prom(v);
+  const raro = v.map((x) => v.length >= 5 && med !== 0 && Math.abs(x - med) > Math.abs(med) * 0.4);
+  const limpios = v.map((x, i) => [i, x]).filter(([i]) => !raro[i]);
+  let tend = 'Faltan datos', pend = 0;
+  if (limpios.length >= 3) {
+    const mx = prom(limpios.map((p) => p[0])), my = prom(limpios.map((p) => p[1]));
+    pend = limpios.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0) / limpios.reduce((a, [x]) => a + (x - mx) ** 2, 0);
+    const cambio = pend * (v.length - 1);
+    tend = Math.abs(cambio) < Math.abs(my) * 0.1 ? 'Estable' : cambio > 0 ? 'Sube' : 'Baja';
+  }
+  const raros = datos.filter((_, i) => raro[i]);
+  s.innerHTML = `<div class="carta"><h2>Gráfico (${u})</h2><div id="d-graf"></div><p class="chico suave">Línea de puntos: promedio. ⚠ marca un valor raro.</p></div>
+  <dl class="datos"><div><dt>Promedio</dt><dd>${n(pr)} ${u}</dd></div><div><dt>Mínimo</dt><dd>${n(Math.min(...v))} ${u}</dd></div><div><dt>Máximo</dt><dd>${n(Math.max(...v))} ${u}</dd></div><div><dt>Tendencia</dt><dd>${tend}</dd></div></dl>
+  <div class="carta"><h2>Valores raros</h2>${raros.length ? `<ul>${raros.map(([m, x]) => `<li>⚠ <b>${esc(m)}</b>: ${n(x)} ${u}, ${n(Math.abs(x - med) / Math.abs(med) * 100, 0)} % ${x > med ? 'arriba' : 'abajo'} del valor del medio (${n(med)}).</li>`).join('')}</ul>` : '<p>No hay ninguno.</p>'}<p class="chico suave">Se marca lo que se aleja más de un 40 % del valor del medio (la mediana), con 5 datos o más.</p></div>
+  <div class="carta"><h2>Conclusión</h2><p>En ${v.length} datos el promedio es ${n(pr)} ${u}. ${limpios.length >= 3 ? `Sin contar los raros, la serie ${tend === 'Estable' ? 'se mantiene parecida' : tend === 'Sube' ? `sube unos ${n(pend)} ${u} por dato` : `baja unos ${n(-pend)} ${u} por dato`}.` : 'Todavía es poco para ver una tendencia.'} ${raros.length ? `Antes de decidir nada, revisá ${raros.map((r) => esc(r[0])).join(' y ')}.` : ''}</p>
+  <h3>Lo que NO se puede concluir</h3><ul><li>Por qué subió o bajó: el número no dice la causa.</li><li>Que vaya a seguir igual.</li><li>Cuánto es por el clima: haría falta comparar con otro año.</li><li>Si los períodos no duran los mismos días, la comparación se tuerce.</li></ul></div>`;
+  grafico(v, raro, pr);
+}
+function grafico(v, raro, pr) {
+  const g = $('#d-graf'), W = g.clientWidth || 300, H = 220, izq = 44, abajo = 24;
+  const max = Math.max(0, ...v), min = Math.min(0, ...v), y = (x) => 20 + (max - x) / ((max - min) || 1) * (H - 20 - abajo);
+  const paso = (W - izq) / v.length, cada = Math.ceil(v.length / Math.max(1, Math.floor((W - izq) / 52)));
+  g.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Barras de los ${v.length} datos; promedio ${n(pr)} ${esc(unidad)}">
+  <text x="0" y="${y(max) + 4}">${n(max, 0)}</text><text x="0" y="${y(0) + 4}">0</text>
+  ${v.map((x, i) => `<rect x="${izq + i * paso + paso * .12}" y="${Math.min(y(x), y(0))}" width="${paso * .76}" height="${Math.abs(y(x) - y(0))}" style="fill:${raro[i] ? 'var(--aviso)' : 'var(--c)'}"><title>${esc(datos[i][0])}: ${n(x)}</title></rect>${raro[i] ? `<text x="${izq + i * paso + paso / 2}" y="${Math.min(y(x), y(0)) - 4}" text-anchor="middle">⚠</text>` : ''}${i % cada === 0 ? `<text x="${izq + i * paso + paso / 2}" y="${H - 6}" text-anchor="middle">${esc(datos[i][0].split(' ')[0].slice(0, 5))}</text>` : ''}`).join('')}
+  <line x1="${izq}" x2="${W}" y1="${y(pr)}" y2="${y(pr)}" style="stroke:var(--tinta);stroke-width:2;stroke-dasharray:4 4"/></svg>`;
+}
+function leer(texto, nombre) {
+  const res = []; let mal = 0;
+  for (const linea of texto.split(/\r?\n/).filter((l) => l.trim())) {
+    const c = linea.split(/;|\t/.test(linea) ? /;|\t/ : ',').map((x) => x.trim());
+    const t = (c.at(-1) || '').replace(',', '.'), x = Number(t);
+    if (c.length < 2 || t === '' || !Number.isFinite(x)) mal++; else res.push([c[0], x]);
+  }
+  if (!res.length) { $('#arch-msg').textContent = 'No encontré datos en ese archivo. Cada línea va como nombre;valor. No cambié nada.'; return; }
+  datos = res; unidad = 'unidades'; origen = 'Archivo: ' + nombre;
+  $('#arch-msg').textContent = `Leí ${res.length} datos.${mal ? ` Salteé ${mal} línea(s) sin número (puede ser el encabezado).` : ''}`;
+  analizar();
+}
+const abrir = (f) => { if (f) f.text().then((t) => leer(t, f.name)); };
+$('#archivo').onchange = (e) => { abrir(e.target.files[0]); e.target.value = ''; };
+const zona = $('#soltar');
+zona.ondragover = (e) => { e.preventDefault(); zona.classList.add('encima'); };
+zona.ondragleave = () => zona.classList.remove('encima');
+zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove('encima'); abrir(e.dataTransfer.files[0]); };
+window.ondragover = window.ondrop = (e) => e.preventDefault();
+$('#f-fac').onsubmit = (e) => {
+  e.preventDefault();
+  if (unidad !== 'kWh') { datos = []; unidad = 'kWh'; }
+  datos.push([$('#f-mes').value.trim() || '?', +$('#f-kwh').value]); origen = origen.startsWith('Datos de ejemplo') ? 'Ejemplo más lo que cargaste' : 'Lo que cargaste';
+  e.target.reset(); analizar(); voz('Mes agregado');
+};
+$('#d-vaciar').onclick = () => { datos = []; unidad = 'kWh'; origen = 'Lo que cargaste'; analizar(); };
+$('#d-ej').onclick = () => { datos = ejemplo(); unidad = 'kWh'; origen = 'Datos de ejemplo: consumos de 12 facturas'; $('#arch-msg').textContent = ''; analizar(); };
+function panel() {
+  const E = +$('#s-wh').value, H = +$('#s-h').value, D = +$('#s-d').value, f = +$('#s-t').value, out = $('#s-salida');
+  if (!(E > 0 && H > 0 && H <= 12 && D > 0)) { out.innerHTML = '<p class="nota mal">Poné números mayores que 0 (las horas de sol, hasta 12).</p>'; return; }
+  const W = E / (H * 0.7), B = E * D / (f * 0.9);
+  out.innerHTML = `<dl class="datos"><div><dt>Panel, como mínimo</dt><dd>${n(Math.ceil(W), 0)} W</dd></div><div><dt>Batería, como mínimo</dt><dd>${n(Math.ceil(B), 0)} Wh</dd></div></dl>
+  <div class="carta"><h2>La cuenta</h2><p><b>Panel</b> = consumo ÷ (horas de sol × 0,7)</p><p class="cuenta">${n(E)} ÷ (${n(H)} × 0,7) = ${n(W)} W</p><p><b>Batería</b> = consumo × días sin sol ÷ (parte que se usa × 0,9)</p><p class="cuenta">${n(E)} × ${n(D)} ÷ (${n(f, 2)} × 0,9) = ${n(B)} Wh</p><p>A 12 V son unos ${n(B / 12)} Ah.</p>
+  <h3>Supuestos</h3><ul><li>Del panel llega a usarse el 70 % (calor, polvo, cables, regulador).</li><li>La batería devuelve el 90 % y no se descarga del todo.</li><li>Las horas de sol cambian según el lugar y el mes: usá las del peor mes.</li><li>No calcula en cuánto tiempo se recarga después de los días nublados. Para eso hace falta más panel.</li><li>Batería comprada armada y con protección, y regulador de carga. Nada de celdas sueltas.</li></ul></div>`;
+}
+['#s-wh', '#s-h', '#s-d', '#s-t'].forEach((i) => $(i).oninput = panel);
+function solapa(p) {
+  $('#v-datos').hidden = p; $('#v-panel').hidden = !p;
+  for (const [id, on] of [['#t-datos', !p], ['#t-panel', p]]) { $(id).classList.toggle('marca', on); $(id).setAttribute('aria-pressed', on); }
+  if (!p) analizar();
+}
+$('#t-datos').onclick = () => solapa(false);
+$('#t-panel').onclick = () => solapa(true);
+panel();
+
+/* Navegación */
+$('#nav').innerHTML = PANTALLAS.map(([id, t]) => `<button type="button" data-ir="${id}">${t}</button>`).join('');
+const actual = () => PANTALLAS.some(([id]) => '#' + id === location.hash) ? location.hash.slice(1) : 'areas';
+function mostrar() {
+  const a = actual();
+  PANTALLAS.forEach(([id]) => { $('#s-' + id).hidden = id !== a; });
+  $$('[data-ir]').forEach((b) => b.dataset.ir === a ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (a === 'cuaderno') cierre();
+  if (a === 'herramienta' && !$('#v-datos').hidden) analizar();
+}
+function ir(id) { if (location.hash === '#' + id) mostrar(); else location.hash = id; window.scrollTo(0, 0); $('#app').focus({ preventScroll: true }); }
+$$('[data-ir]').forEach((b) => b.onclick = () => ir(b.dataset.ir));
+window.onhashchange = () => { mostrar(); window.scrollTo(0, 0); };
+let t; window.onresize = () => { clearTimeout(t); t = setTimeout(mostrar, 150); };
+pintarCuaderno();
+mostrar();
+</script>
+</body>
+</html>
