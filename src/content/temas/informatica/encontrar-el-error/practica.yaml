@@ -1,0 +1,153 @@
+tarjetas:
+  - id: t-primer-paso
+    frente: Te avisan que algo falla a veces. Antes de tocar el código, ¿qué tratás de conseguir?
+    dorso: Reproducirlo, idealmente con un caso chico que falle siempre.
+    fuente: mit-debug
+  - id: t-hipotesis
+    frente: ¿Qué tiene que cumplir una hipótesis sobre un error para servir?
+    dorso: Que exista un experimento cuyo resultado la pueda desmentir.
+    fuente: mit-debug
+  - id: t-una-cosa
+    frente: ¿Por qué conviene cambiar una sola cosa por experimento?
+    dorso: Porque si cambia el resultado sabés a qué se debió.
+    fuente: mit-debug
+  - id: t-traza
+    frente: En un traceback de Python, ¿qué línea leés primero?
+    dorso: La última, que trae el tipo de error y el mensaje.
+    fuente: py-errores
+  - id: t-pdb-n-s
+    frente: En pdb, ¿en qué se diferencian n y s sobre una línea que llama a una función?
+    dorso: n ejecuta la función entera y s se mete adentro.
+    fuente: py-pdb
+  - id: t-bt
+    frente: En gdb, ¿qué te muestra bt?
+    dorso: La pila de llamadas, con el cuadro donde se detuvo primero.
+    fuente: gdb
+  - id: t-bisect-idea
+    frente: ¿Qué necesitás para arrancar un git bisect?
+    dorso: Una versión que está mal y una anterior que estaba bien.
+    fuente: git-bisect
+  - id: t-regresion
+    frente: Arreglaste un error. ¿Qué dejás para que no vuelva sin que te enteres?
+    dorso: Una prueba con el caso que fallaba.
+    fuente: mit-debug
+
+ejercicios:
+  - id: e-bisect-1000
+    tipo: numerico
+    enunciado: Entre la versión buena y la mala hay 1024 cambios, y uno solo lo rompió. Con búsqueda por mitades, ¿cuántas versiones probás como máximo?
+    respuesta: 10
+    tolerancia: { absoluta: 0 }
+    unidad: ""
+    explicacion: |
+      Cada prueba deja la mitad de los candidatos: $1024 = 2^{10}$, así que con 10 pruebas queda uno.
+    erroresComunes:
+      - valor: 512
+        explicacion: Eso es el promedio de probar de a uno. Partiendo por la mitad son muchas menos.
+    fuente: git-bisect
+  - id: e-pasos-depurar
+    tipo: ordenar
+    enunciado: El total del reporte sale mal algunas veces. Ordená los pasos.
+    pasos:
+      - Conseguir los datos de un día que falla y ver el total mal en tu máquina.
+      - Recortar esos datos hasta la menor cantidad de líneas que todavía falla.
+      - Proponer qué tiene esa línea que el programa interpreta mal.
+      - Mirar el valor que el programa saca de esa línea para confirmar o descartar la idea.
+      - Cambiar la conversión y correr la prueba del caso que fallaba.
+    explicacion: Sin reproducir no hay qué recortar; con el caso chico la hipótesis sale sola, se comprueba y recién entonces se cambia el código.
+    fuente: mit-debug
+  - id: e-herramienta
+    tipo: emparejar
+    enunciado: Uní cada necesidad con la herramienta más directa.
+    pares:
+      - { izquierda: Saber en qué versión del código apareció el problema, derecha: git bisect }
+      - { izquierda: Frenar un programa en Python y preguntar valores, derecha: pdb }
+      - { izquierda: Ver la pila de un programa en C que se cayó, derecha: gdb }
+      - { izquierda: "Dejar mensajes que se prenden y apagan según el nivel", derecha: logging }
+      - { izquierda: "Que el programa en C avise solo de un acceso fuera de rango", derecha: -fsanitize=address }
+    explicacion: git bisect recorre la historia; pdb y gdb frenan la ejecución; logging deja registro; el sanitizer instrumenta el programa.
+    fuente: mit-debug
+  - id: e-se-arreglo-solo
+    tipo: verdadero-falso
+    enunciado: Si agregaste un print y el error dejó de aparecer, el error quedó resuelto.
+    respuesta: false
+    justificacion: El print cambia los tiempos y puede esconder una condición de carrera. Sin causa explicada, el error sigue ahí.
+    fuente: mit-concur
+  - id: e-traza-que-linea
+    tipo: opcion-multiple
+    enunciado: Un traceback pasa por tu archivo main.py, después por tu total.py y termina dentro de una biblioteca con un ValueError sobre un texto. ¿Por dónde empezás?
+    opciones:
+      - texto: Por el mensaje y por la última línea de total.py que aparece en la traza
+        correcta: true
+        explicacion: El mensaje dice qué dato molestó y esa línea es la tuya que lo mandó.
+      - texto: Por el código de la biblioteca
+        explicacion: Puede tener errores, pero es mucho más probable que le hayas pasado algo que no esperaba.
+      - texto: Por la primera línea de main.py
+        explicacion: Es donde empezó el recorrido, lejos del dato que falló.
+      - texto: Reinstalando Python
+        explicacion: El intérprete es de los últimos sospechosos.
+    fuente: py-errores
+
+problemas:
+  - id: p-bisect-propio
+    enunciado: En un repo de práctica hacé 12 commits y metele un error en uno sin mirar cuál (pedile a otra persona o elegilo con un número al azar). Escribí la prueba y encontralo con git bisect run.
+    fuente: git-bisect
+    ubicacion: Bisect run
+    dificultad: intermedio
+  - id: p-diario-de-error
+    enunciado: La próxima vez que algo falle, anotá antes de cada cambio tu hipótesis y qué resultado esperás. Al terminar, contá cuántas hipótesis se cayeron y cuál fue la causa.
+    fuente: mit-debug
+    ubicacion: Understand the Location and Cause of the Bug
+    dificultad: basico
+
+trivia:
+  - id: q-ocho-tramos
+    pregunta: Hay una falla en uno de 16 tramos en serie. Probando por la mitad, ¿cuántas pruebas alcanzan?
+    opciones:
+      - { texto: "4", correcta: true }
+      - { texto: "8" }
+      - { texto: "15" }
+      - { texto: "2" }
+    explicacion: Cada prueba parte en dos lo que queda, de 16 a 8, 4, 2 y 1.
+    dificultad: basico
+    fuente: mit-debug
+  - id: q-nivel-log
+    pregunta: Sin configurar nada, ¿qué hace logging.debug("x") en Python?
+    opciones:
+      - { texto: No muestra nada, correcta: true }
+      - { texto: Muestra el mensaje en la salida de errores }
+      - { texto: Muestra el mensaje en la salida estándar }
+      - { texto: Lanza una excepción }
+    explicacion: El nivel por defecto es WARNING, y DEBUG queda por debajo.
+    dificultad: basico
+    fuente: py-logging
+  - id: q-bisect-125
+    pregunta: En git bisect run, ¿qué código de salida usa la prueba para decir que una versión no se puede probar?
+    opciones:
+      - { texto: "125", correcta: true }
+      - { texto: "0" }
+      - { texto: "1" }
+      - { texto: "255" }
+    explicacion: 0 es buena, 125 saltea la versión y los otros de 1 a 127 la marcan mala.
+    dificultad: avanzado
+    fuente: git-bisect
+  - id: q-cuadro-cero
+    pregunta: En la traza de gdb, ¿qué es el cuadro 0?
+    opciones:
+      - { texto: La función que se estaba ejecutando al detenerse, correcta: true }
+      - { texto: La función main }
+      - { texto: La primera función que se llamó }
+      - { texto: La biblioteca del sistema }
+    explicacion: La traza va del cuadro actual hacia quienes lo llamaron.
+    dificultad: intermedio
+    fuente: gdb
+  - id: q-achicar
+    pregunta: ¿Para qué sirve achicar el caso que falla antes de mirar el código?
+    opciones:
+      - { texto: Para que queden menos cosas que puedan ser la causa, correcta: true }
+      - { texto: Para que el programa corra sin errores }
+      - { texto: Para no tener que escribir una prueba }
+      - { texto: Para que el compilador optimice mejor }
+    explicacion: Con pocas líneas de entrada hay pocos caminos posibles, y el mismo caso después sirve de prueba.
+    dificultad: basico
+    fuente: mit-debug

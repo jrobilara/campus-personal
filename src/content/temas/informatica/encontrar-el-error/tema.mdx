@@ -1,0 +1,277 @@
+---
+titulo: "Encontrar el error: depurar con método"
+area: informatica
+orden: 14
+resumen: El total da mal solo algunos días. Reproducir, achicar, probar una hipótesis por vez y partir por la mitad, con pdb, gdb, logging y git bisect.
+materias: []
+prerrequisitos: [informatica/del-problema-al-programa]
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mit-debug
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 11: Debugging"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/11-debugging/
+    edicion: Spring 2016
+    academica: true
+  - id: mit-concur
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 19: Concurrency"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/19-concurrency/
+    edicion: Spring 2016
+    ubicacion: "Concurrency is Hard to Test and Debug"
+    academica: true
+  - id: py-errores
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "Tutorial, 8: Errors and Exceptions"
+    url: https://docs.python.org/3.12/tutorial/errors.html
+    edicion: Python 3.12
+  - id: py-pdb
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "pdb: The Python Debugger"
+    url: https://docs.python.org/3.12/library/pdb.html
+    edicion: Python 3.12
+  - id: py-logging
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: Logging HOWTO
+    url: https://docs.python.org/3.12/howto/logging.html
+    edicion: Python 3.12
+  - id: gdb
+    tipo: doc-oficial
+    autor: GNU
+    titulo: "Debugging with GDB: Backtraces"
+    url: https://sourceware.org/gdb/current/onlinedocs/gdb.html/Backtrace.html
+  - id: gcc-san
+    tipo: doc-oficial
+    autor: GNU
+    titulo: "GCC: Program Instrumentation Options"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Instrumentation-Options.html
+    edicion: GCC 13.3
+  - id: git-bisect
+    tipo: doc-oficial
+    autor: Proyecto Git
+    titulo: git-bisect, página de manual
+    url: https://git-scm.com/docs/git-bisect
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Los sábados no cierra la caja">
+
+Un programa suma las ventas que exporta el sistema del local. De lunes a viernes el total coincide con la caja. El sábado da varios miles de menos. Nadie tocó el programa en meses.
+
+¿Por dónde empezás? Releer el código de arriba abajo hasta que "salte algo" es la opción más lenta.
+
+</CasoReal>
+
+<Intuicion>
+
+Depurar (*debugging*) es hacer ciencia en chico: mirás los datos, proponés una explicación, hacés un experimento que la pueda **desmentir** y repetís<Cita f="mit-debug" loc="Understand the Location and Cause of the Bug" />. El orden que más ahorra:
+
+1. **Reproducir**: conseguir que falle cuando vos querés.
+2. **Achicar** el caso hasta que sea ridículamente chico<Cita f="mit-debug" loc="Reproduce the Bug" />.
+3. **Una hipótesis por vez**, que se pueda refutar.
+4. **Partir por la mitad** lo que queda sospechoso.
+5. Arreglar la causa y dejar una prueba.
+
+"Los sábados" no es la causa: es una pista. ¿Qué tienen los datos del sábado que no tienen los del lunes? Ahí va la hipótesis, no en el almanaque.
+
+<Analogia titulo="La guirnalda de luces en serie">
+
+Si se apagó toda la tira, no cambiás los focos de a uno desde la punta. Probás por el medio: eso descarta la mitad de una sola vez, y repetís con la mitad que queda.
+
+</Analogia>
+
+<SimGrafo
+  grafo="cadena-red"
+  modo="buscar-falla"
+  consigna="Hay una falla en uno de los 8 tramos. Encontrala primero probando equipo por equipo desde la PC, y con una falla nueva usando 'Probar en la mitad'. Compará cuántas pruebas te llevó."
+  titulo="Partir por la mitad"
+/>
+
+Con 8 tramos, la mitad lo resuelve en 3 pruebas. Vale para cualquier cosa ordenada: datos, etapas de un programa o versiones del código<Cita f="mit-debug" loc="Bug localization by binary search" />.
+
+<Ojo titulo="Tres cambios juntos no son un arreglo">
+
+Si cambiás tres cosas y ahora anda, no sabés cuál fue, ni si una de las otras dos rompió algo. Cambiá una, probá y, si no sirvió, **deshacela**.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Reproducir y achicar
+
+El total del programa (recortado a lo que importa):
+
+```python
+def total(lineas):
+    suma = 0.0
+    for linea in lineas:
+        hora, importe = linea.split(";")
+        suma += float(importe.replace(",", "."))
+    return suma
+
+LUNES = ["09:10;850,50", "11:05;320", "17:40;99,50"]
+SABADO = ["10:00;850,50", "12:30;1.250", "18:15;320"]
+print("lunes ", total(LUNES))
+print("sábado", total(SABADO))
+```
+
+```
+lunes  1270.0
+sábado 1171.75
+```
+
+El sábado debería dar 2420,50. Partiendo los datos queda una sola línea que falla: `12:30;1.250`. Los días con ventas de mil o más, el sistema escribe el punto de los miles, y `float` lo lee como decimal: 1,25.
+
+### Leer el mensaje, de abajo para arriba
+
+Si el mismo día aparece `1.250,00`, el programa no miente: se cae.
+
+```
+Traceback (most recent call last):
+  File "roto.py", line 3, in <module>
+    print(total(["12:30;1.250,00"]))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "total.py", line 5, in total
+    suma += float(importe.replace(",", "."))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '1.250.00'
+```
+
+(Rutas recortadas.) La **última línea** dice qué pasó; arriba está el camino de llamadas, la traza (*traceback*), con la más reciente al final<Cita f="py-errores" loc="§8.2" />. Leé primero el tipo y el mensaje, después buscá hacia arriba la última línea que sea código tuyo.
+
+### Mirar adentro: print, logging y depurador
+
+Un `print` alcanza para una duda puntual. Si el mensaje va a quedar, usá `logging`: tiene niveles y por defecto solo muestra de `WARNING` para arriba, así que los de `debug` se prenden y apagan sin borrar nada<Cita f="py-logging" />.
+
+```python
+import logging
+logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
+
+for importe in ["850,50", "1.250", "320"]:
+    valor = float(importe.replace(",", "."))
+    logging.debug("texto=%r valor=%r", importe, valor)
+```
+
+```
+DEBUG texto='850,50' valor=850.5
+DEBUG texto='1.250' valor=1.25
+DEBUG texto='320' valor=320.0
+```
+
+El **depurador** (*debugger*) frena el programa y te deja preguntar. En Python es `pdb`: `python3 -m pdb total.py`, o `breakpoint()` en el código. Con `b` ponés un punto de parada (puede tener condición), `c` sigue, `p` muestra un valor, `n` avanza una línea, `s` entra en la función y `w` muestra la pila<Cita f="py-pdb" />. Para frenar solo en la línea rara:
+
+```
+(Pdb) b total.py:5, "." in importe
+(Pdb) c
+(Pdb) p importe
+'1.250'
+(Pdb) p importe.replace(",", ".")
+'1.250'
+```
+
+En C, lo mismo lo hace `gdb`. Este programa divide por la cantidad de ventas y hay un día sin ninguna:
+
+```c
+#include <stdio.h>
+
+static int promedio(const int *v, int n) {
+    int suma = 0;
+    for (int i = 0; i < n; i++)
+        suma += v[i];
+    return suma / n;
+}
+
+int main(void) {
+    int ventas[] = {10, 20, 30};
+    printf("%d\n", promedio(ventas, 3));
+    printf("%d\n", promedio(ventas, 0));
+}
+```
+
+Compilado con `gcc -Wall -Wextra -g` y corrido con `gdb ./promedio`, `run` se detiene en el problema y `bt` muestra la pila, con el cuadro 0 donde se cortó<Cita f="gdb" />:
+
+```
+Program received signal SIGFPE, Arithmetic exception.
+(gdb) bt
+#0  0x00005555555551b1 in promedio (v=0x7fffffffd4fc, n=0) at promedio.c:7
+#1  0x000055555555521e in main () at promedio.c:13
+```
+
+Las direcciones cambian de máquina a máquina. Con `-fsanitize=address,undefined` el programa además avisa solo: `runtime error: division by zero`, con archivo y línea<Cita f="gcc-san" />.
+
+### Cuando mirar cambia el resultado
+
+Dos hilos suman un millón de veces cada uno sobre la misma variable, sin turnarse:
+
+```c
+#include <pthread.h>
+#include <stdio.h>
+
+static long total = 0;
+
+static void *sumar(void *arg) {
+    (void)arg;
+    for (int i = 0; i < 1000000; i++)
+        total++;                     /* dos hilos escriben sin turnarse */
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&a, NULL, sumar, NULL);
+    pthread_create(&b, NULL, sumar, NULL);
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("%ld\n", total);
+}
+```
+
+Con `gcc -pthread -O0`, cinco corridas dieron 1143389, 1425270, 2000000, 1614385 y 1460040. Con `-O2`, cinco veces 2000000. El error sigue ahí: cambió cómo se compila y con eso, los tiempos. A los errores que desaparecen o cambian al mirarlos, o al agregar un `print`, se les dice *heisenbugs*<Cita f="mit-concur" />. Que un arreglo "parezca" haber funcionado no alcanza: tenés que poder explicar la causa (acá, falta un candado, *mutex*).
+
+### Partir la historia: git bisect
+
+"Antes andaba" es un regalo: hay una versión buena y una mala, y algún cambio en el medio. `git bisect` va probando la del medio y descarta la mitad cada vez<Cita f="git-bisect" />. Con un repo de juguete de 16 versiones y una prueba que sale con 0 si el total está bien:
+
+```
+git bisect start HEAD HEAD~15     # HEAD está mal, 15 atrás estaba bien
+git bisect run python3 probar.py
+```
+
+```
+aaf8f22... is the first bad commit
+    versión 11: simplifica la conversión
+```
+
+Probó 4 versiones. La prueba tiene que salir con 0 si está bien, con 125 si esa versión no se puede probar y con otro código entre 1 y 127 si está mal. Al terminar, `git bisect reset`<Cita f="git-bisect" />.
+
+### Arreglar la causa y dejar la prueba
+
+Parche de síntoma: "si el total da raro, avisar". La causa es que el formato trae puntos de miles:
+
+```python
+suma += float(importe.replace(".", "").replace(",", "."))
+```
+
+Esto vale **si el sistema nunca usa el punto como decimal**; confirmalo en la exportación. Y el caso que falló queda como prueba para siempre<Cita f="mit-debug" loc="Fix the Bug" />:
+
+```python
+assert total(["12:30;1.250"]) == 1250
+```
+
+Antes del arreglo esa línea daba `AssertionError`. Después, pasa. Buscá además el mismo error en otros lugares del programa.
+
+<Profundizar titulo="¿Y si la culpa es del compilador?">
+
+Puede pasar, pero es lo último que hay que sospechar: tu código de ayer es mucho más probable que el compilador, el intérprete, el sistema o el hardware<Cita f="mit-debug" loc="Prioritize your hypotheses" />. Antes, comprobá que estás ejecutando la versión que creés (archivo correcto, recompilado, entorno correcto). Si "el compilador rompe mi programa al optimizar", la sospecha principal es un comportamiento indefinido tuyo.
+
+</Profundizar>
+
+</Formal>
