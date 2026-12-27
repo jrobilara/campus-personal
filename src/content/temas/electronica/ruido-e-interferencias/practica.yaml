@@ -1,0 +1,203 @@
+tarjetas:
+  - id: t-tres-partes
+    frente: ¿Qué tres cosas tiene que haber para que exista una interferencia?
+    dorso: Una fuente, un camino y una víctima. Cortar cualquiera la elimina.
+  - id: t-impedancia-comun
+    frente: El cero de tu sensor sube cuando anda el motor. ¿Qué camino sospechás primero?
+    dorso: Impedancia común, porque la corriente del motor vuelve por un cable de masa que el sensor también usa.
+    fuente: ti-masa
+  - id: t-area-lazo
+    frente: ¿Qué se achica para que una corriente vecina te induzca menos tensión?
+    dorso: El área del lazo que forman la señal y su retorno.
+    fuente: polimi
+  - id: t-trenzado
+    frente: ¿Por qué trenzar un par reduce el acople magnético?
+    dorso: Porque el lazo se invierte en cada medio giro y las tensiones inducidas se restan.
+    fuente: nasa-blindaje
+  - id: t-blindaje-una-punta
+    frente: Un blindaje conectado en una sola punta, ¿qué acople frena y cuál casi no?
+    dorso: Frena el capacitivo; contra el inductivo hace casi nada.
+    fuente: nasa-blindaje
+  - id: t-desacople
+    frente: ¿Dónde va el capacitor de desacople y por qué ahí?
+    dorso: Pegado a las patas de alimentación, para entregar la corriente rápida sin el cable en el medio.
+    fuente: microchip-desacople
+  - id: t-promedio-limite
+    frente: ¿Qué error no te saca promediar mil lecturas?
+    dorso: Un corrimiento constante, porque está igual en las mil.
+  - id: t-piso
+    frente: Sacaste toda interferencia y la señal sigue temblando un poco. ¿Qué piso físico hay?
+    dorso: El ruido térmico de las resistencias, que crece con la resistencia, la temperatura y el ancho de banda.
+    fuente: mit-ruido
+
+ejercicios:
+  - id: e-caida-masa
+    tipo: numerico
+    enunciado: Un motor de 1,5 A vuelve a la fuente por un tramo de masa de 0,08 Ω que también usa tu sensor. ¿Cuántos mV se corre el cero del sensor?
+    respuesta: 120
+    tolerancia: { absoluta: 1 }
+    unidad: mV
+    explicacion: "$V = I \\cdot R = 1{,}5 \\times 0{,}08 = 0{,}12$ V = 120 mV."
+    erroresComunes:
+      - valor: 0.12
+        explicacion: Ese es el valor en volts; se pedía en mV.
+    fuente: ti-masa
+  - id: e-lambda-veinte
+    tipo: numerico
+    enunciado: Con λ = c/f y c = 300 000 000 m/s, ¿hasta qué largo llamarías "corto" (λ/20) a un cable frente a una molestia de 3 MHz? Respondé en metros.
+    respuesta: 5
+    tolerancia: { absoluta: 0.1 }
+    unidad: m
+    explicacion: "λ = 3·10⁸ / 3·10⁶ = 100 m, y 100/20 = 5 m."
+    erroresComunes:
+      - valor: 100
+        explicacion: Esa es la longitud de onda entera; faltó dividir por 20.
+    fuente: nasa-blindaje
+  - id: e-orden-metodo
+    tipo: ordenar
+    enunciado: Ordená los pasos para probar UNA sospecha sobre el ruido.
+    pasos:
+      - Hacer que la falla aparezca a pedido y medirla como punto de partida.
+      - Cambiar una sola cosa del montaje.
+      - Medir igual que al principio y anotar el resultado al lado.
+      - Deshacer el cambio y comprobar que la falla vuelve como al principio.
+    explicacion: Sin punto de partida no hay con qué comparar, y la vuelta atrás comprueba que la mejora salió de ese cambio.
+  - id: e-parejas-caminos
+    tipo: emparejar
+    enunciado: Uní cada síntoma con el camino que más sugiere.
+    pares:
+      - { izquierda: "La lectura se corre en proporción a la corriente de la bomba, con quien comparte el cable negro", derecha: Impedancia común }
+      - { izquierda: "La molestia cambia al girar o achicar el lazo que forman los cables de la señal", derecha: Acople inductivo }
+      - { izquierda: "Una entrada de impedancia muy alta se altera al acercarle un cable con tensión que cambia, sin corriente", derecha: Acople capacitivo }
+    distractores: [Ruido térmico]
+    explicacion: Impedancia común sigue a la corriente compartida; el inductivo, al área del lazo; el capacitivo, a la tensión que cambia cerca. El ruido térmico no depende de lo que hagan los vecinos.
+    fuente: polimi
+  - id: e-blindaje-motor
+    tipo: opcion-multiple
+    enunciado: Pusiste cable blindado al sensor, con la malla conectada en una punta, y el salto al arrancar el motor sigue igual. ¿Qué es lo más razonable?
+    opciones:
+      - texto: Revisar por dónde vuelve la corriente del motor y separar su retorno
+        correcta: true
+        explicacion: Si la causa es una impedancia común, entra por el cable de masa y ningún blindaje la toca.
+      - texto: Comprar un cable con malla más gruesa
+        explicacion: Cambia poco si todavía no sabés por dónde entra.
+      - texto: Conectar la malla a la masa del motor
+        explicacion: Le mete a la malla justo la corriente sucia, pegada a la señal.
+      - texto: Concluir que el sensor está fallado
+        explicacion: Con el motor quieto mide bien.
+    fuente: polimi
+
+casos:
+  - id: c-bomba-reinicia
+    titulo: La placa se reinicia con la bomba
+    rol: Armaste el riego y lo tenés en la mesa.
+    contexto: La placa y la bomba de 6 V salen del mismo portapilas. Al arrancar la bomba, la lectura salta y a veces la placa se reinicia.
+    inicio: arranque
+    nodos:
+      - id: arranque
+        tipo: decision
+        texto: ¿Qué hacés primero?
+        opciones:
+          - texto: Mido la alimentación de la placa y anoto lecturas con la bomba quieta y andando.
+            va: separar
+            consecuencia: Ves que la alimentación se hunde al arrancar el motor y tenés un punto de partida.
+          - texto: Pongo cable blindado, un capacitor, promedio y otra librería, todo junto.
+            va: final-regular
+            consecuencia: Mejora algo, pero no sabés cuál de los cuatro cambios fue.
+      - id: separar
+        tipo: decision
+        texto: ¿Qué cambio probás?
+        opciones:
+          - texto: La bomba con su propia fuente, con las dos masas unidas en un punto, y su diodo puesto.
+            va: final-bien
+            consecuencia: Se acaban los reinicios y los saltos quedan chicos.
+          - texto: Agrego un promedio de 200 lecturas en el programa.
+            va: final-mal
+            consecuencia: El número se ve más quieto, pero la placa se sigue reiniciando.
+      - id: final-bien
+        tipo: desenlace
+        resultado: bien
+        texto: Encontraste el camino. Lo que queda de ruido lo atacás después, de a un cambio.
+      - id: final-regular
+        tipo: desenlace
+        resultado: regular
+        texto: Anda hoy. Cuando vuelva a fallar no vas a saber qué pieza importaba.
+      - id: final-mal
+        tipo: desenlace
+        resultado: mal
+        texto: Escondiste el síntoma. El riego se reinicia a mitad de ciclo.
+    leccion: Primero un punto de partida, después un cambio por vez. El software no arregla una alimentación que se cae.
+
+problemas:
+  - id: p-medir-pieza
+    enunciado: "Con tu multímetro y tu placa, dejá una entrada analógica al aire, después a masa y después con 10 kΩ a masa, con 1000 lecturas en cada caso. Compará mínimo, máximo y dispersión, y explicá la diferencia con los caminos del tema."
+    fuente: polimi
+    ubicacion: "acople capacitivo e inductivo"
+    dificultad: basico
+  - id: p-cable-largo
+    enunciado: "Poné 1 m de cable entre un divisor resistivo y tu placa, junto al cable de un motor de 6 V con su propia fuente. Medí la dispersión con el par sin trenzar, trenzado con su masa y alejado 20 cm. Antes de medir, anotá cuál esperás que gane."
+    fuente: nasa-blindaje
+    ubicacion: "§III, cableado y retornos"
+    dificultad: intermedio
+
+trivia:
+  - id: q-camino-corriente
+    pregunta: ¿Qué acople depende del área del lazo que forman la señal y su retorno?
+    opciones:
+      - { texto: El inductivo, correcta: true }
+      - { texto: El ruido térmico }
+      - { texto: El rebote de contactos }
+      - { texto: La resolución del conversor }
+    explicacion: Un campo magnético que cambia induce más tensión cuanto más área encierra el lazo.
+    dificultad: basico
+    fuente: polimi
+  - id: q-desacople
+    pregunta: ¿Qué valor típico de capacitor de desacople pide un microcontrolador junto a sus patas?
+    opciones:
+      - { texto: 100 nF cerámico, correcta: true }
+      - { texto: 100 pF cerámico }
+      - { texto: 1000 µF electrolítico }
+      - { texto: 1 F de supercapacitor }
+    explicacion: La hoja de datos recomienda 0,1 µF (100 nF) cerámico, lo más cerca posible.
+    dificultad: basico
+    fuente: microchip-desacople
+  - id: q-blindaje-dos
+    pregunta: ¿Qué gana un blindaje conectado en las dos puntas respecto de una sola?
+    opciones:
+      - { texto: Frena también el acople magnético, correcta: true }
+      - { texto: Elimina cualquier lazo de masa }
+      - { texto: Sube la resolución del conversor }
+      - { texto: Baja el ruido térmico del sensor }
+    explicacion: Con las dos puntas circula por la malla una corriente que se opone al campo. El precio posible es un lazo de masa a baja frecuencia.
+    dificultad: intermedio
+    fuente: nasa-blindaje
+  - id: q-rebote
+    pregunta: Apretás un pulsador una vez y tu programa cuenta tres. ¿Cuál es la solución habitual?
+    opciones:
+      - { texto: Ignorar cambios durante un tiempo mínimo, correcta: true }
+      - { texto: Blindar el cable del pulsador }
+      - { texto: Promediar el pin analógico durante un segundo entero }
+      - { texto: Subir la velocidad del puerto serie }
+    explicacion: El contacto rebota al cerrarse. Se espera un tiempo antes de aceptar el cambio; el promedio de un segundo perdería pulsaciones.
+    dificultad: basico
+    fuente: arduino-rebote
+  - id: q-termico
+    pregunta: ¿Qué cambio baja el ruido térmico de una resistencia?
+    opciones:
+      - { texto: Medir con menos ancho de banda, correcta: true }
+      - { texto: Trenzar sus patas }
+      - { texto: Blindarla con malla }
+      - { texto: Subir su valor }
+    explicacion: La tensión de ruido es la raíz de 4kTRB, así que baja con menos temperatura, resistencia o ancho de banda.
+    dificultad: avanzado
+    fuente: mit-ruido
+  - id: q-pullup
+    pregunta: ¿Para qué sirve el pull-up en la entrada de un pulsador?
+    opciones:
+      - { texto: Para fijar el nivel cuando el pulsador está abierto, correcta: true }
+      - { texto: Para eliminar el rebote }
+      - { texto: Para limitar la corriente de un LED }
+      - { texto: Para filtrar la frecuencia de red del transformador }
+    explicacion: Sin él la entrada queda al aire y lee cualquier cosa. El rebote se trata aparte.
+    dificultad: basico
+    fuente: atmega328p

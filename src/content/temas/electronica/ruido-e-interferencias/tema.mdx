@@ -1,0 +1,191 @@
+---
+titulo: "Ruido e interferencias: por qué tu circuito ve fantasmas"
+area: electronica
+orden: 19
+resumen: De dónde sale lo que ensucia una medición, por qué camino entra y cómo encontrarlo cambiando una cosa por vez, con retornos, blindajes, desacople, filtros y el piso que no se puede bajar.
+materias:
+  - carrera: ing-electronica
+    codigo: "E23"
+    nombre: Medidas Electrónicas I
+  - carrera: ing-electronica
+    codigo: "E33"
+    nombre: Tecnología Electrónica
+prerrequisitos:
+  - electronica/medir-y-diagnosticar
+  - electronica/capacitores-rc-y-rl
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: polimi
+    tipo: curso-abierto
+    autor: Alessandro Spinelli, Politecnico di Milano
+    titulo: "Interferences (diapositivas de la materia Elettronica)"
+    url: https://spinelli.faculty.polimi.it/class/ele/slides/A6.pdf
+    ubicacion: "acoples capacitivo e inductivo, masa, blindajes y campo cercano y lejano"
+    academica: true
+  - id: openstax-mutua
+    tipo: libro
+    autor: "OpenStax (Ling, Sanny, Moebs y otros)"
+    titulo: "University Physics Volume 2"
+    edicion: "OpenStax (versión web libre)"
+    editorial: OpenStax
+    ubicacion: "§14.1, Mutual Inductance"
+    url: https://openstax.org/books/university-physics-volume-2/pages/14-1-mutual-inductance
+  - id: mit-ruido
+    tipo: curso-abierto
+    autor: MIT, curso 6.101
+    titulo: "Lecture 14: Noise (diapositivas)"
+    edicion: "primavera 2020"
+    url: https://web.mit.edu/6.101/www/s2020/handouts/L14_4.pdf
+    ubicacion: "Noise vs Interference, Johnson Noise y Eliminating Noise"
+    academica: true
+  - id: nasa-blindaje
+    tipo: articulo
+    autor: Arthur T. Bradley, Richard J. Hare y Manisha Singh
+    titulo: "Bulk Current Injection Testing of Cable Noise Reduction Techniques, 50 kHz to 400 MHz"
+    edicion: "NASA Langley Research Center, 2009 (NASA Technical Reports Server)"
+    url: https://ntrs.nasa.gov/citations/20090030527
+    ubicacion: "§III (retorno y par trenzado), §IV (conexión del blindaje) y §V (referencia única)"
+  - id: ti-masa
+    tipo: doc-oficial
+    autor: Texas Instruments
+    titulo: "Grounding in mixed-signal systems demystified, Part 1"
+    edicion: "Analog Applications Journal, 1Q 2013"
+    url: https://www.ti.com/lit/an/slyt499/slyt499.pdf
+    ubicacion: "Introduction"
+  - id: microchip-desacople
+    tipo: doc-oficial
+    autor: Microchip
+    titulo: "PIC16(L)F18425/45, hoja de datos: capacitores de desacople"
+    url: https://onlinedocs.microchip.com/oxy/GUID-1D0144A3-6E9C-49D4-850F-2F7000F00CDF-en-US-8/GUID-71E742B2-6F76-4E03-8CBC-F4DB94ED0311.html
+    ubicacion: "§2.2.1, Decoupling Capacitors"
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    edicion: 7810D, 01/2015
+    ubicacion: "DC Characteristics, resistencia de pull-up (RPU)"
+  - id: arduino-rebote
+    tipo: doc-oficial
+    autor: Arduino
+    titulo: "Debounce (ejemplo oficial, código fuente)"
+    url: https://github.com/arduino/arduino-examples/blob/main/examples/02.Digital/Debounce/Debounce.ino
+    ubicacion: "comentario inicial"
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="El sensor anda perfecto hasta que arranca el motor">
+
+Armaste un riego en la protoboard: un sensor de humedad, una placa y una bombita de 6 V. Con la bomba quieta, el número es estable: 512, 513, 512. Arranca la bomba y salta: 540, 470, 610. A veces la placa se reinicia.
+
+La tierra no cambió. El código tampoco. Lo primero que se te ocurre es "promedio más lecturas". Lo segundo, "le pongo un cable blindado".
+
+Cualquiera de las dos puede andar o no hacer nada. ¿Por dónde entra eso que no es humedad?
+
+</CasoReal>
+
+<Intuicion>
+
+Toda interferencia tiene tres partes: una **fuente** que la genera, un **camino** por el que viaja y una **víctima** que la sufre. En el riego la fuente es el motor, la víctima es la entrada del sensor y lo que no sabés es el camino. Si cortás cualquiera de las tres, el problema desaparece.
+
+Conviene separar dos cosas. **Interferencia** es lo que te mete otro aparato: la red, un celular, un cargador. **Ruido**, en sentido estricto, es lo que el propio circuito genera aunque no haya nada alrededor<Cita f="mit-ruido" loc="Noise vs Interference" />. La primera se puede sacar. El segundo es un piso.
+
+<Analogia titulo="El ruido en una videollamada">
+
+Te escuchan un taladro. Podés pedirle al vecino que pare (atacar la fuente), cerrar la puerta (cortar el camino) o hablar pegado al micrófono (hacer más fuerte la señal en la víctima). Subir el volumen de todo no sirve: sube el taladro también.
+
+</Analogia>
+
+Los caminos son cuatro, y cada uno se reconoce por algo distinto:
+
+| Camino | Cómo pasa | Qué lo delata |
+|---|---|---|
+| Impedancia común | Dos circuitos comparten un tramo de cable | Depende de cuánta corriente toma el otro |
+| Capacitivo | Una tensión que cambia empuja carga a un cable vecino | Depende de la distancia y de la impedancia de la víctima |
+| Inductivo | Una corriente que cambia induce tensión en un lazo | Depende del área del lazo y de su orientación |
+| Radiado | Una antena lejana (a propósito o no) | Aparece sin cables de por medio |
+
+Contra lo que ya entró mezclado tenés el filtro:
+
+<SimTransitorio
+  modo="filtro"
+  consigna="Con este pasa-bajos, poné la frecuencia en 50 Hz y después en 16000 Hz. ¿Cuál de las dos molestias saca y cuál deja pasar casi entera?"
+  resistencia={10000}
+  capacidadNf={100}
+  frecuencia={100}
+/>
+
+Lo que tenés que ver: el corte está en unos 159 Hz. A 16 kHz pasa cerca del 1 % y a 50 Hz pasa el 95 %. Un filtro separa por frecuencia: si la molestia cae donde vive tu señal, no la distingue.
+
+</Intuicion>
+
+<Formal>
+
+### Impedancia común: el cable de masa que compartís
+
+La masa (*ground*) es la referencia contra la que se mide la señal y, muchas veces, también el camino de vuelta de la corriente de alimentación<Cita f="ti-masa" loc="Introduction" />. Un cable no tiene resistencia cero. Si por un tramo de 0,05 Ω (valor ilustrativo) vuelven los 2 A de un motor, en ese tramo caen $2 \times 0{,}05 = 0{,}1$ V. Si tu sensor usa ese mismo tramo, su "cero" sube 0,1 V. En una entrada de 10 bits a 5 V (4,9 mV por paso) son unos 20 pasos.
+
+Por eso "todas las masas son iguales" es falso: en el esquema es un solo símbolo, en la mesa es un cable por el que circula algo. La solución es que la corriente grande vuelva por su propio cable hasta la fuente y que las dos masas se junten en un solo punto<Cita f="polimi" loc="General approach" />. Siguen estando unidas: separadas del todo, el sensor se queda sin referencia.
+
+### Capacitivo e inductivo
+
+Entre dos conductores cercanos hay una capacidad chica. Una tensión que cambia rápido mete corriente a través de ella. Con 10 pF y un flanco de 12 V en 100 ns (ejemplo): $i = C\,\Delta V/\Delta t = 1{,}2$ mA<Cita f="polimi" loc="Capacitive coupling" />.
+
+Una corriente que cambia induce tensión en el circuito de al lado, por inductancia mutua (*mutual inductance*)<Cita f="openstax-mutua" />. Con $M$ = 100 nH y 2 A que cambian en 1 µs: $v = M\,\Delta i/\Delta t = 0{,}2$ V. Contra este acople se achica el área del lazo (cada señal junto a su retorno), se cambia la orientación y se alejan los cables<Cita f="polimi" loc="General approach" />.
+
+El **par trenzado** hace lo primero: cada medio giro invierte el lazo y las tensiones inducidas se restan<Cita f="nasa-blindaje" loc="§III" />. Contra el capacitivo ayuda cuando las dos puntas están balanceadas, y un hilo a masa no lo está<Cita f="nasa-blindaje" loc="§III" />.
+
+### Blindaje: dónde se conecta depende
+
+No hay una regla única. Depende de qué acople querés frenar, de la frecuencia de la molestia y del largo del cable.
+
+- Conectado en **una sola punta**, el blindaje frena buena parte del acople capacitivo (campo eléctrico). Contra el inductivo hace casi nada<Cita f="nasa-blindaje" loc="§IV" />.
+- Conectado en **las dos**, circula por él una corriente que se opone al campo magnético<Cita f="nasa-blindaje" loc="§IV" />. A frecuencias bajas, en cambio, las dos conexiones forman un **lazo de masa** (*ground loop*): una diferencia de potencial entre las puntas empuja corriente por el blindaje<Cita f="polimi" loc="Shield connection" />.
+- El largo se compara con la longitud de onda, $\lambda = c/f$. Un criterio es llamar "corto" a un cable de menos de $\lambda/20$: unos 15 km a 1 kHz, 15 m a 1 MHz y 15 cm a 100 MHz (en el vacío; en un cable real, algo menos). En los ensayos de NASA, pasado ese largo el efecto de cada conexión dejó de ser predecible<Cita f="nasa-blindaje" loc="§IV" />.
+
+Como punto de partida, con señales lentas y molestia eléctrica: una punta, en la referencia de la señal<Cita f="polimi" loc="Shield grounding" />. Si la molestia es magnética o de alta frecuencia, probá las dos y medí. Y el blindaje no arregla una impedancia común: eso entra por el cable de masa, no por el aire.
+
+<Ojo titulo="El blindaje no es un remedio universal">
+
+Un blindaje fino casi no frena campos magnéticos de baja frecuencia<Cita f="polimi" loc="Total shielding effectiveness" />. Y el pedacito de blindaje pelado y retorcido para conectarlo (*pigtail*) le quita buena parte de lo que hace<Cita f="nasa-blindaje" loc="§IV" />.
+
+</Ojo>
+
+### Radiado
+
+Cuando la distancia es mucho mayor que $\lambda/2\pi$ estás en campo lejano; mucho más cerca, en campo cercano, donde manda el tipo de fuente (tensión alta, campo eléctrico; corriente alta, magnético)<Cita f="polimi" loc="Near and far field" />. A 1 MHz, λ/2π ya son unos 48 m: en tu mesa estás en campo cercano.
+
+### Desacople, filtro y promedio
+
+Un integrado toma corriente a los saltos. El capacitor de **desacople** (*decoupling*) se la entrega de al lado: típicamente 100 nF cerámico, pegado a las patas de alimentación<Cita f="microchip-desacople" />. A diez centímetros, el cable se come parte del efecto.
+
+**Promediar** $N$ lecturas con ruido al azar e independiente divide su dispersión por $\sqrt N$: 16 lecturas, 4 veces menos. No saca un corrimiento constante (como el de la impedancia común con el motor andando parejo), ni una señal que varía despacio, ni la que se repite en fase con tu muestreo. Un truco para la red: promediar durante un período justo de 50 Hz (20 ms) la cancela. Más en [filtros digitales](/campus-personal/senales-control/filtros-digitales/).
+
+### El piso: ruido térmico
+
+Toda resistencia tiene una tensión de ruido por la agitación térmica (*Johnson noise*), $v_n = \sqrt{4kTRB}$: $k$ es la constante de Boltzmann, $T$ la temperatura en kelvin, $R$ la resistencia y $B$ el ancho de banda<Cita f="mit-ruido" loc="Johnson Noise" />. Con 10 kΩ, 10 kHz y 300 K da 1,3 µV. No es tu problema en el riego (4,9 mV por paso), pero sí al amplificar miles de veces.
+
+### Pull-up y rebote
+
+Una entrada sin conectar es una antena: lee cualquier cosa. El **pull-up** la ata a la alimentación a través de una resistencia. El interno del ATmega328P vale entre 20 y 50 kΩ<Cita f="atmega328p" />, o sea 0,1 a 0,25 mA a 5 V. Es débil: con un cable largo al lado de un motor, uno externo más fuerte (4,7 kΩ, 1,1 mA) se deja mover menos.
+
+El **rebote** (*bounce*) no viene de afuera: el contacto de un pulsador abre y cierra varias veces al apretarlo. Se resuelve ignorando cambios durante un tiempo mínimo<Cita f="arduino-rebote" />.
+
+### El método: una cosa por vez
+
+1. Hacé que la falla aparezca a pedido (encender la bomba) y medila: mínimo, máximo y cuántos reinicios en un minuto.
+2. Cambiá **una** cosa.
+3. Medí igual que antes y anotá al lado.
+4. Deshacé el cambio. Si la falla no vuelve como estaba, algo más se movió.
+
+| Cambio | Si mejora, sospechá de |
+|---|---|
+| Motor con su propia fuente, masas unidas en un punto | Alimentación o impedancia común |
+| Motor cambiado por una resistencia que tome la misma corriente | El arco y los picos del motor, no la corriente |
+| Cables del motor trenzados y lejos de los del sensor | Inductivo o capacitivo |
+| Sensor cambiado por dos resistencias fijas al lado de la placa | Si mejora, entra por el cable o el sensor; si no, por la placa |
+
+La otra mitad, cómo sacarle la señal a lo que ya entró, está en [señales, frecuencia y ruido](/campus-personal/matematica-fisica/senales-frecuencia-ruido/).
+
+</Formal>
