@@ -57,4 +57,15 @@ Cambios no pedidos: ninguno fuera de lo de la tabla.
 
 **N2 (menor): «el LED se prende solo» solo pasa si se repone enseguida.** Sacando solo el tercero, el programa sigue su ciclo: si el sensor no se aprieta, a los 5 s de verde pasa a `SIN BOTELLAS`, y al reponer el puente a los 8 s no se prende ningún actuador. Corrección: «Probá sacar solo el tercero con el verde prendido: el registro no se entera. Volvé a ponerlo antes de 5 s: el LED se prende solo...».
 
-Estado del tema: CON HALLAZGOS · 2 abiertos
+## Tercera vuelta (2026-12-27): `6eeb338`
+
+Leí el diff y los textos en el archivo; contrasté con la simulación de la segunda vuelta (el sketch no cambió) y con `man systemd.unit` y `man systemctl` locales.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| N1 `s-cableado` | Cerrado | Coincide con el simulado: seta afuera da `EN_FALLA`; los cátodos sin masa apagan los LED |
+| N2 reponer antes de 5 s | Cerrado | En verde, el programa sigue en `AVANZANDO` 5 s; «está listo cuando» sigue coherente (tercer puente afuera, ningún LED de actuador) |
+
+**N3 (menor, abierto; el texto es de `linux-procesos-systemd-logs`, no del proyecto): la analogía sugiere que `reset-failed` solo ya levanta la unidad.** «Para que vuelva [...] le avisás que el problema se arregló (`reset-failed`), o dejás pasar esos segundos y lo mandás a mano (`start`)». `reset-failed` limpia el estado y el contador y deja la unidad arrancable, pero no la arranca (`man systemctl`: «to make it startable again»). El resto coincide con el man. Corrección exacta: «Para que vuelva, lo tenés que mandar vos (`start`): o le avisás antes que el problema se arregló (`reset-failed`), o dejás pasar esos segundos.» Con eso este informe queda en `APROBADO · 0 abiertos`: los textos del proyecto no tienen nada pendiente.
+
+Estado del tema: CON HALLAZGOS · 1 abiertos
