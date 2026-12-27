@@ -1,0 +1,417 @@
+titulo: "Un programa en C que resuelve sudokus"
+resumen: Empezá probando todo, seguí cortando las ramas que no sirven, contá cuánto ahorraste y cazá un error plantado con git bisect y gdb. Con los sanitizers cuidando la memoria.
+area: informatica
+temas:
+  - informatica/del-problema-al-programa
+  - informatica/recursividad
+  - informatica/punteros-y-memoria-en-c
+  - informatica/tecnicas-de-algoritmos
+  - informatica/encontrar-el-error
+tipo: software
+magnitud: mediano
+horas: { min: 10, max: 16 }
+costo: { usdMin: 0, usdMax: 0, fecha: "2026-12", nota: "gcc, gdb, git y Python son libres; se supone que ya tenés PC" }
+dificultad: intermedio
+materiales:
+  - { nombre: "PC con Linux o Windows con WSL" }
+  - { nombre: "gcc, gdb, git y Python 3" }
+  - { nombre: Un cuaderno para anotar qué esperás antes de medir }
+prerrequisitos:
+  - Compilar un programa en C y usar la terminal
+  - Saber hacer un commit
+pasos:
+  - id: s-a-mano
+    titulo: "Resolvé uno chico a mano antes de escribir"
+    detalle: |-
+      Armá un sudoku de 4x4 (números del 1 al 4, cajas de 2x2) con 6 casillas vacías y resolvelo en papel. Anotá **cómo** decidiste cada número.
+
+      Después escribí en tu cuaderno:
+
+      - **Entrada:** 81 caracteres, `1` a `9` o `.` para vacío, un tablero por línea.
+      - **Salida:** el tablero completo, o "sin solución".
+      - **Casos borde:** línea corta o larga, una letra, dos pistas iguales en la misma fila, un tablero válido que no tiene solución.
+
+      En "qué esperás": con 8 casillas vacías, si probás los 9 números en cada una, ¿cuántas combinaciones hay? Hacé la cuenta antes de seguir.
+    fuente: mit-debug
+  - id: s-leer
+    titulo: "El tablero: leer y escribir"
+    detalle: |-
+      Empezá `sudoku.c`. El tablero es un `struct`; las funciones reciben un puntero para poder modificarlo (o `const` cuando solo miran).
+
+      ```c
+      #define _POSIX_C_SOURCE 200809L
+      #include <stdio.h>
+      #include <stdlib.h>
+      #include <string.h>
+      #include <time.h>
+
+      typedef struct { int celda[81]; } Tablero;      /* 0 = vacía */
+
+      /* Llena *t con 81 caracteres ('1'..'9' o '.'). Devuelve 0 si salió bien. */
+      static int leer(const char *texto, Tablero *t) {
+          if (strlen(texto) != 81) return -1;
+          for (int i = 0; i < 81; i++) {
+              char c = texto[i];
+              if (c >= '1' && c <= '9') t->celda[i] = c - '0';
+              else if (c == '.') t->celda[i] = 0;
+              else return -1;
+          }
+          return 0;
+      }
+
+      static void escribir(const Tablero *t) {
+          for (int i = 0; i < 81; i++) putchar(t->celda[i] ? '0' + t->celda[i] : '.');
+          putchar('\n');
+      }
+      ```
+  - id: s-entra
+    titulo: "La regla del juego, en dos funciones"
+    detalle: |-
+      Seguí en el mismo archivo. El **invariante** que vas a cuidar: ninguna casilla llena repite número en su fila, columna o caja.
+
+      ```c
+      /* ¿Se puede poner v en pos sin repetir en fila, columna ni caja? */
+      static int entra(const Tablero *t, int pos, int v) {
+          int f = pos / 9, c = pos % 9;
+          int bf = f - f % 3, bc = c - c % 3;          /* esquina de la caja */
+          for (int i = 0; i < 9; i++) {
+              int enFila = f * 9 + i, enCol = i * 9 + c;
+              int enCaja = (bf + i / 3) * 9 + bc + i % 3;
+              if (enFila != pos && t->celda[enFila] == v) return 0;
+              if (enCol != pos && t->celda[enCol] == v) return 0;
+              if (enCaja != pos && t->celda[enCaja] == v) return 0;
+          }
+          return 1;
+      }
+
+      /* Ninguna casilla llena repite; si completo != 0, además no quedan vacías. */
+      static int valido(const Tablero *t, int completo) {
+          for (int p = 0; p < 81; p++) {
+              if (t->celda[p] == 0) { if (completo) return 0; }
+              else if (!entra(t, p, t->celda[p])) return 0;
+          }
+          return 1;
+      }
+      ```
+  - id: s-bruta
+    titulo: "Primera versión: fuerza bruta"
+    detalle: |-
+      Agregá la primera mitad de `p3`: llenar todo y revisar al final. Es recursiva: resuelve la casilla `pos` y le pide el resto a otra llamada. `llamadas` se pasa por puntero para contar.
+
+      ```c
+      /* Fuerza bruta: llena todo y revisa recién al final. */
+      static int bruta(Tablero *t, int pos, long *llamadas) {
+          (*llamadas)++;
+          if (pos == 81) return valido(t, 1);
+          if (t->celda[pos] != 0) return bruta(t, pos + 1, llamadas);
+          for (int v = 1; v <= 9; v++) {
+              t->celda[pos] = v;
+              if (bruta(t, pos + 1, llamadas)) return 1;
+          }
+          t->celda[pos] = 0;                           /* dejar como estaba */
+          return 0;
+      }
+      ```
+    fuente: erickson
+  - id: s-poda
+    titulo: "Segunda versión: poda"
+    detalle: |-
+      Cambia una sola línea importante: si el número choca, ni se baja. Antes de medir, anotá cuántas veces menos esperás que llame.
+
+      ```c
+      /* Poda: no probar un número que ya choca. */
+      static int poda(Tablero *t, int pos, long *llamadas) {
+          (*llamadas)++;
+          if (pos == 81) return 1;
+          if (t->celda[pos] != 0) return poda(t, pos + 1, llamadas);
+          for (int v = 1; v <= 9; v++) {
+              if (!entra(t, pos, v)) continue;
+              t->celda[pos] = v;
+              if (poda(t, pos + 1, llamadas)) return 1;
+          }
+          t->celda[pos] = 0;
+          return 0;
+      }
+      ```
+    fuente: erickson
+  - id: s-elegir
+    titulo: "Tercera versión: elegir bien la casilla"
+    detalle: |-
+      Antes de probar, buscá la casilla vacía con menos números posibles. Si alguna tiene cero, la rama se abandona enseguida.
+
+      ```c
+      /* Poda y además elegir la casilla vacía con menos candidatos. */
+      static int elegir(Tablero *t, long *llamadas) {
+          (*llamadas)++;
+          int mejor = -1, menos = 10;
+          for (int p = 0; p < 81; p++) {
+              if (t->celda[p] != 0) continue;
+              int n = 0;
+              for (int v = 1; v <= 9; v++) n += entra(t, p, v);
+              if (n < menos) { menos = n; mejor = p; }
+          }
+          if (mejor == -1) return 1;                   /* no quedan vacías */
+          for (int v = 1; v <= 9; v++) {
+              if (!entra(t, mejor, v)) continue;
+              t->celda[mejor] = v;
+              if (elegir(t, llamadas)) return 1;
+          }
+          t->celda[mejor] = 0;
+          return 0;
+      }
+      ```
+    fuente: erickson
+  - id: s-cargar
+    titulo: "Cargar muchos tableros en memoria"
+    detalle: |-
+      Los tableros van a un arreglo pedido con `realloc`, que se agranda al doble. Si `realloc` falla, el bloque viejo sigue vivo: por eso se guarda en `nueva` y no se pisa `lista`.
+
+      ```c
+      /* Lee un tablero por línea en un arreglo que crece. El que llama hace free. */
+      static Tablero *cargar(const char *ruta, size_t *cuantos) {
+          FILE *f = fopen(ruta, "r");
+          if (!f) { perror(ruta); return NULL; }
+          Tablero *lista = NULL;
+          size_t n = 0, lugar = 0;
+          char linea[128];
+          while (fgets(linea, sizeof linea, f)) {
+              linea[strcspn(linea, "\r\n")] = '\0';
+              if (linea[0] == '\0') continue;
+              if (n == lugar) {
+                  lugar = lugar ? lugar * 2 : 4;
+                  Tablero *nueva = realloc(lista, lugar * sizeof *nueva);
+                  if (!nueva) { perror("realloc"); free(lista); fclose(f); return NULL; }
+                  lista = nueva;
+              }
+              if (leer(linea, &lista[n]) != 0 || !valido(&lista[n], 0)) {
+                  fprintf(stderr, "tablero %zu mal escrito o con repetidos\n", n + 1);
+                  free(lista); fclose(f); return NULL;
+              }
+              n++;
+          }
+          fclose(f);
+          *cuantos = n;
+          return lista;
+      }
+      ```
+    fuente: man-malloc
+  - id: s-main
+    titulo: "Juntar todo y no creerle al resultado"
+    detalle: |-
+      El programa revisa que la solución sea válida y respete las pistas.
+
+      ```c
+      int main(int argc, char **argv) {
+          if (argc != 3) {
+              fprintf(stderr, "uso: %s bruta|poda|elegir archivo\n", argv[0]);
+              return 2;
+          }
+          size_t n = 0;
+          Tablero *lista = cargar(argv[2], &n);
+          if (!lista) return 1;
+          int fallas = 0;
+          for (size_t i = 0; i < n; i++) {
+              Tablero t = lista[i];                    /* copia: la original no se toca */
+              long llamadas = 0;
+              clock_t antes = clock();
+              int ok;
+              if (strcmp(argv[1], "bruta") == 0) ok = bruta(&t, 0, &llamadas);
+              else if (strcmp(argv[1], "poda") == 0) ok = poda(&t, 0, &llamadas);
+              else ok = elegir(&t, &llamadas);
+              double s = (double)(clock() - antes) / CLOCKS_PER_SEC;
+              if (ok) ok = valido(&t, 1);              /* no creerle: revisar */
+              for (int p = 0; ok && p < 81; p++)
+                  if (lista[i].celda[p] && lista[i].celda[p] != t.celda[p]) ok = 0;
+              fprintf(stderr, "tablero %zu: %ld llamadas, %.3f s\n", i + 1, llamadas, s);
+              if (ok) escribir(&t);
+              else { puts("sin solución"); fallas++; }
+          }
+          free(lista);
+          return fallas ? 1 : 0;
+      }
+      ```
+  - id: s-correr
+    titulo: "Compilá con avisos y corré"
+    detalle: |-
+      Guardá estos tableros. `chicos.txt` (4, 6 y 8 vacías):
+
+      ```
+      254367.983761985.498124536759287463171893645264352187946571928382.4539161396827.5
+      25436719837619852498124536759287463171893645264352..794657.928382745391.13968..45
+      2543671..3761.8524981245.6.592874631718936452643521.7946.7192.3827453916139682745
+      ```
+
+      `sudokus.txt` (25 pistas o parecido):
+
+      ```
+      ..1.4.2..4.....18..3...8......6..3.2...5...1.18.3....9....7.....52419.....7.....3
+      6.8..3.......4...5..9.7.8..8...3.52..5...8......2.......241..3..3...62....4.....6
+      ...8..1...1.....5845....6.7...48..2.1...69.....73...4.36....7....9..3.......7.4..
+      ```
+
+      ```
+      gcc -std=c17 -g -Wall -Wextra -fsanitize=address,undefined sudoku.c -o sudoku_s
+      gcc -std=c17 -O2 -Wall -Wextra sudoku.c -o sudoku
+      ./sudoku_s elegir sudokus.txt
+      ```
+
+      No tiene que salir ningún aviso al compilar ni al correr.
+    fuente: gcc-san
+  - id: s-medir
+    titulo: "Medí cuánto ahorra cada versión"
+    detalle: |-
+      Corré las tres con `chicos.txt` y las dos con poda con `sudokus.txt` (la bruta no terminaría). En la prueba (tus segundos van a ser otros; las llamadas tienen que coincidir):
+
+      ```
+                       bruta        poda    elegir
+      4 vacías           617          82         5
+      6 vacías       148 572          82         7
+      8 vacías   877 183 375          83         9
+      sudoku 1             —       5 039       221
+      sudoku 2             —       3 114       147
+      sudoku 3             —      13 321       699
+      ```
+
+      Con 8 vacías la bruta tardó 11 s; las otras, menos de una milésima. Con 56 vacías, `elegir` hace muchas menos llamadas que `poda` pero cada una trabaja más: en la prueba fue más lento (0,010 s contra 0,004 s en el tercero). Anotá tu conclusión.
+    fuente: erickson
+  - id: s-fuga
+    titulo: "Rompé la memoria a propósito"
+    detalle: |-
+      Probá los casos borde que anotaste (línea corta, repetidos, sin solución). Después borrá el último `free(lista);` del `main`, compilá `sudoku_s` de nuevo y corré. El sanitizer avisa al salir, algo así:
+
+      ```
+      ERROR: LeakSanitizer: detected memory leaks
+      Direct leak of 1296 byte(s) in 1 object(s) allocated from:
+          #0 ... in realloc
+          #1 ... in cargar sudoku.c
+      ```
+
+      1296 son 4 tableros de 81 enteros de 4 bytes: el lugar pedido, aunque usaste 3. Volvé a poner el `free`.
+    fuente: gcc-san
+  - id: s-guardar
+    titulo: "Guardá una versión sana con su prueba"
+    detalle: |-
+      Con el programa andando, guardá la salida y esta prueba, `probar.sh`:
+
+      ```sh
+      #!/bin/sh
+      # 0 = bien, 1 = mal, 125 = no compila (bisect la saltea)
+      gcc -std=c17 -O2 sudoku.c -o prueba || exit 125
+      for modo in poda elegir; do
+          timeout 20 ./prueba $modo sudokus.txt 2>/dev/null | cmp -s - esperado.txt || exit 1
+      done
+      exit 0
+      ```
+
+      ```
+      ./sudoku elegir sudokus.txt > esperado.txt
+      chmod +x probar.sh
+      git init
+      git add sudoku.c sudokus.txt esperado.txt probar.sh
+      git commit -m "anda"
+      git tag sano
+      ```
+
+      La prueba compara con `esperado.txt` y no con `valido`: si el error está en la regla, el programa se aprueba a sí mismo.
+    fuente: git-bisect
+  - id: s-plantar
+    titulo: "Plantá un error que no sepas cuál es"
+    detalle: |-
+      Copiá `plantar.py` sin estudiar la lista y corré `python3 plantar.py`. Mete 8 commits; en uno, al azar, rompe algo.
+
+      ```python
+      import pathlib
+      import random
+      import subprocess
+
+      CAMBIOS = [("bc = c - c % 3", "bc = c - c % 2"),
+                 ("i < 9; i++) {", "i < 8; i++) {"),
+                 ("enCol = i * 9 + c", "enCol = i * 8 + c"),
+                 ("t->celda[mejor] = 0;", ";")]
+
+      archivo = pathlib.Path("sudoku.c")
+      viejo, nuevo = random.choice(CAMBIOS)
+      cuando = random.randint(2, 7)                 # en cuál de los 8 commits entra
+      for paso in range(1, 9):
+          texto = archivo.read_text()
+          if paso == cuando:
+              assert viejo in texto, "tu código no tiene: " + viejo
+              texto = texto.replace(viejo, nuevo, 1)
+          archivo.write_text(texto + f"/* ajuste {paso} */\n")
+          subprocess.run(["git", "commit", "-qam", f"ajuste {paso}"], check=True)
+      print("Listo: 8 commits nuevos, uno rompe algo. No mires los diffs todavía.")
+      ```
+  - id: s-bisect
+    titulo: "Encontrá el commit con git bisect"
+    detalle: |-
+      Antes de mirar diffs, corré:
+
+      ```
+      git bisect start HEAD sano
+      git bisect run ./probar.sh
+      ```
+
+      Con 8 commits alcanzan 3 pruebas. Termina diciendo cuál es el primer commit malo. Anotá su número y salí con `git bisect reset`. Todavía no abras el diff.
+    fuente: git-bisect
+  - id: s-depurar
+    titulo: "Explicá la causa con gdb y arreglala"
+    detalle: |-
+      Compilá `gcc -std=c17 -g -O0 sudoku.c -o prueba` y corré `gdb --args ./prueba elegir sudokus.txt`. Escribí una hipótesis, poné un punto de parada dentro de `entra` (con condición si hace falta) y mirá las variables. En un ensayo, el síntoma fue "tablero mal escrito o con repetidos" en un archivo sano. Con `break sudoku.c:30 if i == 0 && c == 2` (la línea de `int enFila` puede ser otra en tu archivo):
+
+      ```
+      (gdb) p c
+      $1 = 2
+      (gdb) p bc
+      $2 = 2
+      ```
+
+      La columna 2 es de la primera caja: `bc` tenía que ser 0. Recién ahí compará con `git show <commit>`. Arreglá, corré `./probar.sh` y hacé el commit.
+    fuente: gdb
+listoCuando:
+  - Las tres versiones dan la misma solución en chicos.txt y las llamadas coinciden con la tabla
+  - sudoku_s corre con sudokus.txt y con los casos borde sin avisos de memoria
+  - git bisect señaló el commit que rompe y podés explicar la causa antes de ver el diff
+  - probar.sh sale con 0 después del arreglo
+seguridad:
+  - "La versión de fuerza bruta con muchas vacías no termina: usala solo con chicos.txt y cortala con Ctrl+C si tarda"
+seguir:
+  - Contar cuántas soluciones tiene un tablero y armar un generador que solo saque pistas si sigue habiendo una
+  - Guardar los candidatos de cada casilla en bits en vez de recalcularlos y medir cuánto mejora
+  - Repetir la medición con -O0 y -O2 y comparar tiempos y llamadas
+fuentes:
+  - id: erickson
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: "Algorithms, cap. 2: Backtracking"
+    edicion: "1.ª ed., 2019 (versión web libre)"
+    ubicacion: "§2.1, §2.3 y §2.4"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf
+  - id: man-malloc
+    tipo: doc-oficial
+    autor: Linux man-pages
+    titulo: malloc(3), página de manual
+    url: https://man7.org/linux/man-pages/man3/malloc.3.html
+  - id: gcc-san
+    tipo: doc-oficial
+    autor: GNU
+    titulo: "GCC: Program Instrumentation Options"
+    url: https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Instrumentation-Options.html
+    edicion: "GCC 13.3"
+  - id: git-bisect
+    tipo: doc-oficial
+    autor: Proyecto Git
+    titulo: git-bisect, página de manual
+    url: https://git-scm.com/docs/git-bisect
+  - id: gdb
+    tipo: doc-oficial
+    autor: GNU
+    titulo: "Debugging with GDB"
+    url: https://sourceware.org/gdb/current/onlinedocs/gdb.html/Backtrace.html
+  - id: mit-debug
+    tipo: curso-abierto
+    autor: MIT, curso 6.005 Software Construction (MIT OpenCourseWare)
+    titulo: "Reading 11: Debugging"
+    url: https://ocw.mit.edu/ans7870/6/6.005/s16/classes/11-debugging/
+    edicion: Spring 2016
+    academica: true
+fechaVerificacion: 2026-12-27
