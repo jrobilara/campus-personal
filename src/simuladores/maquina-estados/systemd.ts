@@ -143,7 +143,7 @@ export const defSystemd: DefMaquina<EstadoSystemd> = {
       { de: 'activating', a: 'active', etiqueta: 'arrancó', curva: 14, corridaAngosta: [0, 17] },
       { de: 'active', a: 'activating', etiqueta: 'muere + Restart', curva: 14, corridaAngosta: [0, -16] },
       { de: 'active', a: 'deactivating', etiqueta: 'stop · restart', corridaAngosta: [8, 4] },
-      { de: 'deactivating', a: 'inactive', etiqueta: 'paró', corrida: [0, -62], corridaAngosta: [0, -11] },
+      { de: 'deactivating', a: 'inactive', etiqueta: 'paró', corrida: [0, -72], corridaAngosta: [0, -22] },
       { de: 'deactivating', a: 'activating', etiqueta: 'restart', corrida: [0, -20], corridaAngosta: [2, -20] },
       { de: 'active', a: 'failed', etiqueta: 'muere', corridaAngosta: [22, 0] },
       { de: 'failed', a: 'inactive', etiqueta: 'reset-failed', curva: -86 },

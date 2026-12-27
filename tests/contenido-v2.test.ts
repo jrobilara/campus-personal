@@ -137,6 +137,9 @@ describe('contenido real', () => {
       'electronica/diodos-y-fuentes': 'E17', 'electronica/transistores-como-llave': 'E17', 'electronica/amplificadores-operacionales': 'E19 E27',
       'electronica/logica-digital': 'E16', 'electronica/logica-secuencial': 'E16', 'electronica/microcontroladores-y-buses': 'E22',
       'electronica/del-esquema-a-la-placa': 'E33', 'electronica/medir-y-diagnosticar': 'E23 E30',
+      // v3, tramo 2 (docs/modulos/v3/diseno/PLAN-tramo2.md)
+      'electronica/mover-con-precision': 'E34 E25', 'electronica/ruido-e-interferencias': 'E23 E33', 'electronica/luz-para-medir-y-comunicar': 'E20 E26',
+      'energia/estaciones-y-protecciones': 'E25',
       'energia/transformadores-motores-generadores': 'E25', 'energia/trifasica-y-factor-de-potencia': 'E25', 'energia/instalacion-y-protecciones': 'E25 E28',
       'matematica-fisica/derivadas-y-gradiente': 'E03', 'matematica-fisica/senales-frecuencia-ruido': 'E09', 'matematica-fisica/vectores-y-matrices': 'E02',
       'matematica-fisica/mecanica': 'E06', 'matematica-fisica/integrales-y-edo': 'E03 E05', 'matematica-fisica/autovalores': 'E02',
