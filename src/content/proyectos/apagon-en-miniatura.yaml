@@ -1,0 +1,201 @@
+titulo: Apagón en miniatura
+resumen: 'Una red de barrio en Python a la que le provocás fallas: qué protección abre, a cuántos deja sin luz y cuánto mejora con un recierre o un enlace.'
+area: energia
+temas:
+- energia/estaciones-y-protecciones
+tipo: simulacion
+magnitud: mediano
+horas:
+  min: 5
+  max: 8
+costo:
+  usdMin: 0
+  usdMax: 0
+  fecha: 2026-12
+  nota: Solo Python 3 y la PC que ya tenés
+dificultad: intermedio
+materiales:
+- nombre: PC con Python 3 (sin instalar bibliotecas)
+- nombre: Papel para dibujar la red
+prerrequisitos:
+- Escribir funciones y usar diccionarios en Python
+pasos:
+- id: s-dibujar
+  titulo: Dibujá la red y predecí
+  detalle: |-
+    Vas a simular un barrio **inventado** de 1100 usuarios: un interruptor en la estación, un tramo T1, un reconectador, T2, una llave manual, T3 y tres ramales (R1 en T1, R2 en T2, R3 en T3) protegidos con fusible. Al final de T3 hay un enlace normalmente abierto hacia otro alimentador.
+
+    Antes de programar, dibujalo y anotá en «qué esperás»: para una falla en cada uno de los seis tramos, qué aparato abre y cuántos quedan sin luz (T1 200, T2 300, T3 250, R1 120, R2 80, R3 150). Anotá también si creés que el recierre ayuda más a la frecuencia de cortes o a las horas.
+  fuente: utah-protecciones
+- id: s-red
+  titulo: La red como datos
+  detalle: |-
+    Creá `red.py` y pegá este bloque. Todo lo que sigue va debajo, en el mismo archivo y en orden. Los usuarios y kilómetros son inventados.
+
+    ```
+    import random
+    from collections import namedtuple
+
+    # nombre: (de quién cuelga, qué hay arriba, usuarios, km)  -- todo inventado
+    RED = {
+        "T1": (None, "interruptor", 200, 2.0),
+        "T2": ("T1", "reconectador", 300, 2.0),
+        "T3": ("T2", "llave", 250, 1.5),
+        "R1": ("T1", "fusible", 120, 1.0),
+        "R2": ("T2", "fusible", 80, 1.0),
+        "R3": ("T3", "fusible", 150, 1.5),
+    }
+    TOTAL = sum(v[2] for v in RED.values())
+    ```
+- id: s-protecciones
+  titulo: Quién abre
+  detalle: |-
+    La regla de selectividad: actúa el aparato automático más cercano hacia arriba; la llave manual no abre sola. Si el que tenía que actuar está roto (`rotos`), actúa el siguiente. Esto supone una coordinación perfecta, que en la realidad hay que lograr.
+
+    ```
+    def cuelgan(t):
+        """Ese tramo y todos los que dependen de él."""
+        return [t] + [h for n, v in RED.items() if v[0] == t for h in cuelgan(n)]
+
+    def que_abre(t, rotos=()):
+        """El primer aparato automático hacia arriba que no esté roto."""
+        while t:
+            ap = RED[t][1]
+            if ap != "llave" and ap not in rotos:
+                return ap, t
+            t = RED[t][0]
+        return None, "T1"
+    ```
+  fuente: utah-protecciones
+- id: s-falla
+  titulo: Qué pasa con una falla
+  detalle: |-
+    Una falla **pasajera** con recierre vuelve sola en segundos y no cuenta (solo cuentan los cortes de más de 3 minutos). Un fusible se quema aunque la falla sea pasajera. Las demoras (4 h de reparación, 1 h de maniobra, 0,5 h para ir a cerrar) son supuestas.
+
+    ```
+    Cfg = namedtuple("Cfg", "nombre recierra enlace automatico")
+
+    def falla(tramo, pasajera, cfg, rotos=()):
+        """Devuelve (aparato que abrió, {tramo: horas sin luz que cuentan})."""
+        ap, donde = que_abre(tramo, rotos)
+        fuera = cuelgan(donde)
+        if pasajera and ap != "fusible" and cfg.recierra:
+            return ap, {}                  # vuelve en segundos: menos de 3 min
+        if pasajera and ap != "fusible":
+            return ap, {t: 0.5 for t in fuera}      # alguien va a cerrarlo
+        horas = {t: 4.0 for t in fuera}             # cuadrilla y reparación
+        if cfg.enlace and tramo.startswith("T"):    # aislar y realimentar
+            maniobra = 0.0 if cfg.automatico else 1.0
+            for t in fuera:
+                if t != tramo and not (t.startswith("R") and RED[t][0] == tramo):
+                    horas[t] = maniobra
+        return ap, {t: h for t, h in horas.items() if h > 0}
+    ```
+  fuente: enre-sub4
+- id: s-semestre
+  titulo: Muchos semestres
+  detalle: |-
+    SAIFI son interrupciones por usuario y SAIDI horas por usuario. Cada tramo tiene chance de fallar según su largo y el 70 % de las fallas son pasajeras (supuesto). Se promedian 20 000 semestres con semilla fija para que te dé lo mismo cada vez.
+
+    ```
+    def semestre(cfg, azar):
+        cortes = horas = 0
+        for t, (_, _, _, km) in RED.items():
+            for _ in range(sum(azar.random() < km * 0.05 for _ in range(10))):
+                _, h = falla(t, azar.random() < 0.7, cfg)
+                cortes += sum(RED[x][2] for x in h)
+                horas += sum(RED[x][2] * v for x, v in h.items())
+        return cortes / TOTAL, horas / TOTAL
+
+    def probar(cfg, n=20000):
+        azar = random.Random(1)
+        r = [semestre(cfg, azar) for _ in range(n)]
+        return sum(a for a, _ in r) / n, sum(b for _, b in r) / n
+    ```
+  fuente: enre-sub4
+- id: s-correr
+  titulo: Corré las cuatro redes
+  detalle: |-
+    Antes de correr, anotá en «qué esperás» cuál de las cuatro configuraciones tendrá el menor SAIDI y cuánto mejora el enlace manual.
+
+    ```
+    CONFIGS = [Cfg("sin recierre", False, False, False),
+               Cfg("con recierre", True, False, False),
+               Cfg("+ enlace manual", True, True, False),
+               Cfg("+ enlace automático", True, True, True)]
+
+    print("usuarios:", TOTAL)
+    for t, pasajera in (("R2", True), ("T2", True), ("T2", False)):
+        ap, h = falla(t, pasajera, CONFIGS[1])
+        n = sum(RED[x][2] for x in h)
+        print(f"falla {'pasajera' if pasajera else 'permanente'} en {t}: abre {ap}, {n} usuarios")
+    ap, h = falla("R2", False, CONFIGS[1], rotos=("fusible",))
+    print("fusible que no actúa en R2: abre", ap, sum(RED[x][2] for x in h), "usuarios")
+    for c in CONFIGS:
+        s, d = probar(c)
+        print(f"{c.nombre:22s} SAIFI {s:.2f}  SAIDI {d:.2f} h")
+    ```
+- id: s-salida
+  titulo: Compará con la salida
+  detalle: |-
+    Corré `python3 red.py`. Con este código la salida fue:
+
+    ```
+    usuarios: 1100
+    falla pasajera en R2: abre fusible, 80 usuarios
+    falla pasajera en T2: abre reconectador, 0 usuarios
+    falla permanente en T2: abre reconectador, 780 usuarios
+    fusible que no actúa en R2: abre reconectador 780 usuarios
+    sin recierre           SAIFI 2.43  SAIDI 4.22 h
+    con recierre           SAIFI 0.86  SAIDI 3.44 h
+    + enlace manual        SAIFI 0.86  SAIDI 2.25 h
+    + enlace automático    SAIFI 0.46  SAIDI 1.86 h
+    ```
+
+    Compará con lo que anotaste. Mirá especialmente la falla pasajera en T2: cero usuarios no quiere decir que no pasó nada, sino que volvió antes de 3 minutos.
+- id: s-romper
+  titulo: Provocale fallas
+  detalle: |-
+    Ahora jugá, anotando antes lo que esperás. Cambiá `rotos=("fusible",)` por `rotos=("fusible", "reconectador")`: ¿quién abre? Poné el 70 % de pasajeras en 0,3 y después en 0,9, y mirá cuánto rinde el recierre. Cambiá las 4 horas de reparación a 1 h y compará contra el enlace.
+
+    Al final respondé: ¿qué mejora SAIFI y qué mejora SAIDI? ¿Por qué el recierre solo mueve más la cuenta de veces que la de horas?
+- id: s-limites
+  titulo: Escribí los límites
+  detalle: 'Cerrá con cinco renglones. El modelo supone que la coordinación siempre funciona, que el otro alimentador tiene capacidad de sobra para tomar la carga, que no hay dos fallas a la vez y que todos los tiempos son fijos. En la red real, el enlace necesita margen y la maniobra la define la empresa. Compará tus valores con los del informe del ENRE solo como orden de magnitud: tu barrio es inventado.'
+  fuente: enre-sem59
+listoCuando:
+- El programa imprime las cuatro configuraciones con los mismos números que la salida del paso
+- Para cada tramo sabés decir antes de correr qué aparato abre y a cuántos deja sin luz
+- Escribiste qué mejora cada agregado y tres cosas que el modelo no muestra
+seguridad:
+- 'Es una simulación: no sirve para operar ni modificar ninguna red real.'
+- 'Un cable caído se trata como con tensión: alejarse y avisar a la distribuidora y a emergencias.'
+seguir:
+- 'Agregá un segundo alimentador con sus propios usuarios y un límite de capacidad: que el enlace no siempre alcance'
+- Dibujá el árbol con SVG y pintá de rojo lo que quedó sin luz
+- Sumá dos fallas al mismo tiempo y mirá si el enlace sigue ayudando
+fuentes:
+- id: utah-protecciones
+  tipo: curso-abierto
+  autor: A. Stolp, University of Utah
+  titulo: ECE 3600, Protection (apunte de clase)
+  edicion: revisión del 4/12/2023
+  ubicacion: coordinación de relés, reconectadores y fusibles
+  url: https://my.ece.utah.edu/~ece3600/Notes_Protection_F23.pdf
+  academica: true
+- id: enre-sub4
+  tipo: doc-oficial
+  autor: ENRE
+  titulo: Subanexo 4 del contrato de concesión de EDENOR, normas de calidad del servicio
+  edicion: '2025'
+  ubicacion: §3, indicadores SAIFI y SAIDI
+  url: https://www.enre.gov.ar/web/bibliotd.nsf/da2cfec8fa71d51b032585e500688054/c2a1b5b326958ac403258c7c003acd55/$FILE/IF-2025-43480816-APN-ARYEE%23NRE.pdf
+- id: enre-sem59
+  tipo: doc-oficial
+  autor: ENRE
+  titulo: Informe de desempeño de EDENOR y EDESUR, semestre 59 (septiembre 2025 a febrero 2026)
+  edicion: '2026'
+  ubicacion: §2
+  url: https://www.argentina.gob.ar/sites/default/files/2018/03/informe_semestral_sobre_el_desempeno_edn_eds_sem59_230926.pdf
+fechaVerificacion: 2026-12-27
+ejemplo: false
