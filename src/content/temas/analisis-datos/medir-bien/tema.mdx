@@ -1,0 +1,151 @@
+---
+titulo: "Medir bien: error, incertidumbre y calibración"
+area: analisis-datos
+orden: 9
+resumen: "Por qué dos instrumentos marcan distinto, qué arregla promediar y qué no, cómo ponerle un margen a una medición y cómo leer la especificación de un multímetro."
+materias:
+  - carrera: ing-informatica
+    codigo: "3628"
+    nombre: Física I
+prerrequisitos:
+  - probabilidad-estadistica/tcl-e-intervalos
+nivel: basico
+minutos: 20
+fuentes:
+  - id: gum
+    tipo: doc-oficial
+    autor: JCGM (BIPM, IEC, ISO y otros)
+    titulo: "JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM)"
+    url: https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
+    ubicacion: "§3.2, §3.3, §4.2, §4.3.7, §5.1.2, §6, §7.2.6 y F.2.2.1"
+  - id: vim
+    tipo: doc-oficial
+    autor: JCGM (BIPM, IEC, ISO y otros)
+    titulo: "JCGM 200:2012, International vocabulary of metrology (VIM)"
+    url: https://www.bipm.org/documents/20126/2071204/JCGM_200_2012.pdf
+    ubicacion: "§2.13, §2.15, §2.17, §2.19, §2.39 y §4.14"
+  - id: mit16621
+    tipo: curso-abierto
+    autor: MIT OpenCourseWare
+    titulo: "16.621 Experimental Projects Lab I, Error analysis (uncertainty analysis)"
+    edicion: Spring 2003
+    url: https://ocw.mit.edu/courses/16-621-experimental-projects-i-spring-2003/95611e0d7e8670a26d6f04d90dc9733f_10_errors03.pdf
+    ubicacion: diapositivas 3, 7, 8, 13 y 14
+    academica: true
+  - id: nist-hielo
+    tipo: doc-oficial
+    autor: NIST
+    titulo: "Mercury Thermometer Alternatives: verification at the ice point"
+    url: https://www.nist.gov/pml/sensor-science/thermodynamic-metrology/mercury-thermometer-alternatives/mercury-thermometer-7
+    ubicacion: procedimiento del punto de hielo
+  - id: fluke-exactitud
+    tipo: doc-oficial
+    autor: Fluke (fabricante)
+    titulo: "Why digital multimeter accuracy and precision matter"
+    url: https://www.fluke.com/en-us/learn/blog/digital-multimeters/accuracy-precision
+    ubicacion: secciones sobre exactitud y resolución
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Dos termómetros, una pieza, dos temperaturas">
+
+Domingo a la tarde, discusión en casa por la estufa. El termómetro digital de la repisa marca **23,1 °C**. El que viene en el reloj, a veinte centímetros, marca **24,6 °C**.
+
+Uno dice que el del reloj "siempre marca de más". Otro, que el digital es mejor porque tiene decimal. Alguien propone promediar: 23,85, y asunto terminado.
+
+¿Cuál tiene razón? ¿Es cierto que marcan distinto, o la diferencia entra dentro de lo que cualquiera de los dos puede errar? Y si promediás, ¿qué estás arreglando?
+
+</CasoReal>
+
+<Intuicion>
+
+Medir es estimar un valor que no conocés. Siempre queda un error, pero el error no se puede saber exactamente; lo que sí podés decir es **cuánto dudás** del resultado. Eso es la incertidumbre (*uncertainty*)<Cita f="gum" loc="§3.2 y §3.3" />.
+
+Los errores vienen de dos clases:
+
+- **Aleatorio** (*random*): cambia de una lectura a la otra sin que puedas predecirlo<Cita f="vim" loc="§2.19" />.
+- **Sistemático** (*systematic*), o sesgo: se mantiene igual, o varía de forma predecible, cada vez que repetís<Cita f="vim" loc="§2.17" />.
+
+<Analogia titulo="Tirar dardos">
+
+Si los dardos caen desparramados alrededor del centro, sos impreciso pero no tenés sesgo. Si caen todos juntos arriba a la izquierda, sos preciso y estás mal: un sesgo. La analogía tiene una trampa: en el tablero ves el centro. Cuando medís, no. Con las lecturas solas ves el desparramo, pero no si todo el grupo está corrido<Cita f="mit16621" loc="diapositivas 7 y 8" />.
+
+</Analogia>
+
+De ahí salen dos palabras que se usan como sinónimos y no lo son. **Precisión** (*precision*) es cuánto se parecen entre sí las mediciones repetidas. **Exactitud** (*accuracy*) es cuán cerca queda una medición del valor verdadero, y no se expresa con un número: se dice que una medición es más exacta que otra<Cita f="vim" loc="§2.13 y §2.15" />.
+
+Y una tercera: **resolución** (*resolution*), el cambio más chico que el aparato alcanza a mostrar o detectar<Cita f="vim" loc="§4.14" />. Que muestre un decimal no quiere decir que sepa ese decimal. Probalo con un conversor de analógico a digital, que es lo que hay adentro de casi cualquier aparato digital.
+
+<SimMuestreo
+  modo="adc"
+  bits={10}
+  referencia={5}
+  entrada={3.3}
+  consigna="Con 10 bits, entrada 3,30 V y referencia 5,0 V, anotá el código. Bajá la referencia a 4,8 V sin tocar la entrada: el código cambia. Un programa que sigue creyendo que la referencia es 5,0 V calcula código × 5 / 1024. ¿Cuánto se equivoca, y cuántos escalones son?"
+/>
+
+Lo que hay que notar: el código pasa de 675 a 704, y el programa confiado informa 3,44 V en vez de 3,30 V. Se equivoca en 0,14 V, casi 29 escalones, mientras sigue mostrando tres decimales muy seguros. La resolución es de unos 5 mV; el error es de sistema y no lo arregla ninguna repetición.
+
+<Ojo>
+
+Promediar achica el desparramo, no el sesgo. Si el reloj marca 1,5 grados de más por cómo está hecho, el promedio de mil lecturas también marca de más.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Tipo A: lo que sale de repetir
+
+La guía internacional (GUM) clasifica cada componente de la incertidumbre por **cómo la evaluaste**, no por si es aleatoria o sistemática: tipo A, con estadística sobre lecturas repetidas; tipo B, con cualquier otra información<Cita f="gum" loc="§3.3.3 a §3.3.5" />. Para $n$ lecturas independientes con desvío $s$:
+
+<Formula nombre="Incertidumbre estándar del promedio" tex="u_A = \frac{s}{\sqrt{n}}">
+
+$s$ es el desvío estándar de las lecturas y $n$ cuántas son. Dice cuánto dudás del **promedio** por efectos que varían entre lecturas<Cita f="gum" loc="§4.2.3" />.
+
+</Formula>
+
+Diez lecturas (inventadas) del termómetro digital: 23,1 · 23,3 · 23,0 · 23,2 · 23,4 · 23,1 · 23,2 · 23,3 · 23,0 · 23,4. Promedio 23,20 °C, $s = 0{,}149$ °C y $u_A = 0{,}047$ °C.
+
+### Tipo B: lo que ya sabías
+
+Acá entran la especificación del fabricante, un certificado, la resolución. Si solo sabés que el valor está dentro de $\pm a$ y ningún punto del intervalo te parece más probable que otro, la GUM usa una distribución rectangular<Cita f="gum" loc="§4.3.7" />:
+
+$$u_B = \frac{a}{\sqrt{3}}$$
+
+Para la resolución $\delta$ de una pantalla digital, $u = \delta/\sqrt{12}$<Cita f="gum" loc="F.2.2.1" />. Supongamos que la hoja del termómetro dice ±1 °C (inventado, pero del orden de lo que declara uno barato): $u_B = 1/\sqrt{3} = 0{,}58$ °C. Por la resolución de 0,1 °C, $0{,}029$ °C.
+
+### Combinar y redondear
+
+Si las componentes son independientes y suman directo sobre el resultado, se combinan como raíz de la suma de cuadrados<Cita f="gum" loc="§5.1.2" /> <Cita f="mit16621" loc="diapositiva 13" />:
+
+$$u_c = \sqrt{u_A^2 + u_{res}^2 + u_B^2} = \sqrt{0{,}047^2 + 0{,}029^2 + 0{,}577^2} = 0{,}58 \text{ °C}$$
+
+La componente más grande manda: repetir mil veces casi no cambia nada. Para informar un intervalo se multiplica por un factor de cobertura $k$ (muchas veces 2) y se **dice cuál usaste**<Cita f="gum" loc="§6" />. Acá: $23{,}2 \pm 1{,}2$ °C con $k = 2$. La incertidumbre se escribe con una o dos cifras significativas y el resultado se redondea a la misma posición<Cita f="gum" loc="§7.2.6" />.
+
+### ¿Los dos termómetros marcan distinto?
+
+Si el del reloj tiene la misma especificación y los errores de uno no tienen que ver con los del otro, la incertidumbre de la **diferencia** es $\sqrt{0{,}58^2 + 0{,}58^2} = 0{,}82$ °C, y con $k = 2$ da 1,6 °C. La diferencia observada fue 1,5 °C: con estos datos no se puede afirmar que alguno esté fallando. Comparar 23,1 con 24,6 sin márgenes era comparar dos cosas que no tenés.
+
+Y el promedio 23,85 solo tiene sentido si no sabés cuál es mejor y tratás a los dos como estimaciones independientes: no te dice cuál tiene sesgo.
+
+### Calibrar contra una referencia
+
+Calibrar (*calibration*) es comparar las indicaciones del aparato con valores de referencia que tienen su propia incertidumbre, y con eso armar la relación para corregir lo que lee<Cita f="vim" loc="§2.39" />. No es lo mismo que ajustar el aparato<Cita f="vim" loc="§2.39, nota 2" />. Cuando conocés un efecto sistemático, lo corregís, y la duda que queda sobre la corrección sigue sumando<Cita f="gum" loc="§3.2.3" />.
+
+Una referencia casera para termómetros de sonda es el **punto de hielo**: un recipiente aislante lleno de hielo picado y agua de arriba abajo, con agua destilada o purificada para las dos cosas, y la sonda metida varios centímetros; el termómetro tiene que leer 0 °C y lo que se aparte es su error ahí<Cita f="nist-hielo" />. No metas en el agua un aparato que no sea sumergible: el reloj no se sumerge, se compara al lado de una sonda ya verificada.
+
+Anotá las **condiciones**: fecha, referencia usada, temperatura ambiente, dónde estaban los sensores y cuánto esperaste. Una corrección medida a 0 °C no está demostrada a 23 °C.
+
+### Leer la especificación de un multímetro
+
+Se escribe como ±(% de la lectura + dígitos). Los dígitos son cuentas de la última cifra que muestra la pantalla<Cita f="fluke-exactitud" />. Supongamos ±(0,5 % + 2) y una lectura de 5,00 V: $0{,}005 \times 5{,}00 + 2 \times 0{,}01 = 0{,}045$ V, o sea entre 4,955 y 5,045 V. Los números valen solo en las condiciones que declara el manual (rango, temperatura, tiempo desde la calibración)<Cita f="gum" loc="§4.3.7, ejemplo 2" />: buscalas antes de creerle.
+
+<Profundizar titulo="¿Y si la cuenta no es una suma?">
+
+Si el resultado sale de una fórmula, cada componente entra multiplicada por cuánto cambia el resultado cuando cambia esa entrada (la derivada parcial)<Cita f="gum" loc="§5.1.2" />. Ojo con las restas de números parecidos: la diferencia es chica y la incertidumbre no, así que el porcentaje de duda se dispara<Cita f="mit16621" loc="diapositiva 14" />. Es el caso de "gasté 3 litros más que ayer" calculado como la resta de dos lecturas grandes.
+
+</Profundizar>
+
+</Formal>

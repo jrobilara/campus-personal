@@ -1,0 +1,193 @@
+# Cuentas hechas con Python 3.12 (stdlib). Las lecturas y especificaciones son inventadas.
+tarjetas:
+  - id: t-incertidumbre-que-es
+    frente: ¿Qué diferencia hay entre el error de una medición y su incertidumbre?
+    dorso: El error es cuánto se apartó del valor verdadero y no se conoce exactamente; la incertidumbre es cuánto dudás del resultado.
+    fuente: gum
+  - id: t-sistematico-repetir
+    frente: ¿Qué le hace a un error sistemático promediar cien lecturas?
+    dorso: Nada apreciable, porque se repite igual en cada una.
+    fuente: vim
+  - id: t-precision-vs-exactitud
+    frente: Cinco lecturas casi iguales pero todas 2 grados corridas. ¿Son precisas, exactas o ninguna?
+    dorso: Precisas pero poco exactas.
+    fuente: vim
+  - id: t-resolucion-no-exactitud
+    frente: Un termómetro muestra décimas de grado. ¿Qué te dice eso sobre su exactitud?
+    dorso: Poco, porque mostrar décimas es resolución y el aparato puede estar corrido un grado entero.
+    fuente: vim
+  - id: t-tipo-a-tipo-b
+    frente: ¿Qué distingue una evaluación de incertidumbre tipo A de una tipo B?
+    dorso: La A sale de estadística sobre lecturas repetidas y la B de otra información, como la especificación o un certificado.
+    fuente: gum
+  - id: t-rectangular
+    frente: Solo sabés que el valor está dentro de ±a. ¿Qué incertidumbre estándar le asignás con distribución rectangular?
+    dorso: a dividido raíz de 3.
+    fuente: gum
+  - id: t-cuadratura
+    frente: ¿Cómo se combinan dos componentes independientes que suman directo al resultado?
+    dorso: Con la raíz de la suma de sus cuadrados.
+    fuente: gum
+  - id: t-componente-dominante
+    frente: Una componente vale 0,58 y otra 0,05. ¿Cuál conviene atacar primero?
+    dorso: La de 0,58, porque en la suma de cuadrados la otra casi no pesa.
+    fuente: gum
+  - id: t-calibrar-vs-ajustar
+    frente: ¿Calibrar es lo mismo que ajustar el aparato?
+    dorso: No, calibrar establece cuánto se aparta de una referencia y ajustar modifica el aparato.
+    fuente: vim
+  - id: t-digitos-multimetro
+    frente: En una especificación ±(1 % + 3), ¿qué son los 3?
+    dorso: Tres cuentas de la última cifra que muestra la pantalla en ese rango.
+    fuente: fluke-exactitud
+
+ejercicios:
+  - id: e-multimetro-margen
+    tipo: numerico
+    enunciado: |
+      Un multímetro especifica ±(1 % de la lectura + 3 dígitos). Muestra 12,40 V (la última cifra vale 0,01 V). ¿Cuál es el margen, en volts y con tres decimales?
+    respuesta: 0.154
+    tolerancia:
+      absoluta: 0.001
+    unidad: V
+    explicacion: |
+      $0{,}01 \times 12{,}40 = 0{,}124$ V y $3 \times 0{,}01 = 0{,}03$ V. Total: 0,154 V.
+    erroresComunes:
+      - valor: 0.124
+        explicacion: Te olvidaste de los dígitos.
+      - valor: 3.124
+        explicacion: Los 3 dígitos son cuentas de la última cifra (0,03 V), no 3 volts.
+    fuente: fluke-exactitud
+  - id: e-combinar
+    tipo: numerico
+    enunciado: Una medición tiene una componente de 0,30 g y otra independiente de 0,40 g, las dos ya como incertidumbres estándar. ¿Cuál es la combinada, en gramos?
+    respuesta: 0.5
+    tolerancia:
+      absoluta: 0.005
+    unidad: g
+    explicacion: |
+      $\sqrt{0{,}30^2 + 0{,}40^2} = \sqrt{0{,}25} = 0{,}50$ g.
+    erroresComunes:
+      - valor: 0.7
+        explicacion: Sumaste directo. Con componentes independientes se suman los cuadrados.
+    fuente: gum
+  - id: e-rectangular
+    tipo: numerico
+    enunciado: De una balanza solo sabés que su error está dentro de ±5 g, sin más datos. ¿Qué incertidumbre estándar tipo B le asignás, en gramos y con dos decimales?
+    respuesta: 2.89
+    tolerancia:
+      absoluta: 0.01
+    unidad: g
+    explicacion: |
+      $5/\sqrt{3} = 2{,}89$ g.
+    erroresComunes:
+      - valor: 5
+        explicacion: 5 g es la mitad del ancho del intervalo, no una incertidumbre estándar.
+      - valor: 1.44
+        explicacion: Usaste raíz de 12 sobre la mitad del ancho; raíz de 12 va con el ancho completo.
+    fuente: gum
+  - id: e-orden-medir
+    tipo: ordenar
+    enunciado: Querés informar el largo de una mesa con su margen. Ordená los pasos para armar el número.
+    pasos:
+      - Tomar las lecturas repetidas, sacando y volviendo a poner la cinta cada vez.
+      - Calcular el promedio y el desvío de esas lecturas, y la componente tipo A.
+      - Combinar la componente tipo A con las de tipo B en una sola incertidumbre.
+      - Multiplicar la combinada por el factor de cobertura elegido.
+      - Redondear el margen y luego el resultado a la misma posición, y anotar el factor usado.
+    explicacion: Cada paso usa el resultado del anterior; redondear antes de tiempo arrastra error.
+    fuente: gum
+  - id: e-parejas-palabras
+    tipo: emparejar
+    enunciado: Uní cada frase con el concepto que describe.
+    pares:
+      - { izquierda: "Diez lecturas seguidas caen muy juntas.", derecha: Precisión alta }
+      - { izquierda: "La pantalla muestra milésimas.", derecha: Resolución fina }
+      - { izquierda: "La balanza marca 30 g con el plato vacío, siempre.", derecha: Sesgo (error sistemático) }
+      - { izquierda: "La última cifra salta sola entre lectura y lectura.", derecha: Error aleatorio }
+    explicacion: Juntas no quiere decir correctas, y muchas cifras no quiere decir que las sepa.
+    fuente: vim
+  - id: e-promediar-sesgo
+    tipo: opcion-multiple
+    enunciado: Tu balanza de cocina marca 15 g con el plato vacío y no la pusiste en cero. Pesás harina 10 veces y promediás. ¿Qué obtenés?
+    opciones:
+      - texto: Un promedio corrido unos 15 g, con menos desparramo que una sola lectura.
+        correcta: true
+        explicacion: Promediar achica lo aleatorio y deja el sesgo entero.
+      - texto: El peso verdadero, porque los errores se cancelan.
+        explicacion: Solo se cancelan los que van para los dos lados; este va siempre para el mismo.
+      - texto: Un promedio corrido 1,5 g, porque el sesgo se reparte entre las diez.
+        explicacion: El sesgo está en cada lectura, así que el promedio lo conserva completo.
+      - texto: Un promedio sin sesgo, siempre que las diez lecturas salgan iguales.
+        explicacion: Lecturas iguales hablan de precisión, no de exactitud.
+    fuente: vim
+
+problemas:
+  - id: p-diez-lecturas
+    enunciado: "Con la herramienta que tengas (balanza, cinta, cronómetro), medí diez veces la misma cosa, rearmando la medición cada vez. Calculá promedio, desvío y componente tipo A; buscá la especificación o usá la resolución para la tipo B; combinalas y escribí el resultado con su margen y su factor. Decí cuál componente manda y qué harías para achicarla."
+    fuente: gum
+    ubicacion: "§4.2, §4.3 y §5.1"
+    url: https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
+    dificultad: intermedio
+  - id: p-punto-de-hielo
+    enunciado: "Con un termómetro de sonda que sea apto para sumergir la punta, armá un punto de hielo como describe NIST y anotá cuánto se aparta de 0 °C, repitiendo tres veces. Escribí las condiciones y decí a qué temperaturas te animás a aplicar esa corrección y por qué."
+    fuente: nist-hielo
+    ubicacion: verificación en el punto de hielo
+    url: https://www.nist.gov/pml/sensor-science/thermodynamic-metrology/mercury-thermometer-alternatives/mercury-thermometer-7
+    dificultad: basico
+
+trivia:
+  - id: q-promedio-sesgo
+    pregunta: ¿Qué tipo de error achica promediar muchas lecturas?
+    opciones:
+      - { texto: El aleatorio, correcta: true }
+      - { texto: El sistemático }
+      - { texto: El de calibración de la referencia }
+      - { texto: El de un cero mal puesto }
+    explicacion: Lo que varía al azar se compensa en parte; lo que se repite igual queda en el promedio.
+    dificultad: basico
+    fuente: vim
+    ubicacion: "§2.17 y §2.19"
+  - id: q-resolucion
+    pregunta: ¿Cómo se llama el cambio más chico que un aparato alcanza a mostrar o detectar?
+    opciones:
+      - { texto: Resolución, correcta: true }
+      - { texto: Exactitud }
+      - { texto: Repetibilidad }
+      - { texto: Calibración }
+    explicacion: La resolución habla de cuán fino muestra, no de cuán cerca está de la verdad.
+    dificultad: basico
+    fuente: vim
+    ubicacion: "§4.14"
+  - id: q-raiz-n
+    pregunta: Con el mismo desvío, pasás de 4 a 16 lecturas. ¿Qué le pasa a la componente tipo A del promedio?
+    opciones:
+      - { texto: Se reduce a la mitad, correcta: true }
+      - { texto: Se reduce a la cuarta parte }
+      - { texto: No cambia }
+      - { texto: Se duplica }
+    explicacion: Va con uno sobre raíz de n, y raíz de 4 es 2.
+    dificultad: intermedio
+    fuente: gum
+    ubicacion: "§4.2.3"
+  - id: q-hielo
+    pregunta: En un punto de hielo bien armado, una sonda marca 0,8 °C. ¿Cuánto es su error ahí?
+    opciones:
+      - { texto: '0,8 °C de más', correcta: true }
+      - { texto: '0,8 °C de menos' }
+      - { texto: 'Cero, porque el hielo varía' }
+      - { texto: '0,4 °C, la mitad' }
+    explicacion: La referencia es 0 °C y la sonda dice 0,8, así que lee de más. La corrección es restar.
+    dificultad: basico
+    fuente: nist-hielo
+  - id: q-k
+    pregunta: Informás 50,0 ± 0,4 g. ¿Qué dato falta para que se entienda el ± ?
+    opciones:
+      - { texto: El factor de cobertura usado, correcta: true }
+      - { texto: La marca de la balanza }
+      - { texto: El promedio sin redondear }
+      - { texto: La cantidad de cifras de la pantalla }
+    explicacion: Sin saber si es 1 o 2 veces la incertidumbre estándar, el ± significa cosas distintas.
+    dificultad: intermedio
+    fuente: gum
+    ubicacion: "§6 y §7.2"
