@@ -38,4 +38,20 @@ Corrección: la de H3.
 
 **H6 (menor): falta comparar con la misma época del año anterior.** Salida 1. Dos facturas seguidas pueden diferir solo por estación. Agregar "y la del mismo período del año pasado".
 
-Estado: CON HALLAZGOS · 6 abiertos
+
+## Segunda vuelta
+
+Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
+
+- **H1: resuelto.** Ya no hay bloques en kWh.
+- **H2: resuelto.** "cuyo porcentaje varió".
+- **H3: resuelto.** Sin cifras que venzan; "previó solo para ese año" coincide con el art. 8.
+- **H4: resuelto.** Lectura igual o mayor, lectura estimada y cuánto pagar.
+- **H5: resuelto.** Horas reales de funcionamiento y columna de consumo por hora.
+- **H6: resuelto.** Suma el mismo período del año pasado.
+
+### Hallazgos nuevos
+
+**H7 (menor): la ubicación de la fuente no cubre "se modifican por resolución".** Esa facultad está en el art. 12 a del decreto (fragmento buscado: "Revisar periódicamente los volúmenes de consumo máximo a subsidiar"), y `decreto-943` dice "arts. 4, 6 y 8". Corrección: "arts. 4, 6, 8 y 12".
+
+Estado: CON HALLAZGOS · 1 abiertos

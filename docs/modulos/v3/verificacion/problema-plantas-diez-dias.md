@@ -33,4 +33,19 @@ Las cuatro salidas son distintas, las pistas no cuentan ninguna entera y la idea
 
 **H7 (menor): el riego a fondo en el balcón puede chorrear abajo.** Salida 1; el caso pide no mojar el departamento de abajo. Agregar "dejá escurrir antes de irte".
 
-Estado: CON HALLAZGOS · 7 abiertos
+
+## Segunda vuelta
+
+Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
+
+- **H1: resuelto.** Balde tapado, sin platos con agua, con la página de dengue.
+- **H2: resuelto.** Balde más alto que las macetas.
+- **H3: resuelto.** Punta de la manguera sobre el borde, tiempo máximo y arranque apagado. El sifón está respaldado por la fuente nueva (fragmento buscado).
+- **H4: resuelto.** Cargador aparte, masas unidas, raya al positivo y resistencia. DFRobot (fragmento buscado): 3 a 6 V, 150 a 370 mA.
+- **H5: resuelto.** Placa y cargador adentro, panza en el cable.
+- **H6: resuelto.** Al menos tres visitas; repartidas parejo dan huecos de 2,5 días.
+- **H7: resuelto.** "dejá escurrir".
+
+La salida de la bomba pide probar antes con alguien en casa, y lo de transistor, diodo y resistencia coincide con el timbre. No encontré errores nuevos.
+
+Estado: APROBADO · 0 abiertos

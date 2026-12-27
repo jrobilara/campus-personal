@@ -28,4 +28,19 @@ Las salidas son distintas (no depender, inalámbrico comprado, luz o vibración,
 
 **H5 (menor): la pista 3 casi dice la idea de fondo.** "La señal puede moverse hasta ahí". Corrección: cortar en "¿Dónde está cada quien cuando no oye?".
 
-Estado: CON HALLAZGOS · 5 abiertos
+
+## Segunda vuelta
+
+Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
+
+- **H1: resuelto.** LED con resistencia (Fiore p. 107, original) y vibrador con módulo o transistor y diodo, igual que en las plantas.
+- **H2: resuelto.** El pulsador solo une el pin con masa. Datasheet del ESP32, tabla 5-3 (original): VIH máximo VDD + 0,3 V.
+- **H3: resuelto.** "en un lugar fijo".
+- **H4: resuelto.** Sin `fuente` en la salida 2.
+- **H5: resuelto.** Pista 3 cortada.
+
+### Hallazgos nuevos
+
+**H6 (menor): no todos los pines del ESP32 traen pull-up.** `datos[2]`: "Traen resistencias pull-up internas". El mismo datasheet (original, 2.3.1) dice de los pines de solo entrada: "output is not supported due to lack of pull-up/pull-down resistors". Con el pulsador en uno de esos, el pin queda flotando y avisa solo. Corrección: "Casi todos traen resistencia pull-up interna; los de solo entrada (34 a 39) no." (Los números 34 a 39 son de oficio.)
+
+Estado: CON HALLAZGOS · 1 abiertos

@@ -31,4 +31,21 @@ Pistas: ninguna cuenta una salida entera. Las cuatro salidas son distintas. La i
 
 **H5 (medio): mirar el termómetro de a ratos no dice a qué temperatura estuvo.** Salida 3, "sabés a qué temperatura estuvo". Entre dos miradas puede subir o, pegado al hielo, bajar de cero. Corrección (oficio): pedir un termómetro de máxima y mínima, ponerlo junto a la comida y, si es común, escribir "ves a qué temperatura está cada vez que mirás".
 
-Estado: CON HALLAZGOS · 5 abiertos
+
+## Segunda vuelta
+
+Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
+
+- **H1: resuelto.** `datos[0]` suma pollo y frutas o verduras cortadas; la salida 1 aclara lácteos, fiambres y frascos abiertos.
+- **H2: resuelto.** Pide prolongador para exterior de una pieza, lluvia, nafta y arranque. CDC (fragmento buscado): "Use an extension cord that is more than 20 feet long". Los topes del texto se cumplen.
+- **H3: sigue abierto (medio).** ANMAT ya está, pero quedan dos reglas que no coinciden. `datos[0]`: pasadas 4 horas se tira todo lo que el termómetro no muestre a 4 °C o menos. `datos[1]` y salida 3: se tira recién con 2 horas o más. Heladera a 7 °C hace una hora, después de las 4: una dice tirar y la otra guardar, justo lo menos estricto. `datos[1]` además no dice qué temperatura es "el frío de heladera", y la salida 3 atribuye las 2 horas a `cdc-comida`, donde no las vi. Corrección exacta: `datos[0]`: "Con la puerta cerrada, la heladera aguanta unas 4 horas. El corte dura 12." `datos[1]` (fuente `anmat`): "Carne, pollo, pescado, huevos, leche, sobras y frutas o verduras ya cortadas se tiran si estuvieron 2 horas o más por encima de 5 °C. Sin un termómetro que lo muestre, pasadas 4 horas sin luz ni hielo, se tiran." En la salida 3 usar la misma frase (5 °C, o 4 °C en todas si prefiere el margen) y no atribuírsela al CDC.
+- **H4: resuelto.** El remedio va por su prospecto y no se tira ni se usa sin preguntar.
+- **H5: resuelto.** Termómetro de máxima y mínima, y "ves a qué temperatura está cada vez que mirás".
+
+### Hallazgos nuevos
+
+**H6 (medio): la corrección borró "no la pruebes".** Antes estaba en `datos` y en `seguridad` ("El olor y el aspecto no alcanzan, y probarla es peor"). Hoy no aparece en ningún lado. CDC: ante la duda, no probar y tirar. Corrección en `seguridad`: "Ante la duda con la comida, se tira. El olor y el aspecto no alcanzan, y no la pruebes para saber."
+
+**H7 (menor): se perdió "con las manos secas" al enchufar al grupo.** Agregar al final de `seguridad[1]`: "Enchufá con las manos secas."
+
+Estado: CON HALLAZGOS · 3 abiertos
