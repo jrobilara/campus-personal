@@ -9,16 +9,16 @@ caso: |-
   Te avisan que mañana la luz se corta de 8 a 20. Es pleno verano. En la heladera tenés carne, leche, sobras, verdura, frascos y un remedio que va en frío; el freezer está a medio llenar.
   Tenés hoy entero para prepararte. A la noche, todo lo que se coma tiene que haber estado frío todo el tiempo, y el remedio tiene que seguir sirviendo.
 datos:
-- texto: Con la puerta cerrada, la heladera conserva la comida hasta unas 4 horas. El corte dura 12.
+- texto: Con la puerta cerrada, la heladera aguanta unas 4 horas. Pasado eso se tiran carne, pollo, pescado, huevos, leche, sobras y frutas o verduras ya cortadas, salvo que un termómetro muestre que siguieron a 4 °C o menos.
   fuente: cdc-comida
+- texto: Lo perecedero que haya estado 2 horas o más por encima del frío de heladera, o que no sepas cuánto estuvo, se tira.
+  fuente: anmat
 - texto: Un freezer lleno aguanta unas 48 horas sin abrir; a medio llenar, unas 24.
   fuente: cdc-comida
-- texto: Carne, pescado, huevos, leche y sobras se tiran si pasaron 4 horas sin luz ni otra fuente de frío, o si superaron los 4 °C. No se prueban para saber.
-  fuente: cdc-comida
-- texto: El Ministerio de Salud pide tirar los perecederos que hayan estado 2 horas o más fuera del frío.
-  fuente: salud-ar
 - texto: Hay remedios que necesitan frío. Si uno no se mantuvo a la temperatura indicada, se consulta al farmacéutico, al médico o al fabricante antes de usarlo.
   fuente: fda-remedios
+- texto: Con un grupo electrógeno hace falta un prolongador de más de 6 metros, para tenerlo lejos de la casa.
+  fuente: cdc-corte
 pistas:
 - Sin luz no se fabrica frío. ¿Qué se puede hacer con el frío antes de que se corte?
 - ¿Todo lo que está adentro necesita el mismo cuidado, y necesita seguir ahí mañana?
@@ -26,7 +26,7 @@ pistas:
 - ¿Cómo vas a saber a la noche, sin adivinar, a qué temperatura estuvo cada cosa?
 salidas:
 - titulo: Que mañana haya menos para enfriar
-  detalle: Hoy cocinás y comés lo delicado, y lo que se puede comprar fresco lo comprás recién cuando vuelva la luz. En la heladera queda lo que aguanta afuera.
+  detalle: Hoy cocinás y comés lo delicado, y lo que se puede comprar fresco lo comprás recién cuando vuelva la luz. En la heladera queda solo lo que se guarda afuera sin problema, como fruta y verdura entera. Lácteos, fiambres y frascos abiertos que piden heladera cuentan como delicados.
   ganas: Es gratis y no hay nada que controlar para lo que ya no está.
   cuesta: Planear las comidas de dos días. No resuelve el remedio ni lo que ya compraste de más.
 - titulo: Congelar hoy y dejar el freezer cerrado
@@ -35,9 +35,9 @@ salidas:
   cuesta: Lugar, y no todo se congela bien. El remedio no va al freezer salvo que el prospecto lo diga.
   fuente: cdc-comida
 - titulo: Conservadora con hielo y termómetro
-  detalle: 'Para lo que no se puede congelar: a una conservadora con hielo o geles congelados, con un termómetro adentro que mirás durante el día. Lo que haya pasado de 4 °C se tira.'
-  ganas: Enfriás un volumen chico y sabés a qué temperatura estuvo.
-  cuesta: Comprar hielo y termómetro, reponer hielo si hace falta y revisar. El remedio no debe tocar el hielo.
+  detalle: 'Para lo que no se puede congelar: a una conservadora con hielo o geles congelados, con un termómetro (mejor de máxima y mínima) junto a la comida. Si la comida pasó de 4 °C por 2 horas o más, o no sabés cuánto, se tira. El remedio va a la temperatura que dice su prospecto; si se salió, no lo tires ni lo uses sin preguntar al farmacéutico o al médico.'
+  ganas: Enfriás un volumen chico y ves a qué temperatura está cada vez que mirás.
+  cuesta: Comprar hielo y termómetro, reponer hielo y revisar seguido. El remedio no debe tocar el hielo.
   fuente: cdc-comida
 - titulo: Que el frío esté en otro lado
   detalle: Llevás lo delicado y el remedio, en la conservadora, a lo de alguien que tenga luz. Otra variante es un grupo electrógeno prestado o alquilado, afuera de la casa.
@@ -50,10 +50,11 @@ otroCaso:
   area: servidores
   detalle: 'Un sitio se queda 2 horas sin base de datos por una migración. Antes se calienta la caché con lo más pedido, se apagan las funciones que necesitan escribir y cada entrada tiene un vencimiento: lo vencido no se muestra, igual que la comida que pasó el límite.'
 seguridad:
-- Un grupo electrógeno va siempre afuera, a más de 6 metros de puertas, ventanas y ventilaciones; nunca adentro ni en el garaje, y con un detector de monóxido a pilas en la casa.
-- 'No conectes un grupo a la instalación de la casa ni toques el tablero: eso lo hace un electricista matriculado. Lo que se enchufe al grupo, directo a él y con las manos secas.'
-- Ante la duda con la comida, se tira. El olor y el aspecto no alcanzan, y probarla es peor.
-- 'El remedio: seguí el prospecto, que no se congele ni toque el hielo, y si estuvo fuera de temperatura preguntá antes de usarlo. Si es indispensable para vivir, no lo suspendas sin hablar con un médico.'
+- Un grupo electrógeno va siempre afuera, a más de 6 metros de puertas, ventanas y ventilaciones; nunca adentro ni en el garaje, y con un detector de monóxido a pilas en la casa. No lo acerques para ahorrar cable.
+- 'Nunca conectes el grupo a la instalación de la casa ni toques el tablero: eso lo hace un electricista matriculado. A la heladera llegás con un prolongador para exterior, entero, de una sola pieza y con la sección que pida el consumo, sin zapatillas encadenadas ni tramos en el agua.'
+- No uses el grupo bajo la lluvia ni le cargues nafta en caliente. Antes, confirmá en su manual que alcanza para arrancar la heladera.
+- Ante la duda con la comida, se tira.
+- 'El remedio: seguí el prospecto, que no se congele ni toque el hielo, y si estuvo fuera de temperatura preguntá antes de usarlo o tirarlo. Si es indispensable para vivir, no lo suspendas sin hablar con un médico.'
 fuentes:
 - id: cdc-comida
   tipo: doc-oficial
@@ -62,12 +63,6 @@ fuentes:
   edicion: '2025'
   ubicacion: horas de frío, conservadora, termómetro y descarte
   url: https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html
-- id: salud-ar
-  tipo: doc-oficial
-  autor: Ministerio de Salud de la Nación (Argentina)
-  titulo: Olas de calor
-  ubicacion: apartado sobre alimentos y agua
-  url: https://www.argentina.gob.ar/salud/verano/olas-de-calor
 - id: fda-remedios
   tipo: doc-oficial
   autor: U.S. Food and Drug Administration
@@ -80,5 +75,17 @@ fuentes:
   titulo: About Carbon Monoxide Poisoning
   ubicacion: uso de grupos electrógenos
   url: https://www.cdc.gov/carbon-monoxide/about/index.html
+- id: anmat
+  tipo: doc-oficial
+  autor: ANMAT (Argentina)
+  titulo: Seguridad de los alimentos y del agua
+  ubicacion: cortes de luz; usa 5 °C como límite
+  url: https://www.anmat.gob.ar/Alimentos/Seguridad_los_alimentos_y_del_agua.pdf
+- id: cdc-corte
+  tipo: doc-oficial
+  autor: Centers for Disease Control and Prevention (CDC)
+  titulo: What to Do to Protect Yourself During a Power Outage
+  ubicacion: grupo electrógeno y prolongador
+  url: https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-during-a-power-outage.html
 fechaVerificacion: 2026-12-27
 ejemplo: false
