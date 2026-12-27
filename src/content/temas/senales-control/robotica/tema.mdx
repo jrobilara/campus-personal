@@ -33,6 +33,13 @@ fuentes:
     edicion: "Universidad de North Carolina, actualizado en abril de 2004"
     url: https://techreports.cs.unc.edu/papers/95-041.pdf
     ubicacion: "el filtro discreto: ciclo de predicción y corrección"
+  - id: jack
+    tipo: libro
+    autor: Hugh Jack
+    titulo: "Automating Manufacturing Systems with PLCs"
+    edicion: "versión 5.1, marzo de 2008"
+    url: https://archive.org/details/ost-engineering-plcbook5_1
+    ubicacion: "§31.4, resumen de reglas de seguridad"
   - id: osha
     tipo: doc-oficial
     autor: OSHA (Departamento de Trabajo de Estados Unidos)
@@ -108,7 +115,7 @@ $$\cos\theta_2 = \frac{x^2+y^2-L_1^2-L_2^2}{2L_1L_2}$$
 
 $$\theta_1 = \operatorname{atan2}(y,x) - \operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)$$
 
-`atan2` es el arcotangente que mira los signos de las dos coordenadas y da el cuadrante correcto<Cita f="modern" loc="§6" />. Hay **dos soluciones** ($\theta_2$ positivo o negativo, codo para un lado o para el otro) dentro de la corona alcanzable, una sola en su borde y **ninguna** afuera: el radio interior es $|L_1-L_2|$ y el exterior $L_1+L_2$<Cita f="modern" loc="§6" />.
+`atan2` es el arcotangente que mira los signos de las dos coordenadas y da el cuadrante correcto<Cita f="modern" loc="§6" />. Hay **dos soluciones** ($\theta_2$ positivo o negativo, codo para un lado o para el otro) dentro de la corona alcanzable, una sola en su borde (salvo que $L_1=L_2$ y el punto sea el hombro: ahí sirve cualquier $\theta_1$) y **ninguna** afuera: el radio interior es $|L_1-L_2|$ y el exterior $L_1+L_2$<Cita f="modern" loc="§6" />.
 
 Con $L_1=12$ cm, $L_2=9$ cm y el punto $(15, 8)$, a 17 cm del hombro:
 
@@ -135,17 +142,21 @@ $\alpha$ cerca de 1 confía en el giroscopio a corto plazo y en el acelerómetro
 
 </Formula>
 
+Dos límites. Esto corrige la inclinación, no el rumbo: girar sobre el piso no cambia lo que mide la gravedad, así que para el rumbo hace falta otra referencia (una pared, una marca, un magnetómetro)<Cita f="ee267" />. Y el acelerómetro mide gravedad más la aceleración del propio robot: cuando arranca o frena, se equivoca.
+
 Con un sesgo de 0,5°/s, $\Delta t = 10$ ms y $\alpha = 0{,}98$, el error se estabiliza en unos 0,245°. Integrando solo el giroscopio, al minuto ya son 30°.
 
-El **filtro de Kalman** hace la misma mezcla pero calculando el peso: **predice** con el modelo y **corrige** con la medición, según cuánta incertidumbre tiene cada una<Cita f="kalman" loc="ciclo de predicción y corrección" />. En una dimensión:
+El **filtro de Kalman** hace la misma mezcla pero calculando el peso: **predice** con el modelo y **corrige** con la medición, según cuánta incertidumbre tiene cada una<Cita f="kalman" loc="ciclo de predicción y corrección" />. En cada predicción la varianza crece, $P^- = P + Q$ ($Q$: cuánto desconfiás del modelo); al corregir baja, $P = (1-K)\,P^-$. Este peso es óptimo si el modelo es lineal y el ruido gaussiano. En una dimensión:
 
-$$K=\frac{P}{P+R}, \qquad \hat x = \hat x^- + K\,(z-\hat x^-)$$
+$$K=\frac{P^-}{P^-+R}, \qquad \hat x = \hat x^- + K\,(z-\hat x^-)$$
 
-Con predicción 10, varianza $P=4$, medición 13 y varianza $R=1$: $K=0{,}8$, estimación 12,4 y varianza nueva 0,8.
+Con predicción 10, varianza anterior $P=3$, $Q=1$ (así $P^-=4$), medición 13 y $R=1$: $K=0{,}8$, estimación 12,4 y varianza nueva 0,8.
 
 ### Cerca de personas
 
 Una aplicación **colaborativa** es la que está pensada para trabajar junto a personas, y ahí la seguridad se diseña y se evalúa; no alcanza con que el robot sea chico. Mientras se le enseñan las posiciones (*teach*), se mueve a velocidad reducida: 250 mm/s o menos<Cita f="osha" />.
+
+Un robot industrial que no es colaborativo por lo general se resguarda, con cercos u otras protecciones que impiden llegar a las partes en movimiento, y antes de intervenirlo se controla la energía (cortar y bloquear)<Cita f="osha" />. Las paradas de emergencia van a mano y cableadas para cortar la energía<Cita f="jack" loc="§31.4" />. En el tuyo, chico, también: una forma de cortar la alimentación a mano.
 
 <Profundizar titulo="Buscar el camino: de Dijkstra a A*">
 

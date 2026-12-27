@@ -13,7 +13,7 @@ costo:
   usdMin: 40
   usdMax: 60
   fecha: 2026-12
-  nota: Dos FS90 a USD 8,40, fuente 5 V 2 A a USD 7,95, Uno de USD 9 a 24 y piezas estimadas; sin envío ni impuestos
+  nota: 'Dos FS90 a USD 8,40, fuente a USD 7,95, Uno compatible (unos USD 9 a 15) y piezas estimadas. La original (USD 27,60 en SparkFun, dic. 2026) es más cara y queda fuera del total. Sin envío ni impuestos'
 dificultad: intermedio
 alimentacion: fuente-hasta-12v
 materiales:
@@ -32,7 +32,7 @@ prerrequisitos:
 pasos:
 - id: s-entender
   titulo: Dibujá el brazo y sus límites
-  detalle: 'Dos eslabones de 80 mm entre ejes, ejes verticales, sobre una mesa. El hombro es el origen. El ángulo del hombro se mide desde la derecha y puede ir de 30° a 150°; el del codo, respecto del primer eslabón, de −150° a −30°: 120° cada uno. Vas a dibujar dentro de un rectángulo de x entre 20 y 110 mm e y entre 40 y 100 mm. Marcalo en el papel antes de armar nada.'
+  detalle: 'Dos eslabones de 80 mm entre ejes, ejes verticales, sobre una mesa. El hombro es el origen. Mirando desde arriba, los ángulos son positivos en sentido antihorario. El del hombro se mide desde la derecha, de 30° a 150°. El del codo, desde la prolongación del primer eslabón; hacia la derecha es negativo, de −150° a −30°. Vas a dibujar dentro de un cuadrado de x entre 50 y 100 mm e y entre 50 y 100 mm. Marcalo en el papel antes de armar nada.'
   fuente: modern
 - id: s-cuenta1
   titulo: 'Probá la cuenta en la PC: funciones'
@@ -68,21 +68,21 @@ pasos:
   detalle: |-
     ```
     # ida y vuelta, las dos soluciones
-    for t1, t2 in inversa(60, 70):
+    for t1, t2 in inversa(75, 75):
         x, y = directa(t1, t2)
         print(f"hombro {t1:7.2f}  codo {t2:7.2f}  -> ({x:.2f}, {y:.2f})  usable: {usable(t1, t2)}")
 
     print("(200, 0):", inversa(200, 0))
 
     # toda la zona de dibujo, punto por punto
-    malos = [(x, y) for x in range(20, 111) for y in range(40, 101)
+    malos = [(x, y) for x in range(50, 101) for y in range(50, 101)
              if not any(usable(*s) for s in inversa(x, y))]
     print("puntos de la zona que no se alcanzan:", len(malos))
 
     # cuánto mueve la punta 1 grado de error en cada servo
     peor = 0
-    for x in range(20, 111, 5):
-        for y in range(40, 101, 5):
+    for x in range(50, 101, 5):
+        for y in range(50, 101, 5):
             t1, t2 = [s for s in inversa(x, y) if usable(*s)][0]
             e = max(math.dist((x, y), directa(t1 + a, t2 + b)) for a in (-1, 1) for b in (-1, 1))
             peor = max(peor, e)
@@ -90,19 +90,19 @@ pasos:
     ```
     Al correrlo, python3 brazo.py, dio:
     ```
-    hombro  104.21  codo -109.63  -> (60.00, 70.00)  usable: True
-    hombro   -5.42  codo  109.63  -> (60.00, 70.00)  usable: False
+    hombro   93.48  codo  -96.96  -> (75.00, 75.00)  usable: True
+    hombro   -3.48  codo   96.96  -> (75.00, 75.00)  usable: False
     (200, 0): []
     puntos de la zona que no se alcanzan: 0
-    peor error por 1 grado en cada servo: 3.9 mm
+    peor error por 1 grado en cada servo: 3.8 mm
     ```
-    Hay dos soluciones para (60, 70) y solo una entra en los topes; (200, 0) no se alcanza.
+    Hay dos soluciones para (75, 75) y solo una entra en los topes; (200, 0) no se alcanza.
 - id: s-armar
   titulo: Armá la mecánica
   detalle: 'Pegá el hombro a una base pesada o sujetala a la mesa. Primer eslabón de 80 mm del eje del hombro al eje del codo; el segundo, 80 mm del eje del codo a la punta del lápiz. Hacelo liviano: cartón rígido doble o palitos. El lápiz va vertical y flojo en su porta, apoyado por su propio peso. No atornilles los brazos a los servos todavía: primero hay que saber dónde queda cada ángulo.'
 - id: s-cablear
   titulo: Cableá con fuente aparte
-  detalle: 'Con todo desenchufado: el rojo de cada servo al + de la fuente de 5 V; el marrón o negro al − de la fuente; la señal del hombro al pin 9 y la del codo al 10. Uní el − de la fuente con GND del Arduino. El + de la fuente NO va a ningún pin ni al 5V del Arduino, que se alimenta por USB. El capacitor va entre + y − de los servos, con la franja (negativo) al −. Medí con el multímetro, antes de conectar los servos, que la fuente dé entre 4,8 y 5,2 V. Con un ESP32 o un Pico los pines son de 3,3 V: el FS90 acepta esa señal, pero la biblioteca cambia. Regla de partida para el capacitor: unos 100 µF por servo; 470 µF da margen.'
+  detalle: 'Con todo desenchufado: el rojo de cada servo al + de la fuente de 5 V; el marrón o negro al − de la fuente; la señal (naranja) del hombro al pin 9 y la del codo al 10. Uní el − de la fuente con GND del Arduino. El + de la fuente NO va a ningún pin ni al 5V del Arduino, que se alimenta por USB. El capacitor va entre + y − de los servos, con la franja (negativo) al −. Medí con el multímetro, antes de conectar los servos, que la fuente dé entre 4,8 y 5,2 V y cuál borne es el +. Los dos trabados piden como mucho 1,6 A (800 mA cada uno a 6 V, algo menos a 5 V): la fuente de 2 A alcanza. Con un ESP32 o un Pico los pines son de 3,3 V: el FS90 acepta esa señal, pero la biblioteca cambia. Regla de partida para el capacitor: unos 100 µF por servo; 470 µF da margen.'
   fuente: fs90
 - id: s-sketch1
   titulo: 'Sketch, parte 1: ángulos y pulsos'
@@ -114,11 +114,12 @@ pasos:
     const float L1 = 80, L2 = 80;                 // mm entre ejes: medí los tuyos
     const byte PIN1 = 9, PIN2 = 10;
     // Calibración: pulso en el ángulo de referencia y microsegundos por grado (negativo si gira al revés)
-    const float REF1 = 90, US_REF1 = 1500, K1 = 10;
+    const float REF1 = 90, US_REF1 = 1500, K1 = 10;   // K: µs por grado
     const float REF2 = -90, US_REF2 = 1500, K2 = 10;
 
     Servo hombro, codo;
-    float px = 65, py = 70;                       // dónde está la punta ahora
+    float px = 75, py = 75;                       // dónde está la punta ahora
+    float ahora1, ahora2;                         // último pulso de cada servo
 
     bool angulos(float x, float y, float &us1, float &us2) {
       float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
@@ -135,21 +136,38 @@ pasos:
   titulo: 'Sketch, parte 2: moverse en línea recta'
   detalle: |-
     ```
+    void mover(float us1, float us2) {
+      ahora1 = us1; ahora2 = us2;
+      hombro.writeMicroseconds(us1);
+      codo.writeMicroseconds(us2);
+    }
+
+    void suelto(float us1, float us2) {           // para calibrar: también actualiza px, py
+      mover(constrain(us1, 900, 2100), constrain(us2, 900, 2100));
+      float a = (REF1 + (ahora1 - US_REF1) / K1) * PI / 180;
+      float b = a + (REF2 + (ahora2 - US_REF2) / K2) * PI / 180;
+      px = L1 * cos(a) + L2 * cos(b);
+      py = L1 * sin(a) + L2 * sin(b);
+    }
+
     bool linea(float x, float y) {                // recta desde donde está, de a 1 mm
       float us1, us2;
-      if (x < 20 || x > 110 || y < 40 || y > 100 || !angulos(x, y, us1, us2)) {
+      if (x < 50 || x > 100 || y < 50 || y > 100 || !angulos(x, y, us1, us2)) {
         Serial.println("fuera de la zona");
         return false;
       }
       float x0 = px, y0 = py;
       int n = max(1, (int)ceil(hypot(x - x0, y - y0)));
       for (int i = 1; i <= n; i++) {
-        if (!angulos(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n, us1, us2)) return false;
-        hombro.writeMicroseconds(us1);
-        codo.writeMicroseconds(us2);
+        float xi = x0 + (x - x0) * i / n, yi = y0 + (y - y0) * i / n;
+        if (!angulos(xi, yi, us1, us2)) {
+          Serial.println("fuera de la zona");
+          return false;
+        }
+        mover(us1, us2);
+        px = xi; py = yi;
         delay(30);
       }
-      px = x; py = y;
       return true;
     }
     ```
@@ -159,12 +177,12 @@ pasos:
   detalle: |-
     ```
     void cuadrado() {
-      linea(45, 50); linea(85, 50); linea(85, 90); linea(45, 90); linea(45, 50);
+      linea(55, 55); linea(95, 55); linea(95, 95); linea(55, 95); linea(55, 55);
     }
 
     void circulo() {
       for (int g = 0; g <= 360; g += 5)
-        linea(65 + 25 * cos(g * PI / 180), 70 + 25 * sin(g * PI / 180));
+        linea(75 + 25 * cos(g * PI / 180), 75 + 25 * sin(g * PI / 180));
     }
 
     void setup() {
@@ -173,8 +191,7 @@ pasos:
       codo.attach(PIN2, 900, 2100);
       float us1, us2;
       angulos(px, py, us1, us2);
-      hombro.writeMicroseconds(us1);
-      codo.writeMicroseconds(us2);
+      mover(us1, us2);
       Serial.println("x y | c = cuadrado | o = circulo");
     }
 
@@ -182,8 +199,8 @@ pasos:
       if (!Serial.available()) return;
       String s = Serial.readStringUntil('\n');
       s.trim();
-      if (s.startsWith("u1 ")) hombro.writeMicroseconds(s.substring(3).toInt());   // calibración
-      else if (s.startsWith("u2 ")) codo.writeMicroseconds(s.substring(3).toInt());
+      if (s.startsWith("u1 ")) suelto(s.substring(3).toInt(), ahora2);   // calibración
+      else if (s.startsWith("u2 ")) suelto(ahora1, s.substring(3).toInt());
       else if (s == "c") cuadrado();
       else if (s == "o") circulo();
       else {
@@ -193,22 +210,25 @@ pasos:
     }
     ```
 - id: s-calibrar
-  titulo: Calibrá cada servo con los brazos sueltos
-  detalle: 'Con los brazos sin colocar, mandá por el monitor serie (con fin de línea «Nueva línea») u1 1500. Colocá el primer eslabón apuntando hacia arriba en el papel (90°). Mandá u1 1200 y u1 1800 y medí los dos ángulos con el transportador. K1 = 600 dividido (ángulo en 1800 − ángulo en 1200): si da negativo, está bien, el servo gira al revés. Para el codo, con u2 1500 colocá el segundo eslabón a −90° (90° en sentido horario respecto del primero) y repetí para K2. El primer pulso de un arranque mueve los servos de golpe: manos y lápiz fuera. Anotá en «qué esperás» qué K te tendría que dar (cerca de 10 o −10) antes de medir.'
-  fuente: parallax
+  titulo: Calibrá REF1 y K1 (hombro)
+  detalle: 'Fijá el papel y marcá el eje del hombro. Mandá u1 1500 (fin de línea «Nueva línea»), desenchufá la fuente y calzá el primer eslabón lo más cerca de 90° que deje el diente (hay uno cada 18°: podés errar hasta 9°). Enchufá con las manos fuera. Para medir: con la escuadra, marcá en el papel el punto bajo el eje del codo, unilo con el del hombro y medí con el transportador desde la derecha, antihorario. Ese ángulo es REF1. Repetí con u1 1100 y u1 1900: K1 = 800 / (ángulo en 1900 − ángulo en 1100). Si da negativo, el servo gira al revés y está bien.'
+  fuente: feetech
+- id: s-calibrar2
+  titulo: Calibrá REF2 y K2 (codo) y cargá los cuatro
+  detalle: 'Igual con el codo: u2 1500, calzalo cerca de −90° y marcá los puntos bajo el eje del hombro, el eje del codo y el lápiz. El ángulo va desde la prolongación del primer eslabón; hacia la derecha es negativo (−90°). Eso es REF2; K2 = 800 / (ángulo en 1900 − ángulo en 1100). Escribí REF1, K1, REF2 y K2 en el sketch y volvé a cargarlo. En una simulación (montaje hasta ±9°, K hasta 10 % distinta, lectura ±1°, sin juego ni flexión) el peor de los cinco puntos quedaba sin calibrar a 13,5 mm en el caso del medio y hasta 43; calibrado, a 1,7 mm y hasta 7,1. Nadie lo midió en un brazo real.'
 - id: s-medir
   titulo: Medí el error en milímetros
-  detalle: 'Marcá en el papel cinco puntos con regla: (30, 50), (100, 50), (65, 70), (30, 90) y (100, 90). Antes de mandar nada, anotá en «qué esperás» cuántos mm creés que va a fallar cada uno; la cuenta dice que 1° en cada servo mueve la punta hasta 3,9 mm. Mandá cada punto escribiendo, por ejemplo, 30 50, marcá dónde quedó el lápiz y medí la distancia. Hacé la ronda dos veces llegando desde lados distintos: la diferencia es juego (backlash) de los engranajes.'
+  detalle: 'Marcá con regla, desde el eje del hombro, cinco puntos: (50, 50), (100, 50), (75, 75), (50, 100) y (100, 100). Antes de mandar nada, anotá en «qué esperás» cuántos mm creés que va a fallar cada uno: 1° en cada servo mueve la punta hasta 3,8 mm, y la hoja da una banda muerta de 10 µs (cerca de 1°). Mandá cada punto escribiendo, por ejemplo, 50 50, marcá dónde quedó el lápiz y medí la distancia. Hacé la ronda dos veces llegando desde lados distintos: la diferencia es juego (backlash) de los engranajes.'
 - id: s-figuras
   titulo: Dibujá y ajustá
-  detalle: Mandá c y o. Si el cuadrado sale corrido entero, corregí REF o US_REF; si sale agrandado o achicado, K; si las rectas salen curvas, medí de nuevo los largos L1 y L2 entre ejes. Cambiá una cosa por vez y volvé a medir los cinco puntos.
+  detalle: Mandá c y o. Si todo sale corrido o girado, revisá REF1 y REF2; si los lados salen de distinto largo, K1 y K2; después, los largos L1 y L2 entre ejes. Cambiá una cosa por vez y volvé a medir los cinco puntos.
 listoCuando:
-- Los cinco puntos quedan a menos de 8 mm de su marca, y tenés anotado el error de cada uno antes y después de calibrar
+- 'Los cinco puntos a menos de 8 mm (objetivo estimado por simulación, nadie lo midió; si da más, anotá cuánto y por qué), con el error de cada uno anotado en la primera ronda y tras ajustar'
 - El brazo dibuja el cuadrado y el círculo y responde «fuera de la zona» a 200 0
 seguridad:
 - Los servos se alimentan de la fuente de 5 V, nunca de un pin ni del regulador de la placa; el negativo de la fuente va unido a GND
 - 'El capacitor electrolítico tiene polaridad: al revés puede calentarse y reventar. La franja va al negativo y su tensión, 10 V o más'
-- 'Si un servo zumba contra un tope, desenchufá la fuente: trabado pide unos 600 mA a 6 V y calienta'
+- 'Si un servo zumba contra un tope, desenchufá la fuente: trabado pide hasta 800 mA a 6 V (hoja del fabricante; el vendedor midió 600) y calienta'
 - 'Antes de enchufar la fuente, apartá dedos, pelo y el lápiz: los servos saltan a la posición inicial'
 - 'Cambiá cables solo con la fuente y el USB desconectados. La fuente va entera y cerrada: no se abre'
 seguir:
@@ -242,6 +262,12 @@ fuentes:
   titulo: Servo library, referencia de la API
   url: https://raw.githubusercontent.com/arduino-libraries/Servo/master/docs/api.md
   ubicacion: attach y writeMicroseconds
+- id: feetech
+  tipo: doc-oficial
+  autor: FEETECH
+  titulo: FS90, hoja de especificaciones (enlazada desde Pololu)
+  url: https://www.pololu.com/file/0J1435/FS90-specs.pdf
+  ubicacion: 'corriente de trabado, banda muerta, estrías del eje y sentido de giro'
 - id: adafruit
   tipo: doc-oficial
   autor: Adafruit

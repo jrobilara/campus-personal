@@ -42,6 +42,12 @@ fuentes:
     titulo: "FEETECH FS90 Micro Servo, ficha y especificaciones"
     url: https://www.pololu.com/product/2818
     ubicacion: "descripción (señal y pulsos) y pestaña Specs (par y corrientes a 6 V)"
+  - id: feetech
+    tipo: doc-oficial
+    autor: FEETECH
+    titulo: "FS90, hoja de especificaciones (enlazada desde Pololu)"
+    url: https://www.pololu.com/file/0J1435/FS90-specs.pdf
+    ubicacion: "4-5, corriente de trabado"
   - id: parallax
     tipo: doc-oficial
     autor: Parallax
@@ -97,9 +103,11 @@ Pero el promedio no garantiza una velocidad. Si la carga cambia, la velocidad ca
 
 Con lazo abierto la salida queda en 40 cuando querías 50; cerrado, en 47,1. Los números son de un modelo simple sin unidades: el error que queda con control proporcional lo trató [control y PID](/campus-personal/senales-control/control-y-pid/).
 
-<Ojo titulo="El motor nunca sale de un pin ni del regulador de la placa">
+<Ojo titulo="El motor va con su propia fuente">
 
-Un pin da miliamperes y el regulador de una placa está para la lógica. Motores y servos van con su propia fuente, con la **masa unida** a la de la placa<Cita f="parallax" loc="conexión" />.
+Un pin no puede y el regulador de la placa no está para eso. Motores y servos van con su propia fuente, con la **masa unida** a la de la placa<Cita f="parallax" loc="conexión" />.
+
+Trabajá con 12 V o menos (con el DRV8833, 10,8 como máximo). Dedos, pelo y cables lejos de engranajes y carreteles. No dejes un motor trabado: chupa la corriente máxima y calienta él, el puente y los cables.
 
 </Ojo>
 
@@ -136,7 +144,7 @@ Un integrado como el DRV8833 trae dos puentes y protecciones<Cita f="drv8833" lo
 
 Para la velocidad se aplica PWM a una entrada<Cita f="drv8833" loc="§7.3.2" />. Ojo con sus límites: trabaja de 2,7 a 10,8 V, así que **una fuente de 12 V no sirve**; la corriente eficaz por puente es de 500 mA o 1,5 A según el encapsulado, y puede limitarla con una resistencia de medición<Cita f="drv8833" loc="§7.3.3" />. Antes de comprar un módulo, compará con la corriente de trabado de tu motor.
 
-Las bobinas necesitan un camino para la corriente al cortar (diodos de rueda libre)<Cita f="mit212" loc="§2.3.2" />; en estos integrados ya están adentro. La frecuencia del PWM suele ir de 2 a 20 kHz: por encima de unos 15 kHz no se oye, pero al subirla crecen las pérdidas en las llaves<Cita f="mit212" loc="§2.3.2" />.
+Las bobinas necesitan un camino para la corriente al cortar (diodos de rueda libre)<Cita f="mit212" loc="§2.3.2" />; en estos integrados ya están adentro. La frecuencia del PWM suele ir de 2 a 20 kHz: por encima de unos 15 kHz no se oye, pero al subirla crecen las pérdidas en las llaves<Cita f="mit212" loc="§2.3.1 y §2.3.2" />.
 
 ### Encoder: saber cuánto giró
 
@@ -159,7 +167,7 @@ Con $D = 65$ mm, $N = 11$ y $r = 48$: 2112 cuentas por vuelta de rueda, 0,097 mm
 | Paso a paso | avanza en pasos fijos, sin sensor | impresoras, mesas, plotters |
 | Sin escobillas (*brushless*) | conmuta con electrónica | drones, ventiladores |
 
-**Servo.** Recibe un pulso cada 20 ms y su ancho dice el ángulo<Cita f="parallax" loc="señales de control" />. No hay un estándar de qué ancho es qué ángulo: en el FS90, de 900 a 2100 µs son unos 120°, y acepta señal de 3,3 o 5 V<Cita f="fs90" />. A 6 V da 1,5 kg·cm trabado y ahí pide unos 600 mA, medidos por el vendedor<Cita f="fs90" loc="Specs" />.
+**Servo.** Recibe un pulso cada 20 ms y su ancho dice el ángulo<Cita f="parallax" loc="señales de control" />. No hay un estándar de qué ancho es qué ángulo: en el FS90, de 900 a 2100 µs son unos 120°, y acepta señal de 3,3 o 5 V<Cita f="fs90" />. A 6 V da 1,5 kg·cm trabado; ahí pide 800 mA según la hoja del fabricante (700 mA a 4,8 V)<Cita f="feetech" loc="4-5" />; el vendedor midió unos 600 mA<Cita f="fs90" loc="Specs" />. Dimensioná la fuente con 800 por servo.
 
 **Paso a paso.** Con un híbrido de 1,8° son 200 pasos por vuelta<Cita f="an907" loc="step size" />. Gira "a ciegas": la posición es la cuenta de pasos **mientras no pase el par disponible**, que cae al subir la velocidad. Si la carga o la aceleración exigen más, pierde pasos y el programa no se entera; hay que dimensionarlo con margen o ponerle sensor<Cita f="an907" loc="torque" />.
 
@@ -168,6 +176,8 @@ Con $D = 65$ mm, $N = 11$ y $r = 48$: 2112 cuentas por vuelta de rueda, 0,097 mm
 <Profundizar titulo="Por qué el pico de arranque manda en la fuente">
 
 En el instante de arrancar $\omega = 0$, así que $i = u/R$<Cita f="mit212" loc="§2.1" />. Con dos motores de 1,5 A arrancando juntos son 3 A de pico, aunque andando pidan décimas. Si la fuente no los da, la tensión se hunde y la placa que comparte esa fuente se reinicia. Por eso: fuente aparte, con margen sobre el trabado, masa común y un capacitor grande cerca de los motores.
+
+Y no inviertas de golpe: con el motor girando, la tensión en contra se suma a la de la fuente y la corriente puede llegar hasta casi el doble del de trabado, según la velocidad que traía<Cita f="mit212" loc="§2.1" />. Frená primero y después cambiá el sentido.
 
 </Profundizar>
 
