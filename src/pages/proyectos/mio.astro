@@ -1,0 +1,12 @@
+---
+import '../../styles/proyectos.css';
+import '../../styles/cuaderno.css';
+import Base from '../../layouts/Base.astro';
+import ProyectoPropio from '../../islas/ProyectoPropio';
+---
+<Base titulo="Tu proyecto · Campus personal" descripcion="Un proyecto que inventaste y su cuaderno." activo="proyectos" sinBuscador noindex>
+  <main id="contenido" class="angosto proyecto">
+    <ProyectoPropio client:load />
+    <noscript><p>Tus proyectos se guardan en el navegador: para verlos hace falta JavaScript.</p></noscript>
+  </main>
+</Base>

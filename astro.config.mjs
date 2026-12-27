@@ -46,8 +46,8 @@ export default defineConfig({
         // La interfaz lista de Pagefind no se usa (el buscador es propio): fuera del precache.
         globIgnores: ['404.html', 'pagefind/pagefind-*ui*.{js,css}', 'pagefind/pagefind-highlight.js'],
         // pagefind.js pide `pagefind-entry.json?ts=<reloj>` (anti-caché): sin ignorar `ts`, el precache no lo reconoce y sin red el buscador no arranca.
-        // tema, area y modo: filtros de /repaso/ y /desafio/ que resuelve el navegador; sin red, el precache tiene que reconocer la página.
-        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^ts$/, /^(tema|area|modo)$/],
+        // tema, area y modo: filtros de /repaso/ y /desafio/; id: proyecto propio. Los resuelve el navegador; sin red, el precache tiene que reconocer la página.
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^ts$/, /^(tema|area|modo|id)$/],
         navigateFallback: null,
         // De a uno (lo de fábrica) eran 482 pedidos en fila: unos 120 s hasta quedar listo sin conexión. No cambia qué se guarda.
         parallel: { enabled: true, concurrency: 8 },
