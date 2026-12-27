@@ -223,3 +223,31 @@ test('sin red: la guía y un proyecto propio abren', async ({ page, context }) =
   await page.goto('proyectos/inventar/');
   await expect(page.getByTestId('avance-guia')).toBeVisible();
 });
+
+test('si no se puede guardar el borrador, otra pestaña no reemplaza lo que está en pantalla', async ({ page, context }) => {
+  await abrir(page);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; });
+  await page.getByLabel('¿Qué te molesta o te cuesta plata?').fill('solo en esta pantalla');
+  await expect(page.getByRole('alert').filter({ hasText: 'no me deja guardar' })).toBeVisible();
+  const otra = await context.newPage();
+  await abrir(otra);
+  await page.evaluate(() => { (window as unknown as { visto: Promise<void> }).visto = new Promise((ok) => addEventListener('storage', () => ok(), { once: true })); });
+  await otra.getByLabel('¿Qué te molesta o te cuesta plata?').fill('de la otra');
+  await page.evaluate(() => (window as unknown as { visto: Promise<void> }).visto);
+  await expect(page.getByLabel('¿Qué te molesta o te cuesta plata?')).toHaveValue('solo en esta pantalla');
+});
+
+test.describe('volver con atrás', () => {
+  test.use({ serviceWorkers: 'block' }); // para que el 204 llegue a la navegación
+  test('la guía restaurada de memoria no queda trabada en "guardando"', async ({ page }) => {
+    await page.route('**/proyectos/mio/**', (r) => r.fulfill({ status: 204 }));
+    await abrir(page);
+    await hastaSeguridad(page);
+    await page.getByLabel('Nada de eso').check();
+    await terminar(page).click();
+    await expect(terminar(page)).toBeDisabled();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('campus:inventar'))).toBeNull();
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await expect(siguiente(page)).toBeEnabled();
+  });
+});

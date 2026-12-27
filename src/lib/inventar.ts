@@ -84,14 +84,29 @@ export function primerPasoIncompleto(b: Borrador): number | null {
   return i < 0 ? null : i;
 }
 
-/** Los textos que nombran 220, tablero, enchufe, litio o más de 12 V: antes de seguir se pregunta. */
-export function menciones(b: Borrador): string[] {
-  const textos = [b.problema, b.sabe, b.medir, ...b.ideas, ...b.materiales.map((m) => m.nombre), b.otro.nombre, b.criterio.que, b.criterio.unidad];
-  return textos.filter((texto) => {
-    const t = texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-    return /(?<![\d.,])220(?!\d)|tablero|enchuf|tomacorriente|litio|lipo\b|18650/.test(t)
-      || [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:v|volts?|voltios?)\b/g)].some((m) => Number(m[1]!.replace(',', '.')) > 12);
+const NOMBRES = /tablero|enchuf|toma\s*-?\s*corriente|red electrica|litio|\bli[\s-]?(?:ion|po)\b|lipo\b|18650/;
+/** "220" solo o con unidad de tensión; seguido de otra unidad (ohm, µF, minutos…) es otra cosa. */
+const DOSCIENTOS_VEINTE = /(?<![\d.,])220(?!\d|[.,]\d)(?!\s*(?:k?ohm(?:io)?s?|[kmμµ]?ω|k|[μµunpm]f|farad\w*|min(?:utos?)?|seg(?:undos?)?|m?s|h|horas?|dias?|ma|mah|amper\w*|k?wh?|watts?|vatios?|[km]?hz|mm|cm|km|m|metros?|k?g|gr|gramos?|m?l|litros?|mv|%|°|veces|vueltas|rpm|lux|lumen\w*|[kmg]b|bytes|mediciones|datos|muestras|pesos|usd|dolares)(?![a-z]))/;
+/** Corriente o tensión nombrada sin número adelante (con número decide el número). */
+const SIN_NUMERO = /(?<!\d\s*)\b(?:vdc|vac|vca|voltios)\b/;
+const CON_NUMERO = /(\d+(?:[.,]\d+)*)\s*([km])?(?:v(?:cc|dc|ac|ca)?|volts?|voltios?)(?![a-z0-9])/gi;
+
+function peligroso(texto: string): boolean {
+  const original = texto.normalize('NFD').replace(/\p{M}/gu, '');
+  const t = original.toLowerCase();
+  if (NOMBRES.test(t) || DOSCIENTOS_VEINTE.test(t) || SIN_NUMERO.test(t)) return true;
+  return [...original.matchAll(CON_NUMERO)].some(([, numero, prefijo]) => {
+    const n = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(numero!) ? numero!.replace(/\./g, '') : numero!;
+    const factor = prefijo === 'M' ? 1e6 : prefijo === 'm' ? 0.001 : prefijo ? 1000 : 1;
+    return Number(n.replace(',', '.')) * factor > 12;
   });
+}
+
+/** Los textos que nombran 220 V, tablero, enchufe, litio o más de 12 V: antes de seguir se pregunta. */
+export function menciones(b: Borrador): string[] {
+  // el número y la unidad del criterio van en campos separados: se leen juntos
+  const criterio = `${b.criterio.valor} ${b.criterio.unidad}`.trim();
+  return [b.problema, b.sabe, b.medir, ...b.ideas, ...b.materiales.map((m) => m.nombre), b.otro.nombre, b.criterio.que, criterio].filter(peligroso);
 }
 
 export const costoAComprar = (materiales: Material[]) => materiales.filter((m) => !m.tengo).reduce((s, m) => s + m.usd, 0);

@@ -46,6 +46,8 @@ function Guia({ editando, propio }: { editando?: string; propio?: Propio }) {
   const [pregunta, setPregunta] = useState<string[] | null>(null);
   const [reiniciando, setReiniciando] = useState(false);
   const [sinBorrador, setSinBorrador] = useState(false);
+  /** con el borrador sin escribir, lo de la pantalla es la única copia: nada de afuera la reemplaza */
+  const soloAca = useRef(false);
   const [guardando, setGuardando] = useState(false);
   const [mover, setMover] = useState(0);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -55,15 +57,18 @@ function Guia({ editando, propio }: { editando?: string; propio?: Propio }) {
     const nuevo = { ...b, ...cambio };
     setB(nuevo);
     setError('');
-    setSinBorrador(!guardarBorrador(casillero, { base: base.current, b: nuevo }));
+    soloAca.current = !guardarBorrador(casillero, { base: base.current, b: nuevo });
+    setSinBorrador(soloAca.current);
   };
   const irA = (paso: number, cambio: Partial<Borrador> = {}) => { poner({ ...cambio, paso }); setPregunta(null); setMover((n) => n + 1); };
   useEffect(() => { if (mover) titulo.current?.focus(); }, [mover]);
   useEffect(() => { cuadro.current?.focus(); }, [pregunta]);
   // otra pestaña con la misma guía, o volver con "atrás": se muestra lo último que quedó, no una copia vieja
   useEffect(() => {
-    const otraPestana = (e: StorageEvent) => { if (e.key === CLAVE_INVENTAR) setB(cargar()); };
-    const volver = (e: PageTransitionEvent) => { if (e.persisted) setB(cargar()); };
+    const releer = () => { if (!soloAca.current) setB(cargar()); };
+    const otraPestana = (e: StorageEvent) => { if (e.key === CLAVE_INVENTAR) releer(); };
+    // "atrás" puede traer la página tal como quedó al irse, con «guardando» puesto
+    const volver = (e: PageTransitionEvent) => { if (e.persisted) { setGuardando(false); releer(); } };
     window.addEventListener('storage', otraPestana);
     window.addEventListener('pageshow', volver);
     return () => { window.removeEventListener('storage', otraPestana); window.removeEventListener('pageshow', volver); };
