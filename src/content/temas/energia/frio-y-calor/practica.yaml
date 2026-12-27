@@ -1,0 +1,170 @@
+tarjetas:
+  - id: t-calor-sentido
+    frente: ¿Hacia dónde va el calor solo, sin que nadie pague trabajo?
+    dorso: De lo caliente a lo frío.
+    fuente: os-segunda
+  - id: t-balance-ciclo
+    frente: En un ciclo de heladera, ¿cómo se relacionan el calor expulsado, el sacado y el trabajo?
+    dorso: El expulsado es el sacado más el trabajo.
+    fuente: os-heladeras
+  - id: t-cuatro-piezas
+    frente: ¿En qué pieza del ciclo se gasta la electricidad?
+    dorso: En el compresor.
+    fuente: os-bombas
+  - id: t-evaporador
+    frente: ¿Qué pasa en el evaporador?
+    dorso: El fluido frío toma calor y se evapora.
+    fuente: os-bombas
+  - id: t-cop
+    frente: ¿Qué compara el COP de frío?
+    dorso: El calor sacado contra el trabajo que ponés.
+    fuente: os-heladeras
+  - id: t-cop-mayor-uno
+    frente: Un aire con COP 3, ¿crea energía?
+    dorso: "No: mueve calor que ya estaba y suma la electricidad al lado caliente."
+    fuente: os-heladeras
+  - id: t-kelvin
+    frente: ¿En qué unidad van las temperaturas en la fórmula de Carnot?
+    dorso: En kelvin, nunca en Celsius.
+    fuente: os-carnot
+  - id: t-dt
+    frente: Si la diferencia entre adentro y afuera se duplica, ¿qué pasa con las pérdidas por las paredes?
+    dorso: Se duplican.
+    fuente: os-conduccion
+  - id: t-18
+    frente: ¿Bajar el aire de velocidad fija a 18 °C enfría más rápido que a 24 °C?
+    dorso: "No: solo lo deja andar más tiempo."
+    fuente: ar-aire
+
+ejercicios:
+  - id: e-cop
+    tipo: numerico
+    enunciado: Un aire saca 2600 W de calor de una pieza gastando 800 W. ¿Cuál es su COP de frío, con dos decimales?
+    respuesta: 3.25
+    tolerancia:
+      absoluta: 0.01
+    explicacion: |
+      $\text{COP} = Q_c/W = 2600/800 = 3{,}25$.
+    erroresComunes:
+      - valor: 4.25
+        explicacion: Ese es el COP de calor (incluye el trabajo), no el de frío.
+      - valor: 0.31
+        explicacion: Dividiste al revés. El COP es lo que sacás sobre lo que pagás.
+    fuente: os-heladeras
+  - id: e-afuera
+    tipo: numerico
+    enunciado: El mismo aire saca 2600 W de la pieza gastando 800 W. ¿Cuántos watts de calor larga la unidad de afuera?
+    respuesta: 3400
+    tolerancia:
+      absoluta: 1
+    unidad: W
+    explicacion: Primera ley en un ciclo, $2600 + 800 = 3400$ W.
+    erroresComunes:
+      - valor: 1800
+        explicacion: Restaste el trabajo. Se suma, porque la electricidad también termina como calor afuera.
+    fuente: os-heladeras
+  - id: e-carnot
+    tipo: numerico
+    enunciado: |
+      Un refrigerador ideal tiene el lado frío a −18 °C y el caliente a 40 °C. ¿Cuál es su COP de Carnot, con un decimal?
+    respuesta: 4.4
+    tolerancia:
+      absoluta: 0.1
+    explicacion: |
+      $T_c = 255{,}15$ K, $T_h = 313{,}15$ K. $255{,}15/58 = 4{,}4$.
+    erroresComunes:
+      - valor: -0.3
+        explicacion: Usaste Celsius. Carnot pide kelvin.
+      - valor: 5.4
+        explicacion: Ese es el COP de calor, que es el de frío más uno.
+    fuente: os-carnot
+  - id: e-orden-ciclo
+    tipo: ordenar
+    enunciado: Partiendo del fluido ya frío dentro del evaporador, ordená el ciclo de compresión.
+    pasos:
+      - El fluido toma calor del interior y se evapora.
+      - El compresor sube la presión y la temperatura del gas.
+      - El gas cede calor afuera y se condensa.
+      - La válvula de expansión baja la presión y el líquido se enfría.
+    explicacion: Es el circuito en ese orden; el fluido vuelve al evaporador y empieza otra vez.
+    fuente: os-bombas
+  - id: e-mito-puerta
+    tipo: verdadero-falso
+    enunciado: Dejar la puerta de la heladera abierta un rato largo enfría la cocina.
+    respuesta: false
+    justificacion: El calor que entra al evaporador sale por atrás junto con la electricidad del compresor, así que la cocina se calienta.
+    fuente: os-heladeras
+
+trivia:
+  - id: q-donde-gasta
+    pregunta: En un aire split, ¿dónde está el compresor que más electricidad gasta?
+    opciones:
+      - { texto: En la unidad de afuera, correcta: true }
+      - { texto: En el filtro de aire }
+      - { texto: En el control remoto }
+      - { texto: En el caño de desagüe }
+    explicacion: El compresor y el condensador van afuera; adentro queda el evaporador con su ventilador.
+    dificultad: basico
+    fuente: os-bombas
+  - id: q-estufa
+    pregunta: ¿Cuál es el máximo de calor que da una estufa de resistencia con 1 J eléctrico?
+    opciones:
+      - { texto: 1 J, correcta: true }
+      - { texto: 3 J }
+      - { texto: 5 J }
+      - { texto: 10 J }
+    explicacion: Convierte electricidad en calor, no muda calor de otro lado.
+    dificultad: basico
+    fuente: os-carnot
+  - id: q-temperatura-externa
+    pregunta: Una bomba de calor calienta tu casa. ¿Qué le pasa a su COP si afuera hace mucho más frío?
+    opciones:
+      - { texto: Baja, correcta: true }
+      - { texto: Sube }
+      - { texto: No cambia nunca }
+      - { texto: Se hace negativo }
+    explicacion: Hay más diferencia de temperatura para vencer.
+    dificultad: intermedio
+    fuente: os-bombas
+  - id: q-clausius
+    pregunta: ¿Qué prohíbe el enunciado de Clausius de la segunda ley?
+    opciones:
+      - { texto: "Pasar calor de frío a caliente sin ayuda externa", correcta: true }
+      - { texto: Pasar calor de caliente a frío }
+      - { texto: Que la energía se conserve }
+      - { texto: Medir temperaturas en kelvin }
+    explicacion: Para ir contra el sentido natural hay que poner trabajo.
+    dificultad: intermedio
+    fuente: os-segunda
+  - id: q-eer
+    pregunta: ¿Qué mide el EER de un aire acondicionado?
+    opciones:
+      - { texto: BTU por hora sacados por cada watt consumido, correcta: true }
+      - { texto: Watts que consume por metro cuadrado }
+      - { texto: La temperatura mínima que alcanza }
+      - { texto: El ruido de la unidad exterior }
+    explicacion: Es un COP con unidades mezcladas.
+    dificultad: avanzado
+    fuente: psu-eer
+  - id: q-cero
+    pregunta: ¿Cuántos kelvin son 27 °C?
+    opciones:
+      - { texto: 300 K, correcta: true }
+      - { texto: 27 K }
+      - { texto: 246 K }
+      - { texto: 327 K }
+    explicacion: Se suman 273,15.
+    dificultad: basico
+    fuente: os-carnot
+
+problemas:
+  - id: p-etiqueta
+    enunciado: Buscá la etiqueta de un aire o heladera de tu casa. Anotá frío, consumo o kWh por año, y calculá un COP aproximado si están los dos en la misma unidad. Si solo hay kWh anuales, explicá por qué no alcanza.
+    fuente: os-heladeras
+    ubicacion: "§4.3"
+    dificultad: intermedio
+  - id: p-carnot-planilla
+    enunciado: En una planilla, calculá el COP de Carnot con el evaporador a 7 °C para condensadores de 40 a 65 °C. Graficá y explicá por qué un equipo real queda debajo.
+    fuente: os-carnot
+    ubicacion: "§4.5"
+    dificultad: intermedio
