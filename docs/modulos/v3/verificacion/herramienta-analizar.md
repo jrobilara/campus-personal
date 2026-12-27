@@ -95,4 +95,27 @@ Quedan tres.
 **Reproducir:** `fecha;que;valor` con `…;a;1`, `…;b;1`, `;a;2` → «la fila 2 («dato 2»)», y es la línea 4: cuenta dentro de la medición elegida y sin el encabezado.
 **Corrección:** guardar la línea en cada fila y decir «la línea N», como los errores.
 
+Resultado de la segunda vuelta: 3 hallazgos abiertos.
+
+## Tercera vuelta (commit ae003a5)
+
+R1, R2 y R3 cerrados: `hora` y `Comentario` se rechazan nombrando la columna y `Ambiente` con valores repetidos separa bien; con 1000,01 Hz o 230,01 el eje, el mínimo, la mediana y el máximo conservan los decimales; el aviso dice «la línea 4».
+
+Fecha con hora, lo que aguantó: orden, escala del tiempo, cruce de medianoche y de año, `24:00`, `23:60` y segundo 60 rechazados con su línea, zona mezclada rechazada con su línea; 200 series al azar contra Python (tendencia, pendiente, unidad de tiempo y número escrito) sin diferencias. El CSV de `2026-01-05 14:03,23.45,22.94` sin encabezado no se carga y dice «Línea N: tiene 3 columnas y sin encabezado no sé cuál es cada una», sin interpretarlo mal (probado con ese formato; el archivo del otro proyecto no está en esta máquina). 128/128 y 15/15, sin red, sin errores ni desborde a 360 y 1100 px.
+
+Quedan tres.
+
+### T1 (medio) · Datos con fecha y sin hora de dos días seguidos dan una pendiente «por hora»
+**Reproducir:** el CSV del cuaderno con 4 mediciones de 20 a 23 °C el `2026-01-05` y 4 de 24 a 27 el `2026-01-06` → «La serie sube unos 0,17 °C por hora». No hay ninguna hora en los datos.
+**Causa:** el corte es `lapso < 2` días, traigan hora o no.
+**Corrección:** «por hora» solo si las fechas traen hora; si no, «por día». Con prueba de ese caso.
+
+### T2 (medio) · Sin encabezado, todas las etiquetas del eje dicen «2026-12-3…»
+**Reproducir:** `2026-12-31 18:00;20`, una línea por hora durante 30 horas, sin encabezado → la fecha cae en la columna del nombre, se muestra cruda y recortada: «2026-12-3…», «2027-01-0…» seis veces. No se ve ninguna hora. Con encabezado `fecha;valor` sale bien. Lo mismo en la lista de raros y la conclusión, que muestran el texto crudo (`2026-01-05T08:00:30Z`).
+**Corrección:** si el nombre es una fecha, etiquetarlo con `fechaCorta`, igual que la columna `fecha`.
+
+### T3 (menor) · Con hora y más de un año, las etiquetas no dicen el año
+**Reproducir:** `fecha;valor` con una medición cada 120 días a las 18:00, 30 filas → «31/12 18:00, 20/12 18:00, 12/08 18:00, 03/04 18:00…» abarcando diez años.
+**Corrección:** si hay más de un año y el lapso pasa de unos días, `dd/mm/aa` sin hora en el eje.
+
 Estado: CON HALLAZGOS · 3 abiertos
