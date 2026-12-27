@@ -282,6 +282,11 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     }
     const miles = opciones.miles ?? (sep === ';' && hayComaDecimal);
     if (miles) for (const [fila, valor] of dudosas) fila.valor = valor;
+    // sin encabezado, si la primera columna es toda fecha, es la fecha y no un nombre
+    if (!columnas && filas.every((f) => !f.fecha && leerFecha(f.nombre) !== null)) {
+      for (const f of filas) { f.fecha = f.nombre; f.nombre = ''; }
+      sinEncabezado = sinEncabezado.map((col) => (col === 'nombre' ? 'fecha' : col));
+    }
     const descripcion = encabezado?.descripcion
       ?? ['sin encabezado', ...sinEncabezado.map((c, i) => `${ROTULOS[c]}: la ${i + 1}.ª columna`)].join('; ');
     return { filas, ambiguos: dudosas.length, miles, columnas: descripcion };
@@ -419,9 +424,10 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     let comun = etiquetas[0] ?? '';
     for (const e of etiquetas) while (!e.startsWith(comun)) comun = comun.slice(0, -1);
     comun = etiquetas.length > 1 ? comun.slice(0, comun.lastIndexOf(' ') + 1) : '';
+    const variosAnios = new Set(etiquetas.filter((e) => CON_HORA.test(e)).map((e) => e.slice(6, 10))).size > 1;
     return etiquetas.map((e) => {
       if (/^\d\d\/\d\d\/\d{4}$/.test(e)) return e.slice(0, 6) + e.slice(8);
-      if (CON_HORA.test(e)) return unDia ? e.slice(11) : e.slice(0, 5) + e.slice(10);
+      if (CON_HORA.test(e)) return unDia ? e.slice(11) : e.slice(0, 5) + (variosAnios ? `/${e.slice(8)}` : e.slice(10));
       if (e.length <= 10) return e;
       if (comun.length < 4) return `${e.slice(0, 9)}…`;
       return `…${e.slice(comun.length).slice(-9)}`;
@@ -487,7 +493,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
 
     const tend = tendencia(puntos.map((p) => p.t), v);
     const lapso = conFechas ? puntos.at(-1).t - puntos[0].t : 0;
-    const [paso, cada] = !conFechas ? [1, 'de un dato al siguiente'] : lapso < 2 ? [1 / 24, 'por hora'] : lapso < 60 ? [1, 'por día'] : lapso < 1100 ? [30.44, 'por mes'] : [365.25, 'por año'];
+    const [paso, cada] = !conFechas ? [1, 'de un dato al siguiente'] : lapso < 2 && filas.some((f) => (f.fecha || f.nombre).trim().match(FORMA_FECHA)[2] !== undefined) ? [1 / 24, 'por hora'] : lapso < 60 ? [1, 'por día'] : lapso < 1100 ? [30.44, 'por mes'] : [365.25, 'por año'];
     const porPaso = Math.abs(tend.pendiente) * paso;
     const cambio = porPaso ? ` ${valor(porPaso, datosDec) === '1' ? 'cerca de' : 'unos'} ${con(porPaso)} ${cada}` : '';
     const segun = conFechas ? '' : `, según el orden ${deArchivo ? 'del archivo' : 'en que están cargados'}`;

@@ -513,3 +513,22 @@ describe('los decimales que traen los datos (revisión R2 y R3)', () => {
     expect(A.analizar(A.series(filas(texto))[0].filas).avisos[0]).toContain('la línea 4 no tiene');
   });
 });
+
+describe('fecha con hora (revisión T1, T2 y T3)', () => {
+  it('sin ninguna hora en los datos, la pendiente nunca va «por hora»', () => {
+    const texto = (hora: string) => `fecha;valor\n${[20, 21, 22, 23, 24, 25, 26, 27].map((v, i) => `2026-01-0${i < 4 ? 5 : 6}${i === 0 ? hora : ''};${v}`).join('\n')}`;
+    expect(A.analizar(filas(texto(''))).conclusion.join(' ')).toMatch(/sube .* por día\./);
+    expect(A.analizar(filas(texto(' 00:00'))).conclusion.join(' ')).toMatch(/sube .* por hora\./);
+  });
+  it('sin encabezado, una primera columna que es toda fecha es la fecha', () => {
+    const r = A.leerArchivo('2026-12-31 18:00;20\n2027-01-01T08:00:30Z;21'.replace('18:00;', '18:00Z;'));
+    expect(r.filas.map((f: { nombre: string; fecha: string }) => [f.nombre, f.fecha])).toEqual([['', '2026-12-31 18:00Z'], ['', '2027-01-01T08:00:30Z']]);
+    expect(r.columnas).toBe('sin encabezado; fecha: la 1.ª columna; valor: la 2.ª columna');
+    expect(A.analizar(r.filas).puntos.map((p: { etiqueta: string }) => p.etiqueta)).toEqual(['31/12/2026 18:00', '01/01/2027 08:00:30']);
+    expect(filas('2026-01-05;1\nenero;2')[0]).toMatchObject({ nombre: '2026-01-05', fecha: '' });
+  });
+  it('en el eje, con más de un año calendario la hora va con el año', () => {
+    expect(A.nombresEje(['31/12/2026 18:00', '01/01/2027 08:00'])).toEqual(['31/12/26 18:00', '01/01/27 08:00']);
+    expect(A.nombresEje(['30/12/2026 18:00', '31/12/2026 08:00'])).toEqual(['30/12 18:00', '31/12 08:00']);
+  });
+});
