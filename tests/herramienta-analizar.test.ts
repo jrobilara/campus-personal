@@ -1,0 +1,311 @@
+// La herramienta de análisis (docs/modulos/v3/diseno/CONTRATO-HERRAMIENTA.md): se prueba el bloque puro del HTML.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { aCsv } from '../src/lib/cuaderno';
+
+const html = readFileSync(resolve(import.meta.dirname, '../herramientas/analizar/index.html'), 'utf8');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let A: any;
+beforeAll(() => {
+  const bloque = html.match(/<script id="calculo">([\s\S]*?)<\/script>/);
+  new Function(bloque![1])();
+  A = (globalThis as unknown as { Analizar: unknown }).Analizar;
+});
+
+const filas = (texto: string, opciones = {}) => {
+  const r = A.leerArchivo(texto, opciones);
+  expect(r.errores, r.errores?.join(' | ')).toBeUndefined();
+  return r.filas;
+};
+const errores = (texto: string): string[] => A.leerArchivo(texto).errores;
+const de = (valores: number[], extra: Record<string, unknown> = {}) =>
+  valores.map((valor, i) => ({ nombre: `d${i + 1}`, que: '', fecha: '', dias: null, valor, unidad: 'kWh', ...extra }));
+const KWH = [210, 195, 188, 175, 180, 230, 260, 245, 190, 410, 185, 200];
+
+describe('el archivo HTML', () => {
+  it('no sale a la red y trae la política que lo corta', () => {
+    expect(html).not.toMatch(/http(?!-equiv)/i);
+    expect(html).not.toMatch(/\bfetch\b|\bimport\b|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|innerHTML/);
+    expect(html).not.toMatch(/\ssrc\s*=|<script[^>]*type=|url\(/);
+    const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)![1];
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("style-src 'unsafe-inline'");
+    expect(csp).toContain("script-src 'unsafe-inline'");
+    expect(csp).toContain('img-src data: blob:');
+    expect(html).toContain('<html lang="es-AR">');
+  });
+});
+
+describe('números', () => {
+  it.each([
+    ['12', 12], ['-3,5', -3.5], ['+4.25', 4.25], ['1,234', 1.234], ['1.234,5', 1234.5], ['1,234.5', 1234.5],
+    ['1.234.567', 1234567], ['0.125', 0.125], ['1234.567', 1234.567], ['−2', -2], [' 7 ', 7],
+  ])('%s es %d', (texto, valor) => expect(A.leerNumero(texto)).toEqual({ valor }));
+  it('un punto solo seguido de tres cifras es ambiguo', () => {
+    expect(A.leerNumero('1.234')).toEqual({ valor: 1.234, miles: 1234 });
+    expect(A.leerNumero('-12.500')).toEqual({ valor: -12.5, miles: -12500 });
+  });
+  it.each(['', 'abc', 'NaN', 'Infinity', '0x1F', '1e5', '12kWh', '12 kWh', '1,2,3', '1.23.4', '12.34,5', '--1', '1 234', '9'.repeat(400)])(
+    'rechaza «%s»', (texto) => expect(A.leerNumero(texto)).toBeNull());
+});
+
+describe('fechas', () => {
+  it('lee aaaa-mm-dd y dd/mm/aaaa como el mismo día', () => {
+    expect(A.leerFecha('2026-03-05')).toBe(A.leerFecha('05/03/2026'));
+    expect(A.leerFecha('2026-03-06') - A.leerFecha('2026-03-05')).toBe(1);
+  });
+  it('las que no existen o no son fechas dan null', () => {
+    for (const t of ['31/02/2026', '2026-02-29', '2026-13-01', '00/01/2026', 'ene 26', '1/2/26']) expect(A.leerFecha(t), t).toBeNull();
+    expect(A.leerFecha('29/02/2028')).not.toBeNull();
+  });
+});
+
+describe('leer un archivo', () => {
+  it('nombre;valor, con o sin encabezado, con ; tabulación o coma', () => {
+    for (const s of [';', '\t', ',']) {
+      expect(filas(`a${s}1\n\nb${s}2\n`).map((f: { nombre: string; valor: number }) => [f.nombre, f.valor])).toEqual([['a', 1], ['b', 2]]);
+      expect(filas(`Nombre${s}VALOR\r\na${s}1`)).toHaveLength(1);
+    }
+    expect(filas('a;1,5')[0].valor).toBe(1.5);
+    expect(filas('a;1;;\n')).toHaveLength(1); // columnas vacías de más, como deja una planilla
+  });
+  it('con encabezado mandan los nombres, sin tildes ni mayúsculas y en cualquier orden', () => {
+    const [f] = filas('Valor;Días;Nombre\n300;30;enero');
+    expect(f).toMatchObject({ nombre: 'enero', dias: 30, valor: 300 });
+    expect(filas('mes;consumo\nene;5')[0]).toMatchObject({ nombre: 'ene', valor: 5, unidad: 'kWh' });
+  });
+  it('lee lo que baja el cuaderno del campus, ida y vuelta', () => {
+    const mediciones = [
+      { fecha: '2026-01-05', que: 'Tensión; "de salida"', valor: 4.98, unidad: 'V' },
+      { fecha: '2026-01-06', que: '=1+1', valor: -1234.5, unidad: '°C' },
+      { fecha: '2026-01-07', que: 'dos\nrenglones', valor: 0.001, unidad: 'A' },
+    ];
+    expect(filas(aCsv(mediciones.map((m, i) => ({ ...m, id: String(i) })))).map((f: Record<string, unknown>) => ({ fecha: f.fecha, que: f.que, valor: f.valor, unidad: f.unidad }))).toEqual(mediciones);
+    expect(filas("'-x;3")[0].nombre).toBe('-x');
+    expect(filas("'hola';3")[0].nombre).toBe("'hola'");
+  });
+  it('si una línea está mal no carga nada y dice cuál', () => {
+    const r = A.leerArchivo('nombre;valor\na;1\nb;2\n\nc;3\nd;4\ne;abc\nf;6');
+    expect(r.filas).toBeUndefined();
+    expect(r.errores).toEqual(['Línea 7: «abc» no es un número.']);
+  });
+  it('cuenta las líneas aunque haya un texto entre comillas de dos renglones', () => {
+    expect(errores('nombre;valor\n"a\nb";1\nc;x')).toEqual(['Línea 4: «x» no es un número.']);
+  });
+  it('muestra hasta 5 líneas malas y cuántas más', () => {
+    const e = errores(Array.from({ length: 8 }, (_, i) => `a${i};x`).join('\n'));
+    expect(e).toHaveLength(6);
+    expect(e[5]).toBe('Y 3 líneas más con problemas.');
+  });
+  it.each([
+    ['a;', /Línea 1: falta el valor/],
+    [';5', /Línea 1: falta el nombre/],
+    ['solo', /Línea 1/],
+    ['a;1;2', /sin encabezado/],
+    ['nombre;valor\na;1;2', /Línea 2: tiene 3 columnas y esperaba 2/],
+    ['fecha;que;valor;unidad\n31/02/2026;x;1;V', /Línea 2: «31\/02\/2026» no es una fecha/],
+    ['31/02/2026;1', /Línea 1: «31\/02\/2026» no es una fecha/],
+    ['nombre;dias;valor\na;0;5', /Línea 2: «0» no es una cantidad de días/],
+    ['nombre;dias;valor\na;1,5;5', /cantidad de días/],
+    ['nombre;unidad\na;V', /valor/],
+    ['a;"5\nb;6', /comilla/],
+  ])('%j da un error claro', (texto, mensaje) => expect(errores(texto).join(' ')).toMatch(mensaje));
+  it('no confunde una columna de números con coma decimal con «nombre,valor»', () => {
+    expect(errores('1,5\n2,3\n10,25')[0]).toMatch(/coma decimal/);
+    expect(filas('mes,consumo\n1,5')[0]).toMatchObject({ nombre: '1', valor: 5 });
+    expect(filas('enero,5\n2,3')).toHaveLength(2);
+  });
+  it('vacío, solo encabezado, binario o demasiado grande: mensaje claro', () => {
+    expect(errores('')[0]).toMatch(/vacío/);
+    expect(errores('\uFEFF\n  \n')[0]).toMatch(/vacío/);
+    expect(errores('nombre;valor\n')[0]).toMatch(/no tiene datos/);
+    expect(errores(Array(20001).fill('a;1').join('\n'))[0]).toMatch(/20\.000/);
+    expect(filas(Array(20000).fill('a;1').join('\n'))).toHaveLength(20000);
+    expect(A.decodificar(new Uint8Array([80, 75, 3, 4, 0, 0])).error).toMatch(/binario/);
+    expect(A.decodificar(new Uint8Array(2 * 1024 * 1024 + 1)).error).toMatch(/2 MB/);
+  });
+  it('lee UTF-8 y, si no valida, windows-1252', () => {
+    expect(A.decodificar(new TextEncoder().encode('año;1')).texto).toBe('año;1');
+    expect(A.decodificar(new Uint8Array([97, 0xf1, 111, 59, 49])).texto).toBe('año;1');
+  });
+  it('el número ambiguo: miles si el separador es ; y otra fila usa coma decimal', () => {
+    expect(A.leerArchivo('a;1.234\nb;2,5')).toMatchObject({ ambiguos: 1, miles: true, filas: [{ valor: 1234 }, { valor: 2.5 }] });
+    expect(A.leerArchivo('a;1.234\nb;2')).toMatchObject({ ambiguos: 1, miles: false, filas: [{ valor: 1.234 }, { valor: 2 }] });
+    expect(A.leerArchivo('a\t1.234\nb\t2,5')).toMatchObject({ miles: false });
+    expect(A.leerArchivo('a;1.234\nb;2', { miles: true }).filas[0].valor).toBe(1234);
+    expect(A.leerArchivo('a;1.234\nb;2,5', { miles: false }).filas[0].valor).toBe(1.234);
+    expect(A.leerArchivo('a;1').ambiguos).toBe(0);
+  });
+  it('separa mediciones y unidades: nunca se mezclan', () => {
+    const s = A.series(filas('fecha;que;valor;unidad\n2026-01-01;Tensión;5;V\n2026-01-02;tensión ;5,1;V\n2026-01-03;Tensión;5100;mV\n2026-01-04;Corriente;1;A'));
+    expect(s.map((x: { titulo: string; filas: unknown[] }) => [x.titulo, x.filas.length])).toEqual([['Tensión (V)', 2], ['Tensión (mV)', 1], ['Corriente (A)', 1]]);
+    expect(A.series(filas('a;1\nb;2'))).toHaveLength(1);
+  });
+  it('lo cargado se baja y se vuelve a leer igual', () => {
+    const casos = [
+      de([210.5, 1234, 0.001]),
+      de([300, 280], { dias: 30 }),
+      [...de([300], { dias: 30 }), ...de([1.234])],
+      [{ nombre: '=ene; "26"', que: '', fecha: '', dias: null, valor: -1.234, unidad: '' }],
+      filas('fecha;que;valor;unidad\n05/01/2026;Luz;3,5;°C'),
+    ];
+    for (const datos of casos) expect(filas(A.aCsv(datos))).toEqual(datos);
+  });
+});
+
+describe('resumen y orden', () => {
+  it('promedio, mediana, extremos y desvío con n − 1', () => {
+    const r = A.analizar(de(KWH)).resumen;
+    expect(r).toMatchObject({ n: 12, mediana: 197.5, min: 175, max: 410 });
+    expect(r.promedio).toBeCloseTo(222.3333333, 6); // Python: statistics.mean
+    expect(r.desvio).toBeCloseTo(64.8485414896, 8); // Python: statistics.stdev
+    expect(A.analizar(de([5])).resumen.desvio).toBeNull();
+  });
+  it('con todas las filas fechadas ordena por fecha; si no, queda el orden del archivo', () => {
+    const orden = (t: string) => A.analizar(filas(t)).puntos.map((p: { v: number }) => p.v);
+    expect(orden('2026-03-01;3\n01/01/2026;1\n2026-02-01;2')).toEqual([1, 2, 3]);
+    expect(orden('2026-03-01;3\nx;1\n2026-02-01;2')).toEqual([3, 1, 2]);
+  });
+});
+
+describe('días del período', () => {
+  const con = (dias: (number | null)[]) => A.analizar(dias.map((d, i) => ({ ...de([300 + i])[0], dias: d })));
+  it('si todas las filas los traen, se analiza el consumo por día', () => {
+    const a = con([30, 60]);
+    expect(a).toMatchObject({ porDia: true, unidad: 'kWh por día', consumo: true });
+    expect(a.puntos.map((p: { v: number }) => p.v)).toEqual([10, 301 / 60]);
+  });
+  it('si solo algunas, se analiza el total y se avisa', () => {
+    const a = con([30, null]);
+    expect(a).toMatchObject({ porDia: false, unidad: 'kWh' });
+    expect(a.avisos.join(' ')).toMatch(/algunas filas/);
+    expect(con([null, null]).avisos).toEqual([]);
+  });
+});
+
+describe('valores raros', () => {
+  const marcas = (v: number[]) => A.analizar(de(v)).puntos.map((p: { raro: boolean }) => p.raro);
+  it('con menos de 5 datos no marca', () => {
+    expect(marcas([10, 10, 10, 900])).toEqual([false, false, false, false]);
+    expect(A.analizar(de([1, 2, 3, 4])).raros.regla).toBe('pocos');
+  });
+  it('más de 3,5 veces la MAD × 1,4826 (en el ejemplo: MAD 15, umbral 77,8365)', () => {
+    const a = A.analizar(de(KWH));
+    expect(a.raros).toMatchObject({ regla: 'mad', mad: 15 });
+    expect(a.raros.umbral).toBeCloseTo(77.8365, 6); // Python: 3.5 * 1.4826 * 15
+    expect(a.puntos.filter((p: { raro: boolean }) => p.raro).map((p: { etiqueta: string }) => p.etiqueta)).toEqual(['d10']);
+    // mediana 10, MAD 1, umbral 5,1891
+    expect(marcas([9, 10, 10, 11, 15.18])).toEqual([false, false, false, false, false]);
+    expect(marcas([9, 10, 10, 11, 15.2]).at(-1)).toBe(true); // 5,2 contra 5,1891
+  });
+  it('con MAD 0, más del 40 % de la mediana', () => {
+    expect(A.analizar(de([100, 100, 100, 100, 141])).raros).toMatchObject({ regla: '40', umbral: 40 });
+    expect(marcas([100, 100, 100, 140, 100])).toEqual([false, false, false, false, false]);
+    expect(marcas([-100, -100, -100, -100, -141]).at(-1)).toBe(true);
+  });
+  it('con MAD y mediana 0 no marca y lo dice', () => {
+    const a = A.analizar(de([0, 0, 0, 0, 50]));
+    expect(a.raros.regla).toBe('ninguna');
+    expect(a.puntos.some((p: { raro: boolean }) => p.raro)).toBe(false);
+  });
+  it('dice cuánto se aleja; el porcentaje, solo si tiene sentido', () => {
+    const texto = (v: number[], unidad: string) => A.analizar(de(v, { unidad })).raros.lista[0].texto;
+    expect(texto(KWH, 'kWh')).toBe('212,5 kWh arriba del valor del medio (197,5 kWh), un 108 %');
+    expect(texto([20, 20, 21, 19, 20, 2], 'V')).toBe('18 V abajo del valor del medio (20 V), un 90 %');
+    expect(texto([20, 20, 21, 19, 20, 60], '°C')).not.toContain('%');
+    expect(texto([20, 20, 21, 19, 20, 60], 'ºF')).not.toContain('%');
+    expect(texto([20, 20, 21, 19, 20, 0], 'V')).not.toContain('%');
+    expect(texto([-20, -20, -21, -19, -20, -60], 'V')).not.toContain('%');
+  });
+});
+
+describe('tendencia', () => {
+  const t = [0, 1, 2, 3, 4, 5, 6, 7];
+  // Referencias: Python. S contando pares, varianza exacta de S sobre las 8! permutaciones (sin fórmula),
+  // Z con corrección por continuidad; la pendiente, la mediana de las pendientes de todos los pares.
+  it.each([
+    ['con empates en los valores', t, [3, 5, 5, 4, 7, 7, 9, 8], 20, 63.3333333333, 2.3874672773, 0.7571428571, 'sube'],
+    ['con fechas repetidas', [0, 1, 1, 2, 3, 3, 3, 4], [3, 5, 4, 4, 7, 6, 9, 9], 20, 58.9523809524, 2.4745881334, 1.5, 'sube'],
+    ['que baja', t, [20, 18, 19, 15, 14, 11, 12, 9], -24, 65.3333333333, -2.845512041, -1.5357142857, 'baja'],
+    ['puro vaivén', t, [5, 9, 4, 8, 5, 9, 4, 8], 0, 61.3333333333, 0, 0, 'vaiven'],
+  ])('%s', (_, tiempos, y, S, varianza, z, pendiente, estado) => {
+    const mk = A.mannKendall(tiempos, y);
+    expect(mk.s).toBe(S);
+    expect(mk.varianza).toBeCloseTo(varianza, 8);
+    expect(mk.z).toBeCloseTo(z, 8);
+    expect(A.theilSen(tiempos, y)).toBeCloseTo(pendiente, 8);
+    expect(A.tendencia(tiempos, y).estado).toBe(estado);
+  });
+  it('con menos de 8 faltan datos; todo igual no se distingue', () => {
+    expect(A.tendencia(t.slice(1), [1, 2, 3, 4, 5, 6, 7]).estado).toBe('faltan');
+    expect(A.tendencia(t, Array(8).fill(4)).estado).toBe('vaiven');
+    expect(A.tendencia(Array(8).fill(0), [1, 2, 3, 4, 5, 6, 7, 8]).estado).toBe('vaiven');
+  });
+  it('se calcula con todos los datos, raros incluidos, y usa la fecha', () => {
+    expect(A.analizar(de([10, 11, 12, 13, 14, 15, 16, 900])).tendencia.estado).toBe('sube');
+    const fechadas = [1, 3, 5, 7, 9, 11, 13, 15].map((d) => ({ ...de([d * 2])[0], fecha: `2026-01-${String(d).padStart(2, '0')}` }));
+    expect(A.analizar(fechadas).tendencia).toMatchObject({ estado: 'sube', pendiente: 2 });
+  });
+  it('con series largas no traba la página', () => {
+    const tiempos = Array.from({ length: 3000 }, (_, i) => i);
+    const y = tiempos.map((i) => ((i * 7919) % 101) + i * 0.01);
+    expect(A.mannKendall(tiempos, y).s).toBe(821782); // Python, contando todos los pares
+    expect(A.theilSen(tiempos, y)).toBeCloseTo(0.01, 3);
+    const enorme = Array.from({ length: 20000 }, (_, i) => i);
+    const inicio = performance.now();
+    expect(A.tendencia(enorme, enorme.map((i) => i % 977)).estado).toBeDefined();
+    expect(performance.now() - inicio).toBeLessThan(3000);
+  });
+});
+
+describe('conclusión', () => {
+  const dicho = (datos: unknown[]) => {
+    const a = A.analizar(datos);
+    return { si: a.conclusion.join(' '), no: a.noConcluir.join(' '), n: a.conclusion.length };
+  };
+  it('dos o tres frases con lo calculado', () => {
+    const c = dicho(de(KWH));
+    expect(c.n).toBeGreaterThanOrEqual(2);
+    expect(c.n).toBeLessThanOrEqual(3);
+    expect(c.si).toContain('197,5 kWh');
+    expect(c.si).toContain('no se distingue del vaivén');
+    expect(c.si).toContain('d10');
+    expect(dicho(de([1, 2, 3])).si).toContain('faltan datos');
+  });
+  it('lo que no se puede concluir depende del caso', () => {
+    const consumo = dicho(de(KWH)).no;
+    expect(consumo).toMatch(/causa/);
+    expect(consumo).toMatch(/seguir igual/);
+    expect(consumo).toMatch(/clima/);
+    expect(consumo).toMatch(/días/);
+    expect(consumo).not.toMatch(/instrumento|pocos datos/i);
+    expect(dicho(de(Array(24).fill(5))).no).not.toMatch(/clima/);
+    expect(dicho(de(Array(12).fill(5), { dias: 61 })).no).not.toMatch(/clima|días/);
+    const medicion = dicho(de([1, 2, 3], { unidad: 'V' })).no;
+    expect(medicion).toMatch(/instrumento/);
+    expect(medicion).toMatch(/pocos datos/i);
+    expect(medicion).not.toMatch(/clima|días/);
+  });
+});
+
+describe('panel y batería', () => {
+  it('la cuenta del prototipo', () => {
+    const r = A.panel('60', '3', '2', 0.5);
+    expect(r.panel).toBeCloseTo(60 / (3 * 0.7), 10);
+    expect(r.bateria).toBeCloseTo((60 * 2) / (0.5 * 0.9), 10);
+    expect(A.panel('1,5', '12', '0.5', 0.8).bateria).toBeCloseTo((1.5 * 0.5) / 0.72, 10);
+  });
+  it.each([
+    [['', '3', '2'], /Consumo diario/],
+    [['0', '3', '2'], /Consumo diario/],
+    [['60', '13', '2'], /Horas de sol/],
+    [['60', 'x', '2'], /Horas de sol/],
+    [['60', '3', '-1'], /Días sin sol/],
+    [['1.234', '3', '2'], /Consumo diario/],
+  ])('entrada inválida %j: dice cuál y no deja resultado', ([wh, horas, dias], mensaje) => {
+    const r = A.panel(wh, horas, dias, 0.5);
+    expect(r.error).toMatch(mensaje);
+    expect(r.panel).toBeUndefined();
+  });
+});

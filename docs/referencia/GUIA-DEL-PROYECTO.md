@@ -74,6 +74,7 @@ flowchart LR
 | `islas/`, `desafio/`, `progreso/` | pantallas interactivas; selección y puntaje de trivia y simulacro; guardado, migración e import/export |
 | `simuladores/` | los `Sim*.tsx`, su cálculo puro por carpeta y `props.ts` (props con Zod y catálogo de nombres) |
 | `lib/`, `layouts/`, `styles/` | utilidades, layout y estilos |
+| `herramientas/` (en la raíz, fuera de `src/` y del sitio) | `analizar/index.html`: se abre con doble clic y analiza mediciones o consumos propios sin salir a la red (ver `herramientas/README.md`) |
 
 ### 2.4 Cómo funciona el repaso espaciado (FSRS)
 

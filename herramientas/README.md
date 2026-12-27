@@ -1,0 +1,21 @@
+# Herramientas
+
+Cosas para usar en tu compu, fuera del campus: no forman parte del sitio ni se publican.
+
+## `analizar/`: analizar mis datos
+
+Mira consumos de facturas o mediciones: gráfico, resumen, valores raros, tendencia y qué no se puede concluir. Tiene además una cuenta de panel y batería para equipos chicos de 12 V o USB.
+
+**Cómo se abre:** doble clic en `herramientas/analizar/index.html`. No se instala nada y no hace falta internet.
+
+**Qué archivo acepta** (texto separado por `;`, tabulación o coma; hasta 2 MB y 20.000 filas):
+
+| Formato | Para qué |
+|---|---|
+| `fecha;que;valor;unidad` | lo que baja el cuaderno del campus |
+| `nombre;valor` | un dato por línea |
+| `nombre;dias;valor` (con ese encabezado) | consumos, para compararlos por día |
+
+El encabezado es opcional en los dos primeros. Las fechas van como `2026-03-05` o `05/03/2026`. Si una línea está mal, no se carga nada y se dice cuál.
+
+**Tus datos no salen de la compu:** la página tiene prohibido usar la red y no guarda nada. Al cerrarla, lo cargado se pierde; con «Bajar lo cargado» queda en un CSV que se puede volver a abrir. Si guardás tus archivos en el repo, ponelos en `herramientas/datos/`: git no los sube (tampoco ningún `.csv` dentro de `herramientas/`).

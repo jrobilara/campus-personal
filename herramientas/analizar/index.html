@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizar mis datos</title>
+<link rel="icon" href="data:,">
+<style>
+/* Colores y tipografía copiados de src/styles/tokens.css */
+:root{color-scheme:light dark;--papel:#f2f5f8;--superficie:#fff;--superficie-2:#e8edf2;--tinta:#0f1b26;--suave:#485767;--linea:#d3dce5;--linea-fuerte:#9fb0c0;--grilla:rgba(30,90,150,.075);--marca:#ffe14a;--marca-tinta:#0f1b26;--mal:#b3261e;--mal-fondo:#fdebea;--aviso:#8f5300;--aviso-fondo:#fff1d6;--color-area:#2563eb;--f-titulo:'Bricolage Grotesque Variable','Segoe UI',system-ui,sans-serif;--f-texto:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;--f-mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--papel:#0d141b;--superficie:#141d26;--superficie-2:#1c2733;--tinta:#e9eef3;--suave:#9eb0c1;--linea:#263544;--linea-fuerte:#46596b;--grilla:rgba(120,180,240,.055);--marca:#f5d83a;--marca-tinta:#0d141b;--mal:#ff8a80;--mal-fondo:#3a1815;--aviso:#ffc266;--aviso-fondo:#33260b;--color-area:#60a5fa}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--papel);background-image:linear-gradient(var(--grilla) 1px,transparent 1px),linear-gradient(90deg,var(--grilla) 1px,transparent 1px);background-size:28px 28px;color:var(--tinta);font:1.0625rem/1.6 var(--f-texto);overflow-wrap:anywhere}
+main{max-width:44rem;margin:0 auto;padding:1.25rem 1rem 4rem}
+h1,h2,h3{font-family:var(--f-titulo);line-height:1.15;margin:0 0 .6rem;letter-spacing:-.015em}
+h1{font-size:clamp(1.8rem,1.2rem + 3vw,2.6rem)}h2{font-size:1.4rem}h3{font-size:1.12rem;margin-top:1.2rem}
+p{margin:0 0 .9rem}ul{padding-left:1.3rem}
+:focus-visible{outline:3px solid var(--color-area);outline-offset:2px}
+.chico{font-size:.9rem}.suave{color:var(--suave)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;padding:.3rem 1.15rem;border-radius:999px;border:2px solid var(--tinta);background:var(--superficie);color:var(--tinta);font:650 1rem var(--f-titulo);cursor:pointer}
+.btn.marca{background:var(--marca);color:var(--marca-tinta);border-color:var(--marca-tinta)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.carta{background:var(--superficie);border:1px solid var(--linea);border-radius:14px;padding:1rem 1.1rem;margin:0 0 .8rem;min-width:0}
+.carta>:last-child,.nota>:last-child{margin-bottom:0}
+.nota{border-radius:10px;padding:.8rem 1rem;border-left:5px solid var(--color-area);background:var(--superficie-2);margin-bottom:1rem}
+.nota.mal{background:var(--mal-fondo);border-color:var(--mal)}.nota.ojo{background:var(--aviso-fondo);border-color:var(--aviso)}
+.etq{display:inline-block;font:700 .85rem var(--f-titulo);padding:.1rem .7rem;border-radius:999px;background:var(--aviso-fondo);border:1px solid var(--aviso)}
+.soltar{border:2px dashed var(--linea-fuerte);border-radius:12px;padding:1rem;margin-bottom:.8rem}
+.soltar.encima{border-color:var(--color-area);background:var(--superficie-2)}
+code{font-family:var(--f-mono);font-size:.92em}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=file]:focus-visible+label{outline:3px solid var(--color-area);outline-offset:2px}
+.cols{display:grid;gap:0 .8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));align-items:end}
+.campo{display:block;margin-bottom:.8rem;font-weight:600;min-width:0}
+input[type=text],select{display:block;width:100%;min-width:0;min-height:44px;margin-top:.25rem;font:inherit;font-weight:400;padding:.45rem .6rem;border-radius:10px;border:2px solid var(--linea-fuerte);background:var(--papel);color:var(--tinta)}
+summary{min-height:44px;padding:.6rem 0;cursor:pointer;font-weight:600}
+.lista{list-style:none;padding:0;margin:0;max-height:20rem;overflow:auto}
+.lista li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--linea);padding:.3rem .3rem}
+.lista li span{min-width:0}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;margin:0 0 1rem}
+.datos div{background:var(--superficie);border:1px solid var(--linea);border-radius:10px;padding:.5rem .7rem}
+.datos dt{font-size:.82rem;color:var(--suave)}.datos dd{margin:0;font:700 1.15rem/1.3 var(--f-titulo)}
+.cuenta{font-family:var(--f-mono);font-size:.9rem;background:var(--superficie-2);border-radius:8px;padding:.6rem .7rem}
+svg{display:block;max-width:100%}
+svg text{fill:var(--tinta);font:13px var(--f-texto)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Analizar mis datos</h1>
+  <p class="nota">Tus datos no salen de la máquina: esta página no usa la red y no guarda nada. Si la cerrás, lo cargado se pierde (podés bajarlo antes).</p>
+  <noscript><p class="nota mal">Esta herramienta necesita JavaScript.</p></noscript>
+  <div class="fila" style="margin-bottom:1rem" role="group" aria-label="Qué querés hacer"><button type="button" class="btn marca" id="t-datos" aria-pressed="true">Mediciones y consumos</button><button type="button" class="btn" id="t-panel" aria-pressed="false">Panel y batería</button></div>
+
+  <div id="v-datos">
+    <div class="soltar" id="soltar">
+      <p><b>Arrastrá acá un archivo de mediciones</b> o elegilo. Una línea por dato: <code>nombre;valor</code></p>
+      <input type="file" id="archivo" accept=".csv,.txt,text/csv,text/plain"><label class="btn" for="archivo">Elegir archivo</label>
+      <p class="chico" id="arch-msg" role="status" style="margin-top:.6rem"></p>
+    </div>
+    <div class="nota mal" id="arch-error" role="alert" hidden></div>
+    <div class="nota ojo" id="ambiguo" hidden><p id="ambiguo-texto"></p><button type="button" class="btn" id="ambiguo-boton"></button></div>
+    <form class="carta" id="f-fac" autocomplete="off" novalidate>
+      <h2>O cargá consumos de tus facturas</h2>
+      <div class="cols">
+        <label class="campo">Mes<input type="text" id="f-mes" placeholder="ene 26"></label>
+        <label class="campo">Consumo (kWh)<input type="text" inputmode="decimal" id="f-kwh"></label>
+        <label class="campo">Días del período (opcional)<input type="text" inputmode="numeric" id="f-dias"></label>
+      </div>
+      <p class="chico" id="f-msg" role="status"></p>
+      <div class="fila"><button class="btn">Agregar mes</button><button type="button" class="btn" id="d-vaciar">Vaciar</button><button type="button" class="btn" id="d-ej">Volver al ejemplo</button><button type="button" class="btn" id="d-bajar">Bajar lo cargado</button></div>
+      <details id="d-filas"><summary id="d-resumen-filas"></summary><ul class="lista" id="d-lista"></ul></details>
+    </form>
+    <p class="etq" id="d-origen"></p>
+    <label class="campo" id="d-serie-campo" hidden>Qué mirar<select id="d-serie"></select></label>
+    <div id="d-salida"></div>
+  </div>
+
+  <div id="v-panel" hidden>
+    <form class="carta" id="f-panel" autocomplete="off">
+      <p>Para un equipo chico de 12 V o USB. No sirve para la instalación de la casa.</p>
+      <div class="cols">
+        <label class="campo">Consumo diario (Wh)<input type="text" inputmode="decimal" id="s-wh" value="60"></label>
+        <label class="campo">Horas de sol pleno por día<input type="text" inputmode="decimal" id="s-h" value="3"></label>
+        <label class="campo">Días sin sol a cubrir<input type="text" inputmode="decimal" id="s-d" value="2"></label>
+        <label class="campo">Tipo de batería<select id="s-t"><option value="0.5">Plomo o gel (se usa la mitad)</option><option value="0.8">Litio ferrofosfato armada (se usa 80 %)</option></select></label>
+      </div>
+    </form>
+    <div id="s-salida" role="status"></div>
+  </div>
+  <svg id="molde" hidden></svg>
+</main>
+
+<script id="calculo">
+(() => {
+  const TOPE_BYTES = 2 * 1024 * 1024, TOPE_FILAS = 20000;
+  const n = (v) => v.toLocaleString('es-AR', Math.abs(v) >= 1 || v === 0 ? { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : 2 } : { maximumSignificantDigits: 3 });
+  const plano = (s) => s.trim().replace(/\s+/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+  // ---------- Leer ----------
+  /** {valor}; {valor, miles} si "1.234" se puede leer de dos formas; null si no es un número. */
+  function leerNumero(texto) {
+    const t = texto.trim().replace(/^−/, '-');
+    let limpio = null, miles;
+    if (/^[+-]?(\d+([.,]\d+)?|[.,]\d+)$/.test(t)) {
+      limpio = t.replace(',', '.');
+      if (/^[+-]?[1-9]\d{0,2}\.\d{3}$/.test(t)) miles = Number(t.replace('.', ''));
+    } else if (/^[+-]?[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(t) || /^[+-]?[1-9]\d{0,2}(\.\d{3}){2,}$/.test(t)) limpio = t.replace(/\./g, '').replace(',', '.');
+    else if (/^[+-]?[1-9]\d{0,2}(,\d{3})+\.\d+$/.test(t)) limpio = t.replace(/,/g, '');
+    const valor = limpio === null ? NaN : Number(limpio);
+    if (!Number.isFinite(valor)) return null;
+    return miles === undefined ? { valor } : { valor, miles };
+  }
+
+  const FORMA_FECHA = /^(\d{4}-\d\d-\d\d|\d\d?\/\d\d?\/\d{4})$/;
+  /** Número de día (para ordenar y restar) o null si no es una fecha que exista. */
+  function leerFecha(texto) {
+    const t = texto.trim();
+    if (!FORMA_FECHA.test(t)) return null;
+    const p = t.includes('-') ? t.split('-') : t.split('/').reverse();
+    const [a, m, d] = p.map(Number);
+    const f = new Date(Date.UTC(a, m - 1, d));
+    return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d ? f.getTime() / 86400000 : null;
+  }
+
+  /** De bytes a texto: UTF-8 y, si no valida, windows-1252. */
+  function decodificar(bytes) {
+    if (bytes.length > TOPE_BYTES) return { error: 'El archivo pesa más de 2 MB. Partilo en tramos más chicos.' };
+    if (bytes.some((b) => b < 32 && b !== 9 && b !== 10 && b !== 12 && b !== 13)) return { error: 'Parece un archivo binario (una planilla .xlsx, una imagen). Guardalo como CSV.' };
+    try {
+      return { texto: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+    } catch {
+      return { texto: new TextDecoder('windows-1252').decode(bytes) };
+    }
+  }
+
+  /** Parte en registros respetando comillas. Cada uno recuerda en qué línea empieza. */
+  function partir(texto, sep) {
+    const registros = [];
+    let celdas = [], celda = '', comillas = false, linea = 1, inicio = 1;
+    const cerrar = () => {
+      celdas.push(celda.trim());
+      if (celdas.some((c) => c !== '')) registros.push({ linea: inicio, celdas });
+      celdas = [];
+      celda = '';
+    };
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto[i];
+      if (c === '\n') linea++;
+      if (comillas) {
+        if (c !== '"') celda += c;
+        else if (texto[i + 1] === '"') { celda += '"'; i++; }
+        else comillas = false;
+      } else if (c === '"' && celda.trim() === '') { comillas = true; celda = ''; }
+      else if (c === sep) { celdas.push(celda.trim()); celda = ''; }
+      else if (c === '\n') { cerrar(); inicio = linea; }
+      else celda += c;
+    }
+    cerrar();
+    return { registros, abierta: comillas ? inicio : 0 };
+  }
+
+  const COLUMNAS = { fecha: 'fecha', que: 'que', nombre: 'nombre', mes: 'nombre', periodo: 'nombre', dias: 'dias', valor: 'valor', consumo: 'valor', kwh: 'valor', 'consumo (kwh)': 'valor', unidad: 'unidad' };
+
+  /** {filas, ambiguos, miles} o {errores}. Con una sola línea mal no devuelve ninguna fila. */
+  function leerArchivo(entrada, opciones = {}) {
+    const texto = entrada.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const primera = texto.split('\n').find((l) => /[;\t,]/.test(l)) ?? '';
+    const sep = primera.includes(';') ? ';' : primera.includes('\t') ? '\t' : ',';
+    const { registros, abierta } = partir(texto, sep);
+    if (abierta) return { errores: [`Línea ${abierta}: hay una comilla sin cerrar.`] };
+    if (!registros.length) return { errores: ['El archivo está vacío.'] };
+
+    let columnas = null, unidadDelEncabezado = '';
+    const titulos = registros[0].celdas.map(plano);
+    if (titulos.some((t) => Object.hasOwn(COLUMNAS, t)) && titulos.every((t) => !leerNumero(t))) {
+      columnas = titulos.map((t) => (Object.hasOwn(COLUMNAS, t) ? COLUMNAS[t] : ''));
+      while (columnas.at(-1) === '') columnas.pop();
+      if (!columnas.includes('valor')) return { errores: [`Línea ${registros[0].linea}: el encabezado no tiene una columna «valor».`] };
+      if (titulos.some((t) => t === 'kwh' || t.startsWith('consumo'))) unidadDelEncabezado = 'kWh';
+      registros.shift();
+    }
+    if (!registros.length) return { errores: ['El archivo no tiene datos, solo el encabezado.'] };
+    if (registros.length > TOPE_FILAS) return { errores: [`El archivo tiene más de ${TOPE_FILAS.toLocaleString('es-AR')} filas. Partilo en tramos.`] };
+
+    // "1,5" en cada línea: puede ser un solo número con coma decimal. No se adivina.
+    if (!columnas && sep === ',' && texto.split('\n').every((l) => /^\s*(-?\d+,\d+)?\s*$/.test(l))) {
+      return { errores: ['No sé si la coma separa el nombre del valor o es la coma decimal. Usá «nombre;valor», o poné un encabezado.'] };
+    }
+
+    const errores = [], filas = [], dudosas = [];
+    let hayComaDecimal = false;
+    for (const { linea, celdas } of registros) {
+      const mal = (mensaje) => errores.push(`Línea ${linea}: ${mensaje}.`);
+      const largo = columnas ? columnas.length : celdas.length > 2 && celdas.slice(2).every((c) => c === '') ? 2 : celdas.length;
+      while (celdas.length > largo && celdas.at(-1) === '') celdas.pop();
+      const orden = columnas ?? { 1: ['valor'], 2: ['nombre', 'valor'], 4: ['fecha', 'que', 'valor', 'unidad'] }[celdas.length];
+      if (!columnas && celdas.length === 1) { mal('falta el separador entre el nombre y el valor'); continue; }
+      if (!orden) { mal(`tiene ${celdas.length} columnas y sin encabezado no sé cuál es cada una`); continue; }
+      if (celdas.length !== orden.length) { mal(`tiene ${celdas.length} columnas y esperaba ${orden.length}`); continue; }
+      const c = { nombre: '', que: '', fecha: '', dias: '', valor: '', unidad: unidadDelEncabezado };
+      orden.forEach((col, i) => { if (col) c[col] = celdas[i].replace(/^'(?=\s*[=+\-@])/, ''); });
+
+      const num = leerNumero(c.valor);
+      const dias = c.dias === '' ? null : /^[1-9]\d{0,4}$/.test(c.dias) ? Number(c.dias) : NaN;
+      const fechaEnNombre = !orden.includes('fecha') && FORMA_FECHA.test(c.nombre) ? c.nombre : '';
+      const fecha = c.fecha || fechaEnNombre;
+      if (c.valor === '') mal('falta el valor');
+      else if (!num) mal(`«${c.valor}» no es un número`);
+      else if (fecha && leerFecha(fecha) === null) mal(`«${fecha}» no es una fecha que exista (va como 2026-03-05 o 05/03/2026)`);
+      else if (Number.isNaN(dias)) mal(`«${c.dias}» no es una cantidad de días (un entero mayor que 0)`);
+      else if (orden.includes('nombre') && !c.nombre && !c.fecha) mal('falta el nombre');
+      else {
+        const fila = { nombre: c.nombre, que: c.que, fecha: c.fecha, dias, valor: num.valor, unidad: c.unidad };
+        if (num.miles !== undefined) dudosas.push([fila, num.miles]);
+        else if (/,\d+$/.test(c.valor)) hayComaDecimal = true;
+        filas.push(fila);
+      }
+    }
+    if (errores.length) {
+      const resto = errores.length - 5;
+      return { errores: resto > 0 ? [...errores.slice(0, 5), `Y ${resto} líneas más con problemas.`] : errores };
+    }
+    const miles = opciones.miles ?? (sep === ';' && hayComaDecimal);
+    if (miles) for (const [fila, valor] of dudosas) fila.valor = valor;
+    return { filas, ambiguos: dudosas.length, miles };
+  }
+
+  /** Una serie por medición y unidad: nunca se mezclan. */
+  function series(filas) {
+    const grupos = new Map();
+    for (const f of filas) {
+      const unidad = f.unidad.replace(/µ/g, 'μ').trim();
+      const clave = `${f.que.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')}\u0000${unidad}`;
+      if (!grupos.has(clave)) grupos.set(clave, { clave, titulo: f.que ? (unidad ? `${f.que} (${unidad})` : f.que) : unidad || 'sin unidad', filas: [] });
+      grupos.get(clave).filas.push(f);
+    }
+    return [...grupos.values()];
+  }
+
+  // ---------- Bajar ----------
+  const textoNumero = (v) => v.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }).replace('.', ',');
+  /** Como el cuaderno del campus: comillas dobladas y apóstrofo delante de lo que parece fórmula. */
+  function celda(texto) {
+    const t = /^\s*[=+\-@]/.test(texto) ? `'${texto}` : texto;
+    return /[;"\r\n\t]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  }
+  function aCsv(filas) {
+    const hay = (k) => filas.some((f) => f[k] !== '' && f[k] !== null);
+    const nombre = hay('que') ? 'que' : hay('nombre') || !hay('fecha') ? 'nombre' : null;
+    const columnas = [hay('fecha') && 'fecha', nombre, hay('dias') && 'dias', 'valor', hay('unidad') && 'unidad'].filter(Boolean);
+    const dato = (f, i, col) => {
+      if (col === 'valor') return textoNumero(f.valor);
+      if (col === 'dias') return f.dias ?? '';
+      if (col === 'nombre') return celda(f.nombre || (f.fecha ? '' : `dato ${i + 1}`));
+      return celda(f[col] || (col === 'que' ? f.nombre : ''));
+    };
+    return `\uFEFF${[columnas.join(';'), ...filas.map((f, i) => columnas.map((col) => dato(f, i, col)).join(';'))].join('\r\n')}\r\n`;
+  }
+
+  // ---------- Cuentas ----------
+  function mediana(v) {
+    const s = Float64Array.from(v).sort(), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  /** La mediana de las pendientes de todos los pares. Con muchos datos, de una muestra fija de pares. */
+  function theilSen(t, y) {
+    const largo = y.length, pendientes = [];
+    const sumar = (i, j) => { if (t[i] !== t[j]) pendientes.push((y[j] - y[i]) / (t[j] - t[i])); };
+    if (largo <= 2000) for (let i = 0; i < largo; i++) for (let j = i + 1; j < largo; j++) sumar(i, j);
+    else {
+      let semilla = 1;
+      const azar = () => (semilla = (semilla * 48271) % 2147483647) % largo;
+      for (let k = 0; k < 500000; k++) sumar(azar(), azar());
+    }
+    return pendientes.length ? mediana(pendientes) : 0;
+  }
+
+  const empates = (v) => {
+    const veces = new Map();
+    for (const x of v) veces.set(x, (veces.get(x) ?? 0) + 1);
+    return [...veces.values()];
+  };
+
+  /** Mann-Kendall con corrección por empates (en los datos y en el tiempo) y de continuidad. */
+  function mannKendall(t, y) {
+    const largo = y.length;
+    // S se cuenta con un árbol de Fenwick sobre los rangos de y: entra igual de rápido con 20.000 datos.
+    const rangos = new Map([...new Set(y)].sort((a, b) => a - b).map((v, i) => [v, i + 1]));
+    const arbol = new Array(rangos.size + 1).fill(0);
+    const hasta = (r) => { let s = 0; for (; r > 0; r -= r & -r) s += arbol[r]; return s; };
+    const orden = [...y.keys()].sort((a, b) => t[a] - t[b]);
+    let s = 0, vistos = 0;
+    for (let i = 0, j = 0; i < largo; i = j) {
+      while (j < largo && t[orden[j]] === t[orden[i]]) j++;
+      for (let k = i; k < j; k++) { const r = rangos.get(y[orden[k]]); s += hasta(r - 1) - (vistos - hasta(r)); }
+      for (let k = i; k < j; k++, vistos++) for (let r = rangos.get(y[orden[k]]); r < arbol.length; r += r & -r) arbol[r]++;
+    }
+    const a = empates(t), b = empates(y);
+    const suma = (v, f) => v.reduce((acc, x) => acc + f(x), 0);
+    const base = (x) => x * (x - 1) * (2 * x + 5), pares = (x) => x * (x - 1), ternas = (x) => x * (x - 1) * (x - 2);
+    const varianza = (base(largo) - suma(a, base) - suma(b, base)) / 18
+      + (suma(a, pares) * suma(b, pares)) / (2 * pares(largo) || 1)
+      + (suma(a, ternas) * suma(b, ternas)) / (9 * ternas(largo) || 1);
+    const z = s === 0 || varianza <= 0 ? 0 : (s - Math.sign(s)) / Math.sqrt(varianza);
+    return { s, varianza, z };
+  }
+
+  function tendencia(t, y) {
+    if (y.length < 8) return { estado: 'faltan', pendiente: 0, z: 0 };
+    const { z } = mannKendall(t, y);
+    if (Math.abs(z) < 1.96) return { estado: 'vaiven', pendiente: 0, z };
+    return { estado: z > 0 ? 'sube' : 'baja', pendiente: theilSen(t, y), z };
+  }
+
+  const ES_TEMPERATURA = /^([°º˚] ?[cfk]|℃|℉|grados.*|celsius|fahrenheit|kelvin)$/i;
+  const ES_CONSUMO = /^(wh|kwh|mwh|m3|m³)$/i;
+  const fechaCorta = (dia) => new Date(dia * 86400000).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const lista = (v) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} y ${v.at(-1)}` : v[0]);
+
+  /** Todo lo que se muestra de una serie (filas de una sola medición y unidad). */
+  function analizar(filas) {
+    const conDias = filas.filter((f) => f.dias !== null).length;
+    const porDia = conDias > 0 && conDias === filas.length;
+    const base = filas[0]?.unidad ?? '';
+    const consumo = conDias > 0 || ES_CONSUMO.test(base);
+    const unidad = porDia ? `${base} por día`.trim() : base;
+    const dia = (f) => leerFecha(f.fecha || f.nombre);
+    const conFechas = filas.length > 0 && filas.every((f) => dia(f) !== null);
+    const puntos = filas.map((f, i) => ({
+      etiqueta: f.nombre || (f.fecha ? fechaCorta(leerFecha(f.fecha)) : `dato ${i + 1}`),
+      v: porDia ? f.valor / f.dias : f.valor,
+      t: conFechas ? dia(f) : i,
+      raro: false,
+    }));
+    if (conFechas) puntos.sort((a, b) => a.t - b.t);
+    const avisos = [];
+    if (conDias > 0 && !porDia) avisos.push('Solo algunas filas traen los días del período: analizo el total de cada una, así que períodos de distinto largo no se comparan bien.');
+    if (porDia) avisos.push('Todas las filas traen los días del período: analizo el consumo por día.');
+
+    const v = puntos.map((p) => p.v), largo = v.length;
+    const con = (x) => `${n(x)} ${unidad}`.trim();
+    const promedio = v.reduce((a, b) => a + b, 0) / largo;
+    const med = largo ? mediana(v) : 0;
+    const resumen = {
+      n: largo, promedio, mediana: med,
+      min: v.reduce((a, b) => Math.min(a, b), Infinity), max: v.reduce((a, b) => Math.max(a, b), -Infinity),
+      desvio: largo > 1 ? Math.sqrt(v.reduce((a, x) => a + (x - promedio) ** 2, 0) / (largo - 1)) : null,
+    };
+
+    const raros = { regla: 'pocos', mad: 0, umbral: 0, lista: [] };
+    if (largo >= 5) {
+      // una MAD que es puro redondeo de la coma flotante cuenta como 0
+      const mad = mediana(v.map((x) => Math.abs(x - med)));
+      raros.mad = mad > Math.abs(med) * 1e-12 ? mad : 0;
+      raros.regla = raros.mad ? 'mad' : med ? '40' : 'ninguna';
+      raros.umbral = raros.mad ? 3.5 * 1.4826 * raros.mad : 0.4 * Math.abs(med);
+      const conPorcentaje = !ES_TEMPERATURA.test(base.trim()) && resumen.min > 0;
+      if (raros.regla !== 'ninguna') for (const p of puntos) {
+        const d = Math.abs(p.v - med);
+        if (d <= raros.umbral * (1 + 1e-12)) continue;
+        p.raro = true;
+        const porcentaje = conPorcentaje ? `, un ${n(Math.round((d / med) * 100))} %` : '';
+        raros.lista.push({ etiqueta: p.etiqueta, valor: p.v, texto: `${con(d)} ${p.v > med ? 'arriba' : 'abajo'} del valor del medio (${con(med)})${porcentaje}` });
+      }
+    }
+
+    const tend = tendencia(puntos.map((p) => p.t), v);
+    const lapso = conFechas ? puntos.at(-1).t - puntos[0].t : 0;
+    const [paso, cada] = !conFechas ? [1, 'de un dato al siguiente'] : lapso < 60 ? [1, 'por día'] : lapso < 1100 ? [30.44, 'por mes'] : [365.25, 'por año'];
+    const cambio = tend.pendiente ? ` unos ${con(Math.abs(tend.pendiente) * paso)} ${cada}` : '';
+
+    const conclusion = [largo === 1 ? `Hay un solo dato: ${con(med)}.` : `En ${largo.toLocaleString('es-AR')} datos, el valor del medio es ${con(med)} y el promedio, ${con(promedio)}.`];
+    conclusion.push({
+      faltan: 'Para ver una tendencia faltan datos: hacen falta 8.',
+      vaiven: 'La serie no muestra una tendencia: el cambio no se distingue del vaivén.',
+      sube: `La serie sube${cambio}.`,
+      baja: `La serie baja${cambio}.`,
+    }[tend.estado]);
+    if (raros.lista.length) {
+      const nombres = raros.lista.slice(0, 3).map((r) => r.etiqueta);
+      if (raros.lista.length > 3) nombres.push(`${raros.lista.length - 3} más`);
+      conclusion.push(`Antes de decidir nada, revisá ${lista(nombres)}.`);
+    }
+
+    // sin fechas ni días, cada dato de consumo se cuenta como un mes
+    const duracion = porDia ? filas.reduce((a, f) => a + f.dias, 0) : conFechas ? lapso + 30 : largo * 30.44;
+    const noConcluir = ['Por qué los valores son los que son: el número no dice la causa.', 'Que vaya a seguir igual.'];
+    if (consumo && duracion < 730) noConcluir.push('Cuánto es por el clima: hay menos de dos años para comparar la misma época.');
+    if (consumo && !porDia) noConcluir.push('Si un período gastó más por día que otro: faltan los días de cada uno.');
+    if (largo < 8) noConcluir.push('Mucho, en general: son pocos datos.');
+    if (!consumo) noConcluir.push('Diferencias más chicas que el margen de error del instrumento con el que mediste.');
+
+    return { unidad, consumo, porDia, conFechas, puntos, avisos, resumen, raros, tendencia: tend, conclusion, noConcluir };
+  }
+
+  /** Panel y batería. Recibe lo escrito en los campos. */
+  function panel(wh, horas, dias, factor) {
+    const leer = (texto, campo, tope) => {
+      const x = leerNumero(texto);
+      if (x?.miles !== undefined) return { error: `${campo}: «${texto.trim()}» se puede leer de dos formas. Escribilo sin punto de miles o con coma decimal.` };
+      if (!x || x.valor <= 0 || x.valor > tope) return { error: `${campo}: poné un número mayor que 0${tope < 1e9 ? ` y hasta ${tope}` : ''}.` };
+      return { valor: x.valor };
+    };
+    const campos = [leer(wh, 'Consumo diario', 1e9), leer(horas, 'Horas de sol pleno por día', 12), leer(dias, 'Días sin sol a cubrir', 1e9)];
+    const malo = campos.find((c) => c.error);
+    if (malo) return { error: malo.error };
+    const [E, H, D] = campos.map((c) => c.valor);
+    return { E, H, D, factor, panel: E / (H * 0.7), bateria: (E * D) / (factor * 0.9) };
+  }
+
+  globalThis.Analizar = { n, leerNumero, leerFecha, decodificar, leerArchivo, series, aCsv, mediana, theilSen, mannKendall, tendencia, analizar, panel, TOPE_BYTES };
+})();
+</script>
+
+<script id="pantalla">
+(() => {
+  const A = globalThis.Analizar, n = A.n;
+  const $ = (s) => document.querySelector(s);
+  /** Elemento con atributos e hijos. Los textos entran siempre como texto. */
+  function poner(el, atributos, hijos) {
+    for (const [k, v] of Object.entries(atributos)) el.setAttribute(k, v);
+    el.append(...hijos.filter((h) => h !== null && h !== false));
+    return el;
+  }
+  const h = (etiqueta, atributos = {}, ...hijos) => poner(document.createElement(etiqueta), atributos, hijos);
+  const molde = $('#molde');
+  const s = (etiqueta, atributos = {}, ...hijos) => poner(document.createElementNS(molde.namespaceURI, etiqueta), atributos, hijos);
+
+  const MESES = ['ene 26', 'feb 26', 'mar 26', 'abr 26', 'may 26', 'jun 26', 'jul 26', 'ago 26', 'sep 26', 'oct 26', 'nov 26', 'dic 26'];
+  const KWH = [210, 195, 188, 175, 180, 230, 260, 245, 190, 410, 185, 200];
+  const ejemplo = () => MESES.map((nombre, i) => ({ nombre, que: '', fecha: '', dias: null, valor: KWH[i], unidad: 'kWh', ej: true }));
+
+  let filas = ejemplo(), archivo = '', serie = '', leido = null, actual = null;
+
+  function origen() {
+    const deEjemplo = filas.some((f) => f.ej), propias = filas.some((f) => !f.ej);
+    if (deEjemplo) return propias ? 'Datos de ejemplo más lo que cargaste' : `Datos de ejemplo: consumos de ${filas.length} facturas`;
+    if (archivo) return `Archivo: ${archivo}`;
+    return propias ? 'Lo que cargaste' : 'Sin datos';
+  }
+
+  // ---------- Gráfico ----------
+  function grafico(caja, a) {
+    const { puntos, unidad, consumo, resumen } = a, largo = puntos.length;
+    const W = Math.max(240, caja.clientWidth), H = 240, arriba = 22, abajo = 26;
+    let lo = resumen.min, hi = resumen.max;
+    if (consumo) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+    else {
+      const aire = (hi - lo) * 0.1 || Math.abs(hi) * 0.1 || 1;
+      lo = lo >= 0 && lo - aire <= 0 ? 0 : lo - aire;
+      hi += aire;
+    }
+    if (hi === lo) hi = lo + 1;
+    const marcas = [hi, (hi + lo) / 2, lo].map(n);
+    const izq = Math.max(...marcas.map((m) => m.length)) * 7.5 + 8;
+    const ancho = W - izq - 8, paso = ancho / largo;
+    const x = (i) => izq + paso * (i + 0.5), y = (v) => arriba + ((hi - v) / (hi - lo)) * (H - arriba - abajo);
+
+    const raros = a.raros.lista.length;
+    const alt = `${consumo ? 'Barras' : 'Puntos unidos'}: ${largo} datos${unidad ? ` en ${unidad}` : ''}, entre ${n(resumen.min)} y ${n(resumen.max)}, mediana ${n(resumen.mediana)}${raros ? `, ${raros === 1 ? '1 valor raro' : `${raros} valores raros`}` : ''}.`;
+    const dibujo = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': alt });
+    [hi, (hi + lo) / 2, lo].forEach((v, k) => dibujo.append(
+      s('line', { x1: izq, x2: W - 8, y1: y(v), y2: y(v), style: 'stroke:var(--linea)' }),
+      s('text', { x: 0, y: y(v) + 4 }, marcas[k]),
+    ));
+    const titulo = (p) => s('title', {}, `${p.etiqueta}: ${n(p.v)} ${unidad}${p.raro ? ' (raro)' : ''}`);
+    const color = (p) => (p.raro ? 'var(--aviso)' : 'var(--color-area)');
+
+    if (consumo && paso >= 3) puntos.forEach((p, i) => dibujo.append(s('rect', {
+      x: x(i) - paso * 0.38, y: Math.min(y(p.v), y(0)), width: paso * 0.76, height: Math.abs(y(p.v) - y(0)), style: `fill:${color(p)}`,
+    }, titulo(p))));
+    else if (consumo) for (const raro of [false, true]) {
+      const d = puntos.map((p, i) => (p.raro === raro ? `M${x(i).toFixed(1)} ${y(0).toFixed(1)}V${y(p.v).toFixed(1)}` : '')).join('');
+      if (d) dibujo.append(s('path', { d, style: `fill:none;stroke-width:1;stroke:${color({ raro })}` }));
+    } else {
+      dibujo.append(s('path', { d: puntos.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(''), style: 'fill:none;stroke:var(--color-area);stroke-width:2' }));
+      puntos.forEach((p, i) => {
+        if (p.raro) dibujo.append(s('rect', { x: x(i) - 5, y: y(p.v) - 5, width: 10, height: 10, transform: `rotate(45 ${x(i)} ${y(p.v)})`, style: 'fill:var(--aviso)' }, titulo(p)));
+        else if (largo <= 150) dibujo.append(s('circle', { cx: x(i), cy: y(p.v), r: 4, style: 'fill:var(--color-area)' }, titulo(p)));
+      });
+    }
+
+    // ⚠ y nombres de abajo: solo donde entran sin pisarse
+    let finMarca = -Infinity, finNombre = -Infinity;
+    puntos.forEach((p, i) => {
+      if (p.raro && x(i) - finMarca >= 16) {
+        finMarca = x(i);
+        dibujo.append(s('text', { x: x(i), y: Math.min(y(p.v), consumo ? y(0) : y(p.v)) - 7, 'text-anchor': 'middle' }, '⚠'));
+      }
+      const nombre = p.etiqueta.length > 10 ? (/^\d\d\/\d\d\/\d{4}$/.test(p.etiqueta) ? p.etiqueta.slice(0, 6) + p.etiqueta.slice(8) : `${p.etiqueta.slice(0, 9)}…`) : p.etiqueta;
+      const medio = nombre.length * 3.6, centro = Math.min(W - medio, Math.max(izq + medio, x(i)));
+      if (centro - medio >= finNombre + 8) {
+        finNombre = centro + medio;
+        dibujo.append(s('text', { x: centro, y: H - 6, 'text-anchor': 'middle' }, nombre));
+      }
+    });
+    dibujo.append(s('line', { class: 'mediana', x1: izq, x2: W - 8, y1: y(resumen.mediana), y2: y(resumen.mediana), style: 'stroke:var(--tinta);stroke-width:2;stroke-dasharray:5 4' }));
+    caja.replaceChildren(dibujo);
+    return lo > 0 || hi < 0;
+  }
+
+  // ---------- Salida ----------
+  const carta = (...hijos) => h('div', { class: 'carta' }, ...hijos);
+  const dato = (nombre, valor) => h('div', {}, h('dt', {}, nombre), h('dd', {}, valor));
+  const items = (textos) => h('ul', {}, ...textos.map((t) => h('li', {}, t)));
+
+  const REGLAS = {
+    pocos: () => 'Para buscar valores raros hacen falta 5 datos o más.',
+    mad: (r, u) => `Se marca lo que se aleja de la mediana más de 3,5 veces la MAD × 1,4826 (acá, más de ${n(r.umbral)} ${u}). La MAD es cuánto suelen apartarse tus datos del valor del medio. Raro pide revisar, no borrar.`,
+    40: (r, u) => `Más de la mitad de los datos son iguales (la MAD da 0): se marca lo que se aleja más de un 40 % de la mediana (acá, más de ${n(r.umbral)} ${u}). Raro pide revisar, no borrar.`,
+    ninguna: () => 'No marco ninguno: la MAD y la mediana dan 0 (más de la mitad de los datos son 0) y no hay con qué comparar.',
+  };
+
+  function mostrar() {
+    const grupos = A.series(filas);
+    const elegida = grupos.find((g) => g.clave === serie) ?? grupos[0];
+    serie = elegida?.clave ?? '';
+    $('#d-serie-campo').hidden = grupos.length < 2;
+    $('#d-serie').replaceChildren(...grupos.map((g) => h('option', { value: g.clave }, g.titulo)));
+    $('#d-serie').value = serie;
+    $('#d-origen').textContent = origen();
+    $('#d-bajar').disabled = !filas.some((f) => !f.ej);
+    listar();
+
+    const salida = $('#d-salida');
+    if (!elegida) {
+      actual = null;
+      salida.replaceChildren(h('p', { class: 'nota' }, 'No hay datos. Cargá un mes o un archivo.'));
+      return;
+    }
+    const a = A.analizar(elegida.filas), r = a.resumen, u = a.unidad, con = (x) => `${n(x)} ${u}`.trim();
+    const caja = h('div'), leyenda = h('p', { class: 'chico suave' });
+    salida.replaceChildren(
+      ...a.avisos.map((t) => h('p', { class: 'nota' }, t)),
+      carta(h('h2', {}, u ? `Gráfico (${u})` : 'Gráfico (sin unidad)'), caja, leyenda),
+      h('dl', { class: 'datos' },
+        dato('Datos', r.n.toLocaleString('es-AR')), dato('Promedio', con(r.promedio)), dato('Mediana', con(r.mediana)),
+        dato('Mínimo', con(r.min)), dato('Máximo', con(r.max)), dato('Desvío', r.desvio === null ? 'No hay' : con(r.desvio)),
+        dato('Tendencia', { faltan: 'Faltan datos', vaiven: 'No se distingue del vaivén', sube: 'Sube', baja: 'Baja' }[a.tendencia.estado])),
+      carta(h('h2', {}, 'Valores raros'),
+        a.raros.lista.length
+          ? h('ul', {}, ...a.raros.lista.slice(0, 50).map((x) => h('li', {}, '⚠ ', h('b', {}, x.etiqueta), `: ${con(x.valor)}, ${x.texto}.`)))
+          : h('p', {}, a.raros.regla === 'pocos' || a.raros.regla === 'ninguna' ? 'No se marcó ninguno.' : 'No hay ninguno.'),
+        a.raros.lista.length > 50 && h('p', {}, `Y ${a.raros.lista.length - 50} más.`),
+        h('p', { class: 'chico suave' }, REGLAS[a.raros.regla](a.raros, u).replace(' )', ')'))),
+      carta(h('h2', {}, 'Conclusión'), h('p', {}, a.conclusion.join(' ')), h('h3', {}, 'Lo que NO se puede concluir'), items(a.noConcluir)),
+      h('p', { class: 'chico suave' }, 'Para entender estas cuentas, en el campus: «Detectar lo raro sin gritar por todo», «Series de tiempo: tendencia, estación y ruido» y «Medir bien: error, incertidumbre y calibración».'),
+    );
+    actual = { a, caja, leyenda };
+    redibujar();
+  }
+
+  function redibujar() {
+    if (!actual || $('#v-datos').hidden) return;
+    const cortado = grafico(actual.caja, actual.a);
+    actual.leyenda.textContent = `Línea de puntos: la mediana (el valor del medio). ⚠ marca un valor raro.${cortado ? ' El eje no arranca en cero.' : ''}`;
+  }
+
+  function listar() {
+    const TOPE = 200;
+    $('#d-filas').hidden = !filas.length;
+    $('#d-resumen-filas').textContent = `Ver y borrar filas (${filas.length.toLocaleString('es-AR')})${filas.length > TOPE ? `: se muestran las primeras ${TOPE}` : ''}`;
+    $('#d-lista').replaceChildren(...filas.slice(0, TOPE).map((f, i) => {
+      const nombre = [f.que, f.nombre || f.fecha].filter(Boolean).join(' · ') || `dato ${i + 1}`;
+      const boton = h('button', { type: 'button', class: 'btn', 'aria-label': `Borrar ${nombre}` }, 'Borrar');
+      boton.onclick = () => {
+        filas.splice(i, 1);
+        cambio(`Borré ${nombre}.`);
+        ($('#d-lista').querySelectorAll('button')[Math.min(i, filas.length - 1)] ?? $('#f-mes')).focus();
+      };
+      return h('li', {}, h('span', {}, `${nombre}: ${n(f.valor)} ${f.unidad}${f.dias === null ? '' : ` en ${f.dias} días`}`), boton);
+    }));
+  }
+
+  /** Después de tocar los datos a mano: el aviso de números ambiguos y los errores del archivo ya no corren. */
+  function cambio(mensaje) {
+    leido = null;
+    $('#ambiguo').hidden = true;
+    $('#arch-error').hidden = true;
+    $('#arch-msg').textContent = '';
+    $('#f-msg').textContent = mensaje;
+    mostrar();
+  }
+
+  // ---------- Archivo ----------
+  function fallo(nombre, errores) {
+    $('#arch-msg').textContent = '';
+    $('#arch-error').replaceChildren(h('p', {}, h('b', {}, `No cargué «${nombre}» y no cambié nada.`)), items(errores));
+    $('#arch-error').hidden = false;
+  }
+
+  function cargar(texto, nombre, opciones) {
+    const res = A.leerArchivo(texto, opciones);
+    if (res.errores) return fallo(nombre, res.errores);
+    filas = res.filas;
+    archivo = nombre;
+    serie = '';
+    cambio('');
+    leido = { texto, nombre, miles: res.miles };
+    $('#arch-msg').textContent = `Leí ${filas.length === 1 ? '1 dato' : `${filas.length.toLocaleString('es-AR')} datos`} de «${nombre}».`;
+    if (res.ambiguos) {
+      $('#ambiguo-texto').textContent = `Hay ${res.ambiguos === 1 ? 'un número como «1.234», que se puede' : `${res.ambiguos} números como «1.234», que se pueden`} leer de dos formas. Ahora ${res.ambiguos === 1 ? 'lo' : 'los'} leo como ${res.miles ? 'miles (1.234 es mil doscientos treinta y cuatro)' : 'decimales (1.234 es uno coma dos tres cuatro)'}.`;
+      $('#ambiguo-boton').textContent = res.miles ? 'Leer como decimales' : 'Leer como miles';
+      $('#ambiguo').hidden = false;
+    }
+  }
+
+  async function abrir(f) {
+    if (!f) return;
+    if (f.size > A.TOPE_BYTES) return fallo(f.name, ['El archivo pesa más de 2 MB. Partilo en tramos más chicos.']);
+    let bytes;
+    try { bytes = new Uint8Array(await f.arrayBuffer()); }
+    catch { return fallo(f.name, ['No pude leer el archivo.']); }
+    const d = A.decodificar(bytes);
+    if (d.error) return fallo(f.name, [d.error]);
+    cargar(d.texto, f.name);
+  }
+
+  $('#archivo').onchange = (e) => { abrir(e.target.files[0]); e.target.value = ''; };
+  const zona = $('#soltar');
+  zona.ondragover = (e) => { e.preventDefault(); zona.classList.add('encima'); };
+  zona.ondragleave = () => zona.classList.remove('encima');
+  zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove('encima'); abrir(e.dataTransfer.files[0]); };
+  // soltar afuera de la zona no tiene que abrir el archivo en la pestaña
+  window.ondragover = window.ondrop = (e) => e.preventDefault();
+  $('#ambiguo-boton').onclick = () => {
+    cargar(leido.texto, leido.nombre, { miles: !leido.miles });
+    $('#ambiguo-boton').focus();
+  };
+  $('#d-serie').onchange = (e) => { serie = e.target.value; mostrar(); };
+
+  // ---------- A mano ----------
+  $('#f-fac').onsubmit = (e) => {
+    e.preventDefault();
+    const mes = $('#f-mes').value.trim(), dias = $('#f-dias').value.trim(), kwh = A.leerNumero($('#f-kwh').value);
+    const mal = !mes ? ['Falta el mes.', '#f-mes']
+      : !kwh || kwh.valor < 0 ? ['El consumo tiene que ser un número, 0 o más.', '#f-kwh']
+      : kwh.miles !== undefined ? ['Ese consumo se puede leer de dos formas: escribilo sin punto de miles o con coma decimal.', '#f-kwh']
+      : dias && !/^[1-9]\d{0,4}$/.test(dias) ? ['Los días son un entero mayor que 0, o nada.', '#f-dias'] : null;
+    if (mal) { $('#f-msg').textContent = mal[0]; $(mal[1]).focus(); return; }
+    const sirve = filas.every((f) => f.unidad === 'kWh' && !f.que);
+    if (!sirve) { filas = []; archivo = ''; }
+    filas.push({ nombre: mes, que: '', fecha: '', dias: dias ? Number(dias) : null, valor: kwh.valor, unidad: 'kWh' });
+    serie = '';
+    e.target.reset();
+    cambio(sirve ? `Agregué ${mes}.` : `Agregué ${mes}. Saqué lo de antes: no eran consumos en kWh.`);
+    $('#f-mes').focus();
+  };
+  $('#d-vaciar').onclick = () => { filas = []; archivo = ''; cambio('Vacié los datos.'); };
+  $('#d-ej').onclick = () => { filas = ejemplo(); archivo = ''; serie = ''; cambio('Volví al ejemplo.'); };
+  $('#d-bajar').onclick = () => {
+    const propias = filas.filter((f) => !f.ej);
+    const url = URL.createObjectURL(new Blob([A.aCsv(propias)], { type: 'text/csv;charset=utf-8' }));
+    h('a', { href: url, download: 'mis-datos.csv' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('#f-msg').textContent = `Bajé mis-datos.csv con ${propias.length === 1 ? '1 fila' : `${propias.length} filas`}${propias.length < filas.length ? ', sin las del ejemplo' : ''}.`;
+  };
+
+  // ---------- Panel y batería ----------
+  function calcularPanel() {
+    const r = A.panel($('#s-wh').value, $('#s-h').value, $('#s-d').value, Number($('#s-t').value));
+    if (r.error) { $('#s-salida').replaceChildren(h('p', { class: 'nota mal' }, r.error)); return; }
+    $('#s-salida').replaceChildren(
+      h('dl', { class: 'datos' }, dato('Panel, como mínimo', `${n(Math.ceil(r.panel))} W`), dato('Batería, como mínimo', `${n(Math.ceil(r.bateria))} Wh`)),
+      carta(h('h2', {}, 'La cuenta'),
+        h('p', {}, h('b', {}, 'Panel'), ' = consumo ÷ (horas de sol × 0,7)'),
+        h('p', { class: 'cuenta' }, `${n(r.E)} ÷ (${n(r.H)} × 0,7) = ${n(r.panel)} W`),
+        h('p', {}, h('b', {}, 'Batería'), ' = consumo × días sin sol ÷ (parte que se usa × 0,9)'),
+        h('p', { class: 'cuenta' }, `${n(r.E)} × ${n(r.D)} ÷ (${n(r.factor)} × 0,9) = ${n(r.bateria)} Wh`),
+        h('p', {}, `A 12 V son unos ${n(r.bateria / 12)} Ah.`),
+        h('h3', {}, 'Supuestos'),
+        items(['Del panel llega a usarse el 70 % (calor, polvo, cables, regulador).', 'La batería devuelve el 90 % y no se descarga del todo.', 'Las horas de sol cambian según el lugar y el mes: usá las del peor mes.', 'No calcula en cuánto tiempo se recarga después de los días nublados. Para eso hace falta más panel.', 'Batería comprada armada y con protección, y regulador de carga. Nada de celdas sueltas.'])),
+      h('p', { class: 'chico suave' }, 'Para entender esta cuenta, en el campus: «Almacenar energía: baterías, bombeo y lo demás».'),
+    );
+  }
+  $('#f-panel').oninput = calcularPanel;
+  $('#f-panel').onsubmit = (e) => e.preventDefault();
+
+  function solapa(panel) {
+    $('#v-datos').hidden = panel;
+    $('#v-panel').hidden = !panel;
+    for (const [id, activo] of [['#t-datos', !panel], ['#t-panel', panel]]) {
+      $(id).classList.toggle('marca', activo);
+      $(id).setAttribute('aria-pressed', activo);
+    }
+    redibujar();
+  }
+  $('#t-datos').onclick = () => solapa(false);
+  $('#t-panel').onclick = () => solapa(true);
+
+  let espera;
+  window.onresize = () => { clearTimeout(espera); espera = setTimeout(redibujar, 100); };
+  calcularPanel();
+  mostrar();
+})();
+</script>
+</body>
+</html>
