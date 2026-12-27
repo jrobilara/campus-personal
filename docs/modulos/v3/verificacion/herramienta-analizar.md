@@ -118,4 +118,10 @@ Quedan tres.
 **Reproducir:** `fecha;valor` con una medición cada 120 días a las 18:00, 30 filas → «31/12 18:00, 20/12 18:00, 12/08 18:00, 03/04 18:00…» abarcando diez años.
 **Corrección:** si hay más de un año y el lapso pasa de unos días, `dd/mm/aa` sin hora en el eje.
 
-Estado: CON HALLAZGOS · 3 abiertos
+Resultado de la tercera vuelta: 3 hallazgos abiertos.
+
+## Cuarta vuelta (commit c8fb683)
+
+T1, T2 y T3 cerrados con los mismos pasos: dos días sin hora dan «por día»; sin encabezado la fecha se reconoce como fecha y el eje muestra las horas; al tocar dos años distintos la etiqueta lleva el año. Lo de al lado sigue igual: sin encabezado con fecha sola (también en orden inverso), con nombres comunes, el CSV del cuaderno, la ida y vuelta de lo bajado y las facturas a mano (e2e). 131/131 y 15/15.
+
+Estado: APROBADO · 0 abiertos
