@@ -1,0 +1,78 @@
+titulo: El edificio se queja de que el ascensor tarda
+resumen: En la reunión de consorcio piden un ascensor más rápido. Puede que el problema sea la velocidad, el reparto de la demanda o cómo se vive la espera.
+area: probabilidad-estadistica
+temas:
+- probabilidad-estadistica/monte-carlo-markov-y-colas
+minutos: 15
+caso: |-
+  Un edificio de diez pisos con un solo ascensor. Cada semana alguien se queja de que "tarda una eternidad", sobre todo a la mañana. En la reunión de consorcio ya se habla de cambiar la máquina, que sale carísimo.
+  Te piden una propuesta antes de la próxima reunión.
+datos:
+- texto: En un sistema de colas, cuando la demanda se acerca a la capacidad, la demora esperada crece muchísimo, no de forma pareja.
+  fuente: mit-colas
+- texto: Maister plantea que la espera sin nada que hacer, incierta o sin explicación se siente más larga que la misma espera ocupada, con plazo conocido o explicada.
+  fuente: maister
+- texto: Algunos controles de ascensores permiten dejar el coche libre estacionado en la planta principal.
+  fuente: mitsubishi
+- texto: Nadie midió cuánto se espera. Las quejas se concentran entre las 7 y las 9.
+pistas:
+- ¿Cuánto es "una eternidad"? ¿Lo sabe alguien?
+- Fijate que las quejas tienen horario. ¿Qué pasa en el edificio a esa hora?
+- Se puede tocar la máquina, pero también quién la usa, cuándo y desde dónde.
+- Dos esperas de la misma duración pueden sentirse distinto. ¿Por qué?
+salidas:
+- titulo: Medir antes de opinar
+  detalle: 'Durante una semana, con voluntarios y un cronómetro: hora, piso y segundos hasta que llega. Mirás la mediana y los peores casos por franja.'
+  ganas: Gratis. Sabés si el problema es de todo el día, de dos horas o de tres casos memorables.
+  cuesta: Coordinar gente. No mejora nada todavía.
+- titulo: Repartir la demanda
+  detalle: Mudanzas, limpieza y repartos fuera de la hora pico; escalera para quien quiera y pueda bajar pocos pisos.
+  ganas: Gratis, y baja la demanda justo cuando aprieta.
+  cuesta: Depende de acuerdos y de que se cumplan. No todos pueden usar la escalera.
+  fuente: mit-colas
+- titulo: Cambiar dónde espera el ascensor
+  detalle: Pedirle a la empresa de mantenimiento que vea si el control permite estacionarlo en el piso que conviene según la hora.
+  ganas: Puede acortar la espera sin cambiar la máquina.
+  cuesta: El servicio de la empresa, y lo que ayuda a la mañana puede no servir a la tarde.
+  fuente: mitsubishi
+- titulo: Cambiar cómo se vive la espera
+  detalle: Un espejo, un indicador que muestre por dónde va, o un cartel con el tiempo medido en la hora pico.
+  ganas: Barato. Maister cuenta el caso de un hotel donde los espejos bajaron las quejas sin cambiar la espera.
+  cuesta: No ahorra un segundo, y si se presenta como arreglo cuando la demora es mala, enoja.
+  fuente: maister
+- titulo: Modernizar el equipo
+  detalle: Con las mediciones en la mano, pedir presupuestos para un control nuevo o una máquina más rápida.
+  ganas: Ataca la capacidad si de verdad no alcanza.
+  cuesta: Mucha plata y el ascensor parado mientras dura la obra.
+ideaDeFondo: Una espera se puede atacar por la capacidad, por la demanda o por la experiencia; medí antes de elegir.
+otroCaso:
+  titulo: La cola de la mesa de ayuda
+  area: soporte
+  detalle: Los usuarios se quejan de que soporte no contesta. Además de sumar gente, se puede correr lo que no es urgente fuera del pico y avisar a cada quien en qué lugar está y para cuándo, que es el indicador de piso de la mesa de ayuda.
+seguridad:
+- 'El ascensor lo toca solo la empresa de mantenimiento: nada de abrir puertas, entrar al hueco, a la sala de máquinas o a la botonera.'
+- El espejo o el cartel van fuera de la cabina, o los instala quien mantiene el ascensor. Nunca trabes una puerta para que el coche se quede.
+fuentes:
+- id: mit-colas
+  tipo: curso-abierto
+  autor: Amedeo R. Odoni, MIT OpenCourseWare
+  titulo: '1.203J, Queueing Systems: Lecture 1'
+  edicion: Fall 2006
+  ubicacion: demora a alta utilización, sistema M/M/1
+  url: https://ocw.mit.edu/courses/1-203j-logistical-and-transportation-planning-methods-fall-2006/lec5.pdf
+  academica: true
+- id: maister
+  tipo: articulo
+  autor: David H. Maister
+  titulo: The Psychology of Waiting Lines
+  edicion: en The Service Encounter, D.C. Heath/Lexington Books, 1985
+  url: https://davidmaister.com/articles/the-psychology-of-waiting-lines/
+  academica: true
+- id: mitsubishi
+  tipo: doc-oficial
+  autor: Mitsubishi Electric
+  titulo: Catálogo NEXIEZ-MR, Passenger Elevators
+  ubicacion: función Main Floor Parking
+  url: https://co.mitsubishielectric.com/es/products-solutions/building/pdf/catalogo_nexiez_mr.pdf
+fechaVerificacion: 2026-12-27
+ejemplo: false

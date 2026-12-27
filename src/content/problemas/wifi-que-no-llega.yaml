@@ -1,0 +1,69 @@
+titulo: El wifi no llega a la pieza del fondo
+resumen: El router está junto a la entrada del cable y en la pieza del fondo la señal se corta. Hay más de una forma de lograr que ahí se pueda trabajar.
+area: redes-seguridad
+temas:
+- redes-seguridad/dns-y-dhcp
+- senales-control/lineas-y-antenas
+minutos: 15
+caso: |-
+  El router está en el comedor, al lado de donde entra la conexión, metido atrás del televisor. En la pieza del fondo, con dos paredes de por medio, las videollamadas se cortan.
+  Hay que lograr que en esa pieza se pueda trabajar. No querés cambiar de proveedor ni romper paredes.
+datos:
+- texto: 'Las paredes debilitan la señal según el material: la madera y el vidrio poco, el ladrillo más, el hormigón mucho y el metal muchísimo.'
+  fuente: apple-interferencia
+- texto: La banda de 5 GHz llega menos lejos y atraviesa peor los obstáculos que la de 2,4 GHz.
+  fuente: tplink-ubicacion
+- texto: El fabricante recomienda poner el router alto y en un lugar central, lejos de microondas y motores.
+  fuente: tplink-ubicacion
+- texto: En la pieza se usa una notebook; el celular ahí ya casi no tiene señal.
+pistas:
+- ¿Qué hay físicamente entre el router y la pieza? Caminalo y mirá.
+- ¿El router tiene que estar donde está, o está ahí porque ahí lo dejaron?
+- La señal es una forma de llegar. ¿Qué otras formas hay de llevar datos hasta esa pieza?
+- ¿Qué necesitás hacer en la pieza? ¿Todo eso necesita buena conexión en vivo?
+salidas:
+- titulo: Mover o destapar el router
+  detalle: Lo sacás de atrás del televisor y lo ponés alto y más al medio de la casa, hasta donde dé el cable. Medís en la pieza antes y después, en el mismo lugar.
+  ganas: Gratis y en diez minutos sabés si alcanza.
+  cuesta: Un cable a la vista quizá, y puede que mejore el fondo y empeore otro rincón.
+  fuente: tplink-ubicacion
+- titulo: Probar la otra banda o el canal
+  detalle: En la configuración del router o del equipo, probás 2,4 GHz, y si hay muchas redes vecinas, los canales 1, 6 u 11.
+  ganas: Gratis y reversible.
+  cuesta: 'La banda que llega más lejos no siempre es la más rápida: hay que medir. Contra una losa o un metal puede no alcanzar.'
+  fuente: tplink-ubicacion
+- titulo: Llevar un cable hasta la pieza
+  detalle: Un cable de red por zócalo o marco hasta la notebook, o hasta un punto de acceso puesto allá.
+  ganas: Conexión estable, sin depender de las paredes, por poca plata.
+  cuesta: El trabajo de pasarlo prolijo y que no quede cruzado donde se camina. El equipo queda atado al cable.
+- titulo: Sumar un punto de acceso o una red en malla
+  detalle: Un segundo equipo a mitad de camino, donde todavía llega bien la señal, que la vuelva a emitir hacia el fondo.
+  ganas: Sirve para el celular y cualquier equipo de esa zona.
+  cuesta: Comprar y configurar. Si queda donde la señal ya es mala, repite una señal mala.
+- titulo: No pedirle todo a la señal
+  detalle: Si lo que falla es la videollamada, la hacés donde sí hay señal; lo pesado lo bajás antes y en la pieza trabajás con eso.
+  ganas: Gratis y sin tocar nada.
+  cuesta: Te mudás vos en vez de la señal, y no sirve si esa pieza es el único lugar tranquilo.
+ideaDeFondo: Antes de poner más potencia, mirá qué hay en el camino y si de verdad hace falta que todo haga ese camino.
+otroCaso:
+  titulo: Usuarios lejos del servidor
+  area: arquitecturas
+  detalle: 'Una web carga lento para quienes entran desde otro continente. Agrandar el servidor no acorta la distancia: se pone una copia de lo estático en una red de distribución (CDN) cerca de cada usuario, como el punto de acceso a mitad de la casa.'
+seguridad:
+- Mover o enchufar el router se hace con su fuente original y sin abrir nada. No metas el cable de red en cañerías ni cajas de electricidad; para embutirlo, consultá a un electricista matriculado.
+- No pases cables por donde se camina ni te subas a lugares inestables para colgar equipos.
+fuentes:
+- id: apple-interferencia
+  tipo: doc-oficial
+  autor: Apple
+  titulo: Resolve Wi-Fi and Bluetooth issues caused by wireless interference
+  ubicacion: tabla de materiales
+  url: https://support.apple.com/en-us/102319
+- id: tplink-ubicacion
+  tipo: doc-oficial
+  autor: TP-Link
+  titulo: How to improve your Wi-Fi signal and range (FAQ 468)
+  ubicacion: ubicación, obstáculos y canales
+  url: https://www.tp-link.com/us/support/faq/468/
+fechaVerificacion: 2026-12-27
+ejemplo: false

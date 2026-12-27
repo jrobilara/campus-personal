@@ -1,0 +1,91 @@
+titulo: La notebook se apaga sola cuando hace calor
+resumen: Con calor, la notebook se apaga de golpe en medio del trabajo. Antes de comprar otra conviene saber si es temperatura y de dónde sale.
+area: soporte
+temas:
+- soporte/troubleshooting-metodico
+- informatica/cpu-y-assembler
+minutos: 15
+caso: |-
+  Tarde de enero. Estás compilando o en una videollamada con la notebook apoyada en la cama y se apaga sin avisar. A la noche anda bien. Ya pasó tres veces esta semana.
+  La necesitás para laburar mañana. Tiene unos años y nunca la limpiaste.
+datos:
+- texto: Cuando Linux detecta que se cruzó la temperatura crítica, apaga o reinicia el equipo para proteger el hardware.
+  fuente: kernel-termico
+- texto: En Linux las temperaturas se pueden leer en /sys/class/hwmon, en milésimas de grado.
+  fuente: kernel-hwmon
+- texto: Sobre una cama o un sillón los ventiladores trabajan peor que sobre una superficie dura y plana; con el ambiente caluroso arrancan antes y giran más rápido.
+  fuente: apple-temperatura
+- texto: Si la batería se hincha hasta deformar el equipo, se deja de usar y no se aprieta ni se pincha.
+  fuente: ms-bateria
+- texto: La notebook tiene unos años y las rejillas nunca se limpiaron.
+pistas:
+- '"Se apaga con calor" es una hipótesis. ¿Cómo la confirmarías antes de arreglar nada?'
+- ¿Qué estaba haciendo y dónde estaba apoyada las tres veces?
+- La temperatura depende de cuánto calor se genera y cuánto se puede sacar. ¿Cuál de los dos cambió?
+- ¿Todo lo que la hace calentar tiene que correr en esa máquina y a esa hora?
+salidas:
+- titulo: Medir antes de tocar
+  detalle: Anotás hora, lugar y tarea de cada apagón, mirás las temperaturas mientras trabaja y revisás el registro del arranque anterior.
+  ganas: Gratis. Si no es temperatura (batería, fuente, programa), no gastás en lo que no es.
+  cuesta: Esperar a que vuelva a pasar. El apagón puede no dejar rastro.
+  fuente: kernel-hwmon
+- titulo: Darle aire
+  detalle: Mesa en vez de cama, rejillas libres, lugar sin sol y más fresco.
+  ganas: Gratis e inmediato.
+  cuesta: Si las rejillas están tapadas adentro, mejora poco.
+  fuente: asus-limpieza
+- titulo: Limpiar las rejillas por fuera
+  detalle: Apagada y desenchufada, con aire comprimido en lata, a cierta distancia y sin darla vuelta. Sin abrir el equipo y sin compresor, que puede romper el ventilador.
+  ganas: Barato y ataca una causa muy común.
+  cuesta: La lata, y puede no llegar a la pelusa de adentro.
+  fuente: asus-limpieza
+- titulo: Bajar la carga o mudar el trabajo pesado
+  detalle: Cerrás lo que no usás, limitás los núcleos de la compilación, la dejás para la noche o la corrés en otra máquina.
+  ganas: Sirve ya, sin esperar repuestos.
+  cuesta: Trabajás más lento o con otro flujo, y la falla sigue ahí.
+- titulo: Llevarla al servicio técnico
+  detalle: Revisión de ventilador, limpieza interna y pasta térmica.
+  ganas: Ataca lo que desde afuera no se ve.
+  cuesta: Plata y unos días sin la máquina. Antes, hacé copia de seguridad.
+  fuente: asus-limpieza
+ideaDeFondo: 'Cuando algo se protege apagándose, no le saques la protección: bajá lo que entra o mejorá por dónde sale.'
+otroCaso:
+  titulo: El servicio que se cae en el pico
+  area: arquitecturas
+  detalle: 'Una API se reinicia cada vez que llega el pico de pedidos porque se queda sin memoria. Subirle el límite solo corre el problema: se rechaza o encola parte de la carga (load shedding), o se suman instancias, que es bajar lo que entra o agrandar la salida.'
+seguridad:
+- 'Si la batería está hinchada, la carcasa se deforma o huele a quemado: dejá de usarla, no la aprietes ni la pinches y llevala al servicio técnico. No saques ni guardes una batería de litio suelta.'
+- No abras la fuente ni el cargador. Limpiá siempre apagada y desenchufada.
+fuentes:
+- id: kernel-termico
+  tipo: doc-oficial
+  autor: The Linux Kernel documentation
+  titulo: Generic Thermal Sysfs driver How To
+  ubicacion: §5, Critical Events
+  url: https://docs.kernel.org/driver-api/thermal/sysfs-api.html
+- id: kernel-hwmon
+  tipo: doc-oficial
+  autor: The Linux Kernel documentation
+  titulo: Naming and data format standards for sysfs files
+  ubicacion: temperaturas
+  url: https://docs.kernel.org/hwmon/sysfs-interface.html
+- id: apple-temperatura
+  tipo: doc-oficial
+  autor: Apple
+  titulo: About fans and fan noise in your Apple product
+  ubicacion: superficie y temperatura ambiente
+  url: https://support.apple.com/en-us/101576
+- id: asus-limpieza
+  tipo: doc-oficial
+  autor: ASUS
+  titulo: 'Troubleshooting: overheating and fan issues (FAQ 1015064)'
+  ubicacion: superficie, limpieza y servicio
+  url: https://www.asus.com/support/faq/1015064/
+- id: ms-bateria
+  tipo: doc-oficial
+  autor: Microsoft
+  titulo: Caring for your battery in Windows
+  ubicacion: batería hinchada
+  url: https://support.microsoft.com/en-us/windows/caring-for-your-battery-in-windows-2db3e37f-5e7d-488e-9086-ed15320519e4
+fechaVerificacion: 2026-12-27
+ejemplo: false

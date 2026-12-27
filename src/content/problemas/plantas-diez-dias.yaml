@@ -1,0 +1,76 @@
+titulo: Te vas diez días y las plantas necesitan agua
+resumen: Diez días afuera en verano y varias macetas que no aguantan tanto sin riego. Se puede regar solo, pedir ayuda o lograr que tomen menos.
+area: electronica
+temas:
+- electronica/sensores-e-iot
+- electronica/transistores-como-llave
+minutos: 20
+caso: |-
+  En una semana te vas diez días. Es verano. Tenés unas ocho macetas, varias adentro junto a la ventana y algunas en el balcón; dos se ponen tristes si pasan tres días sin agua.
+  Querés encontrarlas vivas al volver, sin inundar el piso ni el departamento de abajo.
+datos:
+- texto: Lejos de las ventanas calientes y del sol directo, las plantas de interior gastan menos agua, y agrupadas se conserva mejor la humedad.
+  fuente: uf-vacaciones
+- texto: Una mecha de algodón que va de un recipiente con agua a la tierra puede regar mientras no estás; la universidad de Florida la propone para viajes de tres a cuatro semanas.
+  fuente: uf-vacaciones
+- texto: 'Un pin de un Arduino Uno entrega como máximo 20 mA: no puede alimentar una bomba directamente.'
+  fuente: arduino-pinout
+- texto: Tenés en casa una placa tipo Arduino o ESP32, cables y resistencias. Bomba no tenés.
+pistas:
+- 'El problema no es regar: es que la tierra no se seque. ¿Qué la seca?'
+- ¿Las ocho macetas necesitan lo mismo?
+- Si no estás, ¿qué puede llevar agua de un lugar a otro? No todo lo que sirve usa electricidad.
+- Cualquier cosa que armes, ¿cómo vas a saber que funciona antes de irte?
+salidas:
+- titulo: Que tomen menos
+  detalle: Riego a fondo antes de salir, las macetas agrupadas, lejos del sol fuerte, y una capa de material que tape la tierra (mulch) en las grandes.
+  ganas: Gratis y ayuda a cualquier otra salida.
+  cuesta: Para las dos más sensibles, diez días puede ser demasiado. Con menos luz no es para dejarlas así siempre.
+  fuente: uf-vacaciones
+- titulo: Pedirle a alguien que pase
+  detalle: Un vecino o familiar riega dos o tres veces. Dejás anotado cuánto y a cuál.
+  ganas: 'Ve lo que ningún sensor ve: una hoja caída, una planta enferma, un charco.'
+  cuesta: Un favor y una llave.
+- titulo: Mechas desde un balde
+  detalle: Cordones de algodón del balde a la tierra de cada maceta, con el balde a resguardo. Los probás unos días antes para ver cuánto baja el agua.
+  ganas: Barato, sin electricidad ni programa.
+  cuesta: Calibrar a ojo, lugar para el balde, y cada maceta toma distinto.
+  fuente: uf-vacaciones
+- titulo: Riego con la placa y una bomba chica
+  detalle: Sensor de humedad o simple horario, bomba de 5 V, un módulo con transistor y diodo que la maneje y alimentación USB. La placa solo da la orden.
+  ganas: Riega según lo que mide o cuando vos decidís, y aprendés a manejar una carga.
+  cuesta: Comprar bomba y sensor, armar, calibrar y probar días enteros. Si se cuelga o se corta la luz, no riega o no para.
+  fuente: fiore
+ideaDeFondo: Antes de automatizar el suministro, achicá la demanda; y lo que automatices, probalo mientras todavía podés ver si falla.
+otroCaso:
+  titulo: La guardia cuando quien sabe se va de vacaciones
+  area: soporte
+  detalle: Una persona de soporte se toma diez días. Primero se baja la cantidad de pedidos (se arreglan las dos fallas que más se repiten), después se escribe el instructivo y se ensaya una semana antes, con quien se va todavía disponible para ver dónde falla.
+seguridad:
+- Todo a 5 o 12 V como máximo, con cargador USB o pilas. Nada de armar con 220 V ni litio suelto.
+- 'La bomba no va directo a un pin: va con módulo o transistor y un diodo en paralelo con el motor, para que el pico al apagarlo no rompa la electrónica.'
+- 'El agua y la electrónica, separadas: placa, fuente y enchufe más arriba y lejos del balde, en otro recipiente, sin conexiones donde pueda gotear.'
+- 'Probá con el balde lleno sobre una bandeja varios días: mirá que no siga pasando agua con la bomba apagada y que todo el contenido del balde, si se vacía, no cause daño.'
+- En el balcón, nada apoyado donde pueda caerse a la calle.
+fuentes:
+- id: uf-vacaciones
+  tipo: doc-oficial
+  autor: University of Florida IFAS Extension, Gardening Solutions
+  titulo: Vacation Plant Care
+  ubicacion: sombra, agrupado, mulch y mechas
+  url: https://gardeningsolutions.ifas.ufl.edu/design/outdoor-living/vacation-plant-care/
+- id: arduino-pinout
+  tipo: doc-oficial
+  autor: Arduino
+  titulo: UNO R3 full pinout (A000066)
+  ubicacion: nota de corriente máxima por pin
+  url: https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf
+- id: fiore
+  tipo: libro
+  autor: James M. Fiore
+  titulo: 'Semiconductor Devices: Theory and Application'
+  edicion: versión 2.0.10, 2026 (libro abierto)
+  ubicacion: diodo sobre un motor manejado por transistor, p. 109
+  url: https://www2.mvcc.edu/users/faculty/jfiore/books/SemiconductorDevices.pdf
+fechaVerificacion: 2026-12-27
+ejemplo: false
