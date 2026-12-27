@@ -139,7 +139,7 @@ Un proceso (*process*) es un programa en ejecución. El kernel lo anota en una t
 
 <Analogia titulo="El encargado del turno noche">
 
-Pensá en un local con un encargado y varios empleados. Si un empleado se desmaya, el encargado lo reanima y lo manda de vuelta a su puesto (eso es `Restart=`). Pero si el mismo empleado se desmaya cinco veces en diez segundos, el encargado deja de reanimarlo: cuelga el cartel de "fuera de servicio" (`failed`) y no lo vuelve a intentar hasta que vos le avises que el problema se arregló (`reset-failed`). El encargado no es mala gente: está protegiendo al local de un bucle infinito.
+Pensá en un local con un encargado y varios empleados. Si un empleado se desmaya, el encargado lo reanima y lo manda de vuelta a su puesto (eso es `Restart=`). Pero si el mismo empleado se desmaya cinco veces en diez segundos, el encargado deja de reanimarlo: cuelga el cartel de "fuera de servicio" (`failed`) y no lo vuelve a intentar por su cuenta. Para que vuelva, lo decidís vos: le avisás que el problema se arregló (`reset-failed`), o dejás pasar esos segundos y lo mandás a mano (`start`). El encargado no es mala gente: está protegiendo al local de un bucle infinito.
 
 </Analogia>
 
