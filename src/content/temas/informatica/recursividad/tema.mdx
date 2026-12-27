@@ -1,0 +1,290 @@
+---
+titulo: "Recursividad: resolver algo con una versión más chica"
+area: informatica
+orden: 11
+resumen: Caso base y caso más chico, la pila de llamadas, cuándo conviene un bucle, por qué Fibonacci ingenuo explota, los límites de profundidad y cómo recorrer carpetas sin quedar dando vueltas.
+materias:
+  - carrera: ing-informatica
+    codigo: "3635"
+    nombre: Tópicos de Programación
+prerrequisitos: [informatica/del-problema-al-programa, matematica-fisica/logica-e-induccion]
+nivel: intermedio
+minutos: 15
+fuentes:
+  - id: mit-recursion
+    tipo: curso-abierto
+    autor: Ana Bell, Eric Grimson y John Guttag (MIT OpenCourseWare)
+    titulo: "6.0001 Introduction to Computer Science and Programming in Python, clase 6: Recursion, Dictionaries"
+    url: https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/mit6_0001f16_lec6/
+    edicion: Fall 2016
+    ubicacion: "caso base, ámbitos, inducción y Fibonacci"
+    academica: true
+  - id: erickson
+    tipo: libro
+    autor: Jeff Erickson
+    titulo: Algorithms
+    edicion: "1.ª ed., 2019, libre"
+    ubicacion: "cap. 1, Recursion"
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf
+  - id: dive-pila
+    tipo: libro
+    autor: Suzanne J. Matthews, Tia Newhall y Kevin C. Webb
+    titulo: "Dive into Systems, §2.1: Parts of Program Memory and Scope"
+    edicion: "versión web"
+    ubicacion: "marcos de pila"
+    url: https://diveintosystems.org/book/C2-C_depth/scope_memory.html
+  - id: python-sys
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "sys: System-specific parameters and functions"
+    edicion: "Python 3.12"
+    ubicacion: "getrecursionlimit y setrecursionlimit"
+    url: https://docs.python.org/3.12/library/sys.html
+  - id: python-os
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "os: Miscellaneous operating system interfaces"
+    edicion: "Python 3.12"
+    ubicacion: "scandir, DirEntry y walk"
+    url: https://docs.python.org/3.12/library/os.html
+  - id: python-functools
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "functools: Higher-order functions"
+    edicion: "Python 3.12"
+    ubicacion: "functools.cache"
+    url: https://docs.python.org/3.12/library/functools.html
+  - id: man-rlimit
+    tipo: doc-oficial
+    autor: Proyecto Linux man-pages
+    titulo: "getrlimit(2)"
+    ubicacion: "RLIMIT_STACK"
+    url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
+  - id: man-rutas
+    tipo: doc-oficial
+    autor: Proyecto Linux man-pages
+    titulo: "path_resolution(7)"
+    ubicacion: "límite de enlaces simbólicos"
+    url: https://man7.org/linux/man-pages/man7/path_resolution.7.html
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="¿Qué está ocupando el disco?">
+
+Querés saber cuánto pesa la carpeta de fotos. Adentro hay archivos sueltos y carpetas por año. Adentro de cada año, carpetas por evento. Y adentro de algunos eventos, vaya uno a saber.
+
+Si supieras que hay exactamente tres niveles, escribís tres bucles, uno dentro del otro. Pero no sabés cuántos hay, y mañana alguien puede agregar uno más. ¿Cómo se escribe un programa que baje hasta donde haga falta?
+
+</CasoReal>
+
+<Intuicion>
+
+Fijate que el peso de una carpeta es la suma de sus archivos **más el peso de cada subcarpeta**. Y «el peso de una subcarpeta» es el mismo problema, con menos cosas adentro. Una función que se usa a sí misma para resolver esa versión más chica es **recursiva**<Cita f="mit-recursion" />.
+
+Para que no sea un trabalenguas hacen falta dos partes:
+
+- el **caso base** (*base case*): algo tan chico que se contesta directo (una carpeta sin subcarpetas);
+- el **paso recursivo**: achicar el problema y confiar en que la misma función lo resuelve<Cita f="erickson" />.
+
+<Analogia titulo="Contar la fila sin moverte">
+
+Estás al final de una fila y querés saber cuántos hay. Le preguntás al de adelante «¿cuántos son contándote a vos?», y sumás uno. Esa persona hace lo mismo con la de adelante. La primera contesta «uno» sin preguntar: es el caso base. Las respuestas vuelven en orden inverso al de las preguntas. La analogía se corta en que la fila es una sola línea; las carpetas se ramifican.
+
+</Analogia>
+
+Mientras esperan respuesta, las preguntas sin contestar se apilan. Esa es la **pila de llamadas** (*call stack*).
+
+<SimAlgoritmo
+  modo="estructura"
+  consigna="Vaciá y Agregá 4, 3, 2 y 1, como si fueran llamadas a factorial. Ahora tocá Sacar: ¿cuál termina primero?"
+  titulo="Entran en un orden, salen en el otro"
+  estructura="pila"
+  datos={[4, 3, 2, 1]}
+/>
+
+Otro ejemplo de partir en versiones más chicas es ordenar por mezcla: cortás la lista al medio, ordenás cada mitad (con el mismo método) y juntás.
+
+<SimAlgoritmo
+  modo="ordenar"
+  consigna="Avanzá paso a paso y mirá los tramos que se escriben: ¿el primero es corto o largo? ¿Y el último?"
+  titulo="Ordenar mitades"
+  algoritmo="mezcla"
+/>
+
+</Intuicion>
+
+<Formal>
+
+### La pila, dibujada
+
+Cada llamada tiene sus propias variables: que una cambie su `n` no toca el `n` de las otras<Cita f="mit-recursion" />. Con sangría por nivel, la salida de un `factorial(4)` que avisa al entrar y al salir es el dibujo de la pila:
+
+```python
+def factorial(n, nivel=0):
+    margen = "  " * nivel
+    print(f"{margen}entra factorial({n})")
+    if n <= 1:
+        r = 1
+    else:
+        r = n * factorial(n - 1, nivel + 1)
+    print(f"{margen}sale  factorial({n}) = {r}")
+    return r
+
+factorial(4)
+```
+
+```text
+entra factorial(4)
+  entra factorial(3)
+    entra factorial(2)
+      entra factorial(1)
+      sale  factorial(1) = 1
+    sale  factorial(2) = 2
+  sale  factorial(3) = 6
+sale  factorial(4) = 24
+```
+
+### Confiar en la llamada
+
+No hace falta seguir toda la cadena en la cabeza. Revisás dos cosas, igual que en una demostración por **inducción**: que el caso base esté bien, y que **si** la llamada más chica devuelve lo correcto, tu cuenta con ese resultado también lo sea<Cita f="mit-recursion" />. Y una tercera: que cada llamada vaya hacia el caso base. Si el problema no se achica, no termina nunca<Cita f="erickson" />.
+
+### La carpeta
+
+```python
+import os
+
+def pesar(carpeta, nivel=0):
+    total = 0
+    for x in sorted(os.scandir(carpeta), key=lambda x: x.name):
+        if x.is_dir(follow_symlinks=False):
+            total += pesar(x.path, nivel + 1)
+        elif x.is_file(follow_symlinks=False):
+            total += x.stat(follow_symlinks=False).st_size
+    print("  " * nivel + f"{carpeta}: {total}")
+    return total
+
+pesar("fotos")
+```
+
+Con una carpeta de prueba de cuatro archivos (100, 3000, 2000 y 1500 bytes) y una carpeta vacía, dio:
+
+```text
+    fotos/2025/cumple: 3500
+  fotos/2025: 6500
+  fotos/vacia: 0
+fotos: 6600
+```
+
+Suma el tamaño de los archivos (*apparent size*), no el espacio que ocupan en disco. Recorrer carpetas es recorrer un **árbol**: la función hace una llamada por cada hijo. Python ya trae `os.walk` para esto<Cita f="python-os" />.
+
+### El enlace que hace un ciclo
+
+Un **enlace simbólico** (*symlink*) es un archivo que apunta a otra ruta. Si adentro de `fotos/2025` hay un enlace `atajo` que apunta a la carpeta de arriba, el árbol deja de ser un árbol. `is_dir()` sigue los enlaces si no le decís lo contrario<Cita f="python-os" />:
+
+```python
+import os
+niveles = 0
+
+def bajar(carpeta):
+    global niveles
+    niveles += 1
+    for x in os.scandir(carpeta):
+        if x.is_dir():              # por defecto sigue los enlaces
+            bajar(x.path)
+
+try:
+    bajar("fotos")
+except (OSError, RecursionError) as e:
+    print(type(e).__name__, getattr(e, "strerror", e), "despues de", niveles, "llamadas")
+```
+
+En una prueba imprimió `OSError Too many levels of symbolic links despues de 123 llamadas`. No lo frenó el programa: Linux sigue como mucho 40 enlaces al resolver una ruta<Cita f="man-rutas" />. La cantidad de llamadas depende del orden en que aparecen las entradas. Con `follow_symlinks=False`, como en `pesar`, el enlace no se sigue. Si necesitás seguirlos, tenés que recordar qué carpetas ya visitaste; `os.walk` con `followlinks=True` no lo hace por vos<Cita f="python-os" />.
+
+### ¿Recursivo o con bucle?
+
+Muchas recursiones se escriben también con un bucle. La carpeta, con la pila a mano:
+
+```python
+import os
+
+def pesar(raiz):
+    total = 0
+    pendientes = [raiz]
+    while pendientes:
+        carpeta = pendientes.pop()
+        for x in os.scandir(carpeta):
+            if x.is_dir(follow_symlinks=False):
+                pendientes.append(x.path)
+            elif x.is_file(follow_symlinks=False):
+                total += x.stat(follow_symlinks=False).st_size
+    return total
+
+print(pesar("fotos"))   # 6600
+```
+
+Para un factorial, el bucle es igual de claro y no gasta pila. Para un árbol, la recursiva suele leerse mejor<Cita f="mit-recursion" />.
+
+### El costo: Fibonacci
+
+$F(n) = F(n-1) + F(n-2)$, con $F(0)=0$ y $F(1)=1$. Escrito tal cual, cada llamada dispara otras dos y el **árbol de llamadas** repite las mismas cuentas una y otra vez. Contando llamadas:
+
+| $n$ | $F(n)$ | llamadas sin memoria |
+|---|---|---|
+| 5 | 5 | 15 |
+| 10 | 55 | 177 |
+| 20 | 6765 | 21891 |
+| 30 | 832040 | 2692537 |
+
+Con `@functools.cache` cada resultado se guarda la primera vez y después se busca<Cita f="python-functools" />: `fib(30)` hace 31 llamadas al cuerpo de la función. La lentitud no era culpa de la recursión, era de **repetir trabajo**.
+
+### Hasta dónde se puede bajar
+
+En Python hay un tope de profundidad que evita que una recursión sin fin rompa el intérprete<Cita f="python-sys" />:
+
+```python
+import sys
+
+def contar(n):
+    if n == 0:
+        return 0
+    return 1 + contar(n - 1)
+
+print(sys.getrecursionlimit())   # 1000 en esta instalación
+print(contar(900))               # 900
+contar(100_000)                  # RecursionError: maximum recursion depth exceeded
+```
+
+`sys.setrecursionlimit` lo sube, con cuidado: un valor demasiado alto puede tirar el proceso abajo<Cita f="python-sys" />.
+
+En C no hay excepción. Cada llamada usa un **marco** (*stack frame*) en la pila<Cita f="dive-pila" />, y la pila del proceso tiene un tamaño máximo; al pasarlo llega la señal `SIGSEGV`<Cita f="man-rlimit" />.
+
+```c
+#include <stdio.h>
+
+static long contar(long n)
+{
+    char marco[1024];
+    marco[n % 1024] = 1;
+    if (n == 0)
+        return 0;
+    return contar(n - 1) + marco[n % 1024];
+}
+
+int main(void)
+{
+    printf("%ld\n", contar(100));
+    fflush(stdout);
+    printf("%ld\n", contar(100000));
+    return 0;
+}
+```
+
+Compilado con `gcc -Wall -Wextra -O0` (GCC 13.3.0) y con la pila limitada a 8 MiB (`ulimit -s 8192`), imprime `100` y muere con «Violación de segmento». Con `-fsanitize=address` el informe dice `stack-overflow` en `contar`. Con otras opciones de optimización o con otro límite el resultado puede cambiar: no está garantizado.
+
+<Profundizar titulo="Las torres de Hanoi en tres líneas">
+
+Para pasar $n$ discos de una varilla a otra: pasás $n-1$ a la auxiliar, movés el grande y pasás los $n-1$ encima<Cita f="erickson" />. La cantidad de movimientos cumple $T(n) = 2T(n-1) + 1$ con $T(0)=0$, o sea $T(n) = 2^n - 1$. Fijate que no hizo falta pensar cómo se mueven los $n-1$: eso lo resuelve la llamada.
+
+</Profundizar>
+
+</Formal>

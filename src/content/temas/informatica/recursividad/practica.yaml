@@ -1,0 +1,152 @@
+tarjetas:
+  - id: t-dos-partes
+    frente: ¿Qué dos partes necesita una función recursiva?
+    dorso: Un caso base que se contesta directo y un paso que llama a la función con un problema más chico.
+    fuente: erickson
+  - id: t-achicar
+    frente: Una recursión tiene caso base pero nunca llega a él. ¿Qué falló?
+    dorso: La llamada no achica el problema en dirección al caso base.
+    fuente: erickson
+  - id: t-confiar
+    frente: ¿Qué se asume sobre la llamada más chica al revisar una recursión?
+    dorso: Que devuelve lo correcto, como la hipótesis de una inducción.
+    fuente: mit-recursion
+  - id: t-marco
+    frente: ¿Qué guarda cada marco de la pila?
+    dorso: Los parámetros y las variables locales de esa llamada.
+    fuente: dive-pila
+  - id: t-limite-python
+    frente: ¿Qué excepción lanza Python al pasar la profundidad máxima?
+    dorso: RecursionError.
+    fuente: python-sys
+  - id: t-desborde-c
+    frente: En Linux, ¿qué señal llega cuando un proceso se pasa del tamaño máximo de pila?
+    dorso: SIGSEGV.
+    fuente: man-rlimit
+  - id: t-symlink
+    frente: ¿Por qué un enlace simbólico puede colgar un recorrido de carpetas?
+    dorso: Si apunta a una carpeta de arriba, seguirlo arma un ciclo.
+    fuente: python-os
+  - id: t-cache
+    frente: ¿Qué hace functools.cache con una función?
+    dorso: Guarda el resultado de cada argumento y no lo vuelve a calcular.
+    fuente: python-functools
+
+ejercicios:
+  - id: e-orden-pesar
+    tipo: ordenar
+    enunciado: "Ordená lo que hace `pesar`, la versión recursiva, al llegar a una carpeta que tiene una sola subcarpeta y ningún archivo."
+    pasos:
+      - La carpeta de afuera pone su total en cero.
+      - Encuentra la subcarpeta y la llama, quedando en espera.
+      - La subcarpeta suma sus archivos e imprime su total.
+      - La subcarpeta devuelve el total y la de afuera lo suma al suyo.
+      - La carpeta de afuera imprime su total.
+    explicacion: La de afuera no puede terminar antes que la de adentro, porque necesita su resultado.
+    fuente: mit-recursion
+  - id: e-llamadas-fib
+    tipo: numerico
+    enunciado: Con el `fib` sin memoria del tema, `fib(5)` hace 15 llamadas y `fib(4)` hace 9. ¿Cuántas llamadas hace `fib(6)`?
+    respuesta: 25
+    tolerancia: { absoluta: 0 }
+    unidad: llamadas
+    explicacion: |
+      Una llamada por `fib(6)` más las de `fib(5)` y las de `fib(4)`: $1 + 15 + 9 = 25$.
+    erroresComunes:
+      - valor: 24
+        explicacion: Te olvidaste de contar la llamada a fib(6).
+      - valor: 30
+        explicacion: Duplicaste las de fib(5), pero la segunda rama es fib(4), que es más chica.
+    fuente: mit-recursion
+  - id: e-hanoi
+    tipo: numerico
+    enunciado: ¿Cuántos movimientos hacen falta para las torres de Hanoi con 6 discos usando el método recursivo?
+    respuesta: 63
+    tolerancia: { absoluta: 0 }
+    unidad: movimientos
+    explicacion: |
+      $2^6 - 1 = 63$. O bien: 1, 3, 7, 15, 31, 63.
+    erroresComunes:
+      - valor: 64
+        explicacion: Es 2 a la 6, falta restar 1.
+      - valor: 11
+        explicacion: Sumar 2n − 1 no alcanza; cada disco nuevo duplica y suma uno.
+    fuente: erickson
+  - id: e-sin-base
+    tipo: opcion-multiple
+    enunciado: "`def suma(lista): return lista[0] + suma(lista[1:])`. ¿Qué pasa al llamar `suma([1, 2, 3])` en Python?"
+    opciones:
+      - texto: Termina con IndexError al llegar a la lista vacía
+        correcta: true
+        explicacion: No hay caso base, así que llega a suma([]) y lista[0] no existe.
+      - texto: Devuelve 6
+        explicacion: Sumaría 6 si tuviera un caso base para la lista vacía.
+      - texto: Se queda para siempre sin avisar
+        explicacion: El error aparece enseguida, al pedir un elemento de una lista vacía.
+      - texto: Termina con RecursionError después de mil niveles
+        explicacion: Falla mucho antes, en la cuarta llamada.
+    fuente: erickson
+
+problemas:
+  - id: p-pesar-top
+    enunciado: Cambiá pesar para que devuelva también el archivo más grande que encontró y su tamaño. Probalo en una carpeta tuya que no tenga nada privado que vayas a compartir, y compará el total con el que informa tu sistema.
+    fuente: python-os
+    ubicacion: scandir y DirEntry
+    dificultad: intermedio
+  - id: p-potencia
+    enunciado: "Escribí potencia(x, n) de dos maneras: restando 1 a n en cada llamada y partiendo n a la mitad. Contá las llamadas con n = 1000 en cada una y explicá la diferencia."
+    fuente: erickson
+    ubicacion: cap. 1, reducciones
+    dificultad: intermedio
+
+trivia:
+  - id: q-caso-base
+    pregunta: ¿Para qué sirve el caso base?
+    opciones:
+      - { texto: "Para contestar sin volver a llamar y cortar la cadena", correcta: true }
+      - { texto: "Para guardar resultados ya calculados" }
+      - { texto: "Para fijar la profundidad máxima del intérprete" }
+      - { texto: "Para que la función sea más rápida que un bucle" }
+    explicacion: Es la entrada que se resuelve directo. Guardar resultados es memoizar, otra cosa.
+    dificultad: basico
+    fuente: erickson
+  - id: q-pila-orden
+    pregunta: En factorial(3), ¿cuál de las llamadas termina primero?
+    opciones:
+      - { texto: "factorial(1)", correcta: true }
+      - { texto: "factorial(3)" }
+      - { texto: "factorial(2)" }
+      - { texto: "Las tres a la vez" }
+    explicacion: La última que entra es la primera que sale. Las de arriba esperan su resultado.
+    dificultad: basico
+    fuente: mit-recursion
+  - id: q-fib-lento
+    pregunta: ¿Por qué el fib recursivo ingenuo es tan lento?
+    opciones:
+      - { texto: "Porque calcula muchas veces los mismos valores", correcta: true }
+      - { texto: "Porque toda recursión es más lenta que un bucle" }
+      - { texto: "Porque Python guarda cada resultado en disco" }
+      - { texto: "Porque no tiene caso base" }
+    explicacion: El árbol de llamadas repite subproblemas. Guardando cada resultado, fib(30) pasa de 2692537 llamadas a 31.
+    dificultad: intermedio
+    fuente: python-functools
+  - id: q-follow
+    pregunta: ¿Qué evita follow_symlinks=False en el recorrido de carpetas del tema?
+    opciones:
+      - { texto: "Entrar por un enlace a otra carpeta", correcta: true }
+      - { texto: "Leer carpetas ocultas" }
+      - { texto: "Sumar archivos de más de un gigabyte" }
+      - { texto: "Recorrer más de 40 carpetas anidadas" }
+    explicacion: Con False, un enlace a carpeta no cuenta como carpeta y no se baja por ahí.
+    dificultad: intermedio
+    fuente: python-os
+  - id: q-limite
+    pregunta: ¿Qué riesgo tiene subir mucho el límite con sys.setrecursionlimit?
+    opciones:
+      - { texto: "Que el proceso se caiga por quedarse sin pila", correcta: true }
+      - { texto: "Que Python deje de liberar memoria" }
+      - { texto: "Que las funciones devuelvan resultados redondeados" }
+      - { texto: "Que se borre el caso base" }
+    explicacion: El límite es la protección contra desbordar la pila de C. Subirlo de más la desactiva.
+    dificultad: avanzado
+    fuente: python-sys
