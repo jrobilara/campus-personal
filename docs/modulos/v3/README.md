@@ -1,7 +1,7 @@
 # v3 — repaso a gusto, problemas reales, cuaderno, temas aplicados y herramienta
 - Estado: EN OBRA
 - director: no
-- Próximo paso: tramo 2, 9 temas de energía y electrónica y sus proyectos
+- Próximo paso: publicar el tramo 2, con el OK de Juan
 
 ## Qué es
 Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, problemas reales con más de una salida, un cuaderno por proyecto, una guía para inventar los propios, 19 temas, 8 proyectos y una herramienta de análisis en la compu. Plano: `SPEC.md`. Pantallas aprobadas: `prototipo/index.html`.
@@ -14,9 +14,10 @@ Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, pro
 - [x] 8 problemas escritos y contrastados
 - [x] Chequeo completo, revisión y publicación (OK de Juan: "Sí, publicala y seguí con la segunda etapa", 2026-12-27)
 ### Tramo 2: energía y electrónica
-- [ ] 9 temas y sus proyectos
+- [x] 9 temas y 6 proyectos, escritos y contrastados
+- [ ] Chequeo completo y publicación (pide el OK de Juan)
 ### Tramo 3: análisis, programación y más problemas
-- [ ] 10 temas, los proyectos que falten y 16 problemas
+- [ ] 10 temas, 2 proyectos y 16 problemas
 ### Tramo 4: herramienta
 - [ ] Página de análisis en `herramientas/analizar/`
 
@@ -25,6 +26,7 @@ Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, pro
 - La sesión del Arquitecto dirige los subagentes por ese mismo pedido, como en v2.
 - En la guía, "220" pregunta según lo que lo rodea (tabla en `tests/inventar.test.ts`): reemplaza la regla simple del contrato §6.
 - En °C y °F la diferencia va sin porcentaje.
+- OpenStax no se usa en lo nuevo: sus páginas piden no usar el libro en IA generativa sin permiso.
 - Publicar pide su OK aparte: esta sesión nació con el límite de no hacer push.
 
 ## Pendientes y "te espera"

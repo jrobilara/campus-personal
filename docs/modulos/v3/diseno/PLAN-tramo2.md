@@ -56,7 +56,7 @@ Todos con cuaderno: los pasos dicen **qué anotar en "qué esperás" antes de me
 - Un tema puede sumarse además a un proyecto que ya existe solo si de verdad se usa.
 
 ## Fuentes: por dónde empezar
-OpenStax (*University Physics* 1 a 3), MIT OCW (6.061, 2.003, 2.12, 6.622), Fiore, *Modern Robotics* (Lynch y Park, versión libre), NREL y Sandia, IEA, DOE, ENRE, CAMMESA y Secretaría de Energía, ISO y NIST de acceso libre, hojas de datos y notas de aplicación de fabricantes (TI, Analog Devices, ST), NIOSH y OSHA si abren. Al menos una académica abierta y leída por tema.
+MIT OCW (6.061, 2.003, 2.12, 6.622), Fiore, *Modern Robotics* (Lynch y Park, versión libre), NREL y Sandia, IEA, DOE, ENRE, CAMMESA y Secretaría de Energía, ISO y NIST de acceso libre, hojas de datos y notas de aplicación de fabricantes (TI, Analog Devices, ST), NIOSH y OSHA si abren. Al menos una académica abierta y leída por tema. **OpenStax no**: sus páginas piden no usar el libro en IA generativa sin permiso.
 
 ## Informes
 - Fuentes: `docs/modulos/v3/fuentes/FUENTES-tramo2-<n>.md`.

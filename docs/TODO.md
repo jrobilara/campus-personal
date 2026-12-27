@@ -8,7 +8,7 @@
 
 ## 🟡 Cuando se pueda
 - [ ] Vos: mirar la lista de temas y decir cuáles sobran o faltan
-      Son 114. Están en la portada del campus, área por área.
+      Son 123. Están en la portada del campus, área por área.
 - [ ] Vos: bajar los programas de las materias que no se pudieron leer
       La página de la universidad no deja que los lea un programa. Abrilos en tu navegador y guardá los PDF. La lista con los enlaces está en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md` (21 materias, más Inteligencia Artificial). Hoy esas materias están unidas a los temas solo por el nombre, y cinco no tienen ningún tema.
 - [ ] Vos: decir si el plan de Electrónica que mandaste es el vigente
@@ -19,6 +19,8 @@
       Proyectos de servidores, redes y software: discos, pendrive de rescate, SSH, cortafuegos, Docker, Wireshark, GitHub Actions y un celular. El Verilog del Pong y el de lógica programable no se compilaron en una placa. Detalle en "no comprobé" de cada `docs/modulos/v2/verificacion/VALIDACION-*.md`.
 - [ ] Revisar fuentes que no dejaron entrar o no se reabrieron
       Varias páginas respondieron error (InfoLEG, CISA y otras) y la segunda pasada se apoyó en la primera. Clima y demanda y "tu luz en gráficos" quedan con una sola fuente abierta.
+- [ ] Cambiar OpenStax por otra fuente en lo publicado (te lo pregunto)
+      Lo citan 27 temas y 9 proyectos. Sus páginas piden no usar el libro en inteligencia artificial generativa sin permiso, y el campus se hizo con ayuda de IA. Hay que buscar otra fuente abierta, leerla y volver a contrastar cada uno.
 - [ ] Mirar el campus en un celular de verdad, con lector de pantalla, y en Firefox y Safari
       Los simuladores se miraron con capturas de tamaño celular y de PC, claro y oscuro, en Chromium.
 - [ ] Revisar las pruebas inestables (`progreso.spec.ts`, reiniciar; `sim-maquina-estados.spec.ts`)

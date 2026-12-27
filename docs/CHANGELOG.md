@@ -4,6 +4,20 @@
 
 kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, hook-git-seguro, hook-sensible, cambios-metodo, hooks-lib, candado, scripts, inicio, cierre, githooks, docs, estado, director-obrero
 
+## 2026-12-27 — v3, etapa 2: energía y electrónica aplicada
+
+### Added
+- 9 temas (ahora son 123): autos eléctricos, solar con batería para una casa, estaciones y protecciones, frío y calor, mover con precisión, ruido e interferencias, luz para medir y comunicar, robótica y automatización industrial.
+- 6 proyectos (ahora son 60): tu casa sin red, un apagón en miniatura, la heladera por dentro, un brazo que dibuja, una embotelladora de escritorio y hablar con luz. Los de hardware, a pilas, USB o fuente de 5 V, y sin armar de verdad: cada uno lo avisa.
+
+### Fixed
+- Simulador de servicios de Linux: desde `failed` ahora se puede dar `start`, como en systemd; solo se niega mientras dura el límite de arranques. La analogía del tema dice lo mismo.
+- Precio de la placa Arduino original en el semáforo y el probador de componentes.
+
+### Changed
+- Los temas nuevos no usan OpenStax: sus páginas piden no usar el libro en IA generativa sin permiso. Los 27 temas y 9 proyectos publicados antes que lo citan quedan como pendiente en `docs/TODO.md`.
+- Técnico: encargo común de los escritores (`docs/modulos/v3/diseno/ENCARGO-ESCRITOR-V3.md`) y plan (`PLAN-tramo2.md`).
+
 ## 2026-12-27 — v3, etapa 1: repaso a gusto, problemas reales y cuaderno
 
 ### Added
