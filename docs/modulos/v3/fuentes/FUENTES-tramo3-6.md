@@ -47,3 +47,7 @@ Abiertas el 2026-12-27. "PDF" = leído el texto con pdftotext; el resto, WebFetc
 ## No abrieron
 - ops.fhwa.dot.gov (informe y folleto de confiabilidad de viaje): error 500. No se cita; se usa arXiv 2303.17888.
 - freedesktop.org (503): se usa man7.org. gnu.org/coreutils (429): se usa man7.org.
+
+## Correcciones tras el contraste
+- Sin fuentes nuevas. NIST 800-63B-4, apéndice A, releído con curl para el dato de anotar claves: "not necessarily vulnerable, some methods of recording such secrets will be".
+- Nombres repetidos: probado en carpeta temporal, dos IMG_0001.jpg distintos con un pedazo de su huella en el nombre quedan los dos.

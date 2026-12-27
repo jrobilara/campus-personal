@@ -12,7 +12,7 @@ caso: 'En una cooperadora escolar inventada para este caso, la planilla de caja 
 datos:
 - texto: En experimentos de revisión celda por celda, quien revisa en soledad encuentra cerca de la mitad de los errores de una planilla.
   fuente: panko
-- texto: Las computadoras guardan los decimales en binario y muchos, como 0,1, no se representan de forma exacta; para contabilidad conviene aritmética decimal o enteros en centavos.
+- texto: Las computadoras guardan los decimales en binario y muchos, como 0,1, no se representan de forma exacta; para contabilidad, la documentación de Python recomienda aritmética decimal.
   fuente: python-decimal
 - texto: La función Quitar duplicados de Excel borra los datos de forma permanente; Microsoft recomienda copiar antes el original.
   fuente: ms-duplicados
@@ -28,13 +28,12 @@ salidas:
   ganas: Gratis y sin tocar los datos.
   cuesta: Si hay varios errores que se compensan dentro de un mes, ese mes parece sano.
 - titulo: Emparejar por número de recibo
-  detalle: En una copia, cruzás las dos por recibo (con una búsqueda o un JOIN) y listás lo que está en una sola, lo repetido y lo que difiere en importe.
+  detalle: En una copia, primero contás cuántas veces aparece cada recibo en cada planilla y después las cruzás en los dos sentidos (buscando desde una y desde la otra, o con un FULL OUTER JOIN; un JOIN común deja afuera lo que está en una sola). Listás lo que falta en alguna, lo repetido y lo que difiere en importe.
   ganas: Encuentra también los errores que se compensan.
   cuesta: Antes hay que emprolijar formatos, y los renglones sin número quedan para mirar a mano.
-  fuente: ms-duplicados
 - titulo: Leer la diferencia
-  detalle: 'Buscás un renglón de 180 (falta o está repetido), uno de 90 (cargado con el signo al revés) y dígitos invertidos, como 4578 por 4758: invertir dos dígitos vecinos da siempre un múltiplo de 9, porque cada potencia de 10 deja resto 1 al dividir por 9.'
-  ganas: 'Rápido: son tres búsquedas.'
+  detalle: 'Buscás un renglón de 180 (falta o está repetido), uno de 90 (cargado con el signo al revés), un cero de más o de menos (20 cargado como 200) y dígitos invertidos, como 4578 por 4758: invertir dos dígitos vecinos da siempre un múltiplo de 9, porque cada potencia de 10 deja resto 1 al dividir por 9.'
+  ganas: 'Rápido: son cuatro búsquedas.'
   cuesta: Que 180 sea múltiplo de 9 no prueba que sea una inversión, y la diferencia puede ser la suma de varios errores.
 - titulo: Volver a los papeles
   detalle: 'Las planillas son copias: cotejás contra los recibos y el resumen de la cuenta el tramo sospechoso, con otra persona.'

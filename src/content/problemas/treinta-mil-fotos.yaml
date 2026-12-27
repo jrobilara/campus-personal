@@ -20,13 +20,13 @@ datos:
 pistas:
 - ¿Qué es lo primero que puede salir mal hoy, antes de ordenar nada?
 - ¿Cuándo dos fotos son la misma? Pensá en nombre, fecha, tamaño y contenido.
-- Comparar todas contra todas es mucho trabajo. ¿Se puede calcular algo una vez por archivo y agrupar?
+- Comparar todas contra todas es mucho trabajo. ¿Qué parte de ese trabajo estás repitiendo?
 - ¿Hace falta borrar para tener orden?
 salidas:
 - titulo: Rescatar primero
-  detalle: Copiás el disco que hace ruido a otro con lugar, sin ordenar nada, y verificás la copia con las huellas antes de seguir.
+  detalle: 'Copiás a otro disco con lugar una sola vez, primero lo irreemplazable, sin ordenar nada y anotando los errores de lectura. Las huellas las calculás sobre la copia, abrís algunas fotos y comparás la cantidad de archivos: no releés el disco enfermo solo para verificar.'
   ganas: Sacás el riesgo más urgente.
-  cuesta: Necesitás al menos un disco con espacio, y uno que falla puede no dejar leer todo.
+  cuesta: Necesitás al menos un disco con espacio, y uno que falla puede no dejar leer todo. Sin releerlo, no comprobás la copia contra el original. Si golpetea o se desconecta, conviene no insistir ni para copiar.
   fuente: sha256sum
 - titulo: Agrupar por huella
   detalle: 'Con un programa calculás el tamaño y el SHA-256 de cada archivo y agrupás los iguales en un diccionario. El resultado es un informe: todavía no se borra nada.'
@@ -34,11 +34,11 @@ salidas:
   cuesta: 'No reconoce la misma foto reescalada o reenviada por mensajería: esos bytes son otros.'
   fuente: sha256sum
 - titulo: Archivar sin borrar
-  detalle: Armás una carpeta por año y mes en un disco nuevo, con una sola copia de cada huella, y guardás los discos viejos como están.
+  detalle: 'Armás una carpeta por año y mes en un disco nuevo, con una sola copia de cada huella. Como hay nombres repetidos con fotos distintas, cada archivo se guarda con un pedazo de su huella en el nombre, y el programa se niega a pisar uno que ya existe y lo anota. Al final contás: tantos archivos como huellas distintas había antes. Los discos viejos quedan como están.'
   ganas: Nada es irreversible y el orden queda igual.
   cuesta: Un disco más y lugar para guardarlo. Los viejos también se degradan.
 - titulo: Borrar en etapas
-  detalle: Con las copias hechas, movés las repetidas a una carpeta de cuarentena, comparás byte a byte, usás las fotos un tiempo y recién después vaciás.
+  detalle: Con las copias hechas, movés las repetidas a una carpeta de cuarentena sin pisar nombres (conservando la carpeta de origen) y contás los archivos antes y después. Antes de vaciar, comparás byte a byte y usás las fotos un tiempo.
   ganas: Recuperás espacio con vuelta atrás.
   cuesta: Semanas, y hay que acordarse de por qué está esa carpeta.
   fuente: python-filecmp
@@ -53,9 +53,9 @@ otroCaso:
   area: soporte
   detalle: 'Entran cientos de avisos y muchos son del mismo corte. En vez de comparar cada uno con todos, se arma una clave (servicio, error, franja horaria) y se agrupan. No se borran: se enlazan al principal y se pueden separar si la clave juntó de más.'
 seguridad:
-- 'Antes de borrar o mover nada: copia en otro disco y comprobada (misma cantidad de archivos, huellas verificadas y algunas fotos abiertas). Borrar sin copia no tiene vuelta.'
+- 'Antes de borrar o mover algo dentro de tus discos: copia en otro disco, comprobada (huellas calculadas sobre la copia, cantidad de archivos y algunas fotos abiertas). Borrar sin copia no tiene vuelta.'
 - Probá el programa primero sobre una carpeta de prueba y que solo liste. No apuntes un borrado automático a tus fotos.
-- Un disco que hace ruidos raros se usa lo menos posible; si lo que tiene es irreemplazable y no se deja leer, llevalo a recuperación de datos sin insistir.
+- 'Un disco que hace ruidos raros se usa lo menos posible: una sola pasada de copia. Si golpetea o se desconecta y lo que tiene no está en otro lado, no insistas, tampoco para copiar: llevalo a recuperación de datos.'
 fuentes:
 - id: cisa-copias
   tipo: doc-oficial

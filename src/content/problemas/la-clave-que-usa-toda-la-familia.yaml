@@ -16,6 +16,8 @@ datos:
 - texto: La misma guía dice que el largo pesa mucho en la fortaleza y que una frase de varias palabras suele servir para alargarla.
   fuente: nist
 - texto: El correo de la casa es el que recibe los enlaces para recuperar las demás cuentas.
+- texto: La guía del NIST no dice que anotar una clave sea siempre inseguro, pero advierte que algunas formas de guardarla sí lo son.
+  fuente: nist
 pistas:
 - ¿Qué pasa si alguien ve el imán? ¿Y si uno de los sitios sufre una filtración?
 - ¿Todas las cuentas valen lo mismo? Ordenalas por lo que se perdería.
@@ -23,9 +25,9 @@ pistas:
 - ¿Cómo vuelve a entrar cada persona si se olvida la clave nueva?
 salidas:
 - titulo: Empezar por la cuenta que abre las otras
-  detalle: 'Primero el correo: clave nueva y única, segundo factor, teléfono de recuperación revisado y códigos de respaldo guardados. Se comprueba entrar antes de seguir.'
+  detalle: 'Primero el correo. Antes de cambiar nada: teléfono de recuperación revisado, códigos de recuperación generados y guardados, y segundo factor configurado. Si lo usan varios, avisales, hacelo con todos presentes y definí a qué teléfono llega el segundo factor y cómo entra cada uno. Recién entonces ponés la clave nueva y única, y comprobás que entren. Si se puede, que cada persona termine con su propio correo.'
   ganas: Gratis y es el cambio que más protege.
-  cuesta: Un rato por persona, y hay que guardar bien los códigos.
+  cuesta: Los demás pueden quedar afuera hasta que se les vuelva a configurar. Un rato por persona, y hay que guardar bien los códigos.
   fuente: cisa
 - titulo: Gestor de contraseñas
   detalle: Cada persona tiene el suyo, con una frase larga como clave maestra, y genera una clave distinta por sitio. Lo compartido va en una bóveda compartida.
@@ -36,7 +38,6 @@ salidas:
   detalle: 'Para quien no va a usar un gestor: un cuaderno guardado, con una clave distinta por cuenta. Nada en la heladera.'
   ganas: Gratis. Un ladrón de internet no lee tu cuaderno.
   cuesta: Quien entre a la casa puede encontrarlo, se puede perder y hay que mantenerlo al día.
-  fuente: nist
 - titulo: Dejar de compartir claves
   detalle: Donde el servicio lo permite, cada persona entra con su propio usuario o perfil, y la visita usa la red de invitados.
   ganas: Sacar a alguien ya no obliga a cambiarle la clave a todos.
@@ -51,7 +52,7 @@ otroCaso:
   area: servidores
   detalle: Un equipo entra a un servidor con el mismo usuario y clave. No se sabe quién hizo qué y cada baja obliga a avisar a todos. Se da un acceso por persona, se prueba que entre y recién entonces se cierra el compartido.
 seguridad:
-- 'De a una cuenta por vez: confirmá el método de recuperación, cambiá la clave, entrá de nuevo desde otro dispositivo y recién entonces seguí.'
+- 'De a una cuenta por vez: prepará el método de recuperación, los códigos y el segundo factor, cambiá la clave, entrá de nuevo desde otro dispositivo y recién entonces seguí.'
 - No escribas claves reales en este ejercicio, en un chat ni en una planilla compartida.
 - Si ves ingresos que no reconocés, cambiá esa clave ya, cerrá las otras sesiones y avisá al banco si hay plata. Ningún soporte serio te pide la clave o el código por teléfono.
 fuentes:

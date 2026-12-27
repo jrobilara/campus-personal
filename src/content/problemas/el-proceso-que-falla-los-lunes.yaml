@@ -22,11 +22,11 @@ datos:
 pistas:
 - ¿El lunes es especial por lo que corre esa noche o por los datos que le llegan?
 - Juntá un lunes que falló y un martes que anduvo. ¿En qué difieren?
-- Hay tareas programadas por semana que quizá no puso nadie de tu equipo. ¿Dónde se listan?
+- ¿Todo lo que corre en ese servidor lo pusieron ustedes? ¿Cómo lo sabrías?
 - El dato que lee un lunes es el del domingo. ¿Qué tiene de raro un domingo?
 salidas:
 - titulo: Leer los registros y comparar
-  detalle: 'Mirás los mensajes del proceso y del sistema en la franja de un lunes y de un martes: error, duración, memoria y disco.'
+  detalle: 'Mirás los mensajes del proceso y del sistema en la franja de un lunes y de un martes: error y duración. La memoria y el disco libres de esa hora, solo si algo los venía registrando (por ejemplo, sar).'
   ganas: Gratis y sin tocar nada. Puede mostrar la causa directa.
   cuesta: Si el proceso no registra lo suficiente o los registros viejos ya rotaron, queda corto.
   fuente: journalctl
@@ -41,9 +41,9 @@ salidas:
   cuesta: Armar el entorno, y si la causa es el horario o la carga del servidor, ahí no aparece.
   fuente: sre
 - titulo: Mover o proteger la tarea
-  detalle: Corrés el reporte en otro horario, o agregás reintento y un aviso si no se generó.
+  detalle: Corrés el reporte en otro horario, o agregás un aviso si no se generó y, solo si repetirlo es seguro, un reintento.
   ganas: El lunes puede estar mientras seguís investigando.
-  cuesta: No arregla la causa y puede esconderla. Los datos pueden no estar listos a otra hora.
+  cuesta: 'No arregla la causa y puede esconderla. Antes de agregar un reintento hay que saber que correr dos veces no duplica datos ni correos: el proceso puede haber quedado a medias. Los datos pueden no estar listos a otra hora.'
 - titulo: Preguntar si el del lunes hace falta
   detalle: 'Hablás con quien lo lee: quizá alcanza con juntarlo con el del martes o con un resumen semanal.'
   ganas: Gratis. Puede sacar la urgencia o el reporte entero.
