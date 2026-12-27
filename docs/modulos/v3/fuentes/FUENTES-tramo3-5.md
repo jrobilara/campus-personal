@@ -37,3 +37,7 @@
 
 ## No abrieron
 - Jensen AN-004 (404), DOE lighting y hot water de energy.gov (404), Better Buildings (certificado).
+
+## Correcciones de la verificación (2026-12-27)
+- Celular: Google, https://support.google.com/pixelphone/answer/17033799?hl=en (guía de seguridad del Pixel 11). Original, "Manage devices with a swollen battery". Reemplaza a Apple en la batería hinchada: la página de Apple citada no lo dice.
+- Sin fuente, como cuidado: medir el agua con termómetro de cocina, el orden de abrir las canillas, el duchador con corte, esperar antes de reprender el aire y la escalera para cambiar la lámpara.
