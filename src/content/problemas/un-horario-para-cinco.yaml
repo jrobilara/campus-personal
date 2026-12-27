@@ -1,0 +1,54 @@
+titulo: Juntar a cinco personas para estudiar
+resumen: Nadie puede el mismo día a la misma hora y el parcial se acerca. Antes de pedir más mensajes, hay que separar lo obligatorio de lo que se prefiere.
+area: matematica-fisica
+temas:
+- matematica-fisica/optimizacion
+- probabilidad-estadistica/combinatoria
+minutos: 15
+caso: |-
+  Son cinco para preparar un parcial. El grupo de chat tiene cuarenta mensajes: "el martes no puedo", "yo después de las 20", "¿y el sábado?". Cada propuesta le sirve a tres.
+  El parcial es en dos semanas y todavía no se juntaron.
+datos:
+- texto: En el ejemplo de turnos de enfermería de Google OR-Tools hay reglas que se cumplen siempre (una sola persona por turno) y pedidos que se intentan satisfacer.
+  fuente: or-turnos
+- texto: Cuando no se pueden cumplir todos los pedidos, ese ejemplo busca el armado que cumple la mayor cantidad posible; en su corrida quedan 13 de 20.
+  fuente: or-turnos
+- texto: Con 5 personas hay 10 pares posibles, y 26 grupos distintos de dos o más (cuenta del caso).
+pistas:
+- ¿Los cuarenta mensajes dicen todo lo que necesitás saber? ¿En qué formato lo pedirías?
+- Separá "no puedo" de "prefiero que no". ¿Cuál de los dos descarta un horario?
+- 'Si no hay un horario perfecto, ¿qué querés maximizar: gente presente, horas juntos o que nadie quede afuera siempre?'
+- ¿Hace falta que estén los cinco a la vez para lo que quieren hacer?
+salidas:
+- titulo: Una grilla en vez de un chat
+  detalle: Cada persona marca en una planilla compartida los bloques de la semana como "puedo", "puedo pero cuesta" o "no puedo". Se cuenta por bloque.
+  ganas: Gratis y muestra de una los mejores bloques.
+  cuesta: Que las cinco personas la completen, y actualizarla si cambia algo.
+- titulo: Fijar la regla y elegir el mejor bloque
+  detalle: Se acuerda antes qué es obligatorio (por ejemplo, quien sabe el tema de ese día) y qué es deseable, y se elige el bloque que cumple más pedidos. Si hay empate, se turna quién cede.
+  ganas: Gratis y se discute la regla una vez, no cada horario.
+  cuesta: Alguien queda afuera de algunas reuniones.
+  fuente: or-turnos
+- titulo: No juntar a los cinco
+  detalle: Parejas o tríos que coinciden preparan un tema cada uno y lo explican por escrito o en un audio. Queda una sola reunión corta para repasar.
+  ganas: 'Cambia la pregunta: la tarea no exige la misma hora. No cuesta plata.'
+  cuesta: Se pierde discusión en vivo y alguien puede quedar atrás.
+- titulo: Cambiar el formato o el lugar
+  detalle: Reunión en línea y grabada, o un rato antes o después de una clase donde ya están.
+  ganas: Saca los viajes, que suelen ser parte del "no puedo".
+  cuesta: Conexión y menos concentración; grabar pide permiso de quienes aparecen.
+ideaDeFondo: Cuando no existe la solución que cumple todo, decidí primero qué es obligatorio y qué solo se prefiere, y después buscá el máximo.
+otroCaso:
+  titulo: Repartir las guardias
+  area: soporte
+  detalle: En un equipo de soporte nadie quiere el fin de semana. Se fija lo que no se negocia (cobertura y descanso), se piden preferencias y se arma el calendario que cumple más, rotando a quién le toca ceder.
+seguridad: []
+fuentes:
+- id: or-turnos
+  tipo: doc-oficial
+  autor: Google OR-Tools
+  titulo: Employee Scheduling
+  ubicacion: ejemplo de turnos con pedidos
+  url: https://developers.google.com/optimization/scheduling/employee_scheduling
+fechaVerificacion: 2026-12-27
+ejemplo: false

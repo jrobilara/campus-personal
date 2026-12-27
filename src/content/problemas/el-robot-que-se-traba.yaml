@@ -1,0 +1,65 @@
+titulo: La aspiradora robot se queda siempre en la misma alfombra
+resumen: El robot limpia un rato y termina parado en el mismo lugar. Hay que averiguar qué está sintiendo ahí.
+area: senales-control
+temas:
+- senales-control/robotica
+- senales-control/senales-y-sistemas
+minutos: 15
+caso: |-
+  Dejás la aspiradora robot andando y te vas. Cuando volvés, está detenida en la alfombra oscura del living, con un aviso, y el resto de la casa quedó sin limpiar.
+  Pasa casi siempre ahí. La alfombra tiene un borde grueso y flecos.
+datos:
+- texto: 'Según iRobot, los sensores de desnivel de una Roomba pueden leer una superficie oscura como un vacío: retrocede, gira o marca error 6.'
+  fuente: irobot-error6
+- texto: El mismo error puede salir por sensores de desnivel sucios o por quedar trabada en una superficie despareja.
+  fuente: irobot-error6
+- texto: Para esa situación iRobot recomienda limpiar los sensores con un paño seco y, si es una superficie oscura, bloquear la zona con una pared virtual.
+  fuente: irobot-error6
+- texto: 'Si tu robot es de otra marca, el aviso y las funciones pueden ser distintos: mirá su manual.'
+pistas:
+- ¿Siempre el mismo lugar? ¿Qué tiene ese lugar que no tienen los demás?
+- El robot no ve como vos. ¿Qué sensores tiene y qué lee cada uno sobre la alfombra?
+- Color, altura del borde y flecos son tres causas distintas. ¿Cómo probarías una sin las otras?
+- ¿Hace falta que el robot entre a la alfombra?
+salidas:
+- titulo: Observar y aislar la causa
+  detalle: 'Lo mirás cuando llega a la alfombra y anotás el aviso. Probás de a una cosa: sensores limpios, flecos doblados hacia abajo, la alfombra dada vuelta o una hoja clara encima, lejos de escaleras.'
+  ganas: Gratis, y separa lo óptico de lo mecánico.
+  cuesta: Un rato de observación.
+  fuente: irobot-error6
+- titulo: Limpiar sensores y cepillos
+  detalle: Con el robot apagado, pasás un paño seco por los sensores y sacás pelos y flecos de los cepillos, como indique el manual.
+  ganas: Gratis y arregla la causa más fácil.
+  cuesta: No sirve si el problema es el color de la alfombra.
+  fuente: irobot-error6
+- titulo: Marcar la zona como prohibida
+  detalle: Con la pared virtual o la zona restringida de la app, o una barrera física baja.
+  ganas: Deja de trabarse y limpia el resto.
+  cuesta: La alfombra queda sin aspirar y algunas funciones dependen del modelo.
+  fuente: irobot-error6
+- titulo: Cambiar el escenario
+  detalle: Levantás la alfombra antes de la pasada, o la aspirás vos a mano y dejás al robot el piso.
+  ganas: 'Gratis: se cambia la pregunta, no el robot.'
+  cuesta: Trabajo manual cada vez.
+- titulo: Consultar al fabricante
+  detalle: Con el modelo, el número de serie y lo que observaste.
+  ganas: Puede haber un ajuste o un repuesto.
+  cuesta: Tiempo de espera y quizás plata si no hay garantía.
+ideaDeFondo: Cuando un sistema automático falla siempre en el mismo lugar, preguntá qué está midiendo ahí, porque actúa según lo que siente y no según lo que hay.
+otroCaso:
+  titulo: La alerta que salta con el feriado
+  area: analisis-datos
+  detalle: 'Un aviso automático se dispara siempre los feriados. No está roto: lee una caída de tráfico como una falla. Se le enseña el contexto o se excluyen esos días, sin apagar la alerta para todo.'
+seguridad:
+- 'No tapes ni desactives los sensores de desnivel: son los que evitan que el robot caiga por una escalera.'
+- Apagalo antes de tocar cepillos o ruedas. Si la batería se hincha, huele o el robot calienta de más, dejá de usarlo y de cargarlo y llevalo al servicio técnico.
+- No dejes flecos ni cables sueltos que puedan engancharse, ni una barrera donde alguien pueda tropezar.
+fuentes:
+- id: irobot-error6
+  tipo: doc-oficial
+  autor: iRobot
+  titulo: Error 6. Roomba 500 - 900 and e series
+  ubicacion: causas y recomendaciones
+  url: https://support.irobot.co.uk/articles/en_US/Knowledge/8960
+fechaVerificacion: 2026-12-27
+ejemplo: false

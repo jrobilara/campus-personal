@@ -1,0 +1,75 @@
+titulo: Los parlantes zumban, pero solo con la notebook enchufada
+resumen: Con la notebook a batería suenan limpios; enchufás el cargador y aparece un zumbido. Hay que encontrar por dónde entra sin tocar nada peligroso.
+area: electronica
+temas:
+- electronica/ruido-e-interferencias
+- electronica/alterna-y-rlc
+minutos: 15
+caso: |-
+  Armaste el escritorio: notebook, parlantes activos (con su propio enchufe) y un cable de audio de 3,5 mm entre los dos. Se escucha un zumbido grave y parejo, aun sin música.
+  Si desenchufás el cargador de la notebook, el zumbido desaparece. No querés estar a batería todo el día ni comprar parlantes nuevos sin saber qué pasa.
+datos:
+- texto: Un bucle de masa aparece cuando dos equipos quedan unidos por más de un camino de masa; el zumbido se produce cuando esa corriente pasa por la masa de la señal de audio de un equipo.
+  fuente: rane-110
+- texto: Las conexiones no balanceadas, comunes en equipos hogareños con fichas RCA o plug de 1/4 de pulgada, son más propensas a tomar ese ruido que las balanceadas.
+  fuente: rane-110
+- texto: Un transformador de aislación en el audio corta la unión eléctrica entre los equipos y deja pasar la señal.
+  fuente: rane-110
+- texto: El mismo documento avisa que, por seguridad, las puestas a tierra que trae cada equipo de fábrica se dejan intactas.
+  fuente: rane-110
+- texto: Las reparaciones y las instalaciones eléctricas las hace un electricista matriculado.
+  fuente: enre-accidentes
+pistas:
+- El zumbido aparece con una sola condición. ¿Qué cambia, eléctricamente, cuando enchufás el cargador?
+- ¿Cuántos caminos de cable hay hoy entre los parlantes y la pared? Dibujalos.
+- 'Probá cambiar una sola cosa por vez: el enchufe, el cable de audio, el cargador. Anotá con cuál se va.'
+- ¿El sonido tiene que viajar sí o sí por un cable de cobre?
+salidas:
+- titulo: Hacer el diagnóstico cambiando una cosa por vez
+  detalle: 'Con el volumen bajo, probá: notebook a batería, cable de audio desconectado del lado de la notebook, parlantes y cargador en la misma zapatilla (sin sumar aparatos de alto consumo), otro tomacorriente. Anotá el resultado de cada prueba.'
+  ganas: Gratis, y distingue entre bucle de masa, cargador ruidoso y cable o ficha en mal estado.
+  cuesta: Unos minutos de prueba. Puede que el resultado señale algo que no resolvés solo.
+  fuente: rane-110
+- titulo: Juntar la alimentación y ordenar los cables
+  detalle: Enchufás los dos equipos en la misma zapatilla y alejás el cable de audio de cargadores y cables de corriente. Es una prueba práctica que no siempre alcanza.
+  ganas: No cuesta nada y puede achicar bastante el ruido.
+  cuesta: Puede no cambiar nada, y la zapatilla no suma capacidad.
+- titulo: Que el audio no viaje por cable
+  detalle: Si los parlantes tienen Bluetooth, o con un receptor Bluetooth que no vuelva a unirse a la notebook, el audio va por radio y no queda cable entre los dos equipos.
+  ganas: 'Cambia la pregunta: en vez de cazar el bucle, desaparece el camino.'
+  cuesta: Algo de demora en el sonido (molesta en videos o juegos), posible pérdida de calidad y, si hay que comprar el receptor, plata.
+- titulo: Poner un aislador de audio
+  detalle: 'Un aislador con transformador se intercala en el cable de 3,5 mm o RCA. Se compra hecho: no hay que abrir nada.'
+  ganas: Ataca el camino del zumbido y conserva el cable.
+  cuesta: Plata; los baratos pueden recortar graves o no ser del conector que necesitás.
+  fuente: rane-110
+- titulo: Revisar el cargador
+  detalle: Probás con el cargador original o uno del fabricante. Si el zumbido cambia, el cargador es parte del problema y lo reemplazás por uno que cumpla la especificación de tu equipo.
+  ganas: Puede resolverlo de raíz y saca del medio un cargador dudoso.
+  cuesta: Conseguir uno prestado o comprarlo.
+ideaDeFondo: Cuando un problema aparece solo si hay una conexión de más, buscá el camino que se cerró y abrilo por donde no protege a nadie.
+otroCaso:
+  titulo: Dos fuentes de la misma hora
+  area: servidores
+  detalle: Los relojes de dos servidores se pisan porque cada uno sincroniza desde un lado distinto. Antes de tocar la configuración se dibuja quién está conectado con quién, se saca de a un origen y se deja una sola referencia, sin desactivar las protecciones que avisan de un error.
+seguridad:
+- 'Nunca cortes, limes ni anules la pata de tierra de una ficha, ni uses un adaptador para saltarla: la tierra es la que te protege si un equipo falla.'
+- No abras los parlantes, el cargador ni el enchufe. Si sentís cosquilleo al tocar un equipo, olés a quemado o algo calienta de más, dejá de usarlo y llamá a un electricista matriculado o al servicio técnico.
+- Desenchufá antes de mover o revisar cables de alimentación y no toques nada con las manos mojadas.
+fuentes:
+- id: rane-110
+  tipo: doc-oficial
+  autor: Rane Corporation
+  titulo: RaneNote 110, Sound System Interconnection
+  edicion: '2015'
+  ubicacion: bucles de masa, equipos no balanceados, aislación con transformador y aviso de seguridad
+  url: https://www.ranecommercial.com/legacy/pdf/ranenotes/Sound_System_Interconnection.pdf
+- id: enre-accidentes
+  tipo: doc-oficial
+  autor: Ente Nacional Regulador de la Electricidad
+  titulo: Cómo evitar accidentes eléctricos
+  edicion: '2023'
+  ubicacion: En casa y Fuera de casa
+  url: https://www.argentina.gob.ar/noticias/como-evitar-accidentes-electricos
+fechaVerificacion: 2026-12-27
+ejemplo: false
