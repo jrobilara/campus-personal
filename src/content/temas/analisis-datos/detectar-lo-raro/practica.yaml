@@ -1,0 +1,169 @@
+# Datos inventados. Cuentas hechas con Python 3.
+tarjetas:
+  - id: t-raro-respecto-de-que
+    frente: 12 litros por hora, ¿son raros?
+    dorso: Depende de respecto de qué; a las 8 de la mañana no dicen nada, y sostenidos de madrugada apuntan a una pérdida.
+  - id: t-tipo-tramo
+    frente: ¿Qué es un tramo atípico en una serie?
+    dorso: Varios puntos seguidos que juntos son raros aunque cada uno por separado no lo sea.
+    fuente: blazquez
+  - id: t-raro-local
+    frente: ¿Qué diferencia a un atípico local de uno global?
+    dorso: El local es raro frente a sus vecinos en el tiempo; el global, frente a toda la serie.
+    fuente: blazquez
+  - id: t-enmascarado
+    frente: ¿Por qué un valor enorme puede pasar la regla de media más 3 desvíos?
+    dorso: Porque él mismo infla la media y el desvío con los que se lo juzga.
+    fuente: leys
+  - id: t-que-es-mad
+    frente: ¿Cómo se calcula la MAD?
+    dorso: Es la mediana de las distancias (en valor absoluto) de cada dato a la mediana.
+    fuente: leys
+  - id: t-mad-cero
+    frente: ¿Cuándo da 0 la MAD y deja de servir para puntuar?
+    dorso: Cuando más de la mitad de los datos tienen el mismo valor.
+  - id: t-rango-movil
+    frente: En el gráfico de control de datos sueltos, ¿con qué se estima la dispersión?
+    dorso: Con el rango móvil, la diferencia absoluta entre cada dato y el anterior.
+    fuente: nist-carta
+  - id: t-precio-weco
+    frente: ¿Qué pagás al sumar las reglas WECO a un gráfico de control?
+    dorso: Más falsas alarmas, a cambio de ver antes los corrimientos chicos.
+    fuente: nist-weco
+  - id: t-investigar
+    frente: Un valor raro no se puede explicar. ¿Lo borrás?
+    dorso: No sin más; se usan medidas que resistan y se deja anotado qué se hizo.
+    fuente: nist-atipicos
+
+ejercicios:
+  - id: e-z-modificado
+    tipo: numerico
+    enunciado: |
+      Un tiempo de respuesta tiene mediana 40 ms y MAD 4 ms. Entra un pedido de 70 ms. ¿Cuánto da el puntaje z modificado, con un decimal?
+    respuesta: 5.1
+    tolerancia:
+      absoluta: 0.1
+    unidad: puntos
+    explicacion: |
+      $0{,}6745 \times (70 - 40) / 4 = 5{,}06$. Pasa de 3,5, así que se marca para revisar.
+    erroresComunes:
+      - valor: 7.5
+        explicacion: Te faltó el factor 0,6745, que pone la MAD en la escala de un desvío.
+    fuente: nist-atipicos
+  - id: e-falsas-por-mes
+    tipo: numerico
+    enunciado: |
+      Con umbral de 3 desvíos hay en promedio una falsa alarma cada 370 lecturas normales. Un sensor manda una lectura cada 10 minutos durante 30 días. ¿Cuántas falsas alarmas esperás?
+    respuesta: 11.7
+    tolerancia:
+      absoluta: 0.2
+    unidad: alarmas
+    explicacion: |
+      Son $6 \times 24 \times 30 = 4320$ lecturas, y $4320 / 370 = 11{,}7$.
+    erroresComunes:
+      - valor: 1.9
+        explicacion: Contaste una lectura por hora. Son seis.
+    fuente: nist-weco
+  - id: e-limite-control
+    tipo: numerico
+    enunciado: |
+      Un consumo diario tiene media 500 litros y rango móvil medio 56,4 litros. ¿Cuál es el límite de control superior a 3 sigmas, en litros?
+    respuesta: 650
+    tolerancia:
+      absoluta: 0.5
+    unidad: litros
+    explicacion: |
+      $500 + 3 \times 56{,}4 / 1{,}128 = 500 + 3 \times 50 = 650$.
+    erroresComunes:
+      - valor: 669.2
+        explicacion: Usaste el rango móvil como si fuera el desvío. Hay que dividirlo por 1,128.
+    fuente: nist-carta
+  - id: e-tipos
+    tipo: emparejar
+    enunciado: Uní cada situación con el tipo de rareza.
+    pares:
+      - { izquierda: "Un día de 3000 litros entre días de 400.", derecha: Punto que se despega de toda la serie }
+      - { izquierda: "Calefacción como la de julio, registrada en pleno enero.", derecha: Raro por el contexto }
+      - { izquierda: "Seis noches seguidas de consumo bajo pero nunca cero.", derecha: Tramo }
+    distractores: [Error de carga seguro]
+    explicacion: Ninguna de las tres permite afirmar que sea un error de carga antes de investigar.
+    fuente: blazquez
+  - id: e-que-regla
+    tipo: opcion-multiple
+    enunciado: Tu alerta de temperatura de un freezer salta cada vez que abren la puerta, por un par de minutos. ¿Qué cambio conviene probar primero?
+    opciones:
+      - texto: Exigir que la condición se sostenga varios minutos antes de avisar.
+        correcta: true
+        explicacion: Filtra los picos cortos y sigue avisando si se corta el frío, algo más tarde. Hay que elegir el tiempo según cuánto aguanta lo de adentro.
+      - texto: Subir el umbral hasta que no suene nunca.
+        explicacion: Calla las aperturas y también las fallas de verdad.
+      - texto: Borrar del registro las lecturas altas.
+        explicacion: No cambia la causa y esconde lo que querías vigilar.
+      - texto: Avisar ante cualquier lectura sobre la media del día.
+        explicacion: Sonaría muchísimo más.
+
+problemas:
+  - id: p-tu-serie
+    enunciado: "Tomá una serie tuya con al menos 60 datos (pasos por día, tiempos de ping, consumo). Calculá en una planilla los límites con media y desvío y con mediana y MAD, marcá qué puntos caen afuera con cada uno y explicá cada diferencia."
+    fuente: nist-atipicos
+    ubicacion: "§1.3.5.17"
+    url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm
+    dificultad: basico
+  - id: p-contar-antes
+    enunciado: "Elegí una alerta que te moleste (o inventala sobre un registro tuyo) y aplicá a un mes pasado tres reglas distintas: umbral solo, umbral con duración y una con contexto de hora. Para cada una anotá avisos totales, falsos y perdidos, y decidí cuál usarías."
+    fuente: blazquez
+    ubicacion: "§2"
+    url: https://arxiv.org/abs/2002.04236
+    dificultad: intermedio
+
+trivia:
+  - id: q-resiste
+    pregunta: ¿Cuál de estas medidas casi no se mueve si un dato se vuelve gigantesco?
+    opciones:
+      - { texto: La mediana, correcta: true }
+      - { texto: La media }
+      - { texto: El desvío estándar }
+      - { texto: El máximo }
+    explicacion: La mediana depende del orden, no del tamaño de los extremos.
+    dificultad: basico
+    fuente: leys
+  - id: q-pocos-datos
+    pregunta: 'Con solo 7 datos, ¿cuál es el puntaje z más grande que puede tener uno, aproximadamente?'
+    opciones:
+      - { texto: '2,3', correcta: true }
+      - { texto: '3' }
+      - { texto: '7' }
+      - { texto: 'No tiene límite' }
+    explicacion: 'El techo es (n − 1) sobre raíz de n, que para 7 datos da 2,27.'
+    dificultad: intermedio
+    fuente: nist-atipicos
+  - id: q-contexto
+    pregunta: Un valor normal para el año entero pero rarísimo para una madrugada, ¿qué es?
+    opciones:
+      - { texto: Un atípico local o de contexto, correcta: true }
+      - { texto: Un atípico global }
+      - { texto: Un dato faltante }
+      - { texto: Ruido que se puede borrar }
+    explicacion: Frente a toda la serie pasa inadvertido; frente a sus vecinos, no.
+    dificultad: basico
+    fuente: blazquez
+  - id: q-bajar-umbral
+    pregunta: 'Si bajás el umbral de una alarma, sin cambiar nada más, ¿qué pasa?'
+    opciones:
+      - { texto: Se pierden menos avisos y puede haber más falsas alarmas, correcta: true }
+      - { texto: Bajan las falsas alarmas y los avisos perdidos }
+      - { texto: Suben los avisos perdidos }
+      - { texto: Solo cambia el volumen de los datos }
+    explicacion: Pasan el umbral todos los que ya lo pasaban y, quizá, algunos más.
+    dificultad: basico
+    fuente: nist-weco
+  - id: q-fuera-de-limite
+    pregunta: Un punto cae fuera de los límites de control. ¿Qué indica?
+    opciones:
+      - { texto: Que hay que investigar la causa, correcta: true }
+      - { texto: Que el dato se cargó mal }
+      - { texto: Que hay que borrarlo }
+      - { texto: Que el límite está mal calculado }
+    explicacion: El gráfico señala que algo puede haber cambiado; no dice qué.
+    dificultad: intermedio
+    fuente: nist-carta

@@ -1,0 +1,189 @@
+---
+titulo: "Detectar lo raro sin gritar por todo"
+area: analisis-datos
+orden: 11
+resumen: "Raro respecto de qué, por qué un valor enorme puede esconderse solo, y cómo poner un umbral sabiendo cuántas falsas alarmas vas a recibir por mes."
+materias:
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+prerrequisitos:
+  - analisis-datos/limpieza-y-eda
+  - servidores/monitoreo-y-alertas
+nivel: intermedio
+minutos: 25
+fuentes:
+  - id: blazquez
+    tipo: articulo
+    autor: Ane Blázquez-García, Angel Conde, Usue Mori y Jose A. Lozano
+    titulo: "A Review on Outlier/Anomaly Detection in Time Series Data"
+    edicion: "ACM Computing Surveys 54(3), 2021 (consultado en la versión de los autores en arXiv)"
+    url: https://arxiv.org/abs/2002.04236
+    ubicacion: "§2, Outlier type"
+    academica: true
+  - id: leys
+    tipo: articulo
+    autor: Christophe Leys, Christophe Ley, Olivier Klein, Philippe Bernard y Laurent Licata
+    titulo: "Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median"
+    edicion: "Journal of Experimental Social Psychology 49(4), 764-766, 2013"
+    url: https://dipot.ulb.ac.be/dspace/bitstream/2013/139499/1/Leys_MAD_final-libre.pdf
+    ubicacion: "The mean plus or minus three standard deviations; An alternative: the median absolute deviation"
+    academica: true
+  - id: nist-atipicos
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, Detection of Outliers"
+    url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm
+    ubicacion: §1.3.5.17
+  - id: nist-carta
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, Individuals Control Charts"
+    url: https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm
+    ubicacion: §6.3.2.2
+  - id: nist-weco
+    tipo: doc-oficial
+    autor: NIST/SEMATECH
+    titulo: "e-Handbook of Statistical Methods, What are Variables Control Charts?"
+    url: https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm
+    ubicacion: "§6.3.2, WECO rules"
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Cuarenta y una alarmas y la pérdida seguía ahí">
+
+Le pusiste un medidor de agua con sensor a la casa (los datos de este tema son inventados) y una regla: avisar si en una hora pasan más de 120 litros. En 30 días el celular sonó 41 veces.
+
+El día 21 empezó a perder el depósito del inodoro: 12 litros por hora, sin parar. Ningún aviso te habló de eso: todos parecían una ducha o un lavarropas. Sin la pérdida igual habrían sonado 34 veces.
+
+A la semana silenciaste la aplicación. ¿Qué tendría que haber mirado la regla?
+
+</CasoReal>
+
+<Intuicion>
+
+Un valor no es raro solo: es raro **respecto de algo**. 120 litros en una hora a las 8 de la mañana es una ducha. 12 litros a las 3 de la mañana, todas las noches, es un caño. La primera regla miraba el tamaño de un número suelto, y el problema estaba en la hora y en la insistencia.
+
+Conviene distinguir tres casos<Cita f="blazquez" loc="§2" />:
+
+- **Punto**: un instante que se despega, comparado con toda la serie.
+- **Contexto** (raro local): el valor es normal en general y raro para sus vecinos, su hora o su día.
+- **Tramo** (*subsequence*): varios seguidos que juntos son raros aunque ninguno lo sea por separado. La pérdida es esto.
+
+<Analogia titulo="El portero del edificio">
+
+No se alarma porque entre alguien: entra gente todo el día. Le llama la atención quien entra a las cuatro de la mañana, o el mismo desconocido que da vueltas una hora. Sabe qué es normal **ahí** y **a esa hora**.
+
+</Analogia>
+
+La insistencia se puede pedir en la regla, como la duración de una alerta de monitoreo:
+
+<SimSerieTemporal
+  consigna="Elegí vigilar el Load 1 min, con umbral 4 y duración 0: ¿cuántas alertas hay? Subí la duración a 3 minutos. ¿Cuáles desaparecen y qué pasa con el horario del aviso de la que queda?"
+  modo="alertas"
+  escenario="carga-sostenida"
+/>
+
+De 4 quedan 1: desaparecen los tres picos cortos y el aviso de la hora sostenida llega 2 minutos más tarde. Ese es el precio de pedir persistencia.
+
+Ahora la otra trampa. Para decidir qué es raro solés comparar con lo "normal", pero si lo raro entra en el cálculo de lo normal, te mueve la vara.
+
+<SimDatos
+  consigna="Anotá media, mediana y desvío. Activá los 5 valores de 30 000 ms: ¿cuánto se mueve cada uno? Calculá media + 3 desvíos antes y después. ¿Un pedido de 500 ms sigue siendo raro?"
+  dataset="latencias"
+  vistas={["histograma","caja"]}
+/>
+
+La mediana casi no se mueve (116,3 a 116,7 ms). La media pasa de 134 a 430 y el desvío de 72 a 2961, así que "media + 3 desvíos" salta de 349 a más de 9000 ms. Un pedido de 500 ms era raro y ahora pasa por normal: los gigantes esconden a los medianos.
+
+<Ojo>
+
+Raro no quiere decir malo ni equivocado. Es una invitación a mirar. Borrar lo que molesta deja el gráfico lindo y el problema adentro<Cita f="nist-atipicos" />.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Desvío contra MAD
+
+El **puntaje z** mide cuántos desvíos $s$ se aleja un dato de la media. Con pocos datos tiene un techo: nunca puede pasar de $(n-1)/\sqrt{n}$<Cita f="nist-atipicos" />. Con 7 datos, el máximo posible es 2,27: la regla de "3 sigmas" no puede marcar nada, por enorme que sea el valor.
+
+La alternativa usa la mediana $\tilde x$ y la **MAD** (*median absolute deviation*), que es la mediana de las distancias a la mediana. Ambas aguantan hasta casi la mitad de los datos arruinados<Cita f="leys" />. El puntaje z modificado es:
+
+$$M_i = \frac{0{,}6745\,(x_i - \tilde x)}{\text{MAD}}$$
+
+y la recomendación de Iglewicz y Hoaglin que recoge NIST es marcar como posible atípico lo que tenga $|M_i|$ mayor que 3,5<Cita f="nist-atipicos" />. En este tema usamos ese. El corte sigue siendo una decisión que hay que justificar<Cita f="leys" />.
+
+```python
+from statistics import mean, median, stdev
+
+def z(datos, x):
+    return (x - mean(datos)) / stdev(datos)
+
+def z_modificado(datos, x):
+    m = median(datos)
+    mad = median(abs(d - m) for d in datos)
+    return 0.6745 * (x - m) / mad
+
+litros = [410, 385, 430, 395, 405, 420, 3000]   # por día (inventados)
+print(f"media {mean(litros):.0f}, desvío {stdev(litros):.0f}")
+print(f"mediana {median(litros):.0f}, MAD {median(abs(d - median(litros)) for d in litros):.0f}")
+for x in (3000, 600):
+    print(x, f"z = {z(litros, x):.2f}", f"z modificado = {z_modificado(litros, x):.1f}")
+```
+
+```text
+media 778, desvío 980
+mediana 410, MAD 15
+3000 z = 2.27 z modificado = 116.5
+600 z = -0.18 z modificado = 8.5
+```
+
+Con z, los 3000 litros no llegan a 3 y 600 parece un día común. Con la mediana, los dos saltan. Si más de la mitad de los datos son iguales, la MAD da 0 y la fórmula no sirve: pasa, por ejemplo, con el consumo nocturno de una casa sin pérdidas.
+
+### Gráfico de control
+
+Un **gráfico de control** dibuja los datos en orden, una línea central y dos límites, pensados para que casi todo caiga adentro mientras el proceso no cambie. Para datos sueltos, uno por período, NIST estima la dispersión con el **rango móvil**, la diferencia absoluta entre cada dato y el anterior<Cita f="nist-carta" />:
+
+$$\text{límites} = \bar x \pm 3\,\frac{\overline{MR}}{1{,}128}$$
+
+Con los totales diarios de los primeros 20 días de agua (sin pérdida): centro 559 litros, rango móvil medio 135, límites 200 y 919. Con la pérdida se suman 288 litros por día, y 5 de los 10 días con pérdida pasan el límite de arriba.
+
+Las reglas **WECO** agregan señales para corrimientos más chicos, como 8 puntos seguidos del mismo lado del centro. Acá hay 14 seguidos arriba desde el día 17, así que esa regla salta el día 24. El precio: con datos normales, el límite de 3 sigmas solo da una falsa alarma cada 371 puntos en promedio, y con las reglas WECO, una cada 91,75<Cita f="nist-weco" />.
+
+### Contar las falsas alarmas antes
+
+Si los datos fueran normales e independientes, con 720 lecturas horarias por mes esperarías:
+
+| Umbral | Falsas alarmas por mes |
+|---|---|
+| ±2 desvíos | 33 |
+| ±2,5 desvíos | 9 |
+| ±3 desvíos | 2 |
+| ±3,5 desvíos | 0,3 |
+
+Con una lectura por minuto, el umbral de 3 desvíos da unas 117 por mes. El agua no es normal (de noche es casi siempre cero), y en un caso así la tabla es solo orientativa: probá la regla sobre meses pasados y contá.
+
+Bajar el umbral agarra más cosas de verdad y grita más; subirlo calla y se pierde avisos. No hay valor que arregle las dos cosas: se elige según cuánto cuesta cada error.
+
+### La misma casa, otra regla
+
+| Regla sobre los 30 días | Avisos | ¿Agarra la pérdida? |
+|---|---|---|
+| Más de 120 litros en una hora | 41 horas | No |
+| Más de 200 litros en una hora | 0 | No |
+| Alguna hora de 1 a 6 con más de 5 litros | 13 días | Desde el día 21, con 3 avisos falsos |
+| Todas las horas de 1 a 6 con más de 5 litros | 10 días | Desde el día 21, sin falsos |
+| Lo mismo, dos noches seguidas | 9 días | Desde el día 22, sin falsos |
+
+La regla buena usa el contexto (la noche) y la persistencia. Pero la elegimos mirando estos datos: antes de confiar, hay que probarla en un mes nuevo.
+
+<Profundizar titulo="¿Y si ya lo marqué como raro?">
+
+Primero investigá: ¿fue un error de carga, una falla del sensor o algo que pasó de verdad? Si es un error comprobado, corregilo o sacalo. Si no podés saberlo, no lo borres sin más: usá medidas que no dependan tanto de él y dejá anotado qué hiciste<Cita f="nist-atipicos" />.
+
+</Profundizar>
+
+</Formal>
