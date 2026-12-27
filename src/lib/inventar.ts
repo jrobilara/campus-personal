@@ -85,11 +85,17 @@ export function primerPasoIncompleto(b: Borrador): number | null {
 }
 
 const NOMBRES = /tablero|enchuf|toma\s*-?\s*corriente|red electrica|litio|\bli[\s-]?(?:ion|po)\b|lipo\b|18650/;
-/**
- * "220" pregunta si está al final, antes de una puntuación o de un conector; con otra palabra o símbolo (°C, kilos, US$)
- * o con "$" adelante, es otra cosa. Con unidad de tensión lo agarra `CON_NUMERO`.
- */
-const DOSCIENTOS_VEINTE = /(?<![\d.,])(?<!\$\s*)220(?!\d|[.,]\d)(?=\s*(?:$|[.,;:!?)\]}"'»”…/–—-]|(?:de|del|en|a|al|y|e|o|u|con|para|por|que|sin|desde|hasta|directo|directa|directamente|alterna|continua|domiciliaria|domiciliario|monofasica|monofasico)(?![a-z0-9$])))/;
+/** Lo que, después de "220", dice que no es una tensión: otra unidad, un símbolo de plata o temperatura, o una cantidad. */
+const NO_ES_TENSION = /^\s*(?:\$|us\$|u\$s|°|º|%|(?:k?ohm(?:io)?s?|[kmμµ]?ω|k|[μµunpm]f|farad\w*|min(?:utos?)?|seg(?:undos?)?|m?s|h|horas?|dias?|semanas?|meses|anos?|ma|mah|amper\w*|k?wh?|watts?|vatios?|[km]?hz|mm|cm|centimetros?|km|m|metros?|k?g|gr|gramos?|kilos?|m?l|litros?|mv|grados|veces|vueltas|rpm|lux|lumen\w*|[kmg]b|bytes|mediciones|datos|muestras|personas|unidades|pesos|usd|dolares)(?![a-z]))/;
+/** "el 220", "con 220", "uso 220"…: así dicho, es la red de la casa. */
+const ANTES_DE_LA_RED = /(?<![a-z0-9])(?:el|al|del|los|con|uso|usa|a|de)\s+$/;
+/** Sin eso adelante, "220" pregunta si está al final, antes de una puntuación o de un conector. */
+const DESPUES_DE_LA_RED = /^\s*(?:$|[.,;:!?)\]}"'»”…/–—-]|(?:de|del|en|a|al|y|e|o|u|con|para|por|que|sin|desde|hasta|directo|directa|directamente|alterna|continua|domiciliaria|domiciliario|monofasica|monofasico)(?![a-z0-9$]))/;
+const nombra220 = (t: string) =>
+  [...t.matchAll(/(?<![\d.,])(?<!\$\s*)220(?!\d|[.,]\d)/g)].some((m) => {
+    const despues = t.slice(m.index + 3);
+    return !NO_ES_TENSION.test(despues) && (ANTES_DE_LA_RED.test(t.slice(0, m.index)) || DESPUES_DE_LA_RED.test(despues));
+  });
 /** Corriente o tensión nombrada sin número adelante (con número decide el número). */
 const SIN_NUMERO = /(?<!\d\s*)\b(?:vdc|vac|vca|voltios)\b/;
 /** "24 V", "24-volt" y los pares "12/24 V" (alcanza con que uno pase de 12). */
@@ -98,7 +104,7 @@ const CON_NUMERO = /(\d+(?:[.,]\d+)*(?:\s*\/\s*\d+(?:[.,]\d+)*)*)\s*-?\s*([km])?
 function peligroso(texto: string): boolean {
   const original = texto.normalize('NFD').replace(/\p{M}/gu, '');
   const t = original.toLowerCase();
-  if (NOMBRES.test(t) || DOSCIENTOS_VEINTE.test(t) || SIN_NUMERO.test(t)) return true;
+  if (NOMBRES.test(t) || nombra220(t) || SIN_NUMERO.test(t)) return true;
   return [...original.matchAll(CON_NUMERO)].some(([, numeros, prefijo]) => {
     const factor = prefijo === 'M' ? 1e6 : prefijo === 'm' ? 0.001 : prefijo ? 1000 : 1;
     return numeros!.split('/').some((x) => {

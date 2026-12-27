@@ -99,13 +99,29 @@ export function aCsv(mediciones: Medicion[]): string {
 // ---------- Borradores ----------
 // Todos viven bajo CLAVE_INVENTAR (la que "Reiniciar progreso" borra), cada uno en su casillero.
 // Se escriben en el acto (localStorage es síncrono): sobreviven a cerrar la pestaña, IndexedDB no lo garantiza.
-function todos(): Record<string, unknown> {
+function comoObjeto(texto: string): Record<string, unknown> {
   try {
-    const x: unknown = JSON.parse(globalThis.localStorage?.getItem(CLAVE_INVENTAR) ?? '{}');
+    const x: unknown = JSON.parse(texto);
     return x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
   } catch {
     return {};
   }
+}
+function todos(): Record<string, unknown> {
+  try {
+    return comoObjeto(globalThis.localStorage?.getItem(CLAVE_INVENTAR) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+/**
+ * Los casilleros que borró otra pestaña, a partir del antes y el después de su evento `storage`.
+ * La clave entera desaparece solo al reiniciar el progreso: ahí no hay nada que reponer.
+ */
+export function casillerosBorrados(antes: string | null, despues: string | null): string[] {
+  if (antes === null || despues === null) return [];
+  const quedan = comoObjeto(despues);
+  return Object.keys(comoObjeto(antes)).filter((k) => !(k in quedan));
 }
 export const leerBorrador = (casillero: string): unknown => todos()[casillero] ?? null;
 /** `null` lo borra. Devuelve `false` si el navegador no dejó escribir. */
@@ -114,8 +130,8 @@ export function guardarBorrador(casillero: string, valor: unknown): boolean {
   if (valor === null) delete x[casillero];
   else x[casillero] = valor;
   try {
-    if (Object.keys(x).length === 0) globalThis.localStorage.removeItem(CLAVE_INVENTAR);
-    else globalThis.localStorage.setItem(CLAVE_INVENTAR, JSON.stringify(x));
+    // vacía queda como "{}": que la clave desaparezca quiere decir "Reiniciar" y nada más
+    globalThis.localStorage.setItem(CLAVE_INVENTAR, JSON.stringify(x));
     return true;
   } catch {
     return false;

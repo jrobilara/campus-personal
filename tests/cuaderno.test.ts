@@ -1,6 +1,6 @@
 // Lo puro del cuaderno (CONTRATO-V3 §5): comparar, previsto contra real, CSV, números y borradores.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { aCsv, comparar, contraPrevisto, cortar, guardarBorrador, limitar, textoDiferencia, leerBorrador, leerNumero, textoNumero } from '../src/lib/cuaderno';
+import { aCsv, casillerosBorrados, comparar, contraPrevisto, cortar, guardarBorrador, limitar, textoDiferencia, leerBorrador, leerNumero, textoNumero } from '../src/lib/cuaderno';
 import { CLAVE_INVENTAR } from '../src/progreso/importar';
 
 const med = (que: string, valor: number, unidad: string, fecha = '2026-12-20', id = 'a') => ({ id, fecha, que, valor, unidad });
@@ -134,7 +134,7 @@ describe('borradores', () => {
     datos.clear();
     vi.stubGlobal('localStorage', { getItem: (k: string) => datos.get(k) ?? null, setItem: (k: string, v: string) => void datos.set(k, v), removeItem: (k: string) => void datos.delete(k) });
   });
-  it('van todos en la clave que "Reiniciar" borra, sin pisarse, y la clave se va con el último', () => {
+  it('van todos en la clave que "Reiniciar" borra, sin pisarse, y la clave queda aunque se vacíen', () => {
     guardarBorrador('a', { x: 1 });
     guardarBorrador('b', 'dos');
     expect([...datos.keys()]).toEqual([CLAVE_INVENTAR]);
@@ -142,7 +142,15 @@ describe('borradores', () => {
     guardarBorrador('a', null);
     expect(leerBorrador('b')).toBe('dos');
     guardarBorrador('b', null);
-    expect(datos.size).toBe(0);
+    // así, que la clave desaparezca quiere decir "Reiniciar" y nada más
+    expect(datos.get(CLAVE_INVENTAR)).toBe('{}');
+  });
+  it('dice qué casilleros borró otra pestaña; un reinicio o un cambio no cuentan', () => {
+    expect(casillerosBorrados('{"a":1,"b":2}', '{"b":3}')).toEqual(['a']);
+    expect(casillerosBorrados('{"a":1}', '{"a":2}')).toEqual([]);
+    expect(casillerosBorrados('{"a":1}', null)).toEqual([]);
+    expect(casillerosBorrados(null, '{"a":1}')).toEqual([]);
+    expect(casillerosBorrados('{roto', '{}')).toEqual([]);
   });
   it('un borrador roto se ignora y si no se puede escribir lo dice', () => {
     datos.set(CLAVE_INVENTAR, '{roto');

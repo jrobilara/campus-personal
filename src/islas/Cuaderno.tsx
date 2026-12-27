@@ -1,12 +1,12 @@
 // El cuaderno de un proyecto (CONTRATO-V3 §5): qué esperás, qué mediste y qué aprendiste.
 // Nada de lo escrito se pierde: cada campo tiene su borrador hasta que queda guardado.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { aCsv, casilleros, comparar, contraPrevisto, guardarBorrador, leerBorrador, leerNumero, normalizar, num, textoDiferencia, textoNumero, type Comparacion } from '../lib/cuaderno';
+import { aCsv, casilleros, casillerosBorrados, comparar, contraPrevisto, guardarBorrador, leerBorrador, leerNumero, normalizar, num, textoDiferencia, textoNumero, type Comparacion } from '../lib/cuaderno';
 import * as acciones from '../progreso/acciones';
 import { TOPES, type Cuaderno as DatosCuaderno, type Esperado, type Medicion, type Nota } from '../progreso/esquema';
 import { diaLocal } from '../progreso/fechas';
 import { nuevoIdRenglon } from '../progreso/ids';
-import { exportarProgreso, leerParaExportar, ErrorProgresoDanado } from '../progreso/importar';
+import { CLAVE_INVENTAR, exportarProgreso, leerParaExportar, ErrorProgresoDanado } from '../progreso/importar';
 import { almacenIdb, cambiarCuaderno, mutar, useProgreso } from '../progreso/store';
 import AvisoGuardado from './AvisoGuardado';
 import { bajar, Campo, textoError, useBorrador, useUnaVez } from './cuaderno-campos';
@@ -149,6 +149,27 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
   };
   const [abiertas, setAbiertas] = useState<Record<string, Abierta>>(() =>
     Object.fromEntries(casilleros(prefijo).map((k) => [k.slice(prefijo.length), leer(k.slice(prefijo.length))]).filter(([, b]) => b)));
+  /**
+   * Las correcciones que son de esta pestaña: las escritas acá o las recuperadas al cargar la página.
+   * Las que se abren con "Editar" y no se tocan pueden ser de otra pestaña.
+   */
+  const mias = useRef<Set<string> | null>(null);
+  mias.current ??= new Set(Object.keys(abiertas));
+  const vivas = useRef(abiertas);
+  vivas.current = abiertas;
+  // otra pestaña borró el borrador de algo que acá sigue sin guardar: se vuelve a escribir (solo ante un borrado, así no hay ida y vuelta)
+  useEffect(() => {
+    const reponer = (e: StorageEvent) => {
+      if (e.key !== CLAVE_INVENTAR) return;
+      for (const casillero of casillerosBorrados(e.oldValue, e.newValue)) {
+        const id = casillero.startsWith(prefijo) ? casillero.slice(prefijo.length) : '';
+        const b = vivas.current[id];
+        if (b && mias.current!.has(id) && !iguales(b.v, b.base)) guardarBorrador(casillero, b);
+      }
+    };
+    window.addEventListener('storage', reponer);
+    return () => window.removeEventListener('storage', reponer);
+  }, [prefijo]);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [borrando, setBorrando] = useState('');
@@ -183,24 +204,27 @@ function Renglones<T extends { id: string }>(x: PropsRenglones<T>) {
 
   /** El borrador se escribe solo si difiere de lo que había: abrir y mirar no pisa el de otra pestaña. */
   const cambiar = (id: string, b: Abierta) => {
+    mias.current!.add(id);
     if (iguales(b.v, b.base)) soltar(id);
     else guardarBorrador(prefijo + id, b);
     setAbiertas((a) => ({ ...a, [id]: b }));
   };
-  /** Borra el borrador guardado solo si es el de esta pestaña: si dice otra cosa, lo está escribiendo otra. */
+  /** Borra el borrador guardado solo si es de esta pestaña y dice lo mismo que ella. */
   const soltar = (id: string) => {
     const guardado = leer(id);
     const mio = abiertas[id];
-    if (!guardado || (mio && iguales(guardado.v, mio.v))) guardarBorrador(prefijo + id, null);
+    if (guardado && mio && mias.current!.has(id) && iguales(guardado.v, mio.v)) guardarBorrador(prefijo + id, null);
   };
   const cerrar = (id: string, volverA = id) => {
     soltar(id);
+    mias.current!.delete(id);
     setAbiertas(({ [id]: _, ...resto }) => resto);
     setFoco({ selector: `[data-editar="${volverA}"]` });
   };
   const abrir = (r: T) => {
     const valores = x.aValores(r);
     recien.current = r.id;
+    mias.current!.delete(r.id);
     setAbiertas((a) => ({ ...a, [r.id]: leer(r.id) ?? { base: valores, v: valores } }));
   };
 
