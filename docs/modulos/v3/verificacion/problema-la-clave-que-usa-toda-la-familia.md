@@ -33,4 +33,8 @@
 
 **H3 (medio): el orden activa el segundo factor antes de avisar y pide los códigos antes de poder generarlos.** `salidas[0].detalle` y `seguridad[0]`. Primero dice "antes de cambiar nada: … códigos … y segundo factor configurado" y recién después "avisales" y "definí a qué teléfono llega": quien lo sigue en orden ata el segundo factor a un teléfono antes de hablar con los otros tres. Además, en Google los códigos de respaldo requieren la verificación en dos pasos ya activada ("To use backup codes, make sure 2-Step Verification is on"). Corrección, `detalle`: "Primero el correo. Si lo usan varios, antes de tocar nada avisales, juntalos y definí a qué teléfono va a llegar el segundo factor y cómo va a entrar cada uno. Después, en orden: revisás el teléfono de recuperación, activás el segundo factor, guardás los códigos de respaldo, ponés la clave nueva y única y comprobás que entre cada uno. Si se puede, que cada persona termine con su propio correo." `seguridad[0]`: "De a una cuenta por vez: si la usan varios, avisales antes; revisá la recuperación, activá el segundo factor, guardá los códigos, cambiá la clave, entrá de nuevo desde otro dispositivo y recién entonces seguí."
 
-Estado: CON HALLAZGOS · 1 abiertos
+### Cierre de H3
+
+Sobre el commit `16d76fc`: `salidas[0].detalle` y `seguridad[0]` avisan antes de tocar nada y activan el segundo factor antes de guardar los códigos. H3 resuelto, y con él lo que quedaba de H1. La fuente NIST pasó a `doc-oficial`, sin cambios de contenido; topes y citas, en regla.
+
+Estado: APROBADO · 0 abiertos
