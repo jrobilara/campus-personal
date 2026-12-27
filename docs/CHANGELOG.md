@@ -13,6 +13,7 @@ kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, ho
 ### Fixed
 - Simulador de servicios de Linux: desde `failed` ahora se puede dar `start`, como en systemd; solo se niega mientras dura el límite de arranques. La analogía del tema dice lo mismo.
 - Precio de la placa Arduino original en el semáforo y el probador de componentes.
+- Problema de la heladera sin luz: con más de 32 °C, la comida fuera del frío tiene 1 hora.
 
 ### Changed
 - Los temas nuevos no usan OpenStax: sus páginas piden no usar el libro en IA generativa sin permiso. Los 27 temas y 9 proyectos publicados antes que lo citan quedan como pendiente en `docs/TODO.md`.
