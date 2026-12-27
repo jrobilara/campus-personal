@@ -68,4 +68,6 @@ Leí el diff y los textos en el archivo; contrasté con la simulación de la seg
 
 **N3 (menor, abierto; el texto es de `linux-procesos-systemd-logs`, no del proyecto): la analogía sugiere que `reset-failed` solo ya levanta la unidad.** «Para que vuelva [...] le avisás que el problema se arregló (`reset-failed`), o dejás pasar esos segundos y lo mandás a mano (`start`)». `reset-failed` limpia el estado y el contador y deja la unidad arrancable, pero no la arranca (`man systemctl`: «to make it startable again»). El resto coincide con el man. Corrección exacta: «Para que vuelva, lo tenés que mandar vos (`start`): o le avisás antes que el problema se arregló (`reset-failed`), o dejás pasar esos segundos.» Con eso este informe queda en `APROBADO · 0 abiertos`: los textos del proyecto no tienen nada pendiente.
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+**N3 cerrado** (`15900f2`): leí el diff de `linux-procesos-systemd-logs/tema.mdx`; el texto es el propuesto y coincide con `man systemctl` (`reset-failed` deja arrancable, `start` arranca).
+
+Estado del tema: APROBADO · 0 abiertos
