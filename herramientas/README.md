@@ -16,6 +16,6 @@ Mira consumos de facturas o mediciones: gráfico, resumen, valores raros, tenden
 | `nombre;valor` | un dato por línea |
 | `nombre;dias;valor` (con ese encabezado) | consumos, para compararlos por día |
 
-El encabezado es opcional en los dos primeros. Las fechas van como `2026-03-05` o `05/03/2026`. Si una línea está mal, no se carga nada y se dice cuál.
+El encabezado es opcional en los dos primeros. Las fechas van como `2026-03-05`, `05/03/2026` o `05/03/26`; si alguna fila no tiene, se usa el orden del archivo y se avisa. Si una línea está mal, no se carga nada y se dice cuál. Lo mismo con una columna que no se entiende: ninguna se descarta sin decirlo, y al cargar se muestra qué se tomó de cada una.
 
 **Tus datos no salen de la compu:** la página tiene prohibido usar la red y no guarda nada. Al cerrarla, lo cargado se pierde; con «Bajar lo cargado» queda en un CSV que se puede volver a abrir. Si guardás tus archivos en el repo, ponelos en `herramientas/datos/`: git no los sube (tampoco ningún `.csv` dentro de `herramientas/`).

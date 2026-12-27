@@ -56,8 +56,9 @@ describe('fechas', () => {
     expect(A.leerFecha('2026-03-06') - A.leerFecha('2026-03-05')).toBe(1);
   });
   it('las que no existen o no son fechas dan null', () => {
-    for (const t of ['31/02/2026', '2026-02-29', '2026-13-01', '00/01/2026', 'ene 26', '1/2/26']) expect(A.leerFecha(t), t).toBeNull();
+    for (const t of ['31/02/2026', '2026-02-29', '2026-13-01', '00/01/2026', 'ene 26', '05-03-2026', '31/02/26']) expect(A.leerFecha(t), t).toBeNull();
     expect(A.leerFecha('29/02/2028')).not.toBeNull();
+    expect(A.leerFecha('1/2/26')).toBe(A.leerFecha('2026-02-01'));
   });
 });
 
@@ -109,6 +110,7 @@ describe('leer un archivo', () => {
     ['nombre;dias;valor\na;0;5', /Línea 2: «0» no es una cantidad de días/],
     ['nombre;dias;valor\na;1,5;5', /cantidad de días/],
     ['nombre;unidad\na;V', /valor/],
+    ['31/02/26;1', /no es una fecha/],
     ['a;"5\nb;6', /comilla/],
   ])('%j da un error claro', (texto, mensaje) => expect(errores(texto).join(' ')).toMatch(mensaje));
   it('no confunde una columna de números con coma decimal con «nombre,valor»', () => {
@@ -180,7 +182,7 @@ describe('días del período', () => {
     const a = con([30, null]);
     expect(a).toMatchObject({ porDia: false, unidad: 'kWh' });
     expect(a.avisos.join(' ')).toMatch(/algunas filas/);
-    expect(con([null, null]).avisos).toEqual([]);
+    expect(con([null, null]).avisos.join(' ')).not.toMatch(/días del período/);
   });
 });
 
@@ -280,7 +282,12 @@ describe('conclusión', () => {
     expect(consumo).toMatch(/clima/);
     expect(consumo).toMatch(/días/);
     expect(consumo).not.toMatch(/instrumento|pocos datos/i);
-    expect(dicho(de(Array(24).fill(5))).no).not.toMatch(/clima/);
+    const sinTiempo = dicho(de(Array(30).fill(5))).no;
+    expect(sinTiempo).toMatch(/clima.*no sé cuánto tiempo/);
+    expect(sinTiempo).not.toMatch(/dos años hay|menos de dos años/);
+    const dosAnios = Array.from({ length: 25 }, (_, i) => ({ ...de([5])[0], fecha: `${2024 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-01` }));
+    expect(dicho(dosAnios).no).not.toMatch(/clima/);
+    expect(dicho(dosAnios.slice(0, 12)).no).toMatch(/menos de dos años/);
     expect(dicho(de(Array(12).fill(5), { dias: 61 })).no).not.toMatch(/clima|días/);
     const medicion = dicho(de([1, 2, 3], { unidad: 'V' })).no;
     expect(medicion).toMatch(/instrumento/);
@@ -307,5 +314,121 @@ describe('panel y batería', () => {
     const r = A.panel(wh, horas, dias, 0.5);
     expect(r.error).toMatch(mensaje);
     expect(r.panel).toBeUndefined();
+  });
+});
+
+describe('columnas del encabezado (revisión G1)', () => {
+  const resumen = (t: string) => filas(t).map((f: Record<string, unknown>) => [f.nombre, f.que, f.valor]);
+  it('los nombres obvios de medición separan las series', () => {
+    for (const columna of ['Medición', 'Medida', 'Magnitud', 'Sensor']) {
+      const f = filas(`Fecha;${columna};Valor\n2026-01-01;heladera;4\n2026-01-01;cocina;24`);
+      expect(A.series(f), columna).toHaveLength(2);
+    }
+  });
+  it('una sola columna de texto desconocida, sin «que», es la medición', () => {
+    expect(resumen('Fecha;Ambiente;Valor\n2026-01-01;cocina;24')).toEqual([['', 'cocina', 24]]);
+    expect(resumen('mes;Observaciones;consumo\nene;medidor nuevo;5')).toEqual([['ene', 'medidor nuevo', 5]]);
+  });
+  it('una primera columna desconocida que no es texto es el nombre', () => {
+    expect(resumen('Año;Valor\n2024;310\n2025;290')).toEqual([['2024', '', 310], ['2025', '', 290]]);
+    expect(resumen('Año,Valor\n2024,310')).toEqual([['2024', '', 310]]);
+  });
+  it.each([
+    ['fecha;que;Ambiente;valor\n2026-01-01;t;cocina;1', '«Ambiente»'],
+    ['Ambiente;Piso;valor\ncocina;bajo;1', '«Ambiente»'],
+    ['Año;Mes;Valor\n2024;ene;1', '«Año»'],
+    ['mes;valor;Nota\nene;1;ojo\nfeb;2;', '«Nota»'],
+    ['mes;Temperatura 2;valor\nene;5;1', '«Temperatura 2»'],
+    ['mes;valor;valor\nene;1;2', '«valor»'],
+    ['mes;;valor\nene;dato;2', 'sin nombre'],
+  ])('%j no carga nada y dice qué columna sobra', (texto, columna) => {
+    const r = A.leerArchivo(texto);
+    expect(r.filas).toBeUndefined();
+    expect(r.errores[0]).toContain(columna);
+    expect(r.errores[0]).toMatch(/fecha.*que.*nombre.*días.*valor.*unidad/);
+  });
+  it('una columna desconocida y vacía no estorba', () => {
+    expect(resumen('nombre;valor;Observaciones;\na;1;;')).toEqual([['a', '', 1]]);
+  });
+  it('dice qué columna tomó para cada cosa', () => {
+    expect(A.leerArchivo('Fecha;Sensor;Valor;Unidad\n2026-01-01;x;1;V').columnas).toBe('fecha: «Fecha»; medición: «Sensor»; valor: «Valor»; unidad: «Unidad»');
+    expect(A.leerArchivo('mes;Consumo (kWh)\nene;1').columnas).toBe('nombre: «mes»; valor: «Consumo (kWh)»; unidad: kWh, por el encabezado');
+    expect(A.leerArchivo('a;1').columnas).toBe('sin encabezado; nombre: la 1.ª columna; valor: la 2.ª columna');
+    expect(A.leerArchivo('2026-01-01;t;1;V').columnas).toBe('sin encabezado; fecha: la 1.ª columna; medición: la 2.ª columna; valor: la 3.ª columna; unidad: la 4.ª columna');
+  });
+  it('los rótulos del formulario y los de una factura se entienden (m1)', () => {
+    for (const dias of ['Días del período', 'Días facturados']) {
+      expect(filas(`Mes;Consumo (kWh);${dias}\nene;300;30`)[0]).toMatchObject({ nombre: 'ene', valor: 300, dias: 30 });
+    }
+    expect(filas('valor\n1,5\n2,5').map((f: { valor: number }) => f.valor)).toEqual([1.5, 2.5]);
+  });
+  it('sin encabezado, las columnas vacías de una planilla no molestan (m2)', () => {
+    expect(filas('05/03/2026;Tensión;4,9;V;;')[0]).toMatchObject({ que: 'Tensión', valor: 4.9, unidad: 'V' });
+    expect(filas('05/03/2026;Tensión;4,9;;;')[0]).toMatchObject({ unidad: '' });
+  });
+});
+
+describe('sin fechas para ordenar (revisión M2)', () => {
+  const avisos = (t: string) => A.analizar(filas(t)).avisos.join(' ');
+  const bajada = Array.from({ length: 12 }, (_, i) => `${String(12 - i).padStart(2, '0')}/01/26;${(12 - i) * 10}`).join('\n');
+  it('con el año de dos cifras ordena por fecha', () => {
+    expect(A.analizar(filas(bajada)).tendencia.estado).toBe('sube');
+  });
+  it('una fila sin fecha deja el orden del archivo y lo dice', () => {
+    const a = A.analizar(filas(`fecha;valor\n${bajada}\n;5`));
+    expect(a.avisos.join(' ')).toContain('No ordené por fecha: la fila 13');
+    expect(a.tendencia.estado).toBe('baja');
+    expect(a.conclusion.join(' ')).toContain('según el orden del archivo');
+  });
+  it('sin ninguna fecha que entienda, también lo dice', () => {
+    expect(avisos('05-03-2026;1\n04-03-2026;2')).toContain('Uso el orden del archivo');
+    expect(avisos('2026-01-01;1\n2026-01-02;2')).toBe('');
+  });
+  it('lo cargado a mano no habla de un archivo', () => {
+    const a = A.analizar(de([1, 2, 3, 4, 5, 6, 7, 8]), { deArchivo: false });
+    expect(a.avisos).toEqual([]);
+    expect(a.conclusion.join(' ')).toContain('según el orden en que están cargados');
+  });
+});
+
+describe('lo que la revisión rompió sin que fallara nada (M3)', () => {
+  it('el CSV que se baja escuda lo que una planilla tomaría como fórmula', () => {
+    const datos = ['=1+1', '+54', '-x', '@a'].map((nombre) => ({ nombre, que: '', fecha: '', dias: null, valor: -1, unidad: '=V' }));
+    expect(A.aCsv(datos)).toBe("\uFEFFnombre;valor;unidad\r\n'=1+1;-1;'=V\r\n'+54;-1;'=V\r\n'-x;-1;'=V\r\n'@a;-1;'=V\r\n");
+  });
+  it.each([[59, 'por día'], [60, 'por mes'], [1099, 'por mes'], [1100, 'por año']])('con %i días de lapso la pendiente va %s', (lapso, cada) => {
+    const datos = [0, 1, 2, 3, 4, 5, 6, lapso].map((d, i) => ({ ...de([i])[0], fecha: new Date(Date.UTC(2020, 0, 1 + d)).toISOString().slice(0, 10) }));
+    expect(A.analizar(datos).conclusion.join(' ')).toMatch(new RegExp(`sube .* ${cada}\\.`));
+  });
+});
+
+describe('cómo se escribe (menores y capturas)', () => {
+  it('las marcas del eje son números redondos que abarcan los datos', () => {
+    expect(A.marcasEje(0, 410)).toEqual([0, 100, 200, 300, 400, 500]);
+    expect(A.marcasEje(4, 12.5)).toEqual([4, 6, 8, 10, 12, 14]);
+    expect(A.marcasEje(-0.3, 0.45)).toEqual([-0.4, -0.2, 0, 0.2, 0.4, 0.6]);
+    expect(A.marcasEje(7, 7).length).toBeGreaterThan(1);
+  });
+  it('promedio, desvío y umbral, con a lo sumo un decimal más que los datos', () => {
+    expect(A.analizar(de(KWH)).conclusion[0]).toContain('promedio, 222,3 kWh');
+    expect(A.analizar(de(KWH)).decimales).toBe(1);
+    expect(A.analizar(de([1.25, 2])).decimales).toBe(3);
+    expect(A.analizar(de([300, 310], { dias: 31 })).decimales).toBe(2);
+  });
+  it('singulares y «cerca de 1» (m3)', () => {
+    expect(A.analizar(de([1, 2, 3, 4, 5, 6, 7, 8])).conclusion.join(' ')).toContain('sube cerca de 1 kWh');
+    expect(A.analizar(de([75, 75, 74, 76, 75, 127], { unidad: '' })).raros.lista[0].texto).toBe('52 arriba del valor del medio (75), un 69 %');
+    expect(html).toContain("'consumos de 1 factura'");
+  });
+  it('en el eje, los nombres largos parecidos muestran lo que los distingue (m4)', () => {
+    expect(A.nombresEje(['medición número 1', 'medición número 338'])).toEqual(['…1', '…338']);
+    expect(A.nombresEje(['ene 26', 'feb 26'])).toEqual(['ene 26', 'feb 26']);
+    expect(A.nombresEje(['heladera de la cocina', 'freezer'])).toEqual(['heladera …', 'freezer']);
+    expect(A.nombresEje(['05/01/2026', '06/01/2026'])).toEqual(['05/01/26', '06/01/26']);
+  });
+  it('°C, ºC y ℃ son la misma unidad (m6)', () => {
+    const s = A.series(filas('fecha;que;valor;unidad\n2026-01-01;t;1;°C\n2026-01-02;t;2;ºC\n2026-01-03;t;3;℃\n2026-01-04;t;4;° C'));
+    expect(s).toHaveLength(1);
+    expect(s[0].titulo).toBe('t (°C)');
   });
 });

@@ -33,16 +33,21 @@ test('abre con el ejemplo analizado', async ({ page }) => {
   await expect(page.locator('#d-origen')).toHaveText('Datos de ejemplo: consumos de 12 facturas');
   await expect(salida(page).getByRole('img', { name: /Barras: 12 datos en kWh.*1 valor raro/ })).toBeVisible();
   await expect(salida(page).locator('svg rect')).toHaveCount(12);
+  // las barras arrancan en cero: la altura es proporcional al valor, y el raro lleva marca además de color
+  const alturas = await salida(page).locator('svg rect').evaluateAll((r) => r.map((x) => Number(x.getAttribute('height'))));
+  expect(alturas[9] / alturas[3]).toBeCloseTo(410 / 175, 2);
+  await expect(salida(page).locator('svg text', { hasText: /^0$/ })).toHaveCount(1);
+  await expect(salida(page).locator('svg text', { hasText: '⚠' })).toHaveCount(1);
   await expect(dato(page, 'Mediana')).toHaveText('197,5 kWh');
-  await expect(dato(page, 'Desvío')).toHaveText('64,85 kWh');
-  await expect(salida(page)).toContainText('oct 26: 410 kWh, 212,5 kWh arriba del valor del medio');
+  await expect(dato(page, 'Desvío')).toHaveText('64,8 kWh');
+  await expect(salida(page)).toContainText('oct 26: 410 kWh; 212,5 kWh arriba del valor del medio');
   await expect(salida(page)).toContainText('Lo que NO se puede concluir');
   await expect(page.getByRole('button', { name: 'Bajar lo cargado' })).toBeDisabled();
 });
 
 test('un archivo bueno se analiza; uno malo dice la línea y no cambia nada', async ({ page }) => {
   await subir(page, 'fecha;que;valor;unidad\r\n2026-01-02;Tensión;5,1;V\r\n2026-01-01;Tensión;4,9;V\r\n2026-01-01;Corriente;0,2;A\r\n');
-  await expect(page.locator('#arch-msg')).toHaveText('Leí 3 datos de «medidas.csv».');
+  await expect(page.locator('#arch-msg')).toHaveText('Leí 3 datos de «medidas.csv». Columnas: fecha: «fecha»; medición: «que»; valor: «valor»; unidad: «unidad».');
   await expect(page.getByLabel('Qué mirar').locator('option')).toHaveText(['Tensión (V)', 'Corriente (A)']);
   await expect(dato(page, 'Promedio')).toHaveText('5 V');
   await expect(salida(page)).toContainText('margen de error del instrumento');
@@ -114,6 +119,10 @@ test('cargar a mano con días, bajar y volver a leer; borrar, vaciar y ejemplo',
   await page.getByRole('button', { name: 'Vaciar' }).click();
   await subir(page, texto, bajada.suggestedFilename());
   await expect(page.locator('#arch-msg')).toContainText('Leí 2 datos');
+  // lo mismo que antes, más el aviso de que un archivo sin fechas va en su orden
+  const aviso = salida(page).locator('.nota', { hasText: 'No hay fechas que entienda' });
+  await expect(aviso).toBeVisible();
+  await aviso.evaluate((e) => e.remove());
   expect(await salida(page).innerText()).toBe(antes);
 
   await page.locator('#d-filas summary').click();
@@ -128,7 +137,8 @@ test('panel y batería: la cuenta, y una entrada mala no deja un resultado viejo
   await page.getByRole('button', { name: 'Panel y batería' }).click();
   await expect(dato(page, 'Panel, como mínimo')).toHaveText('29 W');
   await expect(dato(page, 'Batería, como mínimo')).toHaveText('267 Wh');
-  await expect(page.locator('#s-salida')).toContainText('60 ÷ (3 × 0,7) = 28,57 W');
+  await expect(page.locator('#s-salida')).toContainText('60 ÷ (3 × 0,7) = 28,6 W');
+  await expect(page.locator('#s-salida')).toContainText('A 12 V son unos 22,2 Ah.');
   await page.getByLabel('Horas de sol pleno').fill('20');
   await expect(page.locator('#s-salida')).toHaveText('Horas de sol pleno por día: poné un número mayor que 0 y hasta 12.');
 });
@@ -194,3 +204,26 @@ test('se usa entera con el teclado, con foco visible', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('#s-salida')).toContainText('La cuenta');
 });
+
+test('mediciones fechadas: el eje va a escala del tiempo y en números redondos', async ({ page }) => {
+  const filas = [1, 2, 3, 4, 5, 6, 7].map((d) => `2026-01-0${d};${9 + d},3`).concat('2026-07-20;17,1');
+  await subir(page, `fecha;valor\n${filas.join('\n')}`);
+  const x = await salida(page).locator('svg circle').evaluateAll((c) => c.map((e) => Number(e.getAttribute('cx'))));
+  expect((x[7] - x[0]) / (x[1] - x[0])).toBeCloseTo(200, 0);
+  await expect(salida(page).locator('svg text', { hasText: '20/07/26' })).toHaveCount(1);
+  const marcas = await salida(page).locator('svg text:not([text-anchor])').allTextContents();
+  expect(marcas).toEqual(['10', '12', '14', '16', '18']);
+});
+
+for (const ancho of [360, 1100]) {
+  test(`el tipo de batería se lee entero a ${ancho} px`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 780 });
+    await page.getByRole('button', { name: 'Panel y batería' }).click();
+    const sobra = await page.locator('#s-t').evaluate((s: HTMLSelectElement) => {
+      const lapiz = document.createElement('canvas').getContext('2d')!;
+      lapiz.font = getComputedStyle(s).font;
+      return s.clientWidth - 40 - Math.max(...[...s.options].map((o) => lapiz.measureText(o.text).width));
+    });
+    expect(sobra).toBeGreaterThanOrEqual(0);
+  });
+}
