@@ -47,4 +47,15 @@
 
 **H7 (menor): falta lo que no hay que dar.** `seguridad[2]`. MedlinePlus ("No se debe") y el glosario del Ministerio dicen no dar remedios para la fiebre (aspirina, paracetamol), un reflejo común ante 39 °C. No lo pedí en la primera vuelta. Corrección: sumar "No le des remedios para la fiebre, y quedate con la persona hasta que llegue la ayuda." (quedarse es de oficio).
 
-Estado: CON HALLAZGOS · 2 abiertos
+## Tercera vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `0911cf7`. Leí su diff contra el resto del problema; no reabrí fuentes (uso los pasajes leídos antes).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H6 agua | resuelto | `datos[4]` y `seguridad[2]` dicen la misma regla. |
+| H7 remedios para la fiebre | resuelto | Sumado, con quedarse hasta que llegue la ayuda; MedlinePlus y el glosario respaldan lo de los remedios. |
+
+"Lúcida y sin vomitar" es un cuidado más estricto que la fuente de `datos[4]`, que dice "consciente" (lo de vomitar está en MedlinePlus). No lo cuento como hallazgo.
+
+Estado: APROBADO · 0 abiertos

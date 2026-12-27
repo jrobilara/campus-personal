@@ -39,4 +39,12 @@
 
 **H5 (medio): el router viejo como punto de acceso necesita cable.** Salida 4. El `detalle` habla de un equipo a mitad de camino que "vuelva a emitir" la señal (repetir por aire) y agrega que un router viejo usado como punto de acceso se configura apagando el DHCP. La fuente citada dice que ese modo "extends Wi-Fi coverage by connecting your router to an existing wired network": sin cable al router principal no emite nada. Además, en el método manual pide cambiar también la IP de LAN, fuera del rango DHCP. Corrección: "Si usás un router viejo como punto de acceso, va unido por cable al principal (no repite por aire): se le pone una IP libre fuera del rango del DHCP y se le apaga el DHCP, o se usa su modo punto de acceso."
 
-Estado: CON HALLAZGOS · 1 abiertos
+## Tercera vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `0911cf7`. Leí su diff contra el resto del problema; no reabrí fuentes (uso los pasajes leídos antes).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H5 punto de acceso | resuelto | Separa repetidor o malla del router viejo, que va por cable, con IP libre fuera del rango y DHCP apagado, o en modo punto de acceso. Coincide con TP-Link 1384 y con la salida del cable. |
+
+Estado: APROBADO · 0 abiertos

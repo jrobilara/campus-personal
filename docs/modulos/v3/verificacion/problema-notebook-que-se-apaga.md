@@ -49,4 +49,12 @@
 
 **H7 (medio): "antes que nada, copiá" choca con la batería hinchada.** `seguridad[0]` manda copiar antes que nada, mientras anda; `datos[3]` y la fuente de Microsoft dicen dejar de usarla enseguida ("stop using the device immediately"). Quien tenga la batería hinchada puede seguir usándola para copiar. Corrección: "Si la batería no está hinchada ni huele a quemado, antes que nada copiá lo que no puedas perder a otro lado y guardá seguido."
 
-Estado: CON HALLAZGOS · 1 abiertos
+## Tercera vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `0911cf7`. Leí su diff contra el resto del problema; no reabrí fuentes (uso los pasajes leídos antes).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H7 copiar contra batería hinchada | resuelto | La copia queda condicionada a que no esté hinchada ni huela a quemado; ya no choca con dejar de usarla. |
+
+Estado: APROBADO · 0 abiertos
