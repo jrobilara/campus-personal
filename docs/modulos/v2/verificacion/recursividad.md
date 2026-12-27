@@ -24,4 +24,14 @@
 
 **H1 (medio): el problema `p-potencia` se rompe con el número que pide.** La versión que resta 1 con n = 1000 necesita 1001 niveles y lanza `RecursionError` con el límite de 1000 que muestra el tema (reproducido). El enunciado promete contar llamadas en las dos versiones. Corrección: cambiar "con n = 1000" por "con n = 500" (o agregar al final: "Después probá n = 1000 y explicá por qué una de las dos falla").
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+## Segunda vuelta (cambio incluido en `4cfa3b7`)
+
+La tabla y el hallazgo de arriba son los de la primera vuelta. Releídos el tema y la práctica enteros; todo el código de la página corrido otra vez, con las mismas salidas (123 llamadas y caída del programa en C incluidas).
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 `p-potencia` | ✅ cerrado | Con n = 500: 501 llamadas restando 1 y 10 partiendo a la mitad. Con n = 1000: la primera lanza `RecursionError` y la segunda hace 11 llamadas |
+
+Sin errores nuevos.
+
+Estado del tema: APROBADO · 0 abiertos

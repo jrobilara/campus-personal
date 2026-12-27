@@ -40,4 +40,16 @@ Y en la lista de casos borde de la sección 1, agregar "un monto con centavos".
 
 **H3 (medio): la tarjeta `t-primero-a-mano` cita una fuente que no lo dice.** La clase 4 de 6.0001 trata descomposición, abstracción, funciones y alcance; no habla de resolver un ejemplo a mano. Corrección, con lo que sí dice la clase 7 ("have a set of expected results: an input set, for each input, the expected output"): frente "¿Qué tenés que tener anotado antes de probar un programa?", dorso "Un conjunto de entradas y, para cada una, la salida esperada.", `fuente: mit-pruebas`.
 
-Estado del tema: CON HALLAZGOS · 3 abiertos
+## Segunda vuelta (cambio incluido en `4cfa3b7`)
+
+La tabla y los hallazgos de arriba son los de la primera vuelta. Releídos el tema y la práctica enteros; código extraído de la página y corrido con `timeout` y `ulimit`.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 pruebas sin pagos | ✅ cerrado | Las cinco pruebas pasan con el programa de la página y con `sum(gastos.values())`; un `saldar` que devuelve `[]` falla con `AssertionError`. Con un `sumar` que devuelve el último monto, el programa no termina (lo cortó el `timeout`), así que tampoco pasa. Corrijo mi nota de la primera vuelta: ese mutante ya no terminaba al importar |
+| H2 decimales | ✅ cerrado | `12500.5`, `100.0`, `0.1` y `-0.5` dan `ValueError`; los enteros dan lo mismo que antes. El párrafo nuevo de la sección 5 es cierto |
+| H3 tarjeta | ✅ cerrado | `t-conjunto-pruebas` coincide con la diapositiva de la clase 7 ("an input set", "for each input, the expected output"), leída en el PDF. No queda referencia al id viejo en `src/` |
+
+Sin errores nuevos.
+
+Estado del tema: APROBADO · 0 abiertos
