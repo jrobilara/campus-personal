@@ -1,0 +1,306 @@
+titulo: 'Tu casa sin red: una simulación hora por hora'
+resumen: Saber con datos de sol reales cuántas horas te quedarías sin luz con cada tamaño de panel y batería, y qué cambia si además querés cargar un auto.
+area: energia
+temas:
+- energia/solar-para-tu-casa
+- energia/autos-electricos
+tipo: datos
+magnitud: mediano
+horas:
+  min: 5
+  max: 8
+costo:
+  usdMin: 0
+  usdMax: 0
+  fecha: 2026-12
+  nota: Python y datos públicos; el enchufe medidor es opcional
+dificultad: intermedio
+materiales:
+- nombre: PC con Python 3 (sin instalar bibliotecas)
+- nombre: Conexión a internet para bajar los datos una vez
+- nombre: Enchufe medidor comercial
+  opcional: true
+  nota: Para medir la heladera y el router en lugar de suponerlos
+prerrequisitos:
+- Correr un script de Python en la terminal
+pasos:
+- id: s-esperar
+  titulo: Antes de correr nada, escribí qué esperás
+  detalle: |-
+    En el cuaderno, en «qué esperás», anotá tres números antes de ver ninguno: cuántos kWh por día usan tus esenciales, qué batería (kWh) creés que hace falta para un corte de 24 horas y cuántos kWp harían falta para vivir sin red. Después vas a ver cuánto le erraste.
+
+    Armá también la lista de lo que querés que ande: heladera, módem, luces, y con cuántas horas cada cosa.
+- id: s-medir
+  titulo: Medí lo que se pueda medir
+  detalle: |-
+    Con un enchufe medidor comercial, directo al toma, dejá la heladera 24 horas y anotá los kWh. Hacé lo mismo con el módem y el router. Si no tenés medidor, usá los valores inventados del programa y anotá que son inventados.
+
+    No midas nada que no sea de enchufe ni abras el tablero.
+- id: s-datos
+  titulo: 'Código, parte 1: el lugar y los datos de sol'
+  detalle: |-
+    Creá una carpeta y guardá `casa.py`. Las partes van en orden, una debajo de la otra. Solo biblioteca estándar; el sol sale de NASA POWER, sin cuenta. Si cambiás de ciudad, cambiá latitud, longitud y las dos listas del Global Solar Atlas.
+
+    ```
+    import csv, io, math, random, sys, urllib.request
+    from pathlib import Path
+
+    LAT, LON, ANIO = -34.77, -58.62, 2023      # La Matanza
+    ARCHIVO = Path(f"sol-{ANIO}.csv")
+    URL = ("https://power.larc.nasa.gov/api/temporal/hourly/point"
+           "?parameters=ALLSKY_SFC_SW_DWN&community=RE&format=CSV&time-standard=LST"
+           f"&latitude={LAT}&longitude={LON}&start={ANIO}0101&end={ANIO}1231")
+
+    # Global Solar Atlas, mismo punto: kWh por kWp (panel inclinado) y kWh/m² en plano
+    ATLAS_PV = [162.6, 140.2, 145.5, 122.4, 105.3, 93.5, 99.4, 118.2, 129.8, 147.0, 154.4, 164.8]
+    ATLAS_GHI = [222.5, 174.3, 157.0, 112.0, 83.5, 68.0, 74.9, 101.5, 130.3, 171.3, 203.0, 230.6]
+
+    def bajar():
+        with urllib.request.urlopen(URL, timeout=120) as r:
+            texto = r.read().decode("utf-8")
+        if "-END HEADER-" not in texto:
+            sys.exit("La respuesta no es el CSV esperado")
+        ARCHIVO.write_text(texto, encoding="utf-8")
+    ```
+  fuente: power
+- id: s-leer
+  titulo: 'Parte 2: leer el archivo y avisar lo que falta'
+  detalle: |-
+    El archivo trae un encabezado y después una fila por hora, en hora solar (no la del reloj). Un -999 es un dato faltante.
+
+    ```
+    def leer():
+        cuerpo = ARCHIVO.read_text(encoding="utf-8").split("-END HEADER-")[1].strip()
+        horas, faltan = [], 0
+        for f in csv.DictReader(io.StringIO(cuerpo)):
+            g = float(f["ALLSKY_SFC_SW_DWN"])          # Wh/m² en la hora
+            if g < 0:                                  # -999 es dato faltante
+                g, faltan = 0.0, faltan + 1
+            horas.append((int(f["MO"]), int(f["HR"]), g / 1000))
+        if faltan:
+            print(f"OJO: {faltan} horas sin dato, las tomo como sin sol")
+        return horas
+    ```
+  fuente: power
+- id: s-sintetico
+  titulo: 'Parte 3: un plan B inventado y la producción del panel'
+  detalle: |-
+    Si la descarga falla, `--sintetico` arma una serie **inventada**. La función `paneles_kw` convierte la luz sobre plano en kWh del panel inclinado con el cociente mensual del atlas (aproximación: en un día nublado la inclinación ayuda menos).
+
+    ```
+    def sintetico():
+        """Serie INVENTADA: seno de día por un factor de nubes al azar. Solo para probar."""
+        azar, horas = random.Random(1), []
+        dias = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        for m, n in enumerate(dias, 1):
+            for _ in range(n):
+                nube = azar.choice([1.0, 1.0, 0.9, 0.7, 0.4, 0.15])
+                forma = [max(0, math.sin(math.pi * (h + .5 - 6) / 12)) if 6 <= h < 18 else 0 for h in range(24)]
+                total = ATLAS_GHI[m - 1] / n / 0.79 * nube      # 0.79 = media de "nube"
+                horas += [(m, h, total * x / sum(forma)) for h, x in enumerate(forma)]
+        return horas
+
+    def paneles_kw(mes, ghi, kwp):
+        return kwp * ghi * ATLAS_PV[mes - 1] / ATLAS_GHI[mes - 1]
+    ```
+  fuente: atlas
+- id: s-casa
+  titulo: 'Parte 4: tu casa y la hora a hora de la batería'
+  detalle: |-
+    La batería usa el 80 % de su capacidad y pierde en cada sentido.
+
+    ```
+    # ---------- la casa: kW en cada hora (todo inventado: poné lo tuyo) ----------
+    def consumo(h, auto_kwh=0.0, cargador_kw=2.3):
+        heladera = 1.0 / 24
+        router = 0.015
+        luces = 0.045 if 19 <= h < 24 else 0.0
+        equipos = 0.05 if 18 <= h < 22 else 0.0
+        total = heladera + router + luces + equipos
+        if auto_kwh:                                   # carga desde las 22
+            desde22 = (h - 22) % 24
+            total += max(0.0, min(cargador_kw, auto_kwh - cargador_kw * desde22))
+        return total
+
+    def paso(carga, sol, pedido, util):
+        """Una hora. Devuelve la batería al final y la energía que faltó (kWh)."""
+        eta = 0.93                                     # en cada sentido
+        if sol >= pedido:
+            return min(util, carga + (sol - pedido) * eta), 0.0
+        sale = min((pedido - sol) / eta, carga)
+        return carga - sale, max(0.0, pedido - sol - sale * eta)
+    ```
+  fuente: pnnl
+- id: s-cortes
+  titulo: 'Parte 5: dos preguntas distintas'
+  detalle: |-
+    `aislada` simula el año entero sin red. `cortes` empieza un corte en cada hora del año con la batería llena y mira si aguanta.
+
+    ```
+    def aislada(horas, kwp, kwh, auto):
+        """Todo el año sin red: horas en las que no alcanzó."""
+        util = kwh * 0.8
+        carga, sin_luz = util, 0
+        for mes, h, ghi in horas:
+            carga, falta = paso(carga, paneles_kw(mes, ghi, kwp), consumo(h, auto), util)
+            sin_luz += falta > 1e-9
+        return sin_luz
+
+    def cortes(horas, kwp, kwh, largo, auto=0.0):
+        """Con red y batería llena: % de cortes de `largo` horas que aguanta."""
+        util = kwh * 0.8
+        bien = 0
+        total = len(horas) - largo + 1
+        for i in range(total):
+            carga = util
+            for mes, h, ghi in horas[i:i + largo]:
+                carga, falta = paso(carga, paneles_kw(mes, ghi, kwp), consumo(h, auto), util)
+                if falta > 1e-9:
+                    break
+            else:
+                bien += 1
+        return 100 * bien / total
+    ```
+  fuente: manual
+- id: s-main
+  titulo: 'Parte 6: imprimir meses y tabla'
+  detalle: |-
+    ```
+    def main():
+        if "--sintetico" in sys.argv:
+            print("DATOS SINTÉTICOS, inventados: sirven para probar el programa, no para decidir")
+            horas = sintetico()
+        else:
+            if not ARCHIVO.exists():
+                bajar()
+            horas = leer()
+        print(f"{len(horas)} horas. Esenciales: {sum(consumo(h) for h in range(24)):.2f} kWh por día")
+        for m, nombre in ((1, "enero"), (7, "julio")):
+            dias = sum(1 for x in horas if x[0] == m) / 24
+            kwh = sum(paneles_kw(x[0], x[2], 1) for x in horas if x[0] == m)
+            print(f"{nombre}: {kwh / dias:.2f} kWh por día por cada kWp")
+    ```
+- id: s-main-2
+  titulo: 'Parte 7: las tres tablas'
+  detalle: |-
+    Sigue dentro de `main`, con la misma sangría. La última línea llama a la función.
+
+    ```
+        baterias, paneles = [1, 2, 3, 5, 10], [0, 0.5, 1, 2]
+        cabeza = "kWp \\ kWh" + "".join(f"{b:>8}" for b in baterias)
+        print("\nSIN RED todo el año: horas sin luz")
+        print(cabeza)
+        for p in paneles[1:]:
+            print(f"{p:>9}" + "".join(f"{aislada(horas, p, b, 0):>8}" for b in baterias))
+        for largo in (12, 24):
+            print(f"\nCORTES de {largo} h: % que aguanta (empezando en cada hora del año)")
+            print(cabeza)
+            for p in paneles:
+                print(f"{p:>9}" + "".join(f"{cortes(horas, p, b, largo):>8.1f}" for b in baterias))
+        print("\nCON EL AUTO (7 kWh por noche) SIN RED: horas sin luz")
+        print("kWp \\ kWh" + "".join(f"{b:>8}" for b in (5, 10, 20)))
+        for p in (1, 2, 3, 4):
+            print(f"{p:>9}" + "".join(f"{aislada(horas, p, b, 7.0):>8}" for b in (5, 10, 20)))
+
+    main()
+    ```
+- id: s-correr
+  titulo: Corré y compará con esta salida
+  detalle: |-
+    Corré `python3 casa.py` (en Windows, `python`). La primera vez baja el archivo. Con 2023 y La Matanza dio:
+
+    ```
+    8760 horas. Esenciales: 1.78 kWh por día
+    enero: 5.42 kWh por día por cada kWp
+    julio: 3.07 kWh por día por cada kWp
+
+    SIN RED todo el año: horas sin luz
+    kWp \ kWh       1       2       3       5      10
+          0.5    3280    1055     799     617     509
+            1    2823     190      56       8       0
+            2    2550      27       2       0       0
+
+    CORTES de 12 h: % que aguanta (empezando en cada hora del año)
+    kWp \ kWh       1       2       3       5      10
+            0    37.5   100.0   100.0   100.0   100.0
+          0.5    59.8   100.0   100.0   100.0   100.0
+            1    61.4   100.0   100.0   100.0   100.0
+            2    62.7   100.0   100.0   100.0   100.0
+    ```
+
+    Si NASA revisa sus datos, los números pueden moverse un poco. Julio dio 3,07 contra 3,2 del atlas: 2023 es un año, el atlas es un promedio.
+  fuente: power
+- id: s-resto
+  titulo: Leé las otras dos tablas
+  detalle: |-
+    El resto de la salida:
+
+    ```
+    CORTES de 24 h: % que aguanta (empezando en cada hora del año)
+    kWp \ kWh       1       2       3       5      10
+            0     0.0     0.0   100.0   100.0   100.0
+          0.5     9.2    99.5   100.0   100.0   100.0
+            1    11.1   100.0   100.0   100.0   100.0
+            2    12.6   100.0   100.0   100.0   100.0
+
+    CON EL AUTO (7 kWh por noche) SIN RED: horas sin luz
+    kWp \ kWh       5      10      20
+            1    2978    2976    2962
+            2    2700    2438    1306
+            3    2620    2301     258
+            4    2587    2246      84
+    ```
+
+    Primero mirá la columna de 2 kWh sin paneles: en cortes de 12 h aguanta siempre y en los de 24 h nunca. Después la tabla del auto: cargarlo desde la batería de respaldo la vacía. Con el auto, lo sensato es que no cargue durante un corte.
+- id: s-control
+  titulo: Controlá a mano un caso
+  detalle: |-
+    Sumá los kWh de tus esenciales por día y calculá cuántas horas dura una batería de 2 kWh: `2 × 0,8 × 0,93` dividido por el consumo por hora. Con 1,78 kWh por día salen unas 20 horas: por eso cubre los cortes de 12 h y no los de 24 h. Las luces solo pesan de 19 a 24, así que el número real depende de cuándo empieza el corte.
+- id: s-tuyo
+  titulo: Poné tus cargas y tu lugar
+  detalle: |-
+    Cambiá los valores de `consumo()` por los que mediste, y las coordenadas y las listas del atlas por las de tu punto. Borrá el archivo `sol-2023.csv` para que baje de nuevo. Probá también otro año cambiando `ANIO` y compará cuánto se mueven las horas sin luz.
+- id: s-conclusion
+  titulo: Escribí lo que le pedirías a quien presupuesta
+  detalle: |-
+    Con tus tablas, escribí: qué cargas quedan con respaldo, qué corte querés cubrir, los kWh **útiles** de batería, los kWp y el pico del inversor. Volvé a «qué esperás» y anotá en el cuaderno en qué le erraste y por qué. Es para entender y pedir bien: la instalación la hace un matriculado.
+listoCuando:
+- El programa corre y muestra las tres tablas con tus cargas
+- Explicás con un número por qué la batería que elegiste cubre tu corte y por qué una más chica no
+- Tenés escrito qué le vas a pedir a un instalador, en kWh, kWp y kW
+seguridad:
+- 'Es una simulación para decidir: no conectes paneles, baterías ni inversores a la instalación de tu casa.'
+- El enchufe medidor va directo al toma, sin alargues ni zapatillas, y solo con aparatos cuya potencia declarada esté dentro de su máximo.
+- 'No publiques tus consumos con fecha y domicilio: muestran cuándo la casa está vacía.'
+seguir:
+- Agregá un corte al azar por mes y contá cuántas veces al año te salva la batería
+- Cargá el auto solo con sobrante de sol y compará
+- 'Sumá la degradación: corré con 70 % de la capacidad de la batería'
+fuentes:
+- id: power
+  tipo: doc-oficial
+  autor: NASA Langley Research Center
+  titulo: POWER, API horaria de datos solares y meteorológicos
+  url: https://power.larc.nasa.gov/docs/services/api/temporal/hourly/
+- id: atlas
+  tipo: doc-oficial
+  autor: Banco Mundial y Solargis
+  titulo: Global Solar Atlas
+  edicion: datos 1.7, consultados en diciembre de 2026
+  ubicacion: punto -34,77, -58,62
+  url: https://api.globalsolaratlas.info/data/lta?loc=-34.77,-58.62
+- id: pnnl
+  tipo: doc-oficial
+  autor: Pacific Northwest National Laboratory
+  titulo: 2022 Grid Energy Storage Technology Cost and Performance Assessment
+  ubicacion: §4.1, tablas 4.3 y 4.4
+  url: https://www.energy.gov/sites/default/files/2022-09/2022%20Grid%20Energy%20Storage%20Technology%20Cost%20and%20Performance%20Assessment.pdf
+- id: manual
+  tipo: doc-oficial
+  autor: Macomber y Ruzek, para NASA y el Departamento de Energía de EE.UU.
+  titulo: 'Photovoltaic Stand-Alone Systems: Preliminary Engineering Design Handbook'
+  edicion: NASA CR-165352, 1981
+  ubicacion: §6.2.1 y §7
+  url: https://www.osti.gov/servlets/purl/6055164
+fechaVerificacion: 2026-12-27
+ejemplo: false
