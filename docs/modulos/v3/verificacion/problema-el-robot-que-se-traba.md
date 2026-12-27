@@ -20,4 +20,15 @@
 
 **H3 (menor): la fuente vale para algunas series.** `datos[0]`. La página es de las Roomba series 500 a 900 y e. Corrección: "Según iRobot, en las Roomba de las series 500 a 900 y e, los sensores de desnivel…"
 
-Estado: CON HALLAZGOS · 3 abiertos
+
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `cff0336`. Releí el YAML entero y conté topes y citas colgadas o sin usar con un script (sin novedades).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 tema | resuelto | `luz-para-medir-y-comunicar` en lugar de `senales-y-sistemas`. |
+| H2 hoja suelta | resuelto | Va pegada con cinta. |
+| H3 series | resuelto | El dato nombra las series 500 a 900 y e. |
+
+Estado: APROBADO · 0 abiertos

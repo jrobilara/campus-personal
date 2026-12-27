@@ -23,4 +23,15 @@
 
 **H3 (menor): hay un tema que encaja mejor.** `temas`. La idea de fondo es comparar contra el margen de error, y `mecanica` solo lo roza. Corrección: sumar `analisis-datos/medir-bien` (dejando `mecanica`, que cumple la regla del área), si está visible al integrar.
 
-Estado: CON HALLAZGOS · 3 abiertos
+
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `cff0336`. Releí el YAML entero y conté topes y citas colgadas o sin usar con un script (sin novedades).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 margen | resuelto | Dice qué hacer por encima de 11, entre 7 y 11 y por debajo de 7, sin prometer que no hay riesgo. |
+| H2 condiciones del método | resuelto | Brazo estirado, palo vertical, ojos y no cabeza, mirada a la base casi horizontal; coincide con USU. |
+| H3 tema | resuelto | Suma `analisis-datos/medir-bien`, ya commiteado (`22a5874`). |
+
+Estado: APROBADO · 0 abiertos

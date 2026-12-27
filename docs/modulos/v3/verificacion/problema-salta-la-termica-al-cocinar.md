@@ -19,4 +19,14 @@
 
 **H2 (menor): apagar y volver a prender el aire enseguida.** Salida 1, `detalle`. De oficio: un compresor que se rearranca al instante sufre; los fabricantes piden esperar unos minutos. Corrección: agregar "Si apagás el aire, esperá unos minutos antes de volver a prenderlo (mirá su manual)."
 
-Estado: CON HALLAZGOS · 2 abiertos
+
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `cff0336`. Releí el YAML entero y conté topes y citas colgadas o sin usar con un script (sin novedades).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 "resuelve hoy" | resuelto | Dice que puede alcanzar para cenar hoy. |
+| H2 reprender el aire | resuelto | Pide esperar unos minutos y mirar el manual. |
+
+Estado: APROBADO · 0 abiertos

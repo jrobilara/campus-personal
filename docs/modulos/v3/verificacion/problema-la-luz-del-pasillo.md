@@ -22,4 +22,15 @@
 
 **H3 (menor): el tema de transistores no tiene relación con ninguna salida.** `temas`. Nada del problema trata un transistor como llave. Corrección: dejar solo `electronica/sensores-e-iot`.
 
-Estado: CON HALLAZGOS · 3 abiertos
+
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `cff0336`. Releí el YAML entero y conté topes y citas colgadas o sin usar con un script (sin novedades).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 temporizador a oscuras | resuelto | `cuesta` de la salida 4 lo dice y propone cómo evitarlo. |
+| H2 banco | resuelto | Pide escalera firme, no silla ni banco. |
+| H3 tema de transistores | resuelto | Queda solo `sensores-e-iot`. |
+
+Estado: APROBADO · 0 abiertos

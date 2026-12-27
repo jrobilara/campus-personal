@@ -21,4 +21,14 @@
 
 **H2 (menor): no todos los Android muestran la capacidad.** Salida 5. De oficio: muchos teléfonos Android no informan cuánta capacidad queda. Corrección: "Si el teléfono (o, si no lo informa, un servicio técnico) muestra que la batería perdió mucha capacidad, se reemplaza."
 
-Estado: CON HALLAZGOS · 2 abiertos
+
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `cff0336`. Releí el YAML entero y conté topes y citas colgadas o sin usar con un script (sin novedades). Abrí con curl la página de Pixel y leí la sección "Manage devices with a swollen battery" y su título.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 cita de la batería hinchada | resuelto | La página dice que no se apriete la tapa, no se haga palanca, no se saque ni repare la batería y que se consulte al soporte. El dato lo dice así, atribuido a Google; la `ubicacion` de Apple ya no la menciona. No contradice `seguridad[0]`. |
+| H2 capacidad en Android | resuelto | Suma el servicio técnico si el teléfono no lo informa. |
+
+Estado: APROBADO · 0 abiertos

@@ -22,4 +22,15 @@
 
 **H3 (menor): la última pista cuenta las tres salidas.** `pistas[3]` enumera acortar, gastar menos y aprovechar, que es la `ideaDeFondo` completa. Corrección: "De todo lo que pasa desde que abrís la canilla hasta que te bañás, ¿qué parte podés cambiar sin tocar la pared?"
 
-Estado: CON HALLAZGOS · 3 abiertos
+
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `cff0336`. Releí el YAML entero y conté topes y citas colgadas o sin usar con un script (sin novedades).
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 duchador con corte | resuelto | `seguridad` suma dejar la mezcla hecha y reabrir con el chorro lejos del cuerpo. |
+| H2 medir los 60 °C | resuelto | Termómetro de cocina en la canilla más cercana, con la fría cerrada, después de dejar correr y sin la mano debajo; para bañar, fría primero. Medir en la canilla queda del lado seguro: si ahí da 60, del equipo sale a 60 o más. |
+| H3 última pista | resuelto | Ya no enumera las salidas. |
+
+Estado: APROBADO · 0 abiertos
