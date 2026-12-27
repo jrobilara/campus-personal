@@ -1,0 +1,177 @@
+tarjetas:
+  - id: t-arrastre-cuadrado
+    frente: ¿Cómo crece la fuerza del aire sobre un auto cuando aumenta la velocidad?
+    dorso: Con el cuadrado de la velocidad. Al doble de velocidad, cuatro veces más fuerza.
+    fuente: openstax-arrastre
+  - id: t-calefaccion
+    frente: ¿Por qué el frío le pega más a un eléctrico que a un naftero?
+    dorso: Calefacciona con la batería, sin calor de motor que aprovechar, y la batería fría entrega menos.
+    fuente: doe-frio
+  - id: t-ac-dc
+    frente: Al cargar en alterna, ¿qué limita la potencia además del enchufe?
+    dorso: El cargador de a bordo del auto, que es quien convierte la alterna en continua.
+    fuente: adac-perdidas
+  - id: t-curva-carga
+    frente: ¿Por qué en carga rápida conviene cortar cerca del 80 %?
+    dorso: La batería acepta cada vez menos potencia al llenarse y el último tramo tarda mucho.
+    fuente: ngp-estacion
+  - id: t-regenerativo
+    frente: ¿Qué energía puede recuperar el frenado regenerativo y cuál no?
+    dorso: Parte de la de velocidad y altura. La que ya se llevaron el aire y las cubiertas no vuelve.
+    fuente: mackay
+  - id: t-kw-kwh
+    frente: En la ficha de un eléctrico, ¿qué te dicen los kWh de la batería y qué los kW?
+    dorso: Los kWh, cuánta energía entra (alcance). Los kW, qué tan rápido entra o sale.
+    fuente: mackay
+  - id: t-perdidas-carga
+    frente: ¿Dónde se pierde más al cargar en casa, en una toma común o en un cargador de pared de 11 kW?
+    dorso: En la toma común. ADAC midió ahí de 13 a 24 % contra 5 a 7 % en la pared.
+    fuente: adac-perdidas
+  - id: t-pozo-rueda
+    frente: ¿Por qué no alcanza comparar los kWh del eléctrico con los de la nafta?
+    dorso: La electricidad ya pasó por una central, una red y un cargador; hay que sumar esas pérdidas.
+    fuente: mackay
+
+ejercicios:
+  - id: e-alcance-ruta
+    tipo: numerico
+    enunciado: |
+      Una batería deja usar 60 kWh (ilustrativo). En ruta con frío el auto gasta 24 kWh cada 100 km. ¿Cuántos kilómetros hace? Respondé sin decimales.
+    respuesta: 250
+    tolerancia:
+      absoluta: 2
+    unidad: km
+    explicacion: |
+      $60 / 24 \cdot 100 = 250$ km.
+    erroresComunes:
+      - valor: 1440
+        explicacion: Multiplicaste 60 por 24. Los 24 son kWh cada 100 km, hay que dividir.
+      - valor: 40
+        explicacion: Dividiste 24 sobre 60 y multiplicaste por 100. Es al revés.
+    fuente: mackay
+  - id: e-carga-pared
+    tipo: numerico
+    enunciado: |
+      Querés sumar 42 kWh a la batería con un cargador de pared de 7,4 kW que entrega a la batería el 93 % (supuesto). ¿Cuántas horas tarda? Respondé con un decimal.
+    respuesta: 6.1
+    tolerancia:
+      absoluta: 0.15
+    unidad: h
+    explicacion: |
+      A la batería entran $7{,}4 \cdot 0{,}93 = 6{,}88$ kW y $42 / 6{,}88 = 6{,}1$ h.
+    erroresComunes:
+      - valor: 5.7
+        explicacion: Dividiste por 7,4 sin descontar las pérdidas.
+      - valor: 5.3
+        explicacion: Multiplicaste por 0,93 en el lugar equivocado. Las pérdidas alargan la carga.
+    fuente: adac-perdidas
+  - id: e-velocidad-aire
+    tipo: opcion-multiple
+    enunciado: Pasás de 80 a 120 km/h en llano y sin viento. ¿Qué le pasa a la fuerza del aire?
+    opciones:
+      - texto: Se multiplica por 2,25
+        correcta: true
+        explicacion: Va con el cuadrado, y 1,5 al cuadrado es 2,25.
+      - texto: Se multiplica por 1,5
+        explicacion: Eso sería si creciera en proporción a la velocidad.
+      - texto: Se multiplica por 3,4
+        explicacion: El cubo vale para la potencia, no para la fuerza.
+      - texto: No cambia, lo que cambia es el tiempo de viaje
+        explicacion: La fuerza del aire depende fuerte de la velocidad.
+    fuente: openstax-arrastre
+  - id: e-parejas-unidades
+    tipo: emparejar
+    enunciado: Uní cada magnitud de un eléctrico con lo que te dice.
+    pares:
+      - { izquierda: kWh de la batería, derecha: Cuánta energía puede guardar }
+      - { izquierda: kW del cargador, derecha: A qué ritmo entra energía }
+      - { izquierda: kWh cada 100 km, derecha: Cuánto gasta por distancia }
+      - { izquierda: Tasa C, derecha: Potencia relativa al tamaño de la batería }
+    distractores: [Cuántos ciclos le quedan]
+    explicacion: Energía, potencia, consumo y potencia relativa son cuatro cosas distintas.
+    fuente: mackay
+  - id: e-vf-freno
+    tipo: verdadero-falso
+    enunciado: Con frenado regenerativo, bajar una cuesta y frenar devuelve a la batería toda la energía que se gastó en subirla.
+    respuesta: false
+    justificacion: En la subida se gastó también en aire y rodadura, que no vuelven, y el frenado recupera solo una parte, alrededor de la mitad como orden de magnitud.
+    fuente: mackay
+
+trivia:
+  - id: q-arrastre
+    pregunta: A velocidad de ruta, ¿con qué potencia de la velocidad crece la fuerza del aire?
+    opciones:
+      - { texto: Con el cuadrado, correcta: true }
+      - { texto: En proporción directa }
+      - { texto: Con el cubo }
+      - { texto: No depende de la velocidad }
+    explicacion: La fuerza va con v²; la que va con el cubo es la potencia necesaria.
+    dificultad: basico
+    fuente: openstax-arrastre
+    ubicacion: §6.4
+  - id: q-frio
+    pregunta: En las pruebas de laboratorio del DOE a −7 °C, ¿cuánto cayó el alcance promedio de los eléctricos ensayados?
+    opciones:
+      - { texto: Cerca de 40 %, correcta: true }
+      - { texto: Cerca de 5 % }
+      - { texto: Cerca de 75 % }
+      - { texto: No cayó }
+    explicacion: El promedio fue 41 % respecto de 22 °C, con el habitáculo calefaccionado.
+    dificultad: intermedio
+    fuente: doe-frio
+    ubicacion: figura 1
+  - id: q-tasa-c
+    pregunta: 150 kW entrando en una batería de 60 kWh son una tasa de
+    opciones:
+      - { texto: "2,5 C", correcta: true }
+      - { texto: "0,4 C" }
+      - { texto: "90 C" }
+      - { texto: "9000 C" }
+    explicacion: 150 / 60 = 2,5. A ese ritmo constante se llenaría en 0,4 horas.
+    dificultad: intermedio
+    fuente: mackay
+  - id: q-ac
+    pregunta: Un auto admite 7 kW en alterna y lo enchufás a un cargador de pared de 22 kW. ¿A cuánto carga como máximo?
+    opciones:
+      - { texto: A unos 7 kW, correcta: true }
+      - { texto: A 22 kW }
+      - { texto: A 29 kW }
+      - { texto: A 15 kW }
+    explicacion: En alterna convierte el cargador de a bordo, y ese es el tope.
+    dificultad: basico
+    fuente: adac-perdidas
+  - id: q-rapida
+    pregunta: En el ensayo de una F-150 Lightning, ¿qué tramo tardó más?
+    opciones:
+      - { texto: Del 80 al 100 %, correcta: true }
+      - { texto: Del 10 al 50 % }
+      - { texto: Del 50 al 80 % }
+      - { texto: Los tres tardaron parecido }
+    explicacion: Del 10 al 50 tardó unos 15 min, del 50 al 80 unos 18, y del 80 al 100 más de una hora y media.
+    dificultad: intermedio
+    fuente: ngp-estacion
+    ubicacion: tabla 1
+  - id: q-gas
+    pregunta: Si la electricidad sale de gas, ¿qué hay que incluir para compararla con un naftero?
+    opciones:
+      - { texto: Las pérdidas de central, red y carga, correcta: true }
+      - { texto: Solo lo que marca el tablero }
+      - { texto: Solo el precio del kWh }
+      - { texto: Nada, un kWh es un kWh }
+    explicacion: El rendimiento de cada eslabón decide el resultado.
+    dificultad: avanzado
+    fuente: mit-ciclo
+
+problemas:
+  - id: p-tu-viaje
+    enunciado: Elegí un viaje que hagas seguido. Estimá los kWh cada 100 km a tu velocidad con la fórmula de fuerzas, en templado y en frío, y cuántas paradas de carga harían falta con 60 kWh usables si cargás de 10 a 80 %. Anotá qué supusiste.
+    fuente: mackay
+    ubicacion: apéndice A, Cars II
+    url: https://www.withouthotair.com/cA/page_254.shtml
+    dificultad: intermedio
+  - id: p-ficha-medida
+    enunciado: Buscá en el test de ADAC un modelo que te interese. Calculá sus kWh cada 100 km de enchufe (energía por carga completa dividida por el alcance) y la pérdida de carga (contra los kWh útiles), y compará con lo que dice el folleto.
+    fuente: adac-consumo
+    ubicacion: tabla de alcance y energía por carga
+    url: https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/elektroauto/stromverbrauch-elektroautos-adac-test/
+    dificultad: basico

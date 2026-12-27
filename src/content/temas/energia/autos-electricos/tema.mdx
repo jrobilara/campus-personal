@@ -1,0 +1,184 @@
+---
+titulo: "Autos eléctricos: batería, motor y carga"
+area: energia
+orden: 10
+resumen: "Por qué el de 400 km hace 260 en la ruta con frío, cuánto tarda de verdad en cargar en alterna y en continua, y cómo queda contra la nafta con las eficiencias a la vista."
+materias: []
+prerrequisitos:
+  - energia/almacenamiento-de-energia
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: mackay
+    tipo: libro
+    autor: David J. C. MacKay
+    titulo: Sustainable Energy, Without the Hot Air
+    edicion: 1.ª ed., 2008 (versión web libre)
+    editorial: UIT Cambridge
+    ubicacion: "apéndice A, Cars II (potencia, arrastre, rodadura, motores) y cap. 20, Electric vehicles"
+    url: https://www.withouthotair.com/cA/page_254.shtml
+  - id: openstax-arrastre
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs)
+    titulo: University Physics, volumen 1
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§6.4, Drag Force and Terminal Speed"
+    url: https://openstax.org/books/university-physics-volume-1/pages/6-4-drag-force-and-terminal-speed
+  - id: doe-frio
+    tipo: doc-oficial
+    autor: "U.S. Department of Energy, Vehicle Technologies Office (Walsh, Isaac y otros, con Argonne)"
+    titulo: "Impact of Cold Ambient Temperature and Extreme Conditions on Electric Vehicles"
+    edicion: septiembre de 2024
+    ubicacion: "figuras 1, 5, 6 y sección HVAC System Technology"
+    url: https://www.energy.gov/sites/default/files/2024-10/Impact_of_Cold_Ambient_Temperature_on_BEV_Performance_v15_TechEditFinal_12Sep2024__0.pdf
+  - id: adac-consumo
+    tipo: doc-oficial
+    autor: ADAC (club del automóvil de Alemania)
+    titulo: "Test de consumo de autos eléctricos (ADAC Ecotest)"
+    edicion: "consultado en diciembre de 2026"
+    url: https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/elektroauto/stromverbrauch-elektroautos-adac-test/
+  - id: adac-invierno
+    tipo: doc-oficial
+    autor: ADAC
+    titulo: "Test de alcance en invierno a velocidad de autopista"
+    edicion: "consultado en diciembre de 2026"
+    url: https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/elektroauto/e-auto-reichweiten-test-im-winter/
+  - id: adac-perdidas
+    tipo: doc-oficial
+    autor: ADAC
+    titulo: "Pérdidas de carga de los autos eléctricos (mediciones en alterna y continua)"
+    edicion: "consultado en diciembre de 2026"
+    url: https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/ladeverluste-elektroauto-studie/
+  - id: ngp-estacion
+    tipo: doc-oficial
+    autor: "National Renewable Energy Laboratory (Gaxiola Michel, Gadamsetty, Davidson)"
+    titulo: "EVs@Scale NextGen Profiles: Station Impact Analysis 2025"
+    edicion: noviembre de 2025
+    ubicacion: "§3 (límites por estado de carga) y §4 (temperatura)"
+    url: https://www.osti.gov/servlets/purl/3013242
+  - id: ngp-perfiles
+    tipo: doc-oficial
+    autor: "Argonne National Laboratory, NREL e Idaho National Laboratory (Thurston, Wells y otros)"
+    titulo: "EVs@Scale Next-Gen Profiles: EV Profile Capture 2024"
+    edicion: ANL/TAPS-25/2
+    ubicacion: "resumen ejecutivo y tabla 5 (perfiles de 10 a 100 %)"
+    url: https://www.osti.gov/servlets/purl/2572891
+  - id: afdc
+    tipo: doc-oficial
+    autor: Alternative Fuels Data Center (Departamento de Energía de EE.UU.)
+    titulo: "Electric Vehicle Charging Stations"
+    ubicacion: "Charging Equipment (niveles 1, 2 y continua)"
+    url: https://afdc.energy.gov/fuels/electricity-stations
+  - id: mit-ciclo
+    tipo: curso-abierto
+    autor: MIT, curso 16.Unified
+    titulo: "Thermodynamics notes, ciclo combinado"
+    ubicacion: "§8.5, ecuación 8.5 (node67)"
+    url: https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node67.html
+    academica: true
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="400 km en el aviso, 260 en la ruta">
+
+Te ofrecen un eléctrico usado. El aviso dice **400 km de alcance** y la batería deja usar unos **60 kWh** (números ilustrativos). Un sábado de julio lo probás en la ruta: 110 a 120 km/h, frío, calefacción prendida. El tablero marca que vas a llegar a unos **260 km**. ¿La batería está arruinada? ¿El vendedor mintió?
+
+</CasoReal>
+
+<Intuicion>
+
+El alcance es una cuenta simple: la energía que entra en la batería dividida por lo que gastás cada 100 km. Con 60 kWh y 15 kWh cada 100 km salen 400 km. Con 23 kWh cada 100 km, 260. La batería puede estar igual de sana: lo que cambió es el **gasto**.
+
+<Analogia titulo="El balde con agujeros">
+
+La batería es un balde y el aire, las cubiertas y la calefacción son agujeros. La analogía deja de valer en que acá cambian de tamaño con la velocidad y la temperatura.
+
+</Analogia>
+
+A velocidad constante, las ruedas pelean contra dos fuerzas: la **rodadura** (las cubiertas que se deforman), que casi no cambia con la velocidad<Cita f="mackay" loc="apéndice A" />, y el **arrastre del aire** (*drag*), que crece con el **cuadrado** de la velocidad<Cita f="openstax-arrastre" loc="§6.4" />. Mirá esa curva:
+
+<SimFuncion modo="tangente" funcion="cuadratica" x0={2} mostrarSecante={false} rango={[0, 4]} consigna="Tomá x como la velocidad en pasos de 40 km/h: x = 2 son 80 km/h y x = 3 son 120. La altura de la curva es proporcional a la fuerza del aire. Llevá el punto de 2 a 3: ¿cuántas veces creció la fuerza?" />
+
+Pasaste de 4 a 9: con 50 % más de velocidad, el aire empuja **2,25 veces** más. Y como la energía por kilómetro es la fuerza por la distancia, ese aumento va directo al consumo.
+
+Ahora sumale el frío. La calefacción sale de la misma batería (no hay un motor caliente del que aprovechar calor, como en un naftero) y la batería fría entrega menos<Cita f="doe-frio" loc="Introduction y Usable Battery Energy" />. En pruebas de laboratorio con el habitáculo a 22 °C, a −7 °C el alcance de los eléctricos ensayados cayó en promedio **41 %** respecto de 22 °C, contra 10 % en un naftero<Cita f="doe-frio" loc="figura 1" />.
+
+</Intuicion>
+
+<Formal>
+
+### De dónde salen los kWh cada 100 km
+
+<Formula nombre="Fuerza que frena a velocidad constante y en llano" tex="F = \tfrac{1}{2}\,\rho\,C_d A\,v^2 + C_{rr}\,m\,g">
+
+$\rho$ es la densidad del aire, $C_d A$ el área de arrastre (coeficiente por área frontal), $v$ la velocidad en m/s, $C_{rr}$ el coeficiente de rodadura y $m g$ el peso<Cita f="mackay" loc="apéndice A" />.
+
+</Formula>
+
+Para pasar de newtons a consumo: $F$ por 100 000 m da los joules en las ruedas; dividido por 3,6 millones, kWh. Después se divide por el rendimiento de batería a rueda y se suma lo que gasta todo lo demás (calefacción, electrónica) durante las horas que tardás.
+
+Con $C_d A = 0{,}8$ m² y $C_{rr} = 0{,}01$, valores de un auto típico<Cita f="mackay" loc="tablas A.7 y A.8" />, 1700 kg, rendimiento 0,85 y aire a 1,2 kg/m³ (estos tres, supuestos):
+
+| Situación (cuenta propia) | Aire | Rodadura | kWh cada 100 km | Alcance con 60 kWh |
+|---|---|---|---|---|
+| 80 km/h, templado, 0,4 kW de consumos | 237 N | 167 N | 13,7 | 438 km |
+| 120 km/h, templado, 0,4 kW | 533 N | 167 N | 23,2 | 258 km |
+| 110 km/h, frío (aire 1,29), 2,4 kW | 482 N | 167 N | 23,4 | 257 km |
+| 30 km/h, templado, 0,4 kW | 33 N | 167 N | 7,9 | 762 km |
+| 30 km/h, frío, 2,4 kW | 36 N | 167 N | 14,6 | 410 km |
+
+Ahí está el caso: el 400 es creíble para un uso suave y el 260 es lo esperable en ruta con frío, sin ninguna falla. El club alemán ADAC ensayó 25 modelos simulando autopista a 0 °C y en 18 el consumo quedó un 50 % o más arriba del que prometía el folleto<Cita f="adac-invierno" />. Fijate también las dos últimas filas: en ciudad la calefacción casi duplica el gasto, porque estás muchas horas para hacer pocos kilómetros. En las pruebas a −18 °C la pérdida fue mayor en ciclo urbano (hasta 59 %) que en ruta (39 %)<Cita f="doe-frio" loc="figura 5" />.
+
+En las pruebas a −7 y −18 °C, la climatización (con el cuidado térmico de la batería) pidió entre 1,8 y 3,7 kW según el auto; con **bomba de calor** (*heat pump*), en el caso comparado a −7 °C, la climatización pidió 38 % menos<Cita f="doe-frio" loc="HVAC System Technology" />. Preguntá si el usado la tiene.
+
+El consumo **medido** depende del auto. En el ensayo de ADAC, que incluye las pérdidas de carga, los modelos actuales van de 13,4 a 29,7 kWh cada 100 km<Cita f="adac-consumo" />.
+
+### La batería: kWh, kW y tasa C
+
+Los **kWh** dicen cuánto entra y marcan el alcance. Los **kW** dicen qué tan rápido entra o sale y marcan la aceleración y el tiempo de carga. La **tasa C** es la potencia relativa al tamaño: 150 kW en una batería de 60 kWh son 2,5 C. La química, los ciclos y el envejecimiento están en [Almacenar energía](/campus-personal/energia/almacenamiento-de-energia/).
+
+### Motor, inversor y frenado regenerativo
+
+La batería entrega continua; un **inversor** la convierte en la alterna que mueve el motor (por dentro lo ves en [Electrónica de potencia](/campus-personal/electronica/electronica-de-potencia/)). Los motores eléctricos pueden rendir cerca de 90 %, contra un 25 % típico de un motor naftero<Cita f="mackay" loc="apéndice A" />.
+
+Al frenar, el motor trabaja como generador. No devuelve todo: como orden de magnitud, el **frenado regenerativo** (*regenerative braking*) recupera alrededor de la mitad de lo que se perdería en los frenos<Cita f="mackay" loc="apéndice A" />. Y solo actúa sobre la energía que se puede devolver (velocidad y altura): lo que ya se llevaron el aire y las cubiertas no vuelve. Un auto de 1700 kg a 100 km/h tiene 0,18 kWh de energía cinética; recuperar la mitad son 0,09 kWh, unos 600 m de viaje (cuenta propia). Además, la batería no acepta cualquier potencia cuando está muy llena o fría<Cita f="ngp-estacion" loc="§3 y §4" />, así que ahí el frenado regenerativo se achica y completan los frenos comunes (esto último es la lectura habitual de ese límite).
+
+### Cargar: alterna contra continua
+
+En **alterna** (AC) la electrónica que convierte está adentro del auto, el cargador de a bordo; en **continua** (DC) la conversión la hace el puesto de carga<Cita f="adac-perdidas" />. Por eso en alterna manda el cargador del auto. En EE.UU. un equipo de 240 V doméstico suele entregar 7,2 kW, y los puestos de continua llegan a 500 kW, aunque lo que entra depende del auto y de cuánta carga tenga<Cita f="afdc" loc="Charging Equipment" />.
+
+Para pasar de 10 a 80 % en la batería del caso hay que meter 42 kWh (cuenta propia, con rendimientos supuestos):
+
+| Dónde | Potencia | Tiempo aproximado |
+|---|---|---|
+| Toma común | 2,3 kW, rinde 87 % | 21 h |
+| Cargador de pared | 7,4 kW, rinde 93 % | 6,1 h |
+
+En continua no se puede dividir por la potencia del cartel: la curva se cae. En un ensayo de laboratorio, una Ford F-150 Lightning pasó de 10 a 80 % en unos **33 minutos**, y del 80 al 100 % tardó otra hora y media<Cita f="ngp-estacion" loc="§3, tabla 1" />. En 16 vehículos (14 livianos y 2 pesados), más de la mitad del tiempo de carga de 10 a 100 % transcurrió por debajo de 50 kW<Cita f="ngp-perfiles" loc="resumen ejecutivo" />. La razón es que el sistema de gestión de la batería (BMS) baja la potencia a medida que se llena y también si está muy fría o muy caliente<Cita f="ngp-estacion" loc="§3 y §4" />. En viaje conviene cargar hasta cerca de 80 % y seguir.
+
+No todo lo que pagás entra en la batería. ADAC midió entre 5 y 7 % de pérdidas en cargadores de pared de 11 y 22 kW, y entre 13 y 24 % en una toma común<Cita f="adac-perdidas" loc="Studie Teil I" />. Un ejemplo de su ensayo: para llenar los 77,4 kWh útiles de un Ioniq 6 salieron 86,3 kWh de la red, y con 555 km de alcance son 15,5 kWh cada 100 km de enchufe contra 13,9 de batería<Cita f="adac-consumo" />.
+
+<Ojo>
+
+**La batería de alta tensión no se abre**, ni para "ver una celda": hay tensiones que matan y litio que puede incendiarse. Los cables naranjas y las tapas se dejan a un servicio especializado. El **cargador de pared lo instala un electricista matriculado**, con circuito y protecciones propios. No cargues con alargues ni zapatillas, y no uses una toma vieja sin hacerla revisar: el ADAC desaconseja la toma común para uso habitual, entre otras cosas por seguridad<Cita f="adac-perdidas" />. Antes de comprar un usado, pedí un informe del estado de la batería (*state of health*) hecho por un servicio.
+
+</Ojo>
+
+### Contra la nafta, con las eficiencias a la vista
+
+Comparar litros con kWh a secas no sirve: un kWh de electricidad ya pasó por una central. Tomemos lo mismo en las ruedas, **13 kWh cada 100 km** (la fila de 90 km/h templado, sin calefacción), y caminemos hacia atrás.
+
+| Camino eléctrico (cuenta propia) | Energía cada 100 km |
+|---|---|
+| En las ruedas | 13,0 kWh |
+| Del enchufe (auto 0,85 y carga 0,90, supuestos) | 17,0 kWh |
+| En la central (red 0,90, supuesto) | 18,9 kWh |
+| Gas, con turbina sola (40 %) | 47 kWh |
+| Gas, con ciclo combinado (58 %) | 33 kWh |
+
+El 40 y el 58 % son valores representativos de una turbina de gas y de un ciclo combinado<Cita f="mit-ciclo" loc="ec. 8.5" />. Para el naftero, con motor y transmisión en 25 %<Cita f="mackay" loc="apéndice A" />, hacen falta 52 kWh de nafta en el tanque, y unos 61 si sumás lo que cuesta sacarla del pozo y refinarla (0,85, supuesto).
+
+O sea: con gas en el origen el eléctrico gasta menos combustible, entre un 23 y un 46 % menos según la central, pero no "cinco veces menos". Con hidráulica, eólica o solar la cuenta es otra, porque no hay combustible que quemar. Y esto es **energía**, no emisiones ni plata.
+
+</Formal>
