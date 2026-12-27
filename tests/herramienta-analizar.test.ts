@@ -152,7 +152,8 @@ describe('leer un archivo', () => {
       [{ nombre: '=ene; "26"', que: '', fecha: '', dias: null, valor: -1.234, unidad: '' }],
       filas('fecha;que;valor;unidad\n05/01/2026;Luz;3,5;°C'),
     ];
-    for (const datos of casos) expect(filas(A.aCsv(datos))).toEqual(datos);
+    const sinLinea = (v: Record<string, unknown>[]) => v.map(({ linea: _, ...f }) => f);
+    for (const datos of casos) expect(sinLinea(filas(A.aCsv(datos)))).toEqual(sinLinea(datos));
   });
 });
 
@@ -326,8 +327,7 @@ describe('columnas del encabezado (revisión G1)', () => {
     }
   });
   it('una sola columna de texto desconocida, sin «que», es la medición', () => {
-    expect(resumen('Fecha;Ambiente;Valor\n2026-01-01;cocina;24')).toEqual([['', 'cocina', 24]]);
-    expect(resumen('mes;Observaciones;consumo\nene;medidor nuevo;5')).toEqual([['ene', 'medidor nuevo', 5]]);
+    expect(resumen('Fecha;Ambiente;Valor\n2026-01-01;cocina;24\n2026-01-02;cocina;25')).toEqual([['', 'cocina', 24], ['', 'cocina', 25]]);
   });
   it('una primera columna desconocida que no es texto es el nombre', () => {
     expect(resumen('Año;Valor\n2024;310\n2025;290')).toEqual([['2024', '', 310], ['2025', '', 290]]);
@@ -376,7 +376,7 @@ describe('sin fechas para ordenar (revisión M2)', () => {
   });
   it('una fila sin fecha deja el orden del archivo y lo dice', () => {
     const a = A.analizar(filas(`fecha;valor\n${bajada}\n;5`));
-    expect(a.avisos.join(' ')).toContain('No ordené por fecha: la fila 13');
+    expect(a.avisos.join(' ')).toContain('No ordené por fecha: la línea 14 no tiene');
     expect(a.tendencia.estado).toBe('baja');
     expect(a.conclusion.join(' ')).toContain('según el orden del archivo');
   });
@@ -430,5 +430,86 @@ describe('cómo se escribe (menores y capturas)', () => {
     const s = A.series(filas('fecha;que;valor;unidad\n2026-01-01;t;1;°C\n2026-01-02;t;2;ºC\n2026-01-03;t;3;℃\n2026-01-04;t;4;° C'));
     expect(s).toHaveLength(1);
     expect(s[0].titulo).toBe('t (°C)');
+  });
+});
+
+describe('una columna desconocida no siempre es la medición (revisión R1)', () => {
+  const con = (columna: string, valores: string[]) => `fecha;${columna};valor\n${valores.map((v, i) => `2026-01-0${i + 1};${v};${i}`).join('\n')}`;
+  it('lo es si sus valores se repiten', () => {
+    expect(A.series(filas(con('Ambiente', ['cocina', 'living', 'cocina'])))).toHaveLength(2);
+  });
+  it.each([
+    ['Ambiente', ['cocina', 'living', 'patio']],
+    ['hora', ['10 h', '10 h', '11 h']],
+    ['Horas', ['10 h', '10 h', '11 h']],
+    ['Comentario', ['ok', 'ok', 'ok']],
+    ['comentarios', ['ok', 'ok', 'ok']],
+    ['NOTA', ['ok', 'ok', 'ok']],
+    ['Notas', ['ok', 'ok', 'ok']],
+    ['Observación', ['ok', 'ok', 'ok']],
+    ['observaciones', ['ok', 'ok', 'ok']],
+  ])('«%s» con %j no carga y dice qué hacer', (columna, valores) => {
+    const [error] = errores(con(columna, valores));
+    expect(error).toContain(`«${columna}»`);
+    expect(error).toMatch(/[Bb]orrá.*otro nombre/);
+  });
+});
+
+describe('fecha con hora', () => {
+  const dia = (t: string) => A.leerFecha(t);
+  it('cuenta la hora, con espacio o T, con o sin segundos, en los dos formatos', () => {
+    for (const t of ['2026-03-05 14:30', '2026-03-05T14:30', '2026-03-05 14:30:00', '05/03/2026 14:30', '05/03/2026T14:30:00', '2026-03-05T14:30Z', '2026-03-05T14:30:00-03:00']) {
+      expect(dia(t) - dia('2026-03-05'), t).toBeCloseTo(14.5 / 24, 8);
+    }
+    expect(dia('2026-03-05 00:00:36') - dia('2026-03-05')).toBeCloseTo(36 / 86400, 8);
+  });
+  it.each(['2026-03-05 24:00', '2026-03-05 12:60', '2026-03-05 12:00:61', '31/02/2026 10:00'])('%s no existe', (t) => {
+    expect(dia(t)).toBeNull();
+    expect(errores(`fecha;valor\n${t};1`)[0]).toMatch(/no es una fecha/);
+  });
+  it('el encabezado puede ser «fecha», «fecha y hora» o «fecha_hora»', () => {
+    for (const columna of ['Fecha', 'Fecha y hora', 'fecha_hora']) {
+      expect(filas(`${columna},valor\n2026-01-05 14:03,23.45`)[0]).toMatchObject({ fecha: '2026-01-05 14:03', valor: 23.45 });
+    }
+  });
+  it('ordena, mide la pendiente y rotula con la hora', () => {
+    const horas = [7, 0, 1, 2, 3, 4, 5, 6];
+    const a = A.analizar(filas(`fecha;valor\n${horas.map((h) => `2026-01-05 0${h}:00;${h}`).join('\n')}`));
+    expect(a.puntos.map((p: { v: number }) => p.v)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(a.puntos[1].etiqueta).toBe('05/01/2026 01:00');
+    expect(a.conclusion.join(' ')).toContain('sube cerca de 1 por hora');
+  });
+  it('en el eje: la hora sola si es un solo día; si no, día y hora', () => {
+    expect(A.nombresEje(['05/01/2026 01:00', '05/01/2026 02:00'])).toEqual(['01:00', '02:00']);
+    expect(A.nombresEje(['05/01/2026 01:00', '06/01/2026 02:00'])).toEqual(['05/01 01:00', '06/01 02:00']);
+  });
+  it('una sola zona horaria en todo el archivo se ignora; si cambia, dice la línea', () => {
+    expect(filas('fecha;valor\n2026-01-01T10:00-03:00;1\n2026-01-01T11:00-03:00;2\n2026-01-02;3')).toHaveLength(3);
+    expect(filas('fecha;valor\n2026-01-01T10:00Z;1\n2026-01-01T11:00+00:00;2')).toHaveLength(2);
+    for (const otra of ['Z', '-04:00', '']) {
+      expect(errores(`fecha;valor\n2026-01-01T10:00-03:00;1\n2026-01-01T11:00${otra};2`)[0]).toMatch(/^Línea 3: .*zona horaria/);
+    }
+  });
+});
+
+describe('los decimales que traen los datos (revisión R2 y R3)', () => {
+  const serie = (v: number[]) => A.analizar(de(v, { unidad: 'Hz' }));
+  it('de 100 para arriba no se pierden', () => {
+    const a = serie([100.25, 100.26, 100.27]);
+    expect(a.conclusion[0]).toContain('el valor del medio es 100,26 Hz');
+    expect(a.datosDec).toBe(2);
+    expect([100.25, 100.27].map((v) => A.valor(v, a.datosDec))).toEqual(['100,25', '100,27']);
+    expect(A.valor(197.5, 0)).toBe('197,5');
+  });
+  it('las marcas del eje llevan los decimales del paso', () => {
+    for (const [lo, hi] of [[1000.01, 1000.03], [230.01, 230.04], [0.0000001, 0.0000004]]) {
+      const textos = A.textosEje(A.marcasEje(lo, hi));
+      expect(new Set(textos).size, textos.join(' ')).toBe(textos.length);
+    }
+    expect(A.textosEje([1000.01, 1000.015])).toEqual(['1.000,01', '1.000,015']);
+  });
+  it('la línea de la fila sin fecha es la del archivo', () => {
+    const texto = 'fecha;que;valor\n2026-01-01;a;1\n2026-01-02;b;1\n;a;2';
+    expect(A.analizar(A.series(filas(texto))[0].filas).avisos[0]).toContain('la línea 4 no tiene');
   });
 });

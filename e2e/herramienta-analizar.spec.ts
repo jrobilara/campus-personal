@@ -227,3 +227,12 @@ for (const ancho of [360, 1100]) {
     expect(sobra).toBeGreaterThanOrEqual(0);
   });
 }
+
+test('valores grandes muy parecidos: el eje y el resumen no los redondean', async ({ page }) => {
+  await subir(page, 'fecha;que;valor;unidad\n2026-01-01;red;1000,01;Hz\n2026-01-02;red;1000,02;Hz\n2026-01-03;red;1000,03;Hz');
+  await expect(dato(page, 'Mínimo')).toHaveText('1.000,01 Hz');
+  await expect(dato(page, 'Máximo')).toHaveText('1.000,03 Hz');
+  const marcas = await salida(page).locator('svg text:not([text-anchor])').allTextContents();
+  expect(marcas.length).toBeGreaterThan(1);
+  expect(new Set(marcas).size).toBe(marcas.length);
+});

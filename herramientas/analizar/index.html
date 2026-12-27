@@ -116,15 +116,18 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     return miles === undefined ? { valor } : { valor, miles };
   }
 
-  const FORMA_FECHA = /^(\d{4}-\d\d-\d\d|\d\d?\/\d\d?\/(\d\d|\d{4}))$/;
-  /** Número de día (para ordenar y restar) o null si no es una fecha que exista. */
+  /** Fecha y, si tiene, hora (con segundos y zona opcionales). */
+  const FORMA_FECHA = /^(\d{4}-\d\d-\d\d|\d\d?\/\d\d?\/(?:\d\d|\d{4}))(?:[ T](\d\d?):(\d\d)(?::(\d\d))?(Z|[+-]\d\d:\d\d)?)?$/;
+  /** Número de día, con la hora como fracción (para ordenar y restar), o null si no existe. La zona no cuenta. */
   function leerFecha(texto) {
-    const t = texto.trim();
-    if (!FORMA_FECHA.test(t)) return null;
-    const p = t.includes('-') ? t.split('-') : t.split('/').reverse();
+    const forma = texto.trim().match(FORMA_FECHA);
+    if (!forma) return null;
+    const [, fecha, hora = 0, minuto = 0, segundo = 0] = forma;
+    const p = fecha.includes('-') ? fecha.split('-') : fecha.split('/').reverse();
     const [a, m, d] = p.map((x, i) => Number(i === 0 && x.length === 2 ? `20${x}` : x));
     const f = new Date(Date.UTC(a, m - 1, d));
-    return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d ? f.getTime() / 86400000 : null;
+    const existe = f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d && hora < 24 && minuto < 60 && segundo < 60;
+    return existe ? (f.getTime() / 1000 + hora * 3600 + minuto * 60 + Number(segundo)) / 86400 : null;
   }
 
   /** De bytes a texto: UTF-8 y, si no valida, windows-1252. */
@@ -165,7 +168,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
   }
 
   const COLUMNAS = {
-    fecha: 'fecha', 'fecha de lectura': 'fecha',
+    fecha: 'fecha', 'fecha y hora': 'fecha', fecha_hora: 'fecha', 'fecha de lectura': 'fecha',
     que: 'que', medicion: 'que', medida: 'que', magnitud: 'que', sensor: 'que',
     nombre: 'nombre', mes: 'nombre', periodo: 'nombre', factura: 'nombre',
     dias: 'dias', 'dias del periodo': 'dias', 'dias facturados': 'dias',
@@ -173,6 +176,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     unidad: 'unidad',
   };
   const ROTULOS = { fecha: 'fecha', que: 'medición', nombre: 'nombre', dias: 'días', valor: 'valor', unidad: 'unidad' };
+  const NO_ES_MEDICION = /^(horas?|comentarios?|notas?|observacion(es)?)$/;
   const esTexto = (c) => c !== '' && !leerNumero(c) && !FORMA_FECHA.test(c);
 
   /** Qué es cada columna del encabezado. Ninguna que traiga datos se descarta: o se sabe qué es, o es un error. */
@@ -188,13 +192,16 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     if (sobra < 0 && desconocidas.length) {
       const [i] = desconocidas;
       const sola = desconocidas.length === 1 && celdas[i] !== '';
-      if (sola && !columnas.includes('que') && datos.every((d) => esTexto(d.celdas[i] ?? ''))) columnas[i] = 'que';
+      const valores = datos.map((d) => d.celdas[i] ?? '');
+      // una medición se repite; un comentario o una hora, aunque se repitan, no lo son
+      const medicion = valores.every(esTexto) && new Set(valores).size < valores.length && !NO_ES_MEDICION.test(titulos[i]);
+      if (sola && !columnas.includes('que') && medicion) columnas[i] = 'que';
       else if (sola && i === 0 && !columnas.includes('nombre') && !datos.some((d) => esTexto(d.celdas[i] ?? ''))) columnas[i] = 'nombre';
       else sobra = i;
     }
     if (sobra >= 0) {
       const cual = celdas[sobra] ? `la columna «${celdas[sobra]}»` : `la columna sin nombre (la ${sobra + 1}.ª)`;
-      return { error: `no sé qué hacer con ${cual}. Entiendo: fecha, que (o medición, sensor), nombre (o mes, período), días, valor (o consumo, kWh) y unidad, una vez cada una. No cargué nada` };
+      return { error: `no sé qué hacer con ${cual}. Entiendo: fecha, que (o medición, sensor), nombre (o mes, período), días, valor (o consumo, kWh) y unidad, una vez cada una. Borrá esa columna o ponele otro nombre. No cargué nada` };
     }
     if (!columnas.includes('valor')) return { error: 'el encabezado no tiene una columna «valor»' };
     const unidadKwh = !columnas.includes('unidad') && titulos.some((t) => t === 'kwh' || t.startsWith('consumo'));
@@ -233,7 +240,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     }
 
     const errores = [], filas = [], dudosas = [];
-    let hayComaDecimal = false, sinEncabezado = null;
+    let hayComaDecimal = false, sinEncabezado = null, zonaDelArchivo;
     for (const { linea, celdas } of registros) {
       const mal = (mensaje) => errores.push(`Línea ${linea}: ${mensaje}.`);
       // las columnas vacías de más que deja una planilla
@@ -253,11 +260,17 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
       const fecha = c.fecha || fechaEnNombre;
       if (c.valor === '') mal('falta el valor');
       else if (!num) mal(`«${c.valor}» no es un número`);
-      else if (fecha && leerFecha(fecha) === null) mal(`«${fecha}» no es una fecha que exista (va como 2026-03-05 o 05/03/2026)`);
+      else if (fecha && leerFecha(fecha) === null) mal(`«${fecha}» no es una fecha que exista (va como 2026-03-05 o 05/03/2026, con la hora si querés: 14:30)`);
       else if (Number.isNaN(dias)) mal(`«${c.dias}» no es una cantidad de días (un entero mayor que 0)`);
       else if (orden.includes('nombre') && !c.nombre && !c.fecha) mal('falta el nombre');
       else {
-        const fila = { nombre: c.nombre, que: c.que, fecha: c.fecha, dias, valor: num.valor, unidad: c.unidad };
+        // las horas solo se pueden comparar si están todas en la misma zona
+        const [, , hora, , , zona = ''] = fecha.match(FORMA_FECHA) ?? [];
+        if (hora !== undefined) {
+          zonaDelArchivo ??= zona.replace('Z', '+00:00');
+          if (zonaDelArchivo !== zona.replace('Z', '+00:00')) { mal(`«${fecha}» tiene otra zona horaria que las anteriores: dejá la misma en todo el archivo, o ninguna`); continue; }
+        }
+        const fila = { nombre: c.nombre, que: c.que, fecha: c.fecha, dias, valor: num.valor, unidad: c.unidad, linea };
         if (num.miles !== undefined) dudosas.push([fila, num.miles]);
         else if (/,\d+$/.test(c.valor)) hayComaDecimal = true;
         filas.push(fila);
@@ -367,12 +380,28 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
 
   const ES_TEMPERATURA = /^(°[cfk]|grados.*|celsius|fahrenheit|kelvin)$/i;
   const ES_CONSUMO = /^(wh|kwh|mwh|m3|m³)$/i;
-  const fechaCorta = (dia) => new Date(dia * 86400000).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+  /** La fecha de una fila como se muestra: dd/mm/aaaa y, si la trae, la hora. */
+  function fechaCorta(texto) {
+    const [a, m, d, h, min, s] = new Date(Math.round(leerFecha(texto) * 86400) * 1000).toISOString().split(/[-T:.]/);
+    if (texto.trim().match(FORMA_FECHA)[2] === undefined) return `${d}/${m}/${a}`;
+    return `${d}/${m}/${a} ${h}:${min}${s === '00' ? '' : `:${s}`}`;
+  }
   const lista = (v) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} y ${v.at(-1)}` : v[0]);
 
-  const decimalesDe = (v) => (String(v).includes('e-') ? 6 : (String(v).split('.')[1] ?? '').length);
+  const decimalesDe = (v) => {
+    const [cifras, exponente = 0] = String(v).split('e');
+    return Math.min(12, Math.max(0, (cifras.split('.')[1] ?? '').length - exponente));
+  };
   /** Con a lo sumo `d` decimales (los valores muy chicos, con sus cifras). */
   const hasta = (v, d) => (v !== 0 && Math.abs(v) < 10 ** -d ? n(v) : v.toLocaleString('es-AR', { maximumFractionDigits: d }));
+
+  /** Un dato (o mínimo, mediana, máximo): no pierde los decimales que traen los datos. */
+  const valor = (v, datos) => hasta(v, Math.max(datos, Math.abs(v) >= 100 ? 1 : 2));
+  /** Cada marca, con los decimales que pide el paso del eje. */
+  const textosEje = (marcas) => {
+    const d = Math.max(...marcas.map(decimalesDe));
+    return marcas.map((v) => v.toLocaleString('es-AR', { maximumFractionDigits: d }));
+  };
 
   /** Marcas del eje: números redondos (1, 2, 2,5 o 5 por potencia de diez) que abarcan de `lo` a `hi`. */
   function marcasEje(lo, hi) {
@@ -383,13 +412,16 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     return Array.from({ length: hastaMarca - desde + 1 }, (_, i) => Number(((desde + i) * paso).toPrecision(12)));
   }
 
+  const CON_HORA = /^\d\d\/\d\d\/\d{4} \d\d:\d\d/;
   /** Nombres cortos para el eje. Si los largos empiezan igual, se muestra lo que los distingue. */
   function nombresEje(etiquetas) {
+    const unDia = etiquetas.every((e) => CON_HORA.test(e) && e.startsWith(etiquetas[0].slice(0, 10)));
     let comun = etiquetas[0] ?? '';
     for (const e of etiquetas) while (!e.startsWith(comun)) comun = comun.slice(0, -1);
     comun = etiquetas.length > 1 ? comun.slice(0, comun.lastIndexOf(' ') + 1) : '';
     return etiquetas.map((e) => {
       if (/^\d\d\/\d\d\/\d{4}$/.test(e)) return e.slice(0, 6) + e.slice(8);
+      if (CON_HORA.test(e)) return unDia ? e.slice(11) : e.slice(0, 5) + e.slice(10);
       if (e.length <= 10) return e;
       if (comun.length < 4) return `${e.slice(0, 9)}…`;
       return `…${e.slice(comun.length).slice(-9)}`;
@@ -406,7 +438,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     const dia = (f) => leerFecha(f.fecha || f.nombre);
     const conFechas = filas.length > 0 && filas.every((f) => dia(f) !== null);
     const puntos = filas.map((f, i) => ({
-      etiqueta: f.nombre || (f.fecha ? fechaCorta(leerFecha(f.fecha)) : `dato ${i + 1}`),
+      etiqueta: f.nombre || (f.fecha ? fechaCorta(f.fecha) : `dato ${i + 1}`),
       v: porDia ? f.valor / f.dias : f.valor,
       t: conFechas ? dia(f) : i,
       raro: false,
@@ -416,16 +448,17 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     if (!conFechas && deArchivo) {
       const i = filas.findIndex((f) => dia(f) === null);
       avisos.push(filas.some((f) => dia(f) !== null)
-        ? `No ordené por fecha: la fila ${i + 1} («${puntos[i].etiqueta}») no tiene una fecha que entienda. Uso el orden del archivo.`
+        ? `No ordené por fecha: ${filas[i].linea ? `la línea ${filas[i].linea}` : `la fila «${puntos[i].etiqueta}»`} no tiene una fecha que entienda. Uso el orden del archivo.`
         : 'No hay fechas que entienda (van como 2026-03-05 o 05/03/2026). Uso el orden del archivo.');
     }
     if (conDias > 0 && !porDia) avisos.push('Solo algunas filas traen los días del período: analizo el total de cada una, así que períodos de distinto largo no se comparan bien.');
     if (porDia) avisos.push('Todas las filas traen los días del período: analizo el consumo por día.');
 
     const v = puntos.map((p) => p.v), largo = v.length;
-    const con = (x) => `${n(x)} ${unidad}`.trim();
+    const datosDec = filas.reduce((d, f) => Math.max(d, decimalesDe(f.valor)), porDia ? 1 : 0);
+    const con = (x) => `${valor(x, datosDec)} ${unidad}`.trim();
     // promedio, desvío y umbral: a lo sumo un decimal más que los datos
-    const decimales = Math.min(6, filas.reduce((d, f) => Math.max(d, decimalesDe(f.valor)), porDia ? 1 : 0) + 1);
+    const decimales = datosDec + 1;
     const fino = (x) => `${hasta(x, decimales)} ${unidad}`.trim();
     const promedio = v.reduce((a, b) => a + b, 0) / largo;
     const med = largo ? mediana(v) : 0;
@@ -454,9 +487,9 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
 
     const tend = tendencia(puntos.map((p) => p.t), v);
     const lapso = conFechas ? puntos.at(-1).t - puntos[0].t : 0;
-    const [paso, cada] = !conFechas ? [1, 'de un dato al siguiente'] : lapso < 60 ? [1, 'por día'] : lapso < 1100 ? [30.44, 'por mes'] : [365.25, 'por año'];
+    const [paso, cada] = !conFechas ? [1, 'de un dato al siguiente'] : lapso < 2 ? [1 / 24, 'por hora'] : lapso < 60 ? [1, 'por día'] : lapso < 1100 ? [30.44, 'por mes'] : [365.25, 'por año'];
     const porPaso = Math.abs(tend.pendiente) * paso;
-    const cambio = porPaso ? ` ${n(porPaso) === '1' ? 'cerca de' : 'unos'} ${con(porPaso)} ${cada}` : '';
+    const cambio = porPaso ? ` ${valor(porPaso, datosDec) === '1' ? 'cerca de' : 'unos'} ${con(porPaso)} ${cada}` : '';
     const segun = conFechas ? '' : `, según el orden ${deArchivo ? 'del archivo' : 'en que están cargados'}`;
 
     const conclusion = [largo === 1 ? `Hay un solo dato: ${con(med)}.` : `En ${largo.toLocaleString('es-AR')} datos, el valor del medio es ${con(med)} y el promedio, ${fino(promedio)}.`];
@@ -481,7 +514,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     if (largo < 8) noConcluir.push('Mucho, en general: son pocos datos.');
     if (!consumo) noConcluir.push('Diferencias más chicas que el margen de error del instrumento con el que mediste.');
 
-    return { unidad, decimales, consumo, porDia, conFechas, puntos, avisos, resumen, raros, tendencia: tend, conclusion, noConcluir };
+    return { unidad, decimales, datosDec, consumo, porDia, conFechas, puntos, avisos, resumen, raros, tendencia: tend, conclusion, noConcluir };
   }
 
   /** Panel y batería. Recibe lo escrito en los campos. */
@@ -499,7 +532,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     return { E, H, D, factor, panel: E / (H * 0.7), bateria: (E * D) / (factor * 0.9) };
   }
 
-  globalThis.Analizar = { n, hasta, marcasEje, nombresEje, leerNumero, leerFecha, decodificar, leerArchivo, series, aCsv, mediana, theilSen, mannKendall, tendencia, analizar, panel, TOPE_BYTES };
+  globalThis.Analizar = { n, hasta, valor, decimalesDe, textosEje, marcasEje, nombresEje, leerNumero, leerFecha, decodificar, leerArchivo, series, aCsv, mediana, theilSen, mannKendall, tendencia, analizar, panel, TOPE_BYTES };
 })();
 </script>
 
@@ -536,7 +569,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     const W = Math.max(240, caja.clientWidth), H = 240, arriba = 22, abajo = 26;
     const eje = A.marcasEje(consumo ? Math.min(0, resumen.min) : resumen.min, consumo ? Math.max(0, resumen.max) : resumen.max);
     const lo = eje[0], hi = eje.at(-1);
-    const marcas = eje.map(n);
+    const marcas = A.textosEje(eje);
     const izq = Math.max(...marcas.map((m) => m.length)) * 7.5 + 8;
     const ancho = W - izq - 8, paso = ancho / largo;
     // las mediciones con fecha van a escala del tiempo; las barras, parejas
@@ -546,13 +579,13 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
     const y = (v) => arriba + ((hi - v) / (hi - lo)) * (H - arriba - abajo);
 
     const raros = a.raros.lista.length;
-    const alt = `${consumo ? 'Barras' : 'Puntos unidos'}: ${largo} datos${unidad ? ` en ${unidad}` : ''}, entre ${n(resumen.min)} y ${n(resumen.max)}, mediana ${n(resumen.mediana)}${raros ? `, ${raros === 1 ? '1 valor raro' : `${raros} valores raros`}` : ''}.`;
+    const alt = `${consumo ? 'Barras' : 'Puntos unidos'}: ${largo} datos${unidad ? ` en ${unidad}` : ''}, entre ${A.valor(resumen.min, a.datosDec)} y ${A.valor(resumen.max, a.datosDec)}, mediana ${A.valor(resumen.mediana, a.datosDec)}${raros ? `, ${raros === 1 ? '1 valor raro' : `${raros} valores raros`}` : ''}.`;
     const dibujo = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': alt });
     eje.forEach((v, k) => dibujo.append(
       s('line', { x1: izq, x2: W - 8, y1: y(v), y2: y(v), style: 'stroke:var(--linea)' }),
       s('text', { x: 0, y: y(v) + 4 }, marcas[k]),
     ));
-    const titulo = (p) => s('title', {}, `${p.etiqueta}: ${n(p.v)} ${unidad}${p.raro ? ' (raro)' : ''}`);
+    const titulo = (p) => s('title', {}, `${p.etiqueta}: ${A.valor(p.v, a.datosDec)} ${unidad}${p.raro ? ' (raro)' : ''}`);
     const color = (p) => (p.raro ? 'var(--aviso)' : 'var(--color-area)');
 
     if (consumo && paso >= 3) puntos.forEach((p, i) => dibujo.append(s('rect', {
@@ -618,7 +651,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
       salida.replaceChildren(h('p', { class: 'nota' }, 'No hay datos. Cargá un mes o un archivo.'));
       return;
     }
-    const a = A.analizar(elegida.filas, { deArchivo: archivo !== '' }), r = a.resumen, u = a.unidad, con = (x) => `${n(x)} ${u}`.trim();
+    const a = A.analizar(elegida.filas, { deArchivo: archivo !== '' }), r = a.resumen, u = a.unidad, con = (x) => `${A.valor(x, a.datosDec)} ${u}`.trim();
     const fino = (x) => `${A.hasta(x, a.decimales)} ${u}`.trim();
     const caja = h('div'), leyenda = h('p', { class: 'chico suave' });
     salida.replaceChildren(
@@ -659,7 +692,7 @@ svg text{fill:var(--tinta);font:13px var(--f-texto)}
         cambio(`Borré ${nombre}.`);
         ($('#d-lista').querySelectorAll('button')[Math.min(i, filas.length - 1)] ?? $('#f-mes')).focus();
       };
-      return h('li', {}, h('span', {}, `${nombre}: ${n(f.valor)} ${f.unidad}${f.dias === null ? '' : ` en ${f.dias === 1 ? '1 día' : `${f.dias} días`}`}`), boton);
+      return h('li', {}, h('span', {}, `${nombre}: ${A.valor(f.valor, A.decimalesDe(f.valor))} ${f.unidad}${f.dias === null ? '' : ` en ${f.dias === 1 ? '1 día' : `${f.dias} días`}`}`), boton);
     }));
   }
 
