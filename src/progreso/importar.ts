@@ -12,6 +12,8 @@ export const CLAVE_DESAFIO = 'campus:desafio';
 export const CLAVE_SIMULACRO = 'campus:simulacro';
 /** localStorage del borrador de "Inventá tu proyecto". */
 export const CLAVE_INVENTAR = 'campus:inventar';
+/** localStorage de las ideas de problemas a medio escribir: un mapa slug → texto. */
+export const CLAVE_PROBLEMAS_BORRADORES = 'campus:problemas-borradores';
 /** Copia del progreso guardado cuando no pasó el esquema, hecha antes de pisarlo con una escritura nueva. */
 export const CLAVE_PROGRESO_DANADO = 'campus:progreso-danado';
 export const CLAVE_ANTES = 'campus:progreso-antes-de-importar';
@@ -152,11 +154,15 @@ export async function deshacerImportacion(almacen: Almacen): Promise<boolean> {
 }
 /** Borra también v1: si quedara, el progreso viejo reaparecería al recargar. */
 export async function reiniciarProgreso(almacen: Almacen): Promise<void> {
+  // lo que escribió una versión más nueva no se puede leer acá, así que tampoco se borra
+  const actual = interpretarProgreso(await leerCrudo(almacen));
+  if (actual.estado === 'futuro') throw new ErrorVersionFutura(actual.version);
   // v1 primero: si algo falla a mitad, queda lo nuevo y no reaparece lo viejo
   for (const c of [CLAVE_PROGRESO_V1, CLAVE_PROGRESO, CLAVE_ANTES, CLAVE_PROGRESO_DANADO]) await almacen.borrar(c);
   try {
     globalThis.localStorage?.removeItem(CLAVE_DESAFIO);
     globalThis.localStorage?.removeItem(CLAVE_INVENTAR);
+    globalThis.localStorage?.removeItem(CLAVE_PROBLEMAS_BORRADORES);
     globalThis.sessionStorage?.removeItem(CLAVE_SIMULACRO);
   } catch { /* almacenamiento bloqueado: no hay nada que borrar */ }
 }

@@ -167,16 +167,19 @@ export const marcarIdea = (p: Progreso, slug: string, indice: number, noEstaba: 
     e.ideas[indice] && e.ideas[indice].noEstaba !== noEstaba ? { ideas: e.ideas.map((x, i) => (i === indice ? { ...x, noEstaba } : x)) } : null,
   );
 
+/** Volver a trabajarlo lo saca de la pausa; resuelto sigue resuelto. */
+const retomar = (e: EstadoProblema) => (e.estado === 'pausa' ? { estado: 'abierto' as const } : null);
+
 /** `numero` es cuántas pistas quedan a la vista (1 para la primera): pedir la misma desde dos pestañas cuenta una. */
 export const pedirPista = (p: Progreso, slug: string, numero: number, ahora: Date): Progreso =>
-  cambiarProblema(p, slug, ahora, (e) => (numero > e.pistas ? { pistas: numero } : null));
+  cambiarProblema(p, slug, ahora, (e) => (numero > e.pistas ? { pistas: numero, ...retomar(e) } : retomar(e)));
 
 /** Resuelto es el final: no vuelve a pausa. */
 export const pausarProblema = (p: Progreso, slug: string, ahora: Date): Progreso =>
   cambiarProblema(p, slug, ahora, (e) => (e.estado === 'abierto' ? { estado: 'pausa' } : null));
 
 export const verSalidas = (p: Progreso, slug: string, ahora: Date): Progreso =>
-  cambiarProblema(p, slug, ahora, (e) => (e.vioSalidas ? null : { vioSalidas: true }));
+  cambiarProblema(p, slug, ahora, (e) => (e.vioSalidas ? retomar(e) : { vioSalidas: true, ...retomar(e) }));
 
 export function resolverProblema(p: Progreso, slug: string, ahora: Date): Progreso {
   const q = cambiarProblema(p, slug, ahora, (e) => (e.estado === 'resuelto' ? null : { estado: 'resuelto' }));

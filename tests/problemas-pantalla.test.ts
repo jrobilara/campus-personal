@@ -1,8 +1,12 @@
 // Lo puro de las pantallas de problemas (CONTRATO-V3 §4).
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  estadoDe, filtrarProblemas, ordenarProblemas, pistasALaVista, tieneIdea, textoMarcadas, tituloSalidas, problemasDelTema,
+  estadoDe, filtrarProblemas, guardarBorradorIdea, leerBorradorIdea, ordenarProblemas, pistasALaVista, tieneIdea, textoMarcadas, tituloSalidas, problemasDelTema,
 } from '../src/lib/problemas';
+import { anotarIdea, pausarProblema, pedirPista, verSalidas, resolverProblema } from '../src/progreso/acciones';
+import { progresoVacio, VERSION_ACTUAL } from '../src/progreso/esquema';
+import { almacenEnMemoria, CLAVE_PROBLEMAS_BORRADORES, CLAVE_PROGRESO, reiniciarProgreso } from '../src/progreso/importar';
+import { ErrorVersionFutura } from '../src/progreso/migrar';
 
 const est = (cambios: Partial<Parameters<typeof estadoDe>[0] & object> = {}) =>
   ({ ideas: [], pistas: 0, vioSalidas: false, estado: 'abierto' as const, actualizadoEn: '2026-12-27T00:00:00.000Z', ...cambios });
@@ -72,5 +76,64 @@ describe('textos', () => {
     const ps = [{ id: 'x', data: { temas: ['a/b', 'c/d'] } }, { id: 'y', data: { temas: ['c/d'] } }];
     expect(problemasDelTema(ps, 'a/b').map((p) => p.id)).toEqual(['x']);
     expect(problemasDelTema(ps, 'z/z')).toEqual([]);
+  });
+});
+
+describe('retomar un problema en pausa', () => {
+  const AHORA = new Date('2026-12-27T12:00:00.000Z');
+  const enPausa = () => pausarProblema(pedirPista(anotarIdea(progresoVacio(), 'x', 'hielo', AHORA), 'x', 1, AHORA), 'x', AHORA);
+  const estado = (p: ReturnType<typeof enPausa>) => p.problemas.x!.estado;
+  it('pedir una pista o ver las salidas lo retoma', () => {
+    expect(estado(enPausa())).toBe('pausa');
+    expect(estado(pedirPista(enPausa(), 'x', 2, AHORA))).toBe('abierto');
+    expect(estado(verSalidas(enPausa(), 'x', AHORA))).toBe('abierto');
+    // también si las salidas ya se habían visto antes de la pausa
+    expect(estado(verSalidas(pausarProblema(verSalidas(enPausa(), 'x', AHORA), 'x', AHORA), 'x', AHORA))).toBe('abierto');
+  });
+  it('uno resuelto sigue resuelto', () => {
+    const r = resolverProblema(enPausa(), 'x', AHORA);
+    expect(estado(verSalidas(pedirPista(r, 'x', 3, AHORA), 'x', AHORA))).toBe('resuelto');
+  });
+});
+
+describe('borradores de ideas y reinicio', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const conLocalStorage = () => {
+    const m = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
+    return m;
+  };
+  it('se guardan por problema y lo vacío se borra', () => {
+    const m = conLocalStorage();
+    guardarBorradorIdea('a', 'media idea');
+    guardarBorradorIdea('b', 'otra');
+    expect(leerBorradorIdea('a')).toBe('media idea');
+    guardarBorradorIdea('a', '  ');
+    expect(leerBorradorIdea('a')).toBe('');
+    expect(leerBorradorIdea('b')).toBe('otra');
+    guardarBorradorIdea('b', '');
+    expect(m.size).toBe(0);
+  });
+  it('sin almacenamiento o con basura no rompe', () => {
+    expect(leerBorradorIdea('a')).toBe('');
+    const m = conLocalStorage();
+    m.set(CLAVE_PROBLEMAS_BORRADORES, '{roto');
+    expect(leerBorradorIdea('a')).toBe('');
+  });
+  it('reiniciar el progreso borra también los borradores', async () => {
+    conLocalStorage();
+    guardarBorradorIdea('a', 'media idea');
+    await reiniciarProgreso(almacenEnMemoria({ [CLAVE_PROGRESO]: progresoVacio() }));
+    expect(leerBorradorIdea('a')).toBe('');
+  });
+  it('un progreso de una versión más nueva no se borra: avisa que hay que recargar', async () => {
+    conLocalStorage();
+    guardarBorradorIdea('a', 'media idea');
+    const futuro = { ...progresoVacio(), version: VERSION_ACTUAL + 1 };
+    const almacen = almacenEnMemoria({ [CLAVE_PROGRESO]: futuro });
+    await expect(reiniciarProgreso(almacen)).rejects.toThrow(ErrorVersionFutura);
+    await expect(reiniciarProgreso(almacen)).rejects.toThrow(/Recargá/);
+    expect(almacen.datos.get(CLAVE_PROGRESO)).toEqual(futuro);
+    expect(leerBorradorIdea('a')).toBe('media idea');
   });
 });
