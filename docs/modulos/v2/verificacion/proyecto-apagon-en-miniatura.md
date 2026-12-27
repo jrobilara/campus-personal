@@ -45,8 +45,17 @@ La tabla y el texto de arriba describen la versión anterior; el estado de cada 
 | H4 fusibles | cerrado | diff de `s-limites` |
 | Salida publicada | coincide | extraje el código del YAML nuevo y lo corrí: idéntica (el cambio en el código son comentarios quitados) |
 
-## Hallazgos nuevos (abiertos)
+## Hallazgos de la segunda vuelta
 
 **N1 (medio): igual que N1 del tema, falta avisar a los demás y no tocar lo que el cable toca.** **Corrección** en «Cable caído, 1»: «…quedate lejos y no dejes que nadie se acerque; tampoco toques nada que el cable esté tocando (alambrado, charco, auto).» Ajustar el resto de la línea para no pasar los 240 caracteres.
 
-Estado del tema: CON HALLAZGOS · 1 abiertos
+
+## Vuelta de cierre (2026-12-27, sobre `90cac59`)
+
+| Hallazgo de la segunda vuelta | Estado | Cómo lo comprobé |
+|---|---|---|
+| N1 avisar a los demás | cerrado | 7 líneas de cable iguales en contenido al recuadro; 8 de 8 en `seguridad`, la más larga 221 de 240; código extraído y corrido, salida idéntica |
+
+No abrí hallazgos nuevos.
+
+Estado del tema: APROBADO · 0 abiertos

@@ -50,7 +50,7 @@ La tabla y el texto de arriba describen la versión anterior; el estado de cada 
 | Salida publicada | coincide | `inventar.py` (lento, rápido, corrido) y `analizar.py` extraídos del YAML: idéntica |
 | Límites del esquema | dentro | 14 pasos, detalle máximo 1153 caracteres, resumen 188 |
 
-## Hallazgos nuevos (abiertos)
+## Hallazgos de la segunda vuelta
 
 **N1 (medio): todavía hay un registro tibio sin aviso, y el paso de registro no coincide del todo con `heladera-sin-luz`.** Mi serie corrida 1,5 °C da media 4,00 y 48 % sobre 4 °C (unas 2,4 horas sumadas en 5) y no imprime aviso; el umbral de «media > 4 o más de la mitad» lo propuse yo y quedó flojo. **Corrección:** `if m > 4 or fr > 0.5 or fr * (filas[-1][0] - filas[0][0]) >= 7200:` (lo probé: avisa en esa serie y la salida publicada no cambia). Y en `s-registrar`, reemplazar «no des por buena la comida delicada ante cualquier duda» por «si aparece el aviso, aplicá la regla de la comida: ante la duda, se tira», y decir ahí que las 2 horas pueden ser sumadas.
 
@@ -64,4 +64,17 @@ La tabla y el texto de arriba describen la versión anterior; el estado de cada 
 
 **Lo seguí como si lo armara, sin hardware:** reglas, armado, `medir.py`, análisis, datos inventados, burlete, medidor, registro, aperturas y cierre. Las comparaciones de 24 h repetidas llevan varios días de espera.
 
-Estado del tema: CON HALLAZGOS · 5 abiertos
+
+## Vuelta de cierre (2026-12-27, sobre `90cac59`)
+
+| Hallazgo de la segunda vuelta | Estado | Cómo lo comprobé |
+|---|---|---|
+| N1 umbral y `s-registrar` | cerrado | mi serie de media 4,00 y 48 % ahora avisa; la normal (2,50 y 0 %) no; lento, rápido y corrido, extraídos del YAML, dan la salida publicada; `s-registrar` y el código dicen la misma regla |
+| N2 recuperación según el ciclo | cerrado | diff de `s-aperturas` |
+| N3 medidor optativo | cerrado | diff de materiales, pasos, resumen y `listoCuando` |
+| N4 uniones | cerrado | diff de `s-burlete` |
+| N5 multímetro | cerrado | diff de la nota |
+
+No abrí hallazgos nuevos.
+
+Estado del tema: APROBADO · 0 abiertos

@@ -63,10 +63,20 @@ La tabla y el texto de arriba describen la versión anterior; el estado de cada 
 | H7 ubicación | cerrado | diff contra el texto de Utah |
 | H8 estimaciones | cerrado | diff |
 
-## Hallazgos nuevos (abiertos)
+## Hallazgos de la segunda vuelta
 
 **N1 (medio): al reescribir el recuadro se perdió avisar a los demás.** La versión anterior decía «no dejes que otros se acerquen» y «no toques nada que lo esté tocando: un alambrado, un charco, un auto»; la nueva no dice ninguna de las dos. Quien lee con el cable adelante puede quedarse lejos y dejar que un vecino se acerque al auto. **Corrección** en el punto 1: «Quedate lejos y no dejes que nadie se acerque. Tampoco toques nada que el cable esté tocando: un alambrado, un charco, un auto.» Lo de avisar a otros y no acercarse al auto está en la página de CDC en castellano ya citada; lo del alambrado y el charco es oficio. Igual en el apagón.
 
 **N2 (menor): la página de CDC en castellano contradice el punto 5 y el texto no lo dice.** Manda seguir manejando para alejarse del cable (leído); ESA también admite salir manejando si se puede sin riesgo; NWS manda quedarse. **Decisión:** citarla así confunde un poco a quien abra la fuente. No la sacaría: sirve para lo que coincide (no tocar y avisar a otros). **Corrección:** en la fuente `cdc-electricidad`, `ubicacion: "no tocar el cable y avisar a otros; sobre el auto no la seguimos: el recuadro indica quedarse adentro (NWS)"`. Y en el punto 4 las citas cubren solo el teléfono del ente: sumar `nws-cables` (911) y `cdc-electricidad` (distribuidora). En el 6, agregar «hasta quedar tan lejos como en el punto 1».
 
-Estado del tema: CON HALLAZGOS · 2 abiertos
+
+## Vuelta de cierre (2026-12-27, sobre `90cac59`)
+
+| Hallazgo de la segunda vuelta | Estado | Cómo lo comprobé |
+|---|---|---|
+| N1 avisar a los demás | cerrado | leí los 7 puntos de corrido: alejarse y alejar, cuánto, con tensión, no tocar, llamar, auto, fuego; dicen lo mismo que el apagón |
+| N2 citas y CDC | cerrado | diff: `ubicacion` dice qué no se sigue, citas en el punto 5 y referencia al punto 2 en el 7 |
+
+No abrí hallazgos nuevos.
+
+Estado del tema: APROBADO · 0 abiertos

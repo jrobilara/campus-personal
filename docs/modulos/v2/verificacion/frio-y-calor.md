@@ -61,10 +61,20 @@ La tabla y el texto de arriba describen la versión anterior; el estado de cada 
 | H5 inverter | cerrado | diff, rotulado como oficio; `t-18` ajustada |
 | H6 trivia | cerrado | diff |
 
-## Hallazgos nuevos (abiertos)
+## Hallazgos de la segunda vuelta
 
 **N1 (menor): el COP de calor queda citado a una página que no lo define.** La oración «El COP es lo que sacás sobre lo que pagás» y sus dos fórmulas citan solo `mit-ciclo`; node25 define el de frío (calor sacado sobre trabajo), no Q_h/W. Purdue sí (ec. 3.195). **Corrección:** sumar `<Cita f="purdue-ciclo" />` después de `mit-ciclo` en esa oración.
 
 **N2 (menor): con calor el plazo es una hora.** La página de CDC citada dice 1 hora si la comida está a más de 32 °C (90 °F), y el caso del tema es un día de 34 °C. Faltaba también en mi corrección. **Corrección:** «…antes de las 2 horas (1 hora si hace más de 32 °C)».
 
-Estado del tema: CON HALLAZGOS · 2 abiertos
+
+## Vuelta de cierre (2026-12-27, sobre `90cac59`)
+
+| Hallazgo de la segunda vuelta | Estado | Cómo lo comprobé |
+|---|---|---|
+| N1 COP de calor | cerrado | diff: suma `purdue-ciclo` |
+| N2 1 hora con más de 32 °C | cerrado | diff; la página del CDC lo dice (cita pedida hoy) |
+
+No abrí hallazgos nuevos.
+
+Estado del tema: APROBADO · 0 abiertos
