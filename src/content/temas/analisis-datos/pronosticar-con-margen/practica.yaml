@@ -1,0 +1,193 @@
+# Datos inventados. Cuentas hechas con Python 3.
+tarjetas:
+  - id: t-tres-partes
+    frente: Además del número, ¿qué dos cosas lleva un pronóstico útil?
+    dorso: Un margen y una forma de comprobar después si el margen cumplió.
+    fuente: fpp3
+  - id: t-vara-tonta
+    frente: ¿Para qué se calcula un pronóstico tonto antes de probar un método elaborado?
+    dorso: Para tener una vara, porque un método que no le gana no vale la pena.
+    fuente: fpp3
+  - id: t-corte-en-el-tiempo
+    frente: Al probar un pronóstico de una serie, ¿con qué datos se puede calcular el de un mes dado?
+    dorso: Solo con los anteriores a ese mes.
+    fuente: fpp3
+  - id: t-mae-unidad
+    frente: ¿Por qué el error absoluto medio sirve para decidir cuánto separar?
+    dorso: Porque queda en la misma unidad del dato, y de ahí se pasa directo a plata.
+    fuente: fpp3
+  - id: t-que-es-intervalo
+    frente: ¿Qué afirma un intervalo de predicción del 80 %?
+    dorso: Que el dato futuro va a caer dentro del rango con una probabilidad del 80 %.
+    fuente: fpp3
+  - id: t-cobertura
+    frente: Tu intervalo del 80 % contuvo 3 de los últimos 10 meses. ¿Qué concluís?
+    dorso: Que el margen está mal (muy angosto o el pronóstico corrido) y hay que revisarlo antes de seguir usándolo.
+    fuente: fpp3
+  - id: t-margen-distancia
+    frente: Pronosticando con el último valor, ¿cómo crece el desvío del error con la distancia h, si los errores no están correlacionados?
+    dorso: Con la raíz de h, así que a cuatro períodos es el doble que a uno.
+    fuente: fpp3
+  - id: t-error-con-signo
+    frente: ¿Qué te avisa que todos los errores recientes tengan el mismo signo?
+    dorso: Que el pronóstico está corrido, por ejemplo porque cambió algo en lo que se mide.
+    fuente: fpp3
+  - id: t-winkler
+    frente: ¿Qué dos cosas castiga el puntaje de Winkler de un intervalo?
+    dorso: Que sea ancho y que el dato caiga afuera, más castigado cuanto más lejos.
+    fuente: fpp3
+
+ejercicios:
+  - id: e-mae-vara
+    tipo: numerico
+    enunciado: |
+      Los últimos cuatro meses consumiste 300, 260, 240 y 210 kWh. Los mismos meses del año anterior habían sido 310, 250, 215 y 225. ¿Cuál es el error absoluto medio de pronosticar "igual que el año pasado", en kWh?
+    respuesta: 15
+    tolerancia:
+      absoluta: 0.1
+    unidad: kWh
+    explicacion: |
+      Los errores absolutos son 10, 10, 25 y 15. Suman 60 y 60 / 4 = 15.
+    erroresComunes:
+      - valor: 5
+        explicacion: Promediaste los errores con signo (-10, 10, 25, -15), y los de un lado cancelan a los del otro.
+    fuente: fpp3
+  - id: e-winkler
+    tipo: numerico
+    enunciado: |
+      Dijiste "entre 301 y 349 kWh" con un intervalo del 80 % y vinieron 389. El puntaje de Winkler es el ancho más (2 / 0,2) por lo que el dato se salió. ¿Cuánto da?
+    respuesta: 448
+    tolerancia:
+      absoluta: 0.5
+    unidad: puntos
+    explicacion: |
+      El ancho es 48 y se salió 40 por arriba: $48 + 10 \times 40 = 448$.
+    erroresComunes:
+      - valor: 88
+        explicacion: Sumaste lo que se salió sin multiplicarlo por 2 / 0,2 = 10.
+      - valor: 48
+        explicacion: Ese es solo el ancho, que es el puntaje cuando el dato cae adentro.
+    fuente: fpp3
+  - id: e-margen-cuatro-pasos
+    tipo: numerico
+    enunciado: |
+      Pronosticás repitiendo el último valor y el desvío del error a una semana es de 6 unidades. Suponiendo errores sin correlación, ¿cuál es el desvío a 9 semanas?
+    respuesta: 18
+    tolerancia:
+      absoluta: 0.1
+    unidad: unidades
+    explicacion: |
+      $6 \times \sqrt{9} = 18$.
+    erroresComunes:
+      - valor: 54
+        explicacion: Multiplicaste por la distancia. El desvío crece con su raíz.
+      - valor: 6
+        explicacion: El margen a un paso no sirve para nueve.
+    fuente: fpp3
+  - id: e-cual-prueba-vale
+    tipo: opcion-multiple
+    enunciado: Tenés 36 meses de gasto de gas y armaste tres métodos. ¿Cuál forma de compararlos es válida?
+    opciones:
+      - texto: Ajustar cada uno con los 36 meses y ver cuál se pega más a esos mismos meses.
+        explicacion: Mide qué tan bien describe datos que ya vio, no cuánto va a errar.
+      - texto: Pronosticar cada mes del 25 al 36 usando solo lo anterior y comparar los errores.
+        correcta: true
+        explicacion: Cada pronóstico se hace con lo que habrías sabido en ese momento.
+      - texto: Sacar 12 meses al azar para probar y ajustar con los 24 restantes.
+        explicacion: Quedan meses posteriores a los que pronosticás dentro del ajuste, así que espiás el futuro.
+      - texto: Elegir el que más se acercó el mes pasado.
+        explicacion: Un solo caso puede salir bien de casualidad.
+    fuente: fpp3
+  - id: e-orden-margen
+    tipo: ordenar
+    enunciado: Ordená cómo se arma y se controla el margen de un pronóstico con errores pasados.
+    pasos:
+      - Calcular, para cada mes ya cerrado, el pronóstico que habrías hecho con lo anterior.
+      - Restar cada uno al dato real para tener los errores.
+      - Tomar de esos errores el tamaño que cubre la proporción elegida.
+      - Publicar el número de mañana con ese margen.
+      - Cuando llegue el dato real, anotar si cayó dentro.
+    explicacion: Cada paso usa lo que deja el anterior, y el último recién se puede hacer cuando pasó el tiempo.
+    fuente: fpp3
+
+problemas:
+  - id: p-tu-consumo
+    enunciado: "Juntá de tus facturas o del medidor al menos 18 períodos de consumo (luz, gas o agua). Pronosticá los últimos 6 con el anterior y con el mismo del año previo, calculá el MAE de cada uno y escribí hoy el número y el margen del próximo, para compararlo cuando llegue."
+    fuente: fpp3
+    ubicacion: "§5.2 y §5.8"
+    url: https://otexts.com/fpp3/simple-methods.html
+    dificultad: basico
+  - id: p-cobertura
+    enunciado: "Anotá durante tres semanas cuánto tardás en llegar a un lugar al que vas seguido, con un pronóstico y un intervalo escritos antes de salir. Contá cuántas veces cayó adentro, compará con lo que prometías y ajustá el ancho."
+    fuente: fpp3
+    ubicacion: "§5.5 y §5.9"
+    url: https://otexts.com/fpp3/prediction-intervals.html
+    dificultad: intermedio
+
+trivia:
+  - id: q-numero-sin-margen
+    pregunta: ¿Qué le falta a "el mes que viene van a ser 325 kWh" para poder confiar en él en la justa medida?
+    opciones:
+      - { texto: Un margen, correcta: true }
+      - { texto: Más decimales }
+      - { texto: Un método más complicado }
+      - { texto: El promedio histórico }
+    explicacion: Sin margen no se sabe cuánto puede errar. Los decimales solo dan apariencia de precisión.
+    dificultad: basico
+    fuente: fpp3
+    ubicacion: "§5.5"
+  - id: q-no-le-gana
+    pregunta: Tu modelo erra más que repetir el año pasado. ¿Qué hacés?
+    opciones:
+      - { texto: Usás el tonto y revisás el modelo, correcta: true }
+      - { texto: Usás el modelo porque tiene más información }
+      - { texto: Probás el modelo sobre los datos de ajuste }
+      - { texto: Publicás el modelo sin margen }
+    explicacion: El pronóstico de referencia es la vara mínima. Si no se la supera, el modelo no aporta.
+    dificultad: basico
+    fuente: fpp3
+    ubicacion: "§5.2"
+  - id: q-intervalo-mas-ancho
+    pregunta: 'Con los mismos errores, ¿qué pasa si pasás de un intervalo del 80 % a uno del 95 %?'
+    opciones:
+      - { texto: Se ensancha, correcta: true }
+      - { texto: Se angosta }
+      - { texto: Queda igual }
+      - { texto: Cambia el número central }
+    explicacion: Para contener el dato más seguido hace falta un rango más grande.
+    dificultad: basico
+    fuente: fpp3
+    ubicacion: "§5.5"
+  - id: q-mismo-mes-horizonte
+    pregunta: 'Pronosticando con "el mismo mes del año anterior", ¿cómo es el margen teórico a 3 meses frente al de 1 mes?'
+    opciones:
+      - { texto: El mismo, correcta: true }
+      - { texto: El triple }
+      - { texto: Raíz de 3 veces más grande }
+      - { texto: La mitad }
+    explicacion: Dentro del primer año los dos repiten un dato de doce meses antes, así que el desvío teórico no cambia.
+    dificultad: intermedio
+    fuente: fpp3
+    ubicacion: "§5.5"
+  - id: q-origen-movil
+    pregunta: '¿Cómo se llama evaluar pronosticando período a período, siempre solo con lo anterior?'
+    opciones:
+      - { texto: Validación cruzada de series de tiempo, correcta: true }
+      - { texto: Validación cruzada con mezcla al azar }
+      - { texto: Ajuste sobre toda la muestra }
+      - { texto: Descomposición estacional }
+    explicacion: El punto desde el que se pronostica avanza en el tiempo y nunca ve el futuro.
+    dificultad: intermedio
+    fuente: fpp3
+    ubicacion: "§5.10"
+  - id: q-cambio-regimen
+    pregunta: Se mudó alguien a tu casa y el consumo saltó. ¿Qué pasa con el margen armado con los errores de antes?
+    opciones:
+      - { texto: Puede quedar corto y hay que revisarlo, correcta: true }
+      - { texto: Sigue valiendo porque la probabilidad no cambia }
+      - { texto: Se ajusta solo al mes siguiente }
+      - { texto: Vale si el método es complejo }
+    explicacion: El margen describe cómo se erraba con la casa de antes. Con otra casa, no hay garantía.
+    dificultad: intermedio
+    fuente: fpp3
+    ubicacion: "§1.1"

@@ -1,0 +1,169 @@
+---
+titulo: "Pronosticar con margen"
+area: analisis-datos
+orden: 10
+resumen: "Decir cuánto va a venir, con qué margen y cómo comprobar después si ese margen cumplió. Incluye la vara del pronóstico tonto y qué pasa cuando cambian las reglas."
+materias:
+  - carrera: ing-informatica
+    codigo: "3670"
+    nombre: Ciencia de Datos
+prerrequisitos:
+  - analisis-datos/series-de-tiempo
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: fpp3
+    tipo: libro
+    autor: Rob J. Hyndman y George Athanasopoulos
+    titulo: "Forecasting: Principles and Practice"
+    edicion: "3.ª ed. (en línea, OTexts)"
+    editorial: OTexts
+    ubicacion: "§1.1, §5.2, §5.5, §5.8, §5.9 y §5.10"
+    url: https://otexts.com/fpp3/
+  - id: green-armstrong
+    tipo: articulo
+    autor: Kesten C. Green y J. Scott Armstrong
+    titulo: "Simple versus complex forecasting: The evidence"
+    edicion: "Journal of Business Research 68, 1678-1685, 2015 (consultado como Working Paper 224 de los autores)"
+    url: https://faculty.wharton.upenn.edu/wp-content/uploads/2015/08/Green-Armstrong-Simple_Forecasting-v224.pdf
+    ubicacion: "Abstract y Defining simplicity in operational terms"
+    academica: true
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="¿Cuánto separo para la luz?">
+
+Fin de diciembre. La factura de enero todavía no existe y tenés que decidir hoy cuánta plata dejar apartada. Tenés cuatro años de consumo anotados, en kWh (los números de este tema son inventados).
+
+Diciembre fue de 267 kWh. Enero del año pasado, 325. Son 58 kWh de diferencia según a cuál le creas. Si separás de menos, te falta; si separás de más, esa plata queda quieta.
+
+¿Qué número decís, cuánto margen le ponés y cómo vas a saber, en unos meses, si tu margen servía para algo?
+
+</CasoReal>
+
+<Intuicion>
+
+Un pronóstico útil tiene tres partes: un número, un margen y una forma de controlarlo después. Sin el margen no hay manera de saber cuánto confiar en el número<Cita f="fpp3" loc="§5.5" />.
+
+Antes de pensar un método, poné la vara: el **pronóstico tonto** (*benchmark*). "Igual que el mes pasado" o "igual que el mismo mes del año pasado". Cuesta nada, y un método más elaborado que no le gane no vale la pena<Cita f="fpp3" loc="§5.2" />.
+
+<Analogia titulo="El que llega siempre tarde">
+
+Un amigo te dice "salgo y en 20 minutos estoy". Después de diez juntadas sabés que suele ser entre 20 y 35. Ese rango no salió de lo que él promete: salió de comparar lo que dijo con lo que pasó. El margen de un pronóstico se arma igual, con los errores anteriores.
+
+</Analogia>
+
+<SimDatos
+  consigna="Mirá las tres líneas y elegí, para el mes 25 de cada región, entre tres pronósticos tontos: el mes 24, el mes 13 (el mismo mes del año anterior) o el promedio de los dos años. ¿En cuál región cada uno te parece peor?"
+  dataset="ventas-mensuales"
+  vistas={["lineas"]}
+/>
+
+En Norte, que sube, el promedio y el mes 13 quedan muy abajo: el último dato es la mejor apuesta de las tres. En Centro, que hace una onda, el promedio de todo cae lejos, y el mismo mes del año anterior respeta la época. En Sur, que se mueve sin rumbo, el promedio es tan bueno como cualquiera. No hay un tonto ganador: depende de la forma de la serie.
+
+<Ojo>
+
+El margen no es pesimismo ni "por las dudas". Es una afirmación que se puede comprobar: "en 8 de cada 10 meses, el consumo va a caer acá adentro". Si cae adentro 3 de cada 10, el margen mentía.
+
+</Ojo>
+
+</Intuicion>
+
+<Formal>
+
+### Partir en el tiempo
+
+El tamaño de los errores sobre los datos con los que armaste el método no dice cuánto vas a errar después: hay que medir con datos que no usó<Cita f="fpp3" loc="§5.8" />. En una serie, además, el corte respeta el orden. Cada mes se pronostica solo con los anteriores, y el origen va avanzando (*time series cross-validation*)<Cita f="fpp3" loc="§5.10" />.
+
+Acá los primeros tres años sirven para mirar y para armar el margen, y el cuarto queda para la prueba.
+
+```python
+from math import ceil
+
+# kWh por mes, de enero a diciembre, cuatro años (inventados)
+kwh = [307, 311, 247, 209, 200, 261, 354, 313, 259, 207, 223, 259,
+       283, 326, 266, 227, 193, 238, 316, 301, 252, 208, 230, 250,
+       335, 324, 251, 251, 233, 301, 330, 302, 247, 212, 237, 272,
+       325, 301, 259, 249, 217, 289, 363, 292, 259, 238, 199, 267]
+
+metodos = {
+    "mes pasado":           lambda h: h[-1],
+    "mismo mes, año ant.":  lambda h: h[-12],
+    "promedio 12 meses":    lambda h: sum(h[-12:]) / 12,
+    "año ant. ajustado":    lambda h: h[-12] * sum(h[-3:]) / sum(h[-15:-12]),
+}
+
+def errores(serie, f, desde, hasta):   # cada mes, solo con lo anterior
+    return [serie[t] - f(serie[:t]) for t in range(desde, hasta)]
+
+for nombre, f in metodos.items():
+    validacion = errores(kwh, f, 15, 36)   # abril año 2 a diciembre año 3
+    prueba = errores(kwh, f, 36, 48)       # el año 4 entero
+    print(f"{nombre:20} {sum(map(abs, validacion)) / 21:5.1f} "
+          f"{sum(map(abs, prueba)) / 12:5.1f}")
+
+f = metodos["mismo mes, año ant."]
+pasados = sorted(abs(e) for e in errores(kwh, f, 15, 36))
+margen = pasados[ceil(0.8 * len(pasados)) - 1]
+dentro = sum(abs(e) <= margen for e in errores(kwh, f, 36, 48))
+print(f"margen 80 %: ±{margen} kWh; cumplió {dentro} de 12")
+print(f"enero año 5: {f(kwh)} kWh, entre {f(kwh) - margen} y {f(kwh) + margen}")
+```
+
+La salida, con el error medio en validación y en prueba (kWh por mes):
+
+```text
+mes pasado            38.5  44.9
+mismo mes, año ant.   17.7  16.2
+promedio 12 meses     36.0  35.7
+año ant. ajustado     24.6  18.9
+margen 80 %: ±24 kWh; cumplió 9 de 12
+enero año 5: 325 kWh, entre 301 y 349
+```
+
+El **error absoluto medio** (MAE, *mean absolute error*) está en la unidad que te importa: con el mismo mes del año anterior errás unos 16 kWh<Cita f="fpp3" loc="§5.8" />. Multiplicado por el precio del kWh de tu factura, eso es plata.
+
+### Del número al intervalo
+
+Un **intervalo de predicción** (*prediction interval*) es un rango donde esperás que caiga el dato con una probabilidad elegida<Cita f="fpp3" loc="§5.5" />. La receta del código es simple: ordenás los errores pasados y tomás el tamaño que cubre el 80 % de ellos. El manual de Hyndman usa otras dos vías, una suponiendo errores normales y otra volviendo a sortear errores pasados (*bootstrap*)<Cita f="fpp3" loc="§5.5" />.
+
+Con 325 y ±24, para separar la plata usás la punta de arriba, 349 kWh: quedarte corto te molesta más que sobrar. Ojo: en un intervalo del 80 % queda afuera 1 de cada 5 meses, repartido entre arriba y abajo.
+
+### ¿Cumplió?
+
+Contás cuántas veces el real cayó adentro. Acá fueron 9 de 12, un 75 % contra un 80 % prometido. Con doce casos esa diferencia no dice nada: es un mes. Si hubieran sido 4 de 12, sí.
+
+Achicar el margen lo hace quedar más lindo y cumplir menos. El **puntaje de Winkler** junta las dos cosas: el ancho del intervalo, más una multa proporcional a cuánto se salió el dato. Gana el más bajo<Cita f="fpp3" loc="§5.9" />.
+
+### Más lejos, más margen
+
+Los intervalos suelen ensancharse cuanto más lejos pronosticás. Si $\hat\sigma$ es el desvío de los errores a un paso, $h$ la distancia en períodos, $m$ los períodos de una vuelta (12 en datos mensuales) y $k$ las vueltas completas que hay en el medio, y los errores no están correlacionados<Cita f="fpp3" loc="§5.5" />:
+
+$$\hat\sigma_h = \hat\sigma\sqrt{h} \quad\text{(último valor)} \qquad \hat\sigma_h = \hat\sigma\sqrt{k+1},\; k = \left\lfloor \tfrac{h-1}{m} \right\rfloor \quad\text{(mismo mes)}$$
+
+Con el último valor, el margen a cuatro meses es el doble que a uno. Con el mismo mes del año anterior es igual para los próximos doce, porque todos usan un dato de un año antes. Del mes 13 al 24 crece por $\sqrt{2}$.
+
+### Cuándo lo complicado no paga
+
+El "año ajustado" corrige el año anterior según cómo vinieron los últimos tres meses. Suena más inteligente y erró más: 18,9 contra 16,2 en la prueba. Una revisión de 32 trabajos no encontró ninguno donde, en el balance, la complejidad mejorara la exactitud. Ahí, "simple" quiere decir que quien usa el pronóstico entiende cómo se hizo, no que tenga pocas cuentas<Cita f="green-armstrong" />. Es el resultado de esa revisión, no una ley: probalo contra la vara en tus datos.
+
+### Cuando cambian las reglas
+
+Pronosticar supone que la forma en que las cosas cambian va a seguir; cuanto menos se parezca el futuro al pasado, menos se puede predecir<Cita f="fpp3" loc="§1.1" />. Supongamos que el año 5 se suma una persona a la casa y el consumo sube unos 60 kWh por mes (otro dato inventado, sumado a una continuación de la serie). Con el mismo método y el mismo margen:
+
+| Año 5 | Antes del cambio (año 4) | Después (año 5) |
+|---|---|---|
+| Meses dentro del ±24 | 9 de 12 | 1 de 12 |
+| Error promedio con signo | −3 kWh | +66 kWh |
+| MAE del mismo mes, año ant. | 16 kWh | 66 kWh |
+| MAE del año ajustado | 19 kWh | 41 kWh |
+
+El error con signo delata el cambio: antes los errores se compensaban y ahora van todos para el mismo lado. Ahí el método que mira los últimos meses pasa a ganar. Cuando sabés que hubo un cambio (una mudanza, un aire nuevo), no esperes a que los errores te lo cuenten: corregí a mano, anotalo y rearmá el margen cuando juntes datos nuevos.
+
+<Profundizar titulo="¿Y si elijo el método mirando la prueba?">
+
+En el código, el año 4 se imprime para los cuatro métodos. Si después de verlo elegís el que mejor dio ahí, ese año deja de ser una prueba: ya participó en la elección. Elegí con la columna de validación y usá la de prueba una sola vez<Cita f="fpp3" loc="§5.8" />. Acá las dos columnas señalan al mismo método.
+
+</Profundizar>
+
+</Formal>
