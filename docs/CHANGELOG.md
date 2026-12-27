@@ -4,6 +4,19 @@
 
 kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, hook-git-seguro, hook-sensible, cambios-metodo, hooks-lib, candado, scripts, inicio, cierre, githooks, docs, estado, director-obrero
 
+## 2026-12-27 — v3, etapa 1: repaso a gusto, problemas reales y cuaderno
+
+### Added
+- Áreas que te importan: en Ajustes, cada área va Primero, Normal o en Pausa. Las tarjetas nuevas salen antes de las áreas en Primero, turnándose; las que ya tocaba repasar aparecen siempre. Sin elegir nada, el repaso es el de antes.
+- Problemas reales: 8 situaciones con más de una salida. Se anota una idea, se piden pistas de a una, se puede dejar en pausa, y al final se ven las salidas con lo que ganan y cuestan, la idea de fondo y otro caso de otro campo.
+- Cuaderno en cada proyecto: qué esperás, mediciones y anotaciones, y al cerrar, previsto contra real. Las mediciones se descargan para una planilla.
+- Inventá tu proyecto: guía de 6 pasos con control de seguridad. Lo que sale queda en "Tus proyectos", con su cuaderno.
+- El buscador encuentra problemas y puede mostrar solo esos.
+
+### Changed
+- El progreso pasa a la versión 3: el de antes se migra solo. Un archivo exportado ahora no se abre en una versión vieja de la app. Reiniciar ya no borra un progreso más nuevo que la app abierta.
+- Técnico: colección `problemas`, regla I28, y ningún problema se publica sin su informe aprobado (`tests/publicacion.test.ts`). Contrato: `docs/modulos/v3/diseno/CONTRATO-V3.md`.
+
 ## 2026-12-25 — v2: de 24 temas a 114, con trivia, simulacros y proyectos
 
 ### Added

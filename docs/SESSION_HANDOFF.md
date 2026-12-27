@@ -3,12 +3,12 @@
 > Foto de dónde quedamos. `/cierre` lo SOBREESCRIBE ENTERO: acá no se apila historia (eso es el CHANGELOG). Tope 5.000 bytes, secciones fijas y en este orden. Si no entra: el detalle va al CHANGELOG, las trampas a `referencia/trampas.md` y los pendientes al TODO.
 
 ## Estado
-- Rama · entorno: main · local; el sitio está publicado en GitHub Pages (`https://jrobilara.github.io/campus-personal/`)
+- Rama · entorno: `app/v3-tramo1`, en su worktree · local
 - Accesos temporales a producción: ninguno
-- Producción: v2 TERMINADA y publicada (módulo `COMPLETO 2026-12-25`). 14 áreas, 114 temas, 54 proyectos, todos verificados y validados. Números del chequeo final y de la prueba en vivo: `CHANGELOG.md`, entrada del 2026-12-25.
+- Producción: v2 (14 áreas, 114 temas, 54 proyectos). La etapa 1 de v3 está construida, revisada y sin publicar hasta que Juan diga.
 
 ## Próximo paso
-Nada en obra. Para sumar temas, proyectos o áreas: `docs/referencia/GUIA-DEL-PROYECTO.md`. Lo que pida el dueño después de mirar el campus manda sobre el TODO.
+Con el OK de Juan, llevar `app/v3-tramo1` a `main`, publicar y probar el sitio en vivo. Después, tramo 2 de `docs/modulos/v3/README.md`: 9 temas de energía y electrónica con sus proyectos.
 
 ## Bloqueos
 - ninguno
@@ -19,7 +19,7 @@ Nada en obra. Para sumar temas, proyectos o áreas: `docs/referencia/GUIA-DEL-PR
 - Mirar el campus en el celular y decir qué temas sobran o faltan.
 
 ## En curso
-- nada: v2 cerrada.
+- v3: módulo dirigido por la sesión del Arquitecto con subagentes Sonnet (`docs/modulos/v3/README.md`).
 
 ## Contexto
 - Metodología: una sesión dirige; Sonnet escribe y contrasta (nunca el mismo agente), Opus planifica y valida; cero hallazgos abiertos para publicar.
