@@ -53,4 +53,10 @@ Revisado el commit `3ad52b4` (2026-12-27).
 
 **H7 (menor): la ubicación de `esp32` no cubre el dato nuevo.** Dice "tabla 5-3 (VIH y pull-up interna)", y lo de los pines 34 a 39 está en las notas de la tabla IO_MUX y en la sección 2.3.1. Corrección: "tabla 5-3 (VIH y pull-up interna); §2.3.1 y notas de IO_MUX (pines de solo entrada)".
 
-Estado: CON HALLAZGOS · 1 abiertos
+## Cierre
+
+Revisado el commit `d7d60a9` (2026-12-27).
+
+- **H7: resuelto.** La ubicación de `esp32` suma §2.3.1 y las notas de IO_MUX.
+
+Estado: APROBADO · 0 abiertos

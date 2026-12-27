@@ -62,4 +62,11 @@ Revisado el commit `3ad52b4` (2026-12-27).
 
 **H9 (menor): el corte a las 4 horas está atribuido a ANMAT.** `datos[1]` y salida 3 tienen `fuente: anmat`. ANMAT (original) dice que la heladera aguanta unas 4 horas y que después se pase a conservadora, no que se tire. Eso lo dice el CDC. Corrección: cerrar la frase con "(esto último es la regla del CDC)".
 
-Estado: CON HALLAZGOS · 2 abiertos
+## Cierre
+
+Revisado el commit `d7d60a9` (2026-12-27).
+
+- **H8: resuelto.** La salida 3 suma leche y frutas o verduras cortadas, y `datos[1]` dice "por encima de 4 °C" igual que ella.
+- **H9: resuelto.** El corte a las 4 horas queda atribuido al CDC en `datos[1]` y en la salida 3.
+
+Estado: APROBADO · 0 abiertos
