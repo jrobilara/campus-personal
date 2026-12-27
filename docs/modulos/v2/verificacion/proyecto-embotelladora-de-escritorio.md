@@ -22,7 +22,7 @@
 | 12 | Horas 3 a 5, magnitud chico | esquema | — | ✅ | Dentro de 1 a 6; la duración real no se probó |
 | 13 | «Está listo cuando» | simulación | — | ✅ comprobables | |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (texto original; su estado está abajo)
 
 **H1 (menor): una seta apretada estando ya en falla no queda registrada.** Con `SIN BOTELLAS` activa, sacar el puente de la seta no imprime nada (`if (estado != EN_FALLA)`); el caso del tema trata justamente de saber si alguien tocó el botón rojo. Corrección: antes de la lógica, `if (antes[SETA] == LOW && firme[SETA] == HIGH && estado == EN_FALLA) pasar(EN_FALLA, "EMERGENCIA");`.
 
@@ -36,4 +36,25 @@
 
 **H6 (menor): precio de la placa original sin confirmar.** Una búsqueda (resultados sin fecha) muestra el Uno Rev3 a USD 27,60 en la tienda oficial de EE. UU., no 24; con piezas puede pasar `usdMax: 30`. No abrí la página de la tienda. Corrección: confirmar el precio y, si es 27,60, «original (unos USD 28)» y `usdMax: 40`; revisar igual `semaforo-con-peaton`, que usa la misma nota.
 
-Estado del tema: CON HALLAZGOS · 6 abiertos
+## Segunda vuelta (2026-12-27): `24788f5`
+
+Leí el diff completo. Volví a extraer el sketch del YAML, lo compilé y corrí con el mismo simulado (todos los casos de la primera vuelta) más: tercer puente solo y repuesto a los 8 s, tercer puente con la seta, seta repetida en falla y encendido con la seta afuera. Precio: SparkFun, «Arduino Uno - R3», USD 27,60 (WebFetch). Sin Arduino IDE ni placa.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 seta en falla | Cerrado | Ahora registra `EMERGENCIA` estando en `SIN BOTELLAS`; no duplica en los otros estados ni cambia las salidas |
+| H2 prueba 2 | Cerrado | Sensor apretado antes del arranque: `SENSOR TRABADO` a los 5 s |
+| H3 reponer el tercer puente | Cerrado | El paso lo avisa (ver N2) |
+| H4 materiales y `s-estados` | Cerrado | «tres puentes sueltos» y las dos transiciones, iguales al simulado |
+| H5 corrientes | Cerrado | Texto en `s-armar` |
+| H6 precio | Cerrado | 27,60 confirma «unos USD 28»; `usdMax: 40` alcanza. La nota todavía dice «sin confirmar», que peca de prudente; `semaforo-con-peaton` sigue en 24, fuera de este informe |
+
+Cambios no pedidos: ninguno fuera de lo de la tabla.
+
+## Hallazgos nuevos (abiertos)
+
+**N1 (medio): `s-cableado` afirma algo que el sketch no hace.** «Sacalo junto con el de la seta: los actuadores se apagan aunque el programa siga creyendo que están prendidos». Al sacar la seta el programa pasa a `EN_FALLA` (registra `EMERGENCIA`) y apaga las salidas él mismo. Estaba en la primera versión y se me pasó. Corrección: «Sacalo junto con el de la seta: los LED de actuador quedan sin masa al instante, haga lo que haga el programa, y aparte el programa se entera por la seta y pasa a EN_FALLA.»
+
+**N2 (menor): «el LED se prende solo» solo pasa si se repone enseguida.** Sacando solo el tercero, el programa sigue su ciclo: si el sensor no se aprieta, a los 5 s de verde pasa a `SIN BOTELLAS`, y al reponer el puente a los 8 s no se prende ningún actuador. Corrección: «Probá sacar solo el tercero con el verde prendido: el registro no se entera. Volvé a ponerlo antes de 5 s: el LED se prende solo...».
+
+Estado del tema: CON HALLAZGOS · 2 abiertos

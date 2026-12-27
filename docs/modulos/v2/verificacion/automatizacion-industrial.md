@@ -29,7 +29,7 @@
 | 19 | SR y contador (consignas) | código del simulador | — | ✅ se contestan | Módulo 6: vuelve a 0 en el sexto flanco |
 | 20 | Ejercicios, parejas, orden, trivia | resueltos a mano | — | ✅ una sola respuesta | No hallé opción incorrecta defendible; H7 |
 
-## Hallazgos abiertos
+## Hallazgos de la primera vuelta (texto original; su estado está abajo)
 
 **H1 (grave): es falso que de `failed` no se pueda arrancar sin reponer.** En Formal, «Lo que tenés que notar: en *failed* no se puede arrancar hasta reponer», y la consigna de `SimMaquinaEstados` hace contar los pasos. En systemd real `systemctl start` sobre una unidad `failed` sirve; `reset-failed` hace falta cuando se alcanzó el límite de arranques (`man systemctl`: la falla queda registrada «until the service is stopped/re-started or reset with this command»; y «if a unit's start limit [...] is hit [...] use this command»). El tema `linux-procesos-systemd-logs` dice lo mismo que el man («igual la podés arrancar a mano»): se contradicen. El simulador solo habilita `reset-failed` desde `failed`, así que muestra la versión simplificada. Corrección exacta: «Lo que tenés que notar: en este simulador, de *failed* solo se sale reponiendo (en systemd real un `start` a mano también vale, salvo que se haya llegado al límite de arranques). En una máquina se exige más a propósito: la falla queda enclavada, alguien la reconoce y recién después se rearranca. La comparación deja de valer además porque...». El simulador (habilitar `start` en `failed` si el resultado no es `start-limit-hit`) es de la app: avisar al director.
 
@@ -56,4 +56,25 @@ con la frase «`PARADA` se dibuja como contacto normalmente abierto aunque el bo
 
 **H10 (menor): «bajá S y dá otro».** Corrección: «bajá S y da otro».
 
-Estado del tema: CON HALLAZGOS · 10 abiertos
+## Segunda vuelta (2026-12-27): `24788f5` y `ad6a841`
+
+Leí el diff completo de los dos commits. OSHA 1910.147 (d): citas literales del párrafo pedidas con WebFetch. Simulador: leí el diff de `systemd.ts` contra `man systemctl` y `man systemd.unit` locales (systemd 255) y corrí `tests/sim-maquina-estados.test.ts` (34 en verde). No hice build ni abrí el navegador. La fila 18 de la tabla queda corregida por H1, y la 6 por H2 y H6.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 (grave) `failed` | Cerrado | «de *failed* no sale sola [...] `start` [...] `reset-failed` o esperar la ventana»: coincide con `man systemd.unit` y con `esValidoSystemd`. La consigna se contesta con `Esperar 10 s` y `start` |
+| H2 (medio) latch | Cerrado | El texto avisa que puede volver sola y que para mover va el contacto propio (§9.2 leído). «según el PLC y cómo se lo configure» es un matiz del autor, no está en §9.2 (oficio: es cierto) |
+| H3 (medio) escalón | Cerrado | Contacto propio en paralelo con `ARRANQUE`, `PARADA` en serie, bobina; la lectura en palabras coincide con §6.3. Líneas de 30 caracteres: por cuenta entra en 360 px, no lo vi dibujado |
+| H4 (medio) corte y bloqueo | Cerrado | `Ojo` y consecuencia del caso. OSHA (d)(1) a (d)(6): apagado, aislamiento, candado o etiqueta, energía acumulada, comprobación; respalda lo atribuido |
+| H5 (menor) NC | Cerrado | La frase bajo el escalón lo explica |
+| H6 (menor) ubicación | Cerrado | `§2.1 y §9.2` |
+| H7 (menor) `e-pulso` | Cerrado | Texto en `practica.yaml` |
+| H8 (menor) «una sola cosa» | Cerrado | «corre un programa en ciclos» |
+| H9 (menor) SFC | Cerrado | «emparentado con Grafcet», sin número de norma; `q-sfc` acompaña |
+| H10 (menor) «dá» | Cerrado | «da otro» |
+
+Cambios no pedidos: la frase previa al simulador, su título y la pregunta de `q-sfc`; sin problema. `scripting` y `linux-procesos-systemd-logs` no se contradicen con el simulador nuevo (leí sus consignas, sus «qué notar» y la sección del límite).
+
+**Observación para la app y para `linux-procesos-systemd-logs` (no es de este tema ni cuenta en su estado).** `man systemd.unit`: el límite cuenta todo arranque, «including manual»; el simulador cuenta solo muertes, así que sin `Restart` deja hacer `start` y morir sin llegar nunca a `start-limit-hit`. Y la analogía del encargado de ese tema dice que no reintenta «hasta que vos le avises [...] (`reset-failed`)», cuando pasado el intervalo también vale un `start` a mano.
+
+Estado del tema: APROBADO · 0 abiertos
