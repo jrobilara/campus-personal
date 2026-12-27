@@ -8,7 +8,7 @@
 - Producción: v3, etapa 2, con el OK de Juan del 2026-12-27 ("Sí, publicala"). 14 áreas, 123 temas, 60 proyectos y 8 problemas reales.
 
 ## Próximo paso
-Publicar la etapa 3 de v3 (rama `contenido/v3-tramo3`): 10 temas, 2 proyectos y 16 problemas aprobados. Espera el OK de Juan. Después, etapa 4: la herramienta de análisis en `herramientas/analizar/`.
+Con el OK de Juan, publicar la etapa 3 de v3 (rama `contenido/v3-tramo3`): 10 temas, 2 proyectos y 16 problemas, con 0 hallazgos abiertos. Después, etapa 4: la herramienta de análisis en `herramientas/analizar/`, sin dependencias ni red.
 
 ## Bloqueos
 - ninguno
