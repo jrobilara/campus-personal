@@ -8,9 +8,9 @@
 
 ## 🟡 Cuando se pueda
 - [ ] Vos: mirar la lista de temas y decir cuáles sobran o faltan
-      Son 123. Están en la portada del campus, área por área.
+      Son 133. Están en la portada del campus, área por área.
 - [ ] Vos: bajar los programas de las materias que no se pudieron leer
-      La página de la universidad no deja que los lea un programa. Abrilos en tu navegador y guardá los PDF. La lista con los enlaces está en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md` (21 materias, más Inteligencia Artificial). Hoy esas materias están unidas a los temas solo por el nombre, y cinco no tienen ningún tema.
+      La página de la universidad no deja que los lea un programa. Abrilos en tu navegador y guardá los PDF. La lista con los enlaces está en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md` (21 materias, más Inteligencia Artificial). Hoy esas materias están unidas a los temas solo por el nombre, y dos no tienen ningún tema (3624 y 3676).
 - [ ] Vos: decir si el plan de Electrónica que mandaste es el vigente
       No trae el nombre de la universidad ni correlativas. Si hay uno más nuevo o con correlativas, mandalo.
 - [ ] Vos: cuando hagas un proyecto, contar qué no salió como decía

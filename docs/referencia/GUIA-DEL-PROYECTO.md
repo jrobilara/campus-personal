@@ -22,7 +22,7 @@
 
 Cada tema va de un **caso real** a la **intuición** (con simulador), después a lo **formal**, y cierra con **práctica** y **fuentes**. Además: repaso espaciado, desafío del día, trivia, simulacros, proyectos y la vista por materias.
 
-**Cuánto hay** (contado en la v2, sin el ejemplo): 14 áreas, 114 temas, 640 preguntas de trivia, 54 proyectos, 29 simuladores. El detalle, en `docs/modulos/v2/verificacion/CRITERIOS-FINALES.md`; las áreas, en `src/content/areas.yaml`.
+**Cuánto hay** (contado en la v3, etapa 3, sin el ejemplo): 14 áreas, 133 temas, 742 preguntas de trivia, 62 proyectos, 24 problemas reales, 29 simuladores. El detalle, en `docs/modulos/v2/verificacion/CRITERIOS-FINALES.md`; las áreas, en `src/content/areas.yaml`.
 
 ---
 

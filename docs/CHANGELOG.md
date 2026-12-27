@@ -4,6 +4,18 @@
 
 kit 3.0.0-rc.6: adopción — piezas settings, hook-arranque, hook-escritura, hook-git-seguro, hook-sensible, cambios-metodo, hooks-lib, candado, scripts, inicio, cierre, githooks, docs, estado, director-obrero
 
+## 2026-12-27 — v3, etapa 3: análisis, programación y más problemas
+
+### Added
+- 10 temas (ahora son 133). De análisis: medir bien, ¿fue por eso o fue casualidad?, pronosticar con margen, detectar lo raro y decidir sin todos los datos. De programación: del problema al programa, recursividad, punteros y memoria en C, técnicas de algoritmos y encontrar el error.
+- 2 proyectos (ahora son 62): una prueba al azar en tu cocina, para saber si algo funciona o te parece, y un programa en C que resuelve sudokus.
+- 16 problemas reales (ahora son 24): parlantes que zumban, la luz del pasillo, el celular que no llega a la noche, la térmica que salta, el agua caliente que tarda, el árbol y la medianera, el robot que se traba, un horario para cinco, las llaves, llegar al examen, cuánta comida comprar, balanzas que no coinciden, dos planillas que no cierran, treinta mil fotos, una clave para toda la familia y el proceso que falla los lunes.
+
+### Changed
+- Dos proyectos publicados suman un paso, sin tocar los que había: el margen del pronóstico en clima y demanda, y encontrar lo raro en el termómetro con registro.
+- Tres materias de Informática que no tenían tema ahora tienen, solo por nombre: Programación Inicial, Tópicos de Programación y Programación Avanzada.
+- Técnico: plan en `docs/modulos/v3/diseno/PLAN-tramo3.md`.
+
 ## 2026-12-27 — v3, etapa 2: energía y electrónica aplicada
 
 ### Added

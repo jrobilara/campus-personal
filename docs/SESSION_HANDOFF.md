@@ -8,13 +8,13 @@
 - Producción: v3, etapa 2, con el OK de Juan del 2026-12-27 ("Sí, publicala"). 14 áreas, 123 temas, 60 proyectos y 8 problemas reales.
 
 ## Próximo paso
-Etapa 3 de v3 (`docs/modulos/v3/README.md`): 10 temas de análisis y programación, 2 proyectos y 16 problemas, escritos y contrastados por agentes distintos. Publicarla pide su OK.
+Publicar la etapa 3 de v3 (rama `contenido/v3-tramo3`): 10 temas, 2 proyectos y 16 problemas aprobados. Espera el OK de Juan. Después, etapa 4: la herramienta de análisis en `herramientas/analizar/`.
 
 ## Bloqueos
 - ninguno
 
 ## Te espera
-- Bajar los programas que la universidad no deja leer a un programa: lista con enlaces en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md`. Con eso se cubren las 5 materias de Informática que hoy no tienen tema.
+- Bajar los programas que la universidad no deja leer a un programa: lista con enlaces en `docs/modulos/v2/diseno/PROGRAMAS-FALTANTES.md`. Con eso se confirman las materias que hoy están unidas solo por el nombre; dos no tienen tema (3624 y 3676).
 - Decir si el plan de Electrónica adjunto es el vigente y si hay correlativas (no las trae).
 - Mirar el campus en el celular y decir qué temas sobran o faltan.
 
