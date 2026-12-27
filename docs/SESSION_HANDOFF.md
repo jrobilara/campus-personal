@@ -3,12 +3,12 @@
 > Foto de dónde quedamos. `/cierre` lo SOBREESCRIBE ENTERO: acá no se apila historia (eso es el CHANGELOG). Tope 5.000 bytes, secciones fijas y en este orden. Si no entra: el detalle va al CHANGELOG, las trampas a `referencia/trampas.md` y los pendientes al TODO.
 
 ## Estado
-- Rama · entorno: `app/v3-tramo1`, en su worktree · local
+- Rama · entorno: main · local; el sitio está publicado en GitHub Pages (`https://jrobilara.github.io/campus-personal/`)
 - Accesos temporales a producción: ninguno
-- Producción: v2 (14 áreas, 114 temas, 54 proyectos). La etapa 1 de v3 está construida, revisada y sin publicar hasta que Juan diga.
+- Producción: v3, etapa 1, con el OK de Juan del 2026-12-27 ("Sí, publicala y seguí con la segunda etapa"). 14 áreas, 114 temas, 54 proyectos y 8 problemas reales.
 
 ## Próximo paso
-Con el OK de Juan, llevar `app/v3-tramo1` a `main`, publicar y probar el sitio en vivo. Después, tramo 2 de `docs/modulos/v3/README.md`: 9 temas de energía y electrónica con sus proyectos.
+Etapa 2 de v3 (`docs/modulos/v3/README.md`): 9 temas de energía y electrónica con sus proyectos, escritos y contrastados por agentes distintos. Publicarla pide su OK.
 
 ## Bloqueos
 - ninguno

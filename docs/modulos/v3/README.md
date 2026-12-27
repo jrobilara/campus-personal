@@ -1,7 +1,7 @@
 # v3 — repaso a gusto, problemas reales, cuaderno, temas aplicados y herramienta
 - Estado: EN OBRA
 - director: no
-- Próximo paso: publicar el tramo 1 con el OK de Juan; después, tramo 2 (9 temas de energía y electrónica y sus proyectos)
+- Próximo paso: tramo 2, 9 temas de energía y electrónica y sus proyectos
 
 ## Qué es
 Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, problemas reales con más de una salida, un cuaderno por proyecto, una guía para inventar los propios, 19 temas, 8 proyectos y una herramienta de análisis en la compu. Plano: `SPEC.md`. Pantallas aprobadas: `prototipo/index.html`.
@@ -12,7 +12,7 @@ Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, pro
 - [x] Pantallas de problemas
 - [x] Cuaderno e inventar
 - [x] 8 problemas escritos y contrastados
-- [ ] Chequeo completo, revisión y publicación
+- [x] Chequeo completo, revisión y publicación (OK de Juan: "Sí, publicala y seguí con la segunda etapa", 2026-12-27)
 ### Tramo 2: energía y electrónica
 - [ ] 9 temas y sus proyectos
 ### Tramo 3: análisis, programación y más problemas
