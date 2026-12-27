@@ -29,4 +29,22 @@
 
 **H5 (medio): el otro caso: rotar y comprimir no libera disco para siempre.** `otroCaso.detalle`. Si no se borra ni se archiva lo viejo, los registros comprimidos también llenan el disco; y bajar el detalle puede perder lo que hace falta para investigar una falla. Corrección: "…se baja el nivel de detalle de lo que sobra (el toldo), sin perder errores ni auditoría, y se programa rotar, comprimir y borrar o archivar lo viejo en horas de poco uso (la ventilación nocturna)."
 
-Estado: CON HALLAZGOS · 5 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `4a32ae7` (HEAD `aa060c5`). Releí el problema entero. Abrí con curl MedlinePlus, el glosario de golpe de calor y la página de emergencias (911 central nacional; 107 SAME en CABA y localidades de la provincia de Buenos Aires). La CDC sigue como en la primera vuelta (fragmento). Topes del contrato contados con un script.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 golpe de calor | resuelto | Están confusión, habla, desmayo, convulsiones y temperatura, y el orden es llamar, lugar fresco, sacar ropa, mojar. MedlinePlus lo respalda para adultos. Quedan H6 y H7, de la redacción nueva. |
+| H2 límite del ventilador | resuelto | 32 °C en dato, detalle y `cuesta`; 40 aparte. |
+| H3 ventilación nocturna | resuelto | Marcada como idea práctica y con la condición de que afuera esté más fresco. |
+| H4 OMS atribuida a CDC | resuelto | Dos datos, cada uno con su fuente. |
+| H5 registros | resuelto | Suma borrar o archivar, y cuida errores y auditoría. |
+
+### Hallazgos nuevos, abiertos
+
+**H6 (medio): dos reglas distintas para dar agua.** `datos[4]` dice "solo si la persona está consciente"; `seguridad[2]` dice no dar de beber si está confundida, inconsciente o vomitando. Una persona confundida está consciente: según el dato se le da agua. Corrección en `datos[4]`: "Agua para tomar, solo si está consciente, lúcida y sin vomitar."
+
+**H7 (menor): falta lo que no hay que dar.** `seguridad[2]`. MedlinePlus ("No se debe") y el glosario del Ministerio dicen no dar remedios para la fiebre (aspirina, paracetamol), un reflejo común ante 39 °C. No lo pedí en la primera vuelta. Corrección: sumar "No le des remedios para la fiebre, y quedate con la persona hasta que llegue la ayuda." (quedarse es de oficio).
+
+Estado: CON HALLAZGOS · 2 abiertos

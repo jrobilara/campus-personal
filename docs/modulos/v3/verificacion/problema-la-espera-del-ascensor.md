@@ -22,4 +22,14 @@
 
 **H3 (menor): el indicador de piso no es un cartel.** Salida 4 y `seguridad[1]`, que habla solo de espejo y cartel. Un indicador se conecta al control del ascensor. Corrección: "El espejo o el cartel van fuera de la cabina, o los instala quien mantiene el ascensor; un indicador de piso lo instala solo esa empresa. Nunca trabes…".
 
-Estado: CON HALLAZGOS · 3 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `4a32ae7` (HEAD `aa060c5`). Releí el problema entero contra los textos ya leídos en la primera vuelta; no hay fuentes nuevas. Topes del contrato contados con un script.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 planta baja | resuelto | La salida ya no cita Mitsubishi (que sigue respaldando el dato) y advierte que a la mañana conviene que no espere siempre abajo. |
+| H2 espejos | resuelto | Dice que es repetido de otros, sin datos ni nombre del hotel, y que es anécdota. |
+| H3 indicador | resuelto | `seguridad[1]` lo deja solo a la empresa. |
+
+Estado: APROBADO · 0 abiertos

@@ -32,4 +32,21 @@
 
 **H6 (menor): la dirección de Microsoft redirige.** La URL citada lleva hoy a `https://support.microsoft.com/en-us/windows/experience/power-battery/caring-for-your-battery-in-windows`. Corrección: usar esa.
 
-Estado: CON HALLAZGOS · 6 abiertos
+## Segunda vuelta
+
+**Fecha:** 2026-12-27, sobre el commit `4a32ae7` (HEAD `aa060c5`). Releí el problema entero. Abrí con curl journalctl(1) (opción -b), la página de emergencias y la dirección nueva de Microsoft. 100 (bomberos) y 911 (central nacional) figuran sin restricción de zona. Topes del contrato contados con un script.
+
+| Hallazgo | Resultado | Por qué |
+|---|---|---|
+| H1 pasta térmica | resuelto | Dice que no sale de la fuente y queda como pregunta. |
+| H2 "sin darla vuelta" | resuelto | "sin poner la lata boca abajo". |
+| H3 respaldo tardío | resuelto | Es el primer renglón de `seguridad`. Ver H7. |
+| H4 batería y cargador | resuelto | Apagar, desenchufar, no cargar, superficie dura; 100 o 911 con humo o fuego. |
+| H5 registro anterior | resuelto | `journalctl -b -1`, condicionado a Linux, con dato y fuente propios; el manual lo respalda. |
+| H6 URL de Microsoft | resuelto | Actualizada; el pasaje sigue ahí. |
+
+### Hallazgos nuevos, abiertos
+
+**H7 (medio): "antes que nada, copiá" choca con la batería hinchada.** `seguridad[0]` manda copiar antes que nada, mientras anda; `datos[3]` y la fuente de Microsoft dicen dejar de usarla enseguida ("stop using the device immediately"). Quien tenga la batería hinchada puede seguir usándola para copiar. Corrección: "Si la batería no está hinchada ni huele a quemado, antes que nada copiá lo que no puedas perder a otro lado y guardá seguido."
+
+Estado: CON HALLAZGOS · 1 abiertos
