@@ -1,0 +1,232 @@
+---
+titulo: "Del problema al programa"
+area: informatica
+orden: 10
+resumen: Cómo pasar de algo que sabés hacer de memoria a un programa que lo haga, con ejemplos a mano, casos borde, funciones chicas, una traza y pruebas, usando el reparto de gastos de una juntada.
+materias:
+  - carrera: ing-informatica
+    codigo: "3623"
+    nombre: Programación Inicial
+prerrequisitos: []
+nivel: basico
+minutos: 15
+fuentes:
+  - id: mit-control
+    tipo: curso-abierto
+    autor: Ana Bell, Eric Grimson y John Guttag (MIT OpenCourseWare)
+    titulo: "6.0001 Introduction to Computer Science and Programming in Python, clase 2: Branching and Iteration"
+    url: https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/mit6_0001f16_lec2/
+    edicion: Fall 2016
+    ubicacion: "condicionales, while y for"
+    academica: true
+  - id: mit-funciones
+    tipo: curso-abierto
+    autor: Ana Bell, Eric Grimson y John Guttag (MIT OpenCourseWare)
+    titulo: "6.0001, clase 4: Decomposition, Abstraction, Functions"
+    url: https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/mit6_0001f16_lec4/
+    edicion: Fall 2016
+    ubicacion: "descomposición, abstracción y especificación"
+    academica: true
+  - id: mit-pruebas
+    tipo: curso-abierto
+    autor: Ana Bell, Eric Grimson y John Guttag (MIT OpenCourseWare)
+    titulo: "6.0001, clase 7: Testing, Debugging, Exceptions, Assertions"
+    url: https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/mit6_0001f16_lec7/
+    edicion: Fall 2016
+    ubicacion: "pruebas de caja negra y casos de borde"
+    academica: true
+  - id: cornell-invariantes
+    tipo: curso-abierto
+    autor: Cornell University, CS 2112
+    titulo: Loop invariants
+    url: https://www.cs.cornell.edu/courses/cs2112/2022fa/lectures/loopinv/
+    edicion: Fall 2022
+    ubicacion: "definición y los cuatro pasos"
+    academica: true
+  - id: python-flotante
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: "Floating-Point Arithmetic: Issues and Limitations"
+    edicion: "Python 3.12"
+    ubicacion: "cap. 15 del tutorial"
+    url: https://docs.python.org/3.12/tutorial/floatingpoint.html
+  - id: python-funciones
+    tipo: doc-oficial
+    autor: Python Software Foundation
+    titulo: Built-in Functions
+    edicion: "Python 3.12"
+    ubicacion: "divmod y round"
+    url: https://docs.python.org/3.12/library/functions.html
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Las cuentas de la juntada">
+
+Domingo a la noche. Fueron cuatro: Ana puso 30 000 pesos de carne, Beto 12 500 de bebida, Dani 4 000 de carbón y Caro no compró nada. (Los montos son inventados.) Hay que repartir parejo y decir quién le pasa cuánto a quién.
+
+Cualquiera de los cuatro lo resuelve con la calculadora. Ahora escribí las instrucciones para que lo haga alguien que no entiende nada y obedece al pie de la letra: también cuando la división no da exacta, cuando alguien no puso un peso o cuando nadie puso nada. Ahí se traba casi cualquiera. ¿Por dónde se empieza?
+
+</CasoReal>
+
+<Intuicion>
+
+Programar no empieza en el teclado. Empieza **haciendo el problema a mano** con un ejemplo chico y mirando qué hiciste.
+
+Con la juntada: sumás 30 000 + 12 500 + 0 + 4 000 = 46 500. Dividís por 4 y da 11 625. Ana puso 18 375 de más y Beto 875 de más; Caro debe 11 625 y Dani 7 625. Después emparejás al que más debe con el que más tiene que cobrar, hasta que todos queden en cero.
+
+De esa cuenta sale casi todo: qué entra (cuánto puso cada uno, **incluidos los que pusieron cero**), qué sale (una lista de pagos) y qué pasos se repiten.
+
+<Analogia titulo="La receta para alguien que nunca cocinó">
+
+Vos decís «salteá la cebolla» y listo. A quien nunca cocinó hay que decirle qué sartén, cuánto fuego, hasta qué color y qué hacer si no hay cebolla. La computadora es ese cocinero, pero además nunca pregunta: hace lo que escribiste, aunque sea un disparate. La analogía se corta en que un cocinero con sentido común frena antes de servir carbón, y el programa no.
+
+</Analogia>
+
+El ejemplo a mano también muestra una trampa: los números con coma. La máquina los guarda en binario, y muchos decimales no tienen escritura exacta.
+
+<SimBits
+  modo="flotante"
+  consigna="Tocá 0,1 y mirá «Lo que queda guardado» y «Error». Después tocá 0,5. ¿Cuál de los dos entra exacto?"
+  titulo="Lo que de verdad se guarda"
+  valor={0.1}
+/>
+
+El simulador usa 32 bits y Python usa 64: con más bits el error es más chico, pero 0,1 sigue sin entrar exacto<Cita f="python-flotante" />.
+
+La otra idea para llevarte es el **invariante** (*loop invariant*): algo que sigue siendo cierto en cada vuelta de un bucle. Al sumar gastos, «el acumulador tiene la suma de los que ya miré». En una búsqueda, «si el número está, está en el tramo que queda».
+
+<SimAlgoritmo
+  modo="buscar"
+  consigna="Mirá cada fila: el tramo que queda vivo se achica. ¿El 50 queda siempre adentro? Poné Número buscado en 1000, que no está, y mirá cómo termina."
+  titulo="Algo que no cambia mientras todo cambia"
+  metodo="binaria"
+  n={64}
+  objetivo={50}
+/>
+
+</Intuicion>
+
+<Formal>
+
+### 1. Entender antes de escribir
+
+Antes del código, tres listas:
+
+- **Entradas:** nombre y pesos que puso cada persona que fue.
+- **Salidas:** pagos de la forma «quién, a quién, cuánto».
+- **Casos borde:** nadie fue; fue una sola persona; nadie puso nada; todos pusieron lo mismo; la división no es exacta; alguien cargó un monto negativo. En las pruebas, los bordes (lista vacía, un solo elemento, números muy grandes o muy chicos) son los primeros candidatos<Cita f="mit-pruebas" />.
+
+Decidí también qué pasa con lo que no tiene respuesta obvia. Si sobran 2 pesos entre 3, alguien paga uno más: es una regla tuya, no de la matemática.
+
+### 2. Partir en funciones
+
+Una **función** es un pedazo de programa con nombre, que recibe algo y devuelve algo. Sirve para dos cosas: dividir el problema (*decomposition*) y usar cada parte sin pensar cómo está hecha (*abstraction*)<Cita f="mit-funciones" />. Acá salen tres: `sumar`, `repartir` y `saldar`.
+
+```python
+def sumar(gastos):
+    total = 0
+    for monto in gastos.values():
+        total = total + monto
+    return total
+
+
+def repartir(total, cantidad):
+    base, resto = divmod(total, cantidad)
+    cuotas = []
+    for i in range(cantidad):
+        if i < resto:
+            cuotas.append(base + 1)
+        else:
+            cuotas.append(base)
+    return cuotas
+
+
+def saldar(gastos):
+    """gastos: nombre -> pesos enteros que puso (0 si no puso nada)."""
+    if not gastos:
+        raise ValueError("no fue nadie")
+    if any(monto < 0 for monto in gastos.values()):
+        raise ValueError("hay un gasto negativo")
+    cuotas = repartir(sumar(gastos), len(gastos))
+    saldos = {}
+    for (nombre, puso), cuota in zip(gastos.items(), cuotas):
+        saldos[nombre] = puso - cuota  # positivo: le deben
+    pagos = []
+    while any(saldos.values()):
+        deudor = min(saldos, key=saldos.get)
+        acreedor = max(saldos, key=saldos.get)
+        monto = min(-saldos[deudor], saldos[acreedor])
+        saldos[deudor] += monto
+        saldos[acreedor] -= monto
+        pagos.append((deudor, acreedor, monto))
+    return pagos
+
+
+gastos = {"Ana": 30000, "Beto": 12500, "Caro": 0, "Dani": 4000}
+for deudor, acreedor, monto in saldar(gastos):
+    print(deudor, "le pasa", monto, "a", acreedor)
+```
+
+Con Python 3.12.3 imprime:
+
+```text
+Caro le pasa 11625 a Ana
+Dani le pasa 6750 a Ana
+Dani le pasa 875 a Beto
+```
+
+Ahí están las cuatro piezas básicas: **variables** (`total`), **condición** (`if`), **bucles** (`for` recorre una secuencia; `while` sigue mientras algo sea cierto) y **acumulador**, una variable que junta el resultado vuelta a vuelta<Cita f="mit-control" />. `divmod` devuelve juntos el cociente y el resto de la división entera<Cita f="python-funciones" />.
+
+### 3. Seguirlo a mano
+
+La **traza** es anotar cuánto vale cada variable en cada vuelta. Para `sumar`:
+
+| Vuelta | `monto` | `total` al terminar |
+|---|---|---|
+| 1 | 30000 | 30000 |
+| 2 | 12500 | 42500 |
+| 3 | 0 | 42500 |
+| 4 | 4000 | 46500 |
+
+El invariante se lee en la tabla: al terminar la vuelta *k*, `total` es la suma de los primeros *k* montos. Vale antes de empezar (suma de nada, 0), cada vuelta lo conserva y, cuando no quedan montos, dice que `total` es la suma de todos. Eso es demostrar que un bucle hace lo que creés; falta ver que termina<Cita f="cornell-invariantes" />. El de `saldar` es: **los saldos siempre suman cero**. Y termina porque cada pago deja en cero al menos a una persona.
+
+### 4. Probar lo que puede fallar
+
+Que el programa **corra** no quiere decir que esté **bien**. Este corre sin una queja:
+
+```python
+gastos = {"Ana": 30000, "Beto": 12500, "Dani": 4000}
+total = 0
+for monto in gastos.values():
+    total = total + monto
+print("cada uno:", total / len(gastos))   # cada uno: 15500.0
+```
+
+Está mal: Caro no figura porque no puso nada, y la cuenta se divide por 3. El error no está en la sintaxis, está en qué se entendió por «gastos». Por eso las pruebas se escriben pensando en lo que el programa **tiene que hacer**, sin mirar cómo está hecho<Cita f="mit-pruebas" />:
+
+```python
+from juntada import saldar, repartir   # el programa, guardado en juntada.py
+
+assert saldar({"Ana": 5000}) == []
+assert saldar({"Ana": 0, "Beto": 0}) == []
+assert repartir(100, 3) == [34, 33, 33]
+assert repartir(2, 3) == [1, 1, 0]
+```
+
+Al importar, `juntada.py` vuelve a imprimir sus tres renglones; los `assert` no muestran nada si pasan.
+
+### 5. Plata: enteros
+
+`0.1 + 0.1 + 0.1 == 0.3` da `False`<Cita f="python-flotante" />. Y repartir 1000 pesos entre 3 redondeando, con `round(1000/3, 2)`, da 333.33; tres veces es 999.99: desapareció un centavo. Guardá la plata como **enteros** en la unidad más chica que uses (acá pesos; si hay centavos, centavos), o usá el módulo `decimal`, pensado para contabilidad<Cita f="python-flotante" />.
+
+### 6. Mejorar recién cuando anda
+
+Con las pruebas en verde podés tocar tranquilo: nombres más claros, menos repetición. Por ejemplo, `sumar` se puede cambiar por `sum(gastos.values())`, y las pruebas te dicen si sigue igual. Lo que este programa no promete es la **menor cantidad posible de pagos**: emparejar siempre los extremos da a lo sumo uno menos que la cantidad de personas, pero a veces existe un arreglo con menos.
+
+<Profundizar titulo="Por qué el while de saldar termina">
+
+Como los saldos suman cero, si alguno no es cero hay al menos uno negativo y uno positivo. El pago es el menor de los dos valores absolutos, así que después del pago uno de los dos queda en cero y ninguno cambia de signo. Cada vuelta suma al menos un cero, y con dos personas pendientes el último pago deja dos a la vez. Por eso hay como mucho $n - 1$ pagos. La cantidad de personas pendientes es la medida que solo baja, lo que se pide para demostrar que un bucle termina<Cita f="cornell-invariantes" />.
+
+</Profundizar>
+
+</Formal>

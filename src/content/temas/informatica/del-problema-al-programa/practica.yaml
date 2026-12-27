@@ -1,0 +1,150 @@
+tarjetas:
+  - id: t-primero-a-mano
+    frente: ¿Qué conviene hacer antes de escribir código para un problema nuevo?
+    dorso: Resolver un ejemplo chico a mano y anotar qué entra, qué sale y qué pasos se repiten.
+    fuente: mit-funciones
+  - id: t-caso-borde
+    frente: ¿Qué es un caso borde?
+    dorso: Una entrada en el límite de lo posible, como una lista vacía o de un solo elemento.
+    fuente: mit-pruebas
+  - id: t-descomposicion
+    frente: ¿Qué ganás al partir un programa en funciones?
+    dorso: Resolvés y probás cada parte sola, y la usás sin pensar cómo está hecha.
+    fuente: mit-funciones
+  - id: t-acumulador
+    frente: ¿Cuánto tiene que valer el acumulador de una suma antes de la primera vuelta?
+    dorso: Cero, que es la suma de nada.
+    fuente: cornell-invariantes
+  - id: t-invariante
+    frente: ¿Qué es un invariante de bucle?
+    dorso: Una condición que es cierta al empezar y al terminar cada vuelta.
+    fuente: cornell-invariantes
+  - id: t-plata
+    frente: ¿En qué tipo de número conviene guardar plata en Python?
+    dorso: En enteros de la unidad más chica que uses, o con el módulo decimal.
+    fuente: python-flotante
+  - id: t-divmod
+    frente: ¿Qué devuelve divmod(100, 3)?
+    dorso: El par (33, 1), cociente y resto.
+    fuente: python-funciones
+  - id: t-corre-no-es-bien
+    frente: Un programa termina sin errores. ¿Qué te falta saber?
+    dorso: Si el resultado es el correcto, sobre todo en los casos borde.
+    fuente: mit-pruebas
+
+ejercicios:
+  - id: e-cuota-resto
+    tipo: numerico
+    enunciado: Con la función `repartir` del tema, 10000 pesos entre 7 personas. ¿Cuántas personas pagan un peso más que las otras?
+    respuesta: 4
+    tolerancia: { absoluta: 0 }
+    unidad: personas
+    explicacion: |
+      `divmod(10000, 7)` da 1428 con resto 4: cuatro personas pagan 1429 y tres pagan 1428.
+    erroresComunes:
+      - valor: 3
+        explicacion: Esas son las que pagan 1428.
+      - valor: 1428
+        explicacion: Ese es el cociente, lo que paga cada una como base.
+    fuente: python-funciones
+  - id: e-traza
+    tipo: numerico
+    enunciado: "Con `gastos = {\"Ana\": 800, \"Beto\": 0, \"Caro\": 1300}`, ¿cuánto vale `total` al terminar la segunda vuelta de `sumar`?"
+    respuesta: 800
+    tolerancia: { absoluta: 0 }
+    unidad: pesos
+    explicacion: |
+      Vuelta 1: 0 + 800 = 800. Vuelta 2: 800 + 0 = 800. Recién la tercera lo lleva a 2100.
+    erroresComunes:
+      - valor: 2100
+        explicacion: Ese es el valor después de la tercera vuelta.
+    fuente: mit-control
+  - id: e-orden-metodo
+    tipo: ordenar
+    enunciado: "Ordená el método del tema para ir del problema al programa terminado."
+    pasos:
+      - Resolver un ejemplo chico a mano.
+      - Anotar entradas, salidas y casos borde a partir de ese ejemplo y de sus variantes.
+      - Escribir las funciones.
+      - Correr las pruebas de esos casos sobre las funciones y corregir hasta que pasen.
+      - Recién ahí mejorar nombres y repeticiones, volviendo a correr las pruebas.
+    explicacion: Sin el ejemplo no sabés qué entra ni qué sale, y sin pruebas en verde no sabés si una mejora rompió algo.
+    fuente: mit-pruebas
+  - id: e-casos-borde
+    tipo: opcion-multiple
+    enunciado: "Tu función calcula el promedio de una lista de montos con `sum(montos) / len(montos)`. ¿Qué entrada la hace fallar con una excepción?"
+    opciones:
+      - texto: Una lista vacía
+        correcta: true
+        explicacion: len da 0 y la división lanza ZeroDivisionError.
+      - texto: Una lista con un solo monto
+        explicacion: Divide por 1 y devuelve ese monto.
+      - texto: Una lista donde todos los montos son cero
+        explicacion: La suma es 0 y len no, así que da 0.0.
+      - texto: Una lista desordenada
+        explicacion: La suma no depende del orden en que vienen los montos enteros.
+    fuente: mit-pruebas
+
+problemas:
+  - id: p-juntada-propia
+    enunciado: Cambiá saldar para que cada persona pueda quedar afuera de un gasto (quien no toma no paga la bebida). Antes de escribir, hacé a mano un ejemplo de tres personas y dos gastos, y anotá los casos borde.
+    fuente: mit-funciones
+    ubicacion: descomposición en funciones
+    dificultad: intermedio
+  - id: p-invariante-maximo
+    enunciado: Escribí a mano una función que devuelva el monto más grande de una lista sin usar max. Decí su invariante en una oración, hacé la traza con cuatro números y probala con una lista de un elemento y con negativos.
+    fuente: cornell-invariantes
+    ubicacion: los cuatro pasos
+    dificultad: basico
+
+trivia:
+  - id: q-flotante
+    pregunta: En Python, ¿qué da 0.1 + 0.1 + 0.1 == 0.3?
+    opciones:
+      - { texto: "False", correcta: true }
+      - { texto: "True" }
+      - { texto: "Un error de tipos" }
+      - { texto: "Un aviso de redondeo y True" }
+    explicacion: 0.1 no se puede guardar exacto en binario y los errores se acumulan. Python no avisa.
+    dificultad: basico
+    fuente: python-flotante
+  - id: q-acumulador
+    pregunta: Ponés `total = 0` adentro del `for`, como primera línea. ¿Qué queda en `total` al final?
+    opciones:
+      - { texto: "Solo el último monto", correcta: true }
+      - { texto: "La suma de todos los montos" }
+      - { texto: "Siempre cero" }
+      - { texto: "Solo el primer monto" }
+    explicacion: Cada vuelta borra lo acumulado antes de sumar. Con una lista no vacía queda el último monto.
+    dificultad: basico
+    fuente: mit-control
+  - id: q-invariante-suma
+    pregunta: ¿Cuál es un invariante del bucle que suma los montos, al terminar cada vuelta?
+    opciones:
+      - { texto: "total es la suma de los montos ya recorridos", correcta: true }
+      - { texto: "total es la suma de todos los montos" }
+      - { texto: "monto es siempre mayor que total" }
+      - { texto: "total nunca cambia" }
+    explicacion: La suma completa recién vale al salir del bucle. El invariante tiene que valer en todas las vueltas.
+    dificultad: intermedio
+    fuente: cornell-invariantes
+  - id: q-pagos
+    pregunta: Con el programa del tema y 6 personas, ¿cuántos pagos puede haber como máximo?
+    opciones:
+      - { texto: "5", correcta: true }
+      - { texto: "6" }
+      - { texto: "15" }
+      - { texto: "3" }
+    explicacion: Cada pago deja en cero al menos a una persona, y el último deja en cero a dos.
+    dificultad: avanzado
+    fuente: cornell-invariantes
+  - id: q-caja-negra
+    pregunta: ¿En qué se basan las pruebas de caja negra (black box)?
+    opciones:
+      - { texto: "En lo que la función promete, sin mirar su código", correcta: true }
+      - { texto: "En recorrer cada rama del código escrito" }
+      - { texto: "En medir cuánto tarda con muchos datos" }
+      - { texto: "En probar entradas sin saber qué resultado esperar" }
+    explicacion: Se arman desde la especificación, así siguen sirviendo si cambiás la implementación. Recorrer las ramas es caja de vidrio.
+    dificultad: intermedio
+    fuente: mit-pruebas
