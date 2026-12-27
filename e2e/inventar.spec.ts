@@ -246,7 +246,7 @@ test.describe('volver con atrás', () => {
     await page.getByLabel('Nada de eso').check();
     await terminar(page).click();
     await expect(terminar(page)).toBeDisabled();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('campus:inventar'))).toBeNull();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('campus:inventar') ?? '')).not.toContain('nuevo');
     await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
     await expect(siguiente(page)).toBeEnabled();
   });

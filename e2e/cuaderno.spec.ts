@@ -409,3 +409,63 @@ for (const como of ['cancela', 'guarda'] as const) {
     await expect(corregir(page).getByLabel('Anotación')).toHaveValue('mi borrador');
   });
 }
+
+const editarNota = (page: Page) => page.getByRole('button', { name: /^Editar: anotación/ });
+const notaEnCorreccion = (page: Page) => corregir(page).getByLabel('Anotación');
+const borradores = (page: Page) => page.evaluate(() => localStorage.getItem('campus:inventar') ?? '');
+
+test('abrir y cancelar en otra pestaña no se lleva lo que escribí', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  const otra = await context.newPage();
+  await abrir(otra);
+  await editarNota(page).click();
+  await notaEnCorreccion(page).fill('lo de A');
+  await editarNota(otra).click();
+  await expect(notaEnCorreccion(otra)).toHaveValue('lo de A');
+  await corregir(otra).getByRole('button', { name: 'Cancelar' }).click();
+  await expect(corregir(otra)).toHaveCount(0);
+  expect(await borradores(otra)).toContain('lo de A');
+  await page.reload();
+  await expect(notaEnCorreccion(page)).toHaveValue('lo de A');
+  // sola, cancelar descarta de verdad
+  await otra.close();
+  await hidratada(page.locator('#contenido'));
+  await corregir(page).getByRole('button', { name: 'Cancelar' }).click();
+  await page.reload();
+  await expect(notas(page)).toContainText('original');
+  await expect(corregir(page)).toHaveCount(0);
+});
+
+test('si la otra pestaña pisa el borrador y guarda, lo mío se vuelve a escribir', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  const otra = await context.newPage();
+  await abrir(otra);
+  await editarNota(page).click();
+  await notaEnCorreccion(page).fill('lo de A');
+  await editarNota(otra).click();
+  await notaEnCorreccion(otra).fill('lo de B');
+  await corregir(otra).getByRole('button', { name: 'Guardar cambio' }).click();
+  await expect(corregir(otra)).toHaveCount(0);
+  await expect.poll(() => borradores(page)).toContain('lo de A');
+  await page.reload();
+  await expect(notaEnCorreccion(page)).toHaveValue('lo de A');
+});
+
+test('reiniciar el progreso borra los borradores aunque otra pestaña los tenga a la vista', async ({ page, context }) => {
+  await abrir(page);
+  await anotar(page, 'original');
+  await editarNota(page).click();
+  await notaEnCorreccion(page).fill('lo de A');
+  const otra = await context.newPage();
+  await otra.goto('ajustes/');
+  await hidratada(otra.locator('#contenido'));
+  await otra.getByLabel('Escribí REINICIAR para confirmar').fill('REINICIAR');
+  await otra.getByRole('button', { name: 'Reiniciar progreso' }).click();
+  await expect(otra.getByTestId('mensaje-ajustes')).toContainText('Reinicié');
+  await expect(corregir(page).getByRole('alert')).toContainText('se borró');
+  expect(await borradores(page)).not.toContain('lo de A');
+  await abrir(otra);
+  await expect(corregir(otra)).toHaveCount(0);
+});
