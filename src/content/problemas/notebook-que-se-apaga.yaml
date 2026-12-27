@@ -17,7 +17,10 @@ datos:
   fuente: apple-temperatura
 - texto: Si la batería se hincha hasta deformar el equipo, se deja de usar y no se aprieta ni se pincha.
   fuente: ms-bateria
-- texto: La notebook tiene unos años y las rejillas nunca se limpiaron.
+- texto: En Linux, journalctl -b -1 muestra los mensajes del arranque anterior, si el sistema los guardó.
+  fuente: journalctl
+- texto: Ante un incendio, bomberos es el 100; el 911 es la central nacional de emergencias.
+  fuente: emergencias-ar
 pistas:
 - '"Se apaga con calor" es una hipótesis. ¿Cómo la confirmarías antes de arreglar nada?'
 - ¿Qué estaba haciendo y dónde estaba apoyada las tres veces?
@@ -25,7 +28,7 @@ pistas:
 - ¿Todo lo que la hace calentar tiene que correr en esa máquina y a esa hora?
 salidas:
 - titulo: Medir antes de tocar
-  detalle: Anotás hora, lugar y tarea de cada apagón, mirás las temperaturas mientras trabaja y revisás el registro del arranque anterior.
+  detalle: Anotás hora, lugar y tarea de cada apagón, mirás las temperaturas mientras trabaja y, si usás Linux, el registro del arranque anterior (journalctl -b -1, si el sistema lo guarda).
   ganas: Gratis. Si no es temperatura (batería, fuente, programa), no gastás en lo que no es.
   cuesta: Esperar a que vuelva a pasar. El apagón puede no dejar rastro.
   fuente: kernel-hwmon
@@ -35,7 +38,7 @@ salidas:
   cuesta: Si las rejillas están tapadas adentro, mejora poco.
   fuente: asus-limpieza
 - titulo: Limpiar las rejillas por fuera
-  detalle: Apagada y desenchufada, con aire comprimido en lata, a cierta distancia y sin darla vuelta. Sin abrir el equipo y sin compresor, que puede romper el ventilador.
+  detalle: Apagada y desenchufada, con aire comprimido en lata, a cierta distancia y sin poner la lata boca abajo. Sin abrir el equipo y sin compresor, que puede romper el ventilador.
   ganas: Barato y ataca una causa muy común.
   cuesta: La lata, y puede no llegar a la pelusa de adentro.
   fuente: asus-limpieza
@@ -44,7 +47,7 @@ salidas:
   ganas: Sirve ya, sin esperar repuestos.
   cuesta: Trabajás más lento o con otro flujo, y la falla sigue ahí.
 - titulo: Llevarla al servicio técnico
-  detalle: Revisión de ventilador, limpieza interna y pasta térmica.
+  detalle: Revisión del ventilador y limpieza interna. Podés preguntar si conviene renovar la pasta térmica (eso no sale de la fuente citada).
   ganas: Ataca lo que desde afuera no se ve.
   cuesta: Plata y unos días sin la máquina. Antes, hacé copia de seguridad.
   fuente: asus-limpieza
@@ -54,8 +57,9 @@ otroCaso:
   area: arquitecturas
   detalle: 'Una API se reinicia cada vez que llega el pico de pedidos porque se queda sin memoria. Subirle el límite solo corre el problema: se rechaza o encola parte de la carga (load shedding), o se suman instancias, que es bajar lo que entra o agrandar la salida.'
 seguridad:
-- 'Si la batería está hinchada, la carcasa se deforma o huele a quemado: dejá de usarla, no la aprietes ni la pinches y llevala al servicio técnico. No saques ni guardes una batería de litio suelta.'
-- No abras la fuente ni el cargador. Limpiá siempre apagada y desenchufada.
+- Antes que nada, mientras anda, copiá lo que no puedas perder a otro lado y guardá seguido.
+- 'Si la batería está hinchada, la carcasa se deforma o huele a quemado: apagala, desenchufá el cargador y no la vuelvas a cargar. Dejala sobre una superficie dura, lejos de la cama y de cosas que ardan, y llevala al servicio técnico, sin apretarla ni pincharla. Si sale humo o fuego, alejate y llamá a los bomberos (100) o al 911.'
+- No saques ni guardes una batería de litio suelta, ni abras la fuente o el cargador. Limpiá siempre apagada y desenchufada.
 fuentes:
 - id: kernel-termico
   tipo: doc-oficial
@@ -86,6 +90,18 @@ fuentes:
   autor: Microsoft
   titulo: Caring for your battery in Windows
   ubicacion: batería hinchada
-  url: https://support.microsoft.com/en-us/windows/caring-for-your-battery-in-windows-2db3e37f-5e7d-488e-9086-ed15320519e4
+  url: https://support.microsoft.com/en-us/windows/experience/power-battery/caring-for-your-battery-in-windows
+- id: journalctl
+  tipo: doc-oficial
+  autor: Proyecto systemd (man7.org)
+  titulo: journalctl(1), manual de Linux
+  ubicacion: opción -b
+  url: https://man7.org/linux/man-pages/man1/journalctl.1.html
+- id: emergencias-ar
+  tipo: doc-oficial
+  autor: Gobierno de la República Argentina
+  titulo: 'Emergencias: números y consejos'
+  ubicacion: 100 y 911
+  url: https://www.argentina.gob.ar/tema/emergencias
 fechaVerificacion: 2026-12-27
 ejemplo: false

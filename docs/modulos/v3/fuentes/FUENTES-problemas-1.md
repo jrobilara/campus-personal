@@ -49,3 +49,11 @@
 - CDC, https://www.cdc.gov/heat-health/about/index.html. Resumen. Ventilador hasta 90 °F (32 °C).
 - DOE, https://www.energy.gov/sites/default/files/2022-08/energy-saver-guide-2022.pdf. Original. Cortinas, toldos, el ventilador refresca personas. Guía del hemisferio norte: no se copiaron orientaciones.
 - Ministerio de Salud AR (arriba). Original. Señales de alerta.
+
+## Correcciones de la verificación (2026-12-27): pieza, notebook, ascensor, wifi
+"Original" = bajado con curl y leído el texto.
+- Pieza: MedlinePlus, https://medlineplus.gov/spanish/ency/article/000056.htm (original; adultos: síntomas, primeros auxilios). Ministerio de Salud, https://www.argentina.gob.ar/salud/glosario/golpedecalor (original; es de niños y jóvenes). Emergencias, https://www.argentina.gob.ar/tema/emergencias (original; 911, 100, 107). La página de olas de calor salió de la pieza.
+- "No dar de beber a quien está confundido" es un cuidado de criterio: las fuentes dicen consciente / no inconsciente ni vomitando. La ventilación nocturna con ventilador quedó marcada como idea práctica.
+- Notebook: journalctl(1), https://man7.org/linux/man-pages/man1/journalctl.1.html (original). Emergencias (arriba). Microsoft con la dirección nueva (original). Desenchufar y no cargar una batería hinchada, y copiar los datos antes: cuidados de criterio (HP no respondió). Pasta térmica: marcada como fuera de la fuente.
+- Wifi: FOA, https://www.thefoa.org/tech/ref/safety/safe.html (original; luz invisible, no mirar). TP-Link FAQ 1384, https://www.tp-link.com/us/support/faq/1384/ (original; DHCP). Sin fuente, como cuidado: no doblar ni tirar de la fibra, y que un repetidor puede bajar la velocidad (solo había un blog y foros).
+- No abrió: CDC/NIOSH (403), argentina.gob.ar primeros auxilios (403), nbn (406).
