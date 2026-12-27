@@ -10,6 +10,8 @@ export const CLAVE_PROGRESO_V1 = 'campus:progreso';
 /** localStorage y sessionStorage de "Ponete a prueba": reiniciar también los borra. */
 export const CLAVE_DESAFIO = 'campus:desafio';
 export const CLAVE_SIMULACRO = 'campus:simulacro';
+/** localStorage del borrador de "Inventá tu proyecto". */
+export const CLAVE_INVENTAR = 'campus:inventar';
 /** Copia del progreso guardado cuando no pasó el esquema, hecha antes de pisarlo con una escritura nueva. */
 export const CLAVE_PROGRESO_DANADO = 'campus:progreso-danado';
 export const CLAVE_ANTES = 'campus:progreso-antes-de-importar';
@@ -73,6 +75,9 @@ export interface ResumenImport {
   preguntas: number;
   simulacros: number;
   proyectos: number;
+  cuadernos: number;
+  propios: number;
+  problemas: number;
   exportadoEn: string | null;
   huerfanos: number;
 }
@@ -100,6 +105,9 @@ export function resumir(p: Progreso, catalogo?: Catalogo): ResumenImport {
     preguntas: Object.keys(p.trivia.preguntas).length,
     simulacros: p.simulacros.length,
     proyectos: Object.keys(p.proyectos).length,
+    cuadernos: Object.keys(p.cuadernos).length,
+    propios: Object.keys(p.propios).length,
+    problemas: Object.keys(p.problemas).length,
     exportadoEn: p.exportadoEn,
     huerfanos: catalogo ? contarHuerfanos(p, catalogo) : 0,
   };
@@ -148,6 +156,7 @@ export async function reiniciarProgreso(almacen: Almacen): Promise<void> {
   for (const c of [CLAVE_PROGRESO_V1, CLAVE_PROGRESO, CLAVE_ANTES, CLAVE_PROGRESO_DANADO]) await almacen.borrar(c);
   try {
     globalThis.localStorage?.removeItem(CLAVE_DESAFIO);
+    globalThis.localStorage?.removeItem(CLAVE_INVENTAR);
     globalThis.sessionStorage?.removeItem(CLAVE_SIMULACRO);
   } catch { /* almacenamiento bloqueado: no hay nada que borrar */ }
 }
@@ -189,7 +198,7 @@ export function unirCatalogos(a: Catalogo, b: Catalogo): Catalogo {
     proyectos: [...proyectos.values()],
   };
 }
-/** El historial (simulacros, récords, desafíos) no se limpia. */
+/** El historial (simulacros, récords, desafíos) no se limpia. Cuadernos, proyectos propios y problemas tampoco: son textos del usuario. */
 export function limpiarHuerfanos(p: Progreso, c: Catalogo): Progreso {
   const ids = idsDelCatalogo(c);
   const filtrar = <T,>(o: Record<string, T>, ok: { has(k: string): boolean }) => Object.fromEntries(Object.entries(o).filter(([k]) => ok.has(k)));

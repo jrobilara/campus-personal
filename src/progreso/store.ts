@@ -1,7 +1,7 @@
 // Progreso en el navegador: idb-keyval + suscripción para que las islas se actualicen (también entre pestañas).
 import { del, get, set, update } from 'idb-keyval';
 import { useSyncExternalStore } from 'react';
-import { progresoVacio, type Progreso } from './esquema';
+import { progresoVacio, type DatosPropio, type Progreso } from './esquema';
 import * as acciones from './acciones';
 import { calificarSync, crearPlanificador, type Nota } from './fsrs';
 import { CLAVE_PROGRESO, CLAVE_PROGRESO_DANADO, CLAVE_PROGRESO_V1, leerCrudo, type Almacen } from './importar';
@@ -124,6 +124,16 @@ export const registrarRonda = (r: acciones.Ronda) => hacer((p, t) => acciones.re
 export const registrarDesafio = (dia: string, r: { aciertos: number; total: number }) => hacer((p) => acciones.registrarDesafio(p, dia, r));
 export const registrarSimulacro = (s: acciones.Simulacro, respuestas: acciones.RespuestaSimulacro[]) => hacer((p, t) => acciones.registrarSimulacro(p, s, respuestas, t));
 export const marcarPaso = (proyecto: string, paso: string, hecho: boolean) => hacer((p, t) => acciones.marcarPaso(p, proyecto, paso, hecho, t));
+
+export const cambiarCuaderno = (clave: string, cambio: acciones.CambioCuaderno) => hacer((p, t) => acciones.cambiarCuaderno(p, clave, cambio, t));
+export const guardarPropio = (id: string, datos: DatosPropio) => hacer((p, t) => acciones.guardarPropio(p, id, datos, t));
+export const borrarPropio = (id: string) => hacer((p) => acciones.borrarPropio(p, id));
+export const anotarIdea = (slug: string, texto: string) => hacer((p, t) => acciones.anotarIdea(p, slug, texto, t));
+export const marcarIdea = (slug: string, indice: number, noEstaba: boolean) => hacer((p, t) => acciones.marcarIdea(p, slug, indice, noEstaba, t));
+export const pedirPista = (slug: string, numero: number) => hacer((p, t) => acciones.pedirPista(p, slug, numero, t));
+export const pausarProblema = (slug: string) => hacer((p, t) => acciones.pausarProblema(p, slug, t));
+export const verSalidas = (slug: string) => hacer((p, t) => acciones.verSalidas(p, slug, t));
+export const resolverProblema = (slug: string) => hacer((p, t) => acciones.resolverProblema(p, slug, t));
 
 export async function calificarTarjeta(id: string, nota: Nota) {
   const plan = await crearPlanificador();

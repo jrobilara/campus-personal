@@ -1,23 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { cargarCatalogoPublicado, useCatalogo } from '../progreso/catalogo-cliente';
-import { guardarAjustes, leerAjustes, type TemaPreferido } from '../progreso/ajustes';
+import { guardarAjustes, leerAjustes, type Areas, type TemaPreferido } from '../progreso/ajustes';
 import {
   analizarImport, confirmarImport, contarHuerfanos, deshacerImportacion, exportarProgreso, hayCopiaPrevia, limpiarHuerfanos,
-  reiniciarProgreso, ErrorProgresoDanado, leerParaExportar, unirCatalogos, type ResumenImport,
+  reiniciarProgreso, ErrorProgresoDanado, leerParaExportar, resumir, unirCatalogos, type ResumenImport,
 } from '../progreso/importar';
 import { AVISOS } from '../progreso/avisos';
 import AvisoGuardado from './AvisoGuardado';
+import AreasAjustes from './AreasAjustes';
 import { ErrorVersionFutura } from '../progreso/migrar';
 import { almacenIdb, avisarCambioExterno, leerProgreso, mutar, useProgreso } from '../progreso/store';
 import type { Progreso } from '../progreso/esquema';
 
 const contar = (n: number, uno: string, muchos: string) => `${n} ${n === 1 ? uno : muchos}`;
-/** ", 3 preguntas de trivia, 1 simulacro": solo lo que el archivo trae, para no tocar el texto de siempre. */
-const extras = (r: ResumenImport) =>
+type Extras = Pick<ResumenImport, 'preguntas' | 'simulacros' | 'proyectos' | 'cuadernos' | 'propios' | 'problemas'>;
+/** ", 3 preguntas de trivia, 1 simulacro": solo lo que hay, para no tocar el texto de siempre. */
+const extras = (r: Extras) =>
   [
     r.preguntas > 0 && contar(r.preguntas, 'pregunta de trivia', 'preguntas de trivia'),
     r.simulacros > 0 && contar(r.simulacros, 'simulacro', 'simulacros'),
     r.proyectos > 0 && contar(r.proyectos, 'proyecto empezado', 'proyectos empezados'),
+    r.cuadernos > 0 && contar(r.cuadernos, 'cuaderno', 'cuadernos'),
+    r.propios > 0 && contar(r.propios, 'proyecto propio', 'proyectos propios'),
+    r.problemas > 0 && contar(r.problemas, 'problema trabajado', 'problemas trabajados'),
   ].filter(Boolean).map((x) => `, ${x}`).join('');
 const fmtFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }) : 'sin fecha');
 
@@ -27,7 +32,7 @@ export default function PanelAjustes() {
   const [ajustes, setAjustes] = useState(() => leerAjustes());
   const [nuevas, setNuevas] = useState(String(ajustes.nuevasPorDia));
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'mal' | 'info'; texto: string } | null>(null);
-  const [pendiente, setPendiente] = useState<{ progreso: Progreso; resumen: ResumenImport; actual: { tarjetas: number; dias: number } } | null>(null);
+  const [pendiente, setPendiente] = useState<{ progreso: Progreso; resumen: ResumenImport; actual: ResumenImport } | null>(null);
   const [hayCopia, setHayCopia] = useState(false);
   const [textoReiniciar, setTextoReiniciar] = useState('');
   const [confirmaHuerfanos, setConfirmaHuerfanos] = useState(false);
@@ -35,6 +40,12 @@ export default function PanelAjustes() {
   const archivo = useRef<HTMLInputElement>(null);
 
   useEffect(() => { void hayCopiaPrevia(almacenIdb).then(setHayCopia); }, [progreso]);
+  // otra pestaña cambió los ajustes: sin esto, el próximo cambio desde acá los pisaría
+  useEffect(() => {
+    const mirar = () => { const a = leerAjustes(); setAjustes(a); setNuevas(String(a.nuevasPorDia)); };
+    window.addEventListener('storage', mirar);
+    return () => window.removeEventListener('storage', mirar);
+  }, []);
   const huerfanos = cat && progreso ? contarHuerfanos(progreso, cat) : 0;
 
   const cambiarTema = (tema: TemaPreferido) => setAjustes(guardarAjustes({ tema }));
@@ -42,6 +53,11 @@ export default function PanelAjustes() {
     setNuevas(v);
     const n = Number(v);
     if (v.trim() !== '' && Number.isInteger(n) && n >= 0 && n <= 50) setAjustes(guardarAjustes({ nuevasPorDia: n }));
+  };
+  const cambiarAreas = (areas: Areas) => {
+    setAjustes(guardarAjustes({ areas }));
+    const quedo = JSON.stringify(leerAjustes().areas) === JSON.stringify(areas);
+    setMensaje(quedo ? null : { tipo: 'mal', texto: 'No pude guardar tus áreas en este navegador: el repaso va a seguir como antes.' });
   };
   const nuevasInvalido = nuevas.trim() === '' || !Number.isInteger(Number(nuevas)) || Number(nuevas) < 0 || Number(nuevas) > 50;
 
@@ -82,7 +98,7 @@ export default function PanelAjustes() {
     if (!a.ok) { setMensaje({ tipo: 'mal', texto: `No importé nada y tu progreso sigue igual. ${a.error}` }); return; }
     const actual = await leerProgreso();
     setMensaje(null);
-    setPendiente({ progreso: a.progreso, resumen: a.resumen, actual: { tarjetas: Object.keys(actual.tarjetas).length, dias: Object.keys(actual.diasDeEstudio).length } });
+    setPendiente({ progreso: a.progreso, resumen: a.resumen, actual: resumir(actual) });
   }
   async function confirmar() {
     if (!pendiente) return;
@@ -153,6 +169,8 @@ export default function PanelAjustes() {
         {nuevasInvalido && <p className="error-campo" role="alert">Poné un número entero de 0 a 50.</p>}
       </section>
 
+      <AreasAjustes catalogo={cat} progreso={progreso} areas={ajustes.areas} nuevasPorDia={ajustes.nuevasPorDia} onCambiar={cambiarAreas} />
+
       <section className="bloque" aria-labelledby="pasar-t">
         <h2 id="pasar-t">Pasar el progreso a otro dispositivo</h2>
         <p className="meta">Exportá un archivo y abrilo en el otro dispositivo con “Importar progreso”. Importar reemplaza el progreso que tengas ahí.</p>
@@ -174,7 +192,7 @@ export default function PanelAjustes() {
         {pendiente && (
           <div className="aviso info" data-testid="confirmar-importacion" role="alertdialog" aria-label="Confirmar importación">
             <p>
-              Vas a reemplazar tu progreso actual ({pendiente.actual.tarjetas} tarjetas, {pendiente.actual.dias} días) por el del archivo
+              Vas a reemplazar tu progreso actual ({pendiente.actual.tarjetas} tarjetas, {pendiente.actual.dias} días{extras(pendiente.actual)}) por el del archivo
               ({pendiente.resumen.tarjetas} tarjetas, {pendiente.resumen.dias} días{extras(pendiente.resumen)}, exportado el {fmtFecha(pendiente.resumen.exportadoEn)}). ¿Seguir?
             </p>
             {pendiente.resumen.huerfanos > 0 && <p>{pendiente.resumen.huerfanos} elementos son de temas que ya no existen: se guardan, pero no cuentan.</p>}
@@ -205,7 +223,7 @@ export default function PanelAjustes() {
 
       <section className="bloque" aria-labelledby="reini-t">
         <h2 id="reini-t">Reiniciar progreso</h2>
-        <p className="meta">Borra tus tarjetas, ejercicios, casos, trivia, simulacros, proyectos y días de estudio de este navegador. No se puede deshacer: exportá antes si querés guardar una copia. Para confirmar, escribí <code>REINICIAR</code>.</p>
+        <p className="meta">Borra tus tarjetas, ejercicios, casos, trivia, simulacros, proyectos, cuadernos, proyectos propios, problemas y días de estudio de este navegador. No se puede deshacer: exportá antes si querés guardar una copia. Para confirmar, escribí <code>REINICIAR</code>.</p>
         <div className="fila-acciones">
           <input className="campo-simple" style={{ width: '11rem' }} value={textoReiniciar} onChange={(e) => setTextoReiniciar(e.target.value)} aria-label="Escribí REINICIAR para confirmar" autoComplete="off" spellCheck={false} />
           <button type="button" className="btn btn-peligro" disabled={textoReiniciar !== 'REINICIAR'} onClick={reiniciar}>Reiniciar progreso</button>

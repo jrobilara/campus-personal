@@ -1,5 +1,10 @@
-// Lógica de cada acción como función pura (PROGRESO-V2.md §5). `store.ts` solo las envuelve con la escritura atómica.
-import { MAX_REPASAR, MAX_SIMULACROS, type ModoTrivia, type Progreso, type ProgresoV2 } from './esquema';
+// Lógica de cada acción como función pura (PROGRESO-V2.md §5 y CONTRATO-V3.md §2). `store.ts` solo las envuelve con la escritura atómica.
+import type { z } from 'astro/zod';
+import {
+  esquemaCuaderno, esquemaEstadoProblema, esquemaPropio, MAX_REPASAR, MAX_SIMULACROS, RE_ID_PROPIO,
+  type Cuaderno, type DatosPropio, type Esperado, type EstadoProblema, type Medicion, type ModoTrivia, type Nota,
+  type Progreso, type ProgresoV2,
+} from './esquema';
 import { diaLocal } from './fechas';
 
 export type ResultadoCaso = 'bien' | 'regular' | 'mal';
@@ -74,4 +79,106 @@ export function marcarPaso(p: Progreso, proyecto: string, paso: string, hecho: b
     proyectos: { ...p.proyectos, [proyecto]: { hechos, actualizadoEn: ahora.toISOString() } },
     diasDeEstudio: hecho ? sumarDia(p, ahora) : p.diasDeEstudio,
   };
+}
+
+// ---------- v3: cuadernos, proyectos propios y problemas ----------
+// Cada acción toca solo su campo (dos pestañas no se pisan) y, si no cambia nada, devuelve el mismo `p`.
+
+/** Lo que se iba a guardar no pasa el esquema: no se escribe (guardarlo dejaría TODO el progreso como dañado). */
+export class ErrorDatoInvalido extends Error {
+  constructor(readonly detalle: string) {
+    super(`No pude guardar: ${detalle}`);
+    this.name = 'ErrorDatoInvalido';
+  }
+}
+function validar<T>(esquema: z.ZodType<T>, dato: T): T {
+  const r = esquema.safeParse(dato);
+  if (!r.success) throw new ErrorDatoInvalido(r.error.issues.slice(0, 3).map((i) => `${i.path.map(String).join('.') || 'dato'}: ${i.message}`).join('; '));
+  return r.data;
+}
+
+export type CambioCuaderno =
+  | { tipo: 'agregar-esperado' | 'editar-esperado'; renglon: Esperado }
+  | { tipo: 'agregar-medicion' | 'editar-medicion'; renglon: Medicion }
+  | { tipo: 'agregar-nota' | 'editar-nota'; renglon: Nota }
+  | { tipo: 'borrar-esperado' | 'borrar-medicion' | 'borrar-nota'; id: string }
+  | { tipo: 'cerrar'; campos: Partial<Pick<Cuaderno, 'horas' | 'usd' | 'distinto' | 'cambiaria'>> };
+
+/** `null` = no hay nada que cambiar. Agregar un id que ya está (doble clic) o editar uno borrado no hace nada. */
+function aplicar(c: Cuaderno, x: CambioCuaderno): Partial<Cuaderno> | null {
+  if (x.tipo === 'cerrar') {
+    const campos = Object.fromEntries(Object.entries(x.campos).filter(([k, v]) => v !== undefined && v !== c[k as keyof Cuaderno]));
+    return Object.keys(campos).length ? campos : null;
+  }
+  const [verbo, cual] = x.tipo.split('-') as ['agregar' | 'editar' | 'borrar', 'esperado' | 'medicion' | 'nota'];
+  const campo = ({ esperado: 'esperado', medicion: 'mediciones', nota: 'notas' } as const)[cual];
+  const lista: { id: string }[] = c[campo];
+  const id = 'renglon' in x ? x.renglon.id : x.id;
+  const esta = lista.some((r) => r.id === id);
+  if (verbo === 'agregar' ? esta : !esta) return null;
+  const nueva = !('renglon' in x) ? lista.filter((r) => r.id !== id) : verbo === 'agregar' ? [...lista, x.renglon] : lista.map((r) => (r.id === id ? x.renglon : r));
+  return { [campo]: nueva };
+}
+
+export function cambiarCuaderno(p: Progreso, clave: string, cambio: CambioCuaderno, ahora: Date): Progreso {
+  // un propio borrado en otra pestaña no recibe un cuaderno que ya nadie puede ver
+  if (clave.startsWith('mio-') && !p.propios[clave]) throw new ErrorDatoInvalido('este proyecto ya no existe. Copiá lo que escribiste antes de salir.');
+  const t = ahora.toISOString();
+  const antes: Cuaderno = p.cuadernos[clave] ?? { esperado: [], mediciones: [], notas: [], horas: null, usd: null, distinto: '', cambiaria: '', creadoEn: t, actualizadoEn: t };
+  const parcial = aplicar(antes, cambio);
+  if (!parcial) return p;
+  const cuaderno = validar(esquemaCuaderno, { ...antes, ...parcial, actualizadoEn: t });
+  const suma = cambio.tipo === 'agregar-medicion' || cambio.tipo === 'agregar-nota';
+  return { ...p, cuadernos: { ...p.cuadernos, [clave]: cuaderno }, diasDeEstudio: suma ? sumarDia(p, ahora) : p.diasDeEstudio };
+}
+
+export function guardarPropio(p: Progreso, id: string, datos: DatosPropio, ahora: Date): Progreso {
+  if (!RE_ID_PROPIO.test(id)) throw new ErrorDatoInvalido(`id de proyecto propio inválido: "${id}"`);
+  const t = ahora.toISOString();
+  const propio = validar(esquemaPropio, { ...datos, creadoEn: p.propios[id]?.creadoEn ?? t, actualizadoEn: t });
+  return { ...p, propios: { ...p.propios, [id]: propio } };
+}
+
+/** Se lleva su cuaderno. */
+export function borrarPropio(p: Progreso, id: string): Progreso {
+  if (!p.propios[id]) return p;
+  const { [id]: _propio, ...propios } = p.propios;
+  const { [id]: _cuaderno, ...cuadernos } = p.cuadernos;
+  return { ...p, propios, cuadernos };
+}
+
+function cambiarProblema(p: Progreso, slug: string, ahora: Date, cambio: (e: EstadoProblema) => Partial<EstadoProblema> | null): Progreso {
+  const antes: EstadoProblema = p.problemas[slug] ?? { ideas: [], pistas: 0, vioSalidas: false, estado: 'abierto', actualizadoEn: ahora.toISOString() };
+  const parcial = cambio(antes);
+  if (!parcial) return p;
+  const nuevo = validar(esquemaEstadoProblema, { ...antes, ...parcial, actualizadoEn: ahora.toISOString() });
+  return { ...p, problemas: { ...p.problemas, [slug]: nuevo } };
+}
+
+/** Anotar en un problema en pausa lo retoma. */
+export const anotarIdea = (p: Progreso, slug: string, texto: string, ahora: Date): Progreso =>
+  cambiarProblema(p, slug, ahora, (e) =>
+    texto.trim() ? { ideas: [...e.ideas, { texto, en: ahora.toISOString(), noEstaba: false }], estado: e.estado === 'pausa' ? 'abierto' : e.estado } : null,
+  );
+
+/** "Esta idea mía no estaba en las salidas". `indice` es la posición en `ideas`. */
+export const marcarIdea = (p: Progreso, slug: string, indice: number, noEstaba: boolean, ahora: Date): Progreso =>
+  cambiarProblema(p, slug, ahora, (e) =>
+    e.ideas[indice] && e.ideas[indice].noEstaba !== noEstaba ? { ideas: e.ideas.map((x, i) => (i === indice ? { ...x, noEstaba } : x)) } : null,
+  );
+
+/** `numero` es cuántas pistas quedan a la vista (1 para la primera): pedir la misma desde dos pestañas cuenta una. */
+export const pedirPista = (p: Progreso, slug: string, numero: number, ahora: Date): Progreso =>
+  cambiarProblema(p, slug, ahora, (e) => (numero > e.pistas ? { pistas: numero } : null));
+
+/** Resuelto es el final: no vuelve a pausa. */
+export const pausarProblema = (p: Progreso, slug: string, ahora: Date): Progreso =>
+  cambiarProblema(p, slug, ahora, (e) => (e.estado === 'abierto' ? { estado: 'pausa' } : null));
+
+export const verSalidas = (p: Progreso, slug: string, ahora: Date): Progreso =>
+  cambiarProblema(p, slug, ahora, (e) => (e.vioSalidas ? null : { vioSalidas: true }));
+
+export function resolverProblema(p: Progreso, slug: string, ahora: Date): Progreso {
+  const q = cambiarProblema(p, slug, ahora, (e) => (e.estado === 'resuelto' ? null : { estado: 'resuelto' }));
+  return q === p ? p : { ...q, diasDeEstudio: sumarDia(p, ahora) };
 }

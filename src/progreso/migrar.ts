@@ -1,5 +1,5 @@
 // Única puerta de entrada de un progreso crudo (PROGRESO-V2.md §3): lo guardado, el import y el deshacer. Puro; no escribe.
-import { camposNuevosV2, esquemaProgreso, esquemaProgresoV1, VERSION_ACTUAL, type Progreso } from './esquema';
+import { camposNuevosV2, camposNuevosV3, esquemaProgreso, esquemaProgresoV1, esquemaProgresoV2, VERSION_ACTUAL, type Progreso } from './esquema';
 
 type Crudo = Record<string, unknown>;
 type Errores = { issues: { path: PropertyKey[]; message: string }[] };
@@ -8,6 +8,7 @@ interface Migracion { valida: (x: unknown) => { success: boolean; error?: Errore
 /** MIGRACIONES[n] lleva de la versión n a la n+1. Valida ANTES con el esquema viejo: el error nombra el campo que el usuario tiene en su archivo. */
 export const MIGRACIONES: Record<number, Migracion> = {
   1: { valida: (x) => esquemaProgresoV1.safeParse(x), migrar: (x) => ({ ...x, version: 2, ...camposNuevosV2() }) },
+  2: { valida: (x) => esquemaProgresoV2.safeParse(x), migrar: (x) => ({ ...x, version: 3, ...camposNuevosV3() }) },
 };
 
 export type Lectura =

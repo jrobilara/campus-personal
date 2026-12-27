@@ -144,7 +144,7 @@ describe('import / export (criterio 5)', () => {
   const casosInvalidos: [string, (p: Progreso) => string, RegExp][] = [
     ['texto que no es JSON', () => 'esto no es json {', /no es un JSON válido/],
     ['JSON de otra app', (p) => JSON.stringify({ ...p, app: 'otra-app' }), /no es un progreso del campus/],
-    ['version 3', (p) => JSON.stringify({ ...p, version: 3 }), /versión más nueva.*v3/],
+    ['version 4', (p) => JSON.stringify({ ...p, version: 4 }), /versión más nueva.*v4/],
     ['dueAt inválido', (p) => JSON.stringify({ ...p, tarjetas: { [T1]: { card: { ...p.tarjetas[T1]!.card, dueAt: 'ayer' } } } }), /tarjetas\..*dueAt/],
     ['aciertos mayores que intentos', (p) => JSON.stringify({ ...p, ejercicios: { 'a/b#e-x': { intentos: 1, aciertos: 5, ultimoResultado: 'error', ultimoEn: AHORA.toISOString() } } }), /aciertos/],
     ['id de tarjeta con prefijo de ejercicio', (p) => JSON.stringify({ ...p, tarjetas: { 'a/b#e-x': p.tarjetas[T1] } }), /tarjetas/],

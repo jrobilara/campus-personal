@@ -75,7 +75,7 @@ describe('1. migrar v1 a v2', () => {
     expect(r.estado).toBe('ok');
     if (r.estado !== 'ok') return;
     expect(r.migradoDesde).toBe(1);
-    expect(r.progreso.version).toBe(2);
+    expect(r.progreso.version).toBe(VERSION_ACTUAL);
     conservaV1(r.progreso);
     expect(r.progreso.trivia).toEqual(camposNuevosV2().trivia);
     expect(r.progreso.simulacros).toEqual([]);
@@ -110,7 +110,7 @@ describe('2 a 4. leer y escribir lo guardado (store)', () => {
     const antes = JSON.stringify(bd.get(CLAVE_PROGRESO_V1));
     await store.registrarEjercicio(`${A}#e-nuevo`, true);
     const v2 = bd.get(CLAVE_PROGRESO) as ProgresoV2;
-    expect(v2.version).toBe(2);
+    expect(v2.version).toBe(VERSION_ACTUAL);
     expect(v2.tarjetas).toEqual(v1().tarjetas);
     expect(v2.ejercicios).toMatchObject(v1().ejercicios);
     expect(v2.ejercicios).toHaveProperty([`${A}#e-nuevo`]);
@@ -135,8 +135,8 @@ describe('2 a 4. leer y escribir lo guardado (store)', () => {
 });
 
 describe('5 y 6. progreso de una versión futura o dañado', () => {
-  it('con version 3 guardado no se escribe nunca', async () => {
-    const futuro = { ...progresoVacio(), version: 3, cosaNueva: 1 };
+  it('con version 4 guardado no se escribe nunca', async () => {
+    const futuro = { ...progresoVacio(), version: 4, cosaNueva: 1 };
     bd.set(CLAVE_PROGRESO, futuro);
     await expect(store.registrarEjercicio(`${A}#e-a`, true)).rejects.toBeInstanceOf(ErrorVersionFutura);
     expect(bd.get(CLAVE_PROGRESO)).toEqual(futuro);
@@ -166,7 +166,7 @@ describe('7. importar', () => {
   const malos: [string, string, RegExp][] = [
     ['v1 inválido', JSON.stringify({ ...v1(), diasDeEstudio: { ayer: 1 } }), /datos inválidos:\ndiasDeEstudio/],
     ['otra app', JSON.stringify({ ...v1(), app: 'otra' }), /no es un progreso del campus/],
-    ['version 3', JSON.stringify({ ...v1(), version: 3 }), /versión más nueva de la app \(v3\)/],
+    ['version 4', JSON.stringify({ ...v1(), version: 4 }), /versión más nueva de la app \(v4\)/],
     ['version como texto', JSON.stringify({ ...v1(), version: '1' }), /version/],
     ['sin version', JSON.stringify({ app: 'campus-personal' }), /version/],
     ['pregunta sin q-', JSON.stringify({ ...progresoVacio(), trivia: { ...progresoVacio().trivia, preguntas: { [`${A}#t-x`]: { intentos: 1, aciertos: 1, ultimoResultado: 'acierto', ultimoEn: AHORA.toISOString() } } } }), /trivia/],
@@ -196,7 +196,7 @@ describe('8 a 10. ida y vuelta, deshacer y reiniciar', () => {
     const almacen = almacenEnMemoria({ [CLAVE_ANTES]: v1(), [CLAVE_PROGRESO]: progresoVacio() });
     expect(await deshacerImportacion(almacen)).toBe(true);
     conservaV1(almacen.datos.get(CLAVE_PROGRESO) as Progreso);
-    expect((almacen.datos.get(CLAVE_PROGRESO) as ProgresoV2).version).toBe(2);
+    expect((almacen.datos.get(CLAVE_PROGRESO) as ProgresoV2).version).toBe(VERSION_ACTUAL);
   });
   it('importar con solo v1 guardado y deshacer: vuelve el progreso real', async () => {
     const almacen = almacenEnMemoria({ [CLAVE_PROGRESO_V1]: v1() });

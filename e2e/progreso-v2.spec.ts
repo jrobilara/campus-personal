@@ -46,7 +46,7 @@ test('el progreso v1 guardado se ve igual, se conserva al escribir y v1 queda in
   await page.locator('[data-nota="3"]').click();
   await expect.poll(async () => !!(await leer(page, 'campus:progreso-v2'))).toBe(true);
   const v2 = (await leer(page, 'campus:progreso-v2')) as { version: number; revlog: unknown[]; ejercicios: unknown };
-  expect(v2.version).toBe(2);
+  expect(v2.version).toBe(3);
   expect(v2.revlog).toHaveLength((V1.revlog as unknown[]).length + 1);
   expect(v2.ejercicios).toEqual(V1.ejercicios);
   expect(await leer(page, 'campus:progreso')).toEqual(V1);
@@ -64,7 +64,7 @@ test('el progreso v1 guardado se ve igual, se conserva al escribir y v1 queda in
 });
 
 test('con un progreso de una versión futura no se escribe y se avisa', async ({ page }) => {
-  const futuro = { app: 'campus-personal', version: 3 };
+  const futuro = { app: 'campus-personal', version: 4 };
   await page.goto('ajustes/');
   await sembrar(page, 'campus:progreso-v2', futuro);
   await page.reload();

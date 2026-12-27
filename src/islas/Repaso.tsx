@@ -5,8 +5,7 @@ import { calificarTarjeta, useProgreso } from '../progreso/store';
 import AvisoGuardado from './AvisoGuardado';
 import { construirCola } from '../progreso/repaso';
 import { crearPlanificador, intervalosPrevistos, type Nota, type Planificador } from '../progreso/fsrs';
-import { leerAjustes } from '../progreso/ajustes';
-import { useAhora } from '../progreso/hooks';
+import { useAhora, useAjustes } from '../progreso/hooks';
 import { useNoCortar } from '../lib/recarga';
 
 const BOTONES: { nota: Nota; texto: string; clase: string }[] = [
@@ -21,6 +20,7 @@ export default function Repaso() {
   const html = useTarjetas();
   const p = useProgreso();
   const ahora = useAhora(15_000);
+  const { nuevasPorDia, areas } = useAjustes();
   const [plan, setPlan] = useState<Planificador | null>(null);
   // id de la tarjeta cuya respuesta está a la vista: si la cola cambia de tarjeta (otra vuelve a su hora, otra pestaña califica), no se hereda
   const [mostradaDe, setMostradaDe] = useState<string | null>(null);
@@ -35,8 +35,8 @@ export default function Repaso() {
   useEffect(() => { void crearPlanificador().then(setPlan); }, []);
 
   const cola = useMemo(
-    () => (cat && p ? construirCola(cat, p, ahora, leerAjustes().nuevasPorDia, filtro) : null),
-    [cat, p, ahora, filtro],
+    () => (cat && p ? construirCola(cat, p, ahora, nuevasPorDia, filtro, areas) : null),
+    [cat, p, ahora, filtro, nuevasPorDia, areas],
   );
   const actual = cola ? (cola.vencidas[0] ?? cola.nuevas[0]) : undefined;
   const restantes = cola ? cola.vencidas.length + cola.nuevas.length : 0;
@@ -126,6 +126,9 @@ export default function Repaso() {
           <h2>{hechas > 0 ? `Listo: repasaste ${hechas} ${hechas === 1 ? 'tarjeta' : 'tarjetas'}` : 'No hay nada para repasar ahora'}</h2>
           {cola.masTarde.length > 0 && <p>Te quedan {cola.masTarde.length} para más tarde hoy: van a aparecer acá cuando les toque.</p>}
           {cola.nuevasFuera > 0 && <p>Hay {cola.nuevasFuera} tarjetas nuevas más. Entran mañana, o subí el límite diario en Ajustes.</p>}
+          {cola.nuevas.length === 0 && cola.nuevasFuera === 0 && cola.nuevasEnPausa > 0 && (
+            <p data-testid="repaso-en-pausa">Las tarjetas nuevas que quedan son de áreas que pusiste en pausa. <a href={url('ajustes/')}>Cambialo en Ajustes</a>.</p>
+          )}
           {cola.masTarde.length === 0 && cola.nuevasFuera === 0 && <p>Las próximas vencen otro día. Mientras tanto, leé un tema o resolvé ejercicios.</p>}
           <p style={{ marginTop: '1.2rem', display: 'flex', gap: '.7rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <a className="btn btn-marca" href={url('progreso/')}>Ver tu progreso</a>

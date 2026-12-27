@@ -1,4 +1,4 @@
-// Formato del progreso: v1 (PROGRESO-JSON.md §2.2) y v2 (PROGRESO-V2.md §2). Módulo puro: no importa nada del navegador ni de astro:content.
+// Formato del progreso: v1 (PROGRESO-JSON.md §2.2), v2 (PROGRESO-V2.md §2) y v3 (CONTRATO-V3.md §2). Módulo puro: no importa nada del navegador ni de astro:content.
 import { z } from 'astro/zod';
 
 const RE_ID_GLOBAL = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*#[tecpq]-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -132,31 +132,112 @@ const camposV2 = {
   proyectos: z.record(z.string().regex(RE_SLUG), z.object({ hechos: z.array(z.string().regex(RE_ID_PASO)), actualizadoEn: iso })),
 };
 
-export const esquemaProgresoV2 = z
-  .object({ ...camposV1, version: z.literal(2), ...camposV2 })
-  .superRefine((p, ctx) => {
-    revisarPrefijosV1(p, ctx);
-    Object.keys(p.trivia.preguntas).forEach((id) => {
-      if (!id.split('#')[1]?.startsWith('q-')) ctx.addIssue({ code: 'custom', path: ['trivia', 'preguntas', id], message: 'el id tiene que ser de una pregunta (empieza con "q-" después del #)' });
-    });
-    Object.entries(p.proyectos).forEach(([slug, x]) => {
-      if (new Set(x.hechos).size !== x.hechos.length) ctx.addIssue({ code: 'custom', path: ['proyectos', slug, 'hechos'], message: 'hay pasos repetidos' });
-    });
+type CamposV2 = CamposConIds & { trivia: { preguntas: object }; proyectos: Record<string, { hechos: string[] }> };
+function revisarV2(p: CamposV2, ctx: z.RefinementCtx) {
+  revisarPrefijosV1(p, ctx);
+  Object.keys(p.trivia.preguntas).forEach((id) => {
+    if (!id.split('#')[1]?.startsWith('q-')) ctx.addIssue({ code: 'custom', path: ['trivia', 'preguntas', id], message: 'el id tiene que ser de una pregunta (empieza con "q-" después del #)' });
   });
+  Object.entries(p.proyectos).forEach(([slug, x]) => {
+    if (new Set(x.hechos).size !== x.hechos.length) ctx.addIssue({ code: 'custom', path: ['proyectos', slug, 'hechos'], message: 'hay pasos repetidos' });
+  });
+}
+
+export const esquemaProgresoV2 = z.object({ ...camposV1, version: z.literal(2), ...camposV2 }).superRefine(revisarV2);
 export type ProgresoV2 = z.infer<typeof esquemaProgresoV2>;
-/** El formato que usa la app. El resto del código importa ESTOS nombres, no los numerados. */
-export type Progreso = ProgresoV2;
-export const esquemaProgreso = esquemaProgresoV2;
-export const VERSION_ACTUAL = 2;
 
 export const camposNuevosV2 = (): Pick<ProgresoV2, 'trivia' | 'simulacros' | 'proyectos'> => ({
   trivia: { preguntas: {}, mejorRacha: 0, rondas: 0, records: {}, desafios: {} },
   simulacros: [],
   proyectos: {},
 });
+
+// ---------- v3 (CONTRATO-V3 §2) ----------
+/** Topes de cuadernos, proyectos propios y problemas. Las pantallas cortan acá: el esquema nunca tiene que rechazar lo escrito. */
+export const TOPES = {
+  que: 120, nombre: 120, unidad: 20, titulo: 80, texto: 2000,
+  esperado: 50, mediciones: 1000, notas: 500, materiales: 40, ideas: 50,
+} as const;
+export const RE_ID_PROPIO = /^mio-[a-z0-9]{8}$/;
+
+const largo = z.string().max(TOPES.texto);
+const idRenglon = z.string().regex(/^[a-z0-9]+$/).max(40);
+const fecha = z.string().regex(RE_DIA);
+const claveProyecto = z.string().regex(RE_SLUG);
+const que = z.string().max(TOPES.que);
+const unidad = z.string().max(TOPES.unidad);
+const valor = z.number(); // zod ya rechaza NaN e infinitos
+const noNegativo = z.number().nonnegative();
+
+const esquemaEsperado = z.object({ id: idRenglon, que, valor, unidad });
+const esquemaMedicion = z.object({ id: idRenglon, fecha, que, valor, unidad });
+const esquemaNota = z.object({ id: idRenglon, fecha, texto: largo });
+
+export const esquemaCuaderno = z.object({
+  esperado: z.array(esquemaEsperado).max(TOPES.esperado),
+  mediciones: z.array(esquemaMedicion).max(TOPES.mediciones),
+  notas: z.array(esquemaNota).max(TOPES.notas),
+  horas: noNegativo.nullable(),
+  usd: noNegativo.nullable(),
+  distinto: largo,
+  cambiaria: largo,
+  creadoEn: iso,
+  actualizadoEn: iso,
+});
+
+export const esquemaPropio = z.object({
+  titulo: z.string().max(TOPES.titulo),
+  problema: largo,
+  sabe: largo,
+  medir: largo,
+  ideas: z.tuple([largo, largo, largo]),
+  elegida: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  materiales: z.array(z.object({ nombre: z.string().max(TOPES.nombre), usd: noNegativo, tengo: z.boolean() })).max(TOPES.materiales),
+  criterio: z.object({ que, valor, unidad }),
+  /** sin el control de seguridad no se guarda */
+  seguro: z.literal(true),
+  creadoEn: iso,
+  actualizadoEn: iso,
+});
+
+export const esquemaEstadoProblema = z.object({
+  ideas: z.array(z.object({ texto: largo, en: iso, noEstaba: z.boolean() })).max(TOPES.ideas),
+  pistas: entero,
+  vioSalidas: z.boolean(),
+  estado: z.enum(['abierto', 'pausa', 'resuelto']),
+  actualizadoEn: iso,
+});
+
+const camposV3 = {
+  /** slug del proyecto publicado o id propio "mio-…" */
+  cuadernos: z.record(claveProyecto, esquemaCuaderno),
+  propios: z.record(z.string().regex(RE_ID_PROPIO), esquemaPropio),
+  problemas: z.record(claveProyecto, esquemaEstadoProblema),
+};
+
+export const esquemaProgresoV3 = z
+  .object({ ...camposV1, version: z.literal(3), ...camposV2, ...camposV3 })
+  .superRefine(revisarV2);
+export type ProgresoV3 = z.infer<typeof esquemaProgresoV3>;
+export type Cuaderno = z.infer<typeof esquemaCuaderno>;
+export type Esperado = Cuaderno['esperado'][number];
+export type Medicion = Cuaderno['mediciones'][number];
+export type Nota = Cuaderno['notas'][number];
+export type Propio = z.infer<typeof esquemaPropio>;
+/** La ficha sin las fechas: es lo que arma la guía. */
+export type DatosPropio = Omit<Propio, 'creadoEn' | 'actualizadoEn'>;
+export type EstadoProblema = z.infer<typeof esquemaEstadoProblema>;
+
+/** El formato que usa la app. El resto del código importa ESTOS nombres, no los numerados. */
+export type Progreso = ProgresoV3;
+export const esquemaProgreso = esquemaProgresoV3;
+export const VERSION_ACTUAL = 3;
+
+export const camposNuevosV3 = (): Pick<ProgresoV3, 'cuadernos' | 'propios' | 'problemas'> => ({ cuadernos: {}, propios: {}, problemas: {} });
 export const progresoVacio = (): Progreso => ({
-  app: 'campus-personal', version: 2, exportadoEn: null,
+  app: 'campus-personal', version: 3, exportadoEn: null,
   fsrs: { libreria: 'ts-fsrs@6.0.0', modelo: 'FSRS-7' },
   tarjetas: {}, revlog: [], ejercicios: {}, casos: {}, diasDeEstudio: {},
   ...camposNuevosV2(),
+  ...camposNuevosV3(),
 });
