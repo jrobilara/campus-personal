@@ -33,4 +33,18 @@
 
 **H5 (menor): faltan dos cosas para probar los casos borde.** Con un archivo vacío el programa sale con 1 sin decir nada, y no hay ejemplo de tablero sin solución. Corrección: en `cargar`, antes de `*cuantos = n;`: `if (n == 0) fprintf(stderr, "%s no tiene tableros\n", ruta);`. En `s-fuga`: "Para 'sin solución', en un tablero todo de puntos poné `12345678.` como primera fila y un `9` al final de la segunda; probalo con `elegir`, no con `bruta`."
 
-Estado del tema: CON HALLAZGOS · 5 abiertos
+## Segunda vuelta (2026-12-27): control de `e9da49f`
+
+Leí el diff y releí los pasos. Volví a armar el código desde el YAML, compilé con `-Wall -Wextra` con y sin sanitizers y corrí chicos, sudokus, vacío, solo líneas en blanco, archivo inexistente, línea corta, repetidos, sin solución, varias soluciones y la fuga. Repetí `s-guardar` a `s-depurar` en repos nuevos con cada uno de los cuatro errores.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 `p3` | ✅ cerrado | Texto nuevo |
+| H2 "dentro de `entra`" | ✅ cerrado | Los tres errores de `entra` hacen fallar los dos modos; el de `elegir`, solo ese |
+| H3 varias soluciones | ✅ cerrado | Caso borde y aviso en `s-medir` |
+| H4 Erickson de más | ✅ cerrado | Queda en `s-poda`, que §2.3 y §2.4 respaldan; la fuente se sigue usando |
+| H5 vacío y sin solución | ✅ cerrado | "no tiene tableros"; el tablero descrito da "sin solución" con `elegir` y con `poda` |
+
+Las llamadas coinciden con la tabla, no hubo avisos de compilación ni de memoria, `git status` queda sin cambios seguidos antes del bisect, que señala el commit correcto en 3 pruebas en los cuatro casos. El paso de git no trae ningún comando que pierda cambios sin guardar.
+
+Estado del tema: APROBADO · 0 abiertos

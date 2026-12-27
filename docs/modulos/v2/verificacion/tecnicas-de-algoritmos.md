@@ -29,4 +29,16 @@
 
 **H1 (menor): `erickson-bt` no respalda la poda por cota.** `t-poda` ("o cuando ni con lo mejor que queda supera a tu mejor solución") y `q-poda-efecto` ("no pueden mejorar la respuesta") citan a Erickson cap. 2. En §2.1 a §2.4 corta por inválido (T < 0 en suma de subconjuntos) y menciona podas heurísticas en juegos, no la cota contra el récord (leí esos pasajes y busqué "prun" y "bound" en el capítulo). Corrección: que las dos se queden con lo que la fuente dice. Dorso de `t-poda`: "Cuando ya es inválida: no puede terminar en ninguna solución". En `q-poda-efecto`, opción correcta: "Evita explorar ramas que no pueden dar una solución válida". La cota contra el récord sigue explicada en el tema con el programa; si se la quiere en una tarjeta, buscar una fuente de *branch and bound* (no la busqué).
 
+## Segunda vuelta (2026-12-27): control de `e9da49f`
+
+Leí el diff, releí el tema, volví a extraer el código de la página y a correrlo (47, 40, 47, 47), y corrí `tests/integridad`, `contenido-v2`, `esquemas` y `proyectos` (122 en verde). Sin build.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 cota sin respaldo | ✅ cerrado, con resto en H2 | `t-poda` y `q-poda-efecto` hablan solo de validez |
+
+**Citas cambiadas.** §3.8 de Erickson (Subset Sum), leído en el original: tabla de n por T, tiempo y espacio O(nT), y con T grande puede ser peor que la recursión; respalda `q-gramos`. Las cinco fuentes del tema se siguen usando. `q-voraz-14`, `e-memoria-siempre` y el emparejar no dejan afirmaciones sin respaldo en el tema.
+
+**H2 (menor): `t-poda` pregunta por el máximo y el dorso ya no contesta eso.** Frente: "al buscar el máximo"; dorso: solo la rama inválida. El tema enseña además la cota contra el récord, así que la tarjeta hace memorizar media respuesta. Viene de la corrección que propuse yo. Corrección: frente "En vuelta atrás, una elección ya rompió una restricción. ¿Qué hacés con esa rama y por qué es seguro?"; dorso "La cortás: nada de lo que siga puede volverla válida."
+
 Estado del tema: CON HALLAZGOS · 1 abiertos

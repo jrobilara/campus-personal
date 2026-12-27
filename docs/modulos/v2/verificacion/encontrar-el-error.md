@@ -27,4 +27,15 @@
 
 **H2 (menor): con `-O2` no siempre da 2000000.** Lo publicado son cinco corridas, pero el texto puede leerse como que así "se arregla". En 500 corridas, 494 dieron 2000000 y 6 dieron 1000000 (gcc 13.3 convierte el bucle en una sola suma de un millón). Corrección, después de "cinco veces 2000000": "No está arreglado: el compilador juntó el millón de sumas en una sola y la ventana para pisarse quedó chiquita; repetí cientos de veces y puede salir 1000000."
 
-Estado del tema: CON HALLAZGOS · 2 abiertos
+## Segunda vuelta (2026-12-27): control de `e9da49f`
+
+Leí el diff, releí el tema, volví a extraer y correr el código (Python, división por cero con sanitizers, hilos con `-O0` y `-O2`). Sin build.
+
+| Hallazgo | Estado | Cómo lo comprobé |
+|---|---|---|
+| H1 árbol sin limpiar | ✅ cerrado, con resto en H3 | El aviso pide commitear antes; no manda ningún comando que pise cambios |
+| H2 `-O2` | ✅ cerrado | Coincide con el ensamblado (una sola suma) y con las 6 de 500 corridas; con sanitizers me dio 1000000 |
+
+**H3 (menor): la cita del aviso no respalda lo que dice, y el párrafo quedó en el medio.** La página de git-bisect que leí no pide árbol limpio ni dejar la prueba sin agregar; dice que es más seguro tenerla fuera del repo. Además el aviso cayó entre los dos puntos de "Con un repo de juguete… :" y su bloque de comandos. Corrección: subir el párrafo antes de "Con un repo de juguete" y dejarlo así: "Antes de empezar, `git status` no tiene que mostrar cambios sin commitear en archivos seguidos por git: viajan con cada versión que probás y pueden acusar a un commit inocente. Y dejá `probar.py` sin agregar a git, así está en todas las versiones; el manual recomienda, todavía más seguro, tenerlo fuera del repo<Cita f="git-bisect" />."
+
+Estado del tema: CON HALLAZGOS · 1 abiertos
