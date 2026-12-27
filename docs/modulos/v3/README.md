@@ -15,7 +15,8 @@ Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, pro
 - [x] Chequeo completo, revisión y publicación (OK de Juan: "Sí, publicala y seguí con la segunda etapa", 2026-12-27)
 ### Tramo 2: energía y electrónica
 - [x] 9 temas y 6 proyectos, escritos y contrastados
-- [ ] Chequeo completo y publicación (pide el OK de Juan)
+- [x] Chequeo completo
+- [ ] Publicación (pide el OK de Juan)
 ### Tramo 3: análisis, programación y más problemas
 - [ ] 10 temas, 2 proyectos y 16 problemas
 ### Tramo 4: herramienta
