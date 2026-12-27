@@ -1,0 +1,187 @@
+titulo: Hablar con luz
+resumen: Tu placa se manda texto con un LED rojo y lo lee con un sensor de luz; vos medís a qué distancia y velocidad falla y cuánto ayuda tapar la luz ambiente.
+area: electronica
+temas:
+  - electronica/luz-para-medir-y-comunicar
+  - electronica/ruido-e-interferencias
+tipo: hardware
+magnitud: chico
+horas: { min: 3, max: 6 }
+costo: { usdMin: 5, usdMax: 35, fecha: "2026-12", nota: "Sensores a 0,95 USD y Pico a 4 USD en Adafruit; el resto es estimado. Sin envío ni impuestos. Menos si ya tenés placa" }
+dificultad: intermedio
+alimentacion: usb
+materiales:
+  - { nombre: "Una placa: Arduino Uno o Nano (5 V), ESP32 o Raspberry Pi Pico (3,3 V)", cantidad: "1" }
+  - { nombre: "Protoboard, cables y cable USB" }
+  - { nombre: "LED rojo de alta luminosidad de 5 mm (tipo Vishay TLCR5800)", cantidad: "1" }
+  - { nombre: "Fototransistor visible TEPT5700", cantidad: "1", nota: "Si conseguís otro, mirá en su hoja las patas y la tensión máxima" }
+  - { nombre: "LDR tipo GL5528", cantidad: "1" }
+  - { nombre: "Resistencias de 330 Ω, 1 kΩ y 10 kΩ", cantidad: "1 de cada una" }
+  - { nombre: "Tubo opaco (sorbete negro o papel negro) y celofán rojo" }
+  - { nombre: Regla o cinta métrica }
+prerrequisitos:
+  - Cargar un programa en tu placa y abrir el monitor serie
+  - Reconocer la polaridad de un LED
+pasos:
+  - id: s-calcular
+    titulo: Calculá la corriente del LED antes de armar
+    detalle: >-
+      El LED va del pin a masa con 330 Ω en serie. I = (V del pin − V del LED) / R. La hoja del TLCR5800 da 2,1 V típicos y 2,7 V como máximo a 50 mA; con menos corriente cae algo menos. Tomando 1,9 V: con 5 V son unos 9 mA y con 3,3 V unos 4 mA. El LED aguanta 50 mA y 5 V al revés. El pin del ATmega328P tiene un máximo absoluto de 40 mA y la Pico limita la suma de sus pines a 50 mA: estás lejos. Anotá la cuenta.
+    fuente: tlcr5800
+  - id: s-armar
+    titulo: Armá el emisor y el receptor
+    detalle: >-
+      Con el USB desenchufado. Emisor: pin 8 (ESP32: GPIO25), 330 Ω, pata larga del LED; pata corta a GND. Receptor: en el TEPT5700 la pata LARGA es el emisor (E) y la corta el colector (C), al revés de lo que sugiere un LED. Colector a 5 V en Uno o Nano, o a 3V3 en ESP32 y Pico: nunca 5 V ahí, porque la tensión llega al pin analógico. Aguanta 6 V como máximo. Emisor a A0 (ESP32: GPIO34; Pico: GP26) y de ahí 10 kΩ a GND. Ponelos enfrentados, a 5 cm: el haz del LED es muy angosto (±4°), así que apuntá con cuidado y no lo mires de frente.
+    fuente: tept5700
+  - id: s-programa
+    titulo: Cargá la primera mitad del programa
+    detalle: |-
+      No se probó en una placa: se revisó simulándolo en la PC. Manda cada letra con un bit de arranque, 8 de datos y uno de parada, y lee al 75 % de cada bit.
+
+      const int TX = 8, RX = A0;  // ESP32: TX 25, RX 34
+      const char MSG[] = "HOLA LUZ";
+      const unsigned long T[] = {100000, 50000, 20000, 5000, 2000, 620, 300};
+      int umbral;
+
+      void esperar(unsigned long t0, unsigned long us) {
+        while (micros() - t0 < us) {}
+      }
+      bool mandarBit(bool b, unsigned long tb) {
+        unsigned long t0 = micros();
+        digitalWrite(TX, b);
+        esperar(t0, tb / 4 * 3);
+        bool r = analogRead(RX) > umbral;
+        esperar(t0, tb);
+        return r;
+      }
+      byte mandar(byte c, unsigned long tb) {
+        byte r = 0;
+        mandarBit(HIGH, tb);  // arranque
+        for (int i = 0; i < 8; i++)
+          if (mandarBit(bitRead(c, i), tb)) bitSet(r, i);
+        mandarBit(LOW, tb);   // parada
+        return r;
+      }
+    fuente: arduino-micros
+  - id: s-programa-2
+    titulo: Agregá la segunda mitad y cargalo
+    detalle: |-
+      Pegá esto debajo. En ESP32 cambiá TX a 25 y RX a 34. Abrí el monitor a 115200.
+
+      int nivel(bool v) {
+        digitalWrite(TX, v);
+        delay(500);
+        return analogRead(RX);
+      }
+      void setup() {
+        Serial.begin(115200);
+        pinMode(TX, OUTPUT);
+        delay(2000);
+        int no = nivel(LOW), si = nivel(HIGH);
+        umbral = (no + si) / 2;
+        digitalWrite(TX, LOW);
+        Serial.print("apagado "); Serial.print(no);
+        Serial.print("  prendido "); Serial.println(si);
+      }
+      void loop() {
+        for (unsigned long tb : T) {
+          int mal = 0;
+          Serial.print(tb); Serial.print(" us: ");
+          for (int i = 0; MSG[i]; i++) {
+            byte r = mandar(MSG[i], tb);
+            if (r != MSG[i]) mal++;
+            Serial.print(r >= 32 && r < 127 ? (char)r : '?');
+          }
+          Serial.print("  mal "); Serial.println(mal);
+        }
+        delay(3000);
+      }
+    fuente: arduino-analog
+  - id: s-esperar
+    titulo: Anotá qué esperás antes de medir
+    detalle: >-
+      En "qué esperás" del cuaderno: la velocidad máxima de cada sensor. Criterio: un bit debe durar al menos subida más bajada. Con LDR (20 y 30 ms) son 50 ms, o 20 bits por segundo. Con el fototransistor y 10 kΩ, unos 310 µs cada flanco: 0,62 ms, o 1600 bits por segundo. Anotá también la distancia a la que creés que va a fallar. En un Uno cada lectura analógica tarda unos 100 µs, así que por debajo de 0,3 ms el programa mismo ya estorba.
+    fuente: vishay-als
+  - id: s-distancia
+    titulo: Medí hasta dónde llega
+    detalle: >-
+      Con la luz de la pieza apagada, probá 5, 10, 20, 40 y 80 cm. En cada distancia reiniciá la placa con el LED apuntado, para que recalibre el umbral, y anotá "apagado", "prendido" y las letras mal por cada velocidad. Si "prendido" se clava en el máximo (1023 o 4095), el sensor está saturado: cambiá los 10 kΩ por 1 kΩ. Si prendido y apagado casi no difieren, estás fuera de alcance o mal apuntado.
+  - id: s-ambiente
+    titulo: Sumá luz ambiente y cambiá una cosa por vez
+    detalle: >-
+      Fijá una distancia donde andaba sin errores. Repetí con la lámpara prendida, después al lado de una ventana. Luego, de a un cambio: tubo opaco delante del sensor; celofán rojo; 1 kΩ en vez de 10 kΩ. Después de cada cambio reiniciá, anotá y volvé al punto de partida. Para ver el ruido solo, dejá el LED apagado e imprimí muchas lecturas seguidas: una lámpara puede parpadear a 100 Hz y se ve como sube y baja.
+  - id: s-ldr
+    titulo: Cambiá el fototransistor por la LDR
+    detalle: >-
+      Desenchufá. Poné la LDR entre la alimentación (la misma que usaba el colector) y el pin analógico, dejá los 10 kΩ a GND. No tiene polaridad. Repetí con la misma distancia y luz. Compará en qué duración de bit empieza a fallar cada sensor contra lo que anotaste. La cifra de la hoja está medida a 10 lux, así que con otra luz puede dar distinto: anotalo como resultado, no lo corrijas para que coincida.
+    fuente: gl55
+  - id: s-concluir
+    titulo: Cerrá con una tabla
+    detalle: >-
+      Una fila por combinación: sensor, resistencia, distancia, luz, filtro y el bit más corto sin errores. Pasá esa duración a bits por segundo (1 / duración) y a letras por segundo (dividí por 10, los bits que ocupa cada una). Ocho letras son pocas: antes de afirmar que una velocidad no falla, dejá correr varias vueltas.
+listoCuando:
+  - El texto llega sin errores en varias vueltas seguidas a una distancia y velocidad que anotaste
+  - Tenés el bit más corto sin errores de la LDR y del fototransistor, al lado de lo que esperabas
+  - Podés decir cuánto cambió con el filtro, con los números de antes y después
+seguridad:
+  - "Solo LED, no láser: si igual probás con un puntero, que sea de clase 2 como máximo y nunca apuntado a los ojos ni a superficies que reflejen."
+  - "No mires el LED de frente: es muy intenso y concentrado."
+  - "Cambiá conexiones con el USB desenchufado y respetá los 330 Ω: sin resistencia el LED puede dañar el pin."
+  - "En ESP32 y Pico el colector o la LDR van a 3V3, nunca a 5 V."
+seguir:
+  - Con dos placas, una manda y la otra recibe; vas a tener que sincronizar el arranque de cada letra
+  - Modulá el LED y compará cada lectura prendida contra la apagada para restar la luz ambiente
+fuentes:
+  - id: tlcr5800
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: TLCR5800, hoja de datos
+    edicion: "Rev. 2.3, 2022"
+    url: https://www.vishay.com/docs/83178/tlcr5800.pdf
+    ubicacion: "Absolute maximum ratings y características ópticas y eléctricas"
+  - id: tept5700
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: TEPT5700, hoja de datos
+    edicion: "Rev. 1.7, 2014"
+    url: https://www.vishay.com/docs/81321/tept5700.pdf
+    ubicacion: "Absolute maximum ratings y dimensiones del encapsulado (patas E y C)"
+  - id: vishay-als
+    tipo: doc-oficial
+    autor: Vishay
+    titulo: "Ambient Light Sensors, Circuit and Window Design (nota de aplicación 84154)"
+    edicion: "2024"
+    url: https://www.vishay.com/docs/84154/appnotesensors.pdf
+    ubicacion: "Rise and fall times"
+  - id: gl55
+    tipo: doc-oficial
+    autor: Senba Optical & Electronic
+    titulo: "GL55 Series, CdS Photoresistor Manual"
+    url: https://cdn.shopify.com/s/files/1/0699/1344/4452/files/GL55_Series_Photoresistor.pdf
+    ubicacion: "tabla de respuesta y condiciones de ensayo, p. 2"
+  - id: arduino-micros
+    tipo: doc-oficial
+    autor: Arduino
+    titulo: "Referencia del lenguaje: micros()"
+    url: https://github.com/arduino/reference-en/blob/master/Language/Functions/Time/micros.adoc
+    ubicacion: "Description"
+  - id: arduino-analog
+    tipo: doc-oficial
+    autor: Arduino
+    titulo: "Referencia del lenguaje: analogRead()"
+    url: https://github.com/arduino/reference-en/blob/master/Language/Functions/Analog%20IO/analogRead.adoc
+    ubicacion: "Description"
+  - id: atmega328p
+    tipo: doc-oficial
+    autor: Atmel (hoy Microchip)
+    titulo: ATmega328P, hoja de datos
+    edicion: 7810D, 01/2015
+    url: https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf
+    ubicacion: "§28.1, Absolute Maximum Ratings"
+  - id: rp2040
+    tipo: doc-oficial
+    autor: Raspberry Pi
+    titulo: RP2040, hoja de datos
+    url: https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
+    ubicacion: "§5.5.3.4, IO Electrical Characteristics (IIOVDD_MAX)"
+fechaVerificacion: 2026-12-27
