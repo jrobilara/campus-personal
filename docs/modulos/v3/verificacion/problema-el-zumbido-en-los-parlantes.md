@@ -32,4 +32,6 @@
 
 **H3 (menor): la aclaración le atribuye a Rane algo que no dice.** `datos[1]`. Rane dice que en sistemas hogareños todo no balanceados esas corrientes **nunca** llegan a molestar, no que "no siempre" se oigan, y no dice "hay que probar". La redacción que propuse en H2 tenía el mismo defecto. Corrección: `datos[1]` termina en "…que las balanceadas. El mismo documento agrega que, en sistemas hogareños todo no balanceados y con cables cortos, esas corrientes no llegan a molestar." y se suma un dato sin fuente: "Tu escritorio puede no ser ese caso: el zumbido aparece al enchufar el cargador, así que hay que probar."
 
-Estado: CON HALLAZGOS · 1 abiertos
+**H3, comprobado sobre `8c409db`:** resuelto. Releí los seis `datos`: los cuatro que citan a Rane coinciden con su texto y el nuevo, sin fuente, sale del caso.
+
+Estado: APROBADO · 0 abiertos
