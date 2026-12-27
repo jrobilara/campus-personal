@@ -54,4 +54,10 @@ Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
 
 **H7 (menor): la ubicación de la fuente no cubre "se modifican por resolución".** Esa facultad está en el art. 12 a del decreto (fragmento buscado: "Revisar periódicamente los volúmenes de consumo máximo a subsidiar"), y `decreto-943` dice "arts. 4, 6 y 8". Corrección: "arts. 4, 6, 8 y 12".
 
-Estado: CON HALLAZGOS · 1 abiertos
+## Tercera vuelta
+
+Revisado el commit `3ad52b4` (2026-12-27).
+
+- **H7: resuelto.** La ubicación dice "arts. 4, 6, 8 y 12". El cambio no toca ningún texto del problema.
+
+Estado: APROBADO · 0 abiertos

@@ -48,4 +48,18 @@ Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
 
 **H7 (menor): se perdió "con las manos secas" al enchufar al grupo.** Agregar al final de `seguridad[1]`: "Enchufá con las manos secas."
 
-Estado: CON HALLAZGOS · 3 abiertos
+## Tercera vuelta
+
+Revisado el commit `3ad52b4` (2026-12-27).
+
+- **H3: resuelto.** `datos[1]` y la salida 3 dicen lo mismo (2 horas, 4 °C, 4 horas sin termómetro); la salida 2 no la contradice y ya no se atribuyen las 2 horas al CDC.
+- **H6: resuelto.** Volvió "no la pruebes para saber".
+- **H7: resuelto.** Volvió "Enchufá con las manos secas".
+
+### Hallazgos nuevos
+
+**H8 (medio): la salida 3 deja afuera la leche y las frutas o verduras cortadas.** Ahora dice "Carne, pollo, pescado, huevos y sobras se tiran…", y es justo la salida donde van la leche y la verdura. `datos[2]` las suma, pero quien sigue la salida puede guardar leche tibia. Corrección, en la salida 3: "Carne, pollo, pescado, huevos, sobras, leche y frutas o verduras ya cortadas se tiran si estuvieron 2 horas o más por encima de 4 °C (un grado menos que ANMAT). Sin un termómetro que lo muestre, pasadas 4 horas sin luz ni hielo, se tiran." Usar "por encima de 4 °C" también en `datos[1]` en vez de "sin frío", que se puede leer como "sin luz".
+
+**H9 (menor): el corte a las 4 horas está atribuido a ANMAT.** `datos[1]` y salida 3 tienen `fuente: anmat`. ANMAT (original) dice que la heladera aguanta unas 4 horas y que después se pase a conservadora, no que se tire. Eso lo dice el CDC. Corrección: cerrar la frase con "(esto último es la regla del CDC)".
+
+Estado: CON HALLAZGOS · 2 abiertos

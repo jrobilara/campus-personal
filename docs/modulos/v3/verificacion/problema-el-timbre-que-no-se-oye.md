@@ -43,4 +43,14 @@ Revisado el commit `aa060c5` (2026-12-27). Releí el problema entero.
 
 **H6 (menor): no todos los pines del ESP32 traen pull-up.** `datos[2]`: "Traen resistencias pull-up internas". El mismo datasheet (original, 2.3.1) dice de los pines de solo entrada: "output is not supported due to lack of pull-up/pull-down resistors". Con el pulsador en uno de esos, el pin queda flotando y avisa solo. Corrección: "Casi todos traen resistencia pull-up interna; los de solo entrada (34 a 39) no." (Los números 34 a 39 son de oficio.)
 
+## Tercera vuelta
+
+Revisado el commit `3ad52b4` (2026-12-27).
+
+- **H6: resuelto.** El datasheet (original) dice "GPIO pins 34-39 are input-only" y que no tienen pull-up ni pull-down internos: los números ya no son de oficio.
+
+### Hallazgos nuevos
+
+**H7 (menor): la ubicación de `esp32` no cubre el dato nuevo.** Dice "tabla 5-3 (VIH y pull-up interna)", y lo de los pines 34 a 39 está en las notas de la tabla IO_MUX y en la sección 2.3.1. Corrección: "tabla 5-3 (VIH y pull-up interna); §2.3.1 y notas de IO_MUX (pines de solo entrada)".
+
 Estado: CON HALLAZGOS · 1 abiertos
