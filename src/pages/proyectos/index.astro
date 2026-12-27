@@ -1,7 +1,9 @@
 ---
 import '../../styles/proyectos.css';
+import '../../styles/cuaderno.css';
 import Base from '../../layouts/Base.astro';
 import FiltroProyectos from '../../islas/FiltroProyectos';
+import TusProyectos from '../../islas/TusProyectos';
 import { cargarCampus } from '../../contenido/campus';
 import { textoCortoEnLinea } from '../../lib/texto-corto';
 import { DIFICULTAD, DURACION, MAGNITUD, TIPO, textoCosto, textoHoras, textoMes } from '../../lib/proyectos';
@@ -31,6 +33,9 @@ const todas = {
       <h1>Proyectos</h1>
       <p>Para llevar lo que estudiaste a algo que funcione. Todo en baja tensión: USB, pilas o hasta 12 V.</p>
     </header>
+
+    <TusProyectos client:load />
+    <p class="cua-inventar"><a class="btn btn-marca" href={url('proyectos/inventar/')}>Inventá el tuyo</a></p>
 
     {proyectos.length === 0 ? (
       <div class="vacio">

@@ -1,8 +1,10 @@
 ---
 import '../../styles/proyectos.css';
+import '../../styles/cuaderno.css';
 import Base from '../../layouts/Base.astro';
 import Fuentes from '../../components/Fuentes.astro';
 import PasosProyecto from '../../islas/PasosProyecto';
+import Cuaderno from '../../islas/Cuaderno';
 import { cargarCampus } from '../../contenido/campus';
 import { sinFormato, textoCorto, textoCortoEnLinea } from '../../lib/texto-corto';
 import { ALIMENTACION, DIFICULTAD, DURACION, MAGNITUD, TIPO, materiasDelProyecto, rutaTema, textoCosto, textoHoras, textoMes } from '../../lib/proyectos';
@@ -73,6 +75,10 @@ const enLinea = textoCortoEnLinea;
     <section aria-labelledby="pasos-t" class="proy-bloque" id="pasos">
       <h2 id="pasos-t">Pasos</h2>
       <PasosProyecto client:load proyecto={proyecto.id} pasos={pasos} />
+    </section>
+
+    <section aria-label="Mi cuaderno" class="proy-bloque" id="cuaderno" data-pagefind-ignore>
+      <Cuaderno client:load clave={proyecto.id} previsto={{ horas: d.horas, usd: { min: d.costo.usdMin, max: d.costo.usdMax } }} />
     </section>
 
     <section aria-labelledby="listo-t" class="proy-bloque">

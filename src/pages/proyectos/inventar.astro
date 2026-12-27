@@ -1,0 +1,12 @@
+---
+import '../../styles/proyectos.css';
+import '../../styles/cuaderno.css';
+import Base from '../../layouts/Base.astro';
+import Inventar from '../../islas/Inventar';
+---
+<Base titulo="Inventá tu proyecto · Campus personal" descripcion="Seis pasos para pasar de un problema de tu casa a un proyecto que puedas arrancar." activo="proyectos" sinBuscador noindex>
+  <main id="contenido" class="angosto proyecto">
+    <Inventar client:load />
+    <noscript><p>Para inventar un proyecto hace falta JavaScript.</p></noscript>
+  </main>
+</Base>
