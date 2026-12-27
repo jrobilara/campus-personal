@@ -1,7 +1,7 @@
 # v3 — repaso a gusto, problemas reales, cuaderno, temas aplicados y herramienta
 - Estado: EN OBRA
 - director: no
-- Próximo paso: publicar el tramo 3, con el OK de Juan
+- Próximo paso: tramo 4, la herramienta de análisis en `herramientas/analizar/`
 
 ## Qué es
 Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, problemas reales con más de una salida, un cuaderno por proyecto, una guía para inventar los propios, 19 temas, 8 proyectos y una herramienta de análisis en la compu. Plano: `SPEC.md`. Pantallas aprobadas: `prototipo/index.html`.
@@ -20,7 +20,7 @@ Tercer módulo, pedido el 2026-12-26: elegir qué áreas pesan en el repaso, pro
 ### Tramo 3: análisis, programación y más problemas
 - [x] 10 temas, 2 proyectos y 16 problemas, escritos y contrastados
 - [x] Chequeo completo
-- [ ] Publicación (pide el OK de Juan)
+- [x] Publicación (OK de Juan: "Sí, publicala", 2026-12-27)
 ### Tramo 4: herramienta
 - [ ] Página de análisis en `herramientas/analizar/`
 

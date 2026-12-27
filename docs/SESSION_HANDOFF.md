@@ -5,10 +5,10 @@
 ## Estado
 - Rama · entorno: main · local; el sitio está publicado en GitHub Pages (`https://jrobilara.github.io/campus-personal/`)
 - Accesos temporales a producción: ninguno
-- Producción: v3, etapa 2, con el OK de Juan del 2026-12-27 ("Sí, publicala"). 14 áreas, 123 temas, 60 proyectos y 8 problemas reales.
+- Producción: v3, etapa 3, con el OK de Juan del 2026-12-27 ("Sí, publicala"). 14 áreas, 133 temas, 62 proyectos y 24 problemas reales.
 
 ## Próximo paso
-Con el OK de Juan, publicar la etapa 3 de v3 (rama `contenido/v3-tramo3`): 10 temas, 2 proyectos y 16 problemas, con 0 hallazgos abiertos. Después, etapa 4: la herramienta de análisis en `herramientas/analizar/`, sin dependencias ni red.
+Etapa 4 de v3, la última: la herramienta de análisis en `herramientas/analizar/`, una página que se abre en la compu, sin dependencias ni red. Al cerrarla, el módulo v3 pasa a terminado.
 
 ## Bloqueos
 - ninguno
