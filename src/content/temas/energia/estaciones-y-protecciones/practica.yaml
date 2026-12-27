@@ -1,0 +1,173 @@
+tarjetas:
+  - id: t-alta-tension
+    frente: ¿Por qué se transporta en alta tensión?
+    dorso: Para la misma potencia hay menos corriente y se pierde menos en el cable.
+    fuente: openstax-trafos
+  - id: t-rele-interruptor
+    frente: En una estación, ¿quién decide que hay una falla y quién la corta?
+    dorso: Decide el relé y corta el interruptor.
+    fuente: utah-protecciones
+  - id: t-seccionador
+    frente: ¿Para qué sirve un seccionador?
+    dorso: Para dejar un tramo separado y a la vista cuando ya no hay corriente que cortar.
+    fuente: utah-protecciones
+  - id: t-descargador
+    frente: ¿De qué protege un descargador?
+    dorso: De sobretensiones, como las de un rayo.
+    fuente: utah-protecciones
+  - id: t-distancia
+    frente: ¿Cómo sabe un relé de distancia a cuánto está la falla?
+    dorso: Calcula la impedancia que ve, que crece con la longitud de línea.
+    fuente: utah-protecciones
+  - id: t-diferencial-estacion
+    frente: ¿Qué compara una protección diferencial?
+    dorso: La corriente que entra con la que sale de la zona protegida.
+    fuente: utah-protecciones
+  - id: t-recierre
+    frente: La luz parpadea en una tormenta. ¿Qué hizo probablemente la red?
+    dorso: Abrió por una falla breve y volvió a cerrar sola.
+    fuente: utah-protecciones
+  - id: t-tres-minutos
+    frente: ¿Un corte de 2 segundos cuenta en el SAIFI del AMBA?
+    dorso: "No: cuentan los de más de 3 minutos."
+    fuente: enre-sub4
+  - id: t-enlace
+    frente: ¿Qué permite un enlace normalmente abierto entre dos alimentadores?
+    dorso: Realimentar tramos sanos desde otro lado, después de aislar la falla.
+    fuente: doe-flisr
+
+ejercicios:
+  - id: e-orden-recierre
+    tipo: ordenar
+    enunciado: Una rama toca un cable y la falla es pasajera. Ordená lo que pasa hasta que vuelve la luz.
+    pasos:
+      - Aparece una corriente de falla mucho mayor que la normal.
+      - El relé la ve a través del transformador de corriente y ordena abrir.
+      - El interruptor abre y deja sin energía el tramo.
+      - Sin energía, se apaga el arco y la rama termina de caer.
+      - El interruptor vuelve a cerrar y la luz queda.
+    explicacion: El relé solo puede ordenar lo que primero midió, y recién conviene cerrar cuando el arco ya se apagó.
+    fuente: utah-protecciones
+  - id: e-parejas-estacion
+    tipo: emparejar
+    enunciado: Uní cada equipo de una estación con su función.
+    pares:
+      - { izquierda: Interruptor, derecha: Abre un circuito con corriente de falla }
+      - { izquierda: Seccionador, derecha: Separa a la vista un tramo sin corriente }
+      - { izquierda: Descargador, derecha: Desvía una sobretensión }
+      - { izquierda: Transformador de corriente, derecha: Da al relé una muestra reducida }
+      - { izquierda: Relé, derecha: Decide si ordenar el disparo }
+    distractores: [Genera energía reactiva para el hogar]
+    explicacion: El que confunde más es el seccionador, que no está hecho para cortar fallas.
+    fuente: utah-protecciones
+  - id: e-saidi
+    tipo: numerico
+    enunciado: |
+      Una red con 10 000 usuarios tuvo en el semestre: un corte de 3 horas a 2000 usuarios, otro de 1 hora a 500 usuarios, y un recierre de 2 segundos que afectó a los 10 000. Calculá el SAIDI en horas por usuario, con dos decimales. Contá solo lo que dura más de 3 minutos.
+    respuesta: 0.65
+    tolerancia:
+      absoluta: 0.005
+    unidad: h
+    explicacion: |
+      Horas-usuario: $2000 \cdot 3 + 500 \cdot 1 = 6500$. Dividido 10 000 usuarios da 0,65 h. El parpadeo no cuenta.
+    erroresComunes:
+      - valor: 0.25
+        explicacion: Ese número es el SAIFI (usuarios interrumpidos sobre el total), no las horas.
+      - valor: 2
+        explicacion: Promediaste las duraciones de los dos cortes largos sin pesar por cuántos usuarios sufrió cada uno.
+    fuente: enre-sub4
+  - id: e-mas-sensible
+    tipo: verdadero-falso
+    enunciado: Cuanto más sensible sea una protección, mejor va a ser el servicio.
+    respuesta: false
+    justificacion: Una protección demasiado sensible dispara sin falla, por ejemplo con el arranque de un transformador, y deja gente sin luz.
+    fuente: utah-protecciones
+  - id: e-selectividad
+    tipo: opcion-multiple
+    enunciado: Hay un fusible en el ramal de tu cuadra, un reconectador antes y el interruptor en la estación. Falla el ramal. ¿Qué busca la coordinación?
+    opciones:
+      - texto: Que actúe primero lo más cercano a la falla
+        correcta: true
+        explicacion: Así el corte queda chico y el resto sigue con luz.
+      - texto: Que abra el interruptor de la estación, que es el más potente
+        explicacion: Dejaría sin luz a todos los que cuelgan de ese alimentador.
+      - texto: Que abran los tres a la vez para estar seguros
+        explicacion: Se corta mucho más de lo necesario.
+      - texto: Que no abra nada y la falla se apague sola
+        explicacion: Una falla permanente sigue haciendo daño si nadie la separa.
+    fuente: utah-protecciones
+
+trivia:
+  - id: q-corta
+    pregunta: ¿Qué equipo está pensado para abrir una línea con una corriente de falla?
+    opciones:
+      - { texto: El interruptor, correcta: true }
+      - { texto: El seccionador }
+      - { texto: El transformador de tensión }
+      - { texto: El descargador }
+    explicacion: El interruptor apaga el arco que se forma al abrir. El seccionador no se usa con el circuito energizado.
+    dificultad: basico
+    fuente: utah-protecciones
+  - id: q-pico
+    pregunta: Cae un rayo cerca. ¿Qué equipo de la estación se ocupa de la sobretensión?
+    opciones:
+      - { texto: El descargador, correcta: true }
+      - { texto: El transformador de corriente }
+      - { texto: El seccionador }
+      - { texto: La barra }
+    explicacion: A tensión normal casi no conduce y ante un pico lo deja pasar.
+    dificultad: basico
+    fuente: utah-protecciones
+  - id: q-troncal
+    pregunta: ¿En qué tensión va la red troncal de transmisión argentina?
+    opciones:
+      - { texto: 500 kV, correcta: true }
+      - { texto: "13,2 kV" }
+      - { texto: 380 V }
+      - { texto: 5 kV }
+    explicacion: La regional es de 132 kV. La más baja del transporte troncal no sirve para largas distancias.
+    dificultad: intermedio
+    fuente: unt-sep
+  - id: q-tiempo-inverso
+    pregunta: En una protección de sobrecorriente con tiempo inverso, ¿qué pasa con más corriente?
+    opciones:
+      - { texto: Dispara antes, correcta: true }
+      - { texto: Dispara más tarde }
+      - { texto: Demora siempre lo mismo }
+      - { texto: No dispara nunca }
+    explicacion: La demora baja a medida que la corriente sube. Eso ayuda a coordinar varios aparatos.
+    dificultad: intermedio
+    fuente: utah-protecciones
+  - id: q-distancia-que
+    pregunta: ¿Qué magnitud calcula un relé de distancia?
+    opciones:
+      - { texto: Una impedancia, correcta: true }
+      - { texto: La energía consumida }
+      - { texto: La frecuencia de la red }
+      - { texto: La temperatura del cable }
+    explicacion: Tensión sobre corriente. Si es chica, la falla está cerca.
+    dificultad: avanzado
+    fuente: utah-protecciones
+  - id: q-edenor-59
+    pregunta: ¿Qué mide el SAIFI?
+    opciones:
+      - { texto: Cuántas veces por usuario se cortó en promedio, correcta: true }
+      - { texto: Cuántas horas sin luz tuvo cada usuario en promedio }
+      - { texto: Cuántos transformadores fallaron }
+      - { texto: La tensión mínima del semestre }
+    explicacion: Las horas promedio son el SAIDI.
+    dificultad: basico
+    fuente: enre-sub4
+
+problemas:
+  - id: p-leer-informe-saidi
+    enunciado: Abrí el informe semestral del ENRE, buscá el SAIFI y SAIDI de tu comuna o partido (si está en el AMBA) y compará con el promedio de la empresa. Anotá qué cambia al incluir la fuerza mayor.
+    fuente: enre-sem59
+    ubicacion: "§2"
+    url: https://www.argentina.gob.ar/sites/default/files/2018/03/informe_semestral_sobre_el_desempeno_edn_eds_sem59_230926.pdf
+    dificultad: intermedio
+  - id: p-coordinar-papel
+    enunciado: Dibujá tu alimentador inventado con tres ramales, un reconectador y un enlace a otro. Para una falla en cada tramo, escribí qué abre, quién queda sin luz y cómo lo realimentás.
+    fuente: doe-flisr
+    ubicacion: "§1.2"
+    dificultad: intermedio

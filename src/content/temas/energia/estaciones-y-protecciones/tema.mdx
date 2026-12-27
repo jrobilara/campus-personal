@@ -1,0 +1,181 @@
+---
+titulo: "De la central a tu cuadra: estaciones y protecciones"
+area: energia
+orden: 12
+resumen: "Cómo sube y baja la tensión en el camino, qué hay adentro de una estación, quién decide y quién corta cuando algo falla, y por qué a veces la luz vuelve sola."
+materias:
+  - carrera: ing-electronica
+    codigo: "E25"
+    nombre: Máquinas e Instalaciones Eléctricas
+prerrequisitos:
+  - energia/transformadores-motores-generadores
+  - energia/instalacion-y-protecciones
+nivel: intermedio
+minutos: 20
+fuentes:
+  - id: utah-protecciones
+    tipo: curso-abierto
+    autor: "A. Stolp, University of Utah"
+    titulo: "ECE 3600, Protection (apunte de clase)"
+    edicion: "revisión del 4/12/2023"
+    ubicacion: "seccionadores, descargadores, interruptores, transformadores de medida, relés y coordinación"
+    url: https://my.ece.utah.edu/~ece3600/Notes_Protection_F23.pdf
+    academica: true
+  - id: openstax-trafos
+    tipo: libro
+    autor: OpenStax (Ling, Sanny, Moebs y otros)
+    titulo: University Physics Volume 2
+    edicion: OpenStax (versión web libre)
+    editorial: OpenStax
+    ubicacion: "§15.6, Transformers"
+    url: https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers
+  - id: unt-sep
+    tipo: curso-abierto
+    autor: "Universidad Nacional de Tucumán, cátedra de Centrales Eléctricas"
+    titulo: "Apunte: Argentina, varios (sistema eléctrico argentino)"
+    edicion: "publicado en 2014"
+    ubicacion: "transmisión en 500 y 132 kV y entrega en 220/380 V"
+    url: https://catedras.facet.unt.edu.ar/centraleselectricas/wp-content/uploads/sites/19/2014/10/Apunte-Argentina-Varios.pdf
+    academica: true
+  - id: red-ideal-edesur
+    tipo: doc-oficial
+    autor: "Informe publicado en argentina.gob.ar (ENRE)"
+    titulo: "Red Ideal EDESUR, informe final"
+    edicion: "agosto de 2016"
+    ubicacion: "niveles de 132 kV, 13,2 kV y 380 V"
+    url: https://argentina.gob.ar/sites/default/files/rti-edesur-233342_-_informe_red_ideal.pdf
+  - id: enre-sub4
+    tipo: doc-oficial
+    autor: ENRE
+    titulo: "Subanexo 4 del contrato de concesión de EDENOR, normas de calidad del servicio público y sanciones"
+    edicion: "2025"
+    ubicacion: "§3, Calidad del servicio técnico 2025-2030"
+    url: https://www.enre.gov.ar/web/bibliotd.nsf/da2cfec8fa71d51b032585e500688054/c2a1b5b326958ac403258c7c003acd55/$FILE/IF-2025-43480816-APN-ARYEE%23NRE.pdf
+  - id: enre-sem59
+    tipo: doc-oficial
+    autor: ENRE
+    titulo: "Informe de desempeño de EDENOR y EDESUR, semestre 59 (septiembre 2025 a febrero 2026)"
+    edicion: "2026"
+    ubicacion: "§2, Calidad de servicio técnico"
+    url: https://www.argentina.gob.ar/sites/default/files/2018/03/informe_semestral_sobre_el_desempeno_edn_eds_sem59_230926.pdf
+  - id: doe-flisr
+    tipo: doc-oficial
+    autor: "U.S. Department of Energy"
+    titulo: "Fault Location, Isolation, and Service Restoration Technologies Reduce Outage Impact and Duration"
+    edicion: "diciembre de 2014"
+    ubicacion: "resumen ejecutivo y §1.2"
+    url: https://www.energy.gov/sites/prod/files/2016/10/f33/Fault_Location_Impact_Duration_Dec_2014.pdf
+  - id: enre-seguridad
+    tipo: doc-oficial
+    autor: "ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar"
+    titulo: "Referencias para reclamos de seguridad pública"
+    ubicacion: "cables caídos, ramas y postes"
+    url: https://www.argentina.gob.ar/referencias-para-reclamo-de-seguridad-publica
+  - id: enre-consejos
+    tipo: doc-oficial
+    autor: "ENReGE, Sector Electricidad (ex ENRE), en argentina.gob.ar"
+    titulo: "Consejos para evitar accidentes eléctricos"
+    ubicacion: "vía pública y teléfono de denuncias"
+    url: https://www.argentina.gob.ar/noticias/enre-da-consejos-para-evitar-accidentes-electricos
+  - id: cdc-electricidad
+    tipo: doc-oficial
+    autor: "Centers for Disease Control and Prevention (CDC)"
+    titulo: "Qué hacer para protegerse de peligros eléctricos"
+    ubicacion: "cables del tendido caídos"
+    url: https://www.cdc.gov/natural-disasters/es/response/que-hacer-para-protegerse-de-peligros-electricos.html
+fechaVerificacion: 2026-12-27
+---
+
+<CasoReal titulo="Una rama, una cuadra">
+
+Martes de tormenta, 21:14. Una rama cae sobre una línea aérea. Tu cuadra se queda a oscuras, pero enfrente, del otro lado de la avenida, sigue todo prendido. A los dos segundos vuelve la luz sola. El router se reinicia y vos puteás. A las 21:15 se corta de nuevo, y ahí sí no vuelve (los horarios son inventados).
+
+¿Quién decidió cortar solo tu cuadra? ¿Y quién decidió probar de nuevo?
+
+</CasoReal>
+
+<Intuicion>
+
+<Ojo titulo="Si ves un cable caído">
+
+- **Tratalo como si tuviera tensión**, aunque no haga chispas y aunque en tu casa no haya luz. Una línea cortada puede volver a energizarse sola, como vas a ver abajo (esto es una deducción, no una cita).
+- No lo toques nunca<Cita f="cdc-electricidad" />. Alejate, no dejes que otros se acerquen y tampoco toques nada que lo esté tocando: un alambrado, un charco, un auto (oficio).
+- Avisá a la distribuidora<Cita f="cdc-electricidad" />. En Argentina podés denunciar al ente regulador al 0 800 333 3000 (número consultado en diciembre de 2026)<Cita f="enre-consejos" />: un cable caído o una rama que lo presiona es un problema de seguridad pública<Cita f="enre-seguridad" />. Si hay una persona en contacto, primero llamá a emergencias, al 911, y no la toques.
+- Este tema es para entender. No se toca ninguna línea, poste, transformador ni tablero.
+
+</Ojo>
+
+La electricidad viaja con la tensión **alta** y se entrega con la tensión **baja**. Para la misma potencia, subir la tensión baja la corriente, y las pérdidas en el cable dependen del cuadrado de la corriente<Cita f="openstax-trafos" />. Por eso el transporte argentino troncal va en 500 kV y el regional en 132 kV<Cita f="unt-sep" />; en una ciudad como la del informe de EDESUR hay además una red de 13,2 kV<Cita f="red-ideal-edesur" />, y a tu casa llegan 220 V (380 V entre fases)<Cita f="unt-sep" />.
+
+<SimRedElectrica modo="transporte" consigna="Llevando 100 MW, pasá la línea de 132 kV a 500 kV y después a 13,2 kV. ¿Cuánto cambian las pérdidas? ¿Por qué una no se puede?" />
+
+Cada cambio de nivel pasa por una **estación transformadora** (*substation*). Pensala como una estación de trenes con varias vías que se juntan y se separan.
+
+<Analogia titulo="El portero del edificio">
+
+El **relé** es el portero que mira las cámaras y decide. El **interruptor** es la puerta blindada que se cierra cuando se lo piden. Si el portero mira mal, la puerta no sirve; si la puerta se traba, tampoco. La analogía deja de valer en la velocidad: acá la decisión y el corte son de fracciones de segundo.
+
+</Analogia>
+
+En el caso de la rama, el objetivo es doble: cortar **lo menos posible** y, si la falla desapareció, **volver**. Para lo primero, los aparatos se ordenan para que actúe primero el más cercano a la falla<Cita f="utah-protecciones" loc="Protection Strategy" />. Para lo segundo, el interruptor vuelve a cerrar solo después de una pausa corta, a ver si el problema se fue (**recierre**, *reclosing*)<Cita f="utah-protecciones" loc="Over-Current Protection" />.
+
+</Intuicion>
+
+<Formal>
+
+### Qué hay adentro de una estación
+
+| Equipo | Qué hace |
+|---|---|
+| Transformador | Sube o baja la tensión<Cita f="openstax-trafos" /> |
+| Barras | Conductores gruesos donde se juntan las líneas que entran y las que salen |
+| Interruptor (*circuit breaker*) | Abre y cierra con corriente, incluso de falla; apaga el arco que se forma<Cita f="utah-protecciones" loc="Breakers" /> |
+| Seccionador (*disconnect switch*) | Deja a la vista que un tramo está separado, para trabajar. **No** se usa para abrir ni cerrar un circuito energizado<Cita f="utah-protecciones" loc="Disconnect Switches" /> |
+| Descargador (*surge arrester*) | Con tensión normal casi no conduce; con un pico (un rayo, por ejemplo) deja pasar la sobretensión y protege los transformadores<Cita f="utah-protecciones" loc="Over-Voltage Protection" /> |
+| Transformadores de medida | Reducen corriente (TC) y tensión (TV) a valores que un relé puede leer<Cita f="utah-protecciones" loc="Instrument Transformers" /> |
+
+Las barras son la idea, en lenguaje llano; no hace falta una fuente para eso.
+
+### Quién decide y quién corta
+
+El relé recibe las señales de los transformadores de medida y, si ve una falla, manda abrir el interruptor<Cita f="utah-protecciones" loc="Relays" />. Los interruptores grandes son llaves controladas a distancia; los más chicos, los reconectadores (*reclosers*) de poste y los fusibles se las arreglan solos<Cita f="utah-protecciones" loc="Breakers" />. El error típico es decir que el seccionador "corta la falla": no está hecho para eso.
+
+Cuatro ideas de relé<Cita f="utah-protecciones" loc="Over-Current, Distance y Differential Relay" />:
+
+- **Sobrecorriente:** dispara si la corriente supera un valor. Casi siempre con demora: a más corriente, menos espera (**tiempo inverso**, *inverse time*).
+- **Distancia:** calcula la impedancia (tensión dividida corriente) que ve. Como la línea suma impedancia con los kilómetros, esa cuenta estima dónde está la falla.
+- **Diferencial:** compara lo que entra con lo que sale de un equipo o de una barra. Si no coincide, algo se está yendo por adentro. En una línea larga, los dos extremos se comunican para hacer la misma comparación (*pilot relay*).
+- **Direccional:** mira de qué lado está la falla, algo necesario cuando la potencia puede circular en los dos sentidos.
+
+### Selectividad: cortar lo justo
+
+La **selectividad** pide no disparar cuando no corresponde y sacar la zona más chica posible<Cita f="utah-protecciones" loc="Protection Strategy" />. En un barrio con un fusible en el ramal, un reconectador más atrás y el interruptor en la estación, los tiempos se eligen para que ante una falla en el ramal actúe lo más cercano primero (la **coordinación**).
+
+"Más sensible siempre es mejor" es falso. Un relé nervioso puede abrir ante la corriente de arranque de un transformador, que no es falla: tiene que **bloquearse** ahí<Cita f="utah-protecciones" loc="Relays" />.
+
+### Por qué reintentar
+
+Muchas fallas son cortocircuitos breves: ramas, pájaros, un arco por un rayo. El aire ionizado sigue conduciendo hasta que se corta la energía un momento<Cita f="utah-protecciones" loc="Over-Current Protection" />. Si al cerrar de nuevo ya no hay falla, la luz vuelve y viste un parpadeo. Si la rama quedó apoyada, se abre otra vez, y después de algunos intentos queda abierto hasta que vaya una cuadrilla (la cantidad de intentos la define cada empresa; es una generalización).
+
+Con una red que tiene un **enlace** normalmente abierto hacia otro alimentador, se puede hacer algo más: ubicar la falla, abrir las llaves a ambos lados y cerrar el enlace para volver a alimentar los tramos sanos (FLISR)<Cita f="doe-flisr" loc="§1.2" />. En proyectos de Estados Unidos, entre abril de 2013 y marzo de 2014, redujo hasta un 45 % los clientes afectados y hasta un 51 % los minutos de corte por evento<Cita f="doe-flisr" loc="resumen ejecutivo" />.
+
+<SimGrafo grafo="cadena-red" modo="buscar-falla" consigna="Encontrá el tramo cortado probando equipos, partiendo siempre al medio. ¿Cuántas pruebas necesitaste?" />
+
+El dibujo es de una red de datos, no de una eléctrica: en una línea se prueba abriendo llaves o mirando indicadores de falla. Lo que se mantiene es la idea de partir en dos.
+
+### SAIFI y SAIDI: cómo se mide
+
+Las distribuidoras del área metropolitana se miden con dos índices por semestre<Cita f="enre-sub4" loc="§3" />:
+
+- **SAIFI:** usuarios interrumpidos, sumando cada corte, dividido por los usuarios totales. Es cuántas veces te cortaron en promedio.
+- **SAIDI:** horas-usuario sin servicio dividido por los usuarios totales. Es cuántas horas, en promedio.
+
+Solo cuentan los cortes de **más de 3 minutos**<Cita f="enre-sub4" loc="§3.1" />. Tu parpadeo de dos segundos no entra. Según el ENRE, en el semestre septiembre 2025 a febrero 2026, sin contar la fuerza mayor invocada, EDENOR tuvo 1,58 interrupciones y 2,91 horas por usuario (objetivos 2,55 y 4,92), y EDESUR 4,88 y 8,29 (objetivos 2,00 y 3,75)<Cita f="enre-sem59" loc="§2.1 y §2.3" />. Son los valores de ese semestre: cambian.
+
+<Profundizar titulo="Por qué el índice puede mentir">
+
+Un promedio esconde dónde pasan los cortes: el propio ENRE controla también por comuna y por partido<Cita f="enre-sem59" loc="§2" />. Y como los cortes invocados como fuerza mayor se miden aparte, conviene mirar las dos cuentas: EDESUR pasa de 4,88 a 5,04 interrupciones si se suman<Cita f="enre-sem59" loc="§2.3" />.
+
+</Profundizar>
+
+</Formal>
